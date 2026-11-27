@@ -19,7 +19,8 @@ const arr = [1, 2, 3];
 async function serial() {
   for (const v of arr) console.log(await delay(v, 100));
 }
-// ② forEach 里 async：forEach 不等待！三个回调同时跑，输出乱序，~100ms
+// ② forEach 里 async：forEach 不等待！三个回调同时跑，~100ms，外层拿不到完成时机
+//    （等时时长碰巧保序，仍按序输出 1 2 3；延时不同才会乱序）
 function broken() {
   arr.forEach(async v => console.log(await delay(v, 100))); // ⚠️ 不算等待
 }

@@ -8,7 +8,7 @@ type: 笔试题
 
 ## WEB-580：笔试：手写 UDP 缓冲区健康巡检脚本（Node）
 
-**答**：实现 Node 巡检脚本 `checkUdpHealth()`：① 读取 `/proc/net/udp` 统计 drops 列（第 5 列为丢弃计数）总和；② 读取当前 `rmem_max`/`wmem_max`（`/proc/sys/net/core/rmem_max`）；③ 判定规则：drops > 0 为 `critical`；rmem_max < 16MB 为 `warn`；否则 `ok`；④ 每 60s 巡检一次，状态变化时输出告警行并记录时间。用 fs 同步读 + 错误兜底（非 Linux 环境跳过）。
+**答**：实现 Node 巡检脚本 `checkUdpHealth()`：① 读取 `/proc/net/udp` 统计行末 drops 列（第 13 列，十六进制）总和；② 读取当前 `rmem_max`/`wmem_max`（`/proc/sys/net/core/rmem_max`）；③ 判定规则：drops > 0 为 `critical`；rmem_max < 16MB 为 `warn`；否则 `ok`；④ 每 60s 巡检一次，状态变化时输出告警行并记录时间。用 fs 同步读 + 错误兜底（非 Linux 环境跳过）。
 
 ```javascript
 const fs = require('fs');
@@ -21,7 +21,7 @@ function parseDrops() {
     let drops = 0;
     for (const line of lines) {
       const cols = line.trim().split(/\s+/);
-      const d = parseInt(cols[4], 16);  // drops 列(十六进制)
+      const d = parseInt(cols[12], 16); // 行末 drops 列(十六进制)
       if (Number.isFinite(d)) drops += d;
     }
     return drops;

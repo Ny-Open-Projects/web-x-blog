@@ -11,7 +11,7 @@ type: 面试题
 **答**：
 - Badging：给已安装 PWA 的桌面/任务栏图标显示数字角标或圆点，如未读消息数
 - API 极简：`navigator.setAppBadge(3)` 设置数字、`clearAppBadge()` 清除
-- 支持面：Chromium 系桌面端支持好，iOS Safari 17+ 支持；未支持平台调用静默失败（不抛错）
+- 支持面：Chromium 系桌面端支持好，iOS Safari 17+ 支持；未支持平台 `navigator.setAppBadge` 是 undefined，直接调用会抛 TypeError，必须先特性检测（见下方代码）
 - 使用纪律：角标数必须真实（用户点开后立即清除），滥用虚假角标唤起用户是骚扰行为
 - 联动场景：WS 推送未读计数 → 页面可见时更新角标；页面不可见时靠 push 通知 + SW 更新角标
 

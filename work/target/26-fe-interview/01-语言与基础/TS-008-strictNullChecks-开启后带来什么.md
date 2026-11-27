@@ -31,13 +31,14 @@ console.log(user?.name ?? "匿名"); // 可选链 + 空值合并
 
 ## 第二章 any、unknown 与 never
 
-any 会关闭类型检查，unknown 是安全的任意类型，never 是表示"不可能"的底层类型。三者的可赋值关系如下图。
+any 会关闭类型检查，unknown 是安全的任意类型，never 是表示"不可能"的底层类型。三者的可赋值关系如下图（箭头左侧类型可赋值给右侧类型）。
 
 ```mermaid
 flowchart TD
-    U[unknown 顶层类型] --> A[any 同为顶层]
-    U --> B[具体类型 如 string number object]
+    A[any] --> U[unknown 顶层类型]
+    B[具体类型 如 string number object] --> U
     A --> B
-    B --> N[never 底层类型]
-    A --> N
+    N[never 底层类型] --> A
+    N --> B
+    N --> U
 ```

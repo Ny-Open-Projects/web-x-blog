@@ -10,7 +10,7 @@ type: 面试题
 
 **答**：
 - 不能碰的：DOM（document）、window、localStorage/sessionStorage、alert——它们被设计为单线程独占
-- 能用的：fetch/XHR、WebSocket、IndexedDB（异步存储的合法替代）、caches、setTimeout/rAF（部分）、crypto、大量 JS 内置对象
+- 能用的：fetch/XHR、WebSocket、IndexedDB（异步存储的合法替代）、caches、setTimeout/setInterval（无 requestAnimationFrame）、crypto、大量 JS 内置对象
 - 设计动机：DOM 操作必须串行化到主线程才安全，Worker 的线程隔离从根上避免竞态
 - 实战替代：Worker 需要 UI 数据时由主线程传过去；需要存储用 IndexedDB 异步 API
 - 加分点：Worker 里有 navigator（部分子集，如 hardwareConcurrency 可用于决定 Worker 数量）、location（只读）

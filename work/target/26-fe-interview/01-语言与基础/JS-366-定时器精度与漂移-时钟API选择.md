@@ -21,10 +21,7 @@ function countdown(endAt, onTick) {
   const tick = () => {
     const left = Math.max(0, endAt - performance.now());
     onTick(Math.ceil(left / 1000));
-    if (left > 0) {
-      const nextBoundary = Math.ceil(left / 1000) * 1000;     // 对齐下一个整秒
-      setTimeout(tick, Math.min(nextBoundary - (left % 1000), 1000));
-    }
+    if (left > 0) setTimeout(tick, left % 1000);         // 精确对齐下一个整秒边界（显示变化点），不漂移
   };
   tick();
 }

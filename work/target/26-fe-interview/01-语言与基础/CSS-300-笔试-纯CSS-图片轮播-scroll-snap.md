@@ -26,15 +26,16 @@ type: 笔试题
   scroll-snap-stop: always;
 }
 
-/* 圆点指示：scroll-driven + 兄弟组合（新标准）或 :target 方案。
-   兼容最广的无 JS 方案：每张图锚点 + :target 高亮对应圆点 */
+/* 圆点指示：圆点 a 自身不是 :target（真正目标是 img），
+   需借助祖先 :has 探测对应图的 :target 状态来点亮（渐进增强，需 :has 支持） */
 .dots { display: flex; gap: 8px; justify-content: center; }
 .dots a {
   width: 8px; height: 8px; border-radius: 50%;
   background: #ccc;
 }
-/* 结合 scroll-driven：进入视口的图对应点亮（渐进增强） */
-.dots a:has(~ :target), .dots a:target { background: #4285f4; }
+html:has(#s1:target) .dots a[href="#s1"],
+html:has(#s2:target) .dots a[href="#s2"],
+html:has(#s3:target) .dots a[href="#s3"] { background: #4285f4; }
 
 /* 切换按钮：锚到每张图 */
 .nav-prev { display: block; }

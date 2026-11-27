@@ -12,12 +12,12 @@ type: 笔试题
 
 ```javascript
 export function createStore(globalData) {
-  const subs = new Map();        // key -> Set<fn>
   return new Proxy(globalData, {
     set(t, key, v) {
       const old = t[key];
       t[key] = v;
-      if (!Object.is(old, v)) subs.get(key)?.forEach((fn) => fn(v, old));
+      // 写入时派发事件，驱动页面侧的订阅推送通道（订阅经 getApp().event 注册，写入必须派发才生效）
+      if (!Object.is(old, v)) getApp().event.emit(`store:${key}`, v, old);
       return true;
     },
   });

@@ -20,9 +20,16 @@ const CAPS = {
   wasm: (() => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0])); } catch { return false; } })(),
   fetch: 'fetch' in window,
   IntersectionObserver: 'IntersectionObserver' in window,
-  webp: new Image().src === 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==',
+  webp: false, // WebP 探测是异步的，样张加载完成后回填
 };
 window.__CAPS__ = CAPS;
+// WebP 特性探测：异步加载 1x1 webp 样张，onload 成功即支持
+(() => {
+  const img = new Image();
+  img.onload = () => { CAPS.webp = img.width > 0 && img.height > 0; };
+  img.onerror = () => { CAPS.webp = false; };
+  img.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
+})();
 // 降级执行: 不支持 IO 用 scroll 监听懒加载
 const lazy = CAPS.IntersectionObserver ? ioLazy : scrollLazy;
 ```

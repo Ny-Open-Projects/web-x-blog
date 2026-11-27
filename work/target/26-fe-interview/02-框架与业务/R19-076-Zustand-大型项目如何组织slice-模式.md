@@ -10,7 +10,7 @@ type: 面试题
 **答**：
 - 单一巨型 store 会变成"上帝对象"，按业务域拆成 user/cart/order 等 slice，每个 slice 一个文件、独立 StateCreator。
 - 合并时用展开运算组合，类型上 store 类型 = 各 slice 类型的交叉。
-- 组件订阅必须用 selector 精确到字段，zustand 默认浅比较，selector 返回新对象要用 useShallow。
+- 组件订阅必须用 selector 精确到字段，zustand 默认严格相等比较（Object.is），selector 返回新对象会每次重渲染——要用 useShallow 做浅比较。
 - 跨 slice 调用通过 get 拿到整个 store，天然支持 slice 间协作。
 
 ```typescript

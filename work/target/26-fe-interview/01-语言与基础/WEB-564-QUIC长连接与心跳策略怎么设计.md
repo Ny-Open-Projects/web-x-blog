@@ -20,9 +20,11 @@ type: 面试题
 const wt = new WebTransport('https://api.example.com/wt');
 await wt.ready;
 let heartbeat = setInterval(() => wt.datagrams.writable.getWriter().write(PING), 25_000);
+let alive = true;
+wt.closed.then(() => { alive = false; }); // wt.closed 是 Promise（关闭时 resolve），不能当布尔用，需转成状态标志
 navigator.connection?.addEventListener('change', async () => {
   clearInterval(heartbeat);
-  if (wt.closed) { await reconnect0RTT(); }   // 断了立即0-RTT重建
+  if (!alive) { await reconnect0RTT(); }   // 断了立即0-RTT重建
   heartbeat = setInterval(() => wt.datagrams.writable.getWriter().write(PING), 25_000);
 });
 ```

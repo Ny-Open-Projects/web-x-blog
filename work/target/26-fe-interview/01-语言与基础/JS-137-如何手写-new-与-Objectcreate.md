@@ -29,8 +29,8 @@ function Overrider() { return { overridden: true }; } // 返回对象
 function PrimitiveReturn() { return 42; }             // 返回原始值被忽略
 
 console.log(myNew(Person, 'tom').name);              // tom
-console.log(myNew(Overrider()));                     // { overridden: true }
-console.log(myNew(PrimitiveReturn()) instanceof PrimitiveReturn); // true
+console.log(myNew(Overrider));                        // { overridden: true }
+console.log(myNew(PrimitiveReturn) instanceof PrimitiveReturn); // true
 console.log(myNew(Person, 'a') instanceof Person);   // true
 
 // Object.create 完整版：支持描述符

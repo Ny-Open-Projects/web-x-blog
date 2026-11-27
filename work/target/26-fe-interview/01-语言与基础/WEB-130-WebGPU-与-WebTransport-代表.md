@@ -33,7 +33,7 @@ await wt.ready;
 const dg = wt.datagrams.writable.getWriter();
 dg.write(new TextEncoder().encode(JSON.stringify({ t: 'cursor', x: 1, y: 2 })));
 // 可靠有序：聊天消息、配置下发
-const stream = await wt.createSendStream();
+const stream = await wt.createUnidirectionalStream();
 const sw = stream.getWriter();
 sw.write(new TextEncoder().encode('reliable message'));
 ```

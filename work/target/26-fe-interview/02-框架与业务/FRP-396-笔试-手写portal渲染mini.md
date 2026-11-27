@@ -8,7 +8,7 @@ type: 笔试题
 
 ## FRP-396：笔试：手写 Portal
 
-**答**：在 mini vdom 上实现 Portal：① `createPortal(vnode, container)`：特殊 vnode（$$portal 标记）；② mount：children 挂到目标 container（DOM 位置分离）；③ patch：portal 子树正常 diff（只是挂载点不同）；④ 卸载：从目标 container 清理；⑤ 事件语义说明：DOM 事件在目标容器冒泡（不回到 React 树的父级 DOM）——但逻辑树 parent 关系保留（Context 穿透）。写出实现。
+**答**：在 mini vdom 上实现 Portal：① `createPortal(vnode, container)`：特殊 vnode（$$portal 标记）；② mount：children 挂到目标 container（DOM 位置分离）；③ patch：portal 子树正常 diff（只是挂载点不同）；④ 卸载：从目标 container 清理；⑤ 事件语义说明：原生 DOM 事件沿目标容器链冒泡；而 **React 合成事件沿 React 逻辑树向上冒泡**——即使 portal 挂载点在 DOM 上不是祖先，React 树父组件的事件处理器仍会触发（官方文档明确行为，Portal 高频考点）；逻辑树 parent 关系保留（Context 穿透）。写出实现。
 
 ```javascript
 const PORTAL = Symbol('portal');
@@ -42,7 +42,8 @@ function unmountVNode(vnode) {
   }
   /* ... */
 }
-// 事件语义: DOM 冒泡在目标容器链(不回 React 树父 DOM)
+// 事件语义: 原生 DOM 冒泡沿目标容器链; React 合成事件沿逻辑树向上冒泡
+//           (React 树父组件的 onXxx 仍会触发, 与 DOM 祖先关系无关)
 //           逻辑树(parent fiber/vnode)不变 → Context/provide 穿透正常
 ```
 
@@ -50,4 +51,4 @@ function unmountVNode(vnode) {
 - $$portal 标记的分派（mount/patch/unmount 三处）
 - 子树复用 diff（portal 不阻碍正常更新）
 - 目标容器变更的迁移处理
-- 「DOM 冒泡 vs 逻辑树」两层语义的准确表述
+- 「原生 DOM 冒泡（挂载容器链）vs React 合成事件冒泡（逻辑树）」两层语义的准确表述

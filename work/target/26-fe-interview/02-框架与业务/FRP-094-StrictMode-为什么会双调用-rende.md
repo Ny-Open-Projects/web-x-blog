@@ -50,14 +50,14 @@ const goodEffect = () => {
   return () => listeners.delete(handler); // 完整清理
 };
 const mountWithStrictMode = (effect) => {
-  const destroy = strictDoubleInvoke(effect);
+  const destroy = effect(); // 第一次 mount（destroy 必须取这一次的返回值）
   destroy?.(); // StrictMode 双挂载：mount -> unmount -> mount
-  effect();
+  effect();    // 第二次 mount
 };
 mountWithStrictMode(badEffect);
-console.log('坏 effect 残留监听器：', listeners.size); // 2：泄漏被暴露
+console.log('坏 effect 残留监听器：', listeners.size); // 2：第一次 mount 的订阅未被清理，泄漏被暴露
 mountWithStrictMode(goodEffect);
-console.log('好 effect 残留监听器：', listeners.size); // 2：清理完整不增长
+console.log('好 effect 残留监听器：', listeners.size); // 3：好 effect 自身净增 0（仅 1 个活跃订阅），多出的 2 个来自坏 effect
 ```
 
 ## 十四、React 状态管理原理

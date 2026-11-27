@@ -14,7 +14,7 @@ type: 笔试题
 ```javascript
 const NS = 'app:';
 function set(key, value, ttlMs) {
-  const rec = { v: value, e: ttlMs ? Date.now() + ttlMs : 0 };
+  const rec = { v: value, e: ttlMs ? Date.now() + ttlMs : 0, t: Date.now() };
   try {
     localStorage.setItem(NS + key, JSON.stringify(rec));
   } catch (e) {
@@ -32,7 +32,14 @@ function set(key, value, ttlMs) {
 function get(key) {
   const raw = localStorage.getItem(NS + key);
   if (!raw) return null;
-  const { v, e, t } = JSON.parse(raw);
+  let rec;
+  try {
+    rec = JSON.parse(raw);
+  } catch {
+    localStorage.removeItem(NS + key); // 脏数据直接清除并视为不存在
+    return null;
+  }
+  const { v, e } = rec;
   if (e && Date.now() > e) { localStorage.removeItem(NS + key); return null; }
   return v;
 }

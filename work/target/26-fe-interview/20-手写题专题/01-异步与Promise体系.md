@@ -327,10 +327,13 @@ class CancelToken {
 function withCancel(task, token) {
   return new Promise((resolve, reject) => {
     let settled = false;
-    const finish = (fn, val) => { if (!settled) { settled = true; fn(val); } };
+    let unbind = () => {};
+    const finish = (fn, val) => {
+      if (!settled) { settled = true; unbind(); fn(val); }   // 结算时解绑，避免 listener 常驻
+    };
 
     // 取消信号 → 主动 reject，让 await 立刻退出，而不是等底层请求返回
-    token.onCancel(reason =>
+    unbind = token.onCancel(reason =>
       finish(reject, new DOMException(String(reason), 'AbortError')));
 
     // 原任务照常执行，只是结果不再回写给调用方
@@ -351,7 +354,7 @@ const data = await withCancel(() => fetch('/api/user').then(r => r.json()), toke
 - **不能吞掉底层结果** → 包装器只控制「上层是否关心」，底层请求本身要照常结束（或主动 abort），否则连接和内存不会释放。
 - **幂等** → `cancel()` 调两次不应触发两次 reject、不应重复遍历 listener。
 - **错误类型可识别** → 统一用 `DOMException(..., 'AbortError')` 或带 `__CANCELED__` 标记的对象，调用方好区分「真失败」和「主动取消」，避免把取消当成错误上报。
-- **listener 清理** → 每次包装都注册回调，不清理会随组件数量线性泄漏。
+- **listener 清理** → `token.onCancel()` 会返回解绑函数，必须接住并在结算时调用（上面 `finish` 里的 `unbind()`）。否则任务正常完成、token 又从不 `cancel()` 时，这个回调会永久留在 `Set` 里，随包装次数线性泄漏。
 
 **追问链**：
 
@@ -635,17 +638,18 @@ function parallelSettle(tasks, { timeout = 8000, onEach } = {}) {
   const timeoutP = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error('整体超时')), timeout);
   });
-  const all = Promise.allSettled(tasks.map((t, i) => Promise.resolve().then(t)))
-    .then(results => {
-      // 单项完成即回调：先回来的先渲染，不等最慢的
-      results.forEach((r, i) => onEach?.(i, r.status === 'fulfilled' ? r.value : null, r.reason));
-      return results;
-    });
+  // onEach 挂在单项任务上，先回先渲染；allSettled 只负责收口
+  const all = Promise.allSettled(tasks.map((t, i) =>
+    Promise.resolve().then(t).then(
+      value  => { onEach?.(i, value, undefined); return value; },
+      reason => { onEach?.(i, null, reason); throw reason; }
+    )
+  ));
   return Promise.race([all, timeoutP]).finally(() => clearTimeout(timer));
 }
 ```
 
-考点：`allSettled` 保证「单项失败不炸整体」，`race` 保证「整体有兜底」；`onEach` 才是「谁先回先渲染」的关键，`all` 只负责收口；超时后要能联动取消（`AbortController`），否则只是不等了。
+考点：`allSettled` 保证「单项失败不炸整体」，`race` 保证「整体有兜底」；`onEach` 要挂在**单项任务自身**上才能先回先渲染（`allSettled().then(results => results.forEach(...))` 必须等全部落定且按入参索引排序，做不到），`allSettled` 只负责收口；超时后要能联动取消（`AbortController`），否则只是不等了。
 
 ### [HW-085] Promise 顺序执行器
 
@@ -658,15 +662,19 @@ async function runSequential(tasks, { strategy = 'fail-fast', onProgress } = {})
     } catch (e) {
       errors.push({ index: i, error: e });
       if (strategy === 'fail-fast') return { results, errors, stoppedAt: i };
-      results[i] = undefined;              // skip：占位保持索引对齐
+      results[i] = undefined;              // skip / collect：占位保持索引对齐
     }
     onProgress?.(i + 1, tasks.length);
+  }
+  if (strategy === 'collect' && errors.length) {
+    // collect：跑完全部再一起抛，调用方一次拿到所有失败
+    throw new AggregateError(errors.map(e => e.error), `${errors.length} task(s) failed`);
   }
   return { results, errors };
 }
 ```
 
-考点：`for + await` 才是真串行（`forEach` 里 await 是并发）；三种策略 `fail-fast / skip / collect` 要能一句话说清；跳过时保留 `undefined` 占位，否则结果索引会错位。
+考点：`for + await` 才是真串行（`forEach` 里 await 是并发）；三种策略要能一句话说清——`fail-fast` 遇错即停并带 `stoppedAt`、`skip` 忽略错误继续、`collect` 全部跑完再用 `AggregateError` 一起抛；跳过时保留 `undefined` 占位，否则结果索引会错位。
 
 ### [HW-086] 常驻异步 Worker 队列
 

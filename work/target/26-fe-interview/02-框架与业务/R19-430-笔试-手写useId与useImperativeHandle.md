@@ -8,15 +8,15 @@ type: 笔试题
 
 ## R19-430：笔试：手写 useId 与 useImperativeHandle
 
-**答**：实现：① useId：基于「fiber 树位置」生成稳定唯一 id（SSR/CSR 一致，前缀 :r0: 形态）——用「挂载计数器 + 树路径」模拟；② 同一次渲染内多次调用递增；③ useImperativeHandle(ref, create, deps)：deps 变化时更新 ref.current（暴露实例方法集），卸置 null；④ 与 forwardRef/ref prop 的配合。写出实现。
+**答**：实现：① useId：基于「fiber 树位置」生成稳定唯一 id（SSR/CSR 一致；React 18 前缀为 `:r0:` 形态，React 19 起改为 `«r0»`，不再用冒号便于 querySelector/CSS 直接使用）——用「挂载计数器 + 树路径」模拟；② 同一次渲染内多次调用递增；③ useImperativeHandle(ref, create, deps)：deps 变化时更新 ref.current（暴露实例方法集），卸置 null；④ 与 forwardRef/ref prop 的配合。写出实现。
 
 ```javascript
 let idCounter = 0;
-function useId(prefix = ':r') {
+function useId(prefix = '«r') {
   const hook = currentFiber.hookList[hookIndex] ??= { id: null };
   if (!hook.id) {
     // 简化: 全局计数器 + fiber 路径保证稳定(真实实现用树位置编码保证 SSR 一致)
-    hook.id = `${prefix}${idCounter++}:`;
+    hook.id = `${prefix}${idCounter++}»`;  // React 19 格式 «r0»；18 为 `:r${n}:`
   }
   hookIndex++;
   return hook.id;

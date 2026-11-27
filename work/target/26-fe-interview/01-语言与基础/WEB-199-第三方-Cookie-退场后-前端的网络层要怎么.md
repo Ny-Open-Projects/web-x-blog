@@ -27,9 +27,11 @@ async function ensureFirstPartyAccess() {
 }
 // FedCM（联合登录 API）：浏览器托管的第三方登录，无需第三方 Cookie
 try {
-  const cred = await IdentityCredential.get({
-    providers: [{ configURL: 'https://idp.example.com/fedcm.json' }],
-  });
+  const cred = await navigator.credentials.get({
+    identity: {
+      providers: [{ configURL: 'https://idp.example.com/fedcm.json', clientId: 'my-app' }],
+    },
+  }); // 返回 IdentityCredential 实例（含 .token）
   await loginWith(cred.token);
 } catch (e) { /* 不支持或用户拒绝时，降级走传统 OAuth 流程 */ }
 ```

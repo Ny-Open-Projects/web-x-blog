@@ -14,6 +14,10 @@ type: 笔试题
 export const trackBehavior = Behavior({
   lifetimes: {
     attached() { this._showAt = null; this._activeMs = 0; },
+    detached() {
+      // 兜底: 页面卸载(onUnload 触发但 hide 未计; pageLifetimes 无 unload, 用组件 detached)
+      if (this._showAt) track('stay', { route: this.route, ms: Date.now() - this._showAt + this._activeMs });
+    },
   },
   pageLifetimes: {
     show() {
@@ -31,10 +35,6 @@ export const trackBehavior = Behavior({
         this._activeMs = 0;
       }
       flushTrack();                                   // 切后台 flush
-    },
-    unload() {
-      // 兜底: 直接退出小程序(onUnload 触发但 hide 未计)
-      if (this._showAt) track('stay', { route: this.route, ms: Date.now() - this._showAt + this._activeMs });
     },
   },
   methods: {

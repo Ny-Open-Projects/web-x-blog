@@ -24,19 +24,21 @@ function diffChildren(oldC, newC, container) {
     else { c.el = document.createTextNode(c.text); stats.adds++ }
   })
   const keep = lis(seq).indices.map(i => seq[i]) // 无需移动的 oldIndex 集合
-  let lastPlaced = -Infinity // 简化：按新顺序逐个 place
-  newC.forEach((c, i) => {
-    if (!c.el) return
+  let anchor = null // 从后向前处理：anchor 指向新顺序中已就位的后继节点
+  for (let i = newC.length - 1; i >= 0; i--) {
+    const c = newC[i]
+    if (!c.el) continue
     const oldIdx = oldMap.get(c.key)?.idx
-    if (oldIdx !== undefined && keep.includes(oldIdx) && oldIdx >= lastPlaced) { lastPlaced = oldIdx; return }
-    container.insertBefore(c.el, newC[i + 1]?.el || null)
+    if (oldIdx !== undefined && keep.includes(oldIdx)) { anchor = c.el; continue }
+    container.insertBefore(c.el, anchor) // 后向遍历保证锚点已就位
+    anchor = c.el
     if (oldIdx !== undefined) stats.moves++
-  })
+  }
   return stats
 }
 ```
 **评分点**：
 - key Map 复用判定 + 删除批处理。
 - LIS 求出「无需移动」集合（核心）。
-- insertBefore 的 anchor 用新顺序后继（锚点正确性）。
+- 从后向前遍历 + insertBefore 的 anchor 用已就位的新顺序后继（锚点正确性）。
 - 统计返回便于测试断言。

@@ -28,13 +28,17 @@ function useFormState(action, initialState) {
   return [state, formAction, isPending];
 }
 
-// 完整用法: 注册表单
+// actions.js —— 内联 'use server' 仅限 Server Component；Client 组件的 action
+// 必须放在带 'use server' 的独立文件再 import
+'use server';
+export async function signupAction(prev, fd) {
+  const r = await api.signup(Object.fromEntries(fd));
+  return r.errors ?? { ok: true };
+}
+
+// 完整用法: 注册表单（Client 组件）
 function Signup() {
-  const [state, formAction, isPending] = useFormState(async (prev, fd) => {
-    'use server';
-    const r = await api.signup(Object.fromEntries(fd));
-    return r.errors ?? { ok: true };
-  }, { ok: false });
+  const [state, formAction, isPending] = useFormState(signupAction, { ok: false });
 
   const [optimisticEmail, addOptimistic] = useOptimistic(state.email ?? '');
 

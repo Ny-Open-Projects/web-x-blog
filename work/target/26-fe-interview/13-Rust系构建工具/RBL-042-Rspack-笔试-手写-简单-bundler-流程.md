@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## RBL-042：笔试：手写一个简化 bundler（Rspack 核心流程思想版）
-**答**：用 Node 实现 bundler 核心：1) 从 entry 出发解析 import 语句构建模块图；2) 每个模块编译成「id + 源码」并按依赖拓扑排序；3) 生成单个自执行 bundle，运行时 require 实现 ESM→内部模块映射；4) 循环依赖不崩溃（缓存已执行模块）；5) 说明 Rspack 在哪些环节把这套流程并行化。
+**答**：用 Node 实现 bundler 核心：1) 从 entry 出发解析 import 语句构建模块图；2) 每个模块编译成「id + 源码」并按 BFS 遍历顺序编号（运行时 require 懒执行，无需拓扑序）；3) 生成单个自执行 bundle，运行时 require 实现 ESM→内部模块映射；4) 循环依赖不崩溃（缓存已执行模块）；5) 说明 Rspack 在哪些环节把这套流程并行化。
 
 ```javascript
 const fs = require('fs'), path = require('path');

@@ -26,10 +26,12 @@ const loader = {
     const mod = this.modules.get(name);
     if (!mod) throw new Error(`模块未注册: ${name}`);
     if (mod.loaded) return mod.exports;              // 缓存：模块单例
+    if (mod.loading) return mod.exports;             // 循环依赖：命中加载中的模块，返回半成品（与 CJS 一致）
+    mod.loading = true;
     const depExports = mod.deps.map((d) => this.require(d)); // 依赖先解析
     const result = mod.factory(...depExports);        // 再执行工厂
     mod.exports = result !== undefined ? result : mod.exports;
-    mod.loaded = true;
+    mod.loaded = true; mod.loading = false;
     return mod.exports;
   },
 };
@@ -46,8 +48,8 @@ loader.define('app', ['math'], (math) => ({
 console.log(loader.require('app').run()); // 4
 console.log(loader.require('math') === loader.require('math')); // true — 单例
 
-// 循环依赖的行为（与 CJS 一致：拿到半成品）
+// 循环依赖的行为（与 CJS 一致：命中加载中的模块，拿到其当前 exports 半成品）
 loader.define('x', ['y'], (y) => ({ useY: () => y.val })); // y 尚未加载完
-loader.define('y', ['x'], () => ({ val: 'Y' })); // x.require(y) 时 y.exports 为 {}
+loader.define('y', ['x'], () => ({ val: 'Y' })); // require('x') 循环回 x 时，x.exports 为半成品 {}
 // 依赖循环双方都应把访问延迟到函数内 —— 与 ESM/CJS 的结论殊途同归
 ```

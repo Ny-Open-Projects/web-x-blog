@@ -40,5 +40,5 @@ function createCounter(start = 0, step = 1) {
 }
 const c = createCounter(10, 5);
 c.inc(); c.inc(); c.dec();
-console.log(c.get());  // 20
+console.log(c.get());  // 15（10 +5 +5 -5）
 ```

@@ -12,10 +12,10 @@ type: 笔试题
 ```javascript
 let globalVersion = 0
 function reactive(value) {
-  return { get value() { track(r); return r }, set value(nv) { if (Object.is(nv, r)) return; r = nv; dep.version = ++globalVersion; notify(r) } }
   let r = value; const dep = { version: 0, subs: new Set() }
   function track(d) { if (activeEffect) d.subs.add(activeEffect) }
   function notify() { dep.subs.forEach(e => e()) }
+  return { get value() { track(r); return r }, set value(nv) { if (Object.is(nv, r)) return; r = nv; dep.version = ++globalVersion; notify(r) } }
 }
 function computedEff(fn) {
   const self = { version: 0 }

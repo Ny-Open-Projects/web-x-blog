@@ -32,9 +32,10 @@ import { useEffect } from 'react';
 export function useDepAudit() {
   useEffect(() => {
     if (import.meta.env.DEV) {
-      // 开发期断言全局只挂了一个 React 版本，双实例第一时间报警
-      const versions = Object.keys(window).filter(k => k.startsWith('__reactContainer'));
-      if (versions.length > 1) console.warn('检测到多个 React 实例，请检查依赖收敛');
+      // 开发期断言全局只有一个 React 渲染器实例，双实例第一时间报警
+      // （React 内部 __reactContainer$xxx key 挂在 DOM 容器节点上而非 window，用 DevTools hook 的 renderers 检测）
+      const rendererCount = window.__REACT_DEVTOOLS_GLOBAL_HOOK__?.renderers?.size ?? 1;
+      if (rendererCount > 1) console.warn('检测到多个 React 实例，请检查依赖收敛');
     }
   }, []);
 }

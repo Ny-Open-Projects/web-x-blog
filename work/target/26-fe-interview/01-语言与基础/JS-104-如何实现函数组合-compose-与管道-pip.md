@@ -32,7 +32,7 @@ const pipeN = (...fns) => (...args) =>
   fns.reduce((acc, fn, i) => (i === 0 ? fn(...acc) : fn(acc)), args);
 const pow = (a, b) => a ** b;
 const double = (n) => n * 2;
-console.log(pipeN(pow, double)(2, 3)); // 18
+console.log(pipeN(pow, double)(2, 3)); // 16（pow(2,3)=8 → double(8)=16）
 
 // 异步管道：每个环节允许返回 Promise
 const pipeAsync = (...fns) => (x) =>

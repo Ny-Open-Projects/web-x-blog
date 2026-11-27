@@ -10,7 +10,7 @@ type: 面试题
 
 **答**：
 - postMessage 默认对数据做 structured clone（深拷贝），大数据（几 MB 的数组/对象）拷贝一次几十毫秒，主线程与 Worker 双向都卡
-- 函数/DOM 节点/Error 等不可克隆，静默丢失或报错（DataCloneError）
+- 函数/DOM 节点等不可克隆，静默丢失或报错（DataCloneError）；Error 对象自 2019 年起已可克隆（Chrome 74+/Firefox 84+/Safari 15.4+）
 - 加速手段一：Transferable 对象（ArrayBuffer/MessagePort/ImageBitmap）零拷贝转移所有权，传后原线程失效
 - 加速手段二：SharedArrayBuffer 共享内存，零拷贝共享读写（需要 Atomics 同步，且要求 COOP/COEP 头）
 - 工程建议：频繁大数据交互的场景用「SharedArrayBuffer + 帧号协议」或 Comlink 的代理模式降低心智负担

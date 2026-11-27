@@ -36,6 +36,11 @@ const envPlugin = {
       const text = await require('node:fs/promises').readFile(args.path, 'utf8');
       return { contents: `export default ${JSON.stringify(require('js-yaml').load(text))};`, loader: 'js' };
     });
+
+    // ④ onEnd：构建完成后拿结果统计（watch 模式下的增量回调点，须在插件 setup 内注册）
+    build.onEnd((result) => {
+      if (result.errors.length) console.error('build failed:', result.errors);
+    });
   },
 };
 
@@ -43,8 +48,6 @@ await esbuild.build({
   entryPoints: ['src/index.ts'],
   bundle: true, outfile: 'dist/index.js',
   plugins: [envPlugin],
-  // ④ onEnd：拿结果统计（watch 模式下的增量回调点）
-  plugins2: undefined,
 });
 // 限制小结：改不了 AST、没有 per-module render 钩子（rollup transform 的替代即 onLoad）；
 // go 二进制并发处理，速度是 babel 的 10-100x，生态换性能就是这个交易。

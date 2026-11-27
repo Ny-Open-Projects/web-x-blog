@@ -17,7 +17,8 @@ type: 笔试题
 ```javascript
 // v-memo="[item.id, item.checked]" 编译产物核心逻辑
 export function withMemo(memo, render, parent, anchor) {
-  const slot = parent.cache[parent.renderCacheIndex]; // 本组件的缓存数组槽
+  const slotIndex = parent.renderCacheIndex;         // 本组件的缓存数组槽下标
+  const slot = parent.cache[slotIndex];
   // 逐项比较依赖
   const hit = slot && memo.every((dep, i) => isSameVNodeTypeValue(dep, slot[i]));
   parent.renderCacheIndex++;
@@ -25,9 +26,8 @@ export function withMemo(memo, render, parent, anchor) {
   const vnode = render();            // 未命中：重渲染
   const newSlot = [...memo];         // 记录本轮依赖快照
   newSlot[vnode ? vnode.cacheIndex ?? memo.length : memo.length] = vnode;
-  parent.cache[cacheIndexOf(parent, slot)] = newSlot;
-  mount(vnode, parent, anchor);
-  return vnode;
+  parent.cache[slotIndex] = newSlot; // 写回本槽位
+  return vnode;                      // 交给外层 patch 挂载，不在 withMemo 里 mount（否则重复挂载）
 }
 function isSameVNodeTypeValue(a, b) { return a === b; } // 引用相等即跳过
 // 父组件更新时：renderCacheIndex 归零 + 遍历 dynamicChildren 前先过 withMemo

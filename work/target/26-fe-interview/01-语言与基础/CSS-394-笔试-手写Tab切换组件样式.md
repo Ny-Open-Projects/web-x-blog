@@ -27,9 +27,8 @@ type: 笔试题
   position: absolute; bottom: 0; left: 0;
   height: 2px; width: 0;
   background: var(--primary);
-  transform: translateX(var(--x)) scaleX(var(--w));
-  transform-origin: 0 50%;
-  transition: transform .25s var(--ease-out-quart);
+  transform: translateX(var(--x));
+  transition: transform .25s var(--ease-out-quart), width .25s var(--ease-out-quart);
 }
 .panel { animation: fade-in .2s; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } }
@@ -42,8 +41,7 @@ function activate(tab) {
     t.setAttribute('aria-selected', t === tab));
   const r = tab.getBoundingClientRect(), pr = tab.parentElement.getBoundingClientRect();
   ink.style.setProperty('--x', `${r.left - pr.left}px`);   // 位置
-  ink.style.setProperty('--w', `${r.width / 100}`);        // scaleX 归一
-  ink.style.width = `${r.width}px`;
+  ink.style.width = `${r.width}px`;                        // 宽度直接设值
 }
 // 键盘: 左右方向键移动 focus 并激活 (roving tabindex)
 list.addEventListener('keydown', (e) => {
@@ -55,7 +53,7 @@ list.addEventListener('keydown', (e) => {
 ```
 
 **评分点**：
-- 指示条用 transform（translate+scaleX）动画而非 left/width
+- 指示条位置用 transform（translateX）动画而非 left，宽度直接设 width（避免 width/scaleX 双重归一）
 - getBoundingClientRect 相对父容器偏移计算正确
 - ARIA tablist/tab/tabpanel + roving tabindex + 方向键
 - 面板淡入用 animation 而非 JS class 手动管理

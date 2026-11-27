@@ -15,7 +15,7 @@ type: 面试题
 ```javascript
 function decodeJWT(token) {
   const [h, p, s] = token.split('.');
-  const header = JSON.parse(atobURL(h)), payload = JSON.parse(atobURL(p));
+  const header = atobURL(h), payload = atobURL(p); // atobURL 内部已做 JSON.parse，返回对象
   // 验签：只允许预期算法
   if (!['HS256', 'RS256'].includes(header.alg)) throw new Error('alg 不在白名单');
   return payload; // { sub, exp, role } —— 明文可读，勿放敏感信息

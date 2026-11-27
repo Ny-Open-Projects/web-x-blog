@@ -30,12 +30,17 @@ async function sseFetch(url, onEvent, { lastId } = {}) {
       const raw = buf.slice(0, idx); buf = buf.slice(idx + 2);
       const ev = {};
       for (const line of raw.split('\n')) {
-        const [k, ...v] = line.split(': ');
-        if (k === 'id') ev.id = v.join(' ');
-        if (k === 'event') ev.event = v.join(' ');
-        if (k === 'data') ev.data = (ev.data ?? '') + v.join(' ');
+        const i = line.indexOf(':');                     // 按第一个冒号切分，值里的 ': ' 不受影响
+        if (i < 0) continue;
+        const k = line.slice(0, i);
+        let v = line.slice(i + 1);
+        if (v[0] === ' ') v = v.slice(1);                // 规范：只去掉冒号后紧随的一个空格
+        if (k === 'id') ev.id = v;
+        if (k === 'event') ev.event = v;
+        if (k === 'data') ev.data = (ev.data ?? '') + v + '\n'; // 多 data 行以 \n 连接（规范要求）
       }
-      onEvent(ev);                                     // 消费端可再队列节流
+      if (ev.data) ev.data = ev.data.replace(/\n$/, ''); // 分发前去掉结尾换行（规范要求）
+      onEvent(ev);                                       // 消费端可再队列节流
     }
   }
 }

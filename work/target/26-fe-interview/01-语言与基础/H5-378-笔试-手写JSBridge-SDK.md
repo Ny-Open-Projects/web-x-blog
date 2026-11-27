@@ -21,6 +21,7 @@ class JSBridge {
     window.__bridgeReceive = (raw) => this._receive(typeof raw === 'string' ? JSON.parse(raw) : raw);
   }
   call(module, action, params = {}, timeout = 10_000) {
+    if (!ALLOWED_HOSTS.includes(location.hostname)) return Promise.reject(new Error('bridge disabled on this host')); // 白名单校验：域外拒绝调用
     return new Promise((resolve, reject) => {
       const id = `cb_${++this.seq}_${Date.now()}`;
       const timer = setTimeout(() => { this.cbs.delete(id); reject(new Error(`bridge timeout: ${module}.${action}`)); }, timeout);
@@ -37,7 +38,11 @@ class JSBridge {
     clearTimeout(cb.timer); this.cbs.delete(id);
     ok ? cb.resolve(data) : cb.reject(new Error(data?.message || 'bridge error'));
   }
-  on(event, handler) { (this.events.get(event) ||= new Set()).add(handler); return () => this.events.get(event)?.delete(handler); }
+  on(event, handler) {
+    if (!this.events.has(event)) this.events.set(event, new Set()); // ||= 左侧不能是调用表达式，需先建集合
+    this.events.get(event).add(handler);
+    return () => this.events.get(event)?.delete(handler);
+  }
 }
 // Native 侧回调示例: evaluateJavascript("__bridgeReceive('...json...')")
 ```

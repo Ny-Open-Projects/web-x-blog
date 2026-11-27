@@ -12,7 +12,7 @@ type: 面试题
 - **模板顶层**：ref 自动解包（编译器对 setup 返回值做 isRef 判断 + 渲染时 unref）；**reactive 对象内部**的 ref 读写都自动解包（Proxy get/set trap 里处理）。
 - 边界 1：ref 放进**数组或原生集合**不解包——`[ref][0]`、`map.get('k')` 拿到的是 ref 对象本身（数组索引没有"属性访问 trap 可挂解包逻辑"的设计取舍）。
 - 边界 2：解构 reactive 之后的 ref 不会解包（已经离开了代理对象）；`shallowReactive` 的嵌套层也不解包。
-- 边界 3：props 传递时，子组件在 props 里拿到的是 ref **对象本身**，只在子组件模板顶层使用时才解包；事件里 `props.count + 1` 会出错，要 `.value`。
+- 边界 3：props 传递时，只有在 render 函数/h()/JSX 里**直传 ref 对象**，子组件在 props 里拿到的才是 ref **对象本身**；常见 SFC 写法 `:count="countRef"` 会在父模板顶层先解包，props.count 是普通值（此时再 `.value` 反而出错）。拿到 ref 本身的场景里，事件中 `props.count + 1` 会出错，要 `.value`。
 
 ```javascript
 // 简化实现，帮助理解自动解包的规则
@@ -52,7 +52,8 @@ console.log(list[0].__isRef, list[0].value); // true 5 —— 数组索引不解
 const { count: c2 } = reactive({ count }); // 解构
 console.log(c2.__isRef);                   // true —— 解构后是 ref 本身，要用 c2.value
 
-// props 场景：子组件里 props.count 是 ref 本身
+// props 场景（h()/JSX 直传 ref 时）：子组件里 props.count 是 ref 本身
+// SFC 模板 :count="countRef" 则在父模板顶层已解包，props.count 是普通值
 function childSetup(props) {
   // props.count + 1        // "[object Object]1" —— 对象参与运算，错
   return () => props.count.value + 1; // 正确（模板中 {{ count }} 会自动解包）

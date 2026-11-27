@@ -11,7 +11,7 @@ type: 面试题
 **答**：
 - 对象基本操作 6 个：get / set / has / deleteProperty / defineProperty / getOwnPropertyDescriptor。
 - 原型与枚举 3 个：getPrototypeOf / setPrototypeOf / ownKeys（Object.keys、for-in 的底层）。
-- 函数专属 3 个：apply / construct / 以及 targets 为函数时的调用拦截。
+- 函数专属 2 个：apply / construct（仅当 target 是函数时触发）。
 - 扩展控制 2 个：isExtensible / preventExtensions；13 种 trap 与 Reflect 的 13 个静态方法一一对应。
 
 ```javascript

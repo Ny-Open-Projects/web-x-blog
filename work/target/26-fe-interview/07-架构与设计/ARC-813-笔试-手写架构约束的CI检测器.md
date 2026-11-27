@@ -19,7 +19,7 @@ const MODULE_RULES = [
 ];
 const BANNED = [
   { pattern: /document\.write/, reason: 'XSS 风险', alternative: 'textContent' },
-  { pattern: /eval\(/, reason: '安全+性能', alternative: 'JSON.parse/Function 构造替代' },
+  { pattern: /eval\(/, reason: '安全+性能', alternative: 'JSON.parse（数据解析；new Function 与 eval 同危，勿用）' },
 ];
 
 function archConstraints(srcDir, changedFiles, exemptions) {

@@ -28,7 +28,7 @@ expectTypeOf<IsNever<string>>().toEqualTypeOf<false>();
 type OnlyString = { tag: "string"; value: string };
 function accept(x: OnlyString): void;
 // @ts-expect-error 数字字面量不是 string，此处必须报错；修复后此注释会提示未使用的 expect-error
-accept({ tag: "string", value: 1 } as never);
+accept({ tag: "string", value: 1 });
 ```
 
 ```mermaid

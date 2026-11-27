@@ -32,7 +32,7 @@ while ((m = zero.exec(s))) {
   if (m[0] === '') zero.lastIndex++;  // ★ 防御：手动推进
   if (++guard > 50) break;            // 双保险
 }
-// 输出 6 条：每个位置一个空匹配
+// 输出 4 条：位置 0~3 各一个空匹配（'abc' 共 4 个位置）
 
 // 非全局 exec：永远从头开始，lastIndex 不变
 const ng = /\d+/;

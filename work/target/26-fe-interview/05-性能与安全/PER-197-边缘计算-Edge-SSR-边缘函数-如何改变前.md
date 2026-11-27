@@ -22,12 +22,13 @@ export default {
     const url = new URL(request.url);
     const cache = caches.default;
 
-    // 1. 匿名骨架命中边缘缓存，0 回源
-    let res = await cache.match(request);
+    // 1. 匿名骨架命中边缘缓存，0 回源（缓存键只用 URL，带 Cookie 的登录请求必须跳过缓存查询，否则会串到匿名骨架）
+    const cookie = request.headers.get('Cookie');
+    let res = cookie ? undefined : await cache.match(request);
     if (res) return res;
 
     // 2. 边缘验签：JWT 就地验证，不回源查会话
-    const user = await verifyJwt(request.headers.get('Cookie'), env.SECRET);
+    const user = await verifyJwt(cookie, env.SECRET);
     res = new Response(renderShell({ nickname: user?.nickname ?? '游客' }), {
       headers: {
         'Content-Type': 'text/html',

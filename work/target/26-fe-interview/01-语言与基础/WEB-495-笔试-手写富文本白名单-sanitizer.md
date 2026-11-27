@@ -18,7 +18,7 @@ function sanitize(html) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const walk = (node) => {
     [...node.children].forEach(el => {
-      if (!ALLOWED.has(el.tagName)) { el.replaceWith(...el.childNodes); return; }
+      if (!ALLOWED.has(el.tagName)) { walk(el); el.replaceWith(...el.childNodes); return; } // 摘壳前先递归清洗保留的子内容
       // 白名单属性
       [...el.attributes].forEach(attr => {
         const ok =

@@ -36,12 +36,18 @@ function createStore(createState) {
 function create(createState) {
   const store = createStore(createState);
   const useStore = (selector = (s) => s, equalityFn = Object.is) => {
-    const getSnap = () => selector(store.getState());
-    // 简化: 每次渲染读 selector + 订阅比较
+    let lastState, lastSel, hasSel = false;   // 每个 hook 实例各自的缓存
     return useSyncExternalStoreShim(
       store.subscribe,
-      () => {                                   // 缓存 selector 结果防不稳定快照
-        lastSel = getSnap();
+      () => {
+        const nextState = store.getState();
+        if (!hasSel || nextState !== lastState) {
+          const nextSel = selector(nextState);
+          // equalityFn 相等 → 复用上次快照，防不稳定引用触发无关更新
+          if (!hasSel || !equalityFn(lastSel, nextSel)) lastSel = nextSel;
+          lastState = nextState;
+          hasSel = true;
+        }
         return lastSel;
       },
     );

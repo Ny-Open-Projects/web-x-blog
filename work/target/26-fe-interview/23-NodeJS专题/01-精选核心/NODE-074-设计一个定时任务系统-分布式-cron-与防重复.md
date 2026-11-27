@@ -20,15 +20,14 @@ const cronParser = require('cron-parser');
 const schedulerQueue = new Queue('scheduler', { connection: redisOpts });
 
 async function registerCron(name, cron, payload) {
-  // upsert：按 jobId 幂等注册，重启/多实例不重复
-  await schedulerQueue.upsertJobRepeatable(name, { pattern: cron, tz: 'Asia/Shanghai' });
-  await schedulerQueue.add(name, payload, { repeat: { pattern: cron }, jobId: name });
+  // upsert：幂等注册调度器，重启/多实例不重复（BullMQ v5 API，每轮触发自动生成带时间戳的 jobId，不会被去重）
+  await schedulerQueue.upsertJobScheduler(name, { pattern: cron, tz: 'Asia/Shanghai' }, { name, data: payload });
 }
 await registerCron('daily-report', '0 2 * * *', { type: 'report' });
 await registerCron('clean-expired', '*/10 * * * *', { type: 'clean' });
 
 new Worker('scheduler', async (job) => {
-  // BullMQ 保证同一 repeatable job 同一时刻只有一个 worker 在跑
+  // 注意：BullMQ 不做跨迭代互斥——repeatable job 每个触发点都会生成新 job，上一轮还在 active 时下一轮照样入队执行，防重叠需业务唯一键或分布式锁
   console.log(`执行 ${job.name}`, job.data);
   if (job.name === 'daily-report') await sendDailyReport();
   if (job.name === 'clean-expired') await cleanExpiredTokens();

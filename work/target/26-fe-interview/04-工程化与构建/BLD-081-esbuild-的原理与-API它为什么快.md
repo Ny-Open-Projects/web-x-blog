@@ -11,7 +11,7 @@ type: 面试题
 - 为什么快：Go 编译型语言 + 真多核并行（每文件一个 goroutine）；从零实现的编译器不做 AST 对象（用连续内存/二进制表示），解析、绑定、转换一次遍历完成；缓存友好的内存布局；依赖图并行分析。
 - 巨大收益的来源还有"先到者优势"：等价功能的 JS 工具链（babel/terser/webpack）串行执行多遍 AST。
 - 三大 API：transform（单文件转换，最常用）、build（项目构建，输出产物）、serve/buildSync/transformSync（同步或开发服务变体）。
-- 定位：转换与打包的速度之王；但生态扩展靠 Go 插件（弱），常被嵌入 Vite、tsup、ts-node 等做"重活"。
+- 定位：转换与打包的速度之王；但生态扩展靠 Go 插件（弱），常被嵌入 Vite、tsup、tsx 等做"重活"（ts-node 走的是 TypeScript 官方编译器，不用 esbuild）。
 
 ```javascript
 // esbuild API 三件套

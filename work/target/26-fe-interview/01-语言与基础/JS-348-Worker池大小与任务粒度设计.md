@@ -21,7 +21,7 @@ class WorkerPool {
     this.url = url; this.max = max; this.pool = []; this.queue = [];
   }
   async run(msg, transfer = []) {
-    if (!this.pool.length && this.pool.length + this.queue.length < this.max)
+    if (this.pool.length < this.max && !this.pool.some(w => !w.busy)) // 无空闲且未达上限才扩容
       this.pool.push(this._spawn());
     const w = this.pool.find(w => !w.busy) || await new Promise(r => this.queue.push(r));
     if (!w) return this.run(msg, transfer);

@@ -102,12 +102,13 @@ function lazyLoadImages({ selector = 'img[data-src]', rootMargin = '200px', onEr
   if (typeof IntersectionObserver === 'undefined') {
     // —— 降级：scroll + rAF 节流 + rect 判定 ——
     const imgs = [...document.querySelectorAll(selector)];
+    const margin = parseInt(rootMargin, 10) || 0;   // 只取单值 px，保证与 IO 路径提前量一致
     let ticking = false;
     const check = () => {
       ticking = false;
       const vh = window.innerHeight || document.documentElement.clientHeight;
       for (let i = imgs.length - 1; i >= 0; i--) {
-        if (imgs[i].getBoundingClientRect().top < vh + 200) {  // 提前 200px
+        if (imgs[i].getBoundingClientRect().top < vh + margin) {  // 与 rootMargin 同值
           load(imgs[i]);
           imgs.splice(i, 1);                // 加载过就出队
         }
@@ -314,14 +315,19 @@ class ExposureTracker {
     if (this.timer) return;
     this.timer = setTimeout(() => this.flush(), this.flushInterval);
   }
-  flush(useBeacon = false) {
+  async flush(useBeacon = false) {
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
     if (!this.queue.length) return;
-    const batch = this.queue.splice(0);     // 先取出再发，失败可回填
-    if (useBeacon && navigator.sendBeacon) {
-      navigator.sendBeacon('/api/exposure', new Blob([JSON.stringify(batch)], { type: 'application/json' }));
-    } else {
-      this.report?.(batch);
+    const batch = this.queue.splice(0);     // 先取出再发
+    try {
+      if (useBeacon && navigator.sendBeacon) {
+        const ok = navigator.sendBeacon('/api/exposure', new Blob([JSON.stringify(batch)], { type: 'application/json' }));
+        if (!ok) this.queue.unshift(...batch);          // 入队失败，回填等下次
+      } else {
+        await this.report?.(batch);
+      }
+    } catch {
+      this.queue.unshift(...batch);                     // 上报失败，回填重试
     }
   }
   observe(selector) {
@@ -385,7 +391,8 @@ function parseURL(input, base) {
   };
 }
 
-// parseURL('../detail?id=1', 'https://ex.com/list/page').resolve('./x') → 'https://ex.com/list/x'
+// parseURL('../detail?id=1', 'https://ex.com/list/page').resolve('./x') → 'https://ex.com/x'
+// 注意 resolve 基于已解析的 href（/detail?id=1），不是原始 base；要得到 /list/x 须用原始 base 直接 new URL
 ```
 
 **必须覆盖的边界**：
@@ -402,7 +409,7 @@ function parseURL(input, base) {
 1. `new URL('//cdn.com/a.js', 'https://ex.com')` 得到什么？→ `https://cdn.com/a.js`，协议相对 URL 会继承 base 的协议。
 2. `searchParams.set` 和 `append` 的区别？→ `set` 覆盖同名键（只留一个），`append` 追加（变数组）；批量改写时必须先 `delete` 否则会残留旧值。
 3. hash 路由和 history 路由怎么选？→ hash 不需要服务端配置、兼容老浏览器，但 URL 丑且 SEO 差；history 需要服务端 fallback 到 `index.html`，URL 干净、可做 SSR。
-4. 分享链接里怎么带数组？→ 优先 `?tag=a&tag=b`（标准、可被 `getAll` 读取）；逗号分隔更短，但值本身含逗号时会歧义，必须约定转义。
+4. 分享链接里怎么带数组？→ 优先 `?tag=a&tag=b`（标准、可被 `getAll` 读取）；逗号分隔更短，但值本身含逗号时会歧义。注意 `getAll` 返回的是**已解码**值，`%2C` 会在拆分前就变成逗号、起不到转义作用，要支持含逗号的值只能改为从 `u.search` 原文按未解码串切分，或干脆约定「含逗号的值一律走多参形式」。
 
 ## 其余 6 题速查
 
@@ -426,7 +433,7 @@ function deepEqual(a, b) {
 ```javascript
 function parseQuery(url) {
   const qs = url.split('?')[1]?.split('#')[0] || '';   // 先剔除 hash
-  const out = {};
+  const out = Object.create(null);                     // 空原型：key in out 不命中原型链，__proto__ 也不会改原型
   for (const pair of qs.split('&')) {
     if (!pair) continue;
     const idx = pair.indexOf('=');                     // 值里可能有 =（base64）
@@ -509,9 +516,13 @@ class DB {
   }
   async get(name, key) { return req2p((await this.store(name)).get(key)); }
   async put(name, value) {
-    const os = await this.store(name, 'readwrite');
-    await req2p(os.put(value));
-    return value;                                     // put 成功需等事务 commit 才真正落盘
+    const db = await this.ready;
+    return new Promise((resolve, reject) => {          // 只等 request success 可能回滚后误判成功
+      const tx = db.transaction(name, 'readwrite');
+      tx.objectStore(name).put(value);
+      tx.oncomplete = () => resolve(value);            // 事务 commit 才算真正落盘
+      tx.onerror = tx.onabort = () => reject(tx.error);
+    });
   }
   async page(name, { limit = 20, after = null, index = null } = {}) {
     const os = await this.store(name);

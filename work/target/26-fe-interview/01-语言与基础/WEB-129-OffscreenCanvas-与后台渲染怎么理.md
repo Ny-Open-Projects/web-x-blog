@@ -9,7 +9,7 @@ type: 面试题
 ## WEB-129：OffscreenCanvas 与后台渲染怎么理解？
 **答**：
 - `canvas.transferControlToOffscreen()` 把画布控制权交给 Worker：绘制逻辑在 Worker 线程跑，主线程只负责展示——重绘动画不再挤占主线程。
-- OffscreenCanvas 在 Worker 中可用完整 2D/WebGL 上下文，配合 `requestAnimationFrame`（Worker 中也可用）实现主线程繁忙时动画不掉帧。
+- OffscreenCanvas 在 Worker 中可用完整 2D/WebGL 上下文（Worker 中没有 `requestAnimationFrame`，用 `setTimeout`/`setInterval` 或主线程 rAF 通知 Worker 重绘），实现主线程繁忙时动画不掉帧。
 - 更广的"后台渲染"还包括 Service Worker 里的图片处理、Web Worker 池做像素级计算，共性是"渲染/计算与交互线程解耦"。
 - 注意：控制权转移后主线程不能再 getContext 该画布；Safari 对 OffscreenCanvas 的支持成熟度需检查。
 

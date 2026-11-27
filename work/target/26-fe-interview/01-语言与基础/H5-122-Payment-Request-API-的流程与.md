@@ -16,8 +16,9 @@ type: 面试题
 
 ```javascript
 const methods = [
-  { supportedMethods: 'basic-card' },                       // 通用卡
-  // { supportedMethods: 'https://apple.com/apple-pay' },   // Apple Pay 配置对象
+  { supportedMethods: 'https://google.com/pay', data: { environment: 'PRODUCTION' } },  // Google Pay（URL 型 method）
+  // { supportedMethods: 'https://apple.com/apple-pay', data: { ... } },  // Apple Pay 配置对象
+  // 注：basic-card 已在 Chrome 96 废弃、Chrome 100 起移除，现网不可再用
 ];
 
 const details = {

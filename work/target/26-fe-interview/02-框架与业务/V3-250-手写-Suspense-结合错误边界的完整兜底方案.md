@@ -15,7 +15,7 @@ type: 笔试题
 - 三态回调齐全且异常时 error 面板可手动重试
 
 ```javascript
-import { defineComponent, ref, h } from 'vue';
+import { defineComponent, ref, h, onErrorCaptured, resolveComponent } from 'vue';
 export const AsyncBoundary = defineComponent({
   name: 'AsyncBoundary',
   props: { maxRetry: { type: Number, default: 2 } },
@@ -28,8 +28,9 @@ export const AsyncBoundary = defineComponent({
     onErrorCaptured((err) => {
       emit('error', err);
       if (retriable(err) && errors.value < props.maxRetry) {
+        const delay = 2 ** errors.value * 500; // 指数退避：500ms/1s（按自增前的次数计算）
         errors.value++;
-        setTimeout(retry, 2 ** errors.value * 500); // 指数退避：500ms/1s
+        setTimeout(retry, delay);
         return false;                                // 阻断冒泡，本边界消化
       }
       return true; // 超限继续上抛到全局兜底

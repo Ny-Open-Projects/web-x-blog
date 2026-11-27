@@ -41,7 +41,7 @@ async function bench(concurrency, maxOldSpace) {
   }
 })();
 // 结论模板：16C runner 上 turbo --concurrency=8 最快（更高并发 Terser 内存争用反降速）
-// 单 job 内存峰值 3.2GB → 选 4C8G 规格 × 3 并发 job，机器利用率 74%
+// 单 job 内存峰值 3.2GB → 选 4C8G 规格 × 2 并发 job（6.4GB / 8GB，利用率 80%，贴着 0.8 上限）
 ```
 
 ## 追问（补充）

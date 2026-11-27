@@ -22,7 +22,7 @@ Promise.resolve().then(() => console.log('micro-plain'));
 console.log('sync-last');
 ```
 ```
-输出：sync-in-async sync-last micro-plain micro-after-await macro
+输出：sync-in-async sync-last micro-after-await micro-plain macro
 解释：
 - async 函数体内 await 前的代码同步执行
 - await 后的代码是微任务；setTimeout(0) 是宏任务
@@ -32,7 +32,7 @@ console.log('sync-last');
 ```
 
 **评分点**：
-- 完整顺序：同步 → 微任务（plain 与 await 后的顺序按注册序）→ 宏任务
+- 完整顺序：同步 → 微任务（await 语句处 continuation 即入队，早于其后注册的 .then，故 micro-after-await 先于 micro-plain）→ 宏任务
 - await 后代码进入微任务的机制
 - setTimeout 0 的 4ms 钳制知识
 - 「微任务排空优先于宏任务」的一句话总结

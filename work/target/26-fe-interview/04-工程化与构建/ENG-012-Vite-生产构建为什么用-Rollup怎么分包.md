@@ -43,5 +43,5 @@ export default defineConfig({
 **追问**：
 
 1. vendor 拆太细为什么更慢？→ 请求数上升，共享模块被复制进多个 chunk 重复下载，单 chunk 命中率也不一定更高。
-2. `manualChunks` 和 `splitVendorChunkPlugin` 怎么选？→ 后者自动拆 node_modules 省事但粗，前者可控但要维护映射。
+2. `manualChunks` 和 `splitVendorChunkPlugin` 怎么选？→ 后者自 Vite 5.1 起已废弃（仅存量旧项目可用，自动拆 node_modules 省事但粗），新项目一律用 manualChunks：可控但需维护映射。
 3. 怎么确认分包生效？→ 看 dist 与 chunk 报告，确认业务 chunk 里没有 react 源码。

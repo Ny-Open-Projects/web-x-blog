@@ -18,6 +18,8 @@ type: 面试题
 import { createSSRApp } from "vue";
 import { renderToNodeStream } from "vue/server-renderer";
 import { createApp } from "./app"; // 工厂函数：每次请求创建独立实例
+// 注意：renderToNodeStream 仅在 vue/server-renderer 的 CJS 构建可用；
+// ESM/Vite 环境请改用 pipeToNodeWritable(input, context, res)
 
 app.get("*", (req, res) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");

@@ -23,7 +23,7 @@ await db.transaction(async (tx) => {
   for (const b of batches) {
     const use = Math.min(b.remain, need);
     await tx.query('UPDATE point_batches SET remain = remain - $1 WHERE id = $2', [use, b.id]);
-    await tx.insert('point_ledger', { batchId: b.id, delta: -use, idemKey });   // 流水幂等
+    await tx.insert('point_ledger', { batchId: b.id, delta: -use, idemKey: idemKey + ':' + b.id });   // 流水幂等（每批次一条流水，幂等键按批次区分，避免同请求多批次撞唯一索引）
     need -= use; if (need === 0) break;
   }
   if (need > 0) throw new Error('INSUFFICIENT');        // 整体回滚

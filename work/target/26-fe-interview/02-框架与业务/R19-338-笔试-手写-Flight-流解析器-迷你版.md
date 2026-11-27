@@ -28,7 +28,9 @@ function parseFlight(lines) {
   }
   const root = { value: null }
   for (const line of lines) {
-    const [id, json] = line.split(':')
+    const idx = line.indexOf(':')
+    const id = line.slice(0, idx) // id 可能是 hex 形式（如 "1f"）
+    const json = line.slice(idx + 1) // JSON 负载内含冒号，不能 split(':')
     pool.set(id, deepResolve(JSON.parse(json)))
     if (id === '0') root.value = pool.get('0') // 约定根块
   }

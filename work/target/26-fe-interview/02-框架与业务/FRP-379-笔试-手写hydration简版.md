@@ -18,7 +18,7 @@ export function hydrate(vnode, dom) {
     // mismatch: 重建该子树
     const rebuilt = document.createElement(vnode.type);
     dom?.replaceWith(rebuilt);
-    mount(vnode, rebuilt.parentElement);
+    mount(vnode, rebuilt);   // 挂进重建出的节点本身（挂 parentElement 会多出一个兄弟空壳）
     return;
   }
   const el = (vnode.el = dom);

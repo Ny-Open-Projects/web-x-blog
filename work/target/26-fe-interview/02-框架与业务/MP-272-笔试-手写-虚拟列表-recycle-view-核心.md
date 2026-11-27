@@ -15,12 +15,13 @@ Page({
   data: { visible: [], paddingTop: 0, paddingBottom: 0, scrollTop: 0 },
   list: [], // 全量数据（逻辑层内存）
   _timer: null,
+  _viewH: 0, // scroll-view 可视区高度（onReady 时用 createSelectorQuery 实测并缓存）
   onScroll(e) {
     if (this._timer) return
     this._timer = setTimeout(() => {
       this._timer = null
       const st = e.detail.scrollTop
-      const viewH = e.detail.scrollHeight // 或取窗口高度缓存
+      const viewH = this._viewH // 不能用 e.detail.scrollHeight（那是内容总高度，会使窗口计算失效）
       const start = Math.max(0, Math.floor(st / ROW_H) - 5)
       const count = Math.ceil(viewH / ROW_H) + 10
       const visible = this.list.slice(start, start + count).map((item, i) => ({ ...item, index: start + i }))

@@ -19,14 +19,15 @@ type: 面试题
 function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
   const rows = [];
   let line = '';
+  let truncated = false;
   for (const ch of text) {
     if (ctx.measureText(line + ch).width > maxWidth) {
       rows.push(line); line = ch;
-      if (rows.length === maxLines) break;
+      if (rows.length === maxLines) { truncated = true; break; }
     } else line += ch;
   }
   if (rows.length < maxLines) rows.push(line);
-  if (rows.length === maxLines && text.includes(rows.at(-1)) === false) {
+  if (truncated) {
     let last = rows[maxLines - 1];
     while (ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
     rows[maxLines - 1] = last + '…';

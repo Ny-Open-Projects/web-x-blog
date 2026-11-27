@@ -34,7 +34,7 @@ setInterval(async () => {
   const got = await redis.set('lock:outbox-relay', '1', 'PX', 50_000, 'NX');
   if (!got) return;
   const rows = await db.query(
-    'SELECT * FROM outbox WHERE status = 0 AND next_retry_at <= NOW() LIMIT 100');
+    'SELECT * FROM outbox WHERE status = 0 AND (next_retry_at IS NULL OR next_retry_at <= NOW()) LIMIT 100');   // 首次投递 next_retry_at 为 NULL，也要扫到
   for (const row of rows) {
     try {
       await mq.publish('order.events', row.payload);

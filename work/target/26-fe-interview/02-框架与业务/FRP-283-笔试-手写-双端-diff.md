@@ -28,10 +28,11 @@ function twoWayDiff(oldC, newC) {
   map.forEach(idx => result.unmount.push(oldC[idx]))
   return result
 }
-// 反转 [a,b,c] → [c,b,a]：头头不中，尾尾不中，旧尾→新头三次匹配 → moves 0（指针交换）
+// 反转 [a,b,c] → [c,b,a]：头头不中、尾尾不中，进入「旧头→新尾」循环连续匹配 3 次
+// → moves 3（旧节点全部复用，unmount/mount 均为空；注意 3 元素反转最少也需 2 次移动，零移动不可能）
 ```
 **评分点**：
 - 四组指针匹配顺序正确（头头/尾尾/旧头新尾/旧尾新头）。
 - 中间乱序 Map 兜底。
 - 未匹配新节点 mount、未匹配旧节点 unmount。
-- 反转场景零移动断言。
+- 反转场景断言：unmount/mount 为空（旧节点全部复用），moves 为 3 次前插记录。

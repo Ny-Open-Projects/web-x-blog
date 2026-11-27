@@ -43,8 +43,9 @@ async function getProductPageData(id: string) {
   };
 }
 
-export default async function ProductPage({ params }: { params: { id: string } }) {
-  const { product, reviews, recommendations } = await getProductPageData(params.id);
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;            // Next.js 15+ params 是 Promise，需 await 后取值
+  const { product, reviews, recommendations } = await getProductPageData(id);
   return (
     <>
       <ProductInfo data={product} />       {/* 纯展示，留在服务端 */}

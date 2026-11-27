@@ -14,7 +14,11 @@ type: 面试题
 - 也可以配合 throw promise 的旧式 Suspense 数据源无缝替换。
 
 ```jsx
-import { use, Suspense } from 'react';
+import { use, Suspense, cache } from 'react';
+
+// Promise 必须在组件外或缓存层创建（模块级变量、cache() 等）——
+// 直接写在组件体里每次渲染都会重新 fetch，导致无限 suspend
+const getComments = cache(() => fetchComments());
 
 function Comments({ commentsPromise }) {
   // promise 未完成时组件挂起，完成后自动恢复渲染
@@ -29,9 +33,7 @@ function Comments({ commentsPromise }) {
 }
 
 export default function Page() {
-  // 注意：Promise 要在组件外或缓存层创建（模块级变量、cache()、Suspense 缓存等），
-  // 直接写在组件体里每次渲染都会重新 fetch，导致无限 suspend
-  const commentsPromise = fetchComments();
+  const commentsPromise = getComments();
   return (
     <Suspense fallback={<p>评论加载中...</p>}>
       <Comments commentsPromise={commentsPromise} />

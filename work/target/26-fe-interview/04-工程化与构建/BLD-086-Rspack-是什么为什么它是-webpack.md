@@ -27,9 +27,8 @@ module.exports = {
     ],
   },
   optimization: { splitChunks: { chunks: 'all' } },
-  plugins: [new (require('@rspack/core').HtmlPlugin)()],
+  plugins: [new (require('@rspack/core').HtmlRspackPlugin)()], // HTML 插件（旧版 builtins.html 已废弃，官方推荐迁移到 HtmlRspackPlugin）
   builtins: {
-    html: [{ template: './index.html' }], // 内建 html 插件
     minifyOptions: { minifyJS: true },
   },
 };

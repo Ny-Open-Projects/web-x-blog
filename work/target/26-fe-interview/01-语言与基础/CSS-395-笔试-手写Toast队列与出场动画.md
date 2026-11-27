@@ -43,7 +43,10 @@ function toast(msg) {
   const el = Object.assign(document.createElement('div'), { className: 'toast', textContent: msg });
   box.append(el);
   while (box.children.length > 5) box.firstElementChild.remove(); // 上限
-  setTimeout(() => el.remove(), 3000);
+  // 出场动画完成才移除 DOM；hover 暂停动画时不会触发 animationend，自动消失同步暂停
+  el.addEventListener('animationend', (e) => {
+    if (e.animationName === 'out') el.remove();
+  });
 }
 ```
 

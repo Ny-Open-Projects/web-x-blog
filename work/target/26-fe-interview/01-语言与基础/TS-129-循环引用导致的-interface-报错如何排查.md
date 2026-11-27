@@ -13,12 +13,16 @@ type: 面试题
 - 排查手段：把 type alias 换成 interface（属性位置可以引用环）、把相互引用抽到公共文件打破模块环、给常量显式标注类型切断推断环。
 
 ```typescript
-// 反例一：type alias 自循环立即求值，报 circularly references itself
-// type Json = string | number | Json[] | { [k: string]: Json }; // 需要用 interface 打破
+// 反例一：type alias 只有在"立即求值"位置的循环才报 circularly references itself
+// TS 3.7 起数组元素/对象属性位置的递归 alias 已合法：
+type Json = string | number | Json[] | { [k: string]: Json }; // ✓ 合法，无需 interface 打破
+// 真正报错的是立即求值位置的循环：
+// type A = A;                                        // ✗ 'A' circularly references itself
+// type Foo<T> = T extends Foo<infer U> ? U : never;  // ✗ 泛型环同样立即求值报错
 
-// 正解：interface 属性位置允许引用自身
-interface Json {
-  value: string | number | boolean | Json[] | { [k: string]: Json };
+// 正解：interface 属性位置允许引用自身（惰性解析）
+interface JsonObject {
+  value: string | number | boolean | JsonObject[] | { [k: string]: JsonObject };
 }
 
 // 反例二：推断环

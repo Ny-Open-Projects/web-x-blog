@@ -37,11 +37,11 @@ async function wtStreamingPlayer(url, videoRenderer) {
     }
   })();
 
-  // 3. 断线恢复：session ID 支持 0-RTT 重连
+  // 3. 断线恢复：0-RTT 由底层 QUIC 会话恢复自动完成（JS 侧拿不到会话标识）
   wt.closed.then((info) => console.log('closed', info));
   wt.closed.catch((e) => {
     console.warn('连接异常', e);
-    reconnectWithSessionId(wt.sessionId); // 0-RTT 恢复
+    reconnectWithToken(resumeToken); // 应用层自生成的断线续传 token，非 WebTransport API
   });
 }
 ```

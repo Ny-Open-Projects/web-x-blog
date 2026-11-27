@@ -10,7 +10,7 @@ type: 笔试题
 **答**：
 - 更新是异步批处理：改数据只把渲染 job 放进 queue（Set 天然去重），并用 Promise.then 注册一次 flush，同一轮内改 N 次只渲染 1 次。
 - nextTick 返回 flush 完成后的 Promise，保证回调执行时 DOM 已更新；多个 nextTick 按注册顺序排队。
-- flushing 标志区分当前批次：flush 期间新入队的 job 属于下一轮，保证本批次快照稳定。
+- flushing 标志区分当前批次：flush 期间新入队的 job 会被本轮继续处理（Set 的 forEach 会遍历迭代期间新增的项），只把排在 flush 之后的新 flush 注册拦掉。
 - 兼容层可以口述：优先 Promise.then，降级 MutationObserver 再降级 setTimeout；源码还会按组件 uid 排序保证父先子后。
 
 ```javascript
@@ -20,8 +20,8 @@ let flushing = false;
 const resolvedPromise = Promise.resolve();
 
 function queueJob(job) {
-  // flushing 中新增的 job 交给下一轮，保证本次 flush 的快照稳定
-  if (!flushing) queue.add(job);
+  // flushing 中也允许入队：Set.forEach 会继续遍历新加的 job（与 Vue 源码一致），job 不会丢
+  queue.add(job);
   scheduleFlush();
 }
 

@@ -27,6 +27,7 @@ interface MonitorContext {
 
 class Monitor {
   private buffer: MonitorEvent[] = [];
+  private hooks: ((e: MonitorEvent) => MonitorEvent | null)[] = [];  // beforeReport 过滤钩子
   constructor(private ctx: MonitorContext) {}
   install(...plugins: MonitorPlugin[]) { plugins.forEach(p => { try { p.setup(this.ctx); } catch { /* 静默 */ } }); }
 

@@ -20,7 +20,7 @@ type: 面试题
   touch-action: manipulation;
 }
 .carousel {
-  /* 滑动场景精确声明：仅水平滑动交给浏览器 */
+  /* 滑动场景精确声明：仅纵向滚动交给浏览器，横向手势留给 JS（如轮播切换） */
   touch-action: pan-y;
 }
 ```

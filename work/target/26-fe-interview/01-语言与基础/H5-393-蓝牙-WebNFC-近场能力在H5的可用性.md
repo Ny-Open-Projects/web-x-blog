@@ -9,7 +9,7 @@ type: 面试题
 ## H5-393：蓝牙与 Web NFC：近场能力在 H5 的可用性边界
 
 **答**：
-- Web Bluetooth（BLE）：Chrome 系支持（iOS Safari 不支持），只支持 GATT 设备（手环/传感器），需要用户手势触发 requestDevice 弹授权——App 内 WebView 通常不透传，需桥
+- Web Bluetooth（BLE）：Chrome 系支持（iOS 上所有浏览器均不支持——iOS 各浏览器均基于 WebKit），只支持 GATT 设备（手环/传感器），需要用户手势触发 requestDevice 弹授权——App 内 WebView 通常不透传，需桥
 - Web NFC：仅 Android Chrome 支持且需 NFC 芯片，NDEFReader 读标签；iOS 走原生桥（CoreNFC）——H5 场景能力碎片化严重
 - 架构建议：能力探测 + 双通道实现（Web API 可用走 Web API，否则桥调原生），对业务层暴露统一接口——「能力注册表」模式
 - 安全约束：蓝牙/NFC 都要求 HTTPS + 用户手势 + 每次会话授权（无持久授权），批量操作要处理授权中断

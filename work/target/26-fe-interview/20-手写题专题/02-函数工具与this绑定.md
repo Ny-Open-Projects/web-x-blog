@@ -15,8 +15,8 @@ type: 笔试题
 | 层级 | 题目 | 面试要求 |
 |---|---|---|
 | L1 必会 | call/apply/bind / new / instanceof / 防抖 / 节流 / once | 5 分钟内写对，不看提示 |
-| L2 进阶 | 防抖节流合并可配置 / 柯里化含占位符 / compose / EventEmitter | 15 分钟内写对，边界边说边补 |
-| L3 深水 | 防抖边界大全（maxWait/flush）/ memoize 缓存策略 / 惰性函数 | 讲清取舍、失效场景与替代方案 |
+| L2 进阶 | 防抖节流合并可配置 / compose / EventEmitter / memoize / 惰性函数 | 15 分钟内写对，边界边说边补 |
+| L3 深水 | 防抖边界大全（maxWait/flush）/ 柯里化含占位符 | 讲清取舍、失效场景与替代方案 |
 
 判断是否真的会：不看答案写出 `bind` 并说明「`new` 调用时 this 为什么不是绑定的对象」；写出防抖后主动补 `cancel`，并说出 `immediate` 模式下为什么 `cancel` 必须把 timer 置空。这两点能说清，L1 就稳了。
 
@@ -91,7 +91,7 @@ Function.prototype.myBind = function (ctx, ...preset) {
 - **原始值装箱** → `myCall(1)` 时 `Object(1)` 才让 `Number.prototype` 上的方法可用；严格模式下原生 call 不装箱，这是加分讨论点。
 - **Symbol 做 key** → 字符串 key 有覆盖风险（对象恰好有同名属性）；且 `Symbol` 属性不会被 `Object.keys` 枚举，污染面更小。
 - **必须清理** → `finally` 里 `delete`，否则宿主对象上多一个不可见函数，长生命周期对象会累积。
-- **apply 参数校验** → 非数组要抛错，null/undefined 视为空参数（与原生一致）。
+- **apply 参数校验** → null/undefined 视为空参数；原生 apply 实际接受任意 array-like（字符串、`{length}` 对象），本实现只认真数组是面试用简化，不可称"与原生一致"。
 - **bind 的 new 优先级** → `new (fn.bind(obj))()` 中 this 是实例而非 `obj`；这是 bind 最容易错的地方。
 - **bind 原型链** → 手动 `Object.create(fn.prototype)`，否则 `instanceof` 失效、原型方法拿不到。
 - **预设参数拼接** → `bind(obj, 1)(2)` 等价 `fn.call(obj, 1, 2)`，顺序是预设在前。
@@ -144,7 +144,7 @@ function debounce(fn, wait, { immediate = false } = {}) {
 - **immediate 的"恢复"** → 静默期内连续触发全部丢弃，静默期过后再触发才重新立即执行；靠 `timer` 是否为空来判断。
 - **timer 置空** → 定时器回调里 `timer = null`，否则 `immediate` 只生效一次；`cancel` 里同样要置空。
 - **cancel** → 清 timer + 置空 + （可选）暴露 `pending()` 查询状态；Vue/React 卸载时必须调用，否则回调仍会跑。
-- **执行顺序** → `callNow` 的判断必须在 `clearTimeout` **之前**，否则永远拿不到"静默期第一次"。
+- **执行顺序** → `callNow` 的判断必须在**新 `setTimeout` 重新赋值 `timer` 之前**；挪到 `clearTimeout` 之后不影响判断（clearTimeout 不会置空变量），放到赋值之后才会失效。
 
 **追问链**：
 
@@ -237,7 +237,7 @@ function throttleDebounce(fn, wait, {
 
 **追问链**：
 
-1. `maxWait` 的本质是什么？→ 给防抖加一个"最大延迟"上限，等价于「防抖的 leading 边沿被节流约束」。lodash 的实现里 `maxWait` 会复用同一个定时器，用 `maxWait - (now - lastInvoke)` 与 `wait - (now - lastInvoke)` 取小。
+1. `maxWait` 的本质是什么？→ 给防抖加一个"最大延迟"上限，等价于「防抖的 leading 边沿被节流约束」。lodash 的实现里 `maxWait` 会复用同一个定时器，用 `maxWait - (now - lastInvokeTime)`（距上次**真正执行**）与 `wait - (now - lastCallTime)`（距上次**调用**）取小——两个时间基点不同，别都写成 `lastInvoke`。
 2. 什么时候必须用 `flush`？→ 输入框失焦、表单提交、组件卸载前——否则最后一次输入还没触发就被销毁，数据丢了。
 3. 防抖 + 节流能不能都用 `requestAnimationFrame` 替代？→ 滚动/动画类用 rAF 更贴合帧率（见 [HW-116]），但输入搜索、接口调用不能用 rAF（帧率不等于业务节奏）。
 4. 为什么不用 `Date.now()` 而用 `performance.now()`？→ 系统时间被改（NTP 校时、用户手动改）会让 `Date.now()` 跳变，导致节流窗口异常；`performance.now()` 单调递增，更可靠。
@@ -256,10 +256,11 @@ function curry(fn, arity = fn.length) {
   if (typeof fn !== 'function') throw new TypeError('fn must be a function');
 
   return function curried(...args) {
+    const ctx = this; // 捕获首次调用的 this；链式 next 是独立调用，不会透传
     // 1. 参数够数且没有占位符 → 真正执行（多余参数丢弃，与原生语义一致）
     const enough = args.length >= arity;
     const hasHole = args.slice(0, arity).includes(PLACEHOLDER);
-    if (enough && !hasHole) return fn.apply(this, args.slice(0, arity));
+    if (enough && !hasHole) return fn.apply(ctx, args.slice(0, arity));
 
     // 2. 否则返回收集器，等待下一批参数
     return function next(...more) {
@@ -271,7 +272,7 @@ function curry(fn, arity = fn.length) {
       }
       // 剩下的新参数追加到尾部
       while (cursor < more.length) merged.push(more[cursor++]);
-      return curried.apply(this, merged);
+      return curried.apply(ctx, merged);
     };
   };
 }
@@ -288,8 +289,8 @@ curry.placeholder = PLACEHOLDER;
 - **占位符补位而非追加** → `curried(_, 2)(1)(3)`：第一次留下坑位，第二次的 1 要填到下标 0，而不是变成 `[_, 2, 1]`。
 - **参数够了但还有占位符** → 继续返回收集器，不能执行（否则 `fn(undefined, 2, 3)` 静默算错）。
 - **多轮补参** → 每次合并后递归回 `curried`，而不是只在两层里处理；`curried(_, _, _)(1)(2)(3)` 也要成立。
-- **`fn.length` 的局限** → 默认参数、剩余参数、解构参数都不计入 `length`；如 `(a, b = 1) => {}` 的 length 是 1，柯里化会少收一个参数。解决：显式传 `arity`。
-- **this 透传** → `curried.apply(this, ...)`，方法柯里化时 this 不能丢。
+- **`fn.length` 的局限** → 默认参数（及其后）、剩余参数不计入 `length`；解构参数按 1 个计入（无法反映内部字段数）。如 `(a, b = 1) => {}` 的 length 是 1，柯里化会少收一个参数。解决：显式传 `arity`。
+- **this 透传** → 需在 `curried` 开头 `const ctx = this` 显式捕获首次调用的 this，再用 `fn.apply(ctx, ...)` / `curried.apply(ctx, ...)`；链式 `next` 是独立调用、`this` 为 undefined，不捕获就会丢。
 - **多余参数** → 传统柯里化丢弃多余参数；如果业务需要「全部收集」，去掉 `slice(0, arity)`。
 - **占位符唯一性** → 用 `Symbol` 而不是 `'_'` 字符串，避免用户真的想传下划线字符。
 
@@ -334,7 +335,7 @@ const composeAsync = (...fns) => input =>
 - **首个函数可多参** → 严格 compose 只有最右（pipe 最左）的函数能接收多参，其余都是单参；上面的 `(...args)` 实现让最外层保留多参能力。
 - **空组合** → 返回恒等函数，而不是 `undefined`（否则链式调用崩）。
 - **非函数入参** → 提前抛 `TypeError`，别等到运行时 `fn is not a function`。
-- **this 语义** → 组合后的函数被当作方法调用时，`this` 应该传给谁？通常是第一个执行的函数，实现里用普通函数保留 this 更严谨。
+- **this 语义** → 组合后的函数被当作方法调用时，`this` 应该传给谁？通常是第一个执行的那个（compose 的最右、pipe 的最左）。本卡用箭头函数实现，`this` 是词法的（取定义处），并不透传；要保留动态 `this` 得把最内层写成普通函数再 `apply`，或者明确声明「compose 不携带 this」（lodash `flow` 就是这么做的），别含糊。
 - **异步错误传播** → `composeAsync` 里 reject 会跳过后续 `.then`，但要保证错误原样抛出，不要吞掉。
 - **中间件顺序** → Koa/Redux 的中间件是 `compose` 语义（后注册的先执行内层），理解这题就能理解 `next()` 的洋葱模型。
 
@@ -636,7 +637,7 @@ function debounceFull(fn, wait, { leading = false, trailing = true, maxWait } = 
 }
 ```
 
-考点：`leading` 首执行、`trailing` 末执行、`cancel` 清理、`flush` 立即结算、`maxWait` 防饿死——五个开关的组合语义要能画成时序图；`invoke` 里必须**先取参数再置空**，否则 `fn.apply(null, null)` 直接抛错；`maxWait` 的计时起点是「本轮第一次触发」而不是「上次执行」。
+考点：`leading` 首执行、`trailing` 末执行、`cancel` 清理、`flush` 立即结算、`maxWait` 防饿死——五个开关的组合语义要能画成时序图；`invoke` 里必须**先取参数再置空**，否则 `fn.apply(null, null)` 会把 null 当 this 且丢失全部实参、**不抛错而是静默算错**（更隐蔽）；`maxWait` 的计时起点是「本轮第一次触发」而不是「上次执行」。
 
 ### [HW-118] 手写 deepFreeze
 
@@ -673,10 +674,10 @@ function deepFreeze(obj, seen = new WeakSet()) {
 | `bind` 硬挂 `fn.prototype` | 对象字面量方法没有 prototype，直接抛错 | `if (fn.prototype)` 守卫 |
 | 防抖用箭头函数 | this 锁死在定义处，方法调用全错 | 普通函数 + `apply` |
 | 防抖 `cancel` 不置空 timer | `immediate` 模式永久失效 | 清 timer 且 `timer = null` |
-| 防抖在 `clearTimeout` 后判 `!timer` | `immediate` 判断失效 | 先判 `callNow` 再清理 |
+| 在 `timer = setTimeout(...)` 赋值后才判 `!timer` | `immediate` 判断失效 | 先判 `callNow` 再重新赋值 timer |
 | 节流切换分支不清 timer | 一次触发执行两次 | 立即执行前 `clearTimeout` |
 | `once` 只防重复不缓存结果 | 后续调用返回 `undefined` | 缓存首次返回值与 this |
-| `once` 抛错后置 `called` | 失败后永远无法重试 | 明确策略：成功后才置位 |
+| `once` 抛错后 `called` 仍为 true | 失败后无法重试（lodash 也是这个语义，不算 bug） | 先声明策略：要允许重试就把置位移到 `fn` 成功返回之后 |
 | 柯里化把新参数直接 push | 占位符位置永远补不上 | 先填占位符再追加 |
 | `curry` 依赖 `fn.length` | 默认参数导致少收参数 | 显式传 `arity` |
 | `compose` 用 `reduceRight` 却写成值累加 | 组合结果变成值而非函数 | 累积的是函数，初始值是 `x => x` |

@@ -24,10 +24,11 @@ type: 笔试题
 }
 @keyframes fill { to { transform: scaleY(1); } }
 
-/* ② 当前章节高亮：scroll-marker / scroll-driven 方案（新标准演进中），
-      兼容落点用 view() 时间线 + 兄弟结构 */
+/* ② 当前章节高亮：:target 只匹配"被指向的元素"（section），
+      目录里的 a 自身不是 hash 目标，.toc a:target 永不匹配；
+      目录项点亮需 scroll-marker（新标准演进中），或让目录项自身成为 hash 目标。
+      现阶段先用 view() 时间线高亮 section 本身（见③） */
 .toc a { color: #888; }
-.toc a:target { color: #4285f4; }      /* 锚点跳转后高亮（hash 方案） */
 
 /* ③ 渐进增强：容器内 section 进入视口中线时高亮（实验性 selector 不可用时跳过） */
 section {

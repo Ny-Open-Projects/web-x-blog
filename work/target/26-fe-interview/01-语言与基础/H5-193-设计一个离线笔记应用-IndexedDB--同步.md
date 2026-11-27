@@ -39,15 +39,17 @@ async function saveNote(note) {
 // 2) 同步：push dirty + pull 远端，冲突用 base_updated_at 检测
 async function sync() {
   const db = await dbp;
-  const tx = db.transaction('notes', 'readwrite');
-  const dirty = [];
-  const req = tx.objectStore('notes').index('dirty').openCursor();
-  req.onsuccess = async (e) => {
-    const cur = e.target.result;
-    if (!cur) return;
-    dirty.push(cur.value);
-    cur.continue();
-  };
+  // 游标遍历是异步回调，必须等遍历完成再处理——否则拿到的永远是空数组
+  const dirty = await new Promise((resolve) => {
+    const out = [];
+    const tx = db.transaction('notes', 'readonly');
+    tx.objectStore('notes').index('dirty').openCursor().onsuccess = (e) => {
+      const cur = e.target.result;
+      if (!cur) { resolve(out); return; }
+      out.push(cur.value);
+      cur.continue();
+    };
+  });
   for (const local of dirty) {
     const remote = await api.getNote(local.id).catch(() => null);
     let payload = local;

@@ -24,6 +24,7 @@ class WorkerPool {
   #spawn() {
     const w = new Worker('task.js');
     w.onmessage = (e) => { const { resolve } = w._task; resolve(e.data); w._task = null; this.#idle.push(w); this.#drain(); };
+    this.#idle.push(w); this.#drain();              // 新建即入空闲队列，否则池启动即死锁
     return w;
   }
   run(data, transfer) {

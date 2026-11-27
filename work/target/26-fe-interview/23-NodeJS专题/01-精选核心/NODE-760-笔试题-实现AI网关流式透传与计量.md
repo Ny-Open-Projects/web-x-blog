@@ -22,16 +22,20 @@ app.post('/ai/chat', async (req, res) => {
   if (cached) return sseRespond(res, cached);
   const upstream = await modelRoute(req.body, {        // 模型路由（主→备用降级）
     signal: AbortSignal.any([clientGone(req), AbortSignal.timeout(60_000)]) });
-  let tokens = 0;
+  let tokens = 0; let snapshot = '';
   const metered = upstream.pipe(new Transform({        // 流中计量（SCN-NODE-661）
     transform(chunk, enc, cb) {
       tokens += countTokens(chunk);
-      if (containsBlocked(chunk)) return cb(null, '[filtered]');   // 输出审核截断
+      if (containsBlocked(chunk)) chunk = '[filtered]';   // 输出审核截断
+      snapshot += chunk;
       cb(null, chunk);
     } }));
-  await pipeline(metered, sseTo(res));                 // SSE 透传（背压——SCN-NODE-636）
-  await metering.charge(req.user, tokens);             // 计费
-  cache.set(cacheKey, sseSnapshot);                    // 缓存
+  try {
+    await pipeline(metered, sseTo(res));               // SSE 透传（背压——SCN-NODE-636）
+  } finally {
+    await metering.charge(req.user, tokens);           // 计费：断开/出错也按已产出 token 入账
+  }
+  cache.set(cacheKey, snapshot);                       // 缓存完整响应快照
 });
 ```
 

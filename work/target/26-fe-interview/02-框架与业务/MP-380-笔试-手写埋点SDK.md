@@ -12,7 +12,7 @@ type: 笔试题
 
 ```javascript
 export function createTracker({ url, maxSize = 500, flushMs = 15000 } = {}) {
-  const q = []; let dropped = 0, flushing = false;
+  const q = []; let dropped = 0, flushing = false, seq = 0;
   function track(event) {
     if (q.length >= maxSize) { q.shift(); dropped++; }
     q.push({ ...event, t: Date.now(), seq: seq++ });

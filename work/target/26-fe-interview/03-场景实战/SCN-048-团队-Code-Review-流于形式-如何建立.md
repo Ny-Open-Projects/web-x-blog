@@ -18,6 +18,7 @@ export function useSearch() {
   let timer: number;                                  // 缺陷1：定时器未随组件卸载清理
   const kw = ref('');
   watch(kw, () => {
+    clearTimeout(timer);                              // 修复4：先清掉上一次未触发的定时器，防抖才生效（否则连续输入会累积多个请求，加剧缺陷2的竞态）
     timer = window.setTimeout(() => doSearch(kw.value), 300);
     // 缺陷2：竞态 —— 未取消上一次请求，慢响应可能覆盖新结果
   });

@@ -10,11 +10,12 @@ type: 笔试题
 **答**：设计实验量化「VDOM 的代价与价值」：场景 1000 行列表改 1 行。A 方案：直接 innerHTML 全量重建；B 方案：手写 VDOM + diff（只 patch 变化行）；C 方案：细粒度 signal 单点更新。输出三者耗时与 DOM 节点变更数（MutationObserver 计数）。
 
 ```javascript
-function countMutations(container, fn) {
+async function countMutations(container, fn) {
   let count = 0
-  const ob = new MutationObserver(muts => { count += muts.reduce((s, m) => s + (m.addedNodes.length + m.removedNodes.length + m.attributeChanges || 1), 0) })
+  const ob = new MutationObserver(muts => { count += muts.reduce((s, m) => s + m.addedNodes.length + m.removedNodes.length + (m.attributeName ? 1 : 0) + (m.type === 'characterData' ? 1 : 0), 0) })
   ob.observe(container, { childList: true, attributes: true, subtree: true, characterData: true })
-  fn()
+  await fn()
+  await Promise.resolve() // MO 回调以微任务投递：先让记录落地再 disconnect（否则回调永不触发，count 恒 0）
   ob.disconnect()
   return count
 }

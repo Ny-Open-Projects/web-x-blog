@@ -20,7 +20,10 @@ function toggleMark(doc, range, mark, pending) {
   const allHas = everyCharHas(doc, range, mark);
   forBetween(doc, head, tail, (b, s, e) => {
     if (allHas) b.marks = subtractMark(b.marks, mark, s, e);   // 全含：移除
-    else b.marks.push({ ...mark, start: s, end: e });          // 否则：全加
+    else {                                                     // 否则：先扣除已有同型区间再整段添加，避免重叠
+      b.marks = subtractMark(b.marks, mark, s, e);
+      b.marks.push({ ...mark, start: s, end: e });
+    }
     normalizeMarks(b);
   });
 }

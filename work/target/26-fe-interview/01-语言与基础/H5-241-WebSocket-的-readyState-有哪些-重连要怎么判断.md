@@ -17,7 +17,7 @@ type: 面试题
 
 ```javascript
 class ReconnectingWS {
-  constructor(url) { this.url = url; this.stopped = false; this.#connect(); }
+  constructor(url) { this.url = url; this.stopped = false; this.queue = []; this.#connect(); }
   #connect() {
     this.ws = new WebSocket(this.url);
     this.ws.onopen = () => { this.retry = 0; };

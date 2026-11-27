@@ -22,17 +22,16 @@ queueMicrotask(() => console.log('G'));
 console.log('H');
 ```
 ```
-输出：A H G C E F B D
+输出：A H C G E（F/B/D 依帧调度时机）
 解释：
 1. 同步：A、H
-2. 微任务清空（含嵌套）：G → C（注册 D 的 setTimeout）→ E（C 之后注册的 then 入队）
-3. 渲染阶段：F（rAF 在渲染前执行，优先于宏任务）
-4. 宏任务队列 FIFO：B（先注册）→ D
-关键：then 链的第二段要等第一段执行完才入队；rAF 属于渲染步骤，在同一轮循环里先于 setTimeout。
+2. 微任务清空（含嵌套）：C（注册 D 的 setTimeout）→ G（G 注册晚于 C，同队列按注册序）→ E（C 之后注册的 then 入队）
+3. F（rAF）属于渲染步骤；B、D 为宏任务 FIFO，但 rAF 是否早于首个 0ms 定时器取决于渲染机会，三者时机相关
+关键：then 链的第二段要等第一段执行完才入队；Promise.then 与 queueMicrotask 同属微任务队列，按注册序执行。
 ```
 
 **评分点**：
 - 完整顺序正确（微任务嵌套与 then 链的入队时序是难点）
-- rAF 处于渲染步骤、优先于宏任务的理解
+- rAF 属于渲染步骤，但其相对宏任务的顺序依帧时机、并非绝对（能指出这点是加分）
 - setTimeout 注册顺序决定宏任务先后
 - 能画「同步→微任务→渲染→宏任务」的轮次图（加分）

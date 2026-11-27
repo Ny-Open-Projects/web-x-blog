@@ -28,7 +28,7 @@ async function clsRegression(url) {
       if (!e.hadRecentInput) window.__shifts.push({   // 用户主动输入引起的偏移不背锅
         value: e.value,
         src: e.sources?.[0]?.node?.className ?? 'unknown', // 归因到元素
-      }));
+      });
     })).observe({ type: 'layout-shift', buffered: true });
     return true;
   });
@@ -37,7 +37,18 @@ async function clsRegression(url) {
   await page.waitForTimeout(1200);                       // 等异步图加载完
   await page.click('[data-testid="open-modal"]');
   await page.waitForTimeout(600);
-  const cls = await page.evaluate(() => window.__shifts.reduce((s, e) => s + e.value, 0));
+  const cls = await page.evaluate(() => {
+    // CLS 口径：会话窗口最大累计值（窗口 ≤5s、间隔 >1s 断开）；
+    // 全程直接求和会把跨多秒的多次偏移累加成远超真实 CLS 的值，与 CWV 0.1 不可比
+    let max = 0, cur = 0, winStart = 0, prev = -Infinity;
+    for (const e of window.__shifts) {
+      if (e.startTime - prev > 1000 || e.startTime - winStart > 5000) { cur = 0; winStart = e.startTime; }
+      cur += e.value;
+      prev = e.startTime;
+      max = Math.max(max, cur);
+    }
+    return max;
+  });
   const top = await page.evaluate(() => window.__shifts.sort((a, b) => b.value - a.value)[0]);
   await browser.close();
   return { cls: +cls.toFixed(4), pass: cls < 0.1, topSource: top?.src }; // 阈值 CWV 0.1

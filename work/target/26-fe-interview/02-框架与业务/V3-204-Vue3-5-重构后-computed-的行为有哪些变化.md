@@ -12,7 +12,7 @@ type: 面试题
 - 计算属性稳定性：3.4 中 computed 在多次访问间可能重复执行 getter 的边界场景（如 batch 中断）被修复。
 - 与 v-model 配合：3.4 引入的 `defineModel` 在 3.5 后底层 computed 实现更稳，双向绑定在父组件未传值时的警告更准确。
 - 内存：computed 也复用双向链表结构，长 computed 链（computed of computed）内存占用显著下降。
-- 行为可感知点：`computed` 依赖数组元素（`arr[i]`）的追踪在 3.5 中更精细（数组索引级），`arr.splice` 后不再全量失效。
+- 行为可感知点：computed 依赖数组元素的追踪在 Vue 3 中本就按索引粒度 track（`arr[i]` 逐 key、splice 不影响无关索引的 computed）；3.5 的增量是「读取整个数组」的依赖经 ARRAY_ITERATE_KEY 合并，v-for 这类全量遍历场景的收集/触发开销大幅下降。
 
 ```javascript
 // 3.5 之前 vs 之后：重复求值场景
@@ -23,5 +23,5 @@ const double = computed(() => count.value * 2);
 //      version 比对发现 double 依赖的 count 版本未变（本轮 count 没被改）-> 直接返回缓存
 const arr = ref([1, 2, 3]);
 const sum = computed(() => arr.value.reduce((a, b) => a + b));
-arr.value[0] = 100; // 3.5：只触发索引 0 的 dep，sum 重算一次；3.4 数组级依赖粒度更粗
+arr.value[0] = 100; // 只触发索引 0 的 dep，sum 重算一次（Vue 3 单索引粒度一直如此；3.5 优化的是全数组读取）
 ```

@@ -21,8 +21,8 @@ const [optimisticLikes, addOptimistic] = useOptimistic(
   (state, delta) => [...state, { id: tempId, pending: true }],
 );
 async function like() {
-  addOptimistic(1);                        // UI 立即 +1 (pending 标记)
   startTransition(async () => {
+    addOptimistic(1);                      // 必须在 transition 内调用，UI 立即 +1 (pending 标记)
     const r = await likeAction(postId);    // 提交
     setLikes(r.likes);                     // 真实状态更新 → 乐观值消失
   });

@@ -32,7 +32,7 @@ class PinchZoom {
       if (e.touches.length !== 2 || !startDist) return;
       e.preventDefault();
       const s = startScale * dist(e.touches) / startDist;
-      this.scale = Math.min(this.max, Math.max(this.min, s));
+      this.scale = s;                                           // 移动中允许越界，松手回弹
       const ncx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
       const ncy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
       this.tx += ncx - cx; this.ty += ncy - cy;               // 中心点跟随平移
@@ -41,7 +41,8 @@ class PinchZoom {
     }, { passive: false });
     el.addEventListener('touchend', () => {
       startDist = 0;
-      if (this.scale < this.min) this._animate(this.min);     // 回弹
+      const clamped = Math.min(this.max, Math.max(this.min, this.scale));
+      if (clamped !== this.scale) this._animate(clamped);       // 超界回弹（min/max 双向）
     });
   }
   _render() { this.el.style.transform = `translate(${this.tx}px,${this.ty}px) scale(${this.scale})`; }

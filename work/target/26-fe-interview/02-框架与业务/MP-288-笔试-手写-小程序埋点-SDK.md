@@ -33,7 +33,9 @@ const OriginPage = Page
 function Page(config) {
   const originShow = config.onShow
   config.onShow = function (...args) {
-    track('pv', { route: this.route, referrer: this.__route__ })
+    const pages = getCurrentPages()
+    const referrer = pages.length > 1 ? pages[pages.length - 2].route : '' // 栈内前一页为来源，首屏为空
+    track('pv', { route: this.route, referrer })
     originShow?.apply(this, args)
   }
   return OriginPage(config)

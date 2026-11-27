@@ -21,9 +21,9 @@ function* fibonacci() {
 }
 function* take(iter, n) {
   let i = 0;
-  for (const v of iter) {
-    if (i++ >= n) return; // return 终止并让外层 done: true
-    yield v;
+  while (i < n) {         // 不用 for-of：避免提前拉值，也不会以 return 关闭底层迭代器
+    yield iter.next().value;
+    i++;
   }
 }
 const fib = fibonacci();

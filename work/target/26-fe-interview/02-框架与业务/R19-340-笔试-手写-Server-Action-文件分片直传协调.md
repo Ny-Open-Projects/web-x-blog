@@ -11,11 +11,13 @@ type: 面试题
 
 ```javascript
 'use server'
-export async function initUpload(name, size) {
+export async function initUpload(name, size, resumeUploadId) {
   const user = await auth()
   if (!user) return { ok: false, code: 'AUTH' }
-  const uploadId = crypto.randomUUID()
-  const uploaded = await redis.smembers(`up:${uploadId}:done`) // 断点续传
+  // 断点续传：客户端携带旧 uploadId 则复用，否则生成新 id 并初始化空记录
+  const uploadId = resumeUploadId || crypto.randomUUID()
+  if (!resumeUploadId) await redis.sadd(`up:${uploadId}:done`, '-1') // 标记记录已初始化
+  const uploaded = await redis.smembers(`up:${uploadId}:done`)
   const chunkSize = 4 * 1024 * 1024
   const urls = Array.from({ length: Math.ceil(size / chunkSize) }, (_, i) =>
     presign(`uploads/${uploadId}/${i}`, 'PUT', { expiresIn: 900 })
@@ -30,7 +32,13 @@ export async function completeUpload(uploadId, checksum) {
   const expect = Math.ceil(meta.size / meta.chunkSize)
   if (okCount !== expect) return { ok: false, code: 'INCOMPLETE' }
   const file = await db.file.create({ data: { ...meta, checksum } })
-  await redis.del(`up:${uploadId}:*`)
+  // DEL 不支持通配符，需 SCAN 匹配后逐 key 删除
+  let cursor = '0'
+  do {
+    const [next, keys] = await redis.scan(cursor, 'MATCH', `up:${uploadId}:*`, 'COUNT', 100)
+    cursor = next
+    if (keys.length) await redis.del(...keys)
+  } while (cursor !== '0')
   return { ok: true, fileId: file.id }
 }
 // 客户端：并发池 3 路上传分片 → 成功调 markChunk 或直接由对象存储回调

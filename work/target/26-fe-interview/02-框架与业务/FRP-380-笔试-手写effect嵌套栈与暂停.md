@@ -12,9 +12,9 @@ type: 笔试题
 
 ```javascript
 function createEffect(fn, { name = 'effect' } = {}) {
-  let deps = new Set(), disposed = false, paused = false, cleanup = null;
+  let disposed = false, paused = false, cleanup = null;
   const e = {
-    name, get paused() { return paused; },
+    name, deps: new Set(), get paused() { return paused; },
     run() {
       if (disposed || paused) return;
       cleanup?.();                                    // 上次清理
