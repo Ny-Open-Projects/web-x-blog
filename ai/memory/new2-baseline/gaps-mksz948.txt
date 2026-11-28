@@ -1,0 +1,3 @@
+12-4	第12章 多平台集成MCP服务与智能体应用	Windows本地私有部署Dify引擎【网盘分享wpfx.org.cn】
+12-5	第12章 多平台集成MCP服务与智能体应用	Dify 工作流集成MCP服务【网盘分享wpfx.org.cn】
+13-1	第13章 LLM大模型智能引擎实战--课程总结	课程总结【网盘分享wpfx.org.cn】

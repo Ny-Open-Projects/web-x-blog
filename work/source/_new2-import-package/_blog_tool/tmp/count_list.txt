@@ -1,0 +1,1 @@
+X:\学习\AI\done\1-resource\mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战\target\8-3-什么是向量数据与向量化表示-用SQL复现狗分类.md

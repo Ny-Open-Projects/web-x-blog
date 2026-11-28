@@ -1,0 +1,44 @@
+1-1	0001-1-1-为什么-AI-时代的首选数据库是-PostgreSQL.md	01~02	PostgreSQL实战--课程导学
+2-1	0002-2-1-为什么-AI-时代的首选数据库是-PostgreSQL.md	01~02	为什么PostgreSQL是AI时代的首选
+2-2	0003-2-2-PostgreSQL-发展历史-从伯克利学生项目到全球事实标准.md	01~02	PostgreSQL的发展历史
+2-3	0004-2-3-PostgreSQL-的市场地位与实际案例-谁在生产环境里用它.md	01~02	PostgreSQL的市场地位与实际案例
+2-4	0005-2-4-PostgreSQL-社区与学习资源-站在巨人的肩膀上学数据库.md	01~02	PostgreSQL社区介绍与资源获取
+3-1	0006-3-1-PostgreSQL-安装部署实战-三种方式与第一次初始化.md	03~04	PostgreSQL 数据库基础安装部署
+3-2	0007-3-2-PostgreSQL-源码编译项详解-编译出属于你的数据库.md	03~04	PostgreSQL 常见编译项以及其作用
+3-3	0008-3-3-PostgreSQL-性能基础调优-抓住那-20-的关键参数.md	03~04	PostgreSQL 性能基础调优参数配置
+3-4	0009-3-4-psql-实战指南-一个客户端顶半套图形工具.md	03~04	PostgreSQL psql客户端基本操作
+3-5	0010-3-5-pgAdmin-与-DBeaver-选对你的-PostgreSQL-图形化工具.md	03~04	PostgreSQL pgAdmin、DBeaver使用与操作_new
+3-6	0011-3-6-PostgreSQL-安装部署避坑指南-五类经典故障与排查方法.md	03~04	PostgreSQL 安装部署常见问题排查与解决
+3-7	0012-3-7-PostgreSQL-数据目录导览-搞懂数据库的-家.md	03~04	PostgreSQL 数据目录与重要文件结构
+4-1	0013-4-1-PostgreSQL-SQL-基础-一-从建表语句读懂数据类型.md	03~04	1 PostgreSQL SQL基础语法_new
+4-2	0014-4-2-PostgreSQL-SQL-基础-二-约束-增删改与事务.md	03~04	2 PostgreSQL SQL基础语法_new
+4-3	0015-4-3-PostgreSQL-子查询入门-把查询嵌进查询里.md	03~04	1 子查询与嵌套查询
+4-4	0016-4-4-PostgreSQL-子查询进阶-标量陷阱-LATERAL-与相关子查询优化.md	03~04	2子查询与嵌套查询
+4-5	0017-4-5-PostgreSQL-SQL-高级查询-JOIN-家族-窗口函数与-CTE.md	03~04	PostgreSQL SQL高级查询
+4-6	0018-4-6-PostgreSQL-索引入门-从-88-倍加速到六种索引姿势.md	03~04	PostgreSQL 基本索引原理与创建_new
+4-7	0019-4-7-PostgreSQL-逻辑备份实战-pg-dump-pg-dumpall-与-COPY.md	03~04	PostgreSQL 逻辑备份
+4-8	0020-4-8-PostgreSQL-物理备份实战-pg-basebackup-与备份恢复全流程.md	03~04	PostgreSQL 物理备份
+5-1	0021-5-1-PostgreSQL-进程与内存架构-读懂-postmaster-与它的后台进程们.md	05~06	PostgreSQL进程与内存架构介绍_new（加片头）
+5-2	0022-5-2-PostgreSQL-实例与集群-搞懂集簇-模板库与表空间.md	05~06	PostgreSQL实例与集群
+5-3	0023-5-3-PostgreSQL-文件系统与数据页结构-一行数据到底长什么样.md	05~06	PostgreSQL数据库文件系统与数据页结构
+5-4	0024-5-4-PostgreSQL-WAL-日志与崩溃恢复-数据库凭什么不怕断电.md	05~06	PostgreSQL WAL日志与崩溃恢复原理
+5-5	0025-5-5-PostgreSQL-checkpoint-与脏页处理-WAL-为什么不会无限增长.md	05~06	checkpoint与脏页处理机制
+5-6	0026-5-6-PostgreSQL-bgwriter-后台写进程-让检查点不再-一口气-刷盘.md	05~06	PostgreSQL background后台写进程
+5-7	0027-5-7-PostgreSQL-读写流程全景-一条-SQL-的数据之旅-以及-IO-模型的演进.md	05~06	PostgreSQL 数据写入与读取流程解析
+5-8	0028-5-8-PostgreSQL-MVCC-机制-一行数据凭什么既能-删了-又能-还在.md	05~06	PostgreSQL MVCC机制介绍
+5-9	0029-5-9-PostgreSQL-缓存管理-双缓存的红利-代价与治理工具箱.md	05~06	PostgreSQL 缓存管理与性能优化原理
+6-1	0030-6-1-PostgreSQL-ACID-详解-四个字母各靠什么兑现.md	05~06	PostgreSQL ACID特性详解
+6-2	0031-6-2-PostgreSQL-事务隔离级别-五个实验看清并发异常.md	05~06	PostgreSQL 事务隔离级别与案例
+6-3	0032-6-3-PostgreSQL-锁体系全景-从八级表锁到一行数据头上的行锁.md	05~06	PostgreSQL 表级锁、行级锁、轻量级锁
+6-4	0033-6-4-PostgreSQL-咨询锁-一把不碰数据的-数字锁.md	05~06	PostgreSQL 咨询锁的使用
+6-5	0034-6-5-PostgreSQL-死锁解剖-互等的两个事务-谁来打破僵局.md	05~06	PostgreSQL 死锁的诊断与处理
+7-1	0035-7-1-PostgreSQL-索引底层原理-三种扫描方式与索引的能力清单.md	07~08	PostgreSQL 索引底层原理
+7-2	0036-7-2-PostgreSQL-索引优化策略-给每种索引找到它的战场.md	07~08	PostgreSQL 索引优化策略
+7-3	0037-7-3-PostgreSQL-索引问题急诊室-失效-损坏-膨胀与-不走索引.md	07~08	PostgreSQL 常见索引问题与解决方案
+7-4	0038-7-4-PostgreSQL-执行计划基础解读-成本-统计信息与阅读顺序.md	07~08	PostgreSQL 执行计划基础解读
+7-5	0039-7-5-PostgreSQL-性能瓶颈排查-指标-操作系统与数据库的三层路径.md	07~08	PostgreSQL 性能瓶颈排查技巧
+7-6	0040-7-6-PostgreSQL-慢查询定位与优化-采集-漏斗与批量传输.md	07~08	PostgreSQL 慢查询定位与优化
+8-1	0041-8-1-为什么-PostgreSQL-适合-AI-场景-向量数据库不只是向量检索.md	07~08	为什么PostgreSQL适合AI场景？
+8-2	0042-8-2-PostgreSQL-生态的-AI-扩展全景-从-pgvector-到库内机器学习.md	07~08	PostgreSQL生态中支持AI的相关扩展概览
+8-3	0043-8-3-什么是向量数据与向量化表示-用-SQL-复现一遍-狗的分类.md	07~08	什么是向量数据与向量化表示？
+8-4	0044-8-4-pgvector-安装实战-三条路线与-pg-config-这个-桥梁.md	07~08	pgvector扩展安装与初步配置实践

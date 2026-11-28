@@ -1,0 +1,15 @@
+TOTAL HITS: 14
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\pom.xml
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-client\pom.xml
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-client\src\main\java\com\itzixi\Application.java
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-client\src\main\java\com\itzixi\ServiceLogAspect.java
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-client\src\main\java\com\itzixi\service\ChatService.java
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-client\src\main\java\com\itzixi\service\impl\ChatServiceImpl.java
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-client\src\main\resources\application-dev.yml
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-client\src\main\resources\application-prod.yml
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-client\src\main\resources\application.yml
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\pom.xml
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\java\com\itzixi\Application.java
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\resources\application-dev.yml
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\resources\application-prod.yml
+X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\resources\application.yml

@@ -1,0 +1,22 @@
+{
+ "cid": "mksz948",
+ "batch": 5,
+ "files": [
+  "0053-9-11-开发邮件-MCP-工具-工具开发-EmailRequest-MimeMessage-与双工具编排.md",
+  "0054-9-12-开发邮件-MCP-工具-Markdown-转-HTML-flexmark-渲染与-text-html-邮件.md",
+  "0055-9-13-开发邮件-MCP-工具-实现大模型记忆功能-ChatMemory-与-MessageChatMemoryAdvisor.md",
+  "0056-9-14-大模型自动匹配数据类型-把格式判断交给模型.md",
+  "0057-10-1-Spring-Boot-3-集成-MyBatis-Plus-四件套-TableId-主键策略与字符集暗坑.md",
+  "0058-10-2-数据库MCP工具-创建商品-ToolParam-参数说明书与大模型填单落库.md",
+  "0059-10-3-数据库MCP工具-删除商品-主键认知对齐与-Transactional-的两个坑.md",
+  "0060-10-4-数据库MCP工具-枚举映射参数-把-正序倒序-与-不高于-交给枚举.md",
+  "0061-10-5-数据库MCP工具-查询商品数据-QueryWrapper-条件组装的六连实测.md",
+  "0062-10-6-数据库MCP工具-修改商品数据-required-false-护住数据与受影响行数兜底.md",
+  "0063-11-1-云服务器采购推荐-计费模式-地域与-2核4G-的内存账.md",
+  "0064-11-2-安全组配置与SSH工具-从公网-IP-到第一台可登录的云服务器.md",
+  "0065-11-3-云服务器安装OpenJDK21-tar-解压-环境变量与一次真实的全流程复刻.md"
+ ],
+ "expand": [
+  "0065-11-3-云服务器安装OpenJDK21-tar-解压-环境变量与一次真实的全流程复刻.md"
+ ]
+}

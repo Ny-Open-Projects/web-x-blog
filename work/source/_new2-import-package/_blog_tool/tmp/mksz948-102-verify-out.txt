@@ -1,0 +1,28 @@
+--- app boot ---
+LOG> 2026-11-21T07:22:06.434Z  INFO 1 --- [spring-ai-mcp-server] [           main] o.s.b.web.embedded.netty.NettyWebServer  : Netty started on port 9060 (http)
+LOG> 2026-11-21T07:22:06.449Z  INFO 1 --- [spring-ai-mcp-server] [           main] com.itzixi.Application                   : Started Application in 5.585 seconds (process running for 6.665)
+GET /sse -> HTTP 200, Content-Type: text/event-stream;charset=UTF-8
+endpoint: /mcp/message?sessionId=45e29cc1-a06c-4a76-bacb-580a08d0c443
+POST initialize -> HTTP 200
+initialize resp: null
+tool: name=createNewProduct | description=创建/新增商品信息记录
+inputSchema: {"type": "object", "properties": {"createProductRequest": {"type": "object", "properties": {"brand": {"type": "string", "description": "商品的品牌"}, "description": {"type": "string", "description": "商品的简介（可以为空）"}, "price": {"type": "integer", "format": "int32", "description": "商品的价格"}, "productName": {"type": "string", "description": "商品的名称"}, "status": {"type": "integer", "format": "int32", "description": "商品的状态（上架状态的值为1/下架状态的值为0/预售状态的值为2）"}, "stock": {"type": "integer", "format": "int32", "description": "商品的库存数量"}}, "required": ["brand", "description", "price", "productName", "status", "stock"]}}, "required": ["createProductRequest"], "additionalProperties": false}
+tools/list -> tools=1
+POST tools/call createNewProduct -> HTTP 200 | arguments={"createProductRequest": {"productName": "耐克飞人篮球鞋", "brand": "耐克", "description": "实战缓震篮球鞋", "price": 299, "stock": 100, "status": 2}}
+tools/call resp: {"jsonrpc": "2.0", "id": 3, "result": {"content": [{"type": "text", "text": "\"商品信息创建成功\""}], "isError": false}}
+POST tools/call wrong-name -> HTTP 200 | resp: {"jsonrpc": "2.0", "id": 4, "error": {"code": -32603, "message": "Tool not found: createProduct"}}
+--- mysql SELECT after tools/call (exit=0) ---
+*************************** 1. row ***************************
+  product_id: 978175692375
+product_name: 耐克飞人篮球鞋
+       brand: 耐克
+ description: 实战缓震篮球鞋
+       price: 299
+       stock: 100
+      status: 2
+ create_time: 2026-11-21 07:22:23
+ update_time: 2026-11-21 07:22:23
+mysql: [Warning] Using a password on the command line interface can be insecure.
+--- app log (tool/SQL lines) ---
+2026-11-21T07:22:23.281Z  INFO 1 --- [spring-ai-mcp-server] [oundedElastic-1] com.itzixi.mcp.tool.ProductTool          : ========== 调用MCP工具：createNewProduct() ==========
+==>  Preparing: INSERT INTO product ( product_id, product_name, brand, description, price, stock, status, create_time, update_time ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ? )

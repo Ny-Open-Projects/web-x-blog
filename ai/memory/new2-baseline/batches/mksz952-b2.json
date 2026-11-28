@@ -1,0 +1,22 @@
+{
+ "cid": "mksz952",
+ "batch": 2,
+ "files": [
+  "0014-2-4-LangChain4j-支持哪些大模型接入-评测榜单与-API-演进.md",
+  "0015-2-5-LangChain4j-整合-DeepSeek-零代码改动切换大模型供应商.md",
+  "0016-2-6-阿里百炼大模型平台介绍-模型广场-开通服务与三要素.md",
+  "0017-2-7-LangChain4j-接入阿里百炼大模型-QwenChatModel-与双模型共存.md",
+  "0018-2-8-LangChain4j-接入通义万相-用-WanxImageModel-把文生图接进-Java-工程.md",
+  "0019-2-9-LangChain4j-接入阿里百炼版-DeepSeek-换配置不换代码.md",
+  "0020-2-10-用工厂模式统一大模型客户端-LLMFactory-设计与实现.md",
+  "0021-3-1-AiService-核心原理-只写接口-就能调大模型.md",
+  "0022-3-2-上手体验-AiService-从依赖到第一次对话.md",
+  "0023-3-3-AiService-优雅创建-用注解把代理交给-Spring-容器.md",
+  "0024-3-4-AiServices-封装的四种消息类型-一次对话的数据协议.md",
+  "0025-4-1-大模型聊天记忆简单实现-没有记忆的模型-靠重发历史获得记忆.md",
+  "0026-4-2-使用-AiService-整合-ChatMemory-记忆管理从手写变自动.md"
+ ],
+ "expand": [
+  "0014-2-4-LangChain4j-支持哪些大模型接入-评测榜单与-API-演进.md"
+ ]
+}

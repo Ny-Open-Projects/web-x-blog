@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: profile-probe
+  profiles:
+    active: dev   # 默认开发环境；打包部署时改为 prod
+
+logging:
+  level:
+    root: info

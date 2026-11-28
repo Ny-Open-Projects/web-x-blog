@@ -1,0 +1,222 @@
+[
+ {
+  "handle": "1-1",
+  "file": "0001-1-1-为什么-AI-时代的首选数据库是-PostgreSQL.md",
+  "chapter": "01~02"
+ },
+ {
+  "handle": "2-1",
+  "file": "0002-2-1-为什么-AI-时代的首选数据库是-PostgreSQL.md",
+  "chapter": "01~02"
+ },
+ {
+  "handle": "2-2",
+  "file": "0003-2-2-PostgreSQL-发展历史-从伯克利学生项目到全球事实标准.md",
+  "chapter": "01~02"
+ },
+ {
+  "handle": "2-3",
+  "file": "0004-2-3-PostgreSQL-的市场地位与实际案例-谁在生产环境里用它.md",
+  "chapter": "01~02"
+ },
+ {
+  "handle": "2-4",
+  "file": "0005-2-4-PostgreSQL-社区与学习资源-站在巨人的肩膀上学数据库.md",
+  "chapter": "01~02"
+ },
+ {
+  "handle": "3-1",
+  "file": "0006-3-1-PostgreSQL-安装部署实战-三种方式与第一次初始化.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "3-2",
+  "file": "0007-3-2-PostgreSQL-源码编译项详解-编译出属于你的数据库.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "3-3",
+  "file": "0008-3-3-PostgreSQL-性能基础调优-抓住那-20%-的关键参数.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "3-4",
+  "file": "0009-3-4-psql-实战指南-一个客户端顶半套图形工具.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "3-5",
+  "file": "0010-3-5-pgAdmin-与-DBeaver-选对你的-PostgreSQL-图形化工具.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "3-6",
+  "file": "0011-3-6-PostgreSQL-安装部署避坑指南-五类经典故障与排查方法.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "3-7",
+  "file": "0012-3-7-PostgreSQL-数据目录导览-搞懂数据库的家.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "4-1",
+  "file": "0013-4-1-PostgreSQL-SQL-基础-一-从建表语句读懂数据类型.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "4-2",
+  "file": "0014-4-2-PostgreSQL-SQL-基础-二-约束-增删改与事务.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "4-3",
+  "file": "0015-4-3-PostgreSQL-子查询入门-把查询嵌进查询里.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "4-4",
+  "file": "0016-4-4-PostgreSQL-子查询进阶-标量陷阱-LATERAL-与相关子查询优化.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "4-5",
+  "file": "0017-4-5-PostgreSQL-SQL-高级查询-JOIN-家族-窗口函数与-CTE.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "4-6",
+  "file": "0018-4-6-PostgreSQL-索引入门-从-88-倍加速到六种索引姿势.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "4-7",
+  "file": "0019-4-7-PostgreSQL-逻辑备份实战-pg-dump-pg-dumpall-与-COPY.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "4-8",
+  "file": "0020-4-8-PostgreSQL-物理备份实战-pg-basebackup-与备份恢复全流程.md",
+  "chapter": "03~04"
+ },
+ {
+  "handle": "5-1",
+  "file": "0021-5-1-PostgreSQL-进程与内存架构-读懂-postmaster-与它的后台进程们.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "5-2",
+  "file": "0022-5-2-PostgreSQL-实例与集群-搞懂集簇-模板库与表空间.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "5-3",
+  "file": "0023-5-3-PostgreSQL-文件系统与数据页结构-一行数据到底长什么样.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "5-4",
+  "file": "0024-5-4-PostgreSQL-WAL-日志与崩溃恢复-数据库凭什么不怕断电.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "5-5",
+  "file": "0025-5-5-PostgreSQL-checkpoint-与脏页处理-WAL-为什么不会无限增长.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "5-6",
+  "file": "0026-5-6-PostgreSQL-bgwriter-后台写进程-让检查点不再一口气刷盘.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "5-7",
+  "file": "0027-5-7-PostgreSQL-读写流程全景-一条-SQL-的数据之旅-以及-IO-模型的演进.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "5-8",
+  "file": "0028-5-8-PostgreSQL-MVCC-机制-一行数据凭什么既能删了又能还在.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "5-9",
+  "file": "0029-5-9-PostgreSQL-缓存管理-双缓存的红利-代价与治理工具箱.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "6-1",
+  "file": "0030-6-1-PostgreSQL-ACID-详解-四个字母各靠什么兑现.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "6-2",
+  "file": "0031-6-2-PostgreSQL-事务隔离级别-五个实验看清并发异常.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "6-3",
+  "file": "0032-6-3-PostgreSQL-锁体系全景-从八级表锁到一行数据头上的行锁.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "6-4",
+  "file": "0033-6-4-PostgreSQL-咨询锁-一把不碰数据的数字锁.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "6-5",
+  "file": "0034-6-5-PostgreSQL-死锁解剖-互等的两个事务-谁来打破僵局.md",
+  "chapter": "05~06"
+ },
+ {
+  "handle": "7-1",
+  "file": "0035-7-1-PostgreSQL-索引底层原理-三种扫描方式与索引的能力清单.md",
+  "chapter": "07~08"
+ },
+ {
+  "handle": "7-2",
+  "file": "0036-7-2-PostgreSQL-索引优化策略-给每种索引找到它的战场.md",
+  "chapter": "07~08"
+ },
+ {
+  "handle": "7-3",
+  "file": "0037-7-3-PostgreSQL-索引问题急诊室-失效-损坏-膨胀与不走索引.md",
+  "chapter": "07~08"
+ },
+ {
+  "handle": "7-4",
+  "file": "0038-7-4-PostgreSQL-执行计划基础解读-成本-统计信息与阅读顺序.md",
+  "chapter": "07~08"
+ },
+ {
+  "handle": "7-5",
+  "file": "0039-7-5-PostgreSQL-性能瓶颈排查-指标-操作系统与数据库的三层路径.md",
+  "chapter": "07~08"
+ },
+ {
+  "handle": "7-6",
+  "file": "0040-7-6-PostgreSQL-慢查询定位与优化-采集-漏斗与批量传输.md",
+  "chapter": "07~08"
+ },
+ {
+  "handle": "8-1",
+  "file": "0041-8-1-为什么-PostgreSQL-适合-AI-场景-向量数据库不只是向量检索.md",
+  "chapter": "07~08"
+ },
+ {
+  "handle": "8-2",
+  "file": "0042-8-2-PostgreSQL-生态的-AI-扩展全景-从-pgvector-到库内机器学习.md",
+  "chapter": "07~08"
+ },
+ {
+  "handle": "8-3",
+  "file": "0043-8-3-什么是向量数据与向量化表示-用-SQL-复现一遍狗的分类.md",
+  "chapter": "07~08"
+ },
+ {
+  "handle": "8-4",
+  "file": "0044-8-4-pgvector-安装实战-三条路线与-pg-config-这个桥梁.md",
+  "chapter": "07~08"
+ }
+]

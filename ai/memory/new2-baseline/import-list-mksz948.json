@@ -1,0 +1,382 @@
+[
+ {
+  "handle": "1-1",
+  "file": "0001-1-1-Spring-AI-智能引擎导学-RAG-MCP-与实时搜索如何拼成一个项目.md",
+  "chapter": "第1章 LLM大模型智能引擎实战--课程导学"
+ },
+ {
+  "handle": "2-1",
+  "file": "0002-2-1-项目功能全景演示-一个聊天框串起五大-AI-能力.md",
+  "chapter": "第2章 初识SpringAI 项目功能与架构全解析"
+ },
+ {
+  "handle": "2-2",
+  "file": "0003-2-2-项目全景架构拆解-大模型的双重身份与-Spring-AI-选型.md",
+  "chapter": "第2章 初识SpringAI 项目功能与架构全解析"
+ },
+ {
+  "handle": "3-1",
+  "file": "0004-3-1-工欲善其事-OpenJDK-21-与-Maven-环境一次配好.md",
+  "chapter": "第3章 配置高效开发环境"
+ },
+ {
+  "handle": "3-2",
+  "file": "0005-3-2-IDEA-起步-搭好多模块-Maven-工程的父工程.md",
+  "chapter": "第3章 配置高效开发环境"
+ },
+ {
+  "handle": "3-3",
+  "file": "0006-3-3-数据库选型-从-MySQL-到-MariaDB-的五个候选怎么选.md",
+  "chapter": "第3章 配置高效开发环境"
+ },
+ {
+  "handle": "3-4",
+  "file": "0007-3-4-Docker-安装-MySQL-从镜像拉取到数据持久化的完整闭环.md",
+  "chapter": "第3章 配置高效开发环境"
+ },
+ {
+  "handle": "3-5",
+  "file": "0008-3-5-Navicat-建库建表-把商品表立起来-给-MCP-一个操作对象.md",
+  "chapter": "第3章 配置高效开发环境"
+ },
+ {
+  "handle": "3-6",
+  "file": "0009-3-6-把-AI-助手装进-IDE-通义灵码与前端预览环境一次配齐.md",
+  "chapter": "第3章 配置高效开发环境"
+ },
+ {
+  "handle": "3-7",
+  "file": "0010-3-7-联调前的必修课-内网互通原则与私有网络.md",
+  "chapter": "第3章 配置高效开发环境"
+ },
+ {
+  "handle": "4-1",
+  "file": "0011-4-1-Spring-Boot-3-快速入门-从-XML-地狱到三行代码一个-Web-应用.md",
+  "chapter": "第4章 SpringBoot3 快速入门与配置管理"
+ },
+ {
+  "handle": "4-2",
+  "file": "0012-4-2-Maven-搭建-Spring-Boot-3-骨架-父工程-mcp-client-模块与第一个接口.md",
+  "chapter": "第4章 SpringBoot3 快速入门与配置管理"
+ },
+ {
+  "handle": "4-3",
+  "file": "0013-4-3-application-yml-把应用的行为写进配置.md",
+  "chapter": "第4章 SpringBoot3 快速入门与配置管理"
+ },
+ {
+  "handle": "4-4",
+  "file": "0014-4-4-SpringBoot-多环境配置-profile-拆分与一键切换环境.md",
+  "chapter": "第4章 SpringBoot3 快速入门与配置管理"
+ },
+ {
+  "handle": "5-1",
+  "file": "0015-5-1-Spring-AI-集成-DeepSeek-同步调用与系统提示词设定.md",
+  "chapter": "第5章 大模型集成与高阶功能开发"
+ },
+ {
+  "handle": "5-2",
+  "file": "0016-5-2-Flux-流式输出-让大模型的回答像打字机一样蹦出来.md",
+  "chapter": "第5章 大模型集成与高阶功能开发"
+ },
+ {
+  "handle": "5-3",
+  "file": "0017-5-3-5-3-AOP-环绕切面-给大模型调用自动计时.md",
+  "chapter": "第5章 大模型集成与高阶功能开发"
+ },
+ {
+  "handle": "5-4",
+  "file": "0018-5-4-5-4-StopWatch-秒表-从手工计时到优雅分段统计.md",
+  "chapter": "第5章 大模型集成与高阶功能开发"
+ },
+ {
+  "handle": "5-5",
+  "file": "0019-5-5-5-5-env-隐藏文件-把大模型密钥从-yml-里拿出去.md",
+  "chapter": "第5章 大模型集成与高阶功能开发"
+ },
+ {
+  "handle": "5-6",
+  "file": "0020-5-6-5-6-集成通义千问-OpenAI-兼容模型即插即用与-404-避坑.md",
+  "chapter": "第5章 大模型集成与高阶功能开发"
+ },
+ {
+  "handle": "6-1",
+  "file": "0021-6-1-6-1-SSE-服务端推送事件-原理机制与线缆格式实测.md",
+  "chapter": "第6章 SSE实时通信与前端联调实战"
+ },
+ {
+  "handle": "6-2",
+  "file": "0022-6-2-6-2-手把手构建-Spring-SSE-服务器-SseEmitter-连接管理与生命周期实测.md",
+  "chapter": "第6章 SSE实时通信与前端联调实战"
+ },
+ {
+  "handle": "6-3",
+  "file": "0023-6-3-6-3-H5-客户端接入-SSE-EventSource-事件监听与-produces-协商实测.md",
+  "chapter": "第6章 SSE实时通信与前端联调实战"
+ },
+ {
+  "handle": "6-4",
+  "file": "0024-6-4-6-4-SSE-单条消息推送-事件帧实测与死连接的暴露时机.md",
+  "chapter": "第6章 SSE实时通信与前端联调实战"
+ },
+ {
+  "handle": "6-5",
+  "file": "0025-6-5-6-5-SSE-跨域联调-CorsConfig-白名单与写错域名的真实下场.md",
+  "chapter": "第6章 SSE实时通信与前端联调实战"
+ },
+ {
+  "handle": "6-6",
+  "file": "0026-6-6-6-6-SSE-群发消息-广播实现与-10-条-add-事件的流式到达实测.md",
+  "chapter": "第6章 SSE实时通信与前端联调实战"
+ },
+ {
+  "handle": "6-7",
+  "file": "0027-6-7-6-7-前后端联调-一次提问如何变成逐字蹦出的回答.md",
+  "chapter": "第6章 SSE实时通信与前端联调实战"
+ },
+ {
+  "handle": "6-8",
+  "file": "0028-6-8-6-8-MD-转-HTML-finish-事件里的-marked-渲染闭环实测.md",
+  "chapter": "第6章 SSE实时通信与前端联调实战"
+ },
+ {
+  "handle": "7-1",
+  "file": "0029-7-1-7-1-RAG-知识库原理-检索增强生成的两段流程与玩具实现.md",
+  "chapter": "第7章 构建高效的RAG知识库系统功能"
+ },
+ {
+  "handle": "7-2",
+  "file": "0030-7-2-7-2-Docker-安装-Redis-Stack-一次-KNN-自命中实测证明它是向量库.md",
+  "chapter": "第7章 构建高效的RAG知识库系统功能"
+ },
+ {
+  "handle": "7-3",
+  "file": "0031-7-3-7-3-配置-Redis-与嵌入模型-应用一启动-索引自动建好.md",
+  "chapter": "第7章 构建高效的RAG知识库系统功能"
+ },
+ {
+  "handle": "7-4",
+  "file": "0032-7-4-7-4-上传知识文档-MultipartFile-进-Document-列表出.md",
+  "chapter": "第7章 构建高效的RAG知识库系统功能"
+ },
+ {
+  "handle": "7-5",
+  "file": "0033-7-5-7-5-自定义文本切分与向量库存储-4-个分块的真实入库.md",
+  "chapter": "第7章 构建高效的RAG知识库系统功能"
+ },
+ {
+  "handle": "7-6",
+  "file": "0034-7-6-7-6-根据提问搜索知识库-similaritySearch-一行与-Top-4-实测.md",
+  "chapter": "第7章 构建高效的RAG知识库系统功能"
+ },
+ {
+  "handle": "7-7",
+  "file": "0035-7-7-7-7-结合大模型优化知识库输出-RAG-闭环完整实测.md",
+  "chapter": "第7章 构建高效的RAG知识库系统功能"
+ },
+ {
+  "handle": "8-1",
+  "file": "0036-8-1-8-1-联网搜索原理-联合搜索引擎与元搜索三机制.md",
+  "chapter": "第8章 SearXNG 联网搜索集成实战"
+ },
+ {
+  "handle": "8-2",
+  "file": "0037-8-2-8-2-Docker-安装-SearXNG-从部署到-JSON-接口的验收.md",
+  "chapter": "第8章 SearXNG 联网搜索集成实战"
+ },
+ {
+  "handle": "8-3",
+  "file": "0038-8-3-8-3-在项目中集成-SearXNG-OkHttp-依赖-配置骨架与结果实体.md",
+  "chapter": "第8章 SearXNG 联网搜索集成实战"
+ },
+ {
+  "handle": "8-4",
+  "file": "0039-8-4-8-4-构建-SearXNG-的-URL-请求地址-HttpUrl-参数编码与-OkHttpClient-装配.md",
+  "chapter": "第8章 SearXNG 联网搜索集成实战"
+ },
+ {
+  "handle": "8-5",
+  "file": "0040-8-5-8-5-实现-OKHttp-基于-SearXNG-的实时搜索-execute-同步调用-JSON-反序列化与-toString-陷阱.md",
+  "chapter": "第8章 SearXNG 联网搜索集成实战"
+ },
+ {
+  "handle": "8-6",
+  "file": "0041-8-6-8-6-限制-SearXNG-搜索结果集的列表长度-Math-min-防越界与-Stream-降序截取.md",
+  "chapter": "第8章 SearXNG 联网搜索集成实战"
+ },
+ {
+  "handle": "8-7",
+  "file": "0042-8-7-8-7-结合大模型优化实时联网搜索-搜索结果当上下文的完整闭环.md",
+  "chapter": "第8章 SearXNG 联网搜索集成实战"
+ },
+ {
+  "handle": "9-1",
+  "file": "0043-9-1-9-1-初识-MCP-模型上下文协议如何把工具插进大模型.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-2",
+  "file": "0044-9-2-9-2-MCP-的使用场景-从编程智能体到创意设计的五大陆地.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-3",
+  "file": "0045-9-3-9-3-MCP-的通信机制-stdio-与-SSE-两种线缆的实测对照.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-4",
+  "file": "0046-9-4-9-4-MCP-服务平台的使用-五大目录与万能-mcpServers-配置.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-5",
+  "file": "0047-9-5-9-5-Cursor-集成-MCP-工具-本地-一份-mcp-json-让-AI-动你的文件系统.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-6",
+  "file": "0048-9-6-9-6-Cursor-集成-MCP-服务-远程-SSE-线缆接入高德地图-MCP.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-7",
+  "file": "0049-9-7-9-7-Spring-AI-集成-stdio-与-SSE-类型-MCP-工具发现不等于交给模型.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-8",
+  "file": "0050-9-8-Spring-AI-开发第一个-MCP-工具-一个-@Tool-注解-把-Java-方法交给大模型.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-9",
+  "file": "0051-9-9-9-9-大模型的-MCP-工具自动编排能力-参数由模型填-时区随话变.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-10",
+  "file": "0052-9-10-9-10-开发邮件-MCP-工具-配置邮箱-starter-mail-授权密码与-465-端口-SSL.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-11",
+  "file": "0053-9-11-9-11-开发邮件-MCP-工具-工具开发-EmailRequest-MimeMessage-与双工具编排.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-12",
+  "file": "0054-9-12-9-12-开发邮件-MCP-工具-Markdown-转-HTML-flexmark-渲染与-text-html-邮件.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-13",
+  "file": "0055-9-13-9-13-开发邮件-MCP-工具-实现大模型记忆功能-ChatMemory-与-MessageChatMemoryAdvisor.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "9-14",
+  "file": "0056-9-14-9-14-大模型自动匹配数据类型-把格式判断交给模型.md",
+  "chapter": "第9章 深入理解与实践MCP服务"
+ },
+ {
+  "handle": "10-1",
+  "file": "0057-10-1-10-1-Spring-Boot-3-集成-MyBatis-Plus-四件套-@TableId-主键策略与字符集暗坑.md",
+  "chapter": "第10章 基于MCP的大模型与数据库交互开发"
+ },
+ {
+  "handle": "10-2",
+  "file": "0058-10-2-10-2-数据库MCP工具-创建商品-@ToolParam-参数说明书与大模型填单落库.md",
+  "chapter": "第10章 基于MCP的大模型与数据库交互开发"
+ },
+ {
+  "handle": "10-3",
+  "file": "0059-10-3-10-3-数据库MCP工具-删除商品-主键认知对齐与-@Transactional-的两个坑.md",
+  "chapter": "第10章 基于MCP的大模型与数据库交互开发"
+ },
+ {
+  "handle": "10-4",
+  "file": "0060-10-4-10-4-数据库MCP工具-枚举映射参数-把正序倒序与不高于交给枚举.md",
+  "chapter": "第10章 基于MCP的大模型与数据库交互开发"
+ },
+ {
+  "handle": "10-5",
+  "file": "0061-10-5-10-5-数据库MCP工具-查询商品数据-QueryWrapper-条件组装的六连实测.md",
+  "chapter": "第10章 基于MCP的大模型与数据库交互开发"
+ },
+ {
+  "handle": "10-6",
+  "file": "0062-10-6-10-6-数据库MCP工具-修改商品数据-required-false-护住数据与受影响行数兜底.md",
+  "chapter": "第10章 基于MCP的大模型与数据库交互开发"
+ },
+ {
+  "handle": "11-1",
+  "file": "0063-11-1-11-1-云服务器采购推荐-计费模式-地域与-2核4G-的内存账.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-2",
+  "file": "0064-11-2-11-2-安全组配置与SSH工具-从公网-IP-到第一台可登录的云服务器.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-3",
+  "file": "0065-11-3-11-3-云服务器安装OpenJDK21-tar-解压-环境变量与一次真实的全流程复刻.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-4",
+  "file": "0066-11-4-11-4-云服务器安装Docker-yum-三连与开机自启的完整清单.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-5",
+  "file": "0067-11-5-11-5-云上Docker安装MySQL8-改密码-改端口-建库与一次真实的表迁移.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-6",
+  "file": "0068-11-6-11-6-云上Docker安装RedisStack-默认无密码的现场证据与端口-9379.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-7",
+  "file": "0069-11-7-11-7-云上Docker安装SearXNG-6080-端口-settings-挂载与验收实测.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-8",
+  "file": "0070-11-8-11-8-发布项目-生产环境参数配置-dev-prod-双-profile-拆分实测.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-9",
+  "file": "0071-11-9-11-9-发布项目-SpringBoot3打包发布-jar-上传-nohup-与日志重定向实测.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-10",
+  "file": "0072-11-10-11-10-发布项目-安装配置Nginx-源码编译四依赖与-Welcome-to-nginx-验收.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "11-11",
+  "file": "0073-11-11-11-11-Nginx发布前端项目-静态站点落位与全链路公网联调.md",
+  "chapter": "第11章 云服务器部署与项目上线全流程指南"
+ },
+ {
+  "handle": "12-1",
+  "file": "0074-12-1-12-1-Cursor集成自己的MCP服务-一个-URL-接入十个云端工具.md",
+  "chapter": "第12章 多平台集成MCP服务与智能体应用"
+ },
+ {
+  "handle": "12-2",
+  "file": "0075-12-2-12-2-CherryStudio集成自己的MCP服务-对话式多工具编排与-uv-bun-运行时.md",
+  "chapter": "第12章 多平台集成MCP服务与智能体应用"
+ },
+ {
+  "handle": "12-3",
+  "file": "0076-12-3-12-3-MacOS私有化部署Dify引擎-克隆-env-与-compose-的完整路径.md",
+  "chapter": "第12章 多平台集成MCP服务与智能体应用"
+ }
+]

@@ -1,0 +1,36 @@
+== docker --version (exit=0) ==
+Docker version 24.0.2, build cb74dfc
+
+== docker compose version (exit=0) ==
+Docker Compose version v2.19.1
+
+== docker ps (exit=0) ==
+opsflow-mongo | Up 48 minutes (healthy)
+opsflow-redis | Up 48 minutes (healthy)
+
+== docker images (first 12) (exit=0) ==
+postgres:18 (474MB)
+pg16_pgvector:mksz920 (495MB)
+searxng/searxng:latest (276MB)
+postgres:17 (471MB)
+lowcode-node-sandbox:20 (321MB)
+<none>:<none> (242MB)
+<none>:<none> (241MB)
+pgvector/pgvector:pg16 (456MB)
+docker.1ms.run/pgvector/pgvector:pg16 (456MB)
+postgres:16 (468MB)
+mariadb:11 (337MB)
+eclipse-temurin:21 (477MB)
+python:3.12-alpine (48.9MB)
+redis:7 (113MB)
+curlimages/curl:latest (24.2MB)
+maven:3.9-eclipse-temurin-21 (539MB)
+mongo:6 (801MB)
+mysql:8.0 (799MB)
+docker.1ms.run/library/node:20-alpine (136MB)
+node:20-alpine (136MB)
+docker.m.daocloud.io/library/node:20-alpine (136MB)
+redis/redis-stack:latest (895MB)
+
+== docker info key fields (exit=0) ==
+ServerVersion=24.0.2 Driver=overlay2 Cgroup=cgroupfs

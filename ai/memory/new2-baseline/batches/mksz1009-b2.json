@@ -1,0 +1,18 @@
+{
+ "cid": "mksz1009",
+ "batch": 2,
+ "files": [
+  "0012-3-7-PostgreSQL-数据目录导览-搞懂数据库的-家.md",
+  "0013-4-1-PostgreSQL-SQL-基础-一-从建表语句读懂数据类型.md",
+  "0014-4-2-PostgreSQL-SQL-基础-二-约束-增删改与事务.md",
+  "0015-4-3-PostgreSQL-子查询入门-把查询嵌进查询里.md",
+  "0016-4-4-PostgreSQL-子查询进阶-标量陷阱-LATERAL-与相关子查询优化.md",
+  "0017-4-5-PostgreSQL-SQL-高级查询-JOIN-家族-窗口函数与-CTE.md",
+  "0018-4-6-PostgreSQL-索引入门-从-88-倍加速到六种索引姿势.md",
+  "0019-4-7-PostgreSQL-逻辑备份实战-pg-dump-pg-dumpall-与-COPY.md",
+  "0020-4-8-PostgreSQL-物理备份实战-pg-basebackup-与备份恢复全流程.md",
+  "0021-5-1-PostgreSQL-进程与内存架构-读懂-postmaster-与它的后台进程们.md",
+  "0022-5-2-PostgreSQL-实例与集群-搞懂集簇-模板库与表空间.md"
+ ],
+ "expand": []
+}

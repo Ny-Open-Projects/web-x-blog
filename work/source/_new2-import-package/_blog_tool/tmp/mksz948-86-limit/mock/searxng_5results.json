@@ -1,0 +1,50 @@
+{
+  "query": "spring ai",
+  "results": [
+    {
+      "title": "[MOCK] Spring AI 工具调用入门",
+      "url": "https://example.com/spring-ai-tools",
+      "content": "介绍 Spring AI 的 Function Calling 与工具编排能力。",
+      "score": 0.4,
+      "engines": ["bing"],
+      "category": "general"
+    },
+    {
+      "title": "[MOCK] Spring AI 官方参考文档",
+      "url": "https://docs.spring.io/spring-ai/reference/",
+      "content": "Spring AI reference documentation, version 1.0.0 GA.",
+      "score": 1.2,
+      "engines": ["duckduckgo", "bing"],
+      "category": "general"
+    },
+    {
+      "title": "[MOCK] Spring AI 与向量库实战",
+      "url": "https://example.com/spring-ai-vector",
+      "content": "Spring AI 结合 Redis 向量库构建 RAG 应用的完整流程。",
+      "score": 0.9,
+      "engines": ["brave"],
+      "category": "general"
+    },
+    {
+      "title": "[MOCK] GitHub - spring-projects/spring-ai",
+      "url": "https://github.com/spring-projects/spring-ai",
+      "content": "An Application Framework for AI Engineering.",
+      "score": 0.1,
+      "engines": ["brave"],
+      "category": "general"
+    },
+    {
+      "title": "[MOCK] Spring AI Prompt 模板详解",
+      "url": "https://example.com/spring-ai-prompt",
+      "content": "System Prompt 与 User Prompt 在 Spring AI 中的组织方式。",
+      "score": 0.7,
+      "engines": ["sogou"],
+      "category": "general"
+    }
+  ],
+  "answers": [],
+  "corrections": [],
+  "infoboxes": [],
+  "suggestions": [],
+  "unresponsive_engines": []
+}

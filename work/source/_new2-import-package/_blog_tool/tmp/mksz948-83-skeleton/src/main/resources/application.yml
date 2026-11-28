@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: searxng-integration-skeleton
+
+server:
+  port: 8080
+
+internet:
+  websearch:
+    searxng:
+      url: http://localhost:6080/search
+      counts: 10

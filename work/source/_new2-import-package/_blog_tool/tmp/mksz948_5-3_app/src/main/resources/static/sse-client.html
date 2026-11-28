@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>SSE Client</title>
+</head>
+<body>
+  <h3>SSE 客户端演示</h3>
+  <div id="messages"></div>
+
+  <script>
+    let source = null;
+    // 随机生成一个用户ID；真实项目里应传当前登录用户的真实ID
+    let userId = Math.random().toString(36).substr(2, 9);
+
+    if (window.EventSource) {
+      // 与后端 /sse/connect 保持一致；页面与后端不同源时需写完整的 后端IP:端口
+      source = new EventSource('/sse/connect?userId=' + userId);
+
+      // 建立连接成功，会触发open事件
+      source.addEventListener('open', function (e) {
+        console.log('建立连接成功...');
+      });
+
+      // 接收消息（默认 message 类型）
+      source.addEventListener('message', function (e) {
+        document.getElementById('messages').innerHTML += e.data + '<br>';
+      });
+
+      // 流式追加消息（对应后端 SSEMsgType.ADD）
+      source.addEventListener('add', function (e) {
+        document.getElementById('messages').innerHTML += e.data;
+      });
+
+      // 自定义事件示例：事件名与后端 .name() 一致即可进入本方法
+      source.addEventListener('custom_event', function (e) {
+        console.log('自定义事件：', e.data);
+      });
+
+      // SSE 完成回调（对应后端 SSEMsgType.FINISH）
+      source.addEventListener('finish', function (e) {
+        console.log('SSE完成...');
+      });
+
+      // 连接发生错误时，会触发error事件
+      source.addEventListener('error', function (e) {
+        if (e.readyState == EventSource.CLOSED) {
+          console.log('连接已关闭...');
+        } else {
+          console.log('发生错误...');
+        }
+      });
+    } else {
+      console.log('您的浏览器不支持SSE');
+    }
+  </script>
+</body>
+</html>

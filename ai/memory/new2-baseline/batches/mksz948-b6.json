@@ -1,0 +1,21 @@
+{
+ "cid": "mksz948",
+ "batch": 6,
+ "files": [
+  "0066-11-4-云服务器安装Docker-yum-三连与开机自启的完整清单.md",
+  "0067-11-5-云上Docker安装MySQL8-改密码-改端口-建库与一次真实的表迁移.md",
+  "0068-11-6-云上Docker安装RedisStack-默认无密码的现场证据与端口-9379.md",
+  "0069-11-7-云上Docker安装SearXNG-6080-端口-settings-挂载与验收实测.md",
+  "0070-11-8-发布项目-生产环境参数配置-dev-prod-双-profile-拆分实测.md",
+  "0071-11-9-发布项目-SpringBoot3打包发布-jar-上传-nohup-与日志重定向实测.md",
+  "0072-11-10-发布项目-安装配置Nginx-源码编译四依赖与-Welcome-to-nginx-验收.md",
+  "0073-11-11-Nginx发布前端项目-静态站点落位与全链路公网联调.md",
+  "0074-12-1-Cursor集成自己的MCP服务-一个-URL-接入十个云端工具.md",
+  "0075-12-2-CherryStudio集成自己的MCP服务-对话式多工具编排与-uv-bun-运行时.md",
+  "0076-12-3-MacOS私有化部署Dify引擎-克隆-env-与-compose-的完整路径.md"
+ ],
+ "expand": [
+  "0066-11-4-云服务器安装Docker-yum-三连与开机自启的完整清单.md",
+  "0067-11-5-云上Docker安装MySQL8-改密码-改端口-建库与一次真实的表迁移.md"
+ ]
+}

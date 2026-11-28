@@ -1,0 +1,20 @@
+{
+ "cid": "mksz952",
+ "batch": 3,
+ "files": [
+  "0027-4-3-ChatMemory-实现会话隔离-MemoryId-给每个用户独立的记忆窗口.md",
+  "0028-4-4-ChatMemory-源码深度解析-记忆存在哪-怎么隔离-怎么淘汰.md",
+  "0029-4-5-ChatMemory-合理选择存储介质-MySQL-Redis-还是-MongoDB.md",
+  "0030-4-6-ChatMemory-平滑切换存储介质-换-Store-不换代码.md",
+  "0031-4-7-ChatMemory-自定义整合-MySQL-把会话记忆写进数据库.md",
+  "0032-4-8-整合-MySQL-存储介质数据格式-message-列里到底存了什么.md",
+  "0033-5-1-SystemMessage-系统提示词-给-AI-助手设定角色.md",
+  "0034-5-2-提示词日期应用与文件加载-current-date-占位符与-fromResource.md",
+  "0035-5-3-UserMessage-用户提示词-每一轮对话的角色约束.md",
+  "0036-5-4-提示词多个参数使用方法-V-命名与模板占位符的对应关系.md",
+  "0037-5-5-SystemMessage-与-V-混合使用-把业务数据喂进角色设定.md",
+  "0038-5-6-结构化输出-让方法返回-int-对象和枚举-而不是一段话.md",
+  "0039-5-7-枚举与-boolean-结构化输出-让大模型的判断直接驱动业务分支.md"
+ ],
+ "expand": []
+}

@@ -1,0 +1,40 @@
+--- app boot ---
+LOG> 2026-11-21T07:31:33.521Z  INFO 1 --- [spring-ai-mcp-server] [           main] o.s.b.web.embedded.netty.NettyWebServer  : Netty started on port 9060 (http)
+LOG> 2026-11-21T07:31:33.536Z  INFO 1 --- [spring-ai-mcp-server] [           main] com.itzixi.Application                   : Started Application in 5.832 seconds (process running for 6.827)
+--- pitfall demo: DELETE FROM product WHERE id=886407673312 (exit=1) ---
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1054 (42S22) at line 1: Unknown column 'id' in 'where clause'
+GET /sse -> HTTP 200, Content-Type: text/event-stream;charset=UTF-8
+endpoint: /mcp/message?sessionId=224157ec-a52b-45d5-9375-245f864af641
+POST initialize -> HTTP 200
+initialize resp: null
+tool: name=deleteProductById | description=对照实验工具：根据商品id按主键deleteById删除商品记录
+tool: name=createNewProduct | description=创建/新增商品信息记录
+tool: name=deleteProduct | description=根据商品id删除商品记录
+tools/list -> tools=3
+POST tools/call deleteProductById productId=518812030015 -> HTTP 200
+tools/call resp: {"jsonrpc": "2.0", "id": 3, "result": {"content": [{"type": "text", "text": "\n### Error updating database.  Cause: java.lang.IllegalArgumentException: Mapped Statements collection does not contain value for com.itzixi.mapper.ProductMapper.deleteById\n### Cause: java.lang.IllegalArgumentException: Mapped Statements collection does not contain value for com.itzixi.mapper.ProductMapper.deleteById"}], "isError": true}}
+POST tools/call deleteProduct productId=886407673312 -> HTTP 200
+tools/call resp: {"jsonrpc": "2.0", "id": 4, "result": {"content": [{"type": "text", "text": "\"商品信息删除成功\""}], "isError": false}}
+--- mysql SELECT after delete (exit=0) ---
+product_id	product_name	brand	price	stock	status
+233117904456	New Balance 574	New Balance	769	150	1
+518812030015	亚瑟士跑鞋	ASICS	1299	200	1
+remaining
+2
+mysql: [Warning] Using a password on the command line interface can be insecure.
+--- app log (delete tool / SQL lines) ---
+2026-11-21T07:31:50.756Z  INFO 1 --- [spring-ai-mcp-server] [oundedElastic-1] com.itzixi.mcp.tool.ProductTool          : ========== 调用MCP工具：deleteProductById() ==========
+Creating a new SqlSession
+Registering transaction synchronization for SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@4a627e6c]
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@4a627e6c]
+Transaction synchronization deregistering SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@4a627e6c]
+Transaction synchronization closing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@4a627e6c]
+2026-11-21T07:31:50.859Z  INFO 1 --- [spring-ai-mcp-server] [oundedElastic-1] com.itzixi.mcp.tool.ProductTool          : ========== 调用MCP工具：deleteProduct() ==========
+Creating a new SqlSession
+Registering transaction synchronization for SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@3142c429]
+==>  Preparing: DELETE FROM product WHERE (product_id = ?)
+Releasing transactional SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@3142c429]
+Transaction synchronization committing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@3142c429]
+Transaction synchronization deregistering SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@3142c429]
+Transaction synchronization closing SqlSession [org.apache.ibatis.session.defaults.DefaultSqlSession@3142c429]

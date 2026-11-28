@@ -1,0 +1,11 @@
+id	created_date	updated_date	username	phone	lost_name	lost_type
+1	2026-11-21 01:55:00	2026-11-21 01:55:00	张三	13961289321	白色的LV牌子的钱包	白色
+id	created_date	updated_date	username	phone	found_name	found_type
+1	2026-11-21 01:55:00	2026-11-21 01:55:00	李四	13961289999	钱包	白色
+session_id	role	content
+111	user	你是谁
+111	assistant	我是失物招领智能小助手，可以帮你登记丢失或捡到的物品
+111	user	张三，手机号为：13961289321，丢失了一个白色钱包
+111	assistant	已为您登记丢失物品：钱包，请补充物品特征以便招领
+111	user	白色的LV牌子的钱包
+111	assistant	已更新登记信息为白色的LV牌子的钱包

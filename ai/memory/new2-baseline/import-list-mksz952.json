@@ -1,0 +1,327 @@
+[
+ {
+  "handle": "1-1",
+  "file": "0001-1-1-为什么-Java-工程师需要-LangChain4j-把大模型调用变成一次普通的方法调用.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "1-2",
+  "file": "0002-1-2-一张图看懂-AI-大模型技术栈-六层架构全景.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "1-3",
+  "file": "0003-1-3-企业级大模型应用的骨架-大模型-向量知识库.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "1-4",
+  "file": "0004-1-4-大模型是怎么练成的-以及它为什么经常答错.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "1-5",
+  "file": "0005-1-5-向量数据库应用场景-五步把企业文档变成大模型的能力.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "1-6",
+  "file": "0006-1-6-模型微调场景流程-全参与低参的取舍.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "1-7",
+  "file": "0007-1-7-LangChain4j-架构解密-Java-生态的-AI-开发新范式.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "1-8",
+  "file": "0008-1-8-LangChain4j-开发应用场景-四大类应用与统一-API.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "1-9",
+  "file": "0009-1-9-Spring-AI-与-LangChain4j-技术路线对比-上-选型维度与关键差异.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "1-10",
+  "file": "0010-1-10-Spring-AI-与-LangChain4j-技术路线对比-下-RAG-文档与开发体验.md",
+  "chapter": "第1章 大模型启蒙：AI世界观构建"
+ },
+ {
+  "handle": "2-1",
+  "file": "0011-2-1-Spring-Boot-工程搭建-为接入-LangChain4j-打好地基.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "2-2",
+  "file": "0012-2-2-接入第一个大模型-HelloWorld-与低阶高阶-API.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "2-3",
+  "file": "0013-2-3-LangChain4j-整合-Spring-Boot-从手动构建到自动装配.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "2-4",
+  "file": "0014-2-4-LangChain4j-支持哪些大模型接入-评测榜单与-API-演进.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "2-5",
+  "file": "0015-2-5-LangChain4j-整合-DeepSeek-零代码改动切换大模型供应商.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "2-6",
+  "file": "0016-2-6-阿里百炼大模型平台介绍-模型广场-开通服务与三要素.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "2-7",
+  "file": "0017-2-7-LangChain4j-接入阿里百炼大模型-QwenChatModel-与双模型共存.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "2-8",
+  "file": "0018-2-8-LangChain4j-接入通义万相-用-WanxImageModel-把文生图接进-Java-工程.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "2-9",
+  "file": "0019-2-9-LangChain4j-接入阿里百炼版-DeepSeek-换配置不换代码.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "2-10",
+  "file": "0020-2-10-用工厂模式统一大模型客户端-LLMFactory-设计与实现.md",
+  "chapter": "第2章 接入模型：LangChain4j接入生态实战"
+ },
+ {
+  "handle": "3-1",
+  "file": "0021-3-1-AiService-核心原理-只写接口-就能调大模型.md",
+  "chapter": "第3章 解放生产力：AiService智能代理"
+ },
+ {
+  "handle": "3-2",
+  "file": "0022-3-2-上手体验-AiService-从依赖到第一次对话.md",
+  "chapter": "第3章 解放生产力：AiService智能代理"
+ },
+ {
+  "handle": "3-3",
+  "file": "0023-3-3-AiService-优雅创建-用注解把代理交给-Spring-容器.md",
+  "chapter": "第3章 解放生产力：AiService智能代理"
+ },
+ {
+  "handle": "3-4",
+  "file": "0024-3-4-AiServices-封装的四种消息类型-一次对话的数据协议.md",
+  "chapter": "第3章 解放生产力：AiService智能代理"
+ },
+ {
+  "handle": "4-1",
+  "file": "0025-4-1-大模型聊天记忆简单实现-没有记忆的模型-靠重发历史获得记忆.md",
+  "chapter": "第4章 记忆宫殿：ChatMemory对话记忆"
+ },
+ {
+  "handle": "4-2",
+  "file": "0026-4-2-使用-AiService-整合-ChatMemory-记忆管理从手写变自动.md",
+  "chapter": "第4章 记忆宫殿：ChatMemory对话记忆"
+ },
+ {
+  "handle": "4-3",
+  "file": "0027-4-3-ChatMemory-实现会话隔离-@MemoryId-给每个用户独立的记忆窗口.md",
+  "chapter": "第4章 记忆宫殿：ChatMemory对话记忆"
+ },
+ {
+  "handle": "4-4",
+  "file": "0028-4-4-ChatMemory-源码深度解析-记忆存在哪-怎么隔离-怎么淘汰.md",
+  "chapter": "第4章 记忆宫殿：ChatMemory对话记忆"
+ },
+ {
+  "handle": "4-5",
+  "file": "0029-4-5-ChatMemory-合理选择存储介质-MySQL-Redis-还是-MongoDB.md",
+  "chapter": "第4章 记忆宫殿：ChatMemory对话记忆"
+ },
+ {
+  "handle": "4-6",
+  "file": "0030-4-6-ChatMemory-平滑切换存储介质-换-Store-不换代码.md",
+  "chapter": "第4章 记忆宫殿：ChatMemory对话记忆"
+ },
+ {
+  "handle": "4-7",
+  "file": "0031-4-7-ChatMemory-自定义整合-MySQL-把会话记忆写进数据库.md",
+  "chapter": "第4章 记忆宫殿：ChatMemory对话记忆"
+ },
+ {
+  "handle": "4-8",
+  "file": "0032-4-8-整合-MySQL-存储介质数据格式-message-列里到底存了什么.md",
+  "chapter": "第4章 记忆宫殿：ChatMemory对话记忆"
+ },
+ {
+  "handle": "5-1",
+  "file": "0033-5-1-@SystemMessage-系统提示词-给-AI-助手设定角色.md",
+  "chapter": "第5章 咒语工程：提示词角色操纵术"
+ },
+ {
+  "handle": "5-2",
+  "file": "0034-5-2-提示词日期应用与文件加载-{{current-date}}-占位符与-fromResource.md",
+  "chapter": "第5章 咒语工程：提示词角色操纵术"
+ },
+ {
+  "handle": "5-3",
+  "file": "0035-5-3-@UserMessage-用户提示词-每一轮对话的角色约束.md",
+  "chapter": "第5章 咒语工程：提示词角色操纵术"
+ },
+ {
+  "handle": "5-4",
+  "file": "0036-5-4-提示词多个参数使用方法-@V-命名与模板占位符的对应关系.md",
+  "chapter": "第5章 咒语工程：提示词角色操纵术"
+ },
+ {
+  "handle": "5-5",
+  "file": "0037-5-5-@SystemMessage-与-@V-混合使用-把业务数据喂进角色设定.md",
+  "chapter": "第5章 咒语工程：提示词角色操纵术"
+ },
+ {
+  "handle": "5-6",
+  "file": "0038-5-6-结构化输出-让方法返回-int-对象和枚举-而不是一段话.md",
+  "chapter": "第5章 咒语工程：提示词角色操纵术"
+ },
+ {
+  "handle": "5-7",
+  "file": "0039-5-7-枚举与-boolean-结构化输出-让大模型的判断直接驱动业务分支.md",
+  "chapter": "第5章 咒语工程：提示词角色操纵术"
+ },
+ {
+  "handle": "5-8",
+  "file": "0040-5-8-法律咨询助手实战-系统提示词定角色-用户提示词上约束.md",
+  "chapter": "第5章 咒语工程：提示词角色操纵术"
+ },
+ {
+  "handle": "6-1",
+  "file": "0041-6-1-函数调用入门-大模型只出指令-Java-负责执行.md",
+  "chapter": "第6章 超能扩展：Tools外部能力集成"
+ },
+ {
+  "handle": "6-2",
+  "file": "0042-6-2-函数调用流程剖析-把一次问答拆成消息账本.md",
+  "chapter": "第6章 超能扩展：Tools外部能力集成"
+ },
+ {
+  "handle": "6-3",
+  "file": "0043-6-3-工具注解三件套-@Tool-@P-@ToolMemoryId-分工实测.md",
+  "chapter": "第6章 超能扩展：Tools外部能力集成"
+ },
+ {
+  "handle": "6-4",
+  "file": "0044-6-4-电商客服机器人实战-提示词-工具与会话记忆的三力合一.md",
+  "chapter": "第6章 超能扩展：Tools外部能力集成"
+ },
+ {
+  "handle": "7-1",
+  "file": "0045-7-1-失物招领智能助手-把提示词-工具与记忆拧成一个产品.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-2",
+  "file": "0046-7-2-失物招领助手架构设计-意图路由-幂等登记与会话旁路.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-3",
+  "file": "0047-7-3-工程搭建-lostsystem-骨架与流式通道.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-4",
+  "file": "0048-7-4-基础环境冒烟测试-对话-工具-记忆三关连测.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-5",
+  "file": "0049-7-5-用户意图功能落地-输出结构-三段式提示词与流程编排.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-6",
+  "file": "0050-7-6-意图功能阶段自测-矩阵-边界与一次启动期排障.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-7",
+  "file": "0051-7-7-失物登记功能落地-六字段输出-完成标记与多轮收集.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-8",
+  "file": "0052-7-8-多套系统提示词共用-AiService-提示词漂移实测与拆分修复.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-9",
+  "file": "0053-7-9-失物登记阶段测试-四轮对话的字段渐进收集.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-10",
+  "file": "0054-7-10-登记数据落库-BaseEntity-Repository-与字段拷贝.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-11",
+  "file": "0055-7-11-持久化测试-一个-username-为-NULL-引出的拷贝陷阱.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-12",
+  "file": "0056-7-12-会话记忆-AOP-切面-一轮对话两条记录的收口术.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-13",
+  "file": "0057-7-13-记忆即工具-把会话历史作为-Tool-查给模型.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-14",
+  "file": "0058-7-14-持久化记忆验收-三连排障与重启失忆对照.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-15",
+  "file": "0059-7-15-登记修改功能-查询工具-ID-回传与-save-的更新语义.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-16",
+  "file": "0060-7-16-登记修改端到端验收-双会话剧本从页面走到数据库.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-17",
+  "file": "0061-7-17-修改场景的幻觉治理-提示词禁令与参数校验的双保险.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-18",
+  "file": "0062-7-18-会话记录查询与删除-分页过滤与派生删除.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-19",
+  "file": "0063-7-19-找到失物登记大模型功能-独立-AiService-查询工具与-JSON-输出约定.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-20",
+  "file": "0064-7-20-找到失物登记业务功能-流积攒-JSON-解析与条件落库.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ },
+ {
+  "handle": "7-21",
+  "file": "0065-7-21-找到失物登记阶段测试-失忆排障-提示词点名函数与意图校准.md",
+  "chapter": "第7章 案例实战：AI招领助手开发V1"
+ }
+]

@@ -1,0 +1,850 @@
+=== TMP DIR ===
+AiEngineDemo$1.class
+AiEngineDemo$2.class
+AiEngineDemo$McpTool.class
+AiEngineDemo.class
+AiEngineDemo.java
+AiServiceDemo$Assistant.class
+AiServiceDemo$MiniAiServices.class
+AiServiceDemo$UserMessage.class
+AiServiceDemo.class
+AiServiceDemo.java
+FactoryDemo$LLMService.class
+FactoryDemo$OpenAiLLMService.class
+FactoryDemo$QwenLLMService.class
+FactoryDemo$modelType.class
+FactoryDemo.class
+FactoryDemo.java
+LayeredStackDemo$AppTechLayer.class
+LayeredStackDemo$ApplicationLayer.class
+LayeredStackDemo$InfraLayer.class
+LayeredStackDemo$Layer.class
+LayeredStackDemo$ModelLayer.class
+LayeredStackDemo.class
+LayeredStackDemo.java
+LoraInsightDemo.class
+LoraInsightDemo.java
+PriceUtil.class
+PriceUtil.java
+PromptAssemblyDemo.class
+PromptAssemblyDemo.java
+ProxyDemo$1.class
+ProxyDemo$Assistant.class
+ProxyDemo.class
+ProxyDemo.java
+SseMock.class
+SseMock.java
+UnifiedApiDemo$ChatModel.class
+UnifiedApiDemo$DashScopeModel.class
+UnifiedApiDemo$OpenAiCompatibleModel.class
+UnifiedApiDemo.class
+UnifiedApiDemo.java
+__pycache__/
+  mksz948_5_1_mock.cpython-37.pyc
+  mksz948_5_2_mock.cpython-37.pyc
+  mksz948_5_5_mock.cpython-37.pyc
+  mksz948_6_8_mock.cpython-37.pyc
+  mksz948_7_3_mock.cpython-37.pyc
+  mksz948_7_6_mock.cpython-37.pyc
+  mksz948_7_7_mock.cpython-37.pyc
+aop-demo/
+  pom.xml
+  src/
+  target/
+check_headers.py
+check_progress.py
+check_progress_2.py
+check_state_2.py
+client_test.sh
+count_83.py
+count_chars.py
+count_cjk.py
+count_cjk_2.py
+count_list.txt
+count_one.py
+dio.c
+dump_ch8.py
+dump_mcpserver.py
+emb_ops_47.py
+explore_code.py
+explore_code2.py
+find_aspect_53.out.txt
+find_aspect_53.py
+find_llm_doc.py
+find_prompt.py
+find_prompt2.py
+fix_4_1.py
+grep_mvn.py
+hello.js
+lc4j_hello/
+  pom.xml
+  settings.xml
+  src/
+  target/
+lc4j_sboot/
+  pom.xml
+  settings.xml
+  src/
+  target/
+list_ch1_code.py
+list_ch2_doc.py
+list_ch6.py
+list_mksz952_code.py
+list_notes_headers.py
+list_repo_47.py
+list_src.py
+m2repo/
+  avalon-framework/
+  ch/
+  cn/
+  com/
+  commons-beanutils/
+  commons-chain/
+  commons-codec/
+  commons-collections/
+  commons-digester/
+  commons-io/
+  commons-lang/
+  commons-logging/
+  copy_reference_file.log
+  dev/
+  dom4j/
+  io/
+  jakarta/
+  javax/
+  log4j/
+  logkit/
+  mysql/
+  org/
+  oro/
+  repository/
+  settings-docker.xml
+  software/
+  xml-apis/
+mini_rag_48.py
+mksz1009_1-1.sql
+mksz1009_2-1.sql
+mksz1009_2-2.sql
+mksz1009_2-3.sql
+mksz1009_2-4.sql
+mksz1009_3-1.sql
+mksz1009_3-2.sql
+mksz1009_3-3.sql
+mksz1009_3-4.sql
+mksz1009_3-5.sql
+mksz1009_3-7.sql
+mksz1009_3-7b.sql
+mksz1009_3-7c.sql
+mksz1009_3-7d.sql
+mksz1009_4-1.sql
+mksz1009_4-2.sql
+mksz1009_4-2b.sql
+mksz1009_4-3.sql
+mksz1009_4-4.sql
+mksz1009_4-4b.sql
+mksz1009_4-5.sql
+mksz1009_4-6.sql
+mksz1009_4-6b.sql
+mksz1009_4-8a.sql
+mksz1009_4-8b.sql
+mksz1009_4-8c.sql
+mksz1009_5-2_p1.sql
+mksz1009_5-2_p2.sql
+mksz1009_5-2_p3.sql
+mksz1009_5-2_p4.sql
+mksz1009_5-3_p1.sql
+mksz1009_5-3_p1b.sql
+mksz1009_5-3_p2.sql
+mksz1009_5-3_p3.sql
+mksz1009_5-4_p1.sql
+mksz1009_5-5.sql
+mksz1009_5-6.sql
+mksz1009_5-7.sql
+mksz1009_5-7b.sql
+mksz1009_5-8.sql
+mksz1009_5-8b.sql
+mksz1009_5-8c.sql
+mksz1009_5-8d.sql
+mksz1009_5-8e.sql
+mksz1009_5-8f.sql
+mksz1009_5-9.sql
+mksz1009_5-9b.sql
+mksz1009_5-9c.sql
+mksz1009_6-1.sql
+mksz1009_6-1b.sql
+mksz1009_6-2_a1.sql
+mksz1009_6-2_a3.sql
+mksz1009_6-2_a4.sql
+mksz1009_6-2_b1.sql
+mksz1009_6-2_b3.sql
+mksz1009_6-2_b4.sql
+mksz1009_6-2_c5.sql
+mksz1009_6-2_reset.sql
+mksz1009_6-2_setup.sql
+mksz1009_6-3.sql
+mksz1009_6-3_aFKS.sql
+mksz1009_6-3_aFU.sql
+mksz1009_6-3_aIns.sql
+mksz1009_6-3_aU.sql
+mksz1009_6-3_bCic.sql
+mksz1009_6-3_bTO.sql
+mksz1009_6-3_cFair.sql
+mksz1009_6-3_diag.sql
+mksz1009_6-3_fp.sql
+mksz1009_6-3_probe.sql
+mksz1009_6-3_row.sql
+mksz1009_6-4_a1.sql
+mksz1009_6-4_a2.sql
+mksz1009_6-4_a3.sql
+mksz1009_6-4_a4.sql
+mksz1009_6-4_b1.sql
+mksz1009_6-4_b1.sql.bench
+mksz1009_6-4_b2.sql
+mksz1009_6-4_b2.sql.bench
+mksz1009_6-4_b3.sql
+mksz1009_6-4_b3.sql.bench
+mksz1009_6-4_b4.sql
+mksz1009_6-4_diag.sql
+mksz1009_6-4_setup.sql
+mksz1009_6-5.sql
+mksz1009_6-5_a1.sql
+mksz1009_6-5_a2.sql
+mksz1009_6-5_b1.sql
+mksz1009_6-5_b2.sql
+mksz1009_7-1.sql
+mksz1009_7-1b.sql
+mksz1009_7-1c.sql
+mksz1009_7-2.sql
+mksz1009_7-2b.sql
+mksz1009_7-2c.sql
+mksz1009_7-2d.sql
+mksz1009_7-2e.sql
+mksz1009_7-2f.sql
+mksz1009_7-2g.sql
+mksz1009_7-2h.sql
+mksz1009_7-3_setup.sql
+mksz1009_7-4.sql
+mksz1009_7-4b.sql
+mksz1009_7-5.sql
+mksz1009_7-5_a.sql
+mksz1009_7-5_b.sql
+mksz1009_7-5_bench.sql
+mksz1009_7-5_diag.sql
+mksz1009_7-6.sql
+mksz1009_8-1.sql
+mksz1009_8-2.sql
+mksz1009_8-3.sql
+mksz920_1_1_toy_rag.py
+mksz920_2_1_toy_components.py
+mksz920_2_2_frozen_llm.py
+mksz920_2_3_rag_formula.py
+mksz920_2_4_longctx_cost.py
+mksz920_2_5_naive_vs_advanced.py
+mksz920_2_6_intent_router.py
+mksz920_3_11_gen_params.py
+mksz920_3_12_openai_compat.py
+mksz920_3_1_scorecard.py
+mksz920_3_2_mini_bpe.py
+mksz920_3_2_toy_bigram.py
+mksz920_3_3_catalog.py
+mksz920_3_4_infer_pipeline.py
+mksz920_3_5_mmlu_scoring.py
+mksz920_3_6_testset_runner.py
+mksz920_3_7_role_matcher.py
+mksz920_4_1_semantic_axes.py
+mksz920_4_2_analogy_vectors.py
+mksz920_4_3_mini_mlm.py
+mksz920_4_4_contrastive.py
+mksz920_5_1_demo.py
+mksz920_5_2.sql
+mksz920_5_3_bench.py
+mksz920_5_4.sql
+mksz920_5_4_metrics.py
+mksz920_5_5.sql
+mksz920_5_5_ivf.py
+mksz920_5_6_where.py
+mksz920_5_7_index.py
+mksz920_5_7_index_fixed.py
+mksz920_5_8_ha.py
+mksz920_6_1_gigo.py
+mksz920_6_2_formats.py
+mksz920_6_3_chunking.py
+mksz920_6_4_html.py
+mksz920_6_5_chunk.py
+mksz920_6_6_pipeline.py
+mksz920_6_7_finale.py
+mksz920_7_1_minirag.py
+mksz920_7_2_coverage.py
+mksz920_7_3_selection.py
+mksz920_7_4_arch.py
+mksz920_7_5_merged_cells.py
+mksz920_7_6_eval.py
+mksz920_7_6_tune.py
+mksz920_7_6_tune2.py
+mksz920_8_1_compass.py
+mksz920_8_2_judge.py
+mksz920_8_3_threesteps.py
+mksz920_8_4_ragas.py
+mksz920_8_5_read_df.py
+mksz920_8_6_release.py
+mksz920_9_10_git.py
+mksz920_9_11_minilangchain.py
+mksz920_9_1_sparse.py
+mksz920_9_2_roadmap.py
+mksz920_9_3_bm25.py
+mksz920_9_4_query_enhance.py
+mksz920_9_5_multiindex.py
+mksz920_9_6_rrf.py
+mksz920_9_7_rerank.py
+mksz920_9_8_iterative.py
+mksz920_9_9_selfrag.py
+mksz920_ch2_doc.txt
+mksz920_check21.py
+mksz920_check21.txt
+mksz920_check22.py
+mksz920_cjk_count.py
+mksz920_cjk_count2.py
+mksz920_cjk_count3.py
+mksz920_cjk_report.txt
+mksz920_cjk_report2.txt
+mksz920_count_73.py
+mksz920_count_74.py
+mksz920_count_75.py
+mksz920_count_76.py
+mksz920_count_81.py
+mksz920_count_82.py
+mksz920_count_83.py
+mksz920_count_84.py
+mksz920_count_85.py
+mksz920_count_86.py
+mksz920_count_91.py
+mksz920_count_910.py
+mksz920_count_911.py
+mksz920_count_92.py
+mksz920_count_93.py
+mksz920_count_94.py
+mksz920_count_95.py
+mksz920_count_96.py
+mksz920_count_97.py
+mksz920_count_98.py
+mksz920_count_99.py
+mksz920_count_cjk.py
+mksz920_docnode.py
+mksz920_explore.py
+mksz920_explore2.py
+mksz920_explore3.py
+mksz920_grep_materials.py
+mksz920_grep_repo.py
+mksz920_list_repo.py
+mksz920_target_list.txt
+mksz920_tree.txt
+mksz920_tree2.txt
+mksz920_verify_target.py
+mksz948-83-skeleton/
+  pom.xml
+  searxng/
+  src/
+  target/
+mksz948-84-url/
+  pom.xml
+  src/
+  target/
+mksz948-85-mockserver.py
+mksz948-85-search/
+  mock/
+  pom.xml
+  src/
+  target/
+mksz948-86-limit/
+  mock/
+  pom.xml
+  src/
+  target/
+mksz948-86-mockserver.py
+mksz948-87-app.log
+mksz948-87-llm-search/
+  mock/
+  pom.xml
+  src/
+  target/
+mksz948-87-openai-mock.py
+mksz948-87-sse-capture.txt
+mksz948-91-mcp/
+  beijing.html
+  demo.txt
+  index.html
+  mcp-demo.txt
+  report/
+mksz948-91-mcp-driver.py
+mksz948-92-chain-driver.py
+mksz948-93-mcp-sse-server.py
+mksz948-93-sse-client.py
+mksz948-94-dual-driver.py
+mksz948-95-cursor/
+  mcp.json
+mksz948-95-cursor-driver.py
+mksz948-96-dual-driver.py
+mksz948-96-mcp.json
+mksz948-97-app-a.log
+mksz948-97-app-b.log
+mksz948-97-chat-request.json
+mksz948-97-mcp-sse-server.py
+mksz948-97-mini-stdio/
+  dependency-reduced-pom.xml
+  pom.xml
+  src/
+  target/
+mksz948-97-mock.log
+mksz948-97-openai-mock.py
+mksz948-97-springai-mcp/
+  pom.xml
+  src/
+  target/
+mksz948_2-1.sql
+mksz948_3-2_proj/
+  pom.xml
+mksz948_3-3_runner.py
+mksz948_3-4/
+  conf/
+  data/
+  log/
+  mysql-files/
+mksz948_3-4_runner.py
+mksz948_3-5.sql
+mksz948_3-5_runner.py
+mksz948_3-6_runner.py
+mksz948_3-6_runner2.py
+mksz948_3-6_site/
+  .vscode/
+  404.html
+  css/
+  img/
+  js/
+  libs/
+  pages/
+mksz948_3-7_runner.py
+mksz948_4-1_app/
+  app.jar
+  pom.xml
+  src/
+  target/
+mksz948_4-1_runner.py
+mksz948_4-2_app/
+  app.jar
+  pom.xml
+  src/
+  target/
+mksz948_4-2_runner.py
+mksz948_4-3_app/
+  pom.xml
+  src/
+  target/
+mksz948_4-3_runner.py
+mksz948_4-4_runner.py
+mksz948_5-1_app/
+  pom.xml
+  src/
+  target/
+mksz948_5-1_mock.py
+mksz948_5-1_runner.py
+mksz948_5-2_app/
+  pom.xml
+  src/
+  target/
+mksz948_5-2_diag.py
+mksz948_5-2_diag2.py
+mksz948_5-2_diag3.py
+mksz948_5-2_mockmain.py
+mksz948_5-2_mockself.py
+mksz948_5-2_rawsock.py
+mksz948_5-2_runner.py
+mksz948_5-3_app/
+  pom.xml
+  src/
+  target/
+mksz948_5-5_env/
+  .env
+mksz948_53/
+  .code.yml
+  .code.yml.src.txt
+  .code_1.yml
+  .code_1.yml.src.txt
+  .gitpod.yml
+  .gitpod.yml.src.txt
+  .travis.yml
+  .travis.yml.src.txt
+  .travis_1.yml
+  .travis_1.yml.src.txt
+  6-2-2 docker-compose.yml
+  6-2-2 docker-compose.yml.src.txt
+  Application.java
+  Application.java.src.txt
+  Application_1.java
+  Application_1.java.src.txt
+  ChatController.java
+  ChatController.java.src.txt
+  ChatService.java
+  ChatService.java.src.txt
+  ChatServiceImpl.java
+  ChatServiceImpl.java.src.txt
+  DocumentService.java
+  DocumentService.java.src.txt
+  DocumentServiceImpl.java
+  DocumentServiceImpl.java.src.txt
+  HelloController.java
+  HelloController.java.src.txt
+  InternetController.java
+  InternetController.java.src.txt
+  RagController.java
+  RagController.java.src.txt
+  SSEController.java
+  SSEController.java.src.txt
+  ServiceLogAspect.java
+  ServiceLogAspect.java.src.txt
+  SesrXngService.java
+  SesrXngService.java.src.txt
+  SesrXngServiceImpl.java
+  SesrXngServiceImpl.java.src.txt
+  _index.txt
+  application-dev.yml
+  application-dev.yml.src.txt
+  application-dev_1.yml
+  application-dev_1.yml.src.txt
+  application-prod.yml
+  application-prod.yml.src.txt
+  application-prod_1.yml
+  application-prod_1.yml.src.txt
+  application.yml
+  application.yml.src.txt
+  application_1.yml
+  application_1.yml.src.txt
+  build.yml
+  build.yml.src.txt
+  config.yml
+  config.yml.src.txt
+  controller.d.ts
+  controller.d.ts.src.txt
+  controller.js
+  controller.js.src.txt
+  controller.less
+  controller.less.src.txt
+  controller.min.css
+  controller.min.css.src.txt
+  controller.scss
+  controller.scss.src.txt
+  dependabot.yml
+  dependabot.yml.src.txt
+  pom.xml
+  pom.xml.src.txt
+  pom_1.xml
+  pom_1.xml.src.txt
+  pom_2.xml
+  pom_2.xml.src.txt
+  preview-build.yml
+  preview-build.yml.src.txt
+  preview-deploy.yml
+  preview-deploy.yml.src.txt
+  stale.yml
+  stale.yml.src.txt
+mksz948_54_run.log
+mksz948_54_run2.log
+mksz948_55_phasec_resp.txt
+mksz948_55_run.log
+mksz948_55_run2.log
+mksz948_56_run.log
+mksz948_56_run2.log
+mksz948_5_1_mock.py
+mksz948_5_2_mock.py
+mksz948_5_3_verify.py
+mksz948_5_4_verify.py
+mksz948_5_5_mock.py
+mksz948_5_5_probe.py
+mksz948_5_5_verify.py
+mksz948_5_5_verify2.py
+mksz948_5_6_verify.py
+mksz948_61_run.log
+mksz948_62_run.log
+mksz948_62_run2.log
+mksz948_63_run.log
+mksz948_64_run.log
+mksz948_64_run2.log
+mksz948_65_run.log
+mksz948_65_run2.log
+mksz948_65_run3.log
+mksz948_65_run4.log
+mksz948_66_run.log
+mksz948_66_run2.log
+mksz948_67_run.log
+mksz948_68_run.log
+mksz948_68_run2.log
+mksz948_6_1_verify.py
+mksz948_6_2_verify.py
+mksz948_6_3_verify.py
+mksz948_6_4_verify.py
+mksz948_6_5_verify.py
+mksz948_6_6_verify.py
+mksz948_6_7_verify.py
+mksz948_6_8_finish.json
+mksz948_6_8_mock.py
+mksz948_6_8_out.html
+mksz948_6_8_verify.py
+mksz948_73_run.log
+mksz948_73_run2.log
+mksz948_74_run.log
+mksz948_75_run.log
+mksz948_75_run2.log
+mksz948_75_run3.log
+mksz948_75_run4.log
+mksz948_76_run.log
+mksz948_76_run2.log
+mksz948_77_run.log
+mksz948_77_run2.log
+mksz948_77_run3.log
+mksz948_77_run4.log
+mksz948_77_run5.log
+mksz948_77_run6.log
+mksz948_7_1/
+  RagToyDemo$1Scored.class
+  RagToyDemo$Doc.class
+  RagToyDemo.class
+  RagToyDemo.java
+mksz948_7_2_verify.py
+mksz948_7_3_mock.py
+mksz948_7_3_verify.py
+mksz948_7_4_doc/
+  staff-handbook.txt
+mksz948_7_4_verify.py
+mksz948_7_5_verify.py
+mksz948_7_6_doc/
+  iphone-manual.txt
+mksz948_7_6_mock.py
+mksz948_7_6_verify.py
+mksz948_7_7_mock.py
+mksz948_7_7_prompt.txt
+mksz948_7_7_verify.py
+mksz948_82_run.log
+mksz948_82_run2.log
+mksz948_8_1/
+  MetasearchToyDemo$Hit.class
+  MetasearchToyDemo.class
+  MetasearchToyDemo.java
+mksz948_8_2_searxng/
+  settings.yml
+mksz948_8_2_verify.py
+mksz948_aop_demo/
+  pom.xml
+  src/
+  target/
+mksz948_count.py
+mksz948_count41.py
+mksz948_count42.py
+mksz948_env_demo.sh
+mksz948_find_53.py
+mksz948_list.py
+mksz948_list_code2.py
+mksz948_list_code_root.py
+mksz948_list_fe2.py
+mksz948_list_frontend.py
+mksz948_listdir.py
+mksz948_ls_code.py
+mksz948_m2repo/
+  copy_reference_file.log
+  repository/
+  settings-docker.xml
+mksz948_mysql_runner.py
+mksz952_1_3.sql
+mksz952_1_5.sql
+mksz952_3_1/
+  ProxyDemo$Assistant.class
+  ProxyDemo$UserMessage.class
+  ProxyDemo.class
+  ProxyDemo.java
+  chat_memory_schema.sql
+  l4jais/
+  l4jmysql/
+  l4jspring/
+  user_profile.sql
+mksz952_57/
+  check_716.py
+  cjk_count.py
+  count_57.py
+  count_58.py
+  count_61.py
+  count_62.py
+  count_63.py
+  count_64.py
+  count_71.py
+  count_710.py
+  count_711.py
+  count_712.py
+  count_713.py
+  count_714.py
+  count_715.py
+  count_716.py
+  count_717.py
+  count_718.py
+  count_72.py
+  count_73.py
+  count_74.py
+  count_75.py
+  count_76.py
+  count_77.py
+  count_78.py
+  count_79.py
+  l4jenum/
+  sql_7_10_after.txt
+  sql_7_10_before.txt
+  sql_7_10_init.sql
+  sql_7_10_update.sql
+  sql_7_13_init.sql
+  sql_7_13_out.txt
+  sql_7_13_query.sql
+  sql_7_15_init.sql
+  sql_7_15_out.txt
+  sql_7_15_update.sql
+  sql_7_16_init.sql
+  sql_7_16_out.txt
+  sql_7_16_update.sql
+  sql_7_18_delete.sql
+  sql_7_18_init.sql
+  sql_7_18_out.txt
+  sql_7_18_query.sql
+  sql_7_1_init.sql
+  sql_7_1_out.txt
+  sql_7_1_out2.txt
+  sql_7_1_out3.txt
+  src/
+mksz952_code_listing.txt
+mksz952_src_listing.txt
+mksz952_wordcount.txt
+mksz952_zip_listing.txt
+mteb_screen_45.py
+mvnais/
+  pom.xml
+  src/
+mvnfac/
+  pom.xml
+  src/
+  target/
+node_modules/
+package-lock.json
+package.json
+peek_notes.py
+run_4_7.sh
+run_5_1.sh
+serve.js
+show_log_97.py
+show_prompt_87.py
+springboot_test/
+  pom.xml
+  settings.xml
+  src/
+  target/
+unzip_mksz952.py
+
+=== SRC CODE ROOT (depth 4) ===
+.DS_Store
+unzip-target/
+  model.onnx
+  model.onnx下载报错解决方案.md
+  springai-mcp-rag-dev/
+    .DS_Store
+    README.md
+    SpringAI-MCP-RAG-Dev/
+      .gitignore
+      .idea/
+      mcp-client/
+        pom.xml
+        src/
+      mcp-server/
+        pom.xml
+        src/
+      pom.xml
+      课程文件/
+        02. 第二章/
+        03. 第三章/
+        04. 第四章/
+        06. 第六章/
+        07. 第七章/
+        08. 第八章/
+        09. 第九章/
+        10. 第十章/
+    spring-ai-frontend/
+      .vscode/
+        settings.json
+      404.html
+      css/
+        admin/
+        app.css
+        doctor/
+        index/
+        index.css
+        learn.css
+        lee.css
+        login/
+        member.css
+        offers.css
+        publishTopic.css
+        style.css
+        styleLite.css
+        theme/
+      img/
+        course/
+        course-javaarchitect.png
+        course-pm.png
+        course-springcloud.jpg
+        douyin1.png
+        face-foo.png
+        fengjianyingyue.png
+        fengjianyingyue1.png
+        fengjianyingyue2.png
+        fengjianyingyue3.png
+        fengjianyingyue4.png
+        gzh.png
+        icon/
+        logo/
+        none/
+        weixin/
+        zhishixingqiu.png
+      js/
+        apis/
+        app.js
+        cookieUtils.js
+        request.js
+      libs/
+        JqueryShare/
+        aliplayercomponents-1.0.9.min.js
+        axios.min.js
+        bootstrap/
+        bootstrap-4.4.1.css
+        bootstrap-4.4.1.js
+        carousel/
+        cherry-markdown/
+        element-2.15.13/
+        element-ui/
+        httpVueLoader.js
+        jquery-1.7.2.min.js
+        jquery-3.4.1.min.js
+        jquery.backstretch.min.js
+        js.cookie.min.js
+        marked.min.js
+        moment-with-locales.min.js
+        popper-1.16.0.js
+        scripts.js
+        summernote/
+        summernote-0.8.18/
+        sweetalert.min.js
+        swiper/
+        vue-count-to.min.js
+        vue-router.js
+        vue.js
+        vue.min.js
+        vuePaging/
+      pages/
+        spring-ai.html
+        sse-client-2.html
+        sse-client-3.html
+        sse-client.html
+        test.html
+zip-source/
+  springai-mcp-rag-dev.exe

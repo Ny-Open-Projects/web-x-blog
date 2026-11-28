@@ -1,0 +1,37 @@
+{
+  "query": "spring ai",
+  "results": [
+    {
+      "title": "[MOCK] Spring AI 入门教程",
+      "url": "https://example.com/spring-ai-tutorial",
+      "content": "Spring AI 是面向 AI 工程的应用框架，提供 ChatClient、向量库等统一抽象。",
+      "score": 0.5,
+      "parsed_url": "https://example.com/spring-ai-tutorial",
+      "engines": ["bing"],
+      "category": "general"
+    },
+    {
+      "title": "[MOCK] Spring AI 官方参考文档",
+      "url": "https://docs.spring.io/spring-ai/reference/",
+      "content": "Spring AI reference documentation, version 1.0.0 GA.",
+      "score": 1.411,
+      "parsed_url": "https://docs.spring.io/spring-ai/reference/",
+      "engines": ["duckduckgo", "bing"],
+      "category": "general"
+    },
+    {
+      "title": "[MOCK] GitHub - spring-projects/spring-ai",
+      "url": "https://github.com/spring-projects/spring-ai",
+      "content": "An Application Framework for AI Engineering, mirror of the official repository.",
+      "score": 0.1,
+      "parsed_url": "https://github.com/spring-projects/spring-ai",
+      "engines": ["brave"],
+      "category": "general"
+    }
+  ],
+  "answers": [],
+  "corrections": [],
+  "infoboxes": [],
+  "suggestions": [],
+  "unresponsive_engines": []
+}

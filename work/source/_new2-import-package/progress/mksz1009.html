@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="6">
+<title>mksz1009 - 课程转Blog进度</title><style>
+:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--fg:#e6edf3;--dim:#8b949e;
+--ok:#3fb950;--warn:#d29922;--bad:#f85149;--run:#58a6ff;--acc:#7ee787}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:var(--run);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:28px 0 10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.sub{color:var(--dim);font-size:13px;margin-bottom:18px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);
+margin-right:6px;animation:pulse 1.5s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#1f6feb,#3fb950);border-radius:6px;
+transition:width .6s}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.card h3 a{color:var(--fg)}
+.kv{display:flex;gap:12px;font-size:12px;color:var(--dim);margin:8px 0;flex-wrap:wrap}
+.kv b{color:var(--fg)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-size:13px}
+th{background:#11161d;color:var(--dim);font-weight:600;font-size:12px}
+tr.ch td{background:#10151c;color:var(--acc);font-weight:600;font-size:12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-done{background:rgba(63,185,80,.15);color:var(--ok)}
+.b-fail{background:rgba(248,81,73,.15);color:var(--bad)}
+.b-run{background:rgba(88,166,255,.15);color:var(--run)}
+.b-pend{background:rgba(139,148,158,.12);color:var(--dim)}
+.b-code{background:rgba(210,153,34,.15);color:var(--warn);margin-left:4px}
+.meta{color:var(--dim);font-size:12px}
+.mono{font-family:Consolas,monospace;font-size:12px;color:var(--dim);word-break:break-all}
+.big{font-size:30px;font-weight:700}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat .lab{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+footer{margin-top:30px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:12px}
+</style></head><body><div class="wrap">
+<h1><span class="live"></span>mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战</h1>
+<div class="sub">实时进度页 · 每 6 秒自动刷新 · 数据源 mappings.json · 更新于 2026-11-21 17:29:19 · <a href="index.html">← 全部课程总览</a></div>
+<div class="big">44 / 66 <span class="meta" style="font-size:14px">篇已完成（66.7%）</span></div>
+<div class="bar"><i style="width:66.7%"></i></div>
+<div class="grid4">
+  <div class="stat"><div class="lab">已完成</div><div class="big" style="color:var(--ok)">44</div></div>
+  <div class="stat"><div class="lab">正在写作</div><div class="big" style="color:var(--run)">0</div></div>
+  <div class="stat"><div class="lab">待写</div><div class="big">22</div></div>
+  <div class="stat"><div class="lab">失败</div><div class="big" style="color:var(--bad)">0</div></div>
+</div>
+<h2>课时明细</h2>
+<table><tr><th style="width:60px">课时</th><th>标题</th><th style="width:90px">状态</th><th>产出</th></tr>
+<tr class="ch"><td colspan="5">01~02</td></tr>
+<tr><td>1-1</td><td>PostgreSQL实战--课程导学 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/1-1-课程导学-为什么AI时代首选PostgreSQL.md">1-1-课程导学-为什么AI时代首选PostgreSQL.md</a><br><span class="meta">1780 字 · 2 图 · 3 段代码 · 2026-11-16 23:21:16</span></td></tr>
+<tr><td>2-1</td><td>为什么PostgreSQL是AI时代的首选 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/2-1-为什么PostgreSQL是AI时代的首选.md">2-1-为什么PostgreSQL是AI时代的首选.md</a><br><span class="meta">1963 字 · 3 图 · 2 段代码 · 2026-11-16 23:25:38</span></td></tr>
+<tr><td>2-2</td><td>PostgreSQL的发展历史 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/2-2-PostgreSQL的发展历史.md">2-2-PostgreSQL的发展历史.md</a><br><span class="meta">1880 字 · 1 图 · 2 段代码 · 2026-11-16 23:29:03</span></td></tr>
+<tr><td>2-3</td><td>PostgreSQL的市场地位与实际案例 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/2-3-PostgreSQL的市场地位与实际案例.md">2-3-PostgreSQL的市场地位与实际案例.md</a><br><span class="meta">1484 字 · 1 图 · 2 段代码 · 2026-11-16 23:37:05</span></td></tr>
+<tr><td>2-4</td><td>PostgreSQL社区介绍与资源获取 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/2-4-PostgreSQL社区介绍与资源获取.md">2-4-PostgreSQL社区介绍与资源获取.md</a><br><span class="meta">1573 字 · 1 图 · 2 段代码 · 2026-11-16 23:39:28</span></td></tr>
+<tr class="ch"><td colspan="5">03~04</td></tr>
+<tr><td>3-1</td><td>PostgreSQL 数据库基础安装部署 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/3-1-PostgreSQL数据库基础安装部署.md">3-1-PostgreSQL数据库基础安装部署.md</a><br><span class="meta">1934 字 · 1 图 · 9 段代码 · 2026-11-16 23:42:49</span></td></tr>
+<tr><td>3-2</td><td>PostgreSQL 常见编译项以及其作用 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/3-2-PostgreSQL常见编译项以及其作用.md">3-2-PostgreSQL常见编译项以及其作用.md</a><br><span class="meta">2077 字 · 1 图 · 4 段代码 · 2026-11-16 23:53:16</span></td></tr>
+<tr><td>3-3</td><td>PostgreSQL 性能基础调优参数配置 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/3-3-PostgreSQL性能基础调优参数配置.md">3-3-PostgreSQL性能基础调优参数配置.md</a><br><span class="meta">1736 字 · 2 图 · 2 段代码 · 2026-11-16 23:55:19</span></td></tr>
+<tr><td>3-4</td><td>PostgreSQL psql客户端基本操作 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/3-4-PostgreSQLpsql客户端基本操作.md">3-4-PostgreSQLpsql客户端基本操作.md</a><br><span class="meta">1643 字 · 2 图 · 4 段代码 · 2026-11-16 23:57:25</span></td></tr>
+<tr><td>3-5</td><td>PostgreSQL pgAdmin、DBeaver使用与操作_new </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/3-5-PostgreSQLpgAdmin与DBeaver图形化工具选型与避坑.md">3-5-PostgreSQLpgAdmin与DBeaver图形化工具选型与避坑.md</a><br><span class="meta">1494 字 · 2 图 · 4 段代码 · 2026-11-17 00:11:44</span></td></tr>
+<tr><td>3-6</td><td>PostgreSQL 安装部署常见问题排查与解决 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/3-6-PostgreSQL安装部署常见问题排查与解决.md">3-6-PostgreSQL安装部署常见问题排查与解决.md</a><br><span class="meta">1513 字 · 1 图 · 6 段代码 · 2026-11-17 00:17:45</span></td></tr>
+<tr><td>3-7</td><td>PostgreSQL 数据目录与重要文件结构 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/3-7-PostgreSQL数据目录与重要文件结构.md">3-7-PostgreSQL数据目录与重要文件结构.md</a><br><span class="meta">1279 字 · 0 图 · 9 段代码 · 2026-11-17 00:22:33</span></td></tr>
+<tr><td>4-1</td><td>1 PostgreSQL SQL基础语法_new </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/4-1-PostgreSQL-SQL基础语法-建表与数据类型.md">4-1-PostgreSQL-SQL基础语法-建表与数据类型.md</a><br><span class="meta">1092 字 · 1 图 · 7 段代码 · 2026-11-17 00:37:43</span></td></tr>
+<tr><td>4-2</td><td>2 PostgreSQL SQL基础语法_new </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/4-2-PostgreSQL-SQL基础语法-约束-DML与事务.md">4-2-PostgreSQL-SQL基础语法-约束-DML与事务.md</a><br><span class="meta">1264 字 · 0 图 · 11 段代码 · 2026-11-17 00:42:30</span></td></tr>
+<tr><td>4-3</td><td>1 子查询与嵌套查询 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/4-3-子查询与嵌套查询-标量-IN-EXISTS-与派生表.md">4-3-子查询与嵌套查询-标量-IN-EXISTS-与派生表.md</a><br><span class="meta">1333 字 · 1 图 · 11 段代码 · 2026-11-17 00:44:23</span></td></tr>
+<tr><td>4-4</td><td>2子查询与嵌套查询 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/4-4-子查询进阶-标量陷阱-LATERAL与相关子查询优化.md">4-4-子查询进阶-标量陷阱-LATERAL与相关子查询优化.md</a><br><span class="meta">1231 字 · 0 图 · 11 段代码 · 2026-11-17 00:54:26</span></td></tr>
+<tr><td>4-5</td><td>PostgreSQL SQL高级查询 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/4-5-PostgreSQL-SQL高级查询-JOIN家族-窗口函数与CTE.md">4-5-PostgreSQL-SQL高级查询-JOIN家族-窗口函数与CTE.md</a><br><span class="meta">1275 字 · 1 图 · 11 段代码 · 2026-11-17 00:57:22</span></td></tr>
+<tr><td>4-6</td><td>PostgreSQL 基本索引原理与创建_new </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/4-6-PostgreSQL基本索引原理与创建.md">4-6-PostgreSQL基本索引原理与创建.md</a><br><span class="meta">1314 字 · 0 图 · 9 段代码 · 2026-11-17 00:59:22</span></td></tr>
+<tr><td>4-7</td><td>PostgreSQL 逻辑备份 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/4-7-PostgreSQL逻辑备份-pg_dump与COPY.md">4-7-PostgreSQL逻辑备份-pg_dump与COPY.md</a><br><span class="meta">1205 字 · 0 图 · 9 段代码 · 2026-11-17 01:14:03</span></td></tr>
+<tr><td>4-8</td><td>PostgreSQL 物理备份 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/4-8-PostgreSQL物理备份-pg_basebackup与PITR基石.md">4-8-PostgreSQL物理备份-pg_basebackup与PITR基石.md</a><br><span class="meta">1257 字 · 0 图 · 7 段代码 · 2026-11-17 01:25:21</span></td></tr>
+<tr class="ch"><td colspan="5">05~06</td></tr>
+<tr><td>5-1</td><td>PostgreSQL进程与内存架构介绍_new（加片头） </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/5-1-PostgreSQL进程与内存架构-postmaster与后台进程.md">5-1-PostgreSQL进程与内存架构-postmaster与后台进程.md</a><br><span class="meta">1361 字 · 1 图 · 5 段代码 · 2026-11-17 01:27:26</span></td></tr>
+<tr><td>5-2</td><td>PostgreSQL实例与集群 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/5-2-PostgreSQL实例与集群-集簇模板库与表空间.md">5-2-PostgreSQL实例与集群-集簇模板库与表空间.md</a><br><span class="meta">1713 字 · 2 图 · 21 段代码 · 2026-11-18 00:21:47</span></td></tr>
+<tr><td>5-3</td><td>PostgreSQL数据库文件系统与数据页结构 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/5-3-PostgreSQL数据库文件系统与数据页结构.md">5-3-PostgreSQL数据库文件系统与数据页结构.md</a><br><span class="meta">1885 字 · 2 图 · 9 段代码 · 2026-11-18 00:23:36</span></td></tr>
+<tr><td>5-4</td><td>PostgreSQL WAL日志与崩溃恢复原理 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/5-4-PostgreSQL-WAL日志与崩溃恢复原理.md">5-4-PostgreSQL-WAL日志与崩溃恢复原理.md</a><br><span class="meta">1911 字 · 1 图 · 13 段代码 · 2026-11-18 00:26:40</span></td></tr>
+<tr><td>5-5</td><td>checkpoint与脏页处理机制 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/5-5-PostgreSQL-checkpoint与脏页处理机制.md">5-5-PostgreSQL-checkpoint与脏页处理机制.md</a><br><span class="meta">1799 字 · 2 图 · 7 段代码 · 2026-11-21 08:57:28</span></td></tr>
+<tr><td>5-6</td><td>PostgreSQL background后台写进程 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/5-6-PostgreSQL-bgwriter后台写进程.md">5-6-PostgreSQL-bgwriter后台写进程.md</a><br><span class="meta">1462 字 · 2 图 · 8 段代码 · 2026-11-21 09:00:09</span></td></tr>
+<tr><td>5-7</td><td>PostgreSQL 数据写入与读取流程解析 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/5-7-PostgreSQL数据写入与读取流程解析.md">5-7-PostgreSQL数据写入与读取流程解析.md</a><br><span class="meta">1381 字 · 2 图 · 6 段代码 · 2026-11-21 09:08:56</span></td></tr>
+<tr><td>5-8</td><td>PostgreSQL MVCC机制介绍 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/5-8-PostgreSQL-MVCC机制介绍-元组-CLOG与快照.md">5-8-PostgreSQL-MVCC机制介绍-元组-CLOG与快照.md</a><br><span class="meta">1706 字 · 2 图 · 10 段代码 · 2026-11-21 09:20:17</span></td></tr>
+<tr><td>5-9</td><td>PostgreSQL 缓存管理与性能优化原理 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/5-9-PostgreSQL缓存管理与性能优化原理-双缓存红利与代价.md">5-9-PostgreSQL缓存管理与性能优化原理-双缓存红利与代价.md</a><br><span class="meta">1722 字 · 1 图 · 5 段代码 · 2026-11-21 09:25:46</span></td></tr>
+<tr><td>6-1</td><td>PostgreSQL ACID特性详解 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/6-1-PostgreSQL-ACID特性详解-四大特性各靠什么兑现.md">6-1-PostgreSQL-ACID特性详解-四大特性各靠什么兑现.md</a><br><span class="meta">1408 字 · 1 图 · 6 段代码 · 2026-11-21 09:28:10</span></td></tr>
+<tr><td>6-2</td><td>PostgreSQL 事务隔离级别与案例 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/6-2-PostgreSQL-事务隔离级别与案例-五个实验看清并发异常.md">6-2-PostgreSQL-事务隔离级别与案例-五个实验看清并发异常.md</a><br><span class="meta">1514 字 · 1 图 · 6 段代码 · 2026-11-21 09:35:32</span></td></tr>
+<tr><td>6-3</td><td>PostgreSQL 表级锁、行级锁、轻量级锁 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/6-3-PostgreSQL-表级锁-行级锁-轻量级锁.md">6-3-PostgreSQL-表级锁-行级锁-轻量级锁.md</a><br><span class="meta">1900 字 · 1 图 · 4 段代码 · 2026-11-21 09:43:54</span></td></tr>
+<tr><td>6-4</td><td>PostgreSQL 咨询锁的使用 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/6-4-PostgreSQL-咨询锁的使用-不碰数据的数字锁.md">6-4-PostgreSQL-咨询锁的使用-不碰数据的数字锁.md</a><br><span class="meta">1453 字 · 1 图 · 5 段代码 · 2026-11-21 09:50:35</span></td></tr>
+<tr><td>6-5</td><td>PostgreSQL 死锁的诊断与处理 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/6-5-PostgreSQL-死锁的诊断与处理.md">6-5-PostgreSQL-死锁的诊断与处理.md</a><br><span class="meta">1641 字 · 1 图 · 4 段代码 · 2026-11-21 10:07:48</span></td></tr>
+<tr class="ch"><td colspan="5">07~08</td></tr>
+<tr><td>7-1</td><td>PostgreSQL 索引底层原理 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/7-1-PostgreSQL-索引底层原理-三种扫描方式与索引属性.md">7-1-PostgreSQL-索引底层原理-三种扫描方式与索引属性.md</a><br><span class="meta">1490 字 · 0 图 · 6 段代码 · 2026-11-21 10:10:58</span></td></tr>
+<tr><td>7-2</td><td>PostgreSQL 索引优化策略 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/7-2-PostgreSQL-索引优化策略-给每种索引找到它的战场.md">7-2-PostgreSQL-索引优化策略-给每种索引找到它的战场.md</a><br><span class="meta">2190 字 · 0 图 · 5 段代码 · 2026-11-21 10:18:14</span></td></tr>
+<tr><td>7-3</td><td>PostgreSQL 常见索引问题与解决方案 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/7-3-PostgreSQL-常见索引问题与解决方案.md">7-3-PostgreSQL-常见索引问题与解决方案.md</a><br><span class="meta">1615 字 · 0 图 · 9 段代码 · 2026-11-21 11:02:16</span></td></tr>
+<tr><td>7-4</td><td>PostgreSQL 执行计划基础解读 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/7-4-PostgreSQL-执行计划基础解读-成本-统计信息与阅读顺序.md">7-4-PostgreSQL-执行计划基础解读-成本-统计信息与阅读顺序.md</a><br><span class="meta">1430 字 · 0 图 · 5 段代码 · 2026-11-21 11:05:45</span></td></tr>
+<tr><td>7-5</td><td>PostgreSQL 性能瓶颈排查技巧 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/7-5-PostgreSQL-性能瓶颈排查技巧-指标-操作系统与数据库三层.md">7-5-PostgreSQL-性能瓶颈排查技巧-指标-操作系统与数据库三层.md</a><br><span class="meta">1685 字 · 0 图 · 5 段代码 · 2026-11-21 11:09:59</span></td></tr>
+<tr><td>7-6</td><td>PostgreSQL 慢查询定位与优化 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/7-6-PostgreSQL-慢查询定位与优化-采集漏斗与批量传输.md">7-6-PostgreSQL-慢查询定位与优化-采集漏斗与批量传输.md</a><br><span class="meta">1551 字 · 0 图 · 2 段代码 · 2026-11-21 11:22:10</span></td></tr>
+<tr><td>8-1</td><td>为什么PostgreSQL适合AI场景？ </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/8-1-为什么PostgreSQL适合AI场景-向量数据库不只是向量检索.md">8-1-为什么PostgreSQL适合AI场景-向量数据库不只是向量检索.md</a><br><span class="meta">1293 字 · 0 图 · 2 段代码 · 2026-11-21 11:26:47</span></td></tr>
+<tr><td>8-2</td><td>PostgreSQL生态中支持AI的相关扩展概览 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/8-2-PostgreSQL生态中支持AI的相关扩展概览.md">8-2-PostgreSQL生态中支持AI的相关扩展概览.md</a><br><span class="meta">1441 字 · 1 图 · 5 段代码 · 2026-11-21 11:43:34</span></td></tr>
+<tr><td>8-3</td><td>什么是向量数据与向量化表示？ </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/8-3-什么是向量数据与向量化表示-用SQL复现狗分类.md">8-3-什么是向量数据与向量化表示-用SQL复现狗分类.md</a><br><span class="meta">1229 字 · 0 图 · 6 段代码 · 2026-11-21 11:56:07</span></td></tr>
+<tr><td>8-4</td><td>pgvector扩展安装与初步配置实践 </td><td><span class="badge b-done">✓ 完成</span></td><td><a href="file:///X:/new/ai课程/mksz1009/target/8-4-pgvector扩展安装与初步配置实践-三条路线与pg_config桥梁.md">8-4-pgvector扩展安装与初步配置实践-三条路线与pg_config桥梁.md</a><br><span class="meta">985 字 · 0 图 · 6 段代码 · 2026-11-21 14:18:27</span></td></tr>
+<tr><td>8-5</td><td>PostgreSQL如何存储与管理向量数据？ </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>8-6</td><td>使用pgvector进行基本向量操作与查询实践 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr class="ch"><td colspan="5">09~10</td></tr>
+<tr><td>9-1</td><td>向量化概念与应用场景 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>9-2</td><td>向量相似性搜索的概念与原理 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>9-3</td><td>pgvector索引的原理与应用场景 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>10-1</td><td>向量数据库与传统全文搜索的区别与结合 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>10-2</td><td>向量检索算法与性能调优 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>10-3</td><td>结合PostgreSQL进行实时推荐与搜索 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr class="ch"><td colspan="5">11~12</td></tr>
+<tr><td>11-1</td><td>智能助手问答系统案例项目实践 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>11-2</td><td>数据库表结构设计与建表 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>11-3</td><td>向量索引创建与性能对比 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>11-4</td><td>从语义检索到智能问答系统 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>12-1</td><td>PostgreSQL 慢查询日志配置 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>12-2</td><td>PostgreSQL 慢查询日志分析工具介绍 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>12-3</td><td>PostgreSQL 常规巡检方法 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>12-4</td><td>PostgreSQL 性能监控工具 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr class="ch"><td colspan="5">13~14</td></tr>
+<tr><td>13-1</td><td>PostgreSQL 行列级安全机制 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>13-2</td><td>PostgreSQL 权限与角色管理 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>14-1</td><td>PostgreSQL 分区表使用 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>14-2</td><td>PostgreSQL 分区表维护 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>14-3</td><td>PostgreSQL 分区表最佳实践 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+<tr><td>14-4</td><td>PostgreSQL 常用分区插件介绍 </td><td><span class="badge b-pend">待写</span> </td><td></td></tr>
+</table>
+<footer>输出目录：X:\new\ai课程\mksz1009\target<br>进度协议文件：D:\ai\video2text\output\_progress.json（由 watcher 自动合并）</footer>
+</div></body></html>
