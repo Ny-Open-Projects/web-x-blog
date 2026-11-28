@@ -1,4 +1,4 @@
-# COURSE-NEW2-IMPORT —— new2 桌面包 5 门课入库（Phase 0-5 完成，待 commit 与清理）
+# COURSE-NEW2-IMPORT —— new2 桌面包 5 门课入库（✅ 全部收官 2026-11-29）
 
 > 断点/交接文档。接手先读本文件再读 `ai/memory/new2-baseline/` 下的清单。
 > 用户指令（2026-11-28）：`/Users/Wang/Desktop/new2/ai课程` 5 门课入库；与本项目重复的课程旧内容改名 `-bak`、只作润色参考；以桌面包成品为基准替换；按本项目标准落地；完成后删除桌面包与全部 `-bak`。
@@ -46,3 +46,12 @@
 - hexo 构建用 node v22.23.2（`~/.nvm/versions/node/`；系统 node 16 会挂）
 - 桌面包原件只读锁：`source/15..18.*`、`source/36.*`、`source/_new2-import-package`（chmod a-w）
 - 润色规范源：用户级 skill `blog-deai-polish`（本批属"成型博客→只润语气"方向）
+
+## 收官（2026-11-29）
+
+- Phase 5 进站：target→blog 五目录 336 篇逐字节对账全绿；COURSES.md 15-18 改口径 + 新增 37 行 + 计数基线 + 变更记录；导航页（courses/index.md + 根 index.md）27 门课 11701→实盘 12212 篇 + PostgreSQL 新卡。
+- Phase 6 commit：a15e9c1e0（source 归档 + 管线工具，367 D 旧转写精确匹配）+ 1a9b11be6（target/blog 进站 + 登记），未 push。
+- Phase 7 清理：删前 sha256 复核 331/331 OK → 12 个 -bak 目录 + 桌面包整包 mv 进 `~/.Trash/new2-bak_20261129_065918/` 与 `~/.Trash/new2-desktop-ai-course_20261129_065918/`（未 rm）；hexo 终构建 14644 files（node v22.23.2）。
+- 编号修正：mksz1009 初编 36 与 Rust 成品课撞号，顺延 **37**（source 目录名/进度表/脚本/断点文档已全同步）。
+- 基线修正：登记基线改实测口径（_posts 31 目录/12212 篇含并发会话增量；source 29 目录；target 33 目录）。
+- 教训沉淀：①派批文件名必须从 batches/*.json 原样复制（手写编造清单差点带偏 agent，已发更正纠回）；②长跑批次无通知≠在跑，先 ls 实盘 mtime 佐证活性（920-b4 零落盘判僵死，SendMessage 原实例续跑成功，原实例状态 killed≠不可续）；③并发上限随配额波动 2-3，failed(SendMessage 续) ≠ 死；④大文件政策用户令：md/图片/文档/代码之外（依赖缓存/构建产物/datadir/exe/zip/音视频）一律不入库。
