@@ -32,10 +32,10 @@
 | 12 | MySQL面试题集 | `12.MySQL面试指南` (13) | `work/mysql-interview` (154) | `_posts/mysql-interview` | 154 | ✅ 已发布 |
 | 13 | Python服务端面试题集 | `13.Python服务端工程师指导面试教程` (56) | `work/py-interview` (238) | `_posts/py-interview` | 238 | ✅ 已发布 |
 | 14 | 云原生CI/CD实战 | `14.mksz892` (176) | `target/mksz892` (98) | `_posts/mksz892` | 98 | ✅ 已发布 |
-| 15 | 提示词工程与大模型实战 | `15.mksz737`（new2 成品原件 71 篇 sha256 只读归档；旧转写 99 篇随 -bak 清除） | `target/mksz737` (72 = 71 篇 + 进度表) | `_posts/mksz737` | 72 | ✅ 已发布（2026-11-28 new2 桌面包基准替换：逐课时博客换旧聚合卡，27 批润色 + 旧卡吸收） |
-| 16 | RAG全栈技术 | `16.mksz920`（new2 成品原件 75 篇 sha256 只读归档；旧转写 89 篇随 -bak 清除） | `target/mksz920` (76 = 75 篇 + 进度表) | `_posts/mksz920` | 76 | ✅ 已发布（同 15：逐课时博客 75 篇替换旧聚合卡 36 篇） |
-| 17 | SpringAI与RAG实战 | `17.mksz948`（new2 成品原件 76 篇 sha256 只读归档；旧转写 79 篇随 -bak 清除） | `target/mksz948` (77 = 76 篇 + 进度表) | `_posts/mksz948` | 77 | ✅ 已发布（同 15：逐课时博客 76 篇替换旧聚合卡 31 篇） |
-| 18 | LangChain4j实战 | `18.mksz952`（new2 成品原件 65 篇 sha256 只读归档；旧转写 100 篇随 -bak 清除） | `target/mksz952` (66 = 65 篇 + 进度表) | `_posts/mksz952` | 66 | ✅ 已发布（同 15：逐课时博客 65 篇替换旧聚合卡 56 篇） |
+| 15 | 提示词工程与大模型实战 | `15.mksz737`（new2 成品原件 71 篇只读归档；缺 28 篇 2026-11-29 按 SAMSUNG 素材盘补写全课 99 课时） | `target/mksz737` (100 = 99 篇 + 进度表) | `_posts/mksz737` | 100 | ✅ 已发布（2026-11-28 基准替换 + 11-29 补写轮全课 99 课时覆盖） |
+| 16 | RAG全栈技术 | `16.mksz920`（new2 成品原件 75 篇只读归档；缺 14 篇已按素材盘补写全课 89 课时） | `target/mksz920` (90 = 89 篇 + 进度表) | `_posts/mksz920` | 90 | ✅ 已发布（基准替换 + 11-29 补写轮全课 89 课时覆盖） |
+| 17 | SpringAI与RAG实战 | `17.mksz948`（new2 成品原件 76 篇只读归档；缺 3 篇已按素材盘补写全课 79 课时） | `target/mksz948` (80 = 79 篇 + 进度表) | `_posts/mksz948` | 80 | ✅ 已发布（基准替换 + 11-29 补写轮全课 79 课时覆盖） |
+| 18 | LangChain4j实战 | `18.mksz952`（new2 成品原件 65 篇只读归档；缺 35 篇已按素材盘补写全课 100 课时） | `target/mksz952` (101 = 100 篇 + 进度表) | `_posts/mksz952` | 101 | ✅ 已发布（基准替换 + 11-29 补写轮全课 100 课时覆盖） |
 | 19 | 数字货币Python量化投资 | `19.wyy0008` (58) | — | **`work/quant-site`** (27 content md) + `quant-site-static` | — | 🟡 **独立 Next.js 站，不进 hexo** |
 | 20 | 人人都能学会数据分析 | `20.体系课` (208) | — | — | 0 | 🔴 **仅素材，未产出** |
 | 21 | DSA 多语言算法题库 | — | — | `blog/courses/21.dsa` | — | 🟦 成品课 · 254 题解 / 11 语言 / 15287 文件 |
@@ -54,17 +54,17 @@
 
 | 35 | Node.js 大厂面试题库（含 Node×AI Agent 维度，面试5440+笔试5200+场景360+算法180=**11180** 目标，v1.1） | `35.nodejs-interview-bank` (44 文件 / 2.3M：大纲+jsonl 题库+build.js 过闸+离线刷题 app，workbuddy 会话 31a7c3c3 成品入库 2026-11-28，只读锁) | `target/35-nodejs-interview` (入库基线 1003 题；v1.1 增补 A13 Node×AI Agent 面试 400 + B11 Agent 笔试 200 + C04 Agent 场景 60；A01 分片串号重组中) | 待定 | 0 | 🟡 已入库，扩量生成中（波1：A01 收尾六路 agent；Agent 维度首批 A13-1 在跑） |
 | 36 | Rust 系统编程实战 | —（成品课，Desktop `全部课程交付/03-Rust-系统编程实战` 移入，原形态归档） | — | `blog/courses/36.Rust系统编程实战` (62 md / 379001 bytes) | — | 🟦 成品课 · 62 篇 / 13 章 / 62 篇含 Mermaid，sha256 62/62 一致；不补 front-matter、不改正文，在 hexo `source/` 之外 |
-| 37 | AI时代首选数据库 PostgreSQL 入门到进阶实战（new2 桌面包新课） | `37.mksz1009-AI时代首选数据库-PostgreSQL入门到进阶实战`（成品原件 44 篇 + 状态 JSON，sha256 只读归档；与 15-18 同批 new2 包，2026-11-28 入库） | `target/mksz1009` (45 = 44 篇 + 进度表) | `_posts/mksz1009` | 45 | ✅ 已发布（新课 44 篇逐课时博客；缺 22 课时无素材，缺口登记在进度表；初编 36 因 Rust 课撞号顺延 37，物理目录名已同步） |
+| 37 | AI时代首选数据库 PostgreSQL 入门到进阶实战（new2 桌面包新课） | `37.mksz1009-AI时代首选数据库-PostgreSQL入门到进阶实战`（成品原件 44 篇只读归档；缺 22 篇 2026-11-29 补写——pgvector/pgbadger/TimescaleDB 容器+本机 PG16 真库实测） | `target/mksz1009` (67 = 66 篇 + 进度表) | `_posts/mksz1009` | 67 | ✅ 已发布（新课全课 66 课时：44 原件 + 22 篇 11-29 真库实测补写；初编 36 因 Rust 课撞号顺延 37） |
 
 **辅助（不占号）**：`code` — `target/code` (2 md) → `_posts/code` (2 篇)。
 
-## 计数基线（2026-11-29 实盘，new2 入库 + -bak 清理后）
+## 计数基线（2026-11-29 实盘，补写轮收官后）
 
 | 段 | 数量 | 说明 |
 |---|---|---|
-| `work/source/` | 29 目录 | 28 个编号课目录（15-18 为 new2 成品原件同名归档，37 号 mksz1009 新增；21/22/23/30/31/32/36 成品课无 source 目录）+ `_new2-import-package` 辅助包（不占号）；15-18 号旧转写 -bak 过渡目录已清 |
-| `work/target/` | 33 目录 | 含 new2 五课新基准（72/76/77/66/45 篇）；26/27 号扩量由并发会话推进 |
-| `work/blog/source/_posts/` | 31 物理目录 / **12212 篇** | new2 净增 +127 篇（336 新 − 209 旧）；其余增量为并发会话产出；hexo 终构建 14644 files 通过 |
+| `work/source/` | 29 目录 | 28 个编号课目录（15-18 为 new2 成品原件同名归档，37 号 mksz1009 新增）+ `_new2-import-package` 辅助包（不占号）；补写轮素材源 = 外置盘 `/Volumes/SAMSUNG/学习/1-resource`（audio/vision） |
+| `work/target/` | 33 目录 | 含 new2 五课全课覆盖基准（100/90/80/101/67 篇）；26/27 号扩量由并发会话推进 |
+| `work/blog/source/_posts/` | 31 物理目录 / **12314 篇** | new2 五课合计 438 篇（433 课时全覆盖 + 5 进度表）；hexo 构建见变更记录 |
 | `work/blog/courses/` | 7 门成品 | 21.dsa / 22.股市 / 36.Rust 在 hexo `source/` 之外，不进渲染链（暂不发布） |
 | 全局课程实体 | **28 门** | 含 3 门成品 + 1 独立站 + 素材/产出中课程（26/27/35 号扩量由各会话持续推进，计数以其实盘为准） |
 
@@ -175,3 +175,9 @@
   - 编号：mksz1009 初编 36 与 Rust 成品课撞号，顺延 **37**（物理目录/进度表/脚本已同步）。
   - 大文件专项（用户令）：存量 7 号课件 mp4（3.7M，0 引用）+ MySQL datadir 180M + es-demo 编译二进制 22M 进废纸篓 `~/.Trash/webxbigfiles_20261128_164530`；db.json(367M) 确认未跟踪仅磁盘缓存。
   - 断点与工具：`ai/memory/COURSE-NEW2-IMPORT.md`；管线脚本 `ai/scripts/new2_*.py`（scan_baseline/archive_source/import_target/qc/deai_mech/scan_deai/publish）。
+- 2026-11-29（补写轮）：**new2 五门课缺口 102 篇全部补写收官——五课全课覆盖**（用户指令：外置盘 `/Volumes/SAMSUNG/学习/1-resource` 已挂载，"给我全部完成"）。
+  - 素材映射 102/102 audio+vision 可用（ai/memory/new2-baseline/gap-material-*.txt）；课件 code 目录未挂载→自写代码按课程口径，不可实测逐篇显式声明。
+  - 11 批 agent（737×3/920×2/948×1/952×3/1009×2）+ stub 预置（front-matter/H1 脚本锁定，NNNN 沿各课续排不重排已发布 URL）；正文 ≥1500 起笔/1200 硬线全过。
+  - 实测质量：1009 用本机 PG16.4 临时集群 + pgvector:pg16 / dalibo/pgbadger / TimescaleDB 三容器真库实测（SQL 报错原文、锁级别对照、召回账本）；920 stdlib 实测输出 diff 校验；952 两篇纯 JDK 实验 Java 12 真跑；948 Dify 部署复用 12-3 已验证结论；全部无伪造输出。
+  - 运维：952-g1/1009-g2 两次撞限/僵死均 SendMessage 原实例救活（僵死判定=60 分钟+零落盘）；Docker 磁盘满清 build cache 解决。
+  - 收口：进度表重建 5/5 全覆盖（0000-*.md，0 缺）；QC 全库 438 篇 0 问题；target→blog 逐字节对账全绿；COURSES/导航计数更新（_posts 12314 篇）；工具 new2_gap_material/gap_batches/regenerate_idx.py 三件入 ai/scripts。

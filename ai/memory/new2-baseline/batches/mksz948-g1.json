@@ -1,0 +1,30 @@
+{
+ "cid": "mksz948",
+ "gap_batch": 1,
+ "entries": [
+  {
+   "handle": "12-4",
+   "file": "0077-12-4-Windows本地私有部署Dify引擎.md",
+   "title": "Windows本地私有部署Dify引擎",
+   "chapter": "第12章 多平台集成MCP服务与智能体应用",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/audio/第12章 多平台集成MCP服务与智能体应用/12-4 Windows本地私有部署Dify引擎【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/vision/第12章 多平台集成MCP服务与智能体应用/12-4 Windows本地私有部署Dify引擎【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "12-5",
+   "file": "0078-12-5-Dify-工作流集成MCP服务.md",
+   "title": "Dify 工作流集成MCP服务",
+   "chapter": "第12章 多平台集成MCP服务与智能体应用",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/audio/第12章 多平台集成MCP服务与智能体应用/12-5 Dify 工作流集成MCP服务【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/vision/第12章 多平台集成MCP服务与智能体应用/12-5 Dify 工作流集成MCP服务【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "13-1",
+   "file": "0079-13-1-课程总结.md",
+   "title": "课程总结",
+   "chapter": "第13章 LLM大模型智能引擎实战--课程总结",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/audio/第13章 LLM大模型智能引擎实战--课程总结/13-1 课程总结【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/vision/第13章 LLM大模型智能引擎实战--课程总结/13-1 课程总结【网盘分享wpfx.org.cn】.md"
+  }
+ ]
+}

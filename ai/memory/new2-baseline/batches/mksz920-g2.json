@@ -1,0 +1,62 @@
+{
+ "cid": "mksz920",
+ "gap_batch": 2,
+ "entries": [
+  {
+   "handle": "12-1",
+   "file": "0083-12-1-本章介绍.md",
+   "title": "本章介绍",
+   "chapter": "第12章 【RAG扩展】企业员工助手-接口和界面开发",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第12章 【RAG扩展】企业员工助手-接口和界面开发/12-1 本章介绍_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第12章 【RAG扩展】企业员工助手-接口和界面开发/12-1 本章介绍_ev.md"
+  },
+  {
+   "handle": "12-2",
+   "file": "0084-12-2-演示界面神器-gradio介绍.md",
+   "title": "演示界面神器：gradio介绍",
+   "chapter": "第12章 【RAG扩展】企业员工助手-接口和界面开发",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第12章 【RAG扩展】企业员工助手-接口和界面开发/12-2 演示界面神器：gradio介绍_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第12章 【RAG扩展】企业员工助手-接口和界面开发/12-2 演示界面神器：gradio介绍_ev.md"
+  },
+  {
+   "handle": "12-3",
+   "file": "0085-12-3-实战-gradio整合两大RAG项目-1.md",
+   "title": "实战：gradio整合两大RAG项目（1）",
+   "chapter": "第12章 【RAG扩展】企业员工助手-接口和界面开发",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第12章 【RAG扩展】企业员工助手-接口和界面开发/12-3 实战：gradio整合两大RAG项目（1）_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第12章 【RAG扩展】企业员工助手-接口和界面开发/12-3 实战：gradio整合两大RAG项目（1）_ev.md"
+  },
+  {
+   "handle": "12-4",
+   "file": "0086-12-4-实战-gradio整合两大RAG项目-2.md",
+   "title": "实战：gradio整合两大RAG项目（2）",
+   "chapter": "第12章 【RAG扩展】企业员工助手-接口和界面开发",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第12章 【RAG扩展】企业员工助手-接口和界面开发/12-4 实战：gradio整合两大RAG项目（2）_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第12章 【RAG扩展】企业员工助手-接口和界面开发/12-4 实战：gradio整合两大RAG项目（2）_ev.md"
+  },
+  {
+   "handle": "13-1",
+   "file": "0087-13-1-本章介绍.md",
+   "title": "本章介绍",
+   "chapter": "第13章 【RAG进阶】企业员工助手-项目进阶：RAG微调",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第13章 【RAG进阶】企业员工助手-项目进阶：RAG微调/13-1 本章介绍_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第13章 【RAG进阶】企业员工助手-项目进阶：RAG微调/13-1 本章介绍_ev.md"
+  },
+  {
+   "handle": "14-1",
+   "file": "0088-14-1-1-项目总结和展望-课程回顾与总结.md",
+   "title": "1 项目总结和展望：课程回顾与总结",
+   "chapter": "第14章 企业员工助手-总结和展望",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第14章 企业员工助手-总结和展望/14-1 -1 项目总结和展望：课程回顾与总结_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第14章 企业员工助手-总结和展望/14-1 -1 项目总结和展望：课程回顾与总结_ev.md"
+  },
+  {
+   "handle": "14-2",
+   "file": "0089-14-2-2-项目总结和展望-课程总结与AI岗位面试技巧.md",
+   "title": "2 项目总结和展望：课程总结与AI岗位面试技巧",
+   "chapter": "第14章 企业员工助手-总结和展望",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第14章 企业员工助手-总结和展望/14-2 -2 项目总结和展望：课程总结与AI岗位面试技巧_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第14章 企业员工助手-总结和展望/14-2 -2 项目总结和展望：课程总结与AI岗位面试技巧_ev.md"
+  }
+ ]
+}

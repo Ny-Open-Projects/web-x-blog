@@ -1,0 +1,94 @@
+{
+ "cid": "mksz952",
+ "gap_batch": 3,
+ "entries": [
+  {
+   "handle": "9-4",
+   "file": "0090-9-4-核心开发-开发失物查询RAG整合大模型定义AiService.md",
+   "title": "【核心开发】开发失物查询RAG整合大模型定义AiService",
+   "chapter": "第9章 案例实战：AI招领助手开发V2",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第9章 案例实战：AI招领助手开发V2/9-4 【核心开发】开发失物查询RAG整合大模型定义AiService【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第9章 案例实战：AI招领助手开发V2/9-4 【核心开发】开发失物查询RAG整合大模型定义AiService【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "9-5",
+   "file": "0091-9-5-核心开发-开发失物查询RAG整合大模型定义Tools-提示词功能.md",
+   "title": "【核心开发】开发失物查询RAG整合大模型定义Tools+提示词功能",
+   "chapter": "第9章 案例实战：AI招领助手开发V2",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第9章 案例实战：AI招领助手开发V2/9-5 【核心开发】开发失物查询RAG整合大模型定义Tools+提示词功能【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第9章 案例实战：AI招领助手开发V2/9-5 【核心开发】开发失物查询RAG整合大模型定义Tools+提示词功能【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "9-6",
+   "file": "0092-9-6-核心开发-开发失物查询业务代码层实现.md",
+   "title": "【核心开发】开发失物查询业务代码层实现",
+   "chapter": "第9章 案例实战：AI招领助手开发V2",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第9章 案例实战：AI招领助手开发V2/9-6 【核心开发】开发失物查询业务代码层实现【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第9章 案例实战：AI招领助手开发V2/9-6 【核心开发】开发失物查询业务代码层实现【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "9-7",
+   "file": "0093-9-7-阶段测试-测试失物查询RAG-大模型功能实现.md",
+   "title": "【阶段测试】测试失物查询RAG+大模型功能实现",
+   "chapter": "第9章 案例实战：AI招领助手开发V2",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第9章 案例实战：AI招领助手开发V2/9-7 【阶段测试】测试失物查询RAG+大模型功能实现【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第9章 案例实战：AI招领助手开发V2/9-7 【阶段测试】测试失物查询RAG+大模型功能实现【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "10-1",
+   "file": "0094-10-1-核心原理-什么是MCP.md",
+   "title": "【核心原理】什么是MCP？",
+   "chapter": "第10章 万物互联：MCP智能宇宙启航",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第10章 万物互联：MCP智能宇宙启航/10-1 【核心原理】什么是MCP？【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第10章 万物互联：MCP智能宇宙启航/10-1 【核心原理】什么是MCP？【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "10-2",
+   "file": "0095-10-2-核心原理-为什么需要MCP.md",
+   "title": "【核心原理】为什么需要MCP？",
+   "chapter": "第10章 万物互联：MCP智能宇宙启航",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第10章 万物互联：MCP智能宇宙启航/10-2 【核心原理】为什么需要MCP？【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第10章 万物互联：MCP智能宇宙启航/10-2 【核心原理】为什么需要MCP？【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "10-3",
+   "file": "0096-10-3-核心原理-用一张图了解一下MCP协议.md",
+   "title": "【核心原理】用一张图了解一下MCP协议",
+   "chapter": "第10章 万物互联：MCP智能宇宙启航",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第10章 万物互联：MCP智能宇宙启航/10-3 【核心原理】用一张图了解一下MCP协议【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第10章 万物互联：MCP智能宇宙启航/10-3 【核心原理】用一张图了解一下MCP协议【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "10-4",
+   "file": "0097-10-4-核心开发-大模型如何连接万物MCP服务.md",
+   "title": "【核心开发】大模型如何连接万物MCP服务",
+   "chapter": "第10章 万物互联：MCP智能宇宙启航",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第10章 万物互联：MCP智能宇宙启航/10-4 【核心开发】大模型如何连接万物MCP服务【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第10章 万物互联：MCP智能宇宙启航/10-4 【核心开发】大模型如何连接万物MCP服务【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "10-5",
+   "file": "0098-10-5-案例实战-langchain4j如何接入百度地图Mcp-Server.md",
+   "title": "【案例实战】langchain4j如何接入百度地图Mcp Server",
+   "chapter": "第10章 万物互联：MCP智能宇宙启航",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第10章 万物互联：MCP智能宇宙启航/10-5 【案例实战】langchain4j如何接入百度地图Mcp Server【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第10章 万物互联：MCP智能宇宙启航/10-5 【案例实战】langchain4j如何接入百度地图Mcp Server【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "10-6",
+   "file": "0099-10-6-流程梳理-用一张图深入了解对接Mcp-Server背后的事情.md",
+   "title": "【流程梳理】用一张图深入了解对接Mcp Server背后的事情",
+   "chapter": "第10章 万物互联：MCP智能宇宙启航",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第10章 万物互联：MCP智能宇宙启航/10-6 【流程梳理】用一张图深入了解对接Mcp Server背后的事情【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第10章 万物互联：MCP智能宇宙启航/10-6 【流程梳理】用一张图深入了解对接Mcp Server背后的事情【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "10-7",
+   "file": "0100-10-7-源码剖析-studio协议百度地图脚本源码探索.md",
+   "title": "【源码剖析】studio协议百度地图脚本源码探索",
+   "chapter": "第10章 万物互联：MCP智能宇宙启航",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第10章 万物互联：MCP智能宇宙启航/10-7 【源码剖析】studio协议百度地图脚本源码探索【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第10章 万物互联：MCP智能宇宙启航/10-7 【源码剖析】studio协议百度地图脚本源码探索【网盘分享wpfx.org.cn】.md"
+  }
+ ]
+}

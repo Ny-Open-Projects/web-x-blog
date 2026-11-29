@@ -1,0 +1,94 @@
+{
+ "cid": "mksz1009",
+ "gap_batch": 1,
+ "entries": [
+  {
+   "handle": "8-5",
+   "file": "0045-8-5-PostgreSQL如何存储与管理向量数据.md",
+   "title": "PostgreSQL如何存储与管理向量数据？",
+   "chapter": "07~08",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/07~08/8-5 PostgreSQL如何存储与管理向量数据？.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/07~08/8-5 PostgreSQL如何存储与管理向量数据？.md"
+  },
+  {
+   "handle": "8-6",
+   "file": "0046-8-6-使用pgvector进行基本向量操作与查询实践.md",
+   "title": "使用pgvector进行基本向量操作与查询实践",
+   "chapter": "07~08",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/07~08/8-6 使用pgvector进行基本向量操作与查询实践.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/07~08/8-6 使用pgvector进行基本向量操作与查询实践.md"
+  },
+  {
+   "handle": "9-1",
+   "file": "0047-9-1-向量化概念与应用场景.md",
+   "title": "向量化概念与应用场景",
+   "chapter": "09~10",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/09~10/9-1 向量化概念与应用场景.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/09~10/9-1 向量化概念与应用场景.md"
+  },
+  {
+   "handle": "9-2",
+   "file": "0048-9-2-向量相似性搜索的概念与原理.md",
+   "title": "向量相似性搜索的概念与原理",
+   "chapter": "09~10",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/09~10/9-2 向量相似性搜索的概念与原理.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/09~10/9-2 向量相似性搜索的概念与原理.md"
+  },
+  {
+   "handle": "9-3",
+   "file": "0049-9-3-pgvector索引的原理与应用场景.md",
+   "title": "pgvector索引的原理与应用场景",
+   "chapter": "09~10",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/09~10/9-3 pgvector索引的原理与应用场景.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/09~10/9-3 pgvector索引的原理与应用场景.md"
+  },
+  {
+   "handle": "10-1",
+   "file": "0050-10-1-向量数据库与传统全文搜索的区别与结合.md",
+   "title": "向量数据库与传统全文搜索的区别与结合",
+   "chapter": "09~10",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/09~10/10-1 向量数据库与传统全文搜索的区别与结合.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/09~10/10-1 向量数据库与传统全文搜索的区别与结合.md"
+  },
+  {
+   "handle": "10-2",
+   "file": "0051-10-2-向量检索算法与性能调优.md",
+   "title": "向量检索算法与性能调优",
+   "chapter": "09~10",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/09~10/10-2 向量检索算法与性能调优.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/09~10/10-2 向量检索算法与性能调优.md"
+  },
+  {
+   "handle": "10-3",
+   "file": "0052-10-3-结合PostgreSQL进行实时推荐与搜索.md",
+   "title": "结合PostgreSQL进行实时推荐与搜索",
+   "chapter": "09~10",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/09~10/10-3 结合PostgreSQL进行实时推荐与搜索.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/09~10/10-3 结合PostgreSQL进行实时推荐与搜索.md"
+  },
+  {
+   "handle": "11-1",
+   "file": "0053-11-1-智能助手问答系统案例项目实践.md",
+   "title": "智能助手问答系统案例项目实践",
+   "chapter": "11~12",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/11~12/11-1 智能助手问答系统案例项目实践.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/11~12/11-1 智能助手问答系统案例项目实践.md"
+  },
+  {
+   "handle": "11-2",
+   "file": "0054-11-2-数据库表结构设计与建表.md",
+   "title": "数据库表结构设计与建表",
+   "chapter": "11~12",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/11~12/11-2 数据库表结构设计与建表.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/11~12/11-2 数据库表结构设计与建表.md"
+  },
+  {
+   "handle": "11-3",
+   "file": "0055-11-3-向量索引创建与性能对比.md",
+   "title": "向量索引创建与性能对比",
+   "chapter": "11~12",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/11~12/11-3 向量索引创建与性能对比.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/11~12/11-3 向量索引创建与性能对比.md"
+  }
+ ]
+}

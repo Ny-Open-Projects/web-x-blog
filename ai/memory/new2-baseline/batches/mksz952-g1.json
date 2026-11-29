@@ -1,0 +1,102 @@
+{
+ "cid": "mksz952",
+ "gap_batch": 1,
+ "entries": [
+  {
+   "handle": "7-22",
+   "file": "0066-7-22-阶段测试-找到失物补充信息功能测试.md",
+   "title": "【阶段测试】找到失物补充信息功能测试",
+   "chapter": "第7章 案例实战：AI招领助手开发V1",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第7章 案例实战：AI招领助手开发V1/7-22 【阶段测试】找到失物补充信息功能测试【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第7章 案例实战：AI招领助手开发V1/7-22 【阶段测试】找到失物补充信息功能测试【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "7-23",
+   "file": "0067-7-23-总结优化-阶段性总结-优化版本说明.md",
+   "title": "【总结优化】阶段性总结&优化版本说明",
+   "chapter": "第7章 案例实战：AI招领助手开发V1",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第7章 案例实战：AI招领助手开发V1/7-23 【总结优化】阶段性总结&优化版本说明【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第7章 案例实战：AI招领助手开发V1/7-23 【总结优化】阶段性总结&优化版本说明【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-1",
+   "file": "0068-8-1-应用场景-RAG和微调大模型应用场景介绍.md",
+   "title": "【应用场景】RAG和微调大模型应用场景介绍",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-1 【应用场景】RAG和微调大模型应用场景介绍【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-1 【应用场景】RAG和微调大模型应用场景介绍【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-2",
+   "file": "0069-8-2-核心知识-大模型向量搜索相关概念.md",
+   "title": "【核心知识】大模型向量搜索相关概念",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-2 【核心知识】大模型向量搜索相关概念【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-2 【核心知识】大模型向量搜索相关概念【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-3",
+   "file": "0070-8-3-RAG流程-画图理解RAG建立索引过程和检索过程.md",
+   "title": "【RAG流程】画图理解RAG建立索引过程和检索过程",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-3 【RAG流程】画图理解RAG建立索引过程和检索过程【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-3 【RAG流程】画图理解RAG建立索引过程和检索过程【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-4",
+   "file": "0071-8-4-核心知识-RAG加载document数据源.md",
+   "title": "【核心知识】RAG加载document数据源",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-4 【核心知识】RAG加载document数据源【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-4 【核心知识】RAG加载document数据源【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-5",
+   "file": "0072-8-5-核心知识-RAG常见文档加载API使用.md",
+   "title": "【核心知识】RAG常见文档加载API使用",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-5 【核心知识】RAG常见文档加载API使用【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-5 【核心知识】RAG常见文档加载API使用【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-6",
+   "file": "0073-8-6-核心知识-RAG文档解析器使用和常见功能.md",
+   "title": "【核心知识】RAG文档解析器使用和常见功能",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-6 【核心知识】RAG文档解析器使用和常见功能【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-6 【核心知识】RAG文档解析器使用和常见功能【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-7",
+   "file": "0074-8-7-核心知识-文档分割器的常见功能.md",
+   "title": "【核心知识】文档分割器的常见功能",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-7 【核心知识】文档分割器的常见功能【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-7 【核心知识】文档分割器的常见功能【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-8",
+   "file": "0075-8-8-核心知识-RAG向量转换和向量存储.md",
+   "title": "【核心知识】RAG向量转换和向量存储",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-8 【核心知识】RAG向量转换和向量存储【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-8 【核心知识】RAG向量转换和向量存储【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-9",
+   "file": "0076-8-9-核心源码-RAG建立索引核心源码流程剖析.md",
+   "title": "【核心源码】RAG建立索引核心源码流程剖析",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-9 【核心源码】RAG建立索引核心源码流程剖析【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-9 【核心源码】RAG建立索引核心源码流程剖析【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-10",
+   "file": "0077-8-10-核心知识-RAG文档分割器使用.md",
+   "title": "【核心知识】RAG文档分割器使用",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-10 【核心知识】RAG文档分割器使用【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-10 【核心知识】RAG文档分割器使用【网盘分享wpfx.org.cn】.md"
+  }
+ ]
+}

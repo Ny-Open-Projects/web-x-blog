@@ -1,0 +1,94 @@
+{
+ "cid": "mksz1009",
+ "gap_batch": 2,
+ "entries": [
+  {
+   "handle": "11-4",
+   "file": "0056-11-4-从语义检索到智能问答系统.md",
+   "title": "从语义检索到智能问答系统",
+   "chapter": "11~12",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/11~12/11-4 从语义检索到智能问答系统.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/11~12/11-4 从语义检索到智能问答系统.md"
+  },
+  {
+   "handle": "12-1",
+   "file": "0057-12-1-PostgreSQL-慢查询日志配置.md",
+   "title": "PostgreSQL 慢查询日志配置",
+   "chapter": "11~12",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/11~12/12-1 PostgreSQL 慢查询日志配置.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/11~12/12-1 PostgreSQL 慢查询日志配置.md"
+  },
+  {
+   "handle": "12-2",
+   "file": "0058-12-2-PostgreSQL-慢查询日志分析工具介绍.md",
+   "title": "PostgreSQL 慢查询日志分析工具介绍",
+   "chapter": "11~12",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/11~12/12-2 PostgreSQL 慢查询日志分析工具介绍.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/11~12/12-2 PostgreSQL 慢查询日志分析工具介绍.md"
+  },
+  {
+   "handle": "12-3",
+   "file": "0059-12-3-PostgreSQL-常规巡检方法.md",
+   "title": "PostgreSQL 常规巡检方法",
+   "chapter": "11~12",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/11~12/12-3 PostgreSQL 常规巡检方法.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/11~12/12-3 PostgreSQL 常规巡检方法.md"
+  },
+  {
+   "handle": "12-4",
+   "file": "0060-12-4-PostgreSQL-性能监控工具.md",
+   "title": "PostgreSQL 性能监控工具",
+   "chapter": "11~12",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/11~12/12-4 PostgreSQL 性能监控工具.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/11~12/12-4 PostgreSQL 性能监控工具.md"
+  },
+  {
+   "handle": "13-1",
+   "file": "0061-13-1-PostgreSQL-行列级安全机制.md",
+   "title": "PostgreSQL 行列级安全机制",
+   "chapter": "13~14",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/13~14/13-1 PostgreSQL 行列级安全机制.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/13~14/13-1 PostgreSQL 行列级安全机制.md"
+  },
+  {
+   "handle": "13-2",
+   "file": "0062-13-2-PostgreSQL-权限与角色管理.md",
+   "title": "PostgreSQL 权限与角色管理",
+   "chapter": "13~14",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/13~14/13-2 PostgreSQL 权限与角色管理.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/13~14/13-2 PostgreSQL 权限与角色管理.md"
+  },
+  {
+   "handle": "14-1",
+   "file": "0063-14-1-PostgreSQL-分区表使用.md",
+   "title": "PostgreSQL 分区表使用",
+   "chapter": "13~14",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/13~14/14-1 PostgreSQL 分区表使用.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/13~14/14-1 PostgreSQL 分区表使用.md"
+  },
+  {
+   "handle": "14-2",
+   "file": "0064-14-2-PostgreSQL-分区表维护.md",
+   "title": "PostgreSQL 分区表维护",
+   "chapter": "13~14",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/13~14/14-2 PostgreSQL 分区表维护.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/13~14/14-2 PostgreSQL 分区表维护.md"
+  },
+  {
+   "handle": "14-3",
+   "file": "0065-14-3-PostgreSQL-分区表最佳实践.md",
+   "title": "PostgreSQL 分区表最佳实践",
+   "chapter": "13~14",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/13~14/14-3 PostgreSQL 分区表最佳实践.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/13~14/14-3 PostgreSQL 分区表最佳实践.md"
+  },
+  {
+   "handle": "14-4",
+   "file": "0066-14-4-PostgreSQL-常用分区插件介绍.md",
+   "title": "PostgreSQL 常用分区插件介绍",
+   "chapter": "13~14",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/audio/13~14/14-4 PostgreSQL 常用分区插件介绍.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz1009 - AI 时代首选数据库--PostgreSQL 入门到进阶实战/vision/13~14/14-4 PostgreSQL 常用分区插件介绍.md"
+  }
+ ]
+}

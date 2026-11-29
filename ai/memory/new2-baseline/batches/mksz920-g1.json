@@ -1,0 +1,62 @@
+{
+ "cid": "mksz920",
+ "gap_batch": 1,
+ "entries": [
+  {
+   "handle": "10-8",
+   "file": "0076-10-8-总结和展望-如何自我学习-跟进前沿技术.md",
+   "title": "总结和展望：如何自我学习，跟进前沿技术",
+   "chapter": "第10章 基于知识图谱【金融智库】：从RAG到Graph RAG，让企业知识图谱更智能",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第10章 基于知识图谱【金融智库】：从RAG到Graph RAG，让企业知识图谱更智能/10-8 总结和展望：如何自我学习，跟进前沿技术_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第10章 基于知识图谱【金融智库】：从RAG到Graph RAG，让企业知识图谱更智能/10-8 总结和展望：如何自我学习，跟进前沿技术_ev.md"
+  },
+  {
+   "handle": "11-1",
+   "file": "0077-11-1-本章介绍.md",
+   "title": "本章介绍",
+   "chapter": "第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-1 本章介绍_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-1 本章介绍_ev.md"
+  },
+  {
+   "handle": "11-2",
+   "file": "0078-11-2-大模型的手脚-AI智能体Agent.md",
+   "title": "大模型的手脚：AI智能体Agent",
+   "chapter": "第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-2 大模型的手脚：AI智能体Agent_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-2 大模型的手脚：AI智能体Agent_ev.md"
+  },
+  {
+   "handle": "11-3",
+   "file": "0079-11-3-推理和行动并行-ReAct框架.md",
+   "title": "推理和行动并行：ReAct框架",
+   "chapter": "第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-3 推理和行动并行：ReAct框架_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-3 推理和行动并行：ReAct框架_ev.md"
+  },
+  {
+   "handle": "11-4",
+   "file": "0080-11-4-基于Agent的多文档RAG-Router.md",
+   "title": "基于Agent的多文档RAG Router",
+   "chapter": "第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-4 基于Agent的多文档RAG Router_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-4 基于Agent的多文档RAG Router_ev.md"
+  },
+  {
+   "handle": "11-5",
+   "file": "0081-11-5-实战-利用ReAc-Agent实现-RAG-Router.md",
+   "title": "实战：利用ReAc Agent实现 RAG Router",
+   "chapter": "第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-5 实战：利用ReAc Agent实现 RAG Router_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-5 实战：利用ReAc Agent实现 RAG Router_ev.md"
+  },
+  {
+   "handle": "11-6",
+   "file": "0082-11-6-本章总结.md",
+   "title": "本章总结",
+   "chapter": "第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/audio/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-6 本章总结_ev.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用/vision/第11章 基于知识图谱【金融智库】：从RAG到agenticRAG，实现自动切换不同信息源/11-6 本章总结_ev.md"
+  }
+ ]
+}

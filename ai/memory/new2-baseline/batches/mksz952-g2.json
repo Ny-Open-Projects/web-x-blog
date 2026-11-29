@@ -1,0 +1,102 @@
+{
+ "cid": "mksz952",
+ "gap_batch": 2,
+ "entries": [
+  {
+   "handle": "8-11",
+   "file": "0078-8-11-核心知识-大模型token相关概念.md",
+   "title": "【核心知识】大模型token相关概念",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-11 【核心知识】大模型token相关概念【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-11 【核心知识】大模型token相关概念【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-12",
+   "file": "0079-8-12-丰富模型-阿里百炼embedding向量模型接入.md",
+   "title": "【丰富模型】阿里百炼embedding向量模型接入",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-12 【丰富模型】阿里百炼embedding向量模型接入【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-12 【丰富模型】阿里百炼embedding向量模型接入【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-13",
+   "file": "0080-8-13-向量存储-Pinecone向量存储组件使用介绍.md",
+   "title": "【向量存储】Pinecone向量存储组件使用介绍",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-13 【向量存储】Pinecone向量存储组件使用介绍【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-13 【向量存储】Pinecone向量存储组件使用介绍【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-14",
+   "file": "0081-8-14-整合Pinecone-工程接入Pinecone向量存储.md",
+   "title": "【整合Pinecone】工程接入Pinecone向量存储",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-14 【整合Pinecone】工程接入Pinecone向量存储【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-14 【整合Pinecone】工程接入Pinecone向量存储【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-15",
+   "file": "0082-8-15-落地实践-构建仿京东外卖客服加载属于自己的知识库.md",
+   "title": "【落地实践】构建仿京东外卖客服加载属于自己的知识库",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-15 【落地实践】构建仿京东外卖客服加载属于自己的知识库【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-15 【落地实践】构建仿京东外卖客服加载属于自己的知识库【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-16",
+   "file": "0083-8-16-落地实践-构建仿京东外卖客服知识库建立索引到Pinecone.md",
+   "title": "【落地实践】构建仿京东外卖客服知识库建立索引到Pinecone",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-16 【落地实践】构建仿京东外卖客服知识库建立索引到Pinecone【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-16 【落地实践】构建仿京东外卖客服知识库建立索引到Pinecone【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-17",
+   "file": "0084-8-17-落地实践-构建仿京东外卖客服知识库检索实现.md",
+   "title": "【落地实践】构建仿京东外卖客服知识库检索实现",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-17 【落地实践】构建仿京东外卖客服知识库检索实现【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-17 【落地实践】构建仿京东外卖客服知识库检索实现【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-18",
+   "file": "0085-8-18-落地实践-构建仿京东外卖客服RAG检索-大模型功能实现.md",
+   "title": "【落地实践】构建仿京东外卖客服RAG检索+大模型功能实现",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-18 【落地实践】构建仿京东外卖客服RAG检索+大模型功能实现【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-18 【落地实践】构建仿京东外卖客服RAG检索+大模型功能实现【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "8-19",
+   "file": "0086-8-19-画图剖析-用一张图看看仿京东外卖客服底层到底做了那些事情.md",
+   "title": "【画图剖析】用一张图看看仿京东外卖客服底层到底做了那些事情？",
+   "chapter": "第8章 开天眼：向量知识库智能增强",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第8章 开天眼：向量知识库智能增强/8-19 【画图剖析】用一张图看看仿京东外卖客服底层到底做了那些事情？【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第8章 开天眼：向量知识库智能增强/8-19 【画图剖析】用一张图看看仿京东外卖客服底层到底做了那些事情？【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "9-1",
+   "file": "0087-9-1-核心开发-开发失物招领索引建立和查询功能.md",
+   "title": "【核心开发】开发失物招领索引建立和查询功能",
+   "chapter": "第9章 案例实战：AI招领助手开发V2",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第9章 案例实战：AI招领助手开发V2/9-1 【核心开发】开发失物招领索引建立和查询功能【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第9章 案例实战：AI招领助手开发V2/9-1 【核心开发】开发失物招领索引建立和查询功能【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "9-2",
+   "file": "0088-9-2-架构设计-失物招领助手查询失物功能设计.md",
+   "title": "【架构设计】失物招领助手查询失物功能设计",
+   "chapter": "第9章 案例实战：AI招领助手开发V2",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第9章 案例实战：AI招领助手开发V2/9-2 【架构设计】失物招领助手查询失物功能设计【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第9章 案例实战：AI招领助手开发V2/9-2 【架构设计】失物招领助手查询失物功能设计【网盘分享wpfx.org.cn】.md"
+  },
+  {
+   "handle": "9-3",
+   "file": "0089-9-3-阶段测试-测试索引建立和索引查询功能.md",
+   "title": "【阶段测试】测试索引建立和索引查询功能",
+   "chapter": "第9章 案例实战：AI招领助手开发V2",
+   "audio": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/audio/第9章 案例实战：AI招领助手开发V2/9-3 【阶段测试】测试索引建立和索引查询功能【网盘分享wpfx.org.cn】.md",
+   "vision": "/Volumes/SAMSUNG/学习/1-resource/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/vision/第9章 案例实战：AI招领助手开发V2/9-3 【阶段测试】测试索引建立和索引查询功能【网盘分享wpfx.org.cn】.md"
+  }
+ ]
+}

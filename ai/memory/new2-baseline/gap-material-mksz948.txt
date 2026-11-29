@@ -1,0 +1,4 @@
+mksz948: 缺口 3 课时, 素材 A+V 齐全 3, 素材缺失 0
+12-4	AV	/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/audio/第12章 多平台集成MCP服务与智能体应用/12-4 Windows本地私有部署Dify引擎【网盘分享wpfx.org.cn】.md	/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/vision/第12章 多平台集成MCP服务与智能体应用/12-4 Windows本地私有部署Dify引擎【网盘分享wpfx.org.cn】.md
+12-5	AV	/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/audio/第12章 多平台集成MCP服务与智能体应用/12-5 Dify 工作流集成MCP服务【网盘分享wpfx.org.cn】.md	/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/vision/第12章 多平台集成MCP服务与智能体应用/12-5 Dify 工作流集成MCP服务【网盘分享wpfx.org.cn】.md
+13-1	AV	/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/audio/第13章 LLM大模型智能引擎实战--课程总结/13-1 课程总结【网盘分享wpfx.org.cn】.md	/Volumes/SAMSUNG/学习/1-resource/mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）/vision/第13章 LLM大模型智能引擎实战--课程总结/13-1 课程总结【网盘分享wpfx.org.cn】.md
