@@ -10,6 +10,34 @@ tags: [PostgreSQL]
 
 逻辑备份把数据库对象导出成 SQL 语句或数据文件，工具全是 PG 官方自带：库级的 pg_dump、实例级的 pg_dumpall、高性能导入导出的 COPY，外加处理特殊场景的 pg_dumpbinary。这一节把每个工具的核心用法在容器里实测一遍：备份格式、目录结构、管道迁移、容错行为，全部有真实输出。
 
+先把这批官方自带工具的家族层级画出来，再逐个实测：
+
+```mermaid
+flowchart TD
+    LB["逻辑备份：把数据库对象导出成 SQL 语句或数据文件"] --> PD["pg_dump：库级备份的主力"]
+    LB --> PDA["pg_dumpall：实例级"]
+    LB --> CP["COPY：官方高性能加载工具"]
+    LB --> PDB["pg_dumpbinary：处理特殊场景"]
+
+    PD --> F1["纯文本 -Fp（默认）：可 vi 打开、按需编辑的 SQL 脚本"]
+    PD --> F2["custom -Fc：压缩二进制，pg_restore 精细还原（选表、选对象）"]
+    PD --> F3["directory -Fd：目录格式，每表一个文件"]
+    PD --> F4["tar -Ft：归档格式，用得不多"]
+    F2 --> R1["恢复要用 pg_restore，-l 能列出归档内容"]
+    F3 --> R2["表级并行：10 张表最多 10 路并发，单表 200G 依然单并发慢慢备"]
+    PD --> PIPE["管道迁移：pg_dump | psql，dump 出来直接灌进新库，全程不落地"]
+
+    PDA --> P1["备份整个实例的所有库"]
+    PDA --> P2["选项 -g（--globals-only）只备全局对象：用户、角色、表空间这些「不属于任何库」的东西"]
+    P1 --> P3["完整的实例备份套路：先用 pg_dumpall -g 备全局对象，再逐库 pg_dump"]
+
+    CP --> C1["服务端 COPY 与客户端 copy（反斜杠版，文件路径按客户端解析）"]
+    CP --> C2["比 INSERT 快得多：减少网络往返、避免逐行重复解析、减少上下文切换、内部走专门优化、降低提交代价"]
+    CP --> C3["pg_dump 备份文件的数据段用的正是 COPY"]
+
+    PDB --> D1["超 1GB 大字段导不出来、含零字节类型可能截断：pg_dumpbinary 兜底，配套 pg_restore_binary 恢复"]
+```
+
 ## 一、pg_dump：库级备份的主力
 
 pg_dump 可备份一个库或部分表，四种格式各有定位：

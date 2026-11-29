@@ -82,6 +82,27 @@ FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;
 
 UPDATE 的 4 秒里大半是锁等待，配合 pg_stat_activity 的诊断立刻穿到底。**auto_explain** 插件（同样预加载，`auto_explain.log_min_duration` 设阈值）会把超时查询的执行计划自动写进日志，实测日志里出现了完整的 `duration: 16.724 ms plan: / Query Text: ... / Finalize Aggregate ...`，慢查询发生时计划已经留档，事后可查。其他常用件：pg_stat_kcache 统计每条 SQL 耗费的 CPU 与内存、pg_wait_sampling 做等待事件采样、慢日志 log_min_duration_statement（后续章节专门展开）、pg_stat_user_tables / pg_stat_user_indexes / pg_locks 覆盖表、索引与锁的运行统计，这些指标接进 Grafana 就是监控大盘的原料。连接池 pgBouncer 自带 TPS/QPS 指标，可补上 PG 原生缺失的吞吐视图。
 
+这条分层排查路径可以画成一张分层图：
+
+```mermaid
+flowchart TD
+    M["度量标准：怎么才算慢"] --> H["硬件基座：延迟金字塔"]
+    H --> O["操作系统层：负载是第一指标"]
+    O --> D["数据库层：视图与插件"]
+    M --> M1["流量：QPS/TPS 要辩证看"]
+    M --> M2["延迟：面向用户的查询超过 100~200ms 就应识别为慢查询，好的查询应低于 10ms"]
+    M --> M3["饱和度：CPU、内存、磁盘、网络哪项饱和，瓶颈大概率就在哪层"]
+    M --> M4["错误数是侧面信号，缓存命中率是直观指标"]
+    H --> H1["延迟量级：L1/L2 约 1ns、内存约 100ns、同机房网络往返约 100μs"]
+    H --> H2["机械硬盘毫秒级，NVMe 几微秒级，相差三个数量级"]
+    O --> O1["负载 load average：大于 0.7 开始关注，超过 1 进入排查，大于 5 极度卡顿"]
+    O --> O2["内存：CommitLimit 与 Committed_AS 判断 OOM 风险"]
+    O --> O3["CPU 用 top/htop 与 perf，网络用 iperf 与 sar，磁盘用 iostat 与 blktrace"]
+    D --> D1["pg_stat_activity：谁在等、被谁阻塞、等的什么锁"]
+    D --> D2["pg_stat_statements：语句级 TOP 榜"]
+    D --> D3["auto_explain：超时查询的执行计划自动写进日志"]
+```
+
 ## 五、吞吐参考与监控生态
 
 给一个吞吐量级参考：容器内 8 并发点查（主键过滤）pgbench 实测 **tps = 27821、平均延迟 0.288ms**：点查类负载的吞吐与延迟直接对应第一节的度量标准。工具生态里还有两类：AWR 型报告（如 pg_stat_info，组合 pg_stat_statements 与 pg_wait_sampling，产出类似 Oracle AWR 的周期报告，「好的 AWR 是 DBA 的眼睛」）；监控体系则推荐 Prometheus + postgres_exporter 自建采集，配合 Grafana 出图，把第一到第四节的指标全部纳入长期趋势。

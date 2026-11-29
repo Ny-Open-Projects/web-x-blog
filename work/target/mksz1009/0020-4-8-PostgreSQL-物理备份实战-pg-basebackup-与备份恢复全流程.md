@@ -81,6 +81,30 @@ pg_ctl -D /tmp/pgdata -l /tmp/pg.log start
 
 被 DROP 的表原样回来了。启动时 pg_ctl 的等待点号明显变多，那是在线备份产生的 backup_label 触发了崩溃恢复回放。另一个实用参数是 `--max-rate`（最大传输速率），限速避免备份占满生产带宽；注意单位写法：`--max-rate=1024`（kB/s）合法，写 `--max-rate=1MB` 会报 `invalid --max-rate unit`。PG 17 起 pg_basebackup 还支持了增量备份，能力进一步补齐。
 
+把底层函数的三步与实测的「备份→误删→恢复」闭环连起来，全流程就是下面这张图：
+
+```mermaid
+flowchart TD
+    subgraph S1["底层函数：三步完成在线物理备份"]
+        A["pg_backup_start：进入备份模式"] --> A1["强制进入全页写模式，防止 8K 数据块写一半宕机造成块折断"]
+        A --> A2["切换 WAL 日志、执行检查点"]
+        A1 --> B["拷贝数据目录：cp、scp、rsync 或存储快照都行"]
+        A2 --> B
+        B --> C["pg_backup_stop：结束"]
+        C --> C1["返回标签内容：起始 WAL 位点、检查点位点，恢复时的回放起点全在这里"]
+        C1 --> C2["非排他模式：必须由调用者手动保存成文件"]
+    end
+    subgraph S2["pg_basebackup 实战：先备份一张表，再删掉它，然后从备份恢复"]
+        D["pg_basebackup：一键三连，自动执行 backup_start、拷贝数据、自动 backup_stop"] --> E["备份落进 /tmp/bk：backup_label、backup_manifest、base、global、pg_wal 等 24 个文件"]
+        E --> F["误删：DROP TABLE restore_demo"]
+        F --> G["停库：pg_ctl -m fast stop"]
+        G --> H["用备份目录替换数据目录"]
+        H --> I["重启：在线备份产生的 backup_label 触发了崩溃恢复回放"]
+        I --> J["被 DROP 的表原样回来了"]
+    end
+    C2 -.-> D
+```
+
 ## 四、一次真实的踩坑实录
 
 实测过程中恰好踩了一个典型坑，值得记录：第一次执行 pg_basebackup 时忘带 `-p 5555`（demo 实例监听 5555），它连到了容器里另一个监听 5432 的实例。备份成功返回，备份的却是「别人家」。拿它恢复数据目录后启动，日志里赫然是 `could not bind IPv4 address "0.0.0.0": Address already in use`。两个教训：备份工具的连接参数必须与目标实例核对；恢复出的实例配置也要确认端口、监听与原实例一致。物理备份备份的是整个数据目录，连配置一起带过来，端口冲突是恢复时最常见的第一只拦路虎。

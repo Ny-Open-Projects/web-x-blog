@@ -149,6 +149,23 @@ GROUP BY 把同名学生的行聚成一组再算 avg/max/sum：xiaoming 两条�
 
 要点：FROM/JOIN 先于 WHERE，所以 WHERE 里不能用 SELECT 里起的别名做过滤；WHERE 先于 GROUP BY，所以过滤聚合结果要用 HAVING；LIMIT/OFFSET 最后才砍行数。为什么 DISTINCT 在执行序列里排这么后面？先算完 SELECT 的输出列，才轮到去重。这条顺序表也解释了上一节那个 GROUP BY 报错：执行到 SELECT 阶段时，id 这列在分组后的世界里已经无处安放。
 
+把这张对照表里的执行顺序连成一条链，每个要点挂在对应的步骤上：
+
+```mermaid
+flowchart LR
+    A["1 FROM"] --> B["2 JOIN"]
+    B --> C["3 WHERE"]
+    C --> D["4 GROUP BY"]
+    D --> E["5 HAVING"]
+    E --> F["6 SELECT（含 DISTINCT）"]
+    F --> G["7 ORDER BY"]
+    G --> H["8 LIMIT / OFFSET"]
+    C -.-> N1["FROM/JOIN 先于 WHERE：WHERE 里不能用 SELECT 里起的别名做过滤"]
+    D -.-> N2["WHERE 先于 GROUP BY：过滤聚合结果要用 HAVING"]
+    F -.-> N3["先算完 SELECT 的输出列，才轮到去重"]
+    H -.-> N4["LIMIT/OFFSET 最后才砍行数"]
+```
+
 ## 六、下一步：多表关联查询
 
 实际业务很少只有单表查询，学生表之外还有班级表、年级表，需要把它们联合起来查。用两张表预演一下 JOIN 与 GROUP BY 的组合（students 带 class_id 外键指向 classes，实测输出）：

@@ -118,6 +118,19 @@ WHERE s1.score > (SELECT avg(s2.score) FROM student s2 WHERE s2.class_id = s1.cl
 
 非相关版本（全班平均分 80.7 做基准）出现 InitPlan（初始化计划执行一次）；相关版本（与本班平均分比）出现 SubPlan（挂在 Filter 上逐行执行）。优化器还有一条内部规则值得记住：对 ANY 类型的子连接只能提升非相关子连接，对 EXISTS 类型的子连接则能提升相关子连接，这就是 EXISTS 改写常能提速的原理。
 
+把两种子查询与 LATERAL 的执行层次画在一起，EXPLAIN 里两个关键字一眼定性：
+
+```mermaid
+flowchart TD
+    NC["非相关子查询：完全独立"] --> N1["EXPLAIN 出现 InitPlan（returns $0）"]
+    N1 --> N2["先执行一次，结果供外层反复使用"]
+    CO["相关子查询：引用了外层列"] --> C1["EXPLAIN 出现 SubPlan：挂在 Filter 上"]
+    C1 --> C2["外层每处理一行，内层就重新执行一次"]
+    C2 --> C3["执行次数等于主表返回的行数：Class 表返回 4 行执行 4 次，一万行就一万次"]
+    C3 --> C4["plan 里 loops=10000 就是铁证：子查询对 tbl2 全表扫了整整一万次"]
+    LT["LATERAL：右侧子查询对左侧的每一行做动态引用"] --> L1["典型用途：每个班级取分数最高的前两名（每行取 Top N）"]
+```
+
 ## 五、实测：IN 改 EXISTS，一千六百毫秒变三毫秒
 
 构造两张一万行的表做真实对比。相关 IN 子查询（引用了外层的 tbl1.c1）在 PG 16 里的表现，以及等价 EXISTS 改写：

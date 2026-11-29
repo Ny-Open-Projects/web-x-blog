@@ -58,6 +58,28 @@ FROM generate_series(1, 1300);
 
 这里值得停一下：`CREATE EXTENSION` 做的事，是把 `share/extension/` 下的 `vector.control` 与 SQL 脚本读进来，在当前库里创建 vector 类型、距离操作符和相关函数；真正干活的 `vector.so` 则躺在 pkglibdir 目录，第一次用到时才被加载。也就是说，包管理器、源码编译、RPM 三条路线不管怎么走，最终都收敛到同一组文件落位，数据库层面的交付动作只有一句 `CREATE EXTENSION`。这条「殊途同归」的性质还有个实用推论：扩展是按库安装的，换一个数据库要重新执行 CREATE EXTENSION，而二进制层面的安装（make install 或装包）一台机器做一次就够。
 
+三条路线殊途同归，用一张分支图看清走向：
+
+```mermaid
+flowchart TD
+    ROOT["pgvector 三条安装路线"] --> P["扩展包管理器：pig"]
+    ROOT --> S["源码编译"]
+    ROOT --> R["RPM/离线包"]
+    P --> P0["适用：快速部署、不想折腾依赖"]
+    P --> P1["pig repo add pgdg + pig ext install pgvector"]
+    P --> P2["依赖自动带上，支持 PG 13~17"]
+    P --> P3["实测同一思想的 Debian 路线：apt-get install postgresql-16-pgvector"]
+    S --> S0["适用：需要特定版本、环境无审批渠道"]
+    S --> S1["git clone --branch v0.8.1 ... && make && make install"]
+    S --> S2["最通用最灵活，但要自己处理依赖与 pg_config"]
+    R --> R0["适用：企业生产、内网离线环境"]
+    R --> R1["需提前把 llvm、git 等依赖备齐"]
+    P --> V["殊途同归：最终都收敛到同一组文件落位"]
+    S --> V
+    R --> V
+    V --> V1["数据库层面的交付动作只有一句 CREATE EXTENSION"]
+```
+
 ## 二、源码编译：两个经典坑与 pg_config 这个「桥梁」
 
 需要特定版本或环境受限时，源码编译是最通用的路线。标准流程只有三步（命令来自课程演示，分支以官方仓库为准）：

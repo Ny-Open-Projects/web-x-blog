@@ -84,6 +84,24 @@ Nested Loop  (cost=0.58..16.62 rows=1)
 
 外层只有 1 行时 Nested Loop 完胜；外层一旦变成几万行，优化器会自动换 Hash Join/Merge Join。看到 Nested Loop 就要心里有数：它的总成本 ≈ 外层行数 × 内层单次探查成本，外层行数估错（第三节的问题）会让它灾难性放大。
 
+把树形结构与嵌套循环放在一起，执行计划的树形执行模型如下：
+
+```mermaid
+flowchart TB
+    subgraph T1["一、树形结构：从左往右、自下而上"]
+        direction TB
+        LIM["Limit：截取 5 行"] --> SRT["Sort：Sort Key count(*) DESC"]
+        SRT --> AGG["HashAggregate：Group Key city"]
+        AGG --> SCN["Seq Scan on users：顺序扫描 users 表"]
+        SCN -.- RD["阅读顺序：最底层的算子先执行，其输出作为上层算子的输入"]
+    end
+    subgraph T2["五、同级节点与嵌套循环"]
+        direction TB
+        NL["Nested Loop：外层每吐出一行，就拿它的连接键去内层探查一次"] -->|"上方子节点：outer 驱动侧"| OUT["Index Scan using users_pkey on users：先取到 1 行"]
+        NL -->|"下方子节点：inner 被驱动侧"| INN["Index Only Scan using idx_t100 on t100：拿 42 去探查"]
+    end
+```
+
 ## 六、Buffers：内存与落盘的信号灯
 
 `EXPLAIN (ANALYZE, BUFFERS)` 会给出每个节点的 IO 明细，三种类型要分清：**shared** 是常规共享缓冲区的命中/读取；**local** 是临时表；**temp** 是排序、哈希等算子的落盘临时文件，注意 temp 不是临时表！把 work_mem 压到 64kB 再排序 10 万行，实测：

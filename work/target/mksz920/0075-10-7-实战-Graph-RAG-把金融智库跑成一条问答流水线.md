@@ -137,6 +137,24 @@ def graph_rag_pipeline(query, exclude_content=True, stream=True, temperature=0.1
 
 `ignore_words` 过滤掉「公司」这类泛化词，避免为它浪费一轮图查询。流式输出时返回的是迭代器，逐段打印；非流式直接返回完整结果。
 
+三个环节串成一条流水线，整条问答链路如下：
+
+```mermaid
+flowchart TD
+    A["graph_rag_pipeline：把三个环节串成一条流水线"] --> B["parse_query：LLM 抽关键词，解析成列表"]
+    B --> C{"关键词在 ignore_words 里？"}
+    C -->|"泛化词"| X["跳过：泛化词不查，省上下文"]
+    C -->|"其余关键词"| D["get_even_detail：get_node 按标签 CONTAINS 匹配"]
+    D --> E{"Investor、Company、EventType 命中？"}
+    E -->|"三个类型都没匹配上"| Y["返回空列表"]
+    E -->|"命中"| F["get_content level-1：全链（投资者→投资→公司→发生→事件类型）"]
+    F -->|"没查到内容"| G["get_content level-2：兜底，只查公司-发生-事件类型"]
+    F -->|"查到内容"| H["上下文拼装：某某投资了某某、发生了某某，属性键值拼在「详细如下」后面"]
+    G --> H
+    H --> I["finance_template 生成提示词：角色是金融知识助手"]
+    I --> J["rag_llm 作答：上下文没有相关信息就回答不知道，要求用中文输出"]
+```
+
 ## 课程实测：三个问题的执行轨迹
 
 **例一**：「总结一下哪些公司进行了企业转型」，关键词「企业转型」匹配到 **EventType** 节点，按事件类型反推发生该事件的公司及其投资机构，上下文形如「某公司发生了企业转型，时间是……」，大模型据此列出企业转型的公司清单。

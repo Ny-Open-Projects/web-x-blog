@@ -93,6 +93,25 @@ ERROR:  ALTER TABLE ... DETACH CONCURRENTLY cannot run inside a transaction bloc
 
 卸下的分区用 ATTACH 可以随时挂回，挂载时的范围声明与原分区保持一致即可。
 
+两种姿势的锁差别与三种卸载语义，画成一张流程图对照：
+
+```mermaid
+flowchart TD
+    ROOT["分区表日常维护：加分区与卸分区"] --> ADD["加分区：两种姿势的锁差别"]
+    ROOT --> DET["卸分区：三种姿势，语义完全不同"]
+    ADD --> C1["姿势一：CREATE TABLE PARTITION OF 直连语法"]
+    C1 --> C1a["一直持有父表的八级锁 AccessExclusiveLock"]
+    C1a --> C1b["父表读写全部排队，SELECT 在 lock_timeout=2 秒下被取消"]
+    ADD --> C2["姿势二：LIKE INCLUDING ALL 准备好新表，再 ATTACH 挂上去"]
+    C2 --> C2a["父表上只挂着四级锁 ShareUpdateExclusiveLock，PG 12 起 ATTACH 只需四级锁"]
+    C2a --> C2b["不阻塞读写，ATTACH 期间带分区键的查询正常返回"]
+    DET --> D1["DROP TABLE：连同数据一起消失"]
+    DET --> D2["DETACH：解绑后表和数据原地保留，数据一行不少"]
+    DET --> D3["DETACH CONCURRENTLY：PG 14 起的在线版本"]
+    D3 --> D3a["只对父表上四级锁，拆成两个事务、稍慢一些"]
+    D3a --> D3b["不能跑在事务块里，包一层 BEGIN 会直接报错"]
+```
+
 ## 四、UPDATE 分区键：行会搬家
 
 PG 11 起，更新分区键会把行搬到新分区。实测一条一月数据改成三月：

@@ -10,6 +10,30 @@ tags: [PostgreSQL]
 
 索引是性能的加速器，但索引自己也会生病：并发建索引失败留下 INVALID 状态、磁盘坏块让索引变成「地雷」、清理机制让索引悄悄膨胀到一半是空气、查询条件与索引八字不合导致永远走不到索引。这是一份索引急诊手册，四类问题各配一个在 PostgreSQL 16 容器中实测的处方，包括最凶险的场景：系统表索引损坏导致数据库连登录都失败，如何用一个隐藏参数起死回生。
 
+四类问题各配一个实测的处方，串成一棵诊断决策树：
+
+```mermaid
+flowchart TD
+    ROOT["索引自己也会生病"] --> A["失效：CIC 留下的遗产"]
+    ROOT --> B["损坏：从坏块到「登录不了」"]
+    ROOT --> C["膨胀：VACUUM 清不动的部分"]
+    ROOT --> D["不走索引：用不了，或它觉得不值得"]
+    A --> A1["成因：CREATE INDEX CONCURRENTLY 失败留下 INVALID 状态的索引"]
+    A --> A2["处置：REINDEX 重建，有重复数据时需先清理数据"]
+    A --> A3["两种形态：indisready=false 的不再维护、不设防；indisvalid=false 但 ready 的查询不认、唯一性仍在"]
+    B --> B1["成因：磁盘故障、存储异常在索引文件里留下坏块"]
+    B --> B2["检出：amcheck 的 bt_index_check 确定性揪出坏块"]
+    B --> B3["处置：REINDEX 从堆表数据重建，根本不读旧的索引文件"]
+    B --> B4["系统表索引损坏连登录都失败：处方是 ignore_system_indexes = on"]
+    C --> C1["成因：删除一半数据后 VACUUM，索引叶子页几乎不收缩，实测 avg_leaf_density 45.16"]
+    C --> C2["加剧因素：PG17 之前实际生效上限只有 1GB，放不下就分多轮反复扫描"]
+    C --> C3["观测：pg_stat_progress_vacuum 的 index_vacuum_count"]
+    C --> C4["处置：pgstattuple 定期体检 + REINDEX CONCURRENTLY 在线重建，日常缓解靠 HOT 更新"]
+    D --> D1["用不了：条件与索引不匹配、类型不一致、排序规则与 LIKE"]
+    D --> D2["不值得：表太小、相关度太低、返回结果集过大、不满足最左前缀"]
+    D --> D3["统计信息过期：建完索引忘了 ANALYZE，先 ANALYZE 再谈优化"]
+```
+
 ## 一、失效的索引：CIC 留下的遗产
 
 6-3 节说过，生产建索引要用 CREATE INDEX CONCURRENTLY（CIC，4 级锁不阻塞写入），代价是流程更长且**失败会留下 INVALID 状态的索引**。实测构造：表里已有重复值，CIC 创建唯一索引：

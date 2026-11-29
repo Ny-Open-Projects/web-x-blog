@@ -25,6 +25,36 @@ postgresql.conf    postgresql.auto.conf    postmaster.pid
 
 几个核心目录：**base** 存放默认表空间下的全部数据文件（表、索引）；**global** 存放所有数据库共用的全局对象文件；**pg_wal** 存放事务日志，它是崩溃恢复的基础，也是主从实时复制的基础（每次操作先写一笔日志，将来可以按日志找回）；**pg_xact** 记录事务提交状态，相当于转账时「按下按钮之后这笔转账到底成功没有」的凭证；**pg_commit_ts**（9.5 起提供）记录每个事务的提交时间，默认关闭，把 track_commit_timestamp 设为 on 后生效；**pg_dynshmem** 是并行查询用到的动态共享内存；**pg_logical** 服务于逻辑复制与逻辑解码；**pg_notify** 支撑 LISTEN/NOTIFY 实现的轻量消息队列；**pg_stat 与 pg_stat_tmp** 存放统计信息，优化器要选执行路径，就像做项目前要先摸清客户环境，全靠这些数据。
 
+把这份清单画成一棵目录树，再加上 base 按两层 OID 组织的层级，「每个目录各司其职」的全景就一目了然：
+
+```mermaid
+flowchart TD
+    ROOT["数据目录：PostgreSQL 的家"] --> BASE["base/：默认表空间下的全部数据文件（表、索引）"]
+    ROOT --> GLOBAL["global/：所有数据库共用的全局对象文件"]
+    ROOT --> WAL["pg_wal/：事务日志，崩溃恢复与主从实时复制的基础"]
+    ROOT --> XACT["pg_xact/：记录事务提交状态"]
+    ROOT --> CTS["pg_commit_ts/：记录每个事务的提交时间（9.5 起提供，默认关闭）"]
+    ROOT --> DSH["pg_dynshmem/：并行查询用到的动态共享内存"]
+    ROOT --> LOGICAL["pg_logical/：服务于逻辑复制与逻辑解码"]
+    ROOT --> NOTIFY["pg_notify/：支撑 LISTEN/NOTIFY 实现的轻量消息队列"]
+    ROOT --> STAT["pg_stat/ 与 pg_stat_tmp/：统计信息，优化器选执行路径全靠这些数据"]
+    ROOT --> TBLSPC["pg_tblspc/：存放表空间软链接"]
+    ROOT --> MX["pg_multixact/"]
+    ROOT --> RS["pg_replslot/"]
+    ROOT --> SNAP["pg_snapshots/"]
+    ROOT --> SUB["pg_subtrans/"]
+    ROOT --> TWO["pg_twophase/"]
+    ROOT --> CONF["postgresql.conf：主配置文件"]
+    ROOT --> AUTO["postgresql.auto.conf：ALTER SYSTEM 的落盘处"]
+    ROOT --> HBA["pg_hba.conf：认证规则文件"]
+    ROOT --> IDENT["pg_ident.conf：只在认证方式选 ident 时才会用到"]
+    ROOT --> PID["postmaster.pid：记录实例运行状态"]
+    ROOT --> VER["PG_VERSION"]
+    BASE --> L1["第一层子目录：数据库的 OID"]
+    L1 --> L2["第二层：表的 OID"]
+    L2 --> L3["第三层：数据文件本身，如 base/5/16384"]
+```
+
 ## 二、base 的 OID 层级与 FSM、VM 伴生文件
 
 base 下面按 OID 组织：第一层子目录是数据库的 OID（OID 即对象标识符，类似身份证号），第二层是表的 OID，第三层才是数据文件本身。实测查询与验证：
