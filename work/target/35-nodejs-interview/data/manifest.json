@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 5874
+    "generated": 5925
   },
   "parts": {
     "A": {
@@ -43,7 +43,7 @@
         "A06": {
           "name": "框架与架构模式",
           "planned": 140,
-          "generated": 154,
+          "generated": 205,
           "file": "a/A06.jsonl"
         },
         "A07": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 2794
+      "generated": 2845
     },
     "B": {
       "name": "笔试题",
