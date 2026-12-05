@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 5717
+    "generated": 5874
   },
   "parts": {
     "A": {
@@ -13,31 +13,31 @@
         "A01": {
           "name": "运行时与事件循环",
           "planned": 140,
-          "generated": 209,
+          "generated": 217,
           "file": "a/A01.jsonl"
         },
         "A02": {
           "name": "JavaScript 核心与异步编程",
           "planned": 160,
-          "generated": 367,
+          "generated": 406,
           "file": "a/A02.jsonl"
         },
         "A03": {
           "name": "模块化与工程化",
           "planned": 120,
-          "generated": 165,
+          "generated": 207,
           "file": "a/A03.jsonl"
         },
         "A04": {
           "name": "核心 API：fs/stream/buffer/net/进程",
           "planned": 140,
-          "generated": 254,
+          "generated": 294,
           "file": "a/A04.jsonl"
         },
         "A05": {
           "name": "网络与协议",
           "planned": 140,
-          "generated": 152,
+          "generated": 180,
           "file": "a/A05.jsonl"
         },
         "A06": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 2637
+      "generated": 2794
     },
     "B": {
       "name": "笔试题",
