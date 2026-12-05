@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 6567
+    "generated": 6585
   },
   "parts": {
     "A": {
@@ -91,7 +91,7 @@
         "A14": {
           "name": "高频手写代码",
           "planned": 60,
-          "generated": 70,
+          "generated": 88,
           "file": "a/A14.jsonl"
         },
         "A15": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 3487
+      "generated": 3505
     },
     "B": {
       "name": "笔试题",
