@@ -295,3 +295,4 @@
 - 补缺进度 20（2026-12-06）：A11 已入库 22 题（0099~0120：诊断工具、V8 GC）。实测 /tmp/c35t/misc/p11.cjs、p11b.cjs：util.parseArgs 必须声明 options 且默认不接受位置参数；URLPattern、util.styleText、v8.promiseHooks 为全局可用；captureRejections 为 true 时异步监听器的拒绝转为 error 事件；SlowBuffer 与 v8.getHeapSpaceStats 在 v26.8.2 已不存在；vm.SourceTextModule 需实验开关。块文件 /tmp/c35t/misc/a11d.block，下一题号 A11 121。
 - 补缺进度 21：A11 再入库 15 题（0121~0135，V8 细节与框架源码），下一题号 A11 136；A11 余约 54 考点（模块加载内部、事件循环实现、stream 与 http 内部、EventTarget 等）。写题风格提醒：少用嵌套的「」引号，直接陈述。
 - 补缺进度 22：A11 再入库 17 题（0136~0152，模块加载、事件循环、http 与 IPC 内部），下一题号 A11 153，A11 余约 49 考点。
+- 补缺进度 23：A11 再入库 16 题（0153~0168），下一题号 A11 169，A11 余 36 考点（第二轮支撑为主）。
