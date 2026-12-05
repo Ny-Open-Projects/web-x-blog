@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 5969
+    "generated": 6060
   },
   "parts": {
     "A": {
@@ -55,7 +55,7 @@
         "A08": {
           "name": "性能优化与可观测性",
           "planned": 120,
-          "generated": 135,
+          "generated": 226,
           "file": "a/A08.jsonl"
         },
         "A09": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 2889
+      "generated": 2980
     },
     "B": {
       "name": "笔试题",
