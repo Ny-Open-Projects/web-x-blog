@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 6585
+    "generated": 6599
   },
   "parts": {
     "A": {
@@ -97,11 +97,11 @@
         "A15": {
           "name": "Agent 高频手写代码",
           "planned": 50,
-          "generated": 59,
+          "generated": 73,
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 3505
+      "generated": 3519
     },
     "B": {
       "name": "笔试题",
