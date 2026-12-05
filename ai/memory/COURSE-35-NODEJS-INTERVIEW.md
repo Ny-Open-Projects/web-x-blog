@@ -291,4 +291,4 @@
 - 补缺进度 16（2026-12-06）：A10 已入库 50 题（0122~0171：K8s 与容器 31 题、Linux 与 OS 19 题），A10 还剩约 62 个考点（协程、协程对比、vmstat、iostat、pidstat、perf、CPU 亲和、NUMA、cache line、伪共享、hugepage、tcp_tw_reuse、somaxconn、tcp_fastopen、延迟确认、bbr/cubic、xfs/ext4、IOPS、ENOSPC、EMFILE、EADDRNOTAVAIL、getaddrinfo、半开连接、TIME_WAIT、以及 CI/CD、进程管理、网关接入层的全部考点：PM2、systemd、Supervisor、NTP、crontab、logrotate、多阶段、镜像瘦身、语义化版本、蓝绿、ip_hash、一致性哈希、LVS、最小连接数、sticky、proxy_pass、gzip、502/504、WebSocket 代理、CDN 回源、智能 DNS、HAProxy、Anycast、APISIX/Kong、Istio、Envoy、Fluent Bit、流式渲染、Grafana、StatefulSet 等的「补充考点」条目按 gaps.py 实际输出为准）。块文件 /tmp/c35t/misc/a10d*.block，下一题号 A10 172。
 - 补缺进度 17：A10 再入库 17 题（0172~0188，网关与接入层），已提交。教训：一次 heredoc 写太多题会出现引号错乱与内容损坏（A10 第三批初稿作废重写）；每批控制在 20 题左右，写完先 grep 检查再入库。下一题号 A10 189。
 - 补缺进度 18：A10 再入库 17 题（0189~0205，网络调优与诊断工具），下一题号 A10 206，A10 余约 36 考点（多为「第二轮支撑」）。
-- 补缺进度 19（2026-12-06）：A10 +121（0122~0246）深度补齐完成。下一步 A11（下一题号 99）→ A12 → A13 → A14 → A15 → B 系 → C 系。
+- 补缺进度 19（2026-12-06）：A10 +123（0122~0248）深度补齐完成。下一步 A11（下一题号 99）→ A12 → A13 → A14 → A15 → B 系 → C 系。
