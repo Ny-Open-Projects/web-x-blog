@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 6504
+    "generated": 6567
   },
   "parts": {
     "A": {
@@ -85,7 +85,7 @@
         "A13": {
           "name": "Node.js × AI Agent 工程",
           "planned": 400,
-          "generated": 425,
+          "generated": 488,
           "file": "a/A13.jsonl"
         },
         "A14": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 3424
+      "generated": 3487
     },
     "B": {
       "name": "笔试题",
