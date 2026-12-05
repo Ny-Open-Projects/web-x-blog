@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 6295
+    "generated": 6411
   },
   "parts": {
     "A": {
@@ -73,7 +73,7 @@
         "A11": {
           "name": "源码与底层原理",
           "planned": 80,
-          "generated": 98,
+          "generated": 214,
           "file": "a/A11.jsonl"
         },
         "A12": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 3215
+      "generated": 3331
     },
     "B": {
       "name": "笔试题",
