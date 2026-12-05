@@ -1,0 +1,315 @@
+{
+  "version": "2.0",
+  "updatedAt": "2026-12-05",
+  "total": {
+    "planned": 4280,
+    "generated": 5717
+  },
+  "parts": {
+    "A": {
+      "name": "面试题",
+      "planned": 1960,
+      "modules": {
+        "A01": {
+          "name": "运行时与事件循环",
+          "planned": 140,
+          "generated": 209,
+          "file": "a/A01.jsonl"
+        },
+        "A02": {
+          "name": "JavaScript 核心与异步编程",
+          "planned": 160,
+          "generated": 367,
+          "file": "a/A02.jsonl"
+        },
+        "A03": {
+          "name": "模块化与工程化",
+          "planned": 120,
+          "generated": 165,
+          "file": "a/A03.jsonl"
+        },
+        "A04": {
+          "name": "核心 API：fs/stream/buffer/net/进程",
+          "planned": 140,
+          "generated": 254,
+          "file": "a/A04.jsonl"
+        },
+        "A05": {
+          "name": "网络与协议",
+          "planned": 140,
+          "generated": 152,
+          "file": "a/A05.jsonl"
+        },
+        "A06": {
+          "name": "框架与架构模式",
+          "planned": 140,
+          "generated": 154,
+          "file": "a/A06.jsonl"
+        },
+        "A07": {
+          "name": "数据库与中间件",
+          "planned": 160,
+          "generated": 206,
+          "file": "a/A07.jsonl"
+        },
+        "A08": {
+          "name": "性能优化与可观测性",
+          "planned": 120,
+          "generated": 135,
+          "file": "a/A08.jsonl"
+        },
+        "A09": {
+          "name": "稳定性与安全",
+          "planned": 120,
+          "generated": 143,
+          "file": "a/A09.jsonl"
+        },
+        "A10": {
+          "name": "部署运维与云原生",
+          "planned": 120,
+          "generated": 121,
+          "file": "a/A10.jsonl"
+        },
+        "A11": {
+          "name": "源码与底层原理",
+          "planned": 80,
+          "generated": 98,
+          "file": "a/A11.jsonl"
+        },
+        "A12": {
+          "name": "高阶架构与软技能",
+          "planned": 60,
+          "generated": 79,
+          "file": "a/A12.jsonl"
+        },
+        "A13": {
+          "name": "Node.js × AI Agent 工程",
+          "planned": 400,
+          "generated": 425,
+          "file": "a/A13.jsonl"
+        },
+        "A14": {
+          "name": "高频手写代码",
+          "planned": 60,
+          "generated": 70,
+          "file": "a/A14.jsonl"
+        },
+        "A15": {
+          "name": "Agent 高频手写代码",
+          "planned": 50,
+          "generated": 59,
+          "file": "a/A15.jsonl"
+        }
+      },
+      "generated": 2637
+    },
+    "B": {
+      "name": "笔试题",
+      "planned": 1780,
+      "modules": {
+        "B01": {
+          "name": "JS 语法与类型",
+          "planned": 240,
+          "generated": 393,
+          "file": "b/B01.jsonl"
+        },
+        "B02": {
+          "name": "异步与事件循环输出",
+          "planned": 160,
+          "generated": 177,
+          "file": "b/B02.jsonl"
+        },
+        "B03": {
+          "name": "Node 核心 API",
+          "planned": 200,
+          "generated": 224,
+          "file": "b/B03.jsonl"
+        },
+        "B04": {
+          "name": "模块化与工程化",
+          "planned": 160,
+          "generated": 180,
+          "file": "b/B04.jsonl"
+        },
+        "B05": {
+          "name": "网络与 HTTP",
+          "planned": 160,
+          "generated": 202,
+          "file": "b/B05.jsonl"
+        },
+        "B06": {
+          "name": "数据库与 Redis",
+          "planned": 160,
+          "generated": 205,
+          "file": "b/B06.jsonl"
+        },
+        "B07": {
+          "name": "框架使用与配置",
+          "planned": 120,
+          "generated": 145,
+          "file": "b/B07.jsonl"
+        },
+        "B08": {
+          "name": "代码阅读与找 Bug",
+          "planned": 160,
+          "generated": 207,
+          "file": "b/B08.jsonl"
+        },
+        "B09": {
+          "name": "安全与性能常识",
+          "planned": 100,
+          "generated": 154,
+          "file": "b/B09.jsonl"
+        },
+        "B10": {
+          "name": "算法与数据结构笔试",
+          "planned": 120,
+          "generated": 166,
+          "file": "b/B10.jsonl"
+        },
+        "B11": {
+          "name": "AI Agent 笔试题",
+          "planned": 200,
+          "generated": 213,
+          "file": "b/B11.jsonl"
+        }
+      },
+      "generated": 2266
+    },
+    "C": {
+      "name": "场景题",
+      "planned": 360,
+      "modules": {
+        "C01": {
+          "name": "系统设计",
+          "planned": 120,
+          "generated": 125,
+          "file": "c/C01.jsonl"
+        },
+        "C02": {
+          "name": "故障排查",
+          "planned": 120,
+          "generated": 140,
+          "file": "c/C02.jsonl"
+        },
+        "C03": {
+          "name": "技术决策",
+          "planned": 60,
+          "generated": 76,
+          "file": "c/C03.jsonl"
+        },
+        "C04": {
+          "name": "Agent 系统场景题",
+          "planned": 60,
+          "generated": 63,
+          "file": "c/C04.jsonl"
+        }
+      },
+      "generated": 404
+    },
+    "D": {
+      "name": "算法专题",
+      "planned": 180,
+      "modules": {
+        "D01": {
+          "name": "数组与双指针",
+          "planned": 12,
+          "generated": 25,
+          "file": "d/D01.jsonl"
+        },
+        "D02": {
+          "name": "哈希与计数",
+          "planned": 10,
+          "generated": 25,
+          "file": "d/D02.jsonl"
+        },
+        "D03": {
+          "name": "链表",
+          "planned": 12,
+          "generated": 25,
+          "file": "d/D03.jsonl"
+        },
+        "D04": {
+          "name": "栈与队列",
+          "planned": 12,
+          "generated": 29,
+          "file": "d/D04.jsonl"
+        },
+        "D05": {
+          "name": "二叉树",
+          "planned": 14,
+          "generated": 25,
+          "file": "d/D05.jsonl"
+        },
+        "D06": {
+          "name": "堆与 TopK",
+          "planned": 10,
+          "generated": 27,
+          "file": "d/D06.jsonl"
+        },
+        "D07": {
+          "name": "二分查找",
+          "planned": 10,
+          "generated": 26,
+          "file": "d/D07.jsonl"
+        },
+        "D08": {
+          "name": "回溯",
+          "planned": 12,
+          "generated": 25,
+          "file": "d/D08.jsonl"
+        },
+        "D09": {
+          "name": "动态规划",
+          "planned": 20,
+          "generated": 26,
+          "file": "d/D09.jsonl"
+        },
+        "D10": {
+          "name": "贪心",
+          "planned": 10,
+          "generated": 25,
+          "file": "d/D10.jsonl"
+        },
+        "D11": {
+          "name": "图与拓扑",
+          "planned": 12,
+          "generated": 25,
+          "file": "d/D11.jsonl"
+        },
+        "D12": {
+          "name": "位运算",
+          "planned": 8,
+          "generated": 25,
+          "file": "d/D12.jsonl"
+        },
+        "D13": {
+          "name": "字符串",
+          "planned": 12,
+          "generated": 27,
+          "file": "d/D13.jsonl"
+        },
+        "D14": {
+          "name": "设计类",
+          "planned": 10,
+          "generated": 25,
+          "file": "d/D14.jsonl"
+        },
+        "D15": {
+          "name": "并发与异步算法",
+          "planned": 8,
+          "generated": 25,
+          "file": "d/D15.jsonl"
+        },
+        "D16": {
+          "name": "排序与 partition",
+          "planned": 8,
+          "generated": 25,
+          "file": "d/D16.jsonl"
+        }
+      },
+      "generated": 410
+    }
+  },
+  "scale": "v2.0 考点覆盖版：按子专题×题量定规模，替代 v1.1 的 11230"
+}
