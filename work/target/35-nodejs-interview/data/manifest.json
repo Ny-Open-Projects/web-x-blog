@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 6060
+    "generated": 6168
   },
   "parts": {
     "A": {
@@ -61,7 +61,7 @@
         "A09": {
           "name": "稳定性与安全",
           "planned": 120,
-          "generated": 143,
+          "generated": 251,
           "file": "a/A09.jsonl"
         },
         "A10": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 2980
+      "generated": 3088
     },
     "B": {
       "name": "笔试题",
