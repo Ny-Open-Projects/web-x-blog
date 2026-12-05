@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 6168
+    "generated": 6293
   },
   "parts": {
     "A": {
@@ -67,7 +67,7 @@
         "A10": {
           "name": "部署运维与云原生",
           "planned": 120,
-          "generated": 121,
+          "generated": 246,
           "file": "a/A10.jsonl"
         },
         "A11": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 3088
+      "generated": 3213
     },
     "B": {
       "name": "笔试题",
