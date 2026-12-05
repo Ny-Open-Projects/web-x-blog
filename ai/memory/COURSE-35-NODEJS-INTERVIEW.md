@@ -292,3 +292,4 @@
 - 补缺进度 17：A10 再入库 17 题（0172~0188，网关与接入层），已提交。教训：一次 heredoc 写太多题会出现引号错乱与内容损坏（A10 第三批初稿作废重写）；每批控制在 20 题左右，写完先 grep 检查再入库。下一题号 A10 189。
 - 补缺进度 18：A10 再入库 17 题（0189~0205，网络调优与诊断工具），下一题号 A10 206，A10 余约 36 考点（多为「第二轮支撑」）。
 - 补缺进度 19（2026-12-06）：A10 +123（0122~0248）深度补齐完成。下一步 A11（下一题号 99）→ A12 → A13 → A14 → A15 → B 系 → C 系。
+- 补缺进度 20（2026-12-06）：A11 已入库 22 题（0099~0120：诊断工具、V8 GC）。实测 /tmp/c35t/misc/p11.cjs、p11b.cjs：util.parseArgs 必须声明 options 且默认不接受位置参数；URLPattern、util.styleText、v8.promiseHooks 为全局可用；captureRejections 为 true 时异步监听器的拒绝转为 error 事件；SlowBuffer 与 v8.getHeapSpaceStats 在 v26.8.2 已不存在；vm.SourceTextModule 需实验开关。块文件 /tmp/c35t/misc/a11d.block，下一题号 A11 121。
