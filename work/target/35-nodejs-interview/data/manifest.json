@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 5925
+    "generated": 5969
   },
   "parts": {
     "A": {
@@ -49,7 +49,7 @@
         "A07": {
           "name": "数据库与中间件",
           "planned": 160,
-          "generated": 206,
+          "generated": 250,
           "file": "a/A07.jsonl"
         },
         "A08": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 2845
+      "generated": 2889
     },
     "B": {
       "name": "笔试题",
