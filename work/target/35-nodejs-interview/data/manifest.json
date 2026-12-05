@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-05",
   "total": {
     "planned": 4280,
-    "generated": 6497
+    "generated": 6504
   },
   "parts": {
     "A": {
@@ -79,7 +79,7 @@
         "A12": {
           "name": "高阶架构与软技能",
           "planned": 60,
-          "generated": 165,
+          "generated": 172,
           "file": "a/A12.jsonl"
         },
         "A13": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 3417
+      "generated": 3424
     },
     "B": {
       "name": "笔试题",
