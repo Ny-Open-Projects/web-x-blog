@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 7239
+    "generated": 7250
   },
   "parts": {
     "A": {
@@ -195,7 +195,7 @@
         "C03": {
           "name": "技术决策",
           "planned": 60,
-          "generated": 76,
+          "generated": 87,
           "file": "c/C03.jsonl"
         },
         "C04": {
@@ -205,7 +205,7 @@
           "file": "c/C04.jsonl"
         }
       },
-      "generated": 417
+      "generated": 428
     },
     "D": {
       "name": "算法专题",
