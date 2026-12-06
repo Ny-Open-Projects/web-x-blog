@@ -1,9 +1,9 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 6599
+    "generated": 6701
   },
   "parts": {
     "A": {
@@ -13,7 +13,7 @@
         "A01": {
           "name": "运行时与事件循环",
           "planned": 140,
-          "generated": 217,
+          "generated": 218,
           "file": "a/A01.jsonl"
         },
         "A02": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 3519
+      "generated": 3520
     },
     "B": {
       "name": "笔试题",
@@ -110,7 +110,7 @@
         "B01": {
           "name": "JS 语法与类型",
           "planned": 240,
-          "generated": 393,
+          "generated": 494,
           "file": "b/B01.jsonl"
         },
         "B02": {
@@ -174,7 +174,7 @@
           "file": "b/B11.jsonl"
         }
       },
-      "generated": 2266
+      "generated": 2367
     },
     "C": {
       "name": "场景题",
