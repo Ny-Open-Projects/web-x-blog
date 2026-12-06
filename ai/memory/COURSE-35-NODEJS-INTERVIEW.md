@@ -363,3 +363,9 @@
 - B02-0178 ~ B02-0200（23 题）入库后 `gaps.py B02 --min 3` 实盘 200、待补 0，build 通过。实测脚本 /tmp/c35t/b/b02a.cjs、b02b.cjs。
 - 实测要点：Node v26.8.2 没有全局 scheduler.yield；timers/promises 的定时器 ref:false 不保活（单独 await 时进程直接退出）；await 普通值没有额外 tick；finally 里 return 普通值被忽略、返回拒绝的 Promise 会让链条拒绝；Node 的嵌套 setTimeout 没有 4 毫秒钳制；setInterval 被同步计算阻塞后漂移不追回。
 - 下一步：B03（待补 63，下一题号 225）→ B04~B11 → C 系。
+
+## 补缺进度 35（2026-12-06）B03 深度补齐（进行中）
+
+- B03-0225 ~ B03-0237（13 题）已入库，`gaps.py B03 --min 3` 待补 48。下一题号 B03-0238。
+- 实测脚本 /tmp/c35t/b/b03a.cjs、b03b.cjs。实测要点：Node v26.8.2 的 stream.finished 不传回调直接抛 TypeError（Promise 形式要用 node:stream/promises）；_writev 的 chunks 元素是带 chunk 与 encoding 的对象；fs.open 只传 O_APPEND 得到只读描述符，写入报 EBADF；FileHandle 读只写句柄报 EBADF；Buffer.poolSize 为 65536。
+- 下一步：B03 余下（path·os·util 第二轮、process 与 env、Stream、fs）→ B04~B11 → C 系。
