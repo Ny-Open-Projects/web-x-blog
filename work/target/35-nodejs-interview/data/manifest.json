@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 6769
+    "generated": 6837
   },
   "parts": {
     "A": {
@@ -128,7 +128,7 @@
         "B04": {
           "name": "模块化与工程化",
           "planned": 160,
-          "generated": 180,
+          "generated": 248,
           "file": "b/B04.jsonl"
         },
         "B05": {
@@ -174,7 +174,7 @@
           "file": "b/B11.jsonl"
         }
       },
-      "generated": 2435
+      "generated": 2503
     },
     "C": {
       "name": "场景题",

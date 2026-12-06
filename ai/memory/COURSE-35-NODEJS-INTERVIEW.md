@@ -380,3 +380,8 @@
 - B04-0181 ~ B04-0196（16 题，模块系统与 ESM）已入库，`gaps.py B04 --min 3` 待补 89。下一题号 B04-0197。
 - 实测：/tmp/c35t/b/b04m（ESM 循环导入的暂时性死区、带查询串的模块实例、--import 预加载、require(esm)、JSON 模块）；tsc 7.0.2 在 /tmp/c35t/fw/node_modules/.bin/tsc（verbatimModuleSyntax 的 TS1484、esModuleInterop、const enum 内联、overload 只产出一个函数、--incremental、--sourceMap）。
 - 下一步：B04 余下（TypeScript 类型系统、工程配置、包管理与发布）→ B05~B11 → C 系。
+
+## 补缺进度 38（2026-12-06）B04 深度补齐收官
+
+- B04-0181 ~ B04-0248（68 题，五批）入库后 `gaps.py B04 --min 3` 实盘 248、待补 0，build 通过。
+- 进度小结：B01 101、B02 23、B03 45、B04 68 已完成；B05（待补 131，下一题号 203）→ B06~B11 → C 系（约 746）。
