@@ -465,3 +465,12 @@
 - 未 push（遵守约束）。
 
 全部收官：补缺、复核、commit 均已完成
+
+## 参考来源（2026-12-06 收官回复所附，用户要求记录）
+
+- 知乎：Node.js 面试 100 题 https://zhuanlan.zhihu.com/p/343281712
+- CSDN：Node.js 面试题指南 https://blog.csdn.net/weixin_43281091/article/details/122502743
+- GreatFrontend：Node.js 面试题 https://www.greatfrontend.com/zh-CN/interviews/nodejs
+- Simplilearn：Node.js Interview Questions https://www.simplilearn.com/tutorials/nodejs-tutorial/node-js-interview-questions
+- Node.js 官方文档 https://nodejs.org/api/
+- 备注：blog 进站暂不做（用户 2026-12-06 决定）。
