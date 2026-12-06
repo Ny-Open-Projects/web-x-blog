@@ -369,3 +369,8 @@
 - B03-0225 ~ B03-0237（13 题）已入库，`gaps.py B03 --min 3` 待补 48。下一题号 B03-0238。
 - 实测脚本 /tmp/c35t/b/b03a.cjs、b03b.cjs。实测要点：Node v26.8.2 的 stream.finished 不传回调直接抛 TypeError（Promise 形式要用 node:stream/promises）；_writev 的 chunks 元素是带 chunk 与 encoding 的对象；fs.open 只传 O_APPEND 得到只读描述符，写入报 EBADF；FileHandle 读只写句柄报 EBADF；Buffer.poolSize 为 65536。
 - 下一步：B03 余下（path·os·util 第二轮、process 与 env、Stream、fs）→ B04~B11 → C 系。
+
+## 补缺进度 36（2026-12-06）B03 深度补齐收官
+
+- B03-0225 ~ B03-0269（45 题，四批）入库后 `gaps.py B03 --min 3` 实盘 269、待补 0，build 通过。
+- 下一步：B04（待补 108，下一题号 181）→ B05~B11 → C 系。
