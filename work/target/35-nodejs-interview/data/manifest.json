@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 7226
+    "generated": 7239
   },
   "parts": {
     "A": {
@@ -183,7 +183,7 @@
         "C01": {
           "name": "系统设计",
           "planned": 120,
-          "generated": 125,
+          "generated": 135,
           "file": "c/C01.jsonl"
         },
         "C02": {
@@ -201,11 +201,11 @@
         "C04": {
           "name": "Agent 系统场景题",
           "planned": 60,
-          "generated": 63,
+          "generated": 66,
           "file": "c/C04.jsonl"
         }
       },
-      "generated": 404
+      "generated": 417
     },
     "D": {
       "name": "算法专题",
