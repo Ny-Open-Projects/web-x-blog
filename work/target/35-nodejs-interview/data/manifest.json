@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 6918
+    "generated": 7016
   },
   "parts": {
     "A": {
@@ -140,7 +140,7 @@
         "B06": {
           "name": "数据库与 Redis",
           "planned": 160,
-          "generated": 205,
+          "generated": 303,
           "file": "b/B06.jsonl"
         },
         "B07": {
@@ -174,7 +174,7 @@
           "file": "b/B11.jsonl"
         }
       },
-      "generated": 2584
+      "generated": 2682
     },
     "C": {
       "name": "场景题",
