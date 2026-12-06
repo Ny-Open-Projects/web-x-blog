@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 7294
+    "generated": 7359
   },
   "parts": {
     "A": {
@@ -13,7 +13,7 @@
         "A01": {
           "name": "运行时与事件循环",
           "planned": 140,
-          "generated": 218,
+          "generated": 224,
           "file": "a/A01.jsonl"
         },
         "A02": {
@@ -37,19 +37,19 @@
         "A05": {
           "name": "网络与协议",
           "planned": 140,
-          "generated": 180,
+          "generated": 187,
           "file": "a/A05.jsonl"
         },
         "A06": {
           "name": "框架与架构模式",
           "planned": 140,
-          "generated": 205,
+          "generated": 217,
           "file": "a/A06.jsonl"
         },
         "A07": {
           "name": "数据库与中间件",
           "planned": 160,
-          "generated": 250,
+          "generated": 255,
           "file": "a/A07.jsonl"
         },
         "A08": {
@@ -67,13 +67,13 @@
         "A10": {
           "name": "部署运维与云原生",
           "planned": 120,
-          "generated": 248,
+          "generated": 256,
           "file": "a/A10.jsonl"
         },
         "A11": {
           "name": "源码与底层原理",
           "planned": 80,
-          "generated": 214,
+          "generated": 222,
           "file": "a/A11.jsonl"
         },
         "A12": {
@@ -101,7 +101,7 @@
           "file": "a/A15.jsonl"
         }
       },
-      "generated": 3520
+      "generated": 3566
     },
     "B": {
       "name": "笔试题",
@@ -140,7 +140,7 @@
         "B06": {
           "name": "数据库与 Redis",
           "planned": 160,
-          "generated": 303,
+          "generated": 309,
           "file": "b/B06.jsonl"
         },
         "B07": {
@@ -174,7 +174,7 @@
           "file": "b/B11.jsonl"
         }
       },
-      "generated": 2892
+      "generated": 2898
     },
     "C": {
       "name": "场景题",
@@ -183,7 +183,7 @@
         "C01": {
           "name": "系统设计",
           "planned": 120,
-          "generated": 135,
+          "generated": 148,
           "file": "c/C01.jsonl"
         },
         "C02": {
@@ -205,7 +205,7 @@
           "file": "c/C04.jsonl"
         }
       },
-      "generated": 442
+      "generated": 455
     },
     "D": {
       "name": "算法专题",
