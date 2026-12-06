@@ -421,3 +421,8 @@
 - 实测脚本 /tmp/c35t/b/b08a.mjs、b08b.mjs（Node v26.8.2）。要点：map(parseInt)=[1,NaN,NaN]；Math.round(-1.5)=-1；1.005.toFixed(2)="1.00"；btoa('你好') 抛 InvalidCharacterError；finally 的 return 覆盖 try；catch 只捕获其之前的错误；emit('error') 无监听抛出；ESM 无 __dirname、import.meta.dirname 为 string；-2.9|0=-2、2**32|0=0；readFile 失败 err.code=ENOENT。
 - 教训：gaps 的补充考点按「/」拆分、任一子串命中；支撑为 1 的考点要写 2 题、为 2 的写 1 题。多关键词收口用 G 型场景题效率高。
 - 下一步：B09（next_id.py B09 取起始号，gaps.py B09 --min 3 看清单）→ B10、B11 → C01 ~ C04 → 事实核对 → 全库复核 → COURSES 35 号行 → 最终 commit。
+
+## 补缺进度 45（2026-12-06）B09 深度补齐收官
+
+- B09 五批：B09-0155 ~ B09-0174（20 题：命名专题 W 10 + 安全场景 G 6 + 性能场景 G 4），`gaps.py B09 --min 3` = 待补 0，B09 实盘 174 题。
+- 下一步：B10（算法与手写，待补 71，下一题号 B10-0167）→ B11（AI Agent 安全/流式，待补 37，下一题号 B11-0214）→ C01 ~ C04 → 事实核对 → 全库复核 → COURSES 35 号行 → 最终 commit。
