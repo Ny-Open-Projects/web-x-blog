@@ -414,3 +414,10 @@
 - B07 五批：B07-0146 ~ B07-0217（72 题），`gaps.py B07 --min 3` = 待补 0，B07 实盘 217 题。
 - 实测要点（Express 5.3.0，脚本 /tmp/c35t/b/b07m/t2~t4.cjs）：Router.param 回调签名 (req,res,next,val)；同步抛错进错误中间件；同挂载点可带错误处理函数；body-parser 超限 413 entity.too.large、解析失败 400；express-rate-limit 第 3 次 429；先注册的 users/:id 会截走 users/me（顺序重要）；Express 5 不支持 :id(正则) 约束（注册即抛错）；use 单独挂载的中间件里 next('route') 等同 next。
 - 下一步：B08（用 next_id.py B08 取起始号；先跑 gaps.py B08 --min 3 看待补清单）→ B09 ~ B11 → C01 ~ C04 → 事实核对 → 全库复核 → COURSES 35 号行 → 最终 commit。
+
+## 补缺进度 44（2026-12-06）B08 深度补齐收官
+
+- B08 六批：B08-0208 ~ B08-0278（71 题：W/D 62 + G 12），`gaps.py B08 --min 3` = 待补 0，B08 实盘 278 题。
+- 实测脚本 /tmp/c35t/b/b08a.mjs、b08b.mjs（Node v26.8.2）。要点：map(parseInt)=[1,NaN,NaN]；Math.round(-1.5)=-1；1.005.toFixed(2)="1.00"；btoa('你好') 抛 InvalidCharacterError；finally 的 return 覆盖 try；catch 只捕获其之前的错误；emit('error') 无监听抛出；ESM 无 __dirname、import.meta.dirname 为 string；-2.9|0=-2、2**32|0=0；readFile 失败 err.code=ENOENT。
+- 教训：gaps 的补充考点按「/」拆分、任一子串命中；支撑为 1 的考点要写 2 题、为 2 的写 1 题。多关键词收口用 G 型场景题效率高。
+- 下一步：B09（next_id.py B09 取起始号，gaps.py B09 --min 3 看清单）→ B10、B11 → C01 ~ C04 → 事实核对 → 全库复核 → COURSES 35 号行 → 最终 commit。
