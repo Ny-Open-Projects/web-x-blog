@@ -357,3 +357,9 @@
 - 实测脚本 /tmp/c35t/b/b01{a.mjs,b,c,e,f,g.cjs}。实测要点：子类字段在 super 返回后才初始化；sort 加随机比较器的洗牌分布不均匀；Math.max 展开 30 万元素栈溢出；Node v26.8.2 里 nextTick 只在「同步代码或宏任务回调返回」的边界上先于微任务，微任务内部排队的微任务先于 nextTick；对象字面量 __proto__ 陷阱；JSON.parse 的 __proto__ 是自身属性。
 - 选择题格式：`@ W 专题 | L级 | 难度 | 频率 | 标签` + `S:` + `O: 正确项 ;; 三个错项` + `E:`（≥60 字）+ `F:`；子专题名必须与清单一致（命名组的考点按 topic 计数）。
 - 下一步：B02（待补 33，下一题号 178）→ B03~B11 → C 系。
+
+## 补缺进度 34（2026-12-06）B02 深度补齐收官
+
+- B02-0178 ~ B02-0200（23 题）入库后 `gaps.py B02 --min 3` 实盘 200、待补 0，build 通过。实测脚本 /tmp/c35t/b/b02a.cjs、b02b.cjs。
+- 实测要点：Node v26.8.2 没有全局 scheduler.yield；timers/promises 的定时器 ref:false 不保活（单独 await 时进程直接退出）；await 普通值没有额外 tick；finally 里 return 普通值被忽略、返回拒绝的 Promise 会让链条拒绝；Node 的嵌套 setTimeout 没有 4 毫秒钳制；setInterval 被同步计算阻塞后漂移不追回。
+- 下一步：B03（待补 63，下一题号 225）→ B04~B11 → C 系。

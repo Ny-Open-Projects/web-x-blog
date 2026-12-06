@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 6701
+    "generated": 6724
   },
   "parts": {
     "A": {
@@ -116,7 +116,7 @@
         "B02": {
           "name": "异步与事件循环输出",
           "planned": 160,
-          "generated": 177,
+          "generated": 200,
           "file": "b/B02.jsonl"
         },
         "B03": {
@@ -174,7 +174,7 @@
           "file": "b/B11.jsonl"
         }
       },
-      "generated": 2367
+      "generated": 2390
     },
     "C": {
       "name": "场景题",
