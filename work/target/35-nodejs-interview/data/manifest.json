@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 7250
+    "generated": 7294
   },
   "parts": {
     "A": {
@@ -189,7 +189,7 @@
         "C02": {
           "name": "故障排查",
           "planned": 120,
-          "generated": 140,
+          "generated": 154,
           "file": "c/C02.jsonl"
         },
         "C03": {
@@ -205,7 +205,7 @@
           "file": "c/C04.jsonl"
         }
       },
-      "generated": 428
+      "generated": 442
     },
     "D": {
       "name": "算法专题",
@@ -214,43 +214,43 @@
         "D01": {
           "name": "数组与双指针",
           "planned": 12,
-          "generated": 25,
+          "generated": 26,
           "file": "d/D01.jsonl"
         },
         "D02": {
           "name": "哈希与计数",
           "planned": 10,
-          "generated": 25,
+          "generated": 27,
           "file": "d/D02.jsonl"
         },
         "D03": {
           "name": "链表",
           "planned": 12,
-          "generated": 25,
+          "generated": 26,
           "file": "d/D03.jsonl"
         },
         "D04": {
           "name": "栈与队列",
           "planned": 12,
-          "generated": 29,
+          "generated": 35,
           "file": "d/D04.jsonl"
         },
         "D05": {
           "name": "二叉树",
           "planned": 14,
-          "generated": 25,
+          "generated": 27,
           "file": "d/D05.jsonl"
         },
         "D06": {
           "name": "堆与 TopK",
           "planned": 10,
-          "generated": 27,
+          "generated": 29,
           "file": "d/D06.jsonl"
         },
         "D07": {
           "name": "二分查找",
           "planned": 10,
-          "generated": 26,
+          "generated": 28,
           "file": "d/D07.jsonl"
         },
         "D08": {
@@ -262,53 +262,53 @@
         "D09": {
           "name": "动态规划",
           "planned": 20,
-          "generated": 26,
+          "generated": 28,
           "file": "d/D09.jsonl"
         },
         "D10": {
           "name": "贪心",
           "planned": 10,
-          "generated": 25,
+          "generated": 27,
           "file": "d/D10.jsonl"
         },
         "D11": {
           "name": "图与拓扑",
           "planned": 12,
-          "generated": 25,
+          "generated": 26,
           "file": "d/D11.jsonl"
         },
         "D12": {
           "name": "位运算",
           "planned": 8,
-          "generated": 25,
+          "generated": 27,
           "file": "d/D12.jsonl"
         },
         "D13": {
           "name": "字符串",
           "planned": 12,
-          "generated": 27,
+          "generated": 29,
           "file": "d/D13.jsonl"
         },
         "D14": {
           "name": "设计类",
           "planned": 10,
-          "generated": 25,
+          "generated": 27,
           "file": "d/D14.jsonl"
         },
         "D15": {
           "name": "并发与异步算法",
           "planned": 8,
-          "generated": 25,
+          "generated": 26,
           "file": "d/D15.jsonl"
         },
         "D16": {
           "name": "排序与 partition",
           "planned": 8,
-          "generated": 25,
+          "generated": 27,
           "file": "d/D16.jsonl"
         }
       },
-      "generated": 410
+      "generated": 440
     }
   },
   "scale": "v2.0 考点覆盖版：按子专题×题量定规模，替代 v1.1 的 11230"
