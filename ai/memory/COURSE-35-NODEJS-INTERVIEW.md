@@ -385,3 +385,9 @@
 
 - B04-0181 ~ B04-0248（68 题，五批）入库后 `gaps.py B04 --min 3` 实盘 248、待补 0，build 通过。
 - 进度小结：B01 101、B02 23、B03 45、B04 68 已完成；B05（待补 131，下一题号 203）→ B06~B11 → C 系（约 746）。
+
+## 补缺进度 39（2026-12-06）B05 深度补齐（进行中）
+
+- B05-0203 ~ B05-0232（30 题：状态码与头 16、缓存与 HTTP/2、HTTP/3 14）已入库，`gaps.py B05 --min 3` 待补 95。下一题号 B05-0233。
+- 实测：WebSocket 的握手accept 值（SHA1 加魔术串得到 s3pPLMBiTxaQ9kYGzzhZRbK 加 xOo 等号）；Node v26.8.2 对过大的请求头返回 431；TLS 默认最低版本 1.2；http2 常量 :path 与 :authority。脚本 /tmp/c35t/b/b05a.cjs。
+- 下一步：B05 余下（TLS 与 TCP 约 38、Cookie 与 WebSocket 约 35、跨域约 22）→ B06~B11 → C 系。
