@@ -408,3 +408,9 @@
 - B06 第三~六批：B06-0236 ~ B06-0303（68 题），`gaps.py B06 --min 3` = 待补 0，B06 实盘 303 题。
 - 块文件 /tmp/c35t/b/b06d3~b06d7.block（/tmp 会丢，数据已入 data/b/B06.jsonl）。
 - 下一步：B07（下一个 B07-0146，待补 60：Express·Koa、NestJS、中间件与鉴权 + 约 50 个补充考点）→ B08 ~ B11 → C01 ~ C04 → 事实核对 → 全库复核 → COURSES 35 号行 → 最终 commit。
+
+## 补缺进度 43（2026-12-06）B07 深度补齐收官
+
+- B07 五批：B07-0146 ~ B07-0217（72 题），`gaps.py B07 --min 3` = 待补 0，B07 实盘 217 题。
+- 实测要点（Express 5.3.0，脚本 /tmp/c35t/b/b07m/t2~t4.cjs）：Router.param 回调签名 (req,res,next,val)；同步抛错进错误中间件；同挂载点可带错误处理函数；body-parser 超限 413 entity.too.large、解析失败 400；express-rate-limit 第 3 次 429；先注册的 users/:id 会截走 users/me（顺序重要）；Express 5 不支持 :id(正则) 约束（注册即抛错）；use 单独挂载的中间件里 next('route') 等同 next。
+- 下一步：B08（用 next_id.py B08 取起始号；先跑 gaps.py B08 --min 3 看待补清单）→ B09 ~ B11 → C01 ~ C04 → 事实核对 → 全库复核 → COURSES 35 号行 → 最终 commit。
