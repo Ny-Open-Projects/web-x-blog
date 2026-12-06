@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 7219
+    "generated": 7226
   },
   "parts": {
     "A": {
@@ -170,11 +170,11 @@
         "B11": {
           "name": "AI Agent 笔试题",
           "planned": 200,
-          "generated": 213,
+          "generated": 220,
           "file": "b/B11.jsonl"
         }
       },
-      "generated": 2885
+      "generated": 2892
     },
     "C": {
       "name": "场景题",
