@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-06",
   "total": {
     "planned": 4280,
-    "generated": 6837
+    "generated": 6918
   },
   "parts": {
     "A": {
@@ -134,7 +134,7 @@
         "B05": {
           "name": "网络与 HTTP",
           "planned": 160,
-          "generated": 202,
+          "generated": 283,
           "file": "b/B05.jsonl"
         },
         "B06": {
@@ -174,7 +174,7 @@
           "file": "b/B11.jsonl"
         }
       },
-      "generated": 2503
+      "generated": 2584
     },
     "C": {
       "name": "场景题",
