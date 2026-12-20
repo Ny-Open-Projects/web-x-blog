@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1110 · 存储驱动与 volume/bind mount
 
-> 难度：★★★☆ | 标签：Docker, 存储
+> 难度：★★★☆ | 标签：Docker，存储
 
 **问**：overlay2 是什么？数据库数据为什么必须放 volume 而不是容器层？
 

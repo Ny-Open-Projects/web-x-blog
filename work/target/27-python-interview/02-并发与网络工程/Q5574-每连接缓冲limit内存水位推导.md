@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5574 · 每连接读缓冲 limit 与内存水位推导
 
-> 难度：★★★★ | 标签：容量规划， asyncio, StreamReader, 内存水位
+> 难度：★★★★ | 标签：容量规划， asyncio, StreamReader，内存水位
 
 **问**：10 万长连接的服务，每连接的读侧内存由哪几部分构成？`StreamReader` 的 `limit` 参数控制什么、什么时候抛 `LimitOverrunError/ValueError`？为什么「对端一次发来 50MB」能把没设防的读端打爆？给出从单连接内存模型到进程内存上限的推导链。
 

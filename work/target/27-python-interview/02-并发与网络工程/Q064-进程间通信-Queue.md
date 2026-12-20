@@ -54,7 +54,7 @@ if __name__ == "__main__":
 
 - `multiprocessing.Queue` 底层是管道 + pickle + 一个 feeder 线程搬运对象，跨进程安全；`queue.Queue` 只在同进程线程间共享。
 - 子进程 `get` 到的是反序列化副本，修改不回传；要回传就再 `put`,大数组改走 `shared_memory` 或写文件传路径。
-- `put` 后立即 join 子进程可能因 feeder 缓冲未刷而死锁，需先处理缓冲或 `cancel_join_thread()`;`qsize()` 在 macOS 抛 NotImplementedError,不能拿来做背压。
+- `put` 后立即 join 子进程可能因 feeder 缓冲未刷而死锁，需先处理缓冲或 `cancel_join_thread()`;`qsize()` 在 macOS 抛 NotImplementedError，不能拿来做背压。
 
 ## 复盘追问
 

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：try 的 else 子句什么时候执行？为什么不把所有代码都塞进 try?
 
-**答**：执行序：先 try;无异常 → 执行 else → finally;有异常 → 跳过 else 进第一个匹配的 except → finally。else 的存在意义是「把成功路径移出 try」：try 块收窄到只包真正会抛目标异常的语句，成功后的后续处理放 else,否则 except 会把成功路径上的业务异常误当成目标异常吞掉（见代码反例）。要点：① except 只捕获 try 块内抛的异常，else/finally 里抛的异常不会被同层 except 接住；② else 必须位于所有 except 之后、finally 之前，且没有 except 时不能单独出现（try/else 非法）;③ 与 Q526 的分工：那里讲 finally 里 return 的覆盖与吞噬，本题讲 else 的边界与收窄原则。
+**答**：执行序：先 try；无异常 → 执行 else → finally；有异常 → 跳过 else 进第一个匹配的 except → finally。else 的存在意义是「把成功路径移出 try」：try 块收窄到只包真正会抛目标异常的语句，成功后的后续处理放 else，否则 except 会把成功路径上的业务异常误当成目标异常吞掉（见代码反例）。要点：① except 只捕获 try 块内抛的异常，else/finally 里抛的异常不会被同层 except 接住；② else 必须位于所有 except 之后、finally 之前，且没有 except 时不能单独出现（try/else 非法）;③ 与 Q526 的分工：那里讲 finally 里 return 的覆盖与吞噬，本题讲 else 的边界与收窄原则。
 
 ```python
 # file: code/01_语言核心与底层/q1527_try_else.py

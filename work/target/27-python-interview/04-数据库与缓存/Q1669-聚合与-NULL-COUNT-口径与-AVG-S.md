@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：COUNT(*) 和 COUNT(col) 有什么区别？AVG 会对 NULL 怎么处理？
 
-**答**：COUNT(*) 数行数，包含 NULL 行；COUNT(col) 只数该列非 NULL 的值，同一张表两者可以不同。聚合函数普遍忽略 NULL:AVG 只对非 NULL 求均值，缺考的 NULL 不参与分母，这是「平均分」口径争议的根源；SUM、MAX、MIN 同样忽略 NULL。关键差异在空集：对零行聚合，SUM 返回 NULL 而不是 0,直接输出到报表会显示空，必须 COALESCE 包一层。做统计前先和需求方确认口径，数行还是数有效值、缺考算不算分母、空集显示 0 还是不显示。
+**答**：COUNT(*) 数行数，包含 NULL 行；COUNT(col) 只数该列非 NULL 的值，同一张表两者可以不同。聚合函数普遍忽略 NULL:AVG 只对非 NULL 求均值，缺考的 NULL 不参与分母，这是「平均分」口径争议的根源；SUM、MAX、MIN 同样忽略 NULL。关键差异在空集：对零行聚合，SUM 返回 NULL 而不是 0，直接输出到报表会显示空，必须 COALESCE 包一层。做统计前先和需求方确认口径，数行还是数有效值、缺考算不算分母、空集显示 0 还是不显示。
 
 ```python
 # file: code/04_数据库与缓存/q1669_agg_null.py
@@ -46,7 +46,7 @@ print("结论: 每个统计先明确口径, 是数行还是数值, 空集想显�
 ```
 
 **追问**：
-- 想让 NULL 按零参与 AVG 怎么写？AVG(COALESCE(val, 0)),先定口径再聚合，两种写法结果完全不同。
+- 想让 NULL 按零参与 AVG 怎么写？AVG(COALESCE(val, 0))，先定口径再聚合，两种写法结果完全不同。
 - COUNT(DISTINCT 多列) 为什么报错？标准 SQL 的 DISTINCT 聚合只收单表达式，多列用 COUNT(DISTINCT a || '-' || b) 或先子查询去重再数。
 
 ---

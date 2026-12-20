@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5212 · __getattr__ 的递归守卫：self.name 自坑与协议误触发
+### Q5212 · `__getattr__` 的递归守卫：self.name 自坑与协议误触发
 
-难度：P6 ｜ 标签：__getattr__、无限递归、AttributeError、描述符、hasattr、pickle
+难度：P6 ｜ 标签：`__getattr__`、无限递归、AttributeError、描述符、hasattr、pickle
 
 **问**：写了个配置代理类，`__getattr__` 里写 `return self.name`，一访问就 `RecursionError`，为什么？`__getattr__` 抛错以外的方式（返回 None、吞异常）会引发什么连锁反应？`hasattr`、`copy.deepcopy`、`pickle` 这些协议为什么会「莫名其妙」触发 `__getattr__`？
 
@@ -78,5 +78,5 @@ except AttributeError as e:
 - 探测名（`__` 开头/`__getstate__` 等）在 `__getattr__` 里直接快速拒绝，避免协议误伤。
 
 ## 复盘追问
-- 配置代理一访问就 RecursionError，根因？（__getattr__ 内 self.xxx 再触发自身）
+- 配置代理一访问就 RecursionError，根因？（`__getattr__` 内 self.xxx 再触发自身）
 - 为什么 deepcopy 后代理对象行为诡异？（协议探测拿到错误钩子返回值）

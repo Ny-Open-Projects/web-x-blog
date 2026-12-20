@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q579 · 事件循环的 select 实现原理：手写迷你循环
 
-> 难度：★★★★ | 标签：事件循环， select, 原理
+> 难度：★★★★ | 标签：事件循环， select，原理
 
 **问**：事件循环一轮到底做了什么？为什么 IO 多路复用能同时等几万个连接？
 
-**答**：每轮迭代做三件事：计算最近的定时器到期时间作为 select 超时；调用 `selectors.select()` 阻塞等待 fd 就绪（没有定时任务且没有就绪 fd 时才真的阻塞）;把就绪 fd 的回调、到点定时器、call_soon 队列的回调依次执行。select/epoll 的价值是把「等 N 个 fd」压缩成一次系统调用，内核负责睡眠与唤醒，Python 层只处理就绪的那几个，所以连接数增加不增加等待成本(epoll)。下面用 selectors + 定时器堆 + 生成器任务写一个 80 行的迷你循环，跑通「写 socket 的任务」和「等 socket 的任务」。
+**答**：每轮迭代做三件事：计算最近的定时器到期时间作为 select 超时；调用 `selectors.select()` 阻塞等待 fd 就绪（没有定时任务且没有就绪 fd 时才真的阻塞）；把就绪 fd 的回调、到点定时器、call_soon 队列的回调依次执行。select/epoll 的价值是把「等 N 个 fd」压缩成一次系统调用，内核负责睡眠与唤醒，Python 层只处理就绪的那几个，所以连接数增加不增加等待成本(epoll)。下面用 selectors + 定时器堆 + 生成器任务写一个 80 行的迷你循环，跑通「写 socket 的任务」和「等 socket 的任务」。
 
 ```python
 # file: code/02_并发与网络工程/q579_mini_loop.py
@@ -104,7 +104,7 @@ if __name__ == "__main__":
     print(f"迷你事件循环跑完, 耗时 {time.perf_counter() - t0:.2f}s")
 ```
 
-**追问**：1) epoll 相比 select 的两个关键改进是什么？fd 集合放内核红黑树避免每次全量拷贝，就绪列表让返回值只含就绪 fd,把每轮 O(n) 降为 O(就绪数)。2) 迷你循环的核心结构？selector.register(fd, EVENT, data) 注册；select(timeout) 取就绪；回调分发；data 携带 handler，这就是 selectors 模块封装的模型，asyncio 的 proactor/selector 事件循环同构。3) LT 与 ET 的区别？level-triggered:就绪状态持续上报（默认，好写）;edge-triggered:状态变化时一次（要一次读干净，配非阻塞）;Python selectors 用 LT 简化。4) 生产陷阱？阻塞 socket 混入循环卡死全部；注册后忘 unregister 泄漏；timeout=0 自旋烧 CPU。
+**追问**：1) epoll 相比 select 的两个关键改进是什么？fd 集合放内核红黑树避免每次全量拷贝，就绪列表让返回值只含就绪 fd，把每轮 O(n) 降为 O(就绪数)。2) 迷你循环的核心结构？selector.register(fd, EVENT, data) 注册；select(timeout) 取就绪；回调分发；data 携带 handler，这就是 selectors 模块封装的模型，asyncio 的 proactor/selector 事件循环同构。3) LT 与 ET 的区别？level-triggered:就绪状态持续上报（默认，好写）;edge-triggered:状态变化时一次（要一次读干净，配非阻塞）;Python selectors 用 LT 简化。4) 生产陷阱？阻塞 socket 混入循环卡死全部；注册后忘 unregister 泄漏；timeout=0 自旋烧 CPU。
 
 ---
 

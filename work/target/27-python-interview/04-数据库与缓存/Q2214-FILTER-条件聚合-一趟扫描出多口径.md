@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2214 · FILTER 条件聚合：一趟扫描出多口径
 
-> 难度：★★☆☆ | 标签：SQL, 聚合
+> 难度：★★☆☆ | 标签：SQL，聚合
 
 **问**：一个分组要同时统计成功数、失败数、退款数，写多个子查询还是 CASE WHEN?
 
-**答**：都不是首选，标准写法是聚合 FILTER 子句：count(*) FILTER (WHERE status='ok'),SQL:2003 标准语法，PostgreSQL 与 SQLite(3.30+)原生支持，一趟扫描完成所有口径，可读性远超嵌套 CASE。MySQL 尚未支持时用 SUM(CASE WHEN cond THEN 1 ELSE 0 END) 等价替代，注意 SUM 遇到全 NULL 分组返回 NULL,要 ifnull 包一层。两者结果完全一致，差别在表达力与出错概率：FILTER 的条件只写一遍，口径漂移风险小；多层 CASE WHEN 复制粘贴时最容易改漏一处条件。报表类查询优先 FILTER,兜底方案写清注释。
+**答**：都不是首选，标准写法是聚合 FILTER 子句：count(*) FILTER (WHERE status='ok'),SQL:2003 标准语法，PostgreSQL 与 SQLite(3.30+)原生支持，一趟扫描完成所有口径，可读性远超嵌套 CASE。MySQL 尚未支持时用 SUM(CASE WHEN cond THEN 1 ELSE 0 END) 等价替代，注意 SUM 遇到全 NULL 分组返回 NULL，要 ifnull 包一层。两者结果完全一致，差别在表达力与出错概率：FILTER 的条件只写一遍，口径漂移风险小；多层 CASE WHEN 复制粘贴时最容易改漏一处条件。报表类查询优先 FILTER，兜底方案写清注释。
 
 ```python
 # file: code/04_数据库与缓存/q2214_filter_aggregate.py

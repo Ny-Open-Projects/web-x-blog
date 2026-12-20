@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5077 · deepcopy 的 memo 容量与拷贝策略容量规划
 
-> 难度：★★★★ | 标签：容量规划， copy, 内存
+> 难度：★★★★ | 标签：容量规划， copy，内存
 
 **问**：配置中心要把一份 500MB 的对象树下发给 200 个 worker，每个 worker 拿到副本后局部修改。`deepcopy` 一次的成本结构是什么？memo(`_deepcopy_memo`)是干嘛的、什么情况会把拷贝变成 O(n²)？什么时候应该放弃 deepcopy 改共享/序列化/COW 方案？
 

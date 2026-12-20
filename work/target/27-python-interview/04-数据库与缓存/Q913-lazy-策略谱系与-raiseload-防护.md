@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：relationship 的 lazy 参数有哪些取值？怎么防止业务代码意外触发隐式查询？
 
-**答**：lazy 决定「首次访问 relationship 属性时如何加载」：默认 select(访问时单发一条，即 N+1 源头)、selectin/joined/subquery(首次访问用批量/连接方式)、raise/raise_on_sql(访问未加载属性直接抛异常，用于强制显式加载)、noload(永不加载)、dynamic(返回可继续过滤的查询，适合大集合)。工程价值：把核心 relationship 设为 `lazy="raise_on_sql"`,任何隐式懒加载都会在测试阶段爆炸式报错，逼团队显式写 options,这是根治 ORM 性能退化的有效纪律。异步框架下隐式懒加载会直接失败，raise 语义反而是常态。
+**答**：lazy 决定「首次访问 relationship 属性时如何加载」：默认 select(访问时单发一条，即 N+1 源头)、selectin/joined/subquery(首次访问用批量/连接方式)、raise/raise_on_sql(访问未加载属性直接抛异常，用于强制显式加载)、noload(永不加载)、dynamic(返回可继续过滤的查询，适合大集合)。工程价值：把核心 relationship 设为 `lazy="raise_on_sql"`,任何隐式懒加载都会在测试阶段爆炸式报错，逼团队显式写 options，这是根治 ORM 性能退化的有效纪律。异步框架下隐式懒加载会直接失败，raise 语义反而是常态。
 
 ```python
 # file: code/04_数据库与缓存/q913_lazy_raise.py
@@ -61,7 +61,7 @@ if __name__ == "__main__":
 
 **追问**：
 - 2.0 为什么把 dynamic 归为遗留写法？它让「关系即查询」边界模糊且与异步/批量加载冲突，官方推荐 lazy="write_only" 加显式 select(Order).where(...)。
-- noload 与 raiseload 区别？noload 静默返回空，raiseload 显式报错；防护场景用 raise,确认永不使用的场景才用 noload。
+- noload 与 raiseload 区别？noload 静默返回空，raiseload 显式报错；防护场景用 raise，确认永不使用的场景才用 noload。
 
 ---
 

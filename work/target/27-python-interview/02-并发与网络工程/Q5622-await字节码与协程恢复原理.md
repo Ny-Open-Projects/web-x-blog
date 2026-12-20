@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5622 · await 的字节码产物（GET_AWAITABLE/SEND）与协程恢复原理
 
-> 难度：★★★★★ | 标签：原理深挖， asyncio, 字节码
+> 难度：★★★★★ | 标签：原理深挖， asyncio，字节码
 
 **问**：`await obj` 编译成哪些字节码？协程和生成器在「暂停-恢复」机制上是同一套东西吗？`coro.send(None)` 驱动一个协程到结束，值怎么传进来、`StopIteration` 怎么携带返回值？
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q385 · 第三方包发布：从 pyproject.toml 到 PyPI
 
-> 难度：★★☆ | 标签：打包， pyproject, 发布
+> 难度：★★☆ | 标签：打包， pyproject，发布
 
 **问**：现在发布一个 Python 包，标准流程和文件结构是什么？
 
-**答**：现代标准是 `pyproject.toml`(PEP 621 元数据)+ 构建后端(setuptools/hatchling/poetry-core)+ Twine 上传。流程：①写 `pyproject.toml` 声明名称、版本、依赖、Python 版本下限；②`pip install build; python -m build` 产出 sdist(.tar.gz)和 wheel(.whl);③`twine upload dist/*`(用 API token,别用密码);④版本号用语义化版本，发版打 git tag。注意：私包发私有 index(如公司 Nexus),上传前用 `twine check` 校验。
+**答**：现代标准是 `pyproject.toml`(PEP 621 元数据)+ 构建后端(setuptools/hatchling/poetry-core)+ Twine 上传。流程：①写 `pyproject.toml` 声明名称、版本、依赖、Python 版本下限；②`pip install build; python -m build` 产出 sdist(.tar.gz)和 wheel(.whl);③`twine upload dist/*`(用 API token，别用密码);④版本号用语义化版本，发版打 git tag。注意：私包发私有 index(如公司 Nexus)，上传前用 `twine check` 校验。
 
 ```python
 # file: code/02_并发与网络工程/q385_package_files.py

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q096 · FastAPI 路径参数与类型校验
 
-> 难度：★☆☆ | 标签：FastAPI, 参数校验
+> 难度：★☆☆ | 标签：FastAPI，参数校验
 
 **问**：路径参数如何声明类型？类型不匹配会发生什么？
 
@@ -51,7 +51,7 @@ def read_category(category: Category):
 ## 背诵要点
 
 - 路径参数靠函数签名类型标注声明，`item_id: int` 会自动解析校验；约束用 `Path(..., ge=1, description=...)`,枚举用 `class Category(str, Enum)` 限定取值。
-- 失败语义：类型不符或约束不满足一律 422,响应体是 `{"detail": [{"loc", "msg", "type"}]}` 的结构化列表，不要改回 400 混淆语义。
+- 失败语义：类型不符或约束不满足一律 422，响应体是 `{"detail": [{"loc", "msg", "type"}]}` 的结构化列表，不要改回 400 混淆语义。
 - 坑：路由按注册顺序匹配，`/items/latest` 必须写在 `/items/{item_id}` 之前，否则 latest 会先被当成 item_id 解析而 422。
 
 ## 复盘追问

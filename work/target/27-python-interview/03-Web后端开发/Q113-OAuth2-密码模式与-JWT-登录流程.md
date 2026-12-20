@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q113 · OAuth2 密码模式与 JWT 登录流程
 
-> 难度：★★★ | 标签：OAuth2, JWT, 安全
+> 难度：★★★ | 标签：OAuth2, JWT，安全
 
 **问**：描述一个 OAuth2 Password 模式 + JWT 的完整登录鉴权流程。
 
@@ -55,8 +55,8 @@ def me(user: str = Depends(get_current_user)):
 ```
 
 **追问**：
-- OAuth2 密码模式现在还推荐吗？OAuth 2.1 已废弃密码模式，建议授权码+PKCE;面试要能说出「示例常用，生产应换」。
-- JWT 放 cookie 还是 Authorization 头？头方式免疫 CSRF 但要防 XSS;cookie 要 HttpOnly+SameSite;二选一都有对应防线，关键是说出来。
+- OAuth2 密码模式现在还推荐吗？OAuth 2.1 已废弃密码模式，建议授权码+PKCE；面试要能说出「示例常用，生产应换」。
+- JWT 放 cookie 还是 Authorization 头？头方式免疫 CSRF 但要防 XSS;cookie 要 HttpOnly+SameSite；二选一都有对应防线，关键是说出来。
 - refresh token 怎么安全轮换？一次性使用，旧 refresh 换新时旧 token 立即作废；检测到已用 refresh 再次出现则全家族撤销（疑似被盗）。
 
 ```mermaid
@@ -76,7 +76,7 @@ sequenceDiagram
 ## 背诵要点
 
 - 登录五步：POST `/token` 表单提交用户名密码 → 校验后签发含 `sub`/`exp` 的 JWT → 客户端 `Authorization: Bearer <token>` 携带 → 受保护接口用依赖解码校验签名与过期 → 过期走 refresh token 或重登。
-- `OAuth2PasswordBearer` 只负责提取 Bearer token 并标记 OpenAPI 安全方案，真正的解码校验在自定义依赖里（示例 HS256,有效期 1 小时）。
+- `OAuth2PasswordBearer` 只负责提取 Bearer token 并标记 OpenAPI 安全方案，真正的解码校验在自定义依赖里（示例 HS256，有效期 1 小时）。
 - OAuth 2.1 已废弃密码模式，生产应换授权码+PKCE;refresh token 一次性使用，旧换新时旧的立即作废，已用 refresh 再次出现则全家族撤销。
 
 ## 复盘追问

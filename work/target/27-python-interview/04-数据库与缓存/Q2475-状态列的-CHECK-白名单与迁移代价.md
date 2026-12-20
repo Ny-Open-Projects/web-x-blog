@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：状态字段直接用 VARCHAR 随便写，怎么用数据库层守住？又有什么代价？
 
-**答**：用 CHECK 约束做白名单：`CHECK (state IN ('pending','running','done','failed'))`,应用层失守（拼错、绕过 ORM 直写）时数据库照样拦截脏值。代价在演进：SQLite 不支持 ALTER 修改 CHECK,新增一个状态值必须走「建新表-拷数据-改名」的重建流程；MySQL 里改 CHECK 同样要改表定义。所以选型标准是：低频稳定的状态集（订单生命周期）值得 CHECK 硬编码，高频扩展的枚举（标签、类目）放字典表加软校验。两层可以并用：CHECK 兜住核心生命周期，字典表管可扩展属性。
+**答**：用 CHECK 约束做白名单：`CHECK (state IN ('pending','running','done','failed'))`,应用层失守（拼错、绕过 ORM 直写）时数据库照样拦截脏值。代价在演进：SQLite 不支持 ALTER 修改 CHECK，新增一个状态值必须走「建新表-拷数据-改名」的重建流程；MySQL 里改 CHECK 同样要改表定义。所以选型标准是：低频稳定的状态集（订单生命周期）值得 CHECK 硬编码，高频扩展的枚举（标签、类目）放字典表加软校验。两层可以并用：CHECK 兜住核心生命周期，字典表管可扩展属性。
 
 ```python
 # file: code/04_数据库与缓存/q2475_check_state_whitelist.py

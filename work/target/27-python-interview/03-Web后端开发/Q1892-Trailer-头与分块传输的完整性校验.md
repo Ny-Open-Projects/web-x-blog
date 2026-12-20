@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1892 · Trailer 头与分块传输的完整性校验
 
-> 难度：★★★☆ | 标签：HTTP, 流式处理
+> 难度：★★★☆ | 标签：HTTP，流式处理
 
 **问**：响应都结束了 Trailer 才到，它有什么用？
 
-**答**：chunked 传输编码允许把头拆两半：先发普通头，末尾零长块之后再跟 trailer 头。Trailer: X-Content-Digest 先声明「末帧会带这个头」，接收方提前知道要等它。核心价值是流式完整性：生成方边产数据边算 sha256,全部发完在 trailer 里给出摘要，接收方同样边收边算，收完一比即可发现中途篡改或损坏，而 Content-Length 方案要求先缓冲全量才能算长度，与流式目标冲突。约束：trailer 不能放路由必需的头（Host、Content-Type 这类）,因为接收方处理时早已用不上；客户端必须读到最后才能确认完整性。日志导出、大文件下载、分片合并校验都是典型场景，HTTP/2 里语义相同（END_STREAM 后的 HEADERS 帧）。
+**答**：chunked 传输编码允许把头拆两半：先发普通头，末尾零长块之后再跟 trailer 头。Trailer: X-Content-Digest 先声明「末帧会带这个头」，接收方提前知道要等它。核心价值是流式完整性：生成方边产数据边算 sha256，全部发完在 trailer 里给出摘要，接收方同样边收边算，收完一比即可发现中途篡改或损坏，而 Content-Length 方案要求先缓冲全量才能算长度，与流式目标冲突。约束：trailer 不能放路由必需的头（Host、Content-Type 这类）,因为接收方处理时早已用不上；客户端必须读到最后才能确认完整性。日志导出、大文件下载、分片合并校验都是典型场景，HTTP/2 里语义相同（END_STREAM 后的 HEADERS 帧）。
 
 ```python
 # file: code/03_Web后端开发/q1892_chunked_trailer.py
@@ -82,7 +82,7 @@ print("要点: Trailer 让完整性校验能覆盖流式响应, 对生成方不�
 ## 背诵要点
 
 - chunked 编码可把头拆两半：先用 `Trailer: X-Content-Digest` 声明末帧带摘要，零长块之后再跟 trailer 头，实现流式完整性校验
-- 核心价值是边产边算：生成方边发数据边算 sha256,发完在 trailer 给摘要，接收方边收边算比对即可发现篡改；Content-Length 方案则必须先缓冲全量
+- 核心价值是边产边算：生成方边发数据边算 sha256，发完在 trailer 给摘要，接收方边收边算比对即可发现篡改；Content-Length 方案则必须先缓冲全量
 - trailer 不能放路由必需的头（Host、Content-Type 等）,客户端必须读到最后才能确认完整性；HTTP/2 语义相同（END_STREAM 后的 HEADERS 帧）
 
 ## 复盘追问

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q132 · Session 与 JWT 认证机制对比
 
-> 难度：★★★ | 标签：Session, JWT, 认证
+> 难度：★★★ | 标签：Session, JWT，认证
 
 **问**：Session 和 JWT 两种认证方案各自的工作流程与优缺点是什么？如何选型？
 
-**答**：Session:登录后服务端存储会话（内存/Redis/DB）,下发 `Set-Cookie: sessionid=...`,后续请求浏览器自动带 Cookie,服务端查存储确认身份；有状态、可随时踢人、安全属性可控(HttpOnly),但多实例需共享存储。JWT:无状态，签名自包含用户信息，天然适合分布式与移动端，但不可撤销、泄露即失控。选型：同源 Web 应用推荐 Session+Cookie;前后端分离/多端/网关间调用用 JWT(短过期+refresh);混合架构可 JWT 落 Redis 兼顾可撤销性。
+**答**：Session:登录后服务端存储会话（内存/Redis/DB）,下发 `Set-Cookie: sessionid=...`,后续请求浏览器自动带 Cookie，服务端查存储确认身份；有状态、可随时踢人、安全属性可控(HttpOnly)，但多实例需共享存储。JWT:无状态，签名自包含用户信息，天然适合分布式与移动端，但不可撤销、泄露即失控。选型：同源 Web 应用推荐 Session+Cookie；前后端分离/多端/网关间调用用 JWT(短过期+refresh)；混合架构可 JWT 落 Redis 兼顾可撤销性。
 
 ```python
 # file: code/03_Web后端开发/q132_session_jwt.py
@@ -48,7 +48,7 @@ print(check_session(session_store, sid), sign_jwt.__name__)
 **追问**：
 - JWT 在多实例下真的无状态吗？验证签名本地即可；但一旦要撤销（登出/封号）就得引入共享黑名单，退化为半有状态。
 - Session 集中存储的选型？Redis 主流：过期自动管理、读写快；DB 存储便于审计但每次请求多一跳。
-- 混合方案长什么样？JWT 内嵌 session 版本号或 jti 落 Redis,签发快、可撤销；网关统一校验，业务服务无感。
+- 混合方案长什么样？JWT 内嵌 session 版本号或 jti 落 Redis，签发快、可撤销；网关统一校验，业务服务无感。
 
 ```mermaid
 sequenceDiagram
@@ -73,9 +73,9 @@ sequenceDiagram
 
 ## 背诵要点
 
-- Session:登录后服务端存会话（内存/Redis/DB）,下发 `Set-Cookie: sessionid`,后续请求浏览器自动带 Cookie,服务端查存储确认身份；有状态、可随时踢人、HttpOnly 可控，但多实例需共享存储。
-- JWT:无状态、签名自包含用户信息、天然适合分布式与移动端(示例 HMAC-SHA256 签名 `header.body.sig`),但不可撤销、泄露即失控；要撤销就得引入共享黑名单，退化为半有状态。
-- 选型：同源 Web 推荐 Session+Cookie;前后端分离/多端/网关间调用用 JWT(短过期+refresh);混合架构 JWT 落 Redis(jti/版本号)兼顾签发快与可撤销。
+- Session:登录后服务端存会话（内存/Redis/DB）,下发 `Set-Cookie: sessionid`,后续请求浏览器自动带 Cookie，服务端查存储确认身份；有状态、可随时踢人、HttpOnly 可控，但多实例需共享存储。
+- JWT:无状态、签名自包含用户信息、天然适合分布式与移动端(示例 HMAC-SHA256 签名 `header.body.sig`)，但不可撤销、泄露即失控；要撤销就得引入共享黑名单，退化为半有状态。
+- 选型：同源 Web 推荐 Session+Cookie；前后端分离/多端/网关间调用用 JWT(短过期+refresh)；混合架构 JWT 落 Redis(jti/版本号)兼顾签发快与可撤销。
 
 ## 复盘追问
 

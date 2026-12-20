@@ -8,9 +8,9 @@ type: 面试题
 
 ### Q648 · 连接数与 fd 治理：ulimit 与泄漏排查
 
-> 难度：★★★☆ | 标签：fd 泄漏， ulimit, 容量
+> 难度：★★★☆ | 标签：fd 泄漏， ulimit，容量
 
-**问**：服务跑久了报 Too many open files,怎么系统性地治理？
+**问**：服务跑久了报 Too many open files，怎么系统性地治理？
 
 **答**：三层：1) 认知，每个 socket/文件/管道都占一个 fd,RLIMIT_NOFILE 限制进程上限（软限可自调至硬限，硬限需 root）,ulimit -n 只影响当前 shell;2) 治本，fd 泄漏的常见来源：异常路径没 close、连接池没有最大上限、日志/临时文件句柄忘收、subprocess 管道没回收；用 lsof -p <pid> 统计 fd 类型分布，增长曲线定位泄漏点；3) 治标，调高软限到硬限、systemd LimitNOFILE、容器环境注意 dockerd 的默认限制。代码上用 contextmanager/with 管理一切可关闭资源，让异常路径也必然释放。
 

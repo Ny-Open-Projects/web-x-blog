@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：一个脱离 Session 的对象改了属性，怎么把改动安全地落回数据库？
 
-**答**：用 Session.merge():它按主键发 SELECT 载入持久实例，把游离对象的状态逐属性拷贝过去，返回的是 Session 内的那个持久对象，传入对象本身永远不会被挂进 Session;commit 时按差异发 UPDATE,主键不存在时按 INSERT 处理。最大陷阱是覆盖语义：merge 会用游离对象的值覆盖持久实例的全部映射属性，如果持久实例上有未提交的修改会被静默冲掉；因此 merge 前不要在目标 Session 里攒改动。与 add 的区别要分清：add 是把新对象插入（主键冲突会报 IntegrityError）,merge 是「按主键对齐后写回」，常用于接收外部传入的 DTO 或跨会话对象。
+**答**：用 Session.merge():它按主键发 SELECT 载入持久实例，把游离对象的状态逐属性拷贝过去，返回的是 Session 内的那个持久对象，传入对象本身永远不会被挂进 Session;commit 时按差异发 UPDATE，主键不存在时按 INSERT 处理。最大陷阱是覆盖语义：merge 会用游离对象的值覆盖持久实例的全部映射属性，如果持久实例上有未提交的修改会被静默冲掉；因此 merge 前不要在目标 Session 里攒改动。与 add 的区别要分清：add 是把新对象插入（主键冲突会报 IntegrityError）,merge 是「按主键对齐后写回」，常用于接收外部传入的 DTO 或跨会话对象。
 
 ```python
 # file: code/04_数据库与缓存/q1677_merge_detached.py
@@ -90,7 +90,7 @@ if __name__ == "__main__":
 
 **追问**：
 - merge 与 update() 有什么区别？update() 把对象挂进当前 Session 且不重读库，信任调用者给的完整状态；merge 先读后写，多一次 SELECT 但更安全。
-- 游离对象的 lazy 属性访问会怎样？DetachedInstanceError,游离后不能再触发未加载的关系，出层前要 joinedload 或手动定型。
+- 游离对象的 lazy 属性访问会怎样？DetachedInstanceError，游离后不能再触发未加载的关系，出层前要 joinedload 或手动定型。
 
 ---
 

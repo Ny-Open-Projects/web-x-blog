@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5625 · macOS 平台差异演进：kqueue、devpoll 移除与 asyncio 支持矩阵
 
-> 难度：★★★☆☆ | 标签：版本演进， selectors, 跨平台
+> 难度：★★★☆☆ | 标签：版本演进， selectors，跨平台
 
 **问**：同样的 asyncio 服务在 Linux 容器里 P99 20ms，开发机的 macOS 上偶发行为差异（select 上限、fork 行为、epoll/kqueue 语义）。Python 的多路复用支持这些年怎么演进？macOS 与 Linux 的差异点清单有哪些？
 

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：coroutine、Task、Future 三者是什么关系？什么时候需要把协程包成 Task?
 
-**答**：coroutine 是用 async def 定义的、可暂停恢复的函数，自身不执行，调用只产生协程对象；Task 继承自 Future,是把协程「排入事件循环立即执行」的载体，创建即调度；Future 是更底层的「结果占位」，一般由库代码完成并 set_result。需要并发运行一个协程时用 `asyncio.create_task`,只 await 它则只是顺序执行。
+**答**：coroutine 是用 async def 定义的、可暂停恢复的函数，自身不执行，调用只产生协程对象；Task 继承自 Future，是把协程「排入事件循环立即执行」的载体，创建即调度；Future 是更底层的「结果占位」，一般由库代码完成并 set_result。需要并发运行一个协程时用 `asyncio.create_task`,只 await 它则只是顺序执行。
 
 ```python
 # file: code/02_并发与网络工程/q072_coro_task_future.py

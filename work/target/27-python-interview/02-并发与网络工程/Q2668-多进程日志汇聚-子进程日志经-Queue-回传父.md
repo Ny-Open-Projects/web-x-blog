@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：4 个进程同时写一个日志文件，怎么保证不写花？
 
-**答**：每个子进程只挂一个 QueueHandler:日志记录被 pickle 后送进队列；父进程扮演 listener,单点收日志、统一格式、统一输出。实测 2 个 worker 的 8 条日志全部经队列汇聚，listener 收到 8 条、格式一处可控。写同一文件抢的是文件偏移，队列方案从根上消灭了竞争。
+**答**：每个子进程只挂一个 QueueHandler:日志记录被 pickle 后送进队列；父进程扮演 listener，单点收日志、统一格式、统一输出。实测 2 个 worker 的 8 条日志全部经队列汇聚，listener 收到 8 条、格式一处可控。写同一文件抢的是文件偏移，队列方案从根上消灭了竞争。
 
 - logging.handlers.QueueHandler 负责序列化记录，listener 端 logger.handle 原地重放；
 
@@ -81,7 +81,7 @@ if __name__ == "__main__":
     print("listener 汇聚了 %d 条日志(应为 8)" % counter.value)
 ```
 
-**追问**：1) 为什么不用每个进程写各自文件？文件数随进程数膨胀，聚合视图要自己拼，而且滚动策略要复制 N 份。2) 队列满了会怎样？QueueHandler 的 emit 会阻塞或丢弃（取决于实现）,日志洪峰要靠级别过滤与限流控制。3) 底层机制：多进程直写同一文件为什么会写花？logging 的 emit 是「格式化+可能多次 write」，即便 O_APPEND 让单次 write 原子，两次 write 之间也会插入别的进程，行内交错；QueueHandler 把格式化与落盘集中到 listener 单点，竞争从根上消失。4) 生产陷阱？日志记录携带不可 pickle 的对象，QueueHandler 序列化报错；listener 是 daemon 进程，主进程退出时被斩，尾部日志丢失；worker 里残留 FileHandler,直写与队列双路并存。
+**追问**：1) 为什么不用每个进程写各自文件？文件数随进程数膨胀，聚合视图要自己拼，而且滚动策略要复制 N 份。2) 队列满了会怎样？QueueHandler 的 emit 会阻塞或丢弃（取决于实现）,日志洪峰要靠级别过滤与限流控制。3) 底层机制：多进程直写同一文件为什么会写花？logging 的 emit 是「格式化+可能多次 write」，即便 O_APPEND 让单次 write 原子，两次 write 之间也会插入别的进程，行内交错；QueueHandler 把格式化与落盘集中到 listener 单点，竞争从根上消失。4) 生产陷阱？日志记录携带不可 pickle 的对象，QueueHandler 序列化报错；listener 是 daemon 进程，主进程退出时被斩，尾部日志丢失；worker 里残留 FileHandler，直写与队列双路并存。
 
 ---
 

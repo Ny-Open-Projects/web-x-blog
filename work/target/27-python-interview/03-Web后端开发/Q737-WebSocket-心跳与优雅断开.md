@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q737 · WebSocket 心跳与优雅断开
 
-> 难度：★★★★ | 标签：FastAPI, WebSocket, 可用性
+> 难度：★★★★ | 标签：FastAPI, WebSocket，可用性
 
 **问**：TCP 连接假死怎么办？WebSocket 的心跳、超时与断开怎么设计？
 
-**答**：对端断网或 NAT 超时后 TCP 不一定立刻感知，表现为连接「假死」。方案是应用层心跳：`asyncio.wait_for(receive, timeout)` 等消息，超时后发 ping 要求 pong,再超时就主动 close 并清理注册表。优雅断开的两件事：服务端 close 带明确 code(如 4000 表示业务下线),客户端据此决定是否重连；服务端退出前广播 close,给客户端迁移窗口。
+**答**：对端断网或 NAT 超时后 TCP 不一定立刻感知，表现为连接「假死」。方案是应用层心跳：`asyncio.wait_for(receive, timeout)` 等消息，超时后发 ping 要求 pong，再超时就主动 close 并清理注册表。优雅断开的两件事：服务端 close 带明确 code(如 4000 表示业务下线)，客户端据此决定是否重连；服务端退出前广播 close，给客户端迁移窗口。
 
 ```python
 # file: code/03_Web后端开发/q737_ws_heartbeat.py
@@ -59,7 +59,7 @@ with client.websocket_connect("/ws") as w:
 
 ## 背诵要点
 
-- 对端断网或 NAT 超时后 TCP 不一定立刻感知，表现为连接「假死」；方案是应用层心跳：`asyncio.wait_for(receive, timeout)` 等消息，超时发 ping 要 pong,再超时主动 close 并清理注册表。
+- 对端断网或 NAT 超时后 TCP 不一定立刻感知，表现为连接「假死」；方案是应用层心跳：`asyncio.wait_for(receive, timeout)` 等消息，超时发 ping 要 pong，再超时主动 close 并清理注册表。
 - 不用协议自带 ping/pong 帧的原因：协议帧由库和系统代理控制，应用层心跳可控且能穿透只转发数据的中间设备。
 - 优雅断开两件事：服务端 close 带明确 code(如 4000 业务下线)让客户端决定是否重连；服务端退出前广播 close 给客户端迁移窗口；客户端重连用指数退避加抖动防风暴。
 

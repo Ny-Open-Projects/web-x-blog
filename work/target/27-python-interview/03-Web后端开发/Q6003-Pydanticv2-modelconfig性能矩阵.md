@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6003 · Pydantic v2 model_config 性能矩阵
 
-> 难度：★★★ | 标签：Pydantic 2.x, pydantic-core, 性能
+> 难度：★★★ | 标签：Pydantic 2.x, pydantic-core，性能
 
 **问**：Pydantic v2 里 `strict`、`validate_assignment`、`frozen` 各自的性能代价是什么？「strict 比 lax 快」对吗？怎么按场景选？
 

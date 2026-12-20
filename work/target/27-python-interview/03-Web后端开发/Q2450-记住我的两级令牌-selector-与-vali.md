@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2450 · 记住我的两级令牌：selector 与 validator
 
-> 难度：★★★★ | 标签：Remember-Me, 令牌，哈希
+> 难度：★★★★ | 标签：Remember-Me，令牌，哈希
 
 **问**：「记住我」功能的 Cookie 被拖库或被盗怎么办？selector-validator 两级令牌是怎么设计的？
 
-**答**：两级令牌把凭据拆成两半：selector 用于定位记录（随机但无需保密）,validator 是真正的秘密。Cookie 存 「selector:validator」，数据库只存 validator 的哈希，拖库者拿到的是哈希，无法伪造可用凭据，这正是密码存储的同款思路搬到会话令牌。校验流程：按 selector 查行，用常数时间比较比对 validator 哈希，合法则立即轮换，生成新 validator、更新库里哈希、下发新 Cookie,每次使用即作废旧的。这套设计的防盗精髓在失败分支：validator 不符说明 Cookie 可能被复制盗用，立即吊销整个系列（该 selector 整行删除）,合法用户下次会被踢回登录页并感知到盗用，攻击者与用户不能同时在线。
+**答**：两级令牌把凭据拆成两半：selector 用于定位记录（随机但无需保密）,validator 是真正的秘密。Cookie 存 「selector:validator」，数据库只存 validator 的哈希，拖库者拿到的是哈希，无法伪造可用凭据，这正是密码存储的同款思路搬到会话令牌。校验流程：按 selector 查行，用常数时间比较比对 validator 哈希，合法则立即轮换，生成新 validator、更新库里哈希、下发新 Cookie，每次使用即作废旧的。这套设计的防盗精髓在失败分支：validator 不符说明 Cookie 可能被复制盗用，立即吊销整个系列（该 selector 整行删除）,合法用户下次会被踢回登录页并感知到盗用，攻击者与用户不能同时在线。
 
 ```python
 # file: code/03_Web后端开发/q2450_remember_me_tokens.py
@@ -111,7 +111,7 @@ graph TD
 ## 背诵要点
 
 - 两级令牌把凭据拆成两半：selector 用于定位记录（随机但无需保密，相当于用户名）,validator 是真正的秘密；Cookie 存 「selector:validator」，数据库只存 validator 的哈希，拖库者拿到的是哈希无法伪造可用凭据，这是密码存储的同款思路搬到会话令牌
-- 校验流程：按 selector 查行，常数时间比较比对 validator 哈希，合法则立即轮换，生成新 validator、更新库里哈希、下发新 Cookie,每次使用即作废旧的
+- 校验流程：按 selector 查行，常数时间比较比对 validator 哈希，合法则立即轮换，生成新 validator、更新库里哈希、下发新 Cookie，每次使用即作废旧的
 - 防盗精髓在失败分支：validator 不符说明 Cookie 可能被复制盗用，立即吊销整个系列（该 selector 整行删除）,合法用户下次被踢回登录页并感知到盗用，攻击者与用户不能同时在线
 
 ## 复盘追问

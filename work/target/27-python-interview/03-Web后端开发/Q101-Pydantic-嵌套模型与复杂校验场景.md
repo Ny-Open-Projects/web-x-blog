@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q101 · Pydantic 嵌套模型与复杂校验场景
 
-> 难度：★★★ | 标签：Pydantic v2, 复杂校验
+> 难度：★★★ | 标签：Pydantic v2，复杂校验
 
 **问**：如何校验「列表内至少一项」或「字段间互斥」这类复杂规则？如何对敏感字段做脱敏？
 
@@ -49,15 +49,15 @@ print(NotifyIn(phone='13800000000').model_dump())
 ```
 
 **追问**：
-- 跨字段校验抛什么异常？`ValidationError` 由 model_validator 内 raise ValueError 即可，FastAPI 统一转 422,不要自己返回 Response。
-- 同一字段多处校验的执行顺序？Field 约束 → field_validator(before→after) → model_validator;理解顺序才能定位「为什么我的校验没生效」。
+- 跨字段校验抛什么异常？`ValidationError` 由 model_validator 内 raise ValueError 即可，FastAPI 统一转 422，不要自己返回 Response。
+- 同一字段多处校验的执行顺序？Field 约束 → field_validator(before→after) → model_validator；理解顺序才能定位「为什么我的校验没生效」。
 - 序列化脱敏怎么做？`@field_serializer` 按需遮蔽（手机号打码）,或按角色定义不同 Out 模型；在序列化层做，别污染存储层。
 
 ## 背诵要点
 
 - 三类规则各归其位：集合非空/去重用 `@field_validator('ids')`、`Field(min_length=...)` 限列表长度、互斥与跨字段用 `@model_validator(mode='after')` 里比较 `bool(self.email) == bool(self.phone)`。
 - 取舍：脱敏在序列化层做，`@field_serializer` 打码或定义 In/Out 双模型，同一份存储数据按角色出不同视图，不要把掩码写进库里。
-- 坑：校验有固定顺序 `Field 约束 → field_validator(before→after) → model_validator`,顺序搞错就会出现「校验没生效」；model_validator 里 raise `ValueError` 即可，FastAPI 自动转 422,别自己返回 Response。
+- 坑：校验有固定顺序 `Field 约束 → field_validator(before→after) → model_validator`,顺序搞错就会出现「校验没生效」；model_validator 里 raise `ValueError` 即可，FastAPI 自动转 422，别自己返回 Response。
 
 ## 复盘追问
 

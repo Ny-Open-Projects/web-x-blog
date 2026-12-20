@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2426 · Transfer-Encoding 与 Content-Length 的冲突裁决
 
-> 难度：★★★★ | 标签：HTTP, 报文分帧，请求走私
+> 难度：★★★★ | 标签：HTTP，报文分帧，请求走私
 
-**问**：同一个请求里同时出现 Transfer-Encoding: chunked 和 Content-Length,服务端、代理、客户端各自应该怎么处理？为什么这件事值得单独记？
+**问**：同一个请求里同时出现 Transfer-Encoding: chunked 和 Content-Length，服务端、代理、客户端各自应该怎么处理？为什么这件事值得单独记？
 
-**答**：这是 RFC 7230 明确规定的冲突场景，也是请求走私攻击的经典入口，值得背下三句话。第一，发送端不得同时携带两个头，客户端库发现双头并存应当报错或剥离 Content-Length 再发。第二，接收端 TE 优先：只要存在有效的 Transfer-Encoding,就按 chunked 规则读到 0 长度块为止，Content-Length 被整体忽略，它只是潜在的混淆向量。第三，中间人代理必须删除 Content-Length 再转发，如果前置代理信 CL、后端信 TE,两边对报文边界的理解就会分叉，多出来的字节被后端解析成第二个请求，这就是 CL.TE 走私。附带两个要点：TE 的值里最后一个必须是 chunked 才算有效分帧；HTTP/2 禁用的是 Transfer-Encoding（按 DATA 帧分帧），Content-Length 仍然合法、但必须等于各 DATA 帧长度之和；H2 转 H1 的网关按 DATA 帧重新定长或分块，不能把入站头原样透传。
+**答**：这是 RFC 7230 明确规定的冲突场景，也是请求走私攻击的经典入口，值得背下三句话。第一，发送端不得同时携带两个头，客户端库发现双头并存应当报错或剥离 Content-Length 再发。第二，接收端 TE 优先：只要存在有效的 Transfer-Encoding，就按 chunked 规则读到 0 长度块为止，Content-Length 被整体忽略，它只是潜在的混淆向量。第三，中间人代理必须删除 Content-Length 再转发，如果前置代理信 CL、后端信 TE，两边对报文边界的理解就会分叉，多出来的字节被后端解析成第二个请求，这就是 CL.TE 走私。附带两个要点：TE 的值里最后一个必须是 chunked 才算有效分帧；HTTP/2 禁用的是 Transfer-Encoding（按 DATA 帧分帧），Content-Length 仍然合法、但必须等于各 DATA 帧长度之和；H2 转 H1 的网关按 DATA 帧重新定长或分块，不能把入站头原样透传。
 
 ```python
 # file: code/03_Web后端开发/q2426_te_cl_conflict.py

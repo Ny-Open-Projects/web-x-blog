@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1033 · merge indicator 数据对账
 
-> 难度：★★★☆ | 标签：pandas, merge, 数据质量
+> 难度：★★★☆ | 标签：pandas, merge，数据质量
 
 **问**：两张表对不上账，怎么快速定位哪些键只在一侧存在？
 
@@ -37,7 +37,7 @@ else:
 
 **追问**：
 - 追问 1:全量 outer 对账太大怎么办？先在键级别做集合差再对差集明细展开，或抽样后人工核对。
-- 追问 2:indicator 能自定义列名吗？ `indicator="src"` 会把结果列命名为 src,避免与已有 `_merge` 冲突。
+- 追问 2:indicator 能自定义列名吗？ `indicator="src"` 会把结果列命名为 src，避免与已有 `_merge` 冲突。
 
 ## 背诵要点
 

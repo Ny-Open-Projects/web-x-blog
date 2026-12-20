@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q760 · service/repository 分层与依赖倒置
 
-> 难度：★★★☆ | 标签：FastAPI, 架构
+> 难度：★★★☆ | 标签：FastAPI，架构
 
 **问**：项目大了之后 handler 直接写 SQL 有什么问题？分层在 FastAPI 里怎么落地？
 
-**答**：三层职责：路由层只做**参数解析与编排**;service 层承载业务规则与事务边界；repository 层只管数据存取，暴露领域语义的方法。FastAPI 的依赖注入是天然的**组合根**：`get_service()` 依赖里组装 repository,测试时用 dependency_overrides 换假实现，各层可独立替换。判断标准：handler 里出现 SQL 或第三方 SDK 就是越层信号；小项目可退化为两层，但路由不摸存储这条底线要守住。
+**答**：三层职责：路由层只做**参数解析与编排**;service 层承载业务规则与事务边界；repository 层只管数据存取，暴露领域语义的方法。FastAPI 的依赖注入是天然的**组合根**：`get_service()` 依赖里组装 repository，测试时用 dependency_overrides 换假实现，各层可独立替换。判断标准：handler 里出现 SQL 或第三方 SDK 就是越层信号；小项目可退化为两层，但路由不摸存储这条底线要守住。
 
 ```python
 # file: code/03_Web后端开发/q760_layered.py
@@ -64,7 +64,7 @@ print(client.get("/users/2").json())
 ## 背诵要点
 
 - 三层职责：路由层只做**参数解析与编排**;service 层承载业务规则与事务边界；repository 层只管数据存取、暴露领域语义方法；handler 里出现 SQL 或第三方 SDK 就是越层信号。
-- FastAPI 依赖注入是天然的**组合根**：`get_service()` 里组装 repository,测试用 dependency_overrides 换假实现，各层可独立替换。
+- FastAPI 依赖注入是天然的**组合根**：`get_service()` 里组装 repository，测试用 dependency_overrides 换假实现，各层可独立替换。
 - 小项目可退化为两层，但「路由不摸存储」这条底线要守住；repository 返回 ORM 对象到 service 可接受，跨层到路由用响应模型转换，别把 ORM 对象直接塞进缓存。
 
 ## 复盘追问

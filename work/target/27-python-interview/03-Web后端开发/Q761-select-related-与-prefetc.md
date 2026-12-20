@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：select_related 和 prefetch_related 的底层机制差异是什么？各自的适用边界与误用后果？
 
-**答**：`select_related` 生成 **SQL JOIN**,一次查询把关联行取回，适合 ForeignKey/OneToOne;`prefetch_related` 做**第二次 IN 查询**后在 Python 层拼接，适合 M2M 与反向外键。误用方向相反：该 join 的用 prefetch 变两次查询（尚可）,对反向一对多/M2M 误用 select_related 会直接抛 `FieldError`(它只接正向 ForeignKey/OneToOne);JOIN 行数膨胀是手写 JOIN 或 SQLAlchemy `joinedload` 的问题，不是 Django select_related 的行为。进阶手段是 `Prefetch` 对象：给关联注入过滤条件的子 QuerySet,或用 `to_attr` 缓存成列表避免重复取。
+**答**：`select_related` 生成 **SQL JOIN**,一次查询把关联行取回，适合 ForeignKey/OneToOne;`prefetch_related` 做**第二次 IN 查询**后在 Python 层拼接，适合 M2M 与反向外键。误用方向相反：该 join 的用 prefetch 变两次查询（尚可）,对反向一对多/M2M 误用 select_related 会直接抛 `FieldError`(它只接正向 ForeignKey/OneToOne);JOIN 行数膨胀是手写 JOIN 或 SQLAlchemy `joinedload` 的问题，不是 Django select_related 的行为。进阶手段是 `Prefetch` 对象：给关联注入过滤条件的子 QuerySet，或用 `to_attr` 缓存成列表避免重复取。
 
 ```mermaid
 graph TD
@@ -79,7 +79,7 @@ print("prefetch_related 查询数:", len(connection.queries))
 
 - `select_related` 生成 **SQL JOIN** 一次取回关联行，适合 ForeignKey/OneToOne;`prefetch_related` 做**第二次 IN 查询**后 Python 层拼接，适合 M2M 与反向外键。
 - 误用相反：该 join 的用 prefetch 变两次查询；反向一对多/M2M 误用 select_related 抛 `FieldError`；JOIN 膨胀是 joinedload 的问题。
-- 进阶用 `Prefetch` 对象：给关联注入过滤条件的子 QuerySet,或用 `to_attr` 缓存成列表避免重复取、更省内存且可预排序。
+- 进阶用 `Prefetch` 对象：给关联注入过滤条件的子 QuerySet，或用 `to_attr` 缓存成列表避免重复取、更省内存且可预排序。
 
 ## 复盘追问
 

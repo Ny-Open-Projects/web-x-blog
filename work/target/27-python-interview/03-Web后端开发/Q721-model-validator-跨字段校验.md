@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q721 · model_validator 跨字段校验
 
-> 难度：★★★☆ | 标签：Pydantic v2, 校验
+> 难度：★★★☆ | 标签：Pydantic v2，校验
 
 **问**：比如 start 必须小于 end、密码和确认密码一致，这类跨字段校验在 v2 里怎么写？
 
-**答**：用 `model_validator`。`mode="before"` 接收**原始输入整体**(dict 甚至非 dict),适合做输入形态归一，比如把 `"10-20"` 字符串拆成两个字段；`mode="after"` 拿到**已构造好的模型实例**,适合做字段间关系断言，校验失败抛 ValueError,Pydantic 会包装成 ValidationError。after 阶段模型默认可变，可以顺手做规整后再返回 self。
+**答**：用 `model_validator`。`mode="before"` 接收**原始输入整体**(dict 甚至非 dict)，适合做输入形态归一，比如把 `"10-20"` 字符串拆成两个字段；`mode="after"` 拿到**已构造好的模型实例**,适合做字段间关系断言，校验失败抛 ValueError,Pydantic 会包装成 ValidationError。after 阶段模型默认可变，可以顺手做规整后再返回 self。
 
 ```python
 # file: code/03_Web后端开发/q721_model_validator.py
@@ -55,7 +55,7 @@ except Exception as e:
 
 ## 背诵要点
 
-- `model_validator` 的 `mode="before"` 接收**原始输入整体**(dict 甚至非 dict),适合输入形态归一（如把 "10-20" 字符串拆成两个字段）;`mode="after"` 拿到**已构造好的模型实例**,适合字段间关系断言（start < end、密码一致）。
+- `model_validator` 的 `mode="before"` 接收**原始输入整体**(dict 甚至非 dict)，适合输入形态归一（如把 "10-20" 字符串拆成两个字段）;`mode="after"` 拿到**已构造好的模型实例**,适合字段间关系断言（start < end、密码一致）。
 - 校验失败抛 ValueError,Pydantic 包装成 ValidationError;after 阶段模型默认可变，可顺手规整后返回 self。
 - before 阶段要自己处理任意输入形态，否则内部字段访问报错且错误信息不友好；强依赖逻辑收敛到一个 after 校验器，before 只做形态归一。
 

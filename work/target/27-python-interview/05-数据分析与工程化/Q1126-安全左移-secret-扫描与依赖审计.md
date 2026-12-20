@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：开发把 AWS key 提交进了 git 历史，怎么让这种事在提交前就被拦住？
 
-**答**：安全左移三层：提交前 pre-commit 钩子扫 secret(正则 + 熵检测，gitleaks/trufflehog),扫到即阻断；CI 层依赖漏洞审计（pip-audit/safety 对照漏洞库）,高危阻断合并；运行时最小权限兜底。已泄露的处理流程比拦截更重要：立即轮换凭证、清理 git 历史(filter-repo)并通知协同方重新克隆、评估暴露窗口期影响。纪律：secret 只走环境变量或密钥管理服务，样例文件用占位符，扫描白名单要最小化。
+**答**：安全左移三层：提交前 pre-commit 钩子扫 secret(正则 + 熵检测，gitleaks/trufflehog)，扫到即阻断；CI 层依赖漏洞审计（pip-audit/safety 对照漏洞库）,高危阻断合并；运行时最小权限兜底。已泄露的处理流程比拦截更重要：立即轮换凭证、清理 git 历史(filter-repo)并通知协同方重新克隆、评估暴露窗口期影响。纪律：secret 只走环境变量或密钥管理服务，样例文件用占位符，扫描白名单要最小化。
 
 ```python
 # file: code/05_数据分析与工程化/q1126_secret_scan.py

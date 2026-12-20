@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：讲讲 OpenTelemetry 的模型，手动埋一个 span 长什么样？
 
-**答**：OTel 三件套：API(发起方埋点接口)、SDK(实现采样、处理、导出)、Exporter(把 span 送去 Jaeger/Tempo 等)。核心模型是 span:名字、起止时间、attributes、状态、父子引用，多个 span 构成一棵 trace 树，上下文经 context 传播（进程内 contextvars、跨进程 traceparent 头）。手动埋点即 `with tracer.start_as_current_span("db_query")`,块内任何子调用自动挂为子 span;块结束记录耗时并导出。规范价值：埋点一次，后端可换。
+**答**：OTel 三件套：API(发起方埋点接口)、SDK(实现采样、处理、导出)、Exporter(把 span 送去 Jaeger/Tempo 等)。核心模型是 span:名字、起止时间、attributes、状态、父子引用，多个 span 构成一棵 trace 树，上下文经 context 传播（进程内 contextvars、跨进程 traceparent 头）。手动埋点即 `with tracer.start_as_current_span("db_query")`,块内任何子调用自动挂为子 span；块结束记录耗时并导出。规范价值：埋点一次，后端可换。
 
 ```python
 # file: code/05_数据分析与工程化/q1106_manual_span.py
@@ -69,8 +69,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:traceparent 头里有什么？ version-trace_id-span_id-flags,提取与注入即跨服务传播的全部秘密。
-- 追问 2:采样策略有哪些？ head sampling(入口决定整条是否记录)与 tail sampling(收集后按错误/延迟保留),成本与覆盖的权衡。
+- 追问 1:traceparent 头里有什么？ version-trace_id-span_id-flags，提取与注入即跨服务传播的全部秘密。
+- 追问 2:采样策略有哪些？ head sampling(入口决定整条是否记录)与 tail sampling(收集后按错误/延迟保留)，成本与覆盖的权衡。
 
 ## 背诵要点
 

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：asyncio.wait_for 和 Python 3.11 的 asyncio.timeout 有什么区别？分别适合什么场景？
 
-**答**：wait_for 是函数式：把一个 awaitable 包起来，超时返回时内部任务已被取消，粒度是「这一个调用」。timeout 是作用域式：async with 块内所有 await 共享一个 deadline,超时时块内当前挂起的那一个 await 收到取消，适合「一段逻辑整体限时」以及多步操作共享预算；并且 timeout.expired() 能区分是超时还是外部取消。wait_for 的历史坑：超时时任务被取消但完成时机不确定，旧版本存在「返回结果与 TimeoutError 竞争」的 bug,3.8+ 已修复但语义上 timeout 上下文更清晰。
+**答**：wait_for 是函数式：把一个 awaitable 包起来，超时返回时内部任务已被取消，粒度是「这一个调用」。timeout 是作用域式：async with 块内所有 await 共享一个 deadline，超时时块内当前挂起的那一个 await 收到取消，适合「一段逻辑整体限时」以及多步操作共享预算；并且 timeout.expired() 能区分是超时还是外部取消。wait_for 的历史坑：超时时任务被取消但完成时机不确定，旧版本存在「返回结果与 TimeoutError 竞争」的 bug,3.8+ 已修复但语义上 timeout 上下文更清晰。
 
 ```python
 # file: code/02_并发与网络工程/q592_timeout_api.py
@@ -56,7 +56,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-**追问**：1) wait_for 传 None 会怎样？等价于不设超时，直接 await;所以「可选超时」场景写 wait_for(op, timeout or None) 是安全的，但绝不能传 0(立即取消)。2) 两代 API 的差别？wait_for 包一层 Task 取消；asyncio.timeout(3.11+)是上下文管理器，块内所有 await 共享预算、超时抛 TimeoutError(内层 Canc 困惑减少)、与 TaskGroup 组合更自然。3) 迁移建议？新代码用 asyncio.timeout;wait_for 的「取消已发但任务可能完成」竞态（timeout 后 result 仍可能取到）要理解。4) 生产陷阱？wait_for(op, 0) 立即取消；timeout 块内吞 CancelledError 混淆超时与外部取消(Q589);嵌套 wait_for 预算叠加。
+**追问**：1) wait_for 传 None 会怎样？等价于不设超时，直接 await；所以「可选超时」场景写 wait_for(op, timeout or None) 是安全的，但绝不能传 0(立即取消)。2) 两代 API 的差别？wait_for 包一层 Task 取消；asyncio.timeout(3.11+)是上下文管理器，块内所有 await 共享预算、超时抛 TimeoutError(内层 Canc 困惑减少)、与 TaskGroup 组合更自然。3) 迁移建议？新代码用 asyncio.timeout;wait_for 的「取消已发但任务可能完成」竞态（timeout 后 result 仍可能取到）要理解。4) 生产陷阱？wait_for(op, 0) 立即取消；timeout 块内吞 CancelledError 混淆超时与外部取消(Q589)；嵌套 wait_for 预算叠加。
 
 ---
 

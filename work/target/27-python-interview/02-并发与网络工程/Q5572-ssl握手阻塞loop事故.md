@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5572 · ssl 握手阻塞事件循环的事故复盘
 
-> 难度：★★★★ | 标签：事故复盘， ssl, asyncio, 阻塞
+> 难度：★★★★ | 标签：事故复盘， ssl, asyncio，阻塞
 
 **问**：把同步 HTTPS 客户端代码「顺手」搬进协程里，上线后整个 asyncio 服务的 P99 从 5ms 飙到 2s+，其他协程全部排队。TLS 握手在 asyncio 里为什么会阻塞？`ssl.wrap_socket` 的 `do_handshake_on_connect`、非阻塞模式下的 `SSLWantReadError/SSLWantWriteError`、以及 `loop.start_tls` 各自的角色是什么？
 

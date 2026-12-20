@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：好的 Repository 接口长什么样？哪些设计是「伪封装」？
 
-**答**：四条原则：一、面向聚合根，接口粒度是领域动作(load_order、mark_paid)而非表操作(update_field_x);二、接口定义在领域层，实现在基础设施层，依赖向内（Python 用 Protocol/ABC 表达）;三、方法签名用领域类型（领域对象、值对象）进出，不泄漏 ORM 实体与 Session;四、可测试性优先，同步接口 + 可替换实现。伪封装：返回 QuerySet/Select 让上层继续拼（等于没隔离）、暴露 save(orm_obj) 把 ORM 实体当 DTO、每个方法内部自带事务、方法名直译 SQL(find_by_name_and_status_and...)。判断标准：换掉 ORM,业务代码与测试不需要重写。
+**答**：四条原则：一、面向聚合根，接口粒度是领域动作(load_order、mark_paid)而非表操作(update_field_x)；二、接口定义在领域层，实现在基础设施层，依赖向内（Python 用 Protocol/ABC 表达）；三、方法签名用领域类型（领域对象、值对象）进出，不泄漏 ORM 实体与 Session；四、可测试性优先，同步接口 + 可替换实现。伪封装：返回 QuerySet/Select 让上层继续拼（等于没隔离）、暴露 save(orm_obj) 把 ORM 实体当 DTO、每个方法内部自带事务、方法名直译 SQL(find_by_name_and_status_and...)。判断标准：换掉 ORM，业务代码与测试不需要重写。
 
 ```python
 # file: code/04_数据库与缓存/q947_repo_interface.py

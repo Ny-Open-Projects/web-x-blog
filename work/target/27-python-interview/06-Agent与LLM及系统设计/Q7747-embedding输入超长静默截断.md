@@ -87,10 +87,10 @@ if __name__ == "__main__":
 → 解析：tokenizer 不是按字符切：英文一个词可能 1~3 token，中文常见 1 字 1~2 token，emoji/代码/URL 的膨胀率完全不同。用字符数估算，中文可能低估（以为 500 字 = 500 token，实际 700），英文可能高估。可靠做法是直接调用模型的 tokenizer(`tiktoken`、`tokenizers` 库)或 API 返回的 usage；离线批量入库时对每个 chunk 计数并记录分布，超过上限的块直接拆，而不是让它静默截断。
 
 ## 背诵要点
-- 多数 embedding 接口超长静默截断（取前 N 个 token）,不报错也不提示：1200 字中文约 800~1200 token,后 300~700 token 根本没参与向量计算，对检索「不存在」；「能查到哪一段」取决于内容在 chunk 里的位置而非语义重要性，重切改变位置可检索部分就跟着变。
+- 多数 embedding 接口超长静默截断（取前 N 个 token）,不报错也不提示：1200 字中文约 800~1200 token，后 300~700 token 根本没参与向量计算，对检索「不存在」；「能查到哪一段」取决于内容在 chunk 里的位置而非语义重要性，重切改变位置可检索部分就跟着变。
 - 按 token 上限切块（512 模型 1 字≈1token，240~300 字/chunk），用 tokenizer 非 len(text)；overlap 只解边界；长文档小块检索+父块生成；token_count>limit 拒或拆。
 - 自检与评测：用真实 tokenizer 统计 chunk token 分布，P99 必须 <上限；对 chunk 最后一句构造查询看能否召回，最直接自检；评测集必须覆盖「答案位于文档末尾」的样本；换 embedding 模型（维度/上限都可能变）必须全量重嵌入重跑评测。
 
 ## 复盘追问
 - 加 overlap 能不能缓解「后半段没入库」？提示：只能缓解边界问题，overlap 让跨块句子在相邻两块都出现，但每块本身超限时 overlap 只是让被丢的 80% 换个位置；必须每块短于上限，或对长块做「摘要+多向量」（一个 chunk 存多个向量覆盖不同段落）。
-- 为什么不能用 len(text) 估 token 数？提示：tokenizer 不按字符切，英文一词 1~3 token、中文 1 字 1~2 token、emoji/代码/URL 膨胀率完全不同，中文可能低估英文可能高估；直接调模型 tokenizer 或 API usage,入库时计数记分布超限即拆。
+- 为什么不能用 len(text) 估 token 数？提示：tokenizer 不按字符切，英文一词 1~3 token、中文 1 字 1~2 token、emoji/代码/URL 膨胀率完全不同，中文可能低估英文可能高估；直接调模型 tokenizer 或 API usage，入库时计数记分布超限即拆。

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6118 · WebSocket 到 WebTransport 的演进
 
-> 难度：★★★★☆ | 标签：版本演进， WebSocket, 实时通道
+> 难度：★★★★☆ | 标签：版本演进， WebSocket，实时通道
 
 **问**：实时通道为什么业界开始往 WebTransport(基于 HTTP/3 + QUIC)迁移？相比 WebSocket，它解决了什么，TCP 队头阻塞、多流复用还是 0-RTT？Python 服务端的现实支持程度是什么，过渡期架构怎么搭（QUIC/HTTP3 客户端现状另见 Q5529）？
 

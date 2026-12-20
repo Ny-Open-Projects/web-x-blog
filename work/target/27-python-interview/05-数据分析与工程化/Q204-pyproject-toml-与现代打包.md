@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q204 · pyproject.toml 与现代打包
 
-> 难度：★★★ | 标签：pyproject.toml, 打包， PEP 621
+> 难度：★★★ | 标签：pyproject.toml，打包， PEP 621
 
 **问**：pyproject.toml 为什么能取代 setup.py 和 requirements.txt?
 
-**答**：pyproject.toml 是 **PEP 517/518/621** 定义的统一项目元数据文件：`[build-system]` 声明构建后端(setuptools/hatchling/poetry-core/flit),`[project]` 声明名称、版本、依赖、entry point,工具配置(ruff/pytest/mypy)也集中在此。相比 setup.py 的优势：声明式、无任意代码执行（更安全）、格式标准化。dependencies 放**直接依赖且尽量宽松**(如 `>=1.0`),精确锁定交给 lock 文件（uv.lock/requirements.txt 冻结）。`[project.scripts]` 可以注册 CLI 命令，安装后直接可用。
+**答**：pyproject.toml 是 **PEP 517/518/621** 定义的统一项目元数据文件：`[build-system]` 声明构建后端(setuptools/hatchling/poetry-core/flit),`[project]` 声明名称、版本、依赖、entry point，工具配置(ruff/pytest/mypy)也集中在此。相比 setup.py 的优势：声明式、无任意代码执行（更安全）、格式标准化。dependencies 放**直接依赖且尽量宽松**(如 `>=1.0`)，精确锁定交给 lock 文件（uv.lock/requirements.txt 冻结）。`[project.scripts]` 可以注册 CLI 命令，安装后直接可用。
 
 ```toml
 # pyproject.toml 示例:非 python 文件

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：merge、join、concat 各自的用途是什么？多表关联时最容易踩哪些坑？
 
-**答**：merge 按列（键）横向关联，等价 SQL join,支持 inner/left/right/outer;join 是基于索引的 merge 语法糖；concat 是纵向堆叠或横向拼接，不按键匹配。经典陷阱：关联键重复导致笛卡尔积让行数暴涨（先检查键唯一性）、浮点/字符串类型不一致导致 join 不上、outer join 后键列出现 NaN、以及 left join 后误以为行数不变。生产守则：merge 前断言键唯一、merge 后断言行数符合预期。
+**答**：merge 按列（键）横向关联，等价 SQL join，支持 inner/left/right/outer;join 是基于索引的 merge 语法糖；concat 是纵向堆叠或横向拼接，不按键匹配。经典陷阱：关联键重复导致笛卡尔积让行数暴涨（先检查键唯一性）、浮点/字符串类型不一致导致 join 不上、outer join 后键列出现 NaN、以及 left join 后误以为行数不变。生产守则：merge 前断言键唯一、merge 后断言行数符合预期。
 
 ```python
 # file: code/05_数据分析与工程化/q316_merge_join_concat.py
@@ -49,7 +49,7 @@ if __name__ == "__main__":
 - validate 参数有什么用？`merge(..., validate="m:1")` 会在键基数不满足时直接抛错，把「行数膨胀」从静默 bug 变成显式失败，推荐默认开启。
 - merge 后行数怎么断言？关联前后 `len(df)` 对比 + validate 参数；m:m 关联几乎总是设计错误。
 - 键类型不一致的典型现象？int64 对 object 关联结果为空且不报错；merge 前 `astype` 统一键类型。
-- outer join 的 NaN 怎么处理？键列 NaN 说明某侧缺记录，按业务填「未匹配」标记而不是 0,否则统计口径污染。
+- outer join 的 NaN 怎么处理？键列 NaN 说明某侧缺记录，按业务填「未匹配」标记而不是 0，否则统计口径污染。
 
 ## 背诵要点
 

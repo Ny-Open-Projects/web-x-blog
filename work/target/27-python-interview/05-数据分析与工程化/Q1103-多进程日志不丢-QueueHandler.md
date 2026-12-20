@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：8 个进程同时写日志文件，出现丢行和交叉乱写，正确方案是什么？
 
-**答**：官方方案 QueueHandler + QueueListener:子进程只把日志记录放进 multiprocessing.Queue,唯一的主进程 listener 从队列取出并统一写文件，单点写彻底消除交叉与丢行。反模式是各进程各自 FileHandler 直接写同一文件，多缓冲交错必然乱序。工程细节：listener 要在所有子进程结束后 stop() 排空队列再退出，否则尾部日志丢失；级别过滤放子进程侧，减少 IPC 量；容器环境下更常见的替代是每进程写 stdout 由采集器聚合。
+**答**：官方方案 QueueHandler + QueueListener:子进程只把日志记录放进 multiprocessing.Queue，唯一的主进程 listener 从队列取出并统一写文件，单点写彻底消除交叉与丢行。反模式是各进程各自 FileHandler 直接写同一文件，多缓冲交错必然乱序。工程细节：listener 要在所有子进程结束后 stop() 排空队列再退出，否则尾部日志丢失；级别过滤放子进程侧，减少 IPC 量；容器环境下更常见的替代是每进程写 stdout 由采集器聚合。
 
 ```python
 # file: code/05_数据分析与工程化/q1103_queue_logging.py

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5559 · 多进程日志 QueueHandler 与集中式治理演进
 
-> 难度：★★★ | 标签：logging, QueueHandler, QueueListener, 多进程，工程实践
+> 难度：★★★ | 标签：logging, QueueHandler, QueueListener，多进程，工程实践
 
 **问**：进程池里的 worker 各自往同一个日志文件写，日志交错、轮转后偶发丢行。多进程下 logging 为什么不能共享 FileHandler？QueueHandler/QueueListener 的分工是什么？轮转和容器环境怎么配合？
 

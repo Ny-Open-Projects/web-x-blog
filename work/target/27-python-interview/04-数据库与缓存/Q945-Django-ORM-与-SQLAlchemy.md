@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q945 · Django ORM 与 SQLAlchemy 怎么选
 
-> 难度：★★★☆ | 标签：ORM, 选型
+> 难度：★★★☆ | 标签：ORM，选型
 
 **问**：同样是 Python ORM,Django ORM 与 SQLAlchemy 的设计取舍有什么不同？
 
@@ -39,7 +39,7 @@ if __name__ == "__main__":
 
 **追问**：
 - Django 能脱离框架用它的 ORM 吗？可以但牵扯 settings 与 apps 配置，得不偿失，独立服务直接用 SQLAlchemy 更顺。
-- 团队从 Django 迁到 FastAPI,数据层怎么迁？模型层重写为 SQLAlchemy,迁移历史用 Alembic 重建，业务查询按 Repository 收口逐模块替换。
+- 团队从 Django 迁到 FastAPI，数据层怎么迁？模型层重写为 SQLAlchemy，迁移历史用 Alembic 重建，业务查询按 Repository 收口逐模块替换。
 
 ---
 

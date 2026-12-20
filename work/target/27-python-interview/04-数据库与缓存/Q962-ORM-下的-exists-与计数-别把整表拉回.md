@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q962 · ORM 下的 exists 与计数：别把整表拉回来
 
-> 难度：★★★☆ | 标签：SQLAlchemy, 性能
+> 难度：★★★☆ | 标签：SQLAlchemy，性能
 
 **问**：判断「用户是否有订单」和「统计订单数」，ORM 怎么写才不浪费？
 
-**答**：存在性判断用 EXISTS:`select(exists().where(Order.user_id == uid))` 或 `session.query(exists)`,数据库找到第一行即返回，永远比 `len(session.scalars(select(Order)).all()) == 0` 快，后者把所有行拉回 Python。计数用 `select(func.count()).select_from(Order).where(...)`,并确认走了覆盖索引（小索引计数更快）;只需要「有没有」就别 count。常见反模式：对列表结果取 len(先查全部再数)、循环内逐条 exists(合并成一次 IN 查询)、大表精确 count(改估算或计数器表，Q872)。ORM 层封装 exists/count 两个 Repository 方法，业务禁用 len(query.all())。
+**答**：存在性判断用 EXISTS:`select(exists().where(Order.user_id == uid))` 或 `session.query(exists)`,数据库找到第一行即返回，永远比 `len(session.scalars(select(Order)).all()) == 0` 快，后者把所有行拉回 Python。计数用 `select(func.count()).select_from(Order).where(...)`,并确认走了覆盖索引（小索引计数更快）；只需要「有没有」就别 count。常见反模式：对列表结果取 len(先查全部再数)、循环内逐条 exists(合并成一次 IN 查询)、大表精确 count(改估算或计数器表，Q872)。ORM 层封装 exists/count 两个 Repository 方法，业务禁用 len(query.all())。
 
 ```python
 # file: code/04_数据库与缓存/q962_exists_count.py

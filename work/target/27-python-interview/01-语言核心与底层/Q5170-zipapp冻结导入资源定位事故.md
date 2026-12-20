@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5170 · zipapp 冻结导入资源定位事故
 
-难度：P7 ｜ 标签：zipapp、zipimport、__file__、importlib.resources、资源定位
+难度：P7 ｜ 标签：zipapp、zipimport、`__file__`、importlib.resources、资源定位
 
 **问**：把应用打成 `.pyz` 后，代码里 `os.path.join(os.path.dirname(__file__), "config.json")` 为什么在本地目录能跑、打包后却 `FileNotFoundError`/`NotADirectoryError`？`__file__` 在 zip 导入下到底是什么形态？`importlib.resources.files()` 为什么能读到而 `open()` 不能？冻结（freeze）/PyInstaller 这类方案又有什么不同的资源定位坑？
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q133 · Cookie 安全属性
 
-> 难度：★★☆ | 标签：Cookie, 安全
+> 难度：★★☆ | 标签：Cookie，安全
 
 **问**：HttpOnly、Secure、SameSite 分别防什么？如何组合设置一个登录 Cookie?
 
-**答**：`HttpOnly` 禁止 JS 读取，防 XSS 窃取；`Secure` 仅 HTTPS 传输，防明文嗅探；`SameSite=Lax/Strict` 限制跨站携带，防 CSRF(Lax 允许顶级导航 GET,Strict 全禁，`None` 必须配 Secure);再加 `Path/Domain` 限定范围与 `Max-Age/Expires` 控制生命周期。登录态 Cookie 推荐组合：HttpOnly + Secure + SameSite=Lax + 合理过期时间；CSRF Token 作为纵深防御仍建议保留。
+**答**：`HttpOnly` 禁止 JS 读取，防 XSS 窃取；`Secure` 仅 HTTPS 传输，防明文嗅探；`SameSite=Lax/Strict` 限制跨站携带，防 CSRF(Lax 允许顶级导航 GET,Strict 全禁，`None` 必须配 Secure)；再加 `Path/Domain` 限定范围与 `Max-Age/Expires` 控制生命周期。登录态 Cookie 推荐组合：HttpOnly + Secure + SameSite=Lax + 合理过期时间；CSRF Token 作为纵深防御仍建议保留。
 
 ```python
 # file: code/03_Web后端开发/q133_cookie_attrs.py
@@ -45,7 +45,7 @@ def logout(response: Response):
 ```
 
 **追问**：
-- SameSite=None 什么时候用？跨站场景（第三方嵌入、SSO 回跳）必须显式 None 且强制 Secure;默认 Lax 已挡大多数 CSRF。
+- SameSite=None 什么时候用？跨站场景（第三方嵌入、SSO 回跳）必须显式 None 且强制 Secure；默认 Lax 已挡大多数 CSRF。
 - HttpOnly 挡得住 XSS 吗？挡住 cookie 窃取，挡不住 XSS 本身；还能伪造请求（带 cookie 自动附上）,CSRF token 与 CSP 仍要。
 - Domain 属性设宽有什么风险？`Domain=.example.com` 让所有子域可携带，任一子域 XSS 即波及全站；尽量不设 Domain。
 
@@ -58,6 +58,6 @@ def logout(response: Response):
 ## 复盘追问
 
 - SameSite=None 必须搭配什么、什么场景才用？
-  提示：强制配 Secure;跨站场景（第三方嵌入、SSO 回跳）才用，默认 Lax 已挡大多数 CSRF。
+  提示：强制配 Secure；跨站场景（第三方嵌入、SSO 回跳）才用，默认 Lax 已挡大多数 CSRF。
 - HttpOnly 之后为什么还要 CSRF Token?
-  提示：HttpOnly 只挡 JS 读 cookie,挡不住 XSS 伪造请求；浏览器跨站发请求会自动带 cookie。
+  提示：HttpOnly 只挡 JS 读 cookie，挡不住 XSS 伪造请求；浏览器跨站发请求会自动带 cookie。

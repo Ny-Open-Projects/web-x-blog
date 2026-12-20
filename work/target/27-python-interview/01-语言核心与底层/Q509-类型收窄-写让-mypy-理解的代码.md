@@ -40,7 +40,7 @@ if __name__ == "__main__":
     print(get_setting({"k": 5}, "k"), get_setting({}, "k"))
 ```
 
-**追问**：1) 为什么「Optional 存进 list 再取出来」会丢收窄？收窄只作用于当前变量绑定，容器取值是新的表达式、类型回到 Optional;要在容器层面解决就换 TypedDict/dataclass 的确定字段。2) mypy 的收窄来自什么？控制流分析：is 检查、真值判断、assert、海象表达式、match(3.10 结构化);重新赋值会使收窄失效；TypeGuard(PEP 647)可写自定义收窄函数。3) 收窄的底层模型？检查器为每个分支维护绑定表(narrowed types),按语句更新；函数边界收窄丢失，因为类型是按签名传递的，所以「先收窄再传参」或把谓词做成 TypeGuard。4) 生产陷阱？用 assert isinstance 做生产收窄，-O 下断言消失、语义也被滥用；把收窄结果传给另一个函数又回到 Optional;该用 Literal+match 的地方堆 if-else 链。
+**追问**：1) 为什么「Optional 存进 list 再取出来」会丢收窄？收窄只作用于当前变量绑定，容器取值是新的表达式、类型回到 Optional；要在容器层面解决就换 TypedDict/dataclass 的确定字段。2) mypy 的收窄来自什么？控制流分析：is 检查、真值判断、assert、海象表达式、match(3.10 结构化)；重新赋值会使收窄失效；TypeGuard(PEP 647)可写自定义收窄函数。3) 收窄的底层模型？检查器为每个分支维护绑定表(narrowed types)，按语句更新；函数边界收窄丢失，因为类型是按签名传递的，所以「先收窄再传参」或把谓词做成 TypeGuard。4) 生产陷阱？用 assert isinstance 做生产收窄，-O 下断言消失、语义也被滥用；把收窄结果传给另一个函数又回到 Optional；该用 Literal+match 的地方堆 if-else 链。
 
 ## 背诵要点
 

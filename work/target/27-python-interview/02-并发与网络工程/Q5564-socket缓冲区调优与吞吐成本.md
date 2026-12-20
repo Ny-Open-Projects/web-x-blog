@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q5564 · SO_RCVBUF/SO_SNDBUF 缓冲区调优与吞吐成本
 
-> 难度：★★★★ | 标签：成本工程， socket, SO_SNDBUF, 吞吐调优
+> 难度：★★★★ | 标签：成本工程， socket, SO_SNDBUF，吞吐调优
 
 **问**：大文件传输服务吞吐只有理论带宽的一半，调大 `SO_SNDBUF` 却没效果。内核 socket 缓冲区怎么工作？为什么 setsockopt 要在 listen/connect 之前？缓冲区大小和 BDP 的关系是什么？调优的完整账怎么算？
 
-**答**：结论：每个 TCP 连接两条缓冲区，发送侧（SNDBUF：应用 write 进来排队 → 内核按拥塞窗口发出）和接收侧（RCVBUF：收下未读数据等应用 recv）。吞吐上限 ≈ **min(RCVBUF, 带宽×RTT)/RTT**（BDP，带宽时延积）：100Mbps × 50ms RTT = 625KB 未读满就打不满带宽，**默认缓冲区（Linux 自动调优 ~200KB 级）对高 BDP 链路是瓶颈**。四个关键点：a) setsockopt 必须在 connect/listen 前，accept 出来的连接从监听 socket 继承选项（Linux 3.4 后 TCP 自动调优会覆盖手工值，net.ipv4.tcp_*_mem 控制上限）；b) **调大 SNDBUF 没效果**的常见原因：瓶颈在接收方 RCVBUF 或对端应用消费慢，单边调优无效；c) 自动调优（tcp_moderate_rcvbuf=1）默认开启，手工 setsockopt 后部分内核停用自动调优反而更差，**先测默认值再决定是否干预**；d) 缓冲区内存成本：百万连接 × 1MB buffer = 1TB 内存幻觉，实际内核按需分配、只有积压才占，但应用层把 buffer 预分配成 bytes 数组（见既有 Q5530 recvinto）就是真内存，这两笔账分开算。Python 实战：`getsockopt(SOL_SOCKET, SO_SNDBUF)` 读到的是内核翻倍后的值；调优顺序永远是 ①压测定位瓶颈侧（发送/接收/应用）②对端一起调 ③写进部署文档而非散在代码里。
+**答**：结论：每个 TCP 连接两条缓冲区，发送侧（SNDBUF：应用 write 进来排队 → 内核按拥塞窗口发出）和接收侧（RCVBUF：收下未读数据等应用 recv）。吞吐上限 ≈ **min(RCVBUF，带宽×RTT)/RTT**（BDP，带宽时延积）：100Mbps × 50ms RTT = 625KB 未读满就打不满带宽，**默认缓冲区（Linux 自动调优 ~200KB 级）对高 BDP 链路是瓶颈**。四个关键点：a) setsockopt 必须在 connect/listen 前，accept 出来的连接从监听 socket 继承选项（Linux 3.4 后 TCP 自动调优会覆盖手工值，net.ipv4.tcp_*_mem 控制上限）；b) **调大 SNDBUF 没效果**的常见原因：瓶颈在接收方 RCVBUF 或对端应用消费慢，单边调优无效；c) 自动调优（tcp_moderate_rcvbuf=1）默认开启，手工 setsockopt 后部分内核停用自动调优反而更差，**先测默认值再决定是否干预**；d) 缓冲区内存成本：百万连接 × 1MB buffer = 1TB 内存幻觉，实际内核按需分配、只有积压才占，但应用层把 buffer 预分配成 bytes 数组（见既有 Q5530 recvinto）就是真内存，这两笔账分开算。Python 实战：`getsockopt(SOL_SOCKET, SO_SNDBUF)` 读到的是内核翻倍后的值；调优顺序永远是 ①压测定位瓶颈侧（发送/接收/应用）②对端一起调 ③写进部署文档而非散在代码里。
 
 ```python
 # file: code/02_并发与网络工程/q5564_sockbuf.py

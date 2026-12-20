@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：面试官：配置文件写错了，任务半夜炸了才发现，怎么把这类错误拦在上上线前？
 
-**答**：写一个百来行的迷你 schema 校验器：规则声明 type 必填，可带 min/max 区间、min_len 长度、enum 枚举；object 递归嵌套；list 带 item 规则。实测问题配置抓出 4 处错：$.name 长度 0 低于下限 1、$.workers 应为 int 实际 str、$.mode 的 delta 不在枚举 ['full', 'incremental']、$.retry.max_tries 必填缺失；正确配置零报错。价值在两点：把「配置写错」从运行时炸（半夜任务失败、人来人肉回滚）变成上线前拦（CI 红灯）;报错带嵌套 path,精确定位到字段，一眼知道改哪。校验器本身是纯函数零依赖，任何团队都养得起，没有理由裸奔。
+**答**：写一个百来行的迷你 schema 校验器：规则声明 type 必填，可带 min/max 区间、min_len 长度、enum 枚举；object 递归嵌套；list 带 item 规则。实测问题配置抓出 4 处错：$.name 长度 0 低于下限 1、$.workers 应为 int 实际 str、$.mode 的 delta 不在枚举 ['full', 'incremental']、$.retry.max_tries 必填缺失；正确配置零报错。价值在两点：把「配置写错」从运行时炸（半夜任务失败、人来人肉回滚）变成上线前拦（CI 红灯）；报错带嵌套 path，精确定位到字段，一眼知道改哪。校验器本身是纯函数零依赖，任何团队都养得起，没有理由裸奔。
 
 ```python
 # file: code/05_数据分析与工程化/q2825_config_validator.py

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q774 · 数据迁移 RunPython 与历史模型
 
-> 难度：★★★★ | 标签：Django, 迁移
+> 难度：★★★★ | 标签：Django，迁移
 
 **问**：写 data migration 为什么必须用 apps.get_model 而不是直接 import 模型？
 

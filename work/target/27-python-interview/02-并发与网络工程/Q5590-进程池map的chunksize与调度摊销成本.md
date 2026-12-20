@@ -67,7 +67,7 @@ if __name__ == "__main__":                 # spawn 守卫（macOS 必需）
    2. 追问：怎么量化 IPC 占比？对比「串行总计算时间 × W 并行理想值」与实测时间，差值大头就是调度+IPC；或用 `Pool` 的 `_taskqueue` 深度监控任务派发速率。
 
 ## 背诵要点
-- Pool.map 默认 chunksize ≈ ceil(N/(4W))，为摊薄 IPC；总时间 ≈ max(计算/W, 单 chunk) + 批次 × IPC 延迟。
+- Pool.map 默认 chunksize ≈ ceil(N/(4W))，为摊薄 IPC；总时间 ≈ max(计算/W，单 chunk) + 批次 × IPC 延迟。
 - 负载不均 → 小 chunk + imap_unordered；均匀极小任务 → 默认大 chunk；单块耗时目标 10-100ms。
 - ProcessPoolExecutor 无 chunksize，大批量要自己打包批次；imap 严格序会因慢 chunk 阻塞结果消费。
 

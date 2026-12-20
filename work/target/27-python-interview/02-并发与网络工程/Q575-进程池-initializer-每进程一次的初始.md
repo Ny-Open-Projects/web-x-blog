@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q575 · 进程池 initializer:每进程一次的初始化资源
 
-> 难度：★★☆ | 标签：进程池， initializer, 资源复用
+> 难度：★★☆ | 标签：进程池， initializer，资源复用
 
 **问**：每个子进程都需要一个数据库连接/大模型句柄，怎么避免每个任务都重新建？
 
@@ -42,7 +42,7 @@ if __name__ == "__main__":
         print(r)
 ```
 
-**追问**：1) initializer 里抛异常会怎样？worker 初始化失败并退出，池会尝试拉起新 worker 再次失败，提交的任务卡住或抛 PoolNotRunning,所以初始化要幂等、快速、可诊断。2) initializer 的设计纪律？每 worker 一次的昂贵资源（连接、模型加载）放这里；幂等 + 快速 + 失败可诊断（日志带 worker id）;不依赖「worker 数」全局状态；与 gc.freeze 配合降低 fork COW(Q561 相关，Q1b 故事)。3) 与 initializer_args 的配合？配置经参数传入而不是全局变量；每 worker 独立连接（容量×N,注意上限，Q1280）。4) 生产陷阱？初始化连共享资源被打爆；初始化失败循环拉起；任务依赖「全局 import 时初始化」在 spawn 下失效。
+**追问**：1) initializer 里抛异常会怎样？worker 初始化失败并退出，池会尝试拉起新 worker 再次失败，提交的任务卡住或抛 PoolNotRunning，所以初始化要幂等、快速、可诊断。2) initializer 的设计纪律？每 worker 一次的昂贵资源（连接、模型加载）放这里；幂等 + 快速 + 失败可诊断（日志带 worker id）；不依赖「worker 数」全局状态；与 gc.freeze 配合降低 fork COW(Q561 相关，Q1b 故事)。3) 与 initializer_args 的配合？配置经参数传入而不是全局变量；每 worker 独立连接（容量×N，注意上限，Q1280）。4) 生产陷阱？初始化连共享资源被打爆；初始化失败循环拉起；任务依赖「全局 import 时初始化」在 spawn 下失效。
 
 ---
 

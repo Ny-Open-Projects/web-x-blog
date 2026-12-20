@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2097 · ipaddress 网段代数：subnet、supernet 与排除
 
-> 难度：★★★☆☆ | 标签：ipaddress, 网段运算，运维
+> 难度：★★★☆☆ | 标签：ipaddress，网段运算，运维
 
 **问**：ipaddress 模块怎么做网段切分、上卷合并和「挖洞排除」？主机位被置位的网段怎么处理？
 
-**答**：网段当作代数对象运算：network.subnets(new_prefix=26) 把 /24 均匀切成 4 个 /26,返回惰性迭代器；subnet.supernet(prefixlen_diff=2) 按前缀长度上卷，兄弟子网并回父网；address_exclude(other) 从父网里挖掉一块，因为剩余区域不连续，返回若干 CIDR 的列表恰好拼回原网。散 IP 区间用 summarize_address_range(first, last) 归并成最小 CIDR 列表，IP 白名单合并的标配。构造时的 strict 校验是个高频坑：ip_network("10.0.0.1/24") 默认拒绝主机位被置位的写法，报 ValueError;配置文件里的「脏网段」用 strict=False 让解释器自动掩掉主机位，demo 两条路径都演示。
+**答**：网段当作代数对象运算：network.subnets(new_prefix=26) 把 /24 均匀切成 4 个 /26，返回惰性迭代器；subnet.supernet(prefixlen_diff=2) 按前缀长度上卷，兄弟子网并回父网；address_exclude(other) 从父网里挖掉一块，因为剩余区域不连续，返回若干 CIDR 的列表恰好拼回原网。散 IP 区间用 summarize_address_range(first, last) 归并成最小 CIDR 列表，IP 白名单合并的标配。构造时的 strict 校验是个高频坑：ip_network("10.0.0.1/24") 默认拒绝主机位被置位的写法，报 ValueError；配置文件里的「脏网段」用 strict=False 让解释器自动掩掉主机位，demo 两条路径都演示。
 
 ```python
 # file: code/01_语言核心与底层/q2097_ipaddress_algebra.py

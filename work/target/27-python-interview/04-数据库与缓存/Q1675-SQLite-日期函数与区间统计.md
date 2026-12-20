@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1675 · SQLite 日期函数与区间统计
 
-> 难度：★★☆☆ | 标签：SQL, 日期
+> 难度：★★☆☆ | 标签：SQL，日期
 
 **问**：SQLite 里怎么做按天、按月的报表？缺数据的日期怎么补零？
 
-**答**：SQLite 提供五个核心函数：date、time、datetime、julianday、strftime,配合修饰符做偏移与本地化，如 date(ts, '+1 day')、strftime('%Y-%m', ts) 按月分组。报表要连续日期时，数据里缺号会造成跳行，标准解法是递归 CTE 生成日历序列再 LEFT JOIN 业务表，空档用 COALESCE 补零。两个纪律：存储一律 UTC 或时间戳，展示层才转时区，修饰符 localtime 只在最后一步用；周口径的 strftime('%W') 是周序号而非业务周，口径要和需求方对齐。这些函数在 MySQL/PG 有对应物，迁移时注意格式符差异。
+**答**：SQLite 提供五个核心函数：date、time、datetime、julianday、strftime，配合修饰符做偏移与本地化，如 date(ts, '+1 day')、strftime('%Y-%m', ts) 按月分组。报表要连续日期时，数据里缺号会造成跳行，标准解法是递归 CTE 生成日历序列再 LEFT JOIN 业务表，空档用 COALESCE 补零。两个纪律：存储一律 UTC 或时间戳，展示层才转时区，修饰符 localtime 只在最后一步用；周口径的 strftime('%W') 是周序号而非业务周，口径要和需求方对齐。这些函数在 MySQL/PG 有对应物，迁移时注意格式符差异。
 
 ```python
 # file: code/04_数据库与缓存/q1675_sqlite_dates.py

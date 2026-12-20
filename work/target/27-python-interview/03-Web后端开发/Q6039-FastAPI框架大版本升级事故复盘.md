@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6039 · FastAPI/Starlette 大版本升级的事故复盘
 
-> 难度：★★★★ | 标签：版本演进， FastAPI, Starlette, 事故复盘
+> 难度：★★★★ | 标签：版本演进， FastAPI, Starlette，事故复盘
 
 **问**：FastAPI 0.x 的「版本地狱」是什么（为什么小版本升级也会炸）？Starlette 独立升级破坏了什么？框架升级的正确形态（锁定策略、试金石清单）怎么建？
 

@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5193 · exec 出来的方法调用 super() 报 __class__ cell 缺失
+### Q5193 · exec 出来的方法调用 super() 报 `__class__` cell 缺失
 
-难度：P7 ｜ 标签：super、__class__ cell、exec、编译期符号表、插件热加载
+难度：P7 ｜ 标签：super、`__class__` cell、exec、编译期符号表、插件热加载
 
 **问**：插件系统用 `exec` 编译一段函数源码，再 `setattr` 挂到类上，调用时零参 `super()` 抛 `RuntimeError: super(): __class__ cell not found`。而同样的代码写成完整 `class` 语句就没问题。`super()` 的无参形式凭什么找到当前类？为什么「函数级」和「类体级」的编译结果不同？运行时能不能补救？
 

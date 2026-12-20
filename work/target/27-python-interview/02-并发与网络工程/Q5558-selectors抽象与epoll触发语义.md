@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5558 · selectors 抽象与 epoll 水平/边沿触发语义
 
-> 难度：★★★★ | 标签：selectors, epoll, kqueue, 水平触发，边沿触发
+> 难度：★★★★ | 标签：selectors, epoll, kqueue，水平触发，边沿触发
 
 **问**：手写高性能代理时有人直接 `import epoll`，有人坚持 `selectors`。DefaultSelector 在各平台落到什么实现？水平触发和边沿触发的语义差异是什么？为什么 asyncio 默认选择水平触发？
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2650 · setUp/tearDown 的时序契约：资源生命周期与 addCleanup
 
-> 难度：★★☆☆☆ | 标签：unittest, fixture, 资源管理
+> 难度：★★☆☆☆ | 标签：unittest, fixture，资源管理
 
 **问**：setUp 和 tearDown 在什么时机执行？tearDown 一定会跑吗？
 
-**答**：unittest 对每个测试方法执行完整的「setUp -> test -> tearDown」周期：多个测试方法时 setUp/tearDown **各执行多次**,方法之间互不共享实例状态，这保证了测试独立性。tearDown 的契约是：只要 setUp 成功返回，即使测试断言失败，tearDown 也会执行，它承担资源兜底；但 setUp 本身抛错时 tearDown 不会跑，setUp 里已创建的资源要靠 `self.addCleanup(fn)` 注册的清理函数收尾（addCleanup 的清理在 tearDown 之后仍会全部执行，按注册逆序）。实践建议：易抛错的初始化放 setUp,但对应清理用 addCleanup 双保险；跨方法共享的昂贵资源不要放 setUp,用模块级或 `setUpClass`。
+**答**：unittest 对每个测试方法执行完整的「setUp -> test -> tearDown」周期：多个测试方法时 setUp/tearDown **各执行多次**,方法之间互不共享实例状态，这保证了测试独立性。tearDown 的契约是：只要 setUp 成功返回，即使测试断言失败，tearDown 也会执行，它承担资源兜底；但 setUp 本身抛错时 tearDown 不会跑，setUp 里已创建的资源要靠 `self.addCleanup(fn)` 注册的清理函数收尾（addCleanup 的清理在 tearDown 之后仍会全部执行，按注册逆序）。实践建议：易抛错的初始化放 setUp，但对应清理用 addCleanup 双保险；跨方法共享的昂贵资源不要放 setUp，用模块级或 `setUpClass`。
 
 ```python
 # file: code/01_语言核心与底层/q2650_setup_teardown.py
@@ -54,7 +54,7 @@ if __name__ == "__main__":
 
 ## 背诵要点
 - 时序契约：每个测试方法执行完整「setUp -> test -> tearDown」周期，多方法时 setUp/tearDown 各执行多次，方法间不共享实例状态；addCleanup 的清理在 tearDown 之后仍全部执行（按注册逆序）。
-- tearDown 的契约：只要 setUp 成功返回，即使断言失败 tearDown 也会执行（资源兜底）;但 setUp 本身抛错时 tearDown 不跑，setUp 里已创建的资源靠 self.addCleanup(fn) 收尾。
+- tearDown 的契约：只要 setUp 成功返回，即使断言失败 tearDown 也会执行（资源兜底）；但 setUp 本身抛错时 tearDown 不跑，setUp 里已创建的资源靠 self.addCleanup(fn) 收尾。
 - 实践：易抛错的初始化放 setUp 但清理用 addCleanup 双保险，「创建一个、立刻 addCleanup 一个」是安全模式；跨方法共享的昂贵资源用 setUpClass 或模块级。
 
 ## 复盘追问

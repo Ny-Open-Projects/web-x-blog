@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：按 user_id 加日期两列关联，两侧又有同名列，pandas 怎么处理？你有什么规范？
 
-**答**：多键 merge 直接传列表 `on=["user_id", "dt"]`,键的组合相等才匹配；两侧同名的非键列会自动加 `_x`/`_y` 后缀，可读性差，规范做法是 merge 前就重命名或删掉冗余列，必须共存时用 `suffixes=("_fact", "_dim")` 给出业务化后缀。另一个高频坑：同一对键在任一侧重复都会按笛卡尔积展开，多键场景更容易隐形膨胀，所以多键 merge 同样要配 validate,并先检查「键组合」的唯一性而不是单列唯一性。
+**答**：多键 merge 直接传列表 `on=["user_id", "dt"]`,键的组合相等才匹配；两侧同名的非键列会自动加 `_x`/`_y` 后缀，可读性差，规范做法是 merge 前就重命名或删掉冗余列，必须共存时用 `suffixes=("_fact", "_dim")` 给出业务化后缀。另一个高频坑：同一对键在任一侧重复都会按笛卡尔积展开，多键场景更容易隐形膨胀，所以多键 merge 同样要配 validate，并先检查「键组合」的唯一性而不是单列唯一性。
 
 ```python
 # file: code/05_数据分析与工程化/q1034_multikey_suffix.py
@@ -47,7 +47,7 @@ else:
 
 **追问**：
 - 追问 1:键列在两侧名字不同怎么关联？用 `left_on`/`right_on` 分别指定，merge 后两列都保留，注意去重。
-- 追问 2:多键 merge 怎么快速验证唯一性？ `df.duplicated(subset=["user_id", "dt"]).sum()` 应为 0,或 set_index 后 `index.is_unique`。
+- 追问 2:多键 merge 怎么快速验证唯一性？ `df.duplicated(subset=["user_id", "dt"]).sum()` 应为 0，或 set_index 后 `index.is_unique`。
 
 ## 背诵要点
 

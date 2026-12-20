@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q775 · Django 中间件钩子：process_view 与 process_exception
 
-> 难度：★★★★ | 标签：Django, 中间件
+> 难度：★★★★ | 标签：Django，中间件
 
 **问**：函数式中间件之外，Django 中间件类还有哪些钩子？各自的触发时机与返回值语义？
 
@@ -72,4 +72,4 @@ print(r.status_code, r.content.decode(), r["X-Process-Flag"])
 - process_view 返回 Response 会发生什么？
   提示：视图与后续中间件的 process_view 被跳过，直接进入响应阶段，可用于短路的鉴权钩子。
 - 钩子注册顺序和 MIDDLEWARE 列表的关系？
-  提示：__call__ 前半正序后半逆序；process_exception 从最内层向外找第一个肯处理的。
+  提示：`__call__` 前半正序后半逆序；process_exception 从最内层向外找第一个肯处理的。

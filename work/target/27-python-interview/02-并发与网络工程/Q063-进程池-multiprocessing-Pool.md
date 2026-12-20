@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：multiprocessing.Pool 的 map/apply_async 有什么区别？进程池大小怎么定？
 
-**答**：`map` 是批量阻塞式，语义贴近内置 map;`apply_async` 提交单个任务返回 AsyncResult,可用回调，配合 close+join 收尾。池大小经验值：CPU 密集聚到 CPU 核数，IO 密集可放宽。注意传入子进程的参数和返回值必须可 pickle。
+**答**：`map` 是批量阻塞式，语义贴近内置 map;`apply_async` 提交单个任务返回 AsyncResult，可用回调，配合 close+join 收尾。池大小经验值：CPU 密集聚到 CPU 核数，IO 密集可放宽。注意传入子进程的参数和返回值必须可 pickle。
 
 ```python
 # file: code/02_并发与网络工程/q063_pool.py

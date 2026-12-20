@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7027 · DuckDB 嵌入式分析选型
 
-> 难度：★★★ | 标签：DuckDB, SQL, 数据分析
+> 难度：★★★ | 标签：DuckDB, SQL，数据分析
 
 **问**：一个单机数据分析任务：几个 GB 的 CSV/Parquet 要做 join、窗口函数、聚合。用 pandas 内存吃紧、写 SQL 手工优化累。DuckDB 解决了什么问题？边界在哪？
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5056 · memoryview 零拷贝与 bytes/bytearray 拼接的成本工程
 
-> 难度：★★★★ | 标签：memoryview, bytearray, bytes, 拷贝，成本工程
+> 难度：★★★★ | 标签：memoryview, bytearray, bytes，拷贝，成本工程
 
 **问**：二进制协议解析模块把收到的包逐个 `data = data + chunk` 拼接，吞吐上不去。bytes 拼接的真实成本是什么？bytearray、join、memoryview 各适合什么场景？「零拷贝」省的到底是哪一次拷贝？
 
@@ -68,5 +68,5 @@ print("del view 后正常追加, 长度:", len(ba))
 - 零拷贝省的是用户态复制；内核→用户态那次要靠 `recv_into`/`sendfile` 才能省。
 
 ## 复盘追问
-- 你们协议解析/文件处理代码里还有几处 `bytes +` 循环？怎么从 profile 定位？（提示：cProfile 看 bytes.__add__ 累计时间，或 tracemalloc 看瞬时双倍分配）
+- 你们协议解析/文件处理代码里还有几处 `bytes +` 循环？怎么从 profile 定位？（提示：cProfile 看 bytes.`__add__` 累计时间，或 tracemalloc 看瞬时双倍分配）
 - 大文件上传改用分块 + memoryview 后，哪些隐性拷贝仍然存在？（提示：框架层 request body 缓冲、TLS 记录层加解密、日志副本）

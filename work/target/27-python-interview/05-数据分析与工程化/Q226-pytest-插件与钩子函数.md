@@ -43,9 +43,9 @@ def test_marked():
 ```
 
 **追问**：
-- 怎么写一个重试插件？`pytest_runtest_makereport` 里记录失败 rep,`pytest_runtest_setup` 判断 marker 决定 rerun;或直接用 pytest-rerunfailures。
+- 怎么写一个重试插件？`pytest_runtest_makereport` 里记录失败 rep,`pytest_runtest_setup` 判断 marker 决定 rerun；或直接用 pytest-rerunfailures。
 - pytest_collection_modifyitems 的典型用法？按 marker 给 items 排序/过滤、给无 marker 的用例自动加 marker(如 all slow 默认)。
-- 插件放哪？小项目 conftest.py;跨项目复用打成独立包注册 pytest11 entry point。
+- 插件放哪？小项目 conftest.py；跨项目复用打成独立包注册 pytest11 entry point。
 
 ## 背诵要点
 

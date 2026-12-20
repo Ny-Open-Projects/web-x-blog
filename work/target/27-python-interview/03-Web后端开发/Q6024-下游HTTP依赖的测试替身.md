@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6024 · 下游 HTTP 依赖的测试替身：MockTransport 与 respx
 
-> 难度：★★★☆ | 标签：httpx, 测试替身，重试
+> 难度：★★★☆ | 标签：httpx，测试替身，重试
 
 **问**：单测里怎么让「调用下游 HTTP API」的业务代码不碰真实网络？httpx 的 `MockTransport` 注入点在哪，和 respx 的路由式 mock 怎么分工？替身怎么模拟「前两次 503 第三次成功」来验证重试逻辑？与链路级 mock server(Q1878)的分工边界是什么？
 

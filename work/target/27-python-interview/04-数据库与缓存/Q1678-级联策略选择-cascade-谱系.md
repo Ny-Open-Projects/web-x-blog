@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1678 · 级联策略选择： cascade 谱系
 
-> 难度：★★★☆ | 标签：ORM, 级联
+> 难度：★★★☆ | 标签：ORM，级联
 
 **问**：ORM 的 cascade 和数据库的 ON DELETE CASCADE 是一回事吗？该怎么选？
 
-**答**：不是一回事，管的对象不同。ORM cascade 管「对象图」：save-update 与 merge 是默认行为，delete 让删父连带删子，delete-orphan 让子对象从集合移除即被删除，适合聚合根（订单-明细）整体生命周期；数据库级联管「行」：ON DELETE CASCADE 绕过 ORM 直改也生效，但丢掉了对象级语义与业务钩子。选型原则：聚合内部用 ORM 的 all, delete-orphan,让事件钩子与业务规则有机会介入；跨聚合引用（订单-用户）绝不级联，交给业务层判断；两者同时开在关系上会互相踩，二选一。
+**答**：不是一回事，管的对象不同。ORM cascade 管「对象图」：save-update 与 merge 是默认行为，delete 让删父连带删子，delete-orphan 让子对象从集合移除即被删除，适合聚合根（订单-明细）整体生命周期；数据库级联管「行」：ON DELETE CASCADE 绕过 ORM 直改也生效，但丢掉了对象级语义与业务钩子。选型原则：聚合内部用 ORM 的 all, delete-orphan，让事件钩子与业务规则有机会介入；跨聚合引用（订单-用户）绝不级联，交给业务层判断；两者同时开在关系上会互相踩，二选一。
 
 ```python
 # file: code/04_数据库与缓存/q1678_cascade_choice.py
@@ -89,7 +89,7 @@ if __name__ == "__main__":
 
 **追问**：
 - 大集合删父用 ORM 级联有什么风险？ORM 逐行 DELETE 并逐对象处理事件，十万子对象会很慢，可改 passive_deletes=True 交给 DB 级联或批量删。
-- delete-orphan 误伤的典型场景？把子对象从集合里「挪走换新」却忘了旧对象会直接被 DELETE,业务上以为只是解绑。
+- delete-orphan 误伤的典型场景？把子对象从集合里「挪走换新」却忘了旧对象会直接被 DELETE，业务上以为只是解绑。
 
 ```mermaid
 graph TD

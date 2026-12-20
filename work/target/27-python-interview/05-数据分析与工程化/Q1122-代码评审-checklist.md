@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1122 · 代码评审 checklist
 
-> 难度：★★★☆ | 标签：code review, 协作
+> 难度：★★★☆ | 标签：code review，协作
 
 **问**：review 每次都只看「有没有明显 bug」，怎么让评审有系统性？
 

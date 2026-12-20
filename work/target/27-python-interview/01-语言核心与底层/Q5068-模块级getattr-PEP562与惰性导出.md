@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5068 · 模块级 __getattr__（PEP 562）与惰性导出
+### Q5068 · 模块级 `__getattr__`（PEP 562）与惰性导出
 
-> 难度：★★★★★ | 标签：原理深挖， PEP 562, 惰性导入， import 机制
+> 难度：★★★★★ | 标签：原理深挖， PEP 562，惰性导入， import 机制
 
 **问**：NumPy/Sklearn 的包能 `import numpy` 秒开、首次 `np.linalg` 才加载子模块，还能 `from pkg import X` 触发自定义逻辑。3.7 引入的模块级 `__getattr__`（PEP 562）原理是什么？`__dir__` 和弃用转发怎么配合？有哪些坑？
 

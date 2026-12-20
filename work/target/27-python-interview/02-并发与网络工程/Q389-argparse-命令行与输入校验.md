@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q389 · argparse 命令行与输入校验
 
-> 难度：★★☆ | 标签：argparse, CLI, 输入校验
+> 难度：★★☆ | 标签：argparse, CLI，输入校验
 
 **问**：写一个规范的命令行工具需要哪些要素？如何校验参数？
 
-**答**：argparse 四要素：①位置参数与可选参数(`--verbose`, `type=`);②`choices`/`type` 做第一道校验；③自定义 `type` 函数做语义校验（如端口范围、路径存在）,抛 `argparse.ArgumentTypeError`;④子命令 `add_subparsers` 组织多命令工具。校验原则：边界处 fail-fast,错误信息指明正确用法；交互式输入用 `input()` + 循环重试，并在转换处捕获 ValueError。注意非交互环境（stdin 关闭/管道喂空）`input()` 会抛 EOFError，自动化跑 demo 时应先检测 stdin 是否可用，不可用直接取默认值，别让交互逻辑把脚本挂死。
+**答**：argparse 四要素：①位置参数与可选参数(`--verbose`, `type=`);②`choices`/`type` 做第一道校验；③自定义 `type` 函数做语义校验（如端口范围、路径存在）,抛 `argparse.ArgumentTypeError`;④子命令 `add_subparsers` 组织多命令工具。校验原则：边界处 fail-fast，错误信息指明正确用法；交互式输入用 `input()` + 循环重试，并在转换处捕获 ValueError。注意非交互环境（stdin 关闭/管道喂空）`input()` 会抛 EOFError，自动化跑 demo 时应先检测 stdin 是否可用，不可用直接取默认值，别让交互逻辑把脚本挂死。
 
 ```python
 # file: code/02_并发与网络工程/q389_argparse.py

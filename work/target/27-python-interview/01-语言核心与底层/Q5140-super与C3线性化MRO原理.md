@@ -70,11 +70,11 @@ except TypeError as e:
 
 ## 背诵要点
 
-- super 是「MRO 下一环」不是「父类」；菱形收敛靠全链 super 协作，硬编码 Parent.__init__ 会漏/重初始化。
+- super 是「MRO 下一环」不是「父类」；菱形收敛靠全链 super 协作，硬编码 Parent.`__init__` 会漏/重初始化。
 - C3 保证：子先于父、保持声明顺序、每类一次；`class X(A, B)` 且 B 是 A 子类则 TypeError。
-- 零参 super 依赖编译器注入的 __class__ 单元格与 self，仅在函数体内有效；object.__init__ 拒收多余 kwargs。
+- 零参 super 依赖编译器注入的 `__class__` 单元格与 self，仅在函数体内有效；object.`__init__` 拒收多余 kwargs。
 
 ## 复盘追问
 
 - Mixin 框架如何防御「kw 被上游消费导致下游拿不到」？（提示：命名空间化参数前缀 + 启动期链路自检）
-- 有没有办法在不跑代码的情况下验证 MRO 可满足？（提示：c3 线性化静态计算 + 单元测试固化 __mro__）
+- 有没有办法在不跑代码的情况下验证 MRO 可满足？（提示：c3 线性化静态计算 + 单元测试固化 `__mro__`）

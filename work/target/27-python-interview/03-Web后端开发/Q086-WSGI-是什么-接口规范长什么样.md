@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：请解释 WSGI 协议的作用，并手写一个最小 WSGI application。
 
-**答**：WSGI 是 Python Web 服务器与应用之间的同步调用规范(PEP 3333),它把 HTTP 请求抽象成一个可调用对象：服务器传入 `environ` 字典和 `start_response` 回调，应用返回可迭代字节响应。它的价值在于应用与服务器解耦，Flask/Django 早期都构建在 WSGI 之上。缺点是同步阻塞模型，一个请求占用一个线程，不适合长连接和高并发 IO 场景。
+**答**：WSGI 是 Python Web 服务器与应用之间的同步调用规范(PEP 3333)，它把 HTTP 请求抽象成一个可调用对象：服务器传入 `environ` 字典和 `start_response` 回调，应用返回可迭代字节响应。它的价值在于应用与服务器解耦，Flask/Django 早期都构建在 WSGI 之上。缺点是同步阻塞模型，一个请求占用一个线程，不适合长连接和高并发 IO 场景。
 
 ```python
 # file: code/03_Web后端开发/q086_wsgi_app.py

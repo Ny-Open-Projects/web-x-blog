@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：每个 Python 对象头部有什么？为什么说 CPython 有「三层内存分配」？`sys.getsizeof([])` 返回 56 意味着什么、不包括什么？`tracemalloc` 和 `sys.getsizeof` 什么时候对不上？
 
-**答**：每个对象头部是 `PyObject`:`ob_refcnt`(8 字节)+ `ob_type`(8 字节),容器对象再加 `ob_size`/`_gc_next`/`_gc_prev`（GC 头 16 字节）。分配走三层：小对象（≤512 字节）用 pymalloc 的 arena/pool/block 三级池化（减少 malloc 碎片与系统调用）,大对象直落 `malloc`,再底层是操作系统页。`sys.getsizeof([])` 只统计该对象自身结构（空 list 的表头）,不含元素对象，也不含扩容后已分配的容量，`list` 过度分配（约 1.125 倍增长因子）让 `getsizeof` 与实际分配不符；`tracemalloc` 统计的是 malloc 层面的真实分配总量，含一切，所以两者对不上是常态：排查泄漏用 tracemalloc 快照 diff,估算单对象布局用 getsizeof/ctypes。
+**答**：每个对象头部是 `PyObject`:`ob_refcnt`(8 字节)+ `ob_type`(8 字节)，容器对象再加 `ob_size`/`_gc_next`/`_gc_prev`（GC 头 16 字节）。分配走三层：小对象（≤512 字节）用 pymalloc 的 arena/pool/block 三级池化（减少 malloc 碎片与系统调用）,大对象直落 `malloc`,再底层是操作系统页。`sys.getsizeof([])` 只统计该对象自身结构（空 list 的表头）,不含元素对象，也不含扩容后已分配的容量，`list` 过度分配（约 1.125 倍增长因子）让 `getsizeof` 与实际分配不符；`tracemalloc` 统计的是 malloc 层面的真实分配总量，含一切，所以两者对不上是常态：排查泄漏用 tracemalloc 快照 diff，估算单对象布局用 getsizeof/ctypes。
 
 ```python
 # file: code/01_语言核心与底层/q429_object_layout.py

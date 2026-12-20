@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6502 · PostgreSQL 行级锁矩阵：FOR UPDATE / SKIP LOCKED / NOWAIT
 
-> 难度：★★★ | 标签：PostgreSQL, 锁，并发
+> 难度：★★★ | 标签：PostgreSQL，锁，并发
 
 **问**：三个场景，抢单任务分发、库存扣减、秒杀瞬时冲突，都会碰到行锁。FOR UPDATE、SKIP LOCKED、NOWAIT 三者的语义边界和适用矩阵是什么？选错会发生什么线上事故？
 

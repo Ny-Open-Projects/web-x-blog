@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1070 · Polars lazy 与 DuckDB 组合
 
-> 难度：★★★★ | 标签：Polars, DuckDB, 性能
+> 难度：★★★★ | 标签：Polars, DuckDB，性能
 
 **问**：pandas 之外，现在的「大表轻分析」黄金组合是什么？lazy 到底省在哪？
 
-**答**：两条路线：Polars 的 lazy API 先构建查询计划，执行时做谓词/投影下推与并行化，只物理读取需要的列和行，内存与 CPU 都省；DuckDB 用 SQL 直接查询 CSV/Parquet,零拷贝列读取，交互分析几乎零成本。工程组合：DuckDB 负责「SQL 快查与聚合下推」，结果转 pandas/Polars 做精细加工；定时大批量转换用 Polars lazy 跑批。选型口诀：交互问数用 DuckDB,批量 ETL 用 Polars,pandas 留给生态依赖和最终展示。
+**答**：两条路线：Polars 的 lazy API 先构建查询计划，执行时做谓词/投影下推与并行化，只物理读取需要的列和行，内存与 CPU 都省；DuckDB 用 SQL 直接查询 CSV/Parquet，零拷贝列读取，交互分析几乎零成本。工程组合：DuckDB 负责「SQL 快查与聚合下推」，结果转 pandas/Polars 做精细加工；定时大批量转换用 Polars lazy 跑批。选型口诀：交互问数用 DuckDB，批量 ETL 用 Polars,pandas 留给生态依赖和最终展示。
 
 ```python
 # file: code/05_数据分析与工程化/q1070_lazy_engines.py

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q105 · lifespan 与应用启动/关闭钩子
 
-> 难度：★★☆ | 标签：FastAPI, 生命周期
+> 难度：★★☆ | 标签：FastAPI，生命周期
 
 **问**：FastAPI 推荐的启动/关闭逻辑怎么写？老的 on_event 为什么被弃用？
 
@@ -80,7 +80,7 @@ flowchart TB
 
 - 写法固定：用 `@asynccontextmanager` 定义 `async def lifespan(app: FastAPI)`,yield 前建连接池/预热缓存、yield 后释放，整体传入 `FastAPI(lifespan=lifespan)`。
 - 时机边界：lifespan 是进程级一次性执行，`Depends`(yield)是请求级执行与清理；常驻后台任务在 yield 前 `create_task` 并保存引用，yield 后 `cancel` + `gather` 收场。
-- 坑：多 worker 部署每个 worker 各跑一次 lifespan,定时器之类全局唯一任务会重复执行，必须加分布式锁或挪出应用进程；lifespan 期间不接请求，初始化失败会直接起不来。
+- 坑：多 worker 部署每个 worker 各跑一次 lifespan，定时器之类全局唯一任务会重复执行，必须加分布式锁或挪出应用进程；lifespan 期间不接请求，初始化失败会直接起不来。
 
 ## 复盘追问
 

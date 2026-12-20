@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6117 · psycopg2 到 psycopg3 的驱动演进
 
-> 难度：★★★★☆ | 标签：版本演进， PostgreSQL, 驱动
+> 难度：★★★★☆ | 标签：版本演进， PostgreSQL，驱动
 
 **问**：SQLAlchemy 2.0 时代选 `psycopg2` 还是 `psycopg[binary]`？psycopg3(2022+)相对 psycopg2 改了哪些架构层的东西，连接、参数绑定、COPY、异步？迁移事故常出在哪？
 

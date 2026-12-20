@@ -40,7 +40,7 @@ plan("SELECT * FROM (SELECT user_id, COUNT(*) c FROM orders GROUP BY user_id) t 
 **追问**：
 - 为什么 LIMIT 会阻断合并？合并后外层的过滤、连接都可能改变行的取舍顺序，LIMIT 的语义就不成立了，所以优化器保守物化。
 - 物化什么时候真正变贵？外层过滤没下推进派生表时，临时表要装全量子查询结果再逐行筛；把 WHERE 写进派生表内部或确认条件下推，物化体积能差几个量级。
-- 物化的临时表底层怎么组织？MySQL 物化时会按外层关联列给临时表建 auto_key 加速 JOIN,超过 tmp_table_size 或含大字段就落盘，IO 与体积同步放大。
+- 物化的临时表底层怎么组织？MySQL 物化时会按外层关联列给临时表建 auto_key 加速 JOIN，超过 tmp_table_size 或含大字段就落盘，IO 与体积同步放大。
 - 常见的工程陷阱？把分页排序子查询包成派生表再套一层过滤，以为条件会下推其实没下推；上线前用 EXPLAIN 确认 DERIVED 物化节点，别凭直觉。
 
 ---

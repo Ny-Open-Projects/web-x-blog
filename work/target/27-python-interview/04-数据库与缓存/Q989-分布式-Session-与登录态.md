@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q989 · 分布式 Session 与登录态
 
-> 难度：★★★☆ | 标签：session, 认证
+> 难度：★★★☆ | 标签：session，认证
 
 **问**：多实例部署下 session 怎么存？Redis session 与 JWT 各适合什么场景？
 
-**答**：传统本地 session 在多实例下因负载均衡路由不稳而失效，标准解法是集中存储：session-id 随机生成放 Cookie,会话数据存 Redis(TTL 即过期),所有实例读同一 Redis，无状态应用 + 有状态存储。JWT 是无状态替代：签名令牌自带用户信息，服务端不存，优点零存储、跨服务易传递，缺点无法主动失效（要拉黑名单又回到存储）、payload 泄露可见、续期复杂。选型：需要「强制下线/单点登录互踢/即时吊销」用 Redis session;纯 API、可接受令牌生命周期内不可撤的用 JWT(配短 TTL + refresh token)。安全底线：session-id 高熵随机、Cookie HttpOnly+Secure+SameSite、敏感操作二次校验。
+**答**：传统本地 session 在多实例下因负载均衡路由不稳而失效，标准解法是集中存储：session-id 随机生成放 Cookie，会话数据存 Redis(TTL 即过期)，所有实例读同一 Redis，无状态应用 + 有状态存储。JWT 是无状态替代：签名令牌自带用户信息，服务端不存，优点零存储、跨服务易传递，缺点无法主动失效（要拉黑名单又回到存储）、payload 泄露可见、续期复杂。选型：需要「强制下线/单点登录互踢/即时吊销」用 Redis session；纯 API、可接受令牌生命周期内不可撤的用 JWT(配短 TTL + refresh token)。安全底线：session-id 高熵随机、Cookie HttpOnly+Secure+SameSite、敏感操作二次校验。
 
 ```python
 # file: code/04_数据库与缓存/q989_distributed_session.py

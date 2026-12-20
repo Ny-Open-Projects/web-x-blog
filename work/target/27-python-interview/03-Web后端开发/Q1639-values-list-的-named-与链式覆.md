@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1639 · values_list 的 named 与链式覆盖
 
-> 难度：★★☆☆ | 标签：Django ORM, 查询
+> 难度：★★☆☆ | 标签：Django ORM，查询
 
 **问**：values_list(named=True) 好在哪？QuerySet 链式调用里 values 覆盖有什么坑？
 
-**答**：named=True 返回 namedtuple,既有元组的省内存，又有属性访问的可读性：row.id、row.views 不依赖列顺序，查询字段调整时下游代码不容易静默错位，CSV 导出时表头与取值天然一一对应。链式覆盖的坑：values(id,title).values(id,views) 只有后者生效，前一个投影被整体替换，不是很多人以为的合并字段；把 values 写在循环里逐步累加字段是常见误用，应该一次性给出最终字段列表。还有一处：values_list(作者外键) 拿到的是主键，想要关联对象属性要走双下划线路径 values(author__name)。
+**答**：named=True 返回 namedtuple，既有元组的省内存，又有属性访问的可读性：row.id、row.views 不依赖列顺序，查询字段调整时下游代码不容易静默错位，CSV 导出时表头与取值天然一一对应。链式覆盖的坑：values(id,title).values(id,views) 只有后者生效，前一个投影被整体替换，不是很多人以为的合并字段；把 values 写在循环里逐步累加字段是常见误用，应该一次性给出最终字段列表。还有一处：values_list(作者外键) 拿到的是主键，想要关联对象属性要走双下划线路径 values(author__name)。
 
 ```python
 # file: code/03_Web后端开发/q1639_values_named.py

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q130 · DRF 分页配置与游标分页
 
-> 难度：★★☆ | 标签：DRF, 分页
+> 难度：★★☆ | 标签：DRF，分页
 
 **问**：DRF 有哪几种分页方式？深度分页问题怎么解决？
 
-**答**：内置三种：`PageNumberPagination`(`?page=2&size=10`,实现简单但大偏移量查询慢)、`LimitOffsetPagination`(`?limit=&offset=`,灵活但同样受深分页拖累)、`CursorPagination`（基于游标如 created_at+id,只能顺序翻页但性能稳定，适合信息流）。全局用 `DEFAULT_PAGINATION_CLASS`,也可自定义分页类调整 page_size_query_param、max_page_size 防止拉全量。深分页本质靠「游标 + 索引」或限制最大页码解决。
+**答**：内置三种：`PageNumberPagination`(`?page=2&size=10`,实现简单但大偏移量查询慢)、`LimitOffsetPagination`(`?limit=&offset=`,灵活但同样受深分页拖累)、`CursorPagination`（基于游标如 created_at+id，只能顺序翻页但性能稳定，适合信息流）。全局用 `DEFAULT_PAGINATION_CLASS`,也可自定义分页类调整 page_size_query_param、max_page_size 防止拉全量。深分页本质靠「游标 + 索引」或限制最大页码解决。
 
 ```python
 # file: code/03_Web后端开发/q130_drf_pagination.py
@@ -96,7 +96,7 @@ if __name__ == "__main__":
 
 **追问**：
 - 为什么 CursorPagination 性能稳定？基于有序唯一游标（如 created_at+id）做范围查询，翻页不随 offset 增长变慢；代价是只能顺序翻、不能跳页。
-- 怎么防止 page_size 拉全量？分页类里设 max_page_size,超限强制截断；漏配的接口会被一次循环翻页拖垮。
+- 怎么防止 page_size 拉全量？分页类里设 max_page_size，超限强制截断；漏配的接口会被一次循环翻页拖垮。
 - 深分页的数据库侧解法？延迟关联/游标（见 Q184）,`LIMIT 100000,20` 之前必须先想到游标化改造。
 
 ## 背诵要点

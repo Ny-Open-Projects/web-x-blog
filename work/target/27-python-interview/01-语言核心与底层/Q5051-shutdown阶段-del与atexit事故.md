@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5051 · 解释器关闭阶段 __del__ 与 atexit 事故复盘
+### Q5051 · 解释器关闭阶段 `__del__` 与 atexit 事故复盘
 
-> 难度：★★★★ | 标签：shutdown, atexit, __del__, weakref.finalize, 事故复盘
+> 难度：★★★★ | 标签：shutdown, atexit, `__del__`, weakref.finalize，事故复盘
 
 **问**：一次退出挂死事故：服务收到 SIGTERM 后，日志里出现一堆 `Exception ignored in: <function Conn.__del__>`，有时还卡住不退出。解释器关闭阶段发生了什么？为什么 `__del__` 在关闭时不可靠？生产代码的资源清理应该怎么写？
 

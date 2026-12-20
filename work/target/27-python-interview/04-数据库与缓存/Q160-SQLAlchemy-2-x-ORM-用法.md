@@ -57,7 +57,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- `session.scalars` 和 `session.execute` 的区别？scalars 直接取第一列并返回标量/对象，execute 返回 Row,需要 `row._mapping` 或下标取值。
+- `session.scalars` 和 `session.execute` 的区别？scalars 直接取第一列并返回标量/对象，execute 返回 Row，需要 `row._mapping` 或下标取值。
 - 模型里的 relationship 何时配置？定义一对多/多对多关联与级联时，配合 `selectinload/joinedload` 控制加载方式。
 
 ---

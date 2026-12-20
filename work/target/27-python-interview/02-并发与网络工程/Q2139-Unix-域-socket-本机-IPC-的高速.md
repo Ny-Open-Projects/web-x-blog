@@ -72,7 +72,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) 残留的 socket 文件会怎样？下次 bind 报 EADDRINUSE,服务启动前要检测并确认无人使用后再 unlink。2) 它和 socketpair 差在哪？socketpair 是匿名的、必须由共同祖先进程创建分给双方；unix socket 有名字，无亲缘进程也能连。3) Unix socket 的权限模型怎么用？socket 文件走文件系统权限（目录+文件 mode）:chmod/socket 文件属主控制谁能 connect;与 TCP 的 IP 白名单相比是「文件权限即访问控制」；多容器共享 socket 文件卷时的权限对齐是运维点。4) 残留文件与启动清理的正确姿势？启动时检测存在→确认无活跃使用者（连接尝试或锁文件）→unlink→bind;退出时主动 unlink(atexit/finally);EADDRINUSE 的 Unix socket 版本就是「残留文件」，比 TCP 简单（没有 TIME_WAIT）。5) 生产陷阱？残留 socket 文件没清理（bind 失败）;绝对路径过长（ sockaddr 长度限制，~108 字节）;跨容器忘挂载共享卷；把 Unix socket 当网络服务暴露（只能本机）;unlink 竞态（两个实例同时清理/绑定，要 O_EXCL 锁文件配合）。
+**追问**：1) 残留的 socket 文件会怎样？下次 bind 报 EADDRINUSE，服务启动前要检测并确认无人使用后再 unlink。2) 它和 socketpair 差在哪？socketpair 是匿名的、必须由共同祖先进程创建分给双方；unix socket 有名字，无亲缘进程也能连。3) Unix socket 的权限模型怎么用？socket 文件走文件系统权限（目录+文件 mode）:chmod/socket 文件属主控制谁能 connect；与 TCP 的 IP 白名单相比是「文件权限即访问控制」；多容器共享 socket 文件卷时的权限对齐是运维点。4) 残留文件与启动清理的正确姿势？启动时检测存在→确认无活跃使用者（连接尝试或锁文件）→unlink→bind；退出时主动 unlink(atexit/finally);EADDRINUSE 的 Unix socket 版本就是「残留文件」，比 TCP 简单（没有 TIME_WAIT）。5) 生产陷阱？残留 socket 文件没清理（bind 失败）；绝对路径过长（ sockaddr 长度限制，~108 字节）；跨容器忘挂载共享卷；把 Unix socket 当网络服务暴露（只能本机）;unlink 竞态（两个实例同时清理/绑定，要 O_EXCL 锁文件配合）。
 
 ```mermaid
 sequenceDiagram
@@ -92,7 +92,7 @@ sequenceDiagram
 ## 背诵要点
 
 - AF_UNIX 不走 IP 栈，地址是文件系统路径，少了协议头与路由，权限直接用文件权限表达，不占端口，本机通信的天然首选；asyncio 下 start_unix_server 与 TCP 版 API 完全同构，迁移零成本。
-- 残留套接字文件会让下次 bind 报 EADDRINUSE(比 TCP 简单，没有 TIME_WAIT);正确姿势：启动时检测→确认无活跃使用者→unlink→bind,退出时主动 unlink。
+- 残留套接字文件会让下次 bind 报 EADDRINUSE(比 TCP 简单，没有 TIME_WAIT)；正确姿势：启动时检测→确认无活跃使用者→unlink→bind，退出时主动 unlink。
 - 局限：只能本机，跨容器要挂共享的 socket 文件卷；路径长度限制约 108 字节；与 socketpair 的区别，socketpair 匿名、必须由共同祖先进程创建分给双方，unix socket 有名字、无亲缘进程也能连。
 
 ## 复盘追问

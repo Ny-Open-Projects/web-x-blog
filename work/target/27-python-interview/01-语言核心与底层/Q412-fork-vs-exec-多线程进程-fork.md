@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q412 · fork vs exec:多线程进程 fork 后为什么死锁?
 
-> 难度：★★★★★ | 标签：multiprocessing, fork, 线程
+> 难度：★★★★★ | 标签：multiprocessing, fork，线程
 
 **问**：一个跑了 10 个线程、持有锁的进程 `fork()` 之后，子进程为什么可能永远卡死？`multiprocessing` 各 start method 的默认值是什么？为什么官方推荐 spawn?
 
-**答**：fork 只复制**调用它的那个线程**,其他线程（连同它们持有的锁）凭空消失，但锁的内存状态被原样复制，如果 fork 瞬间某线程正持有 `logging` 的锁或 malloc arena 锁，子进程里这把锁永远无人释放，子进程第一个申请它的线程就永久阻塞。这是「fork + threads」的经典死锁，也是 `os.fork()` 文档警告「多线程程序中 fork 只有 spawn 式安全子集」的原因。`multiprocessing` 的 start method:Linux 默认 `fork`(3.14 起默认改为 `forkserver`,3.12 起对多线程进程 fork 已发 DeprecationWarning),macOS 默认 `spawn`(因为 macOS 的 fork+exec 混合运行时本就不安全),Windows 只有 `spawn`。spawn 重新 import 主模块、开销大但语义干净；forkserver 由单线程桩进程统一 fork,兼顾速度与安全。
+**答**：fork 只复制**调用它的那个线程**,其他线程（连同它们持有的锁）凭空消失，但锁的内存状态被原样复制，如果 fork 瞬间某线程正持有 `logging` 的锁或 malloc arena 锁，子进程里这把锁永远无人释放，子进程第一个申请它的线程就永久阻塞。这是「fork + threads」的经典死锁，也是 `os.fork()` 文档警告「多线程程序中 fork 只有 spawn 式安全子集」的原因。`multiprocessing` 的 start method:Linux 默认 `fork`(3.14 起默认改为 `forkserver`,3.12 起对多线程进程 fork 已发 DeprecationWarning),macOS 默认 `spawn`(因为 macOS 的 fork+exec 混合运行时本就不安全),Windows 只有 `spawn`。spawn 重新 import 主模块、开销大但语义干净；forkserver 由单线程桩进程统一 fork，兼顾速度与安全。
 
 ```python
 # file: code/01_语言核心与底层/q412_fork_threads.py

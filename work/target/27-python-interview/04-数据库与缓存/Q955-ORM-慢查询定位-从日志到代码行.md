@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q955 · ORM 慢查询定位：从日志到代码行
 
-> 难度：★★★★ | 标签：SQLAlchemy, 排查
+> 难度：★★★★ | 标签：SQLAlchemy，排查
 
 **问**：线上接口变慢，怎么定位是哪段 ORM 代码发出的慢 SQL?
 
-**答**：三层定位：一、数据库侧慢日志拿到 SQL 指纹(MySQL slowlog + pt-query-digest);二、应用侧把 SQL 与代码关联，SQLAlchemy 的 before_cursor_execute 事件里可拿到 connection 与语句，配合 `info` 字段或上下文变量记录当前请求路径；更直接的是 echo=True(开发环境)或事件把语句与调用栈快照（traceback.extract_stack 过滤 sqlalchemy 帧）一起打出来，慢 SQL 即刻对应到函数；三、APM(如 OpenTelemetry)自动给每条 SQL 挂 trace,跨服务可见。修复常见三样：N+1 预加载、缺索引、session 里的隐式 autoflush 查询。关键习惯：开发期就开 SQL 计数，别等线上。
+**答**：三层定位：一、数据库侧慢日志拿到 SQL 指纹(MySQL slowlog + pt-query-digest)；二、应用侧把 SQL 与代码关联，SQLAlchemy 的 before_cursor_execute 事件里可拿到 connection 与语句，配合 `info` 字段或上下文变量记录当前请求路径；更直接的是 echo=True(开发环境)或事件把语句与调用栈快照（traceback.extract_stack 过滤 sqlalchemy 帧）一起打出来，慢 SQL 即刻对应到函数；三、APM(如 OpenTelemetry)自动给每条 SQL 挂 trace，跨服务可见。修复常见三样：N+1 预加载、缺索引、session 里的隐式 autoflush 查询。关键习惯：开发期就开 SQL 计数，别等线上。
 
 ```python
 # file: code/04_数据库与缓存/q955_slow_sql_trace.py

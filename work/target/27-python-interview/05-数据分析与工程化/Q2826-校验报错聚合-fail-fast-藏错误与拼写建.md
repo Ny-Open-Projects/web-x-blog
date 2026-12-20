@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：面试官：校验器报了第一个错，用户改完再跑又撞第二个，五轮才改完，怎么破？
 
-**答**：聚合模式，fail-fast 是反模式。同一份问题配置：fail-fast 只报第一个错（$.name 长度 0）,聚合模式一次列全 5 处，$.name、$.workers 类型、$.mode 枚举、$.retry.max_tries 缺失、$.scheduel 未知字段。对未知字段再加 difflib 最近匹配：scheduel 提示「你是不是想写 schedule?」，一个建议省一次来回。经验法则：CI 门禁里的校验器永远聚合，交互式 CLI 可以 fail-fast 但要支持 --all。报错信息本身是 API,报错质量决定用户修复速度，值得像代码一样设计与测试。
+**答**：聚合模式，fail-fast 是反模式。同一份问题配置：fail-fast 只报第一个错（$.name 长度 0）,聚合模式一次列全 5 处，$.name、$.workers 类型、$.mode 枚举、$.retry.max_tries 缺失、$.scheduel 未知字段。对未知字段再加 difflib 最近匹配：scheduel 提示「你是不是想写 schedule?」，一个建议省一次来回。经验法则：CI 门禁里的校验器永远聚合，交互式 CLI 可以 fail-fast 但要支持 --all。报错信息本身是 API，报错质量决定用户修复速度，值得像代码一样设计与测试。
 
 ```python
 # file: code/05_数据分析与工程化/q2826_validate_aggregate.py

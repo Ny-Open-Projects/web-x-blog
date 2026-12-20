@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1263 · 列表 over-allocation:append 的均摊与增长曲线
 
-> 难度：★★★☆☆ | 标签：list, 内存，性能
+> 难度：★★★☆☆ | 标签：list，内存，性能
 
 **问**：list.append 号称均摊 O(1),「均摊」具体是怎么来的？为什么 `list(range(n))` 比 `for + append` 省内存？
 
@@ -33,7 +33,7 @@ if __name__ == "__main__":
     print("append 曲线:扩容间距越来越长,均摊 O(1)")
 ```
 
-**追问**：1) 如何把 list 的余量挤掉？`lst = lst[:]` 或 `list(lst)` 按当前长度重分配一次， shrink 的标准手法；numba/数组场景则应直接换 array(Q496)。2) 增长曲线长什么样？CPython list 按 ~1.125 倍渐进增长（倍率随大小递减）,append 均摊 O(1);已知长度时 list(it) 一次精确分配优于 append 循环。3) 底层 realloc 行为？PyMem_Realloc 尽量原地扩展，失败才迁移拷贝；capacity 是「可容纳」，len 是逻辑长度，getsizeof 反映 capacity 而不是 len。4) 生产陷阱？构建百万级列表用 append 反复 realloc,先 list(range)/推导式；内存敏感场景构建完挤余量；以为 del 元素会缩容（不会，capacity 保留）。
+**追问**：1) 如何把 list 的余量挤掉？`lst = lst[:]` 或 `list(lst)` 按当前长度重分配一次， shrink 的标准手法；numba/数组场景则应直接换 array(Q496)。2) 增长曲线长什么样？CPython list 按 ~1.125 倍渐进增长（倍率随大小递减）,append 均摊 O(1)；已知长度时 list(it) 一次精确分配优于 append 循环。3) 底层 realloc 行为？PyMem_Realloc 尽量原地扩展，失败才迁移拷贝；capacity 是「可容纳」，len 是逻辑长度，getsizeof 反映 capacity 而不是 len。4) 生产陷阱？构建百万级列表用 append 反复 realloc，先 list(range)/推导式；内存敏感场景构建完挤余量；以为 del 元素会缩容（不会，capacity 保留）。
 
 ## 背诵要点
 

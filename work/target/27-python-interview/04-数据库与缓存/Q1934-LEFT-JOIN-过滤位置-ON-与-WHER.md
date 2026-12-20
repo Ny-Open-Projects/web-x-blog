@@ -10,9 +10,9 @@ type: 面试题
 
 > 难度：★★★★ | 标签：SQL, JOIN
 
-**问**：把一个过滤条件从 LEFT JOIN 的 ON 挪到 WHERE, 结果集为什么会变？面试怎么答才完整？
+**问**：把一个过滤条件从 LEFT JOIN 的 ON 挪到 WHERE，结果集为什么会变？面试怎么答才完整？
 
-**答**：对 LEFT JOIN, 右表列的过滤条件写在 ON 里发生在匹配阶段，匹配不上仍保留左表行并把右侧置 NULL, 外连接语义完整；写在 WHERE 里则发生在连接之后，右表行不存在时该列是 NULL, 条件判 UNKNOWN, 整行被删掉， LEFT JOIN 退化成 INNER JOIN。这是静默的，不报错，只丢数据。想找回语义要在 WHERE 里显式放行 IS NULL 行，但只能救回没有订单的用户，只有非 paid 订单的用户仍然消失，口径还是错的。反向需求找无匹配的左表行，正确姿势是过滤放 ON 加 WHERE right.key IS NULL。一句话结论：外连接的右表过滤放 ON, 左表过滤放 WHERE。
+**答**：对 LEFT JOIN，右表列的过滤条件写在 ON 里发生在匹配阶段，匹配不上仍保留左表行并把右侧置 NULL，外连接语义完整；写在 WHERE 里则发生在连接之后，右表行不存在时该列是 NULL，条件判 UNKNOWN，整行被删掉， LEFT JOIN 退化成 INNER JOIN。这是静默的，不报错，只丢数据。想找回语义要在 WHERE 里显式放行 IS NULL 行，但只能救回没有订单的用户，只有非 paid 订单的用户仍然消失，口径还是错的。反向需求找无匹配的左表行，正确姿势是过滤放 ON 加 WHERE right.key IS NULL。一句话结论：外连接的右表过滤放 ON，左表过滤放 WHERE。
 
 ```python
 # file: code/04_数据库与缓存/q1934_left_join_filter.py

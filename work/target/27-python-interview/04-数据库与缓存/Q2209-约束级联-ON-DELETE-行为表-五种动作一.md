@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2209 · 约束级联 ON DELETE 行为表：五种动作一张表
 
-> 难度：★★★★ | 标签：SQL, 外键，级联
+> 难度：★★★★ | 标签：SQL，外键，级联
 
 **问**：把 ON DELETE 的五种动作各自的效果说清楚，NO ACTION 和 RESTRICT 有什么区别？
 
-**答**：CASCADE 子行跟随删除；SET NULL 子行外键置空（列须可空）;SET DEFAULT 置回列默认值（默认值仍须满足外键）;RESTRICT 与 NO ACTION 都会阻止删除父行，区别在检查时机：RESTRICT 是立即检查，不可推迟；NO ACTION 默认也是立即检查，但配 DEFERRABLE INITIALLY DEFERRED 可以推迟到事务提交时检查，从而允许事务内部「先破坏后修复」。所有动作生效前提是 foreign_keys 处于开启状态，SQLite 默认关闭，这是面试与生产都高频翻车的点。选型经验：强归属关系用 CASCADE,解关联用 SET NULL,审计要求高的表拒绝级联、显式走归档流程。
+**答**：CASCADE 子行跟随删除；SET NULL 子行外键置空（列须可空）;SET DEFAULT 置回列默认值（默认值仍须满足外键）;RESTRICT 与 NO ACTION 都会阻止删除父行，区别在检查时机：RESTRICT 是立即检查，不可推迟；NO ACTION 默认也是立即检查，但配 DEFERRABLE INITIALLY DEFERRED 可以推迟到事务提交时检查，从而允许事务内部「先破坏后修复」。所有动作生效前提是 foreign_keys 处于开启状态，SQLite 默认关闭，这是面试与生产都高频翻车的点。选型经验：强归属关系用 CASCADE，解关联用 SET NULL，审计要求高的表拒绝级联、显式走归档流程。
 
 ```python
 # file: code/04_数据库与缓存/q2209_on_delete_matrix.py

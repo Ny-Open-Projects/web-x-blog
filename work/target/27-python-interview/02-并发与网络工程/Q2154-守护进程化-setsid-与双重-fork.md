@@ -8,9 +8,9 @@ type: 面试题
 
 ### Q2154 · 守护进程化：setsid 与双重 fork
 
-> 难度：★★★★ | 标签：daemonize, setsid, 双重 fork
+> 难度：★★★★ | 标签：daemonize, setsid，双重 fork
 
-**问**：把一个脚本变成真正的 daemon,为什么标准动作是 fork 两次加 setsid?
+**问**：把一个脚本变成真正的 daemon，为什么标准动作是 fork 两次加 setsid?
 
 **答**：fork 一加 setsid 让进程自成会话、脱离控制终端；fork 二让孙进程不再担任会话首，会话首才可能重新拿回终端，双重 fork 从结构上断绝这条路。
 
@@ -97,7 +97,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) 现代系统还用双重 fork 吗？有 systemd/launchd 托管后大多不用，但无 init 帮忙的环境（容器内嵌脚本、crontab 长任务）仍是标准手艺。2) daemon 里为什么常调 os.umask?fork 继承的 umask 来自调用者，重设为 022 之类的确定值，避免新建文件权限受环境摆布。3) 双重 fork 的每一步各解决什么？fork1+setsid:新会话、脱离控制终端（SIGHUP 不再来自终端断开）;fork2:daemon 不再是会话首（会话首可能重新拿终端）;之后 chdir('/')、umask 重设、0/1/2 重定向，每步都有明确目的，不是仪式。4) 现代替代方案与适用场景？systemd/launchd 托管（无需自 daemon 化，Type=forking 兼容旧式）;容器里用 tini/编排；双重 fork 仍适用：无 init 环境、crontab 长任务、自研管理器，「有 init 交 init,没 init 自己来」。5) 生产陷阱？fork1 后忘记 setsid(SIGHUP 杀进程);stdin/stdout 没重定向（写 tty 阻塞）;pidfile 没写（管理锚点丢失，Q1612）;umask 没重设（文件权限随环境）;双重 fork 后孤儿误判（孙进程 ppid=1 是正常状态）。
+**追问**：1) 现代系统还用双重 fork 吗？有 systemd/launchd 托管后大多不用，但无 init 帮忙的环境（容器内嵌脚本、crontab 长任务）仍是标准手艺。2) daemon 里为什么常调 os.umask?fork 继承的 umask 来自调用者，重设为 022 之类的确定值，避免新建文件权限受环境摆布。3) 双重 fork 的每一步各解决什么？fork1+setsid:新会话、脱离控制终端（SIGHUP 不再来自终端断开）;fork2:daemon 不再是会话首（会话首可能重新拿终端）；之后 chdir('/')、umask 重设、0/1/2 重定向，每步都有明确目的，不是仪式。4) 现代替代方案与适用场景？systemd/launchd 托管（无需自 daemon 化，Type=forking 兼容旧式）；容器里用 tini/编排；双重 fork 仍适用：无 init 环境、crontab 长任务、自研管理器，「有 init 交 init，没 init 自己来」。5) 生产陷阱？fork1 后忘记 setsid(SIGHUP 杀进程);stdin/stdout 没重定向（写 tty 阻塞）;pidfile 没写（管理锚点丢失，Q1612）;umask 没重设（文件权限随环境）；双重 fork 后孤儿误判（孙进程 ppid=1 是正常状态）。
 
 ```mermaid
 flowchart TD
@@ -116,9 +116,9 @@ flowchart TD
 
 - fork 一加 setsid 让进程自成会话、脱离控制终端；fork 二让孙进程不再担任会话首，会话首才可能重新拿回终端，双重 fork 从结构上断绝这条路；实测孙进程 ppid=1 由 launchd 收养，sid 是中间进程 pid 而非自身 pid。
 - 0/1/2 三个 fd 全部重定向 devnull,stdio 与终端脱钩；中间进程把孙 pid 写入 pidfile 作为管理锚点；SIGTERM 后由收养者收尸，无僵尸残留。
-- 现代替代：有 systemd/launchd 托管大多不用自 daemon 化；双重 fork 仍适用无 init 环境（容器内嵌脚本、crontab 长任务），「有 init 交 init,没 init 自己来」。
+- 现代替代：有 systemd/launchd 托管大多不用自 daemon 化；双重 fork 仍适用无 init 环境（容器内嵌脚本、crontab 长任务），「有 init 交 init，没 init 自己来」。
 
 ## 复盘追问
 
-- daemon 里为什么常调 os.umask?(fork 继承调用者的 umask,重设为 022 等确定值，避免新建文件权限受环境摆布)
+- daemon 里为什么常调 os.umask?(fork 继承调用者的 umask，重设为 022 等确定值，避免新建文件权限受环境摆布)
 - 每一步各解决什么？(fork1+setsid=新会话防 SIGHUP;fork2=不是会话首；chdir('/')+umask+stdio 重定向，每步有明确目的，不是仪式)

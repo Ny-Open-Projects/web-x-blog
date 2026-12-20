@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5503 · TaskGroup 异常聚合的 ExceptionGroup 拆包与部分失败回滚
 
-> 难度：★★★ | 标签：TaskGroup, ExceptionGroup, 回滚
+> 难度：★★★ | 标签：TaskGroup, ExceptionGroup，回滚
 
 **问**：TaskGroup 里 3 个子任务成功 1 个失败，发生什么？怎么在 `except*` 里拆出「哪些输入失败了」并只对成功的部分做回滚？部分失败回滚和「全组取消」怎么区分设计？嵌套 TaskGroup 的异常组会怎样？
 

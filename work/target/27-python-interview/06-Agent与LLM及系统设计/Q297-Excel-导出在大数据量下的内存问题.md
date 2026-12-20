@@ -9,7 +9,7 @@ type: 面试题
 ### Q297 · Excel 导出在大数据量下的内存问题
 > 难度：★★★ | 标签：数据处理，性能
 
-**问**：导出 100 万行 Excel 报 OOM,怎么解决？
+**问**：导出 100 万行 Excel 报 OOM，怎么解决？
 
 **答**：三种手段：一是流式生成，用 openpyxl 的 `write_only` 模式逐行写不回读，并从数据库 `fetchmany` 分批取数；二是控制格式，`xlsxwriter` 的 constant_memory 模式；三是超过一定行数降级为 CSV(Excel 单 sheet 上限约 104 万行)。生成后放对象存储返回下载链接，避免 HTTP 响应超时。
 

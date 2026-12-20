@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：服务端收到 traceparent 头，标准处理流程是什么？非法头怎么办？
 
-**答**：W3C Trace Context 的 traceparent 是 version-traceid-spanid-flags 四段十六进制。服务端入口三步：解析校验（版本 00、id 非全零、长度合规）;合法则沿用上游 trace id、生成自己的 span id,采样标志继承上游；非法或缺失则重新生成 trace id,采样决策由入口服务作出。兜底链要留：没带 traceparent 但带了 X-Request-ID 时，至少把请求 id 串起来，两者都缺才全新生成，完全丢掉用户侧可关联信息是最差体验。下游透传：构造新的 traceparent(同 trace id、新 span id、采样位)加 X-Request-ID 一并发。响应回传是工程加分项：X-Request-ID 与 X-Trace-Id 写回响应头，用户报障贴一个 id 就能全链路定位。错误处理原则：解析失败不抛错，降级为新生成，追踪永远不能破坏业务。
+**答**：W3C Trace Context 的 traceparent 是 version-traceid-spanid-flags 四段十六进制。服务端入口三步：解析校验（版本 00、id 非全零、长度合规）；合法则沿用上游 trace id、生成自己的 span id，采样标志继承上游；非法或缺失则重新生成 trace id，采样决策由入口服务作出。兜底链要留：没带 traceparent 但带了 X-Request-ID 时，至少把请求 id 串起来，两者都缺才全新生成，完全丢掉用户侧可关联信息是最差体验。下游透传：构造新的 traceparent(同 trace id、新 span id、采样位)加 X-Request-ID 一并发。响应回传是工程加分项：X-Request-ID 与 X-Trace-Id 写回响应头，用户报障贴一个 id 就能全链路定位。错误处理原则：解析失败不抛错，降级为新生成，追踪永远不能破坏业务。
 
 ```python
 # file: code/03_Web后端开发/q1923_trace_server.py
@@ -100,7 +100,7 @@ graph LR
 
 ## 背诵要点
 
-- W3C Trace Context 的 traceparent 是 version-traceid-spanid-flags 四段十六进制；服务端入口三步：解析校验（版本 00、id 非全零、长度合规）,合法则沿用上游 trace id 并生成自己的 span id,非法或缺失则重新生成、采样决策由入口服务作出
+- W3C Trace Context 的 traceparent 是 version-traceid-spanid-flags 四段十六进制；服务端入口三步：解析校验（版本 00、id 非全零、长度合规）,合法则沿用上游 trace id 并生成自己的 span id，非法或缺失则重新生成、采样决策由入口服务作出
 - 兜底链要留：没带 traceparent 但带 X-Request-ID 时至少把请求 id 串起来，两者都缺才全新生成；下游透传构造新 traceparent(同 trace id、新 span id、采样位)加 X-Request-ID 一并发
 - 响应回传是工程加分项：X-Request-ID 与 X-Trace-Id 写回响应头，用户报障贴一个 id 就能全链路定位；解析失败不抛错降级为新生成，追踪永远不能破坏业务
 

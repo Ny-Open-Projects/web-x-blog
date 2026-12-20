@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q776 · Django 请求到响应的完整管线
 
-> 难度：★★★★ | 标签：Django, 请求生命周期
+> 难度：★★★★ | 标签：Django，请求生命周期
 
 **问**：从 WSGI handler 进来，一个请求经过哪些环节到响应出去？各层能干预什么？
 
@@ -95,7 +95,7 @@ print("钩子触发顺序:", events)
 
 - 管线：HttpRequest→中间件 call 前半→URL Resolver→process_view→视图→HttpResponse→中间件 call 后半→process_exception→WSGI 输出。
 - 各层职责：中间件管横切（会话、CSRF、压缩）,URLconf 管映射，视图管编排，模板/序列化管呈现。
-- 顺序约束典型：SessionMiddleware 必须在 AuthenticationMiddleware 之前（认证要从 request.session 读用户）;抛 Http404 走异常处理链（会被 process_exception 之后的 handler 与 404 页面渲染处理）,直接返回 404 则是普通响应。
+- 顺序约束典型：SessionMiddleware 必须在 AuthenticationMiddleware 之前（认证要从 request.session 读用户）；抛 Http404 走异常处理链（会被 process_exception 之后的 handler 与 404 页面渲染处理）,直接返回 404 则是普通响应。
 
 ## 复盘追问
 

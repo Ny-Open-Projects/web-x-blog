@@ -54,5 +54,5 @@ if __name__ == "__main__":
 
 ## 复盘追问
 
-- 签名还原靠 __wrapped__ 还是 __signature__?
+- 签名还原靠 `__wrapped__` 还是 `__signature__`?
 - 为什么 `inspect.isfunction` 会判错？

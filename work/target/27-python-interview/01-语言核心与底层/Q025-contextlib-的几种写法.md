@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：如何用 contextlib 快速实现上下文管理器？ExitStack 什么时候用？
 
-**答**：`@contextmanager` 装饰生成器，yield 之前是 `__enter__`,之后是 `__exit__`,yield 值绑定给 as;异常会以生成器内 throw 的形式出现在 yield 处，不捕获就传播。`ExitStack` 用于动态管理不定数量的上下文（文件列表、嵌套锁）,支持回调注册和异常时回滚。还有 `suppress`、`closing` 等小工具。
+**答**：`@contextmanager` 装饰生成器，yield 之前是 `__enter__`,之后是 `__exit__`,yield 值绑定给 as；异常会以生成器内 throw 的形式出现在 yield 处，不捕获就传播。`ExitStack` 用于动态管理不定数量的上下文（文件列表、嵌套锁）,支持回调注册和异常时回滚。还有 `suppress`、`closing` 等小工具。
 
 ```python
 # file: code/01_语言核心与底层/q025_contextlib.py

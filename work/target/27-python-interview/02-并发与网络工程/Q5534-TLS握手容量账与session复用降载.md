@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5534 · TLS 握手的容量账与 session 复用降载
 
-> 难度：★★★★ | 标签：成本工程， TLS, session resumption, 容量规划
+> 难度：★★★★ | 标签：成本工程， TLS, session resumption，容量规划
 
 **问**：TLS 握手到底贵在哪？一次握手折算多少毫秒 CPU？session 复用（session ID / ticket）省掉什么、Python 客户端怎么配置？为什么「短连接 HTTPS 内网调用」是容量事故高发区？
 

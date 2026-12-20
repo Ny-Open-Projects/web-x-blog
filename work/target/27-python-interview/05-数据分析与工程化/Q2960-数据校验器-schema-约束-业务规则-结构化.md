@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：面试官：给你一份入库前的用户表，你怎么把校验做成工程，而不是一堆散落的 if?
 
-**答**：三段式：schema 管字段级约束（类型、必填、范围、正则、长度）,业务规则管 schema 表达不了的跨字段逻辑（例如未成年人需监护人标记）,报告层同时输出行级明细与按字段聚合。实测 6 行样例：通过率 16.67%,按字段聚合 email 2 处、user_id 3 处，按错误码聚合 MISSING 2、RANGE 2、TYPE 1，明细给修复的人，聚合给定优先级的人。一个容易踩的坑是 bool 冒充 int:isinstance(True, int) 为真，类型检查必须显式排除 bool,样例里 user_id=True 就是这样被拦下的。schema 与规则的分工让新增约束不改引擎，新增规则不改 schema。
+**答**：三段式：schema 管字段级约束（类型、必填、范围、正则、长度）,业务规则管 schema 表达不了的跨字段逻辑（例如未成年人需监护人标记）,报告层同时输出行级明细与按字段聚合。实测 6 行样例：通过率 16.67%，按字段聚合 email 2 处、user_id 3 处，按错误码聚合 MISSING 2、RANGE 2、TYPE 1，明细给修复的人，聚合给定优先级的人。一个容易踩的坑是 bool 冒充 int:isinstance(True, int) 为真，类型检查必须显式排除 bool，样例里 user_id=True 就是这样被拦下的。schema 与规则的分工让新增约束不改引擎，新增规则不改 schema。
 
 ```python
 # file: code/05_数据分析与工程化/q2960_schema_validator.py

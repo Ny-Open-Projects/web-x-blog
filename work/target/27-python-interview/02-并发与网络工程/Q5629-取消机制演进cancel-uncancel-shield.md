@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5629 · 取消机制演进：cancel(msg)、uncancel 与取消计数（3.9→3.11→3.12）
 
-> 难度：★★★★☆ | 标签：版本演进， asyncio, 取消语义
+> 难度：★★★★☆ | 标签：版本演进， asyncio，取消语义
 
 **问**：3.11 为什么要给 Task 加 `uncancel()` 和「取消计数」？`Task.uncancel()` 是给业务代码调的吗？`asyncio.shield` 与 `Task.uncancel` 的语义边界在哪？写出「捕获取消后继续收尾」代码的两个版本（旧式 vs 结构化并发）。
 

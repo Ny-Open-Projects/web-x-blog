@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2714 · 非 ASCII 文件名的 RFC 5987 编码
 
-> 难度：★★★☆ | 标签：Content-Disposition, 编码，下载
+> 难度：★★★☆ | 标签：Content-Disposition，编码，下载
 
 **问**：下载中文文件名的文件，浏览器显示乱码或下划线，Content-Disposition 该怎么写？
 
-**答**：filename 头参数最早只支持 ASCII,非 ASCII 必须用 RFC 5987 的 filename* 扩展：`filename*=UTF-8''%E5%AD%A3%E5%BA%A6.pdf`,格式是 charset 后接两个单引号再接百分号编码，空格斜杠引号都不进 safe。兼容写法是两个都给：filename 填 ASCII 兜底名给老客户端，filename* 给现代浏览器，后者优先解析。三条安全纪律：CR/LF 出现在文件名里直接拒绝，防头注入；引号与反斜杠也走 filename* 路径，不塞进引号串；解析端优先 filename*、回退 filename,并按声明的 charset 解码。生成与解析要成对实现并做往返测试，只测生成不测解析的文件名功能一定在某个浏览器上翻车。
+**答**：filename 头参数最早只支持 ASCII，非 ASCII 必须用 RFC 5987 的 filename* 扩展：`filename*=UTF-8''%E5%AD%A3%E5%BA%A6.pdf`,格式是 charset 后接两个单引号再接百分号编码，空格斜杠引号都不进 safe。兼容写法是两个都给：filename 填 ASCII 兜底名给老客户端，filename* 给现代浏览器，后者优先解析。三条安全纪律：CR/LF 出现在文件名里直接拒绝，防头注入；引号与反斜杠也走 filename* 路径，不塞进引号串；解析端优先 filename*、回退 filename，并按声明的 charset 解码。生成与解析要成对实现并做往返测试，只测生成不测解析的文件名功能一定在某个浏览器上翻车。
 
 ```python
 # file: code/03_Web后端开发/q2714_rfc5987_filename.py

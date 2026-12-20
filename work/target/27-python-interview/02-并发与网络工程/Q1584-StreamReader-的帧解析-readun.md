@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1584 · StreamReader 的帧解析：readuntil 与 LimitOverrunError
 
-> 难度：★★★☆ | 标签：StreamReader, 帧解析，异常
+> 难度：★★★☆ | 标签：StreamReader，帧解析，异常
 
 **问**：asyncio 的流上做帧解析，readuntil 碰到超长帧抛 LimitOverrunError 之后，流还能继续用吗？
 
-**答**：能，关键在恢复路径。readuntil(分隔符) 在缓冲区找不到分隔符且超过 limit 时抛 LimitOverrunError,异常带 consumed 属性，已确认的 consumed 字节还在缓冲区，先 await read(consumed) 丢弃，再把残余读到分隔符一并作废，流就继续向前，后续正常帧不丢。readexactly(n) 是另一半：精确读 n 字节，半包会挂起等齐；对端断流时抛 IncompleteReadError,.partial 里是已读到的残包，正好用于断连诊断。三者组合：readuntil 管边界，readexactly 管凑齐，异常对象管残局。
+**答**：能，关键在恢复路径。readuntil(分隔符) 在缓冲区找不到分隔符且超过 limit 时抛 LimitOverrunError，异常带 consumed 属性，已确认的 consumed 字节还在缓冲区，先 await read(consumed) 丢弃，再把残余读到分隔符一并作废，流就继续向前，后续正常帧不丢。readexactly(n) 是另一半：精确读 n 字节，半包会挂起等齐；对端断流时抛 IncompleteReadError,.partial 里是已读到的残包，正好用于断连诊断。三者组合：readuntil 管边界，readexactly 管凑齐，异常对象管残局。
 
 ```python
 # file: code/02_并发与网络工程/q1584_stream_frames.py
@@ -136,15 +136,15 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) limit 设多大合适？略大于最大合法帧：太小误杀合法帧，太大（默认 64KB）会放过恶意超大帧耗内存。2) LimitOverrunError 的恢复路径为什么不能跳过？异常后缓冲区里仍有「已确认的 consumed 字节+残余」，不读掉它们，下一帧解析就从垃圾中间开始；「read(consumed) 丢弃→读到分隔符作废」是把流指针推回正轨的固定动作。3) readexactly 与 IncompleteReadError 怎么配合诊断？对端断流时 partial 告诉你「收到了多少」：半包数量级可推断断点位置；配合字节级日志(Q644)能还原「断在帧头还是帧尾」，异常对象携带的信息就是诊断材料，别只看异常名。4) 生产陷阱？limit 设太小误杀合法帧（慢站点长响应）;把 LimitOverrunError 当致命错误断连（其实可恢复）;readuntil 后忘了流指针已越过分隔符（重复消费）;在 IncompleteReadError 后继续用同一个 reader(流已死)。
+**追问**：1) limit 设多大合适？略大于最大合法帧：太小误杀合法帧，太大（默认 64KB）会放过恶意超大帧耗内存。2) LimitOverrunError 的恢复路径为什么不能跳过？异常后缓冲区里仍有「已确认的 consumed 字节+残余」，不读掉它们，下一帧解析就从垃圾中间开始；「read(consumed) 丢弃→读到分隔符作废」是把流指针推回正轨的固定动作。3) readexactly 与 IncompleteReadError 怎么配合诊断？对端断流时 partial 告诉你「收到了多少」：半包数量级可推断断点位置；配合字节级日志(Q644)能还原「断在帧头还是帧尾」，异常对象携带的信息就是诊断材料，别只看异常名。4) 生产陷阱？limit 设太小误杀合法帧（慢站点长响应）；把 LimitOverrunError 当致命错误断连（其实可恢复）;readuntil 后忘了流指针已越过分隔符（重复消费）；在 IncompleteReadError 后继续用同一个 reader(流已死)。
 
 ---
 
 ## 背诵要点
 
-- readuntil(分隔符):缓冲区找不到分隔符且超 limit 抛 LimitOverrunError,异常带 consumed，恢复路径固定：先 await read(consumed) 丢弃已确认字节，再把残余读到分隔符一并作废，流继续向前，后续正常帧不丢。
+- readuntil(分隔符):缓冲区找不到分隔符且超 limit 抛 LimitOverrunError，异常带 consumed，恢复路径固定：先 await read(consumed) 丢弃已确认字节，再把残余读到分隔符一并作废，流继续向前，后续正常帧不丢。
 - readexactly(n):精确读 n 字节，半包挂起等齐；对端断流抛 IncompleteReadError,.partial 里是已读残包，用于断连诊断。
-- limit 设略大于最大合法帧（太小误杀合法帧，太大放过恶意超大帧耗内存）;三者组合：readuntil 管边界、readexactly 管凑齐、异常对象管残局。
+- limit 设略大于最大合法帧（太小误杀合法帧，太大放过恶意超大帧耗内存）；三者组合：readuntil 管边界、readexactly 管凑齐、异常对象管残局。
 
 ## 复盘追问
 

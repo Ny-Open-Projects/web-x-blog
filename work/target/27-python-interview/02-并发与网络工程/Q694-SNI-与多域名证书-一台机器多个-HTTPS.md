@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q694 · SNI 与多域名证书：一台机器多个 HTTPS 站点
 
-> 难度：★★★★ | 标签：SNI, 多域名， TLS
+> 难度：★★★★ | 标签：SNI，多域名， TLS
 
 **问**：一个 IP 上托管多个 HTTPS 站点，证书怎么选？SNI 在哪一步起作用？
 
@@ -137,15 +137,15 @@ if __name__ == "__main__":
         l.close()
 ```
 
-**追问**：1) CDN 是怎么用 SNI 的？CDN 边缘节点持有多租户证书池，按 SNI 动态选证书；客户自带证书时节点加载客户的证书，同一 IP 服务成千上万个 HTTPS 域名，这就是 SNI 的商业价值。2) sni_callback 实现的要点与坑？按 server_name 返回对应 SSLContext,返回 None 用默认；macOS LibreSSL 构建下 sni_callback 会 TypeError(demo 已踩),生产统一 Linux OpenSSL 并做平台分支。3) 无 SNI 场景怎么办？直连 IP 无 SNI:用带 IP SAN 的单证书；老客户端不支持 SNI 拿默认证书校验失败（升级客户端或独立 IP）;ECH(加密 SNI)是新方向，会改变中间件的可见性。4) 生产陷阱？证书池缺默认证书，无 SNI 握手直接失败；SNI 域名与证书 SAN 不匹配，部分客户端挂；CDN 自管证书模式下边缘证书更新不同步，新旧证书混杂。
+**追问**：1) CDN 是怎么用 SNI 的？CDN 边缘节点持有多租户证书池，按 SNI 动态选证书；客户自带证书时节点加载客户的证书，同一 IP 服务成千上万个 HTTPS 域名，这就是 SNI 的商业价值。2) sni_callback 实现的要点与坑？按 server_name 返回对应 SSLContext，返回 None 用默认；macOS LibreSSL 构建下 sni_callback 会 TypeError(demo 已踩)，生产统一 Linux OpenSSL 并做平台分支。3) 无 SNI 场景怎么办？直连 IP 无 SNI:用带 IP SAN 的单证书；老客户端不支持 SNI 拿默认证书校验失败（升级客户端或独立 IP）;ECH(加密 SNI)是新方向，会改变中间件的可见性。4) 生产陷阱？证书池缺默认证书，无 SNI 握手直接失败；SNI 域名与证书 SAN 不匹配，部分客户端挂；CDN 自管证书模式下边缘证书更新不同步，新旧证书混杂。
 
 ---
 
 ## 背诵要点
 
-- TLS 握手 ClientHello 带 SNI(server_name)扩展表明访问域名，服务端据此选证书：Python 用 SSLContext.sni_callback 按 server_name 返回对应 SSLContext,返回 None 用默认证书。
+- TLS 握手 ClientHello 带 SNI(server_name)扩展表明访问域名，服务端据此选证书：Python 用 SSLContext.sni_callback 按 server_name 返回对应 SSLContext，返回 None 用默认证书。
 - 客户端通过 wrap_socket(server_hostname=...) 发送 SNI 并做主机名校验；SNI 只能是域名，直连 IP 无 SNI(IP 站点用带 IP SAN 的单证书)。
-- 环境坑：macOS LibreSSL 构建的 sni_callback 返回 SSLContext 会 TypeError,需按 ssl.OPENSSL_VERSION 探测降级；CDN 边缘节点靠 SNI 动态选证书服务成千上万个 HTTPS 域名。
+- 环境坑：macOS LibreSSL 构建的 sni_callback 返回 SSLContext 会 TypeError，需按 ssl.OPENSSL_VERSION 探测降级；CDN 边缘节点靠 SNI 动态选证书服务成千上万个 HTTPS 域名。
 
 ## 复盘追问
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2210 · 乐观并发与 rowcount: 冲突信号藏在影响行数里
 
-> 难度：★★★☆ | 标签：SQL, 并发控制
+> 难度：★★★☆ | 标签：SQL，并发控制
 
-**问**：为什么乐观锁必须看 UPDATE 的 rowcount,而不是先 SELECT 再判断？
+**问**：为什么乐观锁必须看 UPDATE 的 rowcount，而不是先 SELECT 再判断？
 
-**答**：乐观锁的判定期望值写在 WHERE 里(AND version=?),数据库原子地完成「比较并更新」，rowcount 为 0 就说明版本已被别人改走，更新被安全拒绝；而「先 SELECT 再 UPDATE 无条件写」两个动作之间存在窗口，是典型的丢失更新。rowcount 的口径也有讲究：SQLite 的 rowcount 是真实被修改的行数；MySQL 默认返回「被修改」行数，值未变化时返回 0,客户端开启 CLIENT_FOUND_ROWS 后返回「被匹配」行数，同一个 SQL 两种口径，做冲突检测必须用「被修改」口径并把这一点写进约定。重试循环的标准姿势：rowcount 为 0 时重读最新版本、重放业务判断、再试，超过上限转人工或队列。
+**答**：乐观锁的判定期望值写在 WHERE 里(AND version=?)，数据库原子地完成「比较并更新」，rowcount 为 0 就说明版本已被别人改走，更新被安全拒绝；而「先 SELECT 再 UPDATE 无条件写」两个动作之间存在窗口，是典型的丢失更新。rowcount 的口径也有讲究：SQLite 的 rowcount 是真实被修改的行数；MySQL 默认返回「被修改」行数，值未变化时返回 0，客户端开启 CLIENT_FOUND_ROWS 后返回「被匹配」行数，同一个 SQL 两种口径，做冲突检测必须用「被修改」口径并把这一点写进约定。重试循环的标准姿势：rowcount 为 0 时重读最新版本、重放业务判断、再试，超过上限转人工或队列。
 
 ```python
 # file: code/04_数据库与缓存/q2210_rowcount_optimistic.py
@@ -49,7 +49,7 @@ print("rowcount 是并发下的冲突信号, 匹配行数与修改行数口径�
 ```
 
 **追问**：
-- ORM 里怎么拿这个信号？ SQLAlchemy 的 session.execute 返回 CursorResult.rowcount,批量 upsert 则要用 returning 或分支统计，不能只看总行数。
+- ORM 里怎么拿这个信号？ SQLAlchemy 的 session.execute 返回 CursorResult.rowcount，批量 upsert 则要用 returning 或分支统计，不能只看总行数。
 - rowcount 不可靠的场景？批量 DML 之外的驱动差异、UPDATE 值未变的口径差、以及某些中间件改写 SQL 后的影响行数，关键链路要用 conn.total_changes 或显式版本表兜底。
 
 ---

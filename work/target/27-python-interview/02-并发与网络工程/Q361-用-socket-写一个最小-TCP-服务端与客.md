@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：请用标准库 socket 手写一个最小的 TCP echo 服务端和客户端，并说明每一步系统调用的含义。
 
-**答**：服务端流程是 `socket → bind → listen → accept`,客户端是 `socket → connect`。`bind` 绑定地址端口，`listen` 把套接字转为被动监听（ backlog 是半连接/全连接队列长度）,`accept` 阻塞直到有连接到来返回新的 conn 套接字，后续读写都在 conn 上进行。收发的是 bytes,记得 `sendall` 保证发完、`recv(bufsize)` 指定单次上限。
+**答**：服务端流程是 `socket → bind → listen → accept`,客户端是 `socket → connect`。`bind` 绑定地址端口，`listen` 把套接字转为被动监听（ backlog 是半连接/全连接队列长度）,`accept` 阻塞直到有连接到来返回新的 conn 套接字，后续读写都在 conn 上进行。收发的是 bytes，记得 `sendall` 保证发完、`recv(bufsize)` 指定单次上限。
 
 ```python
 # file: code/02_并发与网络工程/q361_tcp_echo.py

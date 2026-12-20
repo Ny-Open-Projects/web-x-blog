@@ -8,19 +8,19 @@ type: 面试题
 
 ### Q2130 · asend 交互式协程：向异步生成器注入值
 
-> 难度：★★★ | 标签：asend, 异步生成器，会话
+> 难度：★★★ | 标签：asend，异步生成器，会话
 
 **问**：异步生成器只能往外吐数据吗？能不能把调用方的输入「喂」进去参与计算？
 
 **答**：能，asend(v) 把 v 传给当前挂起的 yield 表达式，生成器从单向管道变成双向会话对象。
 
-- 首次必须 asend(None) 启动，非 None 启动抛 TypeError,实测确认；
+- 首次必须 asend(None) 启动，非 None 启动抛 TypeError，实测确认；
 
 - 会话里调用方连发三个值，生成器吐出滚动个数与均值；
 
 - 内部 return 以 StopAsyncIteration 呈现，哨兵模式干净收场；
 
-- 结束后再 asend 同样 StopAsyncIteration,会话不可复活。
+- 结束后再 asend 同样 StopAsyncIteration，会话不可复活。
 
 ```python
 # file: code/02_并发与网络工程/q2130_asend_interactive.py
@@ -79,17 +79,17 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) 这和直接写一个 async 类有什么区别？asend 把控制流写成了「挂起点」，暂停时零开销且天然支持取消传播，适合流式协议的请求应答对。2) asend 与 async for 能混用吗？能，async for 等价于不断 anext,注入值得用显式 asend,两者别在同一个生成器上混着驱动。3) asend 的「挂起点」语义为什么适合流式协议？生成器在 yield 处暂停，asend 注入请求→生成器产出响应→再暂停：请求-应答对的全部状态都在生成器帧里，无需类字段；暂停时零开销（不占线程/事件循环）且取消沿 await 传播，双向会话的最小封装。4) asend 与 async for 的混用禁忌？async for 内部 anext=asend(None),与显式 asend(值) 混着驱动会让「注入值」落在错误的挂起点；同一生成器一种驱动方式；包装层（类）可以统一两种入口。5) 生产陷阱？首次 asend 非 None(TypeError);StopAsyncIteration 后再 asend(会话不可复活);把生成器跨任务共享（两个驱动者交错 asend,状态错乱）;return 值误解（在 StopIteration/StopAsyncIteration 的 value 属性里，不是返回值）。
+**追问**：1) 这和直接写一个 async 类有什么区别？asend 把控制流写成了「挂起点」，暂停时零开销且天然支持取消传播，适合流式协议的请求应答对。2) asend 与 async for 能混用吗？能，async for 等价于不断 anext，注入值得用显式 asend，两者别在同一个生成器上混着驱动。3) asend 的「挂起点」语义为什么适合流式协议？生成器在 yield 处暂停，asend 注入请求→生成器产出响应→再暂停：请求-应答对的全部状态都在生成器帧里，无需类字段；暂停时零开销（不占线程/事件循环）且取消沿 await 传播，双向会话的最小封装。4) asend 与 async for 的混用禁忌？async for 内部 anext=asend(None)，与显式 asend(值) 混着驱动会让「注入值」落在错误的挂起点；同一生成器一种驱动方式；包装层（类）可以统一两种入口。5) 生产陷阱？首次 asend 非 None(TypeError);StopAsyncIteration 后再 asend(会话不可复活)；把生成器跨任务共享（两个驱动者交错 asend，状态错乱）;return 值误解（在 StopIteration/StopAsyncIteration 的 value 属性里，不是返回值）。
 
 ---
 
 ## 背诵要点
 
 - asend(v) 把 v 传给当前挂起的 yield 表达式，生成器从单向管道变成双向会话对象；首次必须 asend(None) 启动，非 None 启动抛 TypeError。
-- 内部 return 以 StopAsyncIteration 呈现（哨兵模式收场）;结束后再 asend 同样 StopAsyncIteration,会话不可复活。
+- 内部 return 以 StopAsyncIteration 呈现（哨兵模式收场）；结束后再 asend 同样 StopAsyncIteration，会话不可复活。
 - asend 的「挂起点」语义适合流式协议的请求-应答对：全部状态都在生成器帧里，暂停时零开销（不占线程/事件循环）,取消沿 await 传播。
 
 ## 复盘追问
 
 - 与直接写一个 async 类有什么区别？（控制流写成挂起点，暂停零开销+天然取消传播）
-- asend 与 async for 能混用吗？(async for 内部 anext=asend(None),与显式 asend(值) 混驱会让注入值落在错误挂起点，同一生成器一种驱动方式)
+- asend 与 async for 能混用吗？(async for 内部 anext=asend(None)，与显式 asend(值) 混驱会让注入值落在错误挂起点，同一生成器一种驱动方式)

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q322 · 大文件分块读取 chunksize
 
-> 难度：★★★ | 标签：pandas, 大文件
+> 难度：★★★ | 标签：pandas，大文件
 
 **问**：CSV 有 20GB 读不进内存怎么办？说明 chunksize 分块处理的模式。
 
-**答**：用 `pd.read_csv(..., chunksize=n)` 返回迭代器，每个 chunk 是独立 DataFrame,循环中做「过滤 + 聚合」再合并部分结果，这是典型的 map-reduce 单机模式；配合 usecols 只读必要列、dtype 显式指定可进一步压内存。注意：跨 chunk 的去重、排序、join 不能简单分块，需要全局键或改用数据库/Polars/DuckDB。分块读取还应记录已处理的行号，便于失败重跑。
+**答**：用 `pd.read_csv(..., chunksize=n)` 返回迭代器，每个 chunk 是独立 DataFrame，循环中做「过滤 + 聚合」再合并部分结果，这是典型的 map-reduce 单机模式；配合 usecols 只读必要列、dtype 显式指定可进一步压内存。注意：跨 chunk 的去重、排序、join 不能简单分块，需要全局键或改用数据库/Polars/DuckDB。分块读取还应记录已处理的行号，便于失败重跑。
 
 ```python
 # file: code/05_数据分析与工程化/q322_chunk_read.py

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q174 · 分布式锁的续期与 Redlock 讨论
 
-> 难度：★★★★ | 标签：Redis, 分布式锁
+> 难度：★★★★ | 标签：Redis，分布式锁
 
 **问**：持锁任务执行时间不可控怎么办？了解 Redlock 吗，有什么争议？
 
-**答**：用看门狗：后台线程定期（如 TTL/3）用 Lua 检查 value 后延长 PX,任务结束停止续期。Redlock 是向 N 个独立 Redis 实例依次加锁、多数成功且耗时小于 TTL 才算获得，旨在应对单实例故障时的锁安全性；争议在于 Martin Kleppmann 指出依赖时钟与进程暂停不可靠，关键业务建议用 fencing token(递增令牌)或改用 ZooKeeper/etcd 这类共识系统。
+**答**：用看门狗：后台线程定期（如 TTL/3）用 Lua 检查 value 后延长 PX，任务结束停止续期。Redlock 是向 N 个独立 Redis 实例依次加锁、多数成功且耗时小于 TTL 才算获得，旨在应对单实例故障时的锁安全性；争议在于 Martin Kleppmann 指出依赖时钟与进程暂停不可靠，关键业务建议用 fencing token(递增令牌)或改用 ZooKeeper/etcd 这类共识系统。
 
 ```python
 # file: code/04_数据库与缓存/q174_lock_watchdog.py

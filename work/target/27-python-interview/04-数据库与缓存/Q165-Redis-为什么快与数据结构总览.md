@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q165 · Redis 为什么快与数据结构总览
 
-> 难度：★★★ | 标签：Redis, 数据结构
+> 难度：★★★ | 标签：Redis，数据结构
 
 **问**：Redis 为什么这么快？它常用的数据结构有哪些？
 
-**答**：快的原因：纯内存操作、单线程命令执行避免锁与上下文切换（6.0 后网络 IO 多线程但命令仍单线程）、IO 多路复用 epoll、高效数据结构（SDS 跳表 ziplist/listpack 等）。常用结构：String/Hash/List/Set/ZSet,另有 BitMap、HyperLogLog、GEO、Stream。选型要看业务语义：计数用 String 的 INCR,排行榜用 ZSet,标签交集聚合用 Set。
+**答**：快的原因：纯内存操作、单线程命令执行避免锁与上下文切换（6.0 后网络 IO 多线程但命令仍单线程）、IO 多路复用 epoll、高效数据结构（SDS 跳表 ziplist/listpack 等）。常用结构：String/Hash/List/Set/ZSet，另有 BitMap、HyperLogLog、GEO、Stream。选型要看业务语义：计数用 String 的 INCR，排行榜用 ZSet，标签交集聚合用 Set。
 
 ```mermaid
 flowchart TD
@@ -53,8 +53,8 @@ else:
 ```
 
 **追问**：
-- ZSet 底层实现？元素少用 listpack,多时 skiplist + dict 双结构，支持 O(logN) 插入与 O(1) 查分。
-- 单线程为什么还快？瓶颈在内存与网络而非 CPU,单线程省去锁竞争；大 key 或慢命令会阻塞，要避免。
+- ZSet 底层实现？元素少用 listpack，多时 skiplist + dict 双结构，支持 O(logN) 插入与 O(1) 查分。
+- 单线程为什么还快？瓶颈在内存与网络而非 CPU，单线程省去锁竞争；大 key 或慢命令会阻塞，要避免。
 
 ---
 

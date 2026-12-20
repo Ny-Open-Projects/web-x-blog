@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5609 · asyncio.Future 与 concurrent.futures.Future 差异原理
 
-> 难度：★★★★☆ | 标签：原理深挖， Future, 跨界
+> 难度：★★★★☆ | 标签：原理深挖， Future，跨界
 
 **问**：名字都叫 Future，`asyncio.Future` 和 `concurrent.futures.Future` 能混用吗？桥在哪、坑在哪？
 

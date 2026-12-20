@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q967 · 大 key 扫描与拆分
 
-> 难度：★★★★ | 标签：Redis, 大 key
+> 难度：★★★★ | 标签：Redis，大 key
 
 **问**：什么是大 key?怎么发现？怎么拆分和删除而不阻塞线上？
 
-**答**：大 key 指 value 过大（如几百万元素的 hash/list、几 MB 的 string）,危害是读写慢、阻塞单线程、主从同步与迁移卡顿、内存倾斜。发现手段：`redis-cli --bigkeys`（采样）、SCAN 全量分析内存、RDB 离线分析工具。治理三板斧：一、拆分，hash 按 field 哈希分成 N 个子键(field->field%N),list 按时间分段；二、压缩与瘦身，value 序列化压缩、过期字段清理；三、异步删除，4.0+ 用 UNLINK(后台线程回收)代替 DEL,大批量用 SCAN 分批删除，严禁直接 DEL 千万元素 key。写路径设计阶段就该限制单 key 规模，是「设计问题」不是「清理问题」。
+**答**：大 key 指 value 过大（如几百万元素的 hash/list、几 MB 的 string）,危害是读写慢、阻塞单线程、主从同步与迁移卡顿、内存倾斜。发现手段：`redis-cli --bigkeys`（采样）、SCAN 全量分析内存、RDB 离线分析工具。治理三板斧：一、拆分，hash 按 field 哈希分成 N 个子键(field->field%N),list 按时间分段；二、压缩与瘦身，value 序列化压缩、过期字段清理；三、异步删除，4.0+ 用 UNLINK(后台线程回收)代替 DEL，大批量用 SCAN 分批删除，严禁直接 DEL 千万元素 key。写路径设计阶段就该限制单 key 规模，是「设计问题」不是「清理问题」。
 
 ```python
 # file: code/04_数据库与缓存/q967_big_key_scan.py

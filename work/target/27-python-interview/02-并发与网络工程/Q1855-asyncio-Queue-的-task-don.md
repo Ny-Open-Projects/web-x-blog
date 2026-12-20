@@ -8,19 +8,19 @@ type: 面试题
 
 ### Q1855 · asyncio.Queue 的 task_done/join:精确排空靠计数
 
-> 难度：★★☆ | 标签：asyncio.Queue, task_done, 排空
+> 难度：★★☆ | 标签：asyncio.Queue, task_done，排空
 
 **问**：生产者放完数据后，怎么确定消费者把队列 '全部处理完' 而不只是 '取完了'?
 
-**答**：queue.join() 等的是未完成计数归零：每次 put 计数加一，每次 task_done 减一，归零意味着 '取走且处理完',这正是 join 与 '队列空了' 的本质区别。
+**答**：queue.join() 等的是未完成计数归零：每次 put 计数加一，每次 task_done 减一，归零意味着 '取走且处理完'，这正是 join 与 '队列空了' 的本质区别。
 
 - 标准排空三步：put 全部、await q.join()、然后 cancel 还堵在 get() 上的 worker 并 gather 收尸；
 
-- 纪律是每个 get 配对恰好一次 task_done,多调少调都会让计数永久失真；
+- 纪律是每个 get 配对恰好一次 task_done，多调少调都会让计数永久失真；
 
 - 演示二十四条数据三个 worker,join 在所有 task_done 后返回，取消 worker 收尾，一条不丢。
 
-注意顺序：必须先 join 再 cancel,反过来取消时队列里可能还有未处理数据。
+注意顺序：必须先 join 再 cancel，反过来取消时队列里可能还有未处理数据。
 
 ```python
 # file: code/02_并发与网络工程/q1855_queue_join_drain.py
@@ -76,7 +76,7 @@ if __name__ == "__main__":
 
 ## 背诵要点
 
-- join 等的是未完成计数归零：每次 put 计数加一，每次 task_done 减一，归零=「取走且处理完」，这是 join 与「队列空了」的本质区别；纪律是每个 get 配对恰好一次 task_done,多调少调计数永久失真。
+- join 等的是未完成计数归零：每次 put 计数加一，每次 task_done 减一，归零=「取走且处理完」，这是 join 与「队列空了」的本质区别；纪律是每个 get 配对恰好一次 task_done，多调少调计数永久失真。
 - 标准排空三步：put 全部 → await q.join() → cancel 还堵在 get() 上的 worker 并 gather 收尸，次序即正确性：先 cancel 再 join 会打断在处理的数据。
 - worker 内部若已 get 到数据正在处理，取消会打断处理；严谨排空都是 join 完成后再收 worker;「cancel 后 gather 收尸」让 worker 的 finally(task_done 补账)执行。
 

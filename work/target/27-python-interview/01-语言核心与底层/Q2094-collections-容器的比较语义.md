@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2094 · collections 容器的比较语义
 
-> 难度：★★★☆☆ | 标签：collections, 比较语义，版本差异
+> 难度：★★★☆☆ | 标签：collections，比较语义，版本差异
 
 **问**：namedtuple、deque、Counter 的 == 各自按什么规则比？有什么版本坑？
 
-**答**：三个容器三套规则。namedtuple 继承 tuple 的相等性：按位置逐元素比，**字段名与类型不参与**：Point(1, 2) == Vec(1, 2) == (1, 2) 全为 True,这是「结构相等」的取舍，要类型敏感得自己写 __eq__ 先比 type（或者直接用 dataclass，它默认生成的 `__eq__` 第一行就是同类检查）。deque 按序列内容比较，但类型门禁存在：deque([1,2,3]) == [1,2,3] 是 False。Counter 在 3.9 沿用 dict 语义，零计数条目参与比较，Counter(a=2, b=0) != Counter(a=2),与普通 dict 比也不等；3.10 起才把缺失视为零计数并补齐 <、<= 等多重集合比较，demo 用版本守卫展示了两种行为。跨版本库代码里对 Counter 做相等判断前，先想清楚要的是 dict 语义还是多重集语义。
+**答**：三个容器三套规则。namedtuple 继承 tuple 的相等性：按位置逐元素比，**字段名与类型不参与**：Point(1, 2) == Vec(1, 2) == (1, 2) 全为 True，这是「结构相等」的取舍，要类型敏感得自己写 `__eq__` 先比 type（或者直接用 dataclass，它默认生成的 `__eq__` 第一行就是同类检查）。deque 按序列内容比较，但类型门禁存在：deque([1,2,3]) == [1,2,3] 是 False。Counter 在 3.9 沿用 dict 语义，零计数条目参与比较，Counter(a=2, b=0) != Counter(a=2)，与普通 dict 比也不等；3.10 起才把缺失视为零计数并补齐 <、<= 等多重集合比较，demo 用版本守卫展示了两种行为。跨版本库代码里对 Counter 做相等判断前，先想清楚要的是 dict 语义还是多重集语义。
 
 ```python
 # file: code/01_语言核心与底层/q2094_collections_compare.py
@@ -69,7 +69,7 @@ if __name__ == "__main__":
     print("按 dict 语义比(3.9 行为):", dict(c1) == dict(c2), "| Counter 与 dict:", c1 == {"a": 2})
 ```
 
-**追问**：1) 为什么 namedtuple 不按类型比较？它直接继承 tuple 相等性，类型只是工厂产物；想要类型敏感怎么办？自定义 __eq__ 先比对 type 再比字段，或者换成 dataclass——它默认的 `__eq__` 就带同类检查（不同类直接返回 NotImplemented）。2) 各容器的比较语义？dict 按键值对（顺序无关）；Counter 3.10+ 按多重集（缺失视为零计数）；list/tuple 按位置；frozenset 按集合；Counter(a=1,b=2)==Counter(b=2,a=1) 为 True。3) 类型不敏感的放大效应？Point(1,2) == (1,2) 为 True 让「类型收窄」失效；跨类型相等混入 set/dict 造成隐性覆盖（Q539 的 True/1 同源问题）。4) 生产陷阱？把 namedtuple 当成类型敏感（Point(1,2) == Vec(1,2) 为 True，跨类实例混进 dict/set 会互相覆盖）；Counter 与 dict 互比；比较语义没写进文档。
+**追问**：1) 为什么 namedtuple 不按类型比较？它直接继承 tuple 相等性，类型只是工厂产物；想要类型敏感怎么办？自定义 `__eq__` 先比对 type 再比字段，或者换成 dataclass——它默认的 `__eq__` 就带同类检查（不同类直接返回 NotImplemented）。2) 各容器的比较语义？dict 按键值对（顺序无关）；Counter 3.10+ 按多重集（缺失视为零计数）；list/tuple 按位置；frozenset 按集合；Counter(a=1,b=2)==Counter(b=2,a=1) 为 True。3) 类型不敏感的放大效应？Point(1,2) == (1,2) 为 True 让「类型收窄」失效；跨类型相等混入 set/dict 造成隐性覆盖（Q539 的 True/1 同源问题）。4) 生产陷阱？把 namedtuple 当成类型敏感（Point(1,2) == Vec(1,2) 为 True，跨类实例混进 dict/set 会互相覆盖）；Counter 与 dict 互比；比较语义没写进文档。
 
 ```mermaid
 flowchart TD
@@ -80,7 +80,7 @@ flowchart TD
 ```
 
 ## 背诵要点
-- namedtuple 相等性按位置逐元素比、字段名与类型不参与，Point(1, 2) == Vec(1, 2) == (1, 2) 全 True（要类型敏感自己写 __eq__，或用 dataclass：默认 `__eq__` 已做同类检查）；deque 按序列内容比但有类型门禁。
+- namedtuple 相等性按位置逐元素比、字段名与类型不参与，Point(1, 2) == Vec(1, 2) == (1, 2) 全 True（要类型敏感自己写 `__eq__`，或用 dataclass：默认 `__eq__` 已做同类检查）；deque 按序列内容比但有类型门禁。
 - Counter 在 3.9 沿用 dict 语义，零计数条目参与比较，Counter(a=2, b=0) != Counter(a=2)，与普通 dict 比也不等；3.10 起才把缺失视为零计数并补齐 <、<= 等多重集合比较（3.9 没有 Counter 的 < 比较，TypeError）。
 - 跨版本库代码里对 Counter 做相等判断前，先想清楚要的是 dict 语义还是多重集语义；类型不敏感的放大效应，Point(1,2) == (1,2) 让「类型收窄」失效，跨类型相等混入 set/dict 造成隐性覆盖（Q539 的 True/1 同源）。
 

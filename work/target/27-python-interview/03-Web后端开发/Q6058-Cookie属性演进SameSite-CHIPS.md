@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6058 · Cookie 属性演进：SameSite 与三方 Cookie 治理
 
-> 难度：★★★ | 标签：Cookie, SameSite, CHIPS, Secure, HttpOnly, 版本演进
+> 难度：★★★ | 标签：Cookie, SameSite, CHIPS, Secure, HttpOnly，版本演进
 
 **问**：支付回调后用户「掉登录」，一部分浏览器有、一部分没有。Cookie 的 SameSite 语义是怎么演进的？Lax/Strict/None 的边界在哪？三方 Cookie 淘汰（CHIPS 分区）对嵌入场景意味着什么？
 

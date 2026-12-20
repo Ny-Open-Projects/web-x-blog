@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：`makemigrations` 和 `migrate` 的区别是什么？迁移冲突怎么处理？
 
-**答**：`makemigrations` 把 models.py 的变更生成为迁移文件（版本化的 schema diff,存于 app/migrations/）,`migrate` 把未应用的迁移按依赖顺序写入数据库并记录在 django_migrations 表；`sqlmigrate` 可预览 SQL,`showmigrations` 查看状态。多人协作产生的分支迁移冲突，用 `makemigrations --merge` 合并或 rebase 后重新生成；危险操作（删列）应先确认无引用，`--fake` 只改记录不动表，慎用。
+**答**：`makemigrations` 把 models.py 的变更生成为迁移文件（版本化的 schema diff，存于 app/migrations/）,`migrate` 把未应用的迁移按依赖顺序写入数据库并记录在 django_migrations 表；`sqlmigrate` 可预览 SQL,`showmigrations` 查看状态。多人协作产生的分支迁移冲突，用 `makemigrations --merge` 合并或 rebase 后重新生成；危险操作（删列）应先确认无引用，`--fake` 只改记录不动表，慎用。
 
 ```python
 # file: code/03_Web后端开发/q124_django_migration.py

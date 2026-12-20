@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1832 · fnmatch:shell 通配与正则的两套引擎
 
-> 难度：★★☆☆☆ | 标签：fnmatch, 正则，匹配
+> 难度：★★☆☆☆ | 标签：fnmatch，正则，匹配
 
 **问**：.txt 这类通配符匹配，fnmatch 与手写正则怎么选？大小写规则是什么？
 
@@ -50,7 +50,7 @@ if __name__ == "__main__":
     print("多模式过滤:", filter_any(["a.csv", "b.TXT", "c.txt"], ["*.csv", "*.TXT"]))
 ```
 
-**追问**：1) fnmatch.filter 与列表推导的性能差在哪？单模式 filter 走 C 级循环更快；多模式先把每个 pattern translate+compile 成正则再 any,比逐次 fnmatchcase 快一个量级。2) 两套引擎的边界？fnmatch 是 shell 通配(* ? [seq]),内部 translate 成正则；它不是 glob(不递归、不支持 **),递归找文件用 Path.glob/rglob;大小写：fnmatch 在大小写敏感系统区分、fnmatchcase 强制区分。3) 组合模式？| 串联多个 translate 后的正则一次匹配；Path.match 与 fnmatch 语义有差（路径段）。4) 生产陷阱？期望 ** 递归（不支持）;大小写差异跨平台；循环内重复 fnmatch(pattern) 编译；把通配符当正则写（. 不转义）。
+**追问**：1) fnmatch.filter 与列表推导的性能差在哪？单模式 filter 走 C 级循环更快；多模式先把每个 pattern translate+compile 成正则再 any，比逐次 fnmatchcase 快一个量级。2) 两套引擎的边界？fnmatch 是 shell 通配(* ? [seq])，内部 translate 成正则；它不是 glob(不递归、不支持 **)，递归找文件用 Path.glob/rglob；大小写：fnmatch 在大小写敏感系统区分、fnmatchcase 强制区分。3) 组合模式？| 串联多个 translate 后的正则一次匹配；Path.match 与 fnmatch 语义有差（路径段）。4) 生产陷阱？期望 ** 递归（不支持）；大小写差异跨平台；循环内重复 fnmatch(pattern) 编译；把通配符当正则写（. 不转义）。
 
 ```mermaid
 flowchart LR

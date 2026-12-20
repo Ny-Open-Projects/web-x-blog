@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5044 · datetime.utcnow() 弃用与 DeprecationWarning 治理
 
-> 难度：★★★ | 标签：datetime, 弃用， DeprecationWarning, 版本演进，治理
+> 难度：★★★ | 标签：datetime，弃用， DeprecationWarning，版本演进，治理
 
 **问**：`datetime.utcnow()` 在 3.12 被正式弃用。一次弃用从「文档不推荐」到「移除」的完整生命周期是什么？`utcnow()` 到底错在哪？团队存量代码几千处调用，如何设计一条可落地的治理路径而不是「改不动就放着」？
 

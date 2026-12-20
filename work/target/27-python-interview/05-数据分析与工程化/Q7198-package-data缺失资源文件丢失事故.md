@@ -57,9 +57,9 @@ if __name__ == "__main__":
 
 - wheel 默认只打包 .py，非代码资源不会自动进包；要用 include-package-data+MANIFEST.in 或 [tool.setuptools.package-data] 显式声明。
 - 声明太宽会打进测试/缓存/敏感文件，太窄会漏；精确列 glob 并在 CI 拆 wheel 核对清单。
-- 读取侧用 importlib.resources，不用 os.path.join(__file__,...)（后者在 zip/命名空间包里失效）。
+- 读取侧用 importlib.resources，不用 os.path.join(`__file__`,...)（后者在 zip/命名空间包里失效）。
 
 ## 复盘追问
 
 - 为什么源码模式能跑、装 wheel 就报缺文件？（源码运行时资源在文件系统原位置，wheel 未声明的资源根本没进 site-packages）
-- importlib.resources 相比 open(__file__+'/../x') 好在哪？（通过包系统定位资源，兼容 zip 包/命名空间包/可编辑安装，不依赖具体路径）
+- importlib.resources 相比 open(`__file__`+'/../x') 好在哪？（通过包系统定位资源，兼容 zip 包/命名空间包/可编辑安装，不依赖具体路径）

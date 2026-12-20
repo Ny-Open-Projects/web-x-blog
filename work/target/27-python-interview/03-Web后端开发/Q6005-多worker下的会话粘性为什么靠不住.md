@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6005 · SSE/WebSocket 多 worker 下的会话粘性为什么靠不住
 
-> 难度：★★★ | 标签：uvicorn, SSE, WebSocket, 水平扩展
+> 难度：★★★ | 标签：uvicorn, SSE, WebSocket，水平扩展
 
 **问**：uvicorn 起多个 worker(或多副本 pod)跑 SSE/WebSocket，负载均衡配「会话粘性」能解决问题吗？长连接场景的正确架构是什么？
 

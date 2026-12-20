@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5026 · isdigit 三兄弟：字符串校验与 int() 的对齐问题
 
-> 难度：★★★☆ | 标签：isdigit, Unicode, 校验
+> 难度：★★★☆ | 标签：isdigit, Unicode，校验
 
 **问**：`str.isdigit()`、`str.isdecimal()`、`str.isnumeric()` 三个方法长得很像，判定范围差在哪？用 `isdigit()` 做「能转成整数」的前置校验为什么会翻车，`"²".isdigit()` 是 True 但 `int("²")` 抛异常，反过来 `int("１２３")` 全角也能转。校验和解析怎么对齐？
 

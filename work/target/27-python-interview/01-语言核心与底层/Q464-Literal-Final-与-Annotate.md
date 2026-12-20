@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q464 · Literal、Final 与 Annotated
 
-> 难度：★★★☆ | 标签：typing, 注解
+> 难度：★★★☆ | 标签：typing，注解
 
 **问**：Literal、Final、Annotated 各解决什么问题？运行时读注解时能看到它们吗？
 
@@ -39,7 +39,7 @@ if __name__ == "__main__":
     print("MAX_RETRIES:", MAX_RETRIES)
 ```
 
-**追问**：1) Final 变量被重新赋值运行时会报错吗？不会，Final 只是静态声明；mypy/pyright 在检查阶段拦截，运行时它就是个普通变量。2) Annotated 的元数据谁能读？静态检查器只消费第一个类型参数、其余透传；运行时 get_type_hints(include_extras=True) 返回 Annotated 包装，pydantic/FastAPI 从 __metadata__ 取约束驱动校验与文档生成。3) Literal 的类型代数？Literal["a"] | Literal["b"] 等价 Literal["a", "b"],检查器做字面量集合运算实现收窄；isinstance 配 Literal 无意义，收窄只发生在静态控制流分析里。4) 生产陷阱？Literal 取值集与数据库枚举/远端 API 漂移，新增值运行时静默通过；字面量集合要从单一 schema 生成，边界处再配运行时校验兜底。
+**追问**：1) Final 变量被重新赋值运行时会报错吗？不会，Final 只是静态声明；mypy/pyright 在检查阶段拦截，运行时它就是个普通变量。2) Annotated 的元数据谁能读？静态检查器只消费第一个类型参数、其余透传；运行时 get_type_hints(include_extras=True) 返回 Annotated 包装，pydantic/FastAPI 从 `__metadata__` 取约束驱动校验与文档生成。3) Literal 的类型代数？Literal["a"] | Literal["b"] 等价 Literal["a", "b"]，检查器做字面量集合运算实现收窄；isinstance 配 Literal 无意义，收窄只发生在静态控制流分析里。4) 生产陷阱？Literal 取值集与数据库枚举/远端 API 漂移，新增值运行时静默通过；字面量集合要从单一 schema 生成，边界处再配运行时校验兜底。
 
 ## 背诵要点
 
@@ -49,5 +49,5 @@ if __name__ == "__main__":
 
 ## 复盘追问
 
-- Annotated 的元数据谁能读？（静态检查器只消费第一个类型参数其余透传；运行时 pydantic/FastAPI 从 __metadata__ 取约束）
+- Annotated 的元数据谁能读？（静态检查器只消费第一个类型参数其余透传；运行时 pydantic/FastAPI 从 `__metadata__` 取约束）
 - isinstance 配 Literal 有意义吗？（无意义，收窄只发生在静态控制流分析里）

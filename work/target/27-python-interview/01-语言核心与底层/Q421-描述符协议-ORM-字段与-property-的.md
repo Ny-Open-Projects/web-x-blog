@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q421 · 描述符协议：ORM 字段与 property 的同源原理
 
-> 难度：★★★★★ | 标签：描述符， ORM, 元编程
+> 难度：★★★★★ | 标签：描述符， ORM，元编程
 
 **问**：为什么 `MyModel.field` 能拦截读写？`property`、`classmethod`、`staticmethod`、ORM 的 `CharField` 共同点是什么？数据描述符和非数据描述符在属性查找顺序里的位置差在哪？
 
-**答**：描述符是定义了 `__get__`/`__set__`/`__delete__` 之一的类，存取发生在**类型上的属性查找**(type.__getattribute)而非实例字典。`property`、函数(经 `__get__` 绑定成 method)、`classmethod`、ORM 字段全是描述符。关键分界：定义了 `__set__`(或 `__delete__`)的是**数据描述符**,查找优先级高于 `instance.__dict__`(所以 `property` 无 setter 时赋值报 AttributeError,而不是写进实例 dict);只有 `__get__` 的是非数据描述符，实例 dict 可遮蔽它。ORM 字段正是数据描述符：`__set__` 做类型校验并标记 dirty,`__get__` 触发延迟加载；`__set_name__`(PEP 487)在类创建时自动把字段名传给描述符，免去 ORM 手动登记。
+**答**：描述符是定义了 `__get__`/`__set__`/`__delete__` 之一的类，存取发生在**类型上的属性查找**(type.__getattribute)而非实例字典。`property`、函数(经 `__get__` 绑定成 method)、`classmethod`、ORM 字段全是描述符。关键分界：定义了 `__set__`(或 `__delete__`)的是**数据描述符**,查找优先级高于 `instance.__dict__`(所以 `property` 无 setter 时赋值报 AttributeError，而不是写进实例 dict)；只有 `__get__` 的是非数据描述符，实例 dict 可遮蔽它。ORM 字段正是数据描述符：`__set__` 做类型校验并标记 dirty,`__get__` 触发延迟加载；`__set_name__`(PEP 487)在类创建时自动把字段名传给描述符，免去 ORM 手动登记。
 
 ```python
 # file: code/01_语言核心与底层/q421_descriptor_orm.py
@@ -74,4 +74,4 @@ flowchart TD
 ## 复盘追问
 
 - `functools.cached_property` 是哪类描述符、3.12 前后并发行为差异？（非数据描述符；3.8-3.11 带类级写锁，3.12 起移除锁，并发首次访问可能重复计算，需自行加锁）
-- 为什么 property 无 setter 时赋值报 AttributeError 而不是写进实例 dict？（property 是数据描述符，查找优先级高于实例 dict，赋值直接走 __set__）
+- 为什么 property 无 setter 时赋值报 AttributeError 而不是写进实例 dict？（property 是数据描述符，查找优先级高于实例 dict，赋值直接走 `__set__`）

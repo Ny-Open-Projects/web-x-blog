@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q768 · select_for_update 行锁与死锁预防
 
-> 难度：★★★★ | 标签：Django ORM, 并发控制
+> 难度：★★★★ | 标签：Django ORM，并发控制
 
 **问**：并发扣库存除了 F 表达式，行锁怎么用？注意什么？
 
-**答**：`select_for_update()` 在事务内对选中行加排他锁，直到事务结束，其他事务的同类读取会等待。铁律：**必须在 atomic 块内**,否则 Django 抛 TransactionManagementError;锁定要**按固定顺序**访问资源，多行锁定统一排序，防死锁。SQLite 不支持 FOR UPDATE(引擎级并发模型不同),PostgreSQL/MySQL 才有完整语义；还可配 `nowait=True`/`skip_locked=True` 做抢占式任务队列。锁内只做短操作，慢 IO 会放大锁等待。
+**答**：`select_for_update()` 在事务内对选中行加排他锁，直到事务结束，其他事务的同类读取会等待。铁律：**必须在 atomic 块内**,否则 Django 抛 TransactionManagementError；锁定要**按固定顺序**访问资源，多行锁定统一排序，防死锁。SQLite 不支持 FOR UPDATE(引擎级并发模型不同),PostgreSQL/MySQL 才有完整语义；还可配 `nowait=True`/`skip_locked=True` 做抢占式任务队列。锁内只做短操作，慢 IO 会放大锁等待。
 
 ```python
 # file: code/03_Web后端开发/q768_select_for_update.py
@@ -60,7 +60,7 @@ except NotSupportedError:
 
 ## 背诵要点
 
-- `select_for_update()` 在事务内对选中行加排他锁直到事务结束；铁律：**必须在 atomic 块内**,否则抛 TransactionManagementError;多行锁定**按固定顺序统一排序**访问资源防死锁。
+- `select_for_update()` 在事务内对选中行加排他锁直到事务结束；铁律：**必须在 atomic 块内**,否则抛 TransactionManagementError；多行锁定**按固定顺序统一排序**访问资源防死锁。
 - SQLite 不支持 FOR UPDATE(引擎级并发模型不同),PostgreSQL/MySQL 才有完整语义；可配 `nowait=True`/`skip_locked=True` 做抢占式任务队列（多个 worker 用 SELECT FOR UPDATE SKIP LOCKED 抢任务行，天然工作队列）。
 - 锁内只做短操作，慢 IO 会放大锁等待；选型：单字段原子运算用 F 足够，要先读后判断多字段业务规则再写，用行锁包住读改写。
 

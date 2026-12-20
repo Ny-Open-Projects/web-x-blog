@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q762 · only 与 defer 的字段裁剪与隐形 N+1
 
-> 难度：★★★★ | 标签：Django ORM, 性能
+> 难度：★★★★ | 标签：Django ORM，性能
 
 **问**：only/defer 生成的 SQL 有什么不同？它们最大的坑是什么？
 
-**答**：`only("id","title")` 与 `defer("body")` 都让 SELECT **只取部分列**,省带宽省内存，适合大文本字段列表页。最大的坑：访问**未加载字段会触发一次额外的延迟加载查询**,写在循环里就是隐形 N+1,而且不像关联 N+1 那样显眼。与 select_related 组合时，only 的字段清单必须覆盖关联所需的连接列，否则 join 白做。
+**答**：`only("id","title")` 与 `defer("body")` 都让 SELECT **只取部分列**,省带宽省内存，适合大文本字段列表页。最大的坑：访问**未加载字段会触发一次额外的延迟加载查询**,写在循环里就是隐形 N+1，而且不像关联 N+1 那样显眼。与 select_related 组合时，only 的字段清单必须覆盖关联所需的连接列，否则 join 白做。
 
 ```python
 # file: code/03_Web后端开发/q762_only_defer.py
@@ -58,7 +58,7 @@ print("当前总查询数:", len(connection.queries))
 ## 背诵要点
 
 - `only("id","title")` 与 `defer("body")` 都让 SELECT **只取部分列**,省带宽省内存，适合大文本字段的列表页。
-- 最大的坑：访问**未加载字段会触发一次额外的延迟加载查询**,写在循环里就是隐形 N+1,且不像关联 N+1 显眼；only 之后 save 只更新已加载字段，并发覆盖风险仍在。
+- 最大的坑：访问**未加载字段会触发一次额外的延迟加载查询**,写在循环里就是隐形 N+1，且不像关联 N+1 显眼；only 之后 save 只更新已加载字段，并发覆盖风险仍在。
 - 与 select_related 组合时，only 的字段清单必须覆盖关联所需的连接列，否则 join 白做；发现手段：测试用 CaptureQueriesContext 断言查询数上限，或接 django-debug-toolbar/nplusone 工具。
 
 ## 复盘追问

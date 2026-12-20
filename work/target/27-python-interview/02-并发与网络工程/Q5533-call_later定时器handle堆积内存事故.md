@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5533 · call_later 自重排定时器：handle 堆积的内存事故复盘
 
-> 难度：★★★★ | 标签：事故复盘， call_later, TimerHandle, 内存泄漏
+> 难度：★★★★ | 标签：事故复盘， call_later, TimerHandle，内存泄漏
 
 **问**：一个「每秒自检」的定时任务，服务跑三天后内存涨满，定时器和 `call_later` 有什么关系？`TimerHandle.cancel()` 了为什么还泄漏？正确的自重排姿势是什么？
 

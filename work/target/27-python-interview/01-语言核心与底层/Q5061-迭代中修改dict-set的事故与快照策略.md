@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5061 · 迭代中修改 dict/set 的事故与快照策略
 
-> 难度：★★★★ | 标签：事故复盘，迭代器， dict, RuntimeEerror, 防御式编程
+> 难度：★★★★ | 标签：事故复盘，迭代器， dict, RuntimeEerror，防御式编程
 
 **问**：线上服务周期性报 `RuntimeError: dictionary changed size during iteration`，只在流量高峰出现。为什么「迭代时删 key」会炸？为什么有时不炸？过滤场景该用哪三种安全写法，各自成本是什么？
 

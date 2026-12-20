@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5167 · __set_name__ 与同名 __slots__ 的类创建期冲突
+### Q5167 · `__set_name__` 与同名 `__slots__` 的类创建期冲突
 
-难度：P7 ｜ 标签：__set_name__、__slots__、描述符、type.__new__、类创建期
+难度：P7 ｜ 标签：`__set_name__`、`__slots__`、描述符、type.`__new__`、类创建期
 
 **问**：描述符的 `__set_name__` 到底在类创建的哪一步被调用？为什么 `__slots__ = ("d",)` 和类体里的 `d = SomeDescriptor()` **同名**会在类定义时直接抛 `ValueError`，而不是安静覆盖？如果 `__set_name__` 自身抛异常，外层看到的异常类型是什么、CPython 还会额外打印什么？这类「看起来只是省内存的写法」为什么会在 ORM/序列化库的字段收集逻辑里变成事故？
 
@@ -57,10 +57,10 @@ except ZeroDivisionError as e:                # 原异常类型，不是 Runtime
 **追问二**：`dataclass(slots=True)` 为什么能绕开这个冲突，而手写 `__slots__` 不行？因为 `dataclass(slots=True)` 是**先收集字段、再生成新类并把字段写进 `__slots__`**，它知道哪些名字已经被描述符/字段占用，生成时会避开；手写 `__slots__` 是你直接把名字塞进类字典，与类体里的同名描述符在 `type.__new__` 阶段硬碰硬。3.10+ 的 `slots=True` 正是把「避让规则」从用户搬到了装饰器里。
 
 ## 背诵要点
-- 类创建顺序：type.__new__ 先建 slot member_descriptor，再对每个类变量调 `__set_name__`；同名 → `ValueError`，类创建失败。
+- 类创建顺序：type.`__new__` 先建 slot member_descriptor，再对每个类变量调 `__set_name__`；同名 → `ValueError`，类创建失败。
 - `__set_name__` 内抛的异常在 3.12 原样传播（不包 RuntimeError），stderr 另打印 `Error calling __set_name__ on ...` 诊断行。
 - 避让：slot 名与描述符名不可同名；ORM 字段收集冲突用 `dataclass(slots=True)` 或元类预检。
 
 ## 复盘追问
-- 给 ORM model 加 `__slots__` 后服务 import 即崩、堆栈只到类定义行，如何定位？（识别 ValueError conflicts / RuntimeError during __set_name__，打印类字典同名描述符，讨论 slots 优化与字段收集的命名冲突）
-- 为什么不能简单把自定义描述符改成 non-data descriptor 来绕过同名冲突？（冲突发生在 type.__new__ 的 slots 与类变量同名检测，与 data/non-data 无关，讨论正确避让方式）
+- 给 ORM model 加 `__slots__` 后服务 import 即崩、堆栈只到类定义行，如何定位？（识别 ValueError conflicts / RuntimeError during `__set_name__`，打印类字典同名描述符，讨论 slots 优化与字段收集的命名冲突）
+- 为什么不能简单把自定义描述符改成 non-data descriptor 来绕过同名冲突？（冲突发生在 type.`__new__` 的 slots 与类变量同名检测，与 data/non-data 无关，讨论正确避让方式）

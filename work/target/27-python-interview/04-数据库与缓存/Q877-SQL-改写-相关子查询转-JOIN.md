@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：为什么说相关子查询慢？怎么把它改写成 JOIN?有语义陷阱吗？
 
-**答**：相关子查询(Correlated Subquery)对外层每行执行一次，形如「对每个用户，数他的订单数」，行数多时是 N 次重复执行，老版本 MySQL 表现尤差。改写通常有两条路：聚合后 JOIN，先 `GROUP BY user_id` 汇总，再与用户表 JOIN,把 N 次查询变成两次扫描；或直接 LEFT JOIN + GROUP BY。陷阱在于：若子查询里是 COUNT 这种无重复聚合，JOIN 后计数不变；若是 SUM 多行明细，JOIN 一对多再聚合会因中间表重复而行数膨胀，必须先聚合再 JOIN 或用 DISTINCT 去重。新版优化器对部分场景会自动做半连接/物化，但仍应写出让意图明确的形态。
+**答**：相关子查询(Correlated Subquery)对外层每行执行一次，形如「对每个用户，数他的订单数」，行数多时是 N 次重复执行，老版本 MySQL 表现尤差。改写通常有两条路：聚合后 JOIN，先 `GROUP BY user_id` 汇总，再与用户表 JOIN，把 N 次查询变成两次扫描；或直接 LEFT JOIN + GROUP BY。陷阱在于：若子查询里是 COUNT 这种无重复聚合，JOIN 后计数不变；若是 SUM 多行明细，JOIN 一对多再聚合会因中间表重复而行数膨胀，必须先聚合再 JOIN 或用 DISTINCT 去重。新版优化器对部分场景会自动做半连接/物化，但仍应写出让意图明确的形态。
 
 ```python
 # file: code/04_数据库与缓存/q877_subquery_to_join.py

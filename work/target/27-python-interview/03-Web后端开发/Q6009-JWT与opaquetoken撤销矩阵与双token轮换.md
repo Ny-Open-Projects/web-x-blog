@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6009 · JWT 与 opaque token 撤销矩阵与双 token 轮换
 
-> 难度：★★★ | 标签：JWT, opaque token, 认证设计
+> 难度：★★★ | 标签：JWT, opaque token，认证设计
 
 **问**：JWT 无状态不可撤销，opaque token 每请求查库，两者怎么选？「双 token 轮换」具体怎么设计，refresh token 泄露怎么检测？
 

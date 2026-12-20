@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6069 · OAuth 2.1 演进：授权码 PKCE 强制与隐式流废弃
 
-> 难度：★★★★ | 标签：版本演进， OAuth2.1, PKCE, 认证安全
+> 难度：★★★★ | 标签：版本演进， OAuth2.1, PKCE，认证安全
 
 **问**：老系统还在用「隐式流」（response_type=token 前端拿 access_token）和「资源属主密码流」（password grant）。OAuth 2.1 为什么把它们废弃了？PKCE 的 code_verifier 机制怎么防授权码拦截？服务端（Python 后端）在授权码流里的职责边界是什么？
 

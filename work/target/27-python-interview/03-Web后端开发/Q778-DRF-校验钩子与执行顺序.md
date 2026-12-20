@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q778 · DRF 校验钩子与执行顺序
 
-> 难度：★★★☆ | 标签：DRF, 校验
+> 难度：★★★☆ | 标签：DRF，校验
 
 **问**：validate_<field> 与 validate() 的执行顺序？校验失败怎么映射到响应？
 
-**答**：顺序：**字段级验证器（含 validate_<field>）逐字段执行，所有字段的错误一起收集 → 没有字段级错误才执行对象级 validate(attrs)**；只要有一个字段级错误，validate() 就不会跑。字段级错误映射到字段名，validate() 里抛的 ValidationError 落到 `non_field_errors`（可自定义 NON_FIELD_ERRORS_KEY）。`is_valid(raise_exception=True)` 直接抛被 DRF 异常处理器转成 400;跨字段断言放 validate(),单纯格式放字段级或 validators 列表，层次清晰才能复用。
+**答**：顺序：**字段级验证器（含 validate_<field>）逐字段执行，所有字段的错误一起收集 → 没有字段级错误才执行对象级 validate(attrs)**；只要有一个字段级错误，validate() 就不会跑。字段级错误映射到字段名，validate() 里抛的 ValidationError 落到 `non_field_errors`（可自定义 NON_FIELD_ERRORS_KEY）。`is_valid(raise_exception=True)` 直接抛被 DRF 异常处理器转成 400；跨字段断言放 validate()，单纯格式放字段级或 validators 列表，层次清晰才能复用。
 
 ```python
 # file: code/03_Web后端开发/q778_validators.py
@@ -62,17 +62,17 @@ assert order == ["field:name"], "别的字段的校验照跑, 但对象级 valid
 
 **追问**：
 - 想让所有错误一次性收集完怎么做？默认会把全部字段级错误收集齐，但只要有一个字段级错误，对象级 validate() 就不执行；想让跨字段校验也参与「一次报全」，可以把它拆成对单个字段的 validate_<field>，或在 validate() 里自己重做字段检查。
-- 校验器写在哪一层？格式类放字段 validators,业务类放 validate(),跨模型唯一性用 UniqueTogetherValidator 声明。
+- 校验器写在哪一层？格式类放字段 validators，业务类放 validate()，跨模型唯一性用 UniqueTogetherValidator 声明。
 
 ## 背诵要点
 
 - 执行顺序：**字段级验证器（含 validate_<field>）逐字段执行，所有字段的错误一起收集 → 没有字段级错误才执行对象级 validate(attrs)**；只要有一个字段级错误，validate() 就不会跑。
 - 错误映射：字段级错误映射到字段名；validate() 里抛的 ValidationError 落到 `non_field_errors`(可自定义 NON_FIELD_ERRORS_KEY);`is_valid(raise_exception=True)` 抛出后被 DRF 异常处理器转成 400。
-- 分层原则：格式类放字段 validators,业务类放 validate(),跨模型唯一性用 UniqueTogetherValidator 声明；默认只收集字段级错误，有字段级错误时不跑对象级。
+- 分层原则：格式类放字段 validators，业务类放 validate()，跨模型唯一性用 UniqueTogetherValidator 声明；默认只收集字段级错误，有字段级错误时不跑对象级。
 
 ## 复盘追问
 
 - 想让所有错误一次性收集完怎么做？
   提示：默认会收集字段级错误继续跑对象级，但字段级失败的字段不会进 validated_data。
 - 校验器写在哪一层？
-  提示：格式类放字段 validators,业务类放 validate(),跨模型唯一性用 UniqueTogetherValidator 声明。
+  提示：格式类放字段 validators，业务类放 validate()，跨模型唯一性用 UniqueTogetherValidator 声明。

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5530 · recv_into 与缓冲复用：读侧的分配税
 
-> 难度：★★★★ | 标签：recv_into, memoryview, 性能
+> 难度：★★★★ | 标签：recv_into, memoryview，性能
 
 **问**：高吞吐读循环里 `recv(65536)` 每次都在干什么重复功？`recv_into` 怎么消掉它？`bytearray` + `memoryview` 的组合有什么必踩的坑（BufferError）？为什么 send 侧有 sendfile 零拷贝而读侧只能靠缓冲复用？
 

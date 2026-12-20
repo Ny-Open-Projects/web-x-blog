@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2900 · HTTP 客户端的会话封装：超时、重试与代理直连
 
-> 难度：★★★ | 标签：urllib, HTTP, 重试，代理
+> 难度：★★★ | 标签：urllib, HTTP，重试，代理
 
 **问**：团队里每个人都在裸写 urllib 请求，超时忘了设、代理忘了清，你会怎么收口？
 
-**答**：封装一个 Session 对象，把容易忘的事全部收敛进去。构造时用 build_opener(ProxyHandler({})) 建一个空代理表的 opener，环境里有 http_proxy 时不清空，发往 127.0.0.1 的请求会被转手交给代理，这是本机调试最常见的翻车点；统一 timeout,不给裸 open 留任何入口；公共请求头一处维护。重试逻辑放在会话层且按状态码分类：5xx 和 URLError/OSError 这类网络层错误值得重试，4xx 是调用方的错，重试只会把事故放大。实测服务端前两次返回 503,会话层第 3 次拿到 200;对 /notfound 则直接抛 HTTPError,一次请求都不浪费。
+**答**：封装一个 Session 对象，把容易忘的事全部收敛进去。构造时用 build_opener(ProxyHandler({})) 建一个空代理表的 opener，环境里有 http_proxy 时不清空，发往 127.0.0.1 的请求会被转手交给代理，这是本机调试最常见的翻车点；统一 timeout，不给裸 open 留任何入口；公共请求头一处维护。重试逻辑放在会话层且按状态码分类：5xx 和 URLError/OSError 这类网络层错误值得重试，4xx 是调用方的错，重试只会把事故放大。实测服务端前两次返回 503，会话层第 3 次拿到 200；对 /notfound 则直接抛 HTTPError，一次请求都不浪费。
 
 - 超时必须显式：urllib 默认不超时，一个慢端点就能挂死一个线程；
 
@@ -129,7 +129,7 @@ if __name__ == "__main__":
     print("要点: 会话封装收敛超时/重试/代理, 4xx 与 5xx 的重试语义分家")
 ```
 
-**追问**：1) 为什么要 ProxyHandler({}) 而不是删掉环境变量？改环境变量影响全进程且侵入性强，空代理表只影响这一个 opener,粒度刚好。2) 重试要不要带 jitter?单客户端影响不大，但批量客户端同节拍重试会形成风暴，工程上加 jitter 更稳。3) 底层机制：urllib 的默认超时与代理从哪来？urlopen 不传 timeout 就落到 socket 全局默认（实际等于无限阻塞）;getproxies 从 http_proxy/https_proxy 环境变量读出并默认装入 opener,本机调试与容器环境最容易在这里翻车。4) 生产陷阱？HTTPError 是 URLError 的子类，except 顺序颠倒会把 4xx 也当网络错误重试；给 POST 这类非幂等请求配自动重试，造成重复提交；重试用尽抛 last 之前不留每次尝试的轨迹，排障无从下手。
+**追问**：1) 为什么要 ProxyHandler({}) 而不是删掉环境变量？改环境变量影响全进程且侵入性强，空代理表只影响这一个 opener，粒度刚好。2) 重试要不要带 jitter?单客户端影响不大，但批量客户端同节拍重试会形成风暴，工程上加 jitter 更稳。3) 底层机制：urllib 的默认超时与代理从哪来？urlopen 不传 timeout 就落到 socket 全局默认（实际等于无限阻塞）;getproxies 从 http_proxy/https_proxy 环境变量读出并默认装入 opener，本机调试与容器环境最容易在这里翻车。4) 生产陷阱？HTTPError 是 URLError 的子类，except 顺序颠倒会把 4xx 也当网络错误重试；给 POST 这类非幂等请求配自动重试，造成重复提交；重试用尽抛 last 之前不留每次尝试的轨迹，排障无从下手。
 
 ---
 

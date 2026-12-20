@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q319 · 向量化思想：如何避免 Python 循环
 
-> 难度：★★★ | 标签：numpy, 向量化
+> 难度：★★★ | 标签：numpy，向量化
 
 **问**：什么是向量化？给出把「逐行 if-else 循环」改写成向量化代码的思路。
 
@@ -46,7 +46,7 @@ if __name__ == "__main__":
 **追问**：
 - iterrows 慢在哪？每行构造一个 Series、逐元素装箱成 Python 对象；比向量化慢 1-2 个数量级，比 itertuples 更慢。
 - np.select 什么时候用？多分支条件赋值：`np.select([cond1, cond2], [v1, v2], default=0)`,替代嵌套 if 的逐行写法。
-- 怎么训练团队写向量化？评审硬指标：不出现 iterrows/apply(axis=1);复杂逻辑先想掩码组合，再想 numba/cython 兜底。
+- 怎么训练团队写向量化？评审硬指标：不出现 iterrows/apply(axis=1)；复杂逻辑先想掩码组合，再想 numba/cython 兜底。
 
 ---
 

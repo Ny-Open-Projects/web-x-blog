@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q424 · 逃逸的异常 traceback:内存滞留的隐形元凶
 
-> 难度：★★★★☆ | 标签：异常， traceback, 内存泄漏
+> 难度：★★★★☆ | 标签：异常， traceback，内存泄漏
 
 **问**：为什么 `except Exception as e:` 块结束后把 `e` 存进日志列表会让进程内存缓慢上涨？`e.__traceback__` 持有什么？为什么 Python 3 要在 except 块末尾自动 `del e`?
 

@@ -64,7 +64,7 @@ if __name__ == "__main__":
         fork_demo_with_thread()
 ```
 
-**追问**：1) 为什么 macOS 从 Python 3.8 起默认 spawn?Apple 的 fork+exec 之外混用系统库（尤其 Objective-C runtime）在多线程下不安全，频繁导致子进程崩溃，官方改成 spawn 规避。2) fork 的隐患清单？fork 只复制调用线程，其他线程持有的锁（含 import 锁，Q550）在子进程成死锁；连接/缓冲区状态复制后双写；gc/信号状态混乱；3.7 起提供的 os.register_at_fork 可以登记 fork 前后的钩子（fork 后重新加锁）来缓解；另外 3.12 起在多线程进程里调 os.fork() 会发 DeprecationWarning。3) spawn 的代价与适配？启动慢（重新 import）;入口必须可导入（无 __main__ 副作用，Q2106）;Windows 只支持 spawn，跨平台代码按 spawn 设计。4) 生产陷阱？fork 后日志重复/连接复用；spawn 下模块级重初始化拖慢启动；forkserver 与预加载资源的配合误解。
+**追问**：1) 为什么 macOS 从 Python 3.8 起默认 spawn?Apple 的 fork+exec 之外混用系统库（尤其 Objective-C runtime）在多线程下不安全，频繁导致子进程崩溃，官方改成 spawn 规避。2) fork 的隐患清单？fork 只复制调用线程，其他线程持有的锁（含 import 锁，Q550）在子进程成死锁；连接/缓冲区状态复制后双写；gc/信号状态混乱；3.7 起提供的 os.register_at_fork 可以登记 fork 前后的钩子（fork 后重新加锁）来缓解；另外 3.12 起在多线程进程里调 os.fork() 会发 DeprecationWarning。3) spawn 的代价与适配？启动慢（重新 import）；入口必须可导入（无 `__main__` 副作用，Q2106）;Windows 只支持 spawn，跨平台代码按 spawn 设计。4) 生产陷阱？fork 后日志重复/连接复用；spawn 下模块级重初始化拖慢启动；forkserver 与预加载资源的配合误解。
 
 ---
 

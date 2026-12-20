@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5172 · __mro_entries__ 与非类型基类的真实替换
+### Q5172 · `__mro_entries__` 与非类型基类的真实替换
 
-难度：P7 ｜ 标签：PEP 560、__mro_entries__、types.resolve_bases、泛型别名
+难度：P7 ｜ 标签：PEP 560、`__mro_entries__`、types.resolve_bases、泛型别名
 
 **问**：`class X(list[int])` 为什么合法？`list[int]` 明明不是类，解释器怎么把它变成真实基类？自己写一个 `Table[int]` 风格的声明式别名，为什么 `X.__bases__` 里看到的是 `list` 而不是 `list[int]`？`__orig_bases__` 和 `__mro_entries__` 各保留了什么？与 Q5139(class_getitem 插件注册)、Q5161(PEP 695 类型参数内省)的边界在哪？
 

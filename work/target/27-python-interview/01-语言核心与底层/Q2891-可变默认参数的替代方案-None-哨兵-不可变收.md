@@ -65,7 +65,7 @@ if __name__ == "__main__":
     print("有意共享的登记表:", list(registry_default("second").values()))
 ```
 
-**追问**：1) 为什么 None 哨兵里还要 list(tags) 而不是直接用传入的列表？调用方传进来的列表会被函数 append 污染，违背最小惊讶；除非契约明确「就地修改入参」，否则函数只动自己的副本。2) 三种替代的适用面？None 哨兵：通用（每调用新对象）;不可变收编 tuple:防修改但调用方要改类型；有意共享：文档化「就地修改」的 API(如 list.sort)。3) 与 Q2085/2374 的闭环？None 双语义升级哨兵；默认参数求值时机；工厂思想(dataclass default_factory)，同一主题的完整决策树。4) 生产陷阱？可变默认参数共享（经典）;函数污染调用方列表（本题）;把「收编 tuple」的 API 又传回 list 混用。
+**追问**：1) 为什么 None 哨兵里还要 list(tags) 而不是直接用传入的列表？调用方传进来的列表会被函数 append 污染，违背最小惊讶；除非契约明确「就地修改入参」，否则函数只动自己的副本。2) 三种替代的适用面？None 哨兵：通用（每调用新对象）；不可变收编 tuple:防修改但调用方要改类型；有意共享：文档化「就地修改」的 API(如 list.sort)。3) 与 Q2085/2374 的闭环？None 双语义升级哨兵；默认参数求值时机；工厂思想(dataclass default_factory)，同一主题的完整决策树。4) 生产陷阱？可变默认参数共享（经典）；函数污染调用方列表（本题）；把「收编 tuple」的 API 又传回 list 混用。
 
 ## 背诵要点
 - None 哨兵（tags=None 体内 tags = [] if tags is None else list(tags)）、default_factory（field(default_factory=list)）。

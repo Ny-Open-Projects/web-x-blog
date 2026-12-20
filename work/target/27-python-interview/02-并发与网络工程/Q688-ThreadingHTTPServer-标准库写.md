@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q688 · ThreadingHTTPServer:标准库写生产可用的 HTTP 服务
 
-> 难度：★★☆ | 标签：http.server, 路由，标准库
+> 难度：★★☆ | 标签：http.server，路由，标准库
 
 **问**：不用框架，标准库的 http.server 能做到什么程度？离生产还差什么？
 
@@ -103,7 +103,7 @@ if __name__ == "__main__":
     stop.set()
 ```
 
-**追问**：1) 为什么 BaseHTTPRequestHandler 默认是 HTTP/1.0 行为？历史保守默认；protocol_version 不设为 1.1 时每个请求新连接且不带 Content-Length 语义，压测/复用都会失真，这是标准库 HTTP 服务的第一坑。2) protocol_version 设为 HTTP/1.1 之后要自己管什么？响应必须显式带 Content-Length(或自行分块),否则 keep-alive 连接无法定界，客户端挂死等，「开了 keep-alive 就卡」的根因（Q627 同理）。3) 标准库方案离生产差哪几件？进程级并发（外层多 worker）、专业路由/中间件、TLS(需外层反代)、优雅关闭、限流与日志治理；定位是内部工具/健康检查/mock 服务，重业务上框架但「标准库能写对」是底线。4) 生产陷阱？默认 HTTP/1.0 行为（见原问）导致压测与连接复用全部失真；do_POST 不按 Content-Length 读 body,残留数据污染下一请求；异常未兜底返回 500,连接悬挂泄漏。
+**追问**：1) 为什么 BaseHTTPRequestHandler 默认是 HTTP/1.0 行为？历史保守默认；protocol_version 不设为 1.1 时每个请求新连接且不带 Content-Length 语义，压测/复用都会失真，这是标准库 HTTP 服务的第一坑。2) protocol_version 设为 HTTP/1.1 之后要自己管什么？响应必须显式带 Content-Length(或自行分块)，否则 keep-alive 连接无法定界，客户端挂死等，「开了 keep-alive 就卡」的根因（Q627 同理）。3) 标准库方案离生产差哪几件？进程级并发（外层多 worker）、专业路由/中间件、TLS(需外层反代)、优雅关闭、限流与日志治理；定位是内部工具/健康检查/mock 服务，重业务上框架但「标准库能写对」是底线。4) 生产陷阱？默认 HTTP/1.0 行为（见原问）导致压测与连接复用全部失真；do_POST 不按 Content-Length 读 body，残留数据污染下一请求；异常未兜底返回 500，连接悬挂泄漏。
 
 ---
 

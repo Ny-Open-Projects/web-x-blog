@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q996 · Redis Cluster: 16384 槽与数据分片
 
-> 难度：★★★★ | 标签：Redis Cluster, 分片
+> 难度：★★★★ | 标签：Redis Cluster，分片
 
 **问**：Cluster 怎么决定一个 key 放哪个节点？为什么是 16384 个槽？客户端要注意什么？
 

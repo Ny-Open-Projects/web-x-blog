@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q744 · httpx AsyncClient 与 ASGITransport 异步测试
 
-> 难度：★★★☆ | 标签：FastAPI, 测试， httpx
+> 难度：★★★☆ | 标签：FastAPI，测试， httpx
 
 **问**：测试异步接口，httpx 的 ASGITransport 怎么用？它和 TestClient 的本质区别是什么？
 
@@ -41,7 +41,7 @@ asyncio.run(main())
 
 **追问**：
 - ASGITransport 会启动端口吗？不会，请求直接在进程内交给应用，没有 TCP 开销，适合高频单元测试。
-- 想测 lifespan 该怎么做？用 asgi-lifespan 的 LifespanManager 包住 app,或继续用 TestClient 的 with 语法。
+- 想测 lifespan 该怎么做？用 asgi-lifespan 的 LifespanManager 包住 app，或继续用 TestClient 的 with 语法。
 
 ## 背诵要点
 
@@ -54,4 +54,4 @@ asyncio.run(main())
 - ASGITransport 会启动端口吗？
   提示：不会，请求直接在进程内交给应用，没有 TCP 开销。
 - 想测 lifespan 该怎么做？
-  提示：用 asgi-lifespan 的 LifespanManager 包住 app,或继续用 TestClient 的 with 语法。
+  提示：用 asgi-lifespan 的 LifespanManager 包住 app，或继续用 TestClient 的 with 语法。

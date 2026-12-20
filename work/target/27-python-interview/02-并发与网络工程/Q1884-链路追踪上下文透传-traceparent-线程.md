@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1884 · 链路追踪上下文透传：traceparent、线程不继承的坑
 
-> 难度：★★★★ | 标签：链路追踪， contextvars, 透传
+> 难度：★★★★ | 标签：链路追踪， contextvars，透传
 
 **问**：trace_id 怎么在整条调用链上保持一致？为什么线程里读不到 contextvars 的值？
 
-**答**：W3C Trace Context 用 traceparent 头承载：'版本-32位traceid-16位spanid-标志位',全链共享 trace_id、每跳换 span_id,下游解析后生成子 span。
+**答**：W3C Trace Context 用 traceparent 头承载：'版本-32位traceid-16位spanid-标志位'，全链共享 trace_id、每跳换 span_id，下游解析后生成子 span。
 
 - 第一坑：contextvars 在新线程是全新上下文，直接 get 拿到 None，context 随任务/协程继承，不随线程继承；
 
@@ -123,17 +123,17 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) 异步任务链里 context 自动传播吗？asyncio.create_task 会快照当前 context,任务内修改互不影响，这是 task 的语义；跨线程池(to_thread/run_in_executor)就回到了显式传递的范畴。2) contextvars 的继承语义边界？Task 创建时快照 Context(协程内 set 互不影响);新线程全新空 Context(get 拿 None);to_thread/run_in_executor 不自动传播（要 copy_context），三句话覆盖全部「值去哪了」的问题（Q1575 同源）。3) traceparent 的校验清单？段数（4 段）、版本字节、traceid 32hex/spanid 16hex、flags 合法；畸形拒绝（置为无效不透传），追踪头是外部输入，校验缺失就是注入面（头注入 Q1610 的近亲）。4) 生产陷阱？跨线程读 contextvars 拿 None(见原问);trace_id 在 MQ 边界断链（消息属性没带 traceparent）;畸形 traceparent 直接用（注入）;span_id 全链相同（没换）;采样标志(flags)丢失导致全量追踪风暴。
+**追问**：1) 异步任务链里 context 自动传播吗？asyncio.create_task 会快照当前 context，任务内修改互不影响，这是 task 的语义；跨线程池(to_thread/run_in_executor)就回到了显式传递的范畴。2) contextvars 的继承语义边界？Task 创建时快照 Context(协程内 set 互不影响)；新线程全新空 Context(get 拿 None);to_thread/run_in_executor 不自动传播（要 copy_context），三句话覆盖全部「值去哪了」的问题（Q1575 同源）。3) traceparent 的校验清单？段数（4 段）、版本字节、traceid 32hex/spanid 16hex、flags 合法；畸形拒绝（置为无效不透传），追踪头是外部输入，校验缺失就是注入面（头注入 Q1610 的近亲）。4) 生产陷阱？跨线程读 contextvars 拿 None(见原问);trace_id 在 MQ 边界断链（消息属性没带 traceparent）；畸形 traceparent 直接用（注入）;span_id 全链相同（没换）；采样标志(flags)丢失导致全量追踪风暴。
 
 ---
 
 ## 背诵要点
 
-- W3C Trace Context 的 traceparent 头格式：版本-32位traceid-16位spanid-标志位，全链共享 trace_id、每跳换 span_id,下游解析后生成子 span。
+- W3C Trace Context 的 traceparent 头格式：版本-32位traceid-16位spanid-标志位，全链共享 trace_id、每跳换 span_id，下游解析后生成子 span。
 - 第一坑：contextvars 在新线程是全新上下文，直接 get 拿 None，context 随任务/协程继承、不随线程继承；跨线程用 contextvars.copy_context() 显式注入，跨进程唯一路是 traceparent 当数据传递（HTTP 头、消息属性）。
 - 畸形 traceparent 必须拒绝：段数、版本、十六进制长度都要校验，追踪头是外部输入，不校验就是注入面。
 
 ## 复盘追问
 
-- asyncio 任务链里 context 自动传播吗？（create_task 创建时快照当前 context,任务内 set 互不影响；to_thread/run_in_executor 回到显式传递范畴）
-- traceparent 的校验清单有哪些？（4 段、版本字节、traceid 32hex/spanid 16hex、flags;畸形置为无效不透传）
+- asyncio 任务链里 context 自动传播吗？（create_task 创建时快照当前 context，任务内 set 互不影响；to_thread/run_in_executor 回到显式传递范畴）
+- traceparent 的校验清单有哪些？（4 段、版本字节、traceid 32hex/spanid 16hex、flags；畸形置为无效不透传）

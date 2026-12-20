@@ -91,7 +91,7 @@ graph LR
 ## 背诵要点
 
 - CSP 是浏览器侧策略，用 `Content-Security-Policy` 响应头声明可执行来源，是 XSS 的最后一道防线（注入成功也跑不起来）。
-- 推荐形态：`default-src 'self'` 打底 + `script-src 'nonce-随机值' 'strict-dynamic'`,每个响应生成一次性 nonce,从而不需要域名白名单也杜绝 `'unsafe-inline'`。
+- 推荐形态：`default-src 'self'` 打底 + `script-src 'nonce-随机值' 'strict-dynamic'`,每个响应生成一次性 nonce，从而不需要域名白名单也杜绝 `'unsafe-inline'`。
 - 上线先用 `Content-Security-Policy-Report-Only` 观察违规再强制；常配 `frame-ancestors 'none'`、`object-src 'none'`、`base-uri 'self'`。
 
 ## 复盘追问

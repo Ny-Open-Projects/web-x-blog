@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5615 · 进程池异常回传的 pickle 成本与信息丢失账
 
-> 难度：★★★★☆ | 标签：成本工程， pickle, 进程池
+> 难度：★★★★☆ | 标签：成本工程， pickle，进程池
 
 **问**：进程池 worker 里抛的异常到父进程 `future.result()` 时还能 `raise`，但日志里 `__cause__`、局部变量、自定义属性全丢了，有时甚至直接收到一句 `PicklingError`。异常跨进程回传到底经历了什么？成本和信息各损失在哪？
 
@@ -80,7 +80,7 @@ if __name__ == "__main__":           # macOS spawn 守卫
 
 ## 背诵要点
 - 回传链路：worker 捕获 → pickle 异常实例 → 结果队列 → 父进程重抛；traceback 对象不进 pickle，原栈只靠文本/属性携带。
-- 异常上的大引用或不可序列化对象（socket/lambda/生成器）会让回传变贵或抛 PicklingError；含 __cause__ 链失败更隐蔽。
+- 异常上的大引用或不可序列化对象（socket/lambda/生成器）会让回传变贵或抛 PicklingError；含 `__cause__` 链失败更隐蔽。
 - 规范：worker 收敛轻量业务异常 + orig_tb 文本；区分 BrokenProcessPool(进程崩溃)与任务异常。
 ## 复盘追问
 - 错误风暴时结果队列积压拖慢正常任务，怎么在队列侧限流？提示：异常聚合上报而非逐条回传，或按 code 采样带回 extra。

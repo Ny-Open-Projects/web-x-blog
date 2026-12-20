@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5560 · fork 继承 fd 与监听 socket 的归属规则
 
-> 难度：★★★★ | 标签：fork, fd 继承， close_fds, pass_fds, 原理机制
+> 难度：★★★★ | 标签：fork, fd 继承， close_fds, pass_fds，原理机制
 
 **问**：一个服务 fork 子进程跑外部工具后，偶发「父进程 accept 收不到连接」。fd 在 fork 时的继承规则是什么？`subprocess` 的 close_fds/pass_fds 在管什么？「监听 socket 归谁」的协议应该怎么定？
 

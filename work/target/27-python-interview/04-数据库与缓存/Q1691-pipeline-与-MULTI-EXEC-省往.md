@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1691 · pipeline 与 MULTI/EXEC: 省往返与原子是两件事
 
-> 难度：★★★★ | 标签：Redis, 原子性
+> 难度：★★★★ | 标签：Redis，原子性
 
 **问**：pipeline 和 Redis 事务 MULTI/EXEC 有什么区别？什么时候必须用后者？
 
-**答**：pipeline 只解决网络问题：客户端把一批命令打包发送省去逐条 RTT,但服务器仍可能穿插执行其他客户端的命令，块内没有原子性。MULTI/EXEC 解决原子问题：命令先入队，EXEC 时整块连续执行，期间其他客户端无法插入。语义差异还有：pipeline 里某条失败不影响其他条，MULTI 队列阶段语法错误让整块不入队，EXEC 后的运行时错误只跳过出错那条继续。需要原子性（计数对、锁释放校验、扣减组合）时用 MULTI/EXEC 或 Lua,pipeline 里再包 MULTI 两者兼得；还要记得 EXEC 前用 WATCH 可实现 CAS 重试。
+**答**：pipeline 只解决网络问题：客户端把一批命令打包发送省去逐条 RTT，但服务器仍可能穿插执行其他客户端的命令，块内没有原子性。MULTI/EXEC 解决原子问题：命令先入队，EXEC 时整块连续执行，期间其他客户端无法插入。语义差异还有：pipeline 里某条失败不影响其他条，MULTI 队列阶段语法错误让整块不入队，EXEC 后的运行时错误只跳过出错那条继续。需要原子性（计数对、锁释放校验、扣减组合）时用 MULTI/EXEC 或 Lua,pipeline 里再包 MULTI 两者兼得；还要记得 EXEC 前用 WATCH 可实现 CAS 重试。
 
 ```python
 # file: code/04_数据库与缓存/q1691_pipeline_vs_multi.py

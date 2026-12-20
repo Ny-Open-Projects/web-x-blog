@@ -116,7 +116,7 @@ print("要点: robots 按组与最长前缀裁决, Allow 可在 Disallow 目录�
 ## 背诵要点
 
 - robots.txt 按组组织：相邻 User-agent 行属于同一组（可声明多个别名）,组内是 Disallow/Allow 前缀规则与 Crawl-delay;UA 匹配时精确名优先于 *,多个命中取最长者，无命中组则整站允许
-- 规则裁决按最长前缀胜出，平局 Allow 优先，让 Allow 能在 Disallow 目录里「开天窗」（禁全站但放行 /public/）;空的 Disallow: 值表示该组无任何禁止全站允许，解析器必须区分「空值」与「缺失行」
+- 规则裁决按最长前缀胜出，平局 Allow 优先，让 Allow 能在 Disallow 目录里「开天窗」（禁全站但放行 /public/）；空的 Disallow: 值表示该组无任何禁止全站允许，解析器必须区分「空值」与「缺失行」
 - Crawl-delay 是该组两次抓取的最小间隔，用「下次允许时刻 = max(当前，上次 + delay)」调度保证间隔，按主机维度计时；要分清对象：robots 约束守规矩的爬虫，对不读 robots 的恶意流量防线是限流、指纹识别与封禁，两者不可互相替代
 
 ## 复盘追问

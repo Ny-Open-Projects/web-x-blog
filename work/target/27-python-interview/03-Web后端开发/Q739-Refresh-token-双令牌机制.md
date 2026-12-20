@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q739 · Refresh token 双令牌机制
 
-> 难度：★★★★ | 标签：FastAPI, JWT, 认证
+> 难度：★★★★ | 标签：FastAPI, JWT，认证
 
 **问**：access token 过期太快体验差，太慢又不安全，refresh token 机制怎么设计？
 

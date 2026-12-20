@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5610 · 非阻塞 connect 与 EINPROGRESS 原理
 
-> 难度：★★★★☆ | 标签：原理深挖， connect, 多路复用
+> 难度：★★★★☆ | 标签：原理深挖， connect，多路复用
 
 **问**：`connect` 是阻塞调用，asyncio 凭什么能同时发起上千个连接？底层发生了什么？
 

@@ -6,7 +6,7 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q447 · 装饰器与签名保留：__wrapped__ 与 unwrap
+### Q447 · 装饰器与签名保留：`__wrapped__` 与 unwrap
 
 > 难度：★★★☆ | 标签：装饰器， inspect
 
@@ -51,7 +51,7 @@ if __name__ == "__main__":
     print(inspect.unwrap(add) is not None)
 ```
 
-**追问**：1) inspect.unwrap 怎么防死循环？它检测 __wrapped__ 链上的重复对象（id 环）,一旦成环就抛 ValueError,而不是无限解引用。2) 签名还原靠什么？functools.wraps 把原函数写入 wrapper.__wrapped__,inspect.signature 默认沿链追踪到最内层；__name__/__doc__/__dict__ 也被拷贝，traceback 才能显示原始行号。3) 应用顺序与执行顺序为何相反？`@a @b @c def f` 等价 a(b(c(f))),包裹从下往上，调用时最外层先执行；有依赖的装饰器（先鉴权后缓存）顺序写反是逻辑 bug,按「离 def 越近越先执行」读。4) 生产陷阱？第三方装饰器漏 wraps,监控里所有调用聚合到 wrapper 名下失去可观测性；动态生成装饰器时把 __wrapped__ 指回自身成环，unwrap 抛 ValueError 而非死循环，要提前防御。
+**追问**：1) inspect.unwrap 怎么防死循环？它检测 `__wrapped__` 链上的重复对象（id 环）,一旦成环就抛 ValueError，而不是无限解引用。2) 签名还原靠什么？functools.wraps 把原函数写入 wrapper.`__wrapped__`,inspect.signature 默认沿链追踪到最内层；`__name__`/`__doc__`/`__dict__` 也被拷贝，traceback 才能显示原始行号。3) 应用顺序与执行顺序为何相反？`@a @b @c def f` 等价 a(b(c(f)))，包裹从下往上，调用时最外层先执行；有依赖的装饰器（先鉴权后缓存）顺序写反是逻辑 bug，按「离 def 越近越先执行」读。4) 生产陷阱？第三方装饰器漏 wraps，监控里所有调用聚合到 wrapper 名下失去可观测性；动态生成装饰器时把 `__wrapped__` 指回自身成环，unwrap 抛 ValueError 而非死循环，要提前防御。
 
 ```mermaid
 flowchart TD

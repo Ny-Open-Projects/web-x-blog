@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q413 · Copy-on-Write 与 pre-fork 服务的 RSS 上涨
 
-> 难度：★★★★★ | 标签：fork, COW, 内存
+> 难度：★★★★★ | 标签：fork, COW，内存
 
-**问**：一个 pre-fork 的 Web worker 常驻 300MB,父进程加载完模型后 fork 出 16 个子进程，为什么总 RSS 看起来是 5GB?共享内存怎么确认？什么操作会「偷偷打破」COW 共享？
+**问**：一个 pre-fork 的 Web worker 常驻 300MB，父进程加载完模型后 fork 出 16 个子进程，为什么总 RSS 看起来是 5GB?共享内存怎么确认？什么操作会「偷偷打破」COW 共享？
 
-**答**：fork 后父子共享物理页，内核把页表标成只读，写时才触发缺页并复制，所以子进程创建瞬间的真实增量很小。但 CPython 的引用计数恰好是「读也会写」：任何对象只要被 `Py_INCREF` 就要改对象头的 `ob_refcnt`,触发 COW 缺页复制。Python 程序的每次函数调用都在动全局对象（类型对象、intern 字符串、模块字典、GC 头里的 gc_refs）,随时间推移共享页逐页「私有化」，RSS 一路爬升。缓解手段：`gc.freeze()` 在 fork 前把存活对象移出 GC 追踪（避免 GC 头被改写）、fork 前预热并尽量少碰、用 `sys.intern` 收敛字符串、改用 spawn + 共享内存(`multiprocessing.shared_memory`)或 arrow/零拷贝结构。确认共享量：Linux 下看 `/proc/PID/smaps` 逐 VMA 的 `Shared_Clean`/`Private_Dirty`,或 `/proc/PID/smaps_rollup` 的聚合视图(Linux 4.14+),也可用 `smem` 的 USS 列。注意内核并无 rollout 这类文件，正确名称是 rollup。
+**答**：fork 后父子共享物理页，内核把页表标成只读，写时才触发缺页并复制，所以子进程创建瞬间的真实增量很小。但 CPython 的引用计数恰好是「读也会写」：任何对象只要被 `Py_INCREF` 就要改对象头的 `ob_refcnt`,触发 COW 缺页复制。Python 程序的每次函数调用都在动全局对象（类型对象、intern 字符串、模块字典、GC 头里的 gc_refs）,随时间推移共享页逐页「私有化」，RSS 一路爬升。缓解手段：`gc.freeze()` 在 fork 前把存活对象移出 GC 追踪（避免 GC 头被改写）、fork 前预热并尽量少碰、用 `sys.intern` 收敛字符串、改用 spawn + 共享内存(`multiprocessing.shared_memory`)或 arrow/零拷贝结构。确认共享量：Linux 下看 `/proc/PID/smaps` 逐 VMA 的 `Shared_Clean`/`Private_Dirty`,或 `/proc/PID/smaps_rollup` 的聚合视图(Linux 4.14+)，也可用 `smem` 的 USS 列。注意内核并无 rollout 这类文件，正确名称是 rollup。
 
 ```python
 # file: code/01_语言核心与底层/q413_cow_rss.py

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2146 · socketpair:本机双工管道
 
-> 难度：★★☆ | 标签：socketpair, IPC, 全双工
+> 难度：★★☆ | 标签：socketpair, IPC，全双工
 
 **问**：两个线程之间要双向传数据，除了队列还能用 socket 吗？
 
@@ -86,7 +86,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) socketpair 和 Queue 怎么选？字节流、fd 传递、与 select 融合选 socketpair;结构化消息与背压语义选 Queue。2) 能在 socketpair 上传 fd 吗？可以，SCM_RIGHTS 附带数据，这是它比 pipe 强大的地方，标准库要用 C 扩展或 sendmsg 封装。3) socketpair 与 Queue/fd 传递的选型矩阵？字节流+select 融合（同一个 selector 管 fd 与 socket）+SCM_RIGHTS 传 fd:socketpair;结构化消息+背压语义+多消费者：Queue;fork 后父子：socketpair 是标准件（subprocess 的 stdout 管道就是它），「fd 生态」与「消息生态」的分界。4) 半关闭在 socketpair 上的精确语义？SHUT_WR 表达「我发完了」：对端 recv 收 EOF 但还能继续发回来；管道式任务（发送方发完即关闭写端）的标准原语（Q664 在本机 IPC 的应用）。5) 生产陷阱？socketpair 两端被不同线程用而没考虑缓冲上限（阻塞）;传 fd 用 send 硬塞（SCM_RIGHTS 要 sendmsg/recvmsg,标准库封装有限）;close 一端后另一端仍写(EPIPE);把 socketpair 当 TCP 用（无协议栈但也无拥塞控制，大数据量要自己做流控）。
+**追问**：1) socketpair 和 Queue 怎么选？字节流、fd 传递、与 select 融合选 socketpair；结构化消息与背压语义选 Queue。2) 能在 socketpair 上传 fd 吗？可以，SCM_RIGHTS 附带数据，这是它比 pipe 强大的地方，标准库要用 C 扩展或 sendmsg 封装。3) socketpair 与 Queue/fd 传递的选型矩阵？字节流+select 融合（同一个 selector 管 fd 与 socket）+SCM_RIGHTS 传 fd:socketpair；结构化消息+背压语义+多消费者：Queue;fork 后父子：socketpair 是标准件（subprocess 的 stdout 管道就是它），「fd 生态」与「消息生态」的分界。4) 半关闭在 socketpair 上的精确语义？SHUT_WR 表达「我发完了」：对端 recv 收 EOF 但还能继续发回来；管道式任务（发送方发完即关闭写端）的标准原语（Q664 在本机 IPC 的应用）。5) 生产陷阱？socketpair 两端被不同线程用而没考虑缓冲上限（阻塞）；传 fd 用 send 硬塞（SCM_RIGHTS 要 sendmsg/recvmsg，标准库封装有限）;close 一端后另一端仍写(EPIPE)；把 socketpair 当 TCP 用（无协议栈但也无拥塞控制，大数据量要自己做流控）。
 
 ---
 
@@ -94,7 +94,7 @@ if __name__ == "__main__":
 
 - os.socketpair 造一对已连接的匿名套接字，双方各持一端，全双工字节流，无端口无名字，延迟最低（实测 RTT 微秒量级）;fork 后父子各持一端是经典 IPC 用法。
 - SHUT_WR 半关闭精确表达「我发完了」：对端 recv 收到 EOF 但还能继续发回来；与 pipe 的区别是双向，与 TCP 的区别是无协议栈开销（但也无拥塞控制）。
-- 选型：字节流、fd 传递（SCM_RIGHTS 配 sendmsg/recvmsg）、与 select 融合选 socketpair;结构化消息与背压语义选 Queue。
+- 选型：字节流、fd 传递（SCM_RIGHTS 配 sendmsg/recvmsg）、与 select 融合选 socketpair；结构化消息与背压语义选 Queue。
 
 ## 复盘追问
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5058 · pathlib 3.12/3.13 新能力与 os.path 迁移演进
 
-> 难度：★★★ | 标签：pathlib, Path.walk, from_uri, os.path, 版本演进
+> 难度：★★★ | 标签：pathlib, Path.walk, from_uri, os.path，版本演进
 
 **问**：老代码全是 `os.path.join` + `os.walk`，评审提 pathlib 又被「性能差不多吗」顶回来。pathlib 这几年补齐了什么？哪些场景 os/os.path 仍是正确选择？迁移要盯哪些语义差异？
 

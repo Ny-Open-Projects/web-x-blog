@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q809 · 自定义 Manager 与 QuerySet 链式封装
 
-> 难度：★★★☆ | 标签：Django ORM, 设计
+> 难度：★★★☆ | 标签：Django ORM，设计
 
 **问**：业务查询逻辑堆在视图里，怎么用自定义 QuerySet 收编？
 
-**答**：继承 `models.QuerySet` 写领域查询方法(`published()`、`popular(n)`),保持**返回 QuerySet** 以支持继续链式；`QuerySet.as_manager()` 挂成 objects。分工原则：QuerySet 放「查询语义」，Manager 做入口与不返回集合的便捷方法，模型类放单实例行为。收益：查询可组合、可复用、可测试，视图里只剩 `Post.objects.published().popular()` 这种领域语言。
+**答**：继承 `models.QuerySet` 写领域查询方法(`published()`、`popular(n)`)，保持**返回 QuerySet** 以支持继续链式；`QuerySet.as_manager()` 挂成 objects。分工原则：QuerySet 放「查询语义」，Manager 做入口与不返回集合的便捷方法，模型类放单实例行为。收益：查询可组合、可复用、可测试，视图里只剩 `Post.objects.published().popular()` 这种领域语言。
 
 ```python
 # file: code/03_Web后端开发/q809_manager.py
@@ -62,17 +62,17 @@ print(list(Post.objects.published().popular(2).values_list("title", flat=True)))
 
 **追问**：
 - 自定义 Manager 和 QuerySet 都要实现吗？常见做法 QuerySet 承载全部，Manager 继承 `models.Manager.from_queryset(PublishedQuerySet)` 获得同名方法。
-- 领域查询和通用过滤怎么划分？固定业务语义进 QuerySet,参数化的动态条件留给 filter_backends。
+- 领域查询和通用过滤怎么划分？固定业务语义进 QuerySet，参数化的动态条件留给 filter_backends。
 
 ## 背诵要点
 
-- 继承 `models.QuerySet` 写领域查询方法(`published()`、`popular(n)`),保持**返回 QuerySet** 支持继续链式；`QuerySet.as_manager()` 挂成 objects。
+- 继承 `models.QuerySet` 写领域查询方法(`published()`、`popular(n)`)，保持**返回 QuerySet** 支持继续链式；`QuerySet.as_manager()` 挂成 objects。
 - 分工原则：QuerySet 放「查询语义」，Manager 做入口与不返回集合的便捷方法，模型类放单实例行为；常见做法 QuerySet 承载全部，Manager 继承 `models.Manager.from_queryset(PublishedQuerySet)` 获得同名方法。
-- 收益：查询可组合、可复用、可测试，视图里只剩 `Post.objects.published().popular()` 这种领域语言；固定业务语义进 QuerySet,参数化的动态条件留给 filter_backends。
+- 收益：查询可组合、可复用、可测试，视图里只剩 `Post.objects.published().popular()` 这种领域语言；固定业务语义进 QuerySet，参数化的动态条件留给 filter_backends。
 
 ## 复盘追问
 
 - 自定义 Manager 和 QuerySet 都要实现吗？
   提示：常见做法 QuerySet 承载全部，Manager 继承 models.Manager.from_queryset(XxxQuerySet) 获得同名方法。
 - 领域查询和通用过滤怎么划分？
-  提示：固定业务语义进 QuerySet,参数化的动态条件留给 filter_backends。
+  提示：固定业务语义进 QuerySet，参数化的动态条件留给 filter_backends。

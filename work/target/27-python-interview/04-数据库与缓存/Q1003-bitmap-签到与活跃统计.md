@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1003 · bitmap 签到与活跃统计
 
-> 难度：★★★☆ | 标签：bitmap, 统计
+> 难度：★★★☆ | 标签：bitmap，统计
 
 **问**：连续签到天数、月度活跃用户数，用 bitmap 怎么算？内存账怎么算？
 
-**答**：SETBIT key offset 1 把「第 N 天/第 N 用户」位标记为 1,BITCOUNT 统计总数，BITOP AND/OR 对多个 bitmap 按位运算得到「连续/交集」。连续签到：对月内 bitmap 做「本周 AND 上一周」或按天逐位检查 offset;月活跃：每天一个 bitmap(当天活跃用户 id 为位),BITOP OR 合并月内即活跃用户数。内存账：1 亿用户一个 bitmap 是 1 亿 bit ≈ 12MB,32 天活跃数据 32 张约 384MB，紧凑但位偏移要收敛（用「用户短 id」而非 uuid,或分片）。避免稀疏大位：用户 id 跨度极大时改 RoaringBitmap 或 HyperLogLog(只要基数不要明细)。
+**答**：SETBIT key offset 1 把「第 N 天/第 N 用户」位标记为 1,BITCOUNT 统计总数，BITOP AND/OR 对多个 bitmap 按位运算得到「连续/交集」。连续签到：对月内 bitmap 做「本周 AND 上一周」或按天逐位检查 offset；月活跃：每天一个 bitmap(当天活跃用户 id 为位),BITOP OR 合并月内即活跃用户数。内存账：1 亿用户一个 bitmap 是 1 亿 bit ≈ 12MB,32 天活跃数据 32 张约 384MB，紧凑但位偏移要收敛（用「用户短 id」而非 uuid，或分片）。避免稀疏大位：用户 id 跨度极大时改 RoaringBitmap 或 HyperLogLog(只要基数不要明细)。
 
 ```python
 # file: code/04_数据库与缓存/q1003_bitmap_signin.py
@@ -59,7 +59,7 @@ if __name__ == "__main__":
 
 **追问**：
 - BITOP 的内存风险？结果 bitmap 与源同尺寸，OR 32 天数据瞬时再多一份，错峰执行与限制参与运算的 bitmap 数量。
-- 怎么算「连续签到最长天数」？遍历位找最长 1 串 O(月天数),或客户端把 BITFIELD 段取回本地算，数据量大用分段。
+- 怎么算「连续签到最长天数」？遍历位找最长 1 串 O(月天数)，或客户端把 BITFIELD 段取回本地算，数据量大用分段。
 
 ---
 

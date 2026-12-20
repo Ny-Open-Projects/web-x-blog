@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6030 · Passkey/WebAuthn 登录：挑战-应答的服务端流程
 
-> 难度：★★★★☆ | 标签：WebAuthn, Passkey, 认证
+> 难度：★★★★☆ | 标签：WebAuthn, Passkey，认证
 
 **问**：Passkey 登录替代「密码+OTP」的核心机制是什么，服务端必须校验哪几样东西，哪几样绝对不能信客户端？challenge 为什么必须服务端生成、一次性、短 TTL？signCount 防什么？Python 侧落地怎么分「自己校验」与「用 fido2/py_webauthn 库」两条路？
 

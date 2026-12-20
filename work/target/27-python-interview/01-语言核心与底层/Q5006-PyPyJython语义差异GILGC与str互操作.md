@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5006 · PyPy/Jython 语义差异常考点：GIL、GC 与 str 互操作
 
-> 难度：★★☆ | 标签：PyPy, GC, 运行时实现
+> 难度：★★☆ | 标签：PyPy, GC，运行时实现
 
 **问**：同样是跑 Python 代码，PyPy 和 CPython 在「引用计数可见性、GC 时机、ctypes/str 互操作」上有哪些会让代码「换解释器就坏」的语义差异？写跨实现代码要遵守什么纪律？
 

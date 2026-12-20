@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q187 · pytest 收集与运行流程
 
-> 难度：★★☆ | 标签：pytest, 收集规则
+> 难度：★★☆ | 标签：pytest，收集规则
 
 **问**：pytest 是怎么找到测试的？为什么我的 test_xxx.py 里的函数没被执行？
 
@@ -31,8 +31,8 @@ def test_top_level():
 
 **追问**：
 - 收集时报 collection import error 怎么办？先 `pytest --collect-only` 定位，通常是模块顶层代码抛异常或 conftest 导入失败。
-- pytest 怎么改默认收集规则？pyproject.toml 的 `[tool.pytest.ini_options]` 里 python_files/python_functions;团队统一约定防止测试被漏收集。
-- 为什么测试目录要避免 __init__.py?无 init 时根目录入 sys.path 更灵活；加了 init 则要保证包名唯一，两种模式不能混用。
+- pytest 怎么改默认收集规则？pyproject.toml 的 `[tool.pytest.ini_options]` 里 python_files/python_functions；团队统一约定防止测试被漏收集。
+- 为什么测试目录要避免 `__init__`.py?无 init 时根目录入 sys.path 更灵活；加了 init 则要保证包名唯一，两种模式不能混用。
 - 怎么只跑一个用例？`pytest path::file::func` 精确定位；`-k` 表达式按名字模糊过滤，调试时最常用。
 
 ## 背诵要点

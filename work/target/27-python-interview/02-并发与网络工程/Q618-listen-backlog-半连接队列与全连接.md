@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q618 · listen backlog:半连接队列与全连接队列
 
-> 难度：★★★★ | 标签：backlog, 三次握手，容量
+> 难度：★★★★ | 标签：backlog，三次握手，容量
 
 **问**：listen(128) 里的 128 是什么？突发流量下它怎么影响建连成功率？
 
@@ -80,7 +80,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) 为什么 accept 很快但队列还是溢出？accept 消费的是 ESTABLISHED,但握手本身要占内核时间；洪峰下 SYN 重传也会挤占半连接队列，必要时开 syncookies 并加连接级限流（见 Q656）。2) 应用层怎么观测队列溢出？ss -lnt 看 LISTEN 的 Recv-Q(当前全连接队列长度)与 Send-Q(上限);netstat -s 里「times the listen queue of a socket overflowed」计数增长就是溢出实锤，配合 accept 线程 CPU 定位消费慢。3) 生效值由哪些参数共同决定？全连接队列生效值是 min(listen 的 backlog, net.core.somaxconn),只改应用层 backlog 不调 sysctl 常常白调；半连接队列由 tcp_max_syn_backlog 与 syncookies 约束，两者别混为一谈。4) 生产陷阱？accept 循环里做 DNS/DB 等阻塞调用拖慢消费，队列恒满；压测 connect 超时被误判为带宽问题；backlog 调大只是延缓，真正要修的是 accept 速度。
+**追问**：1) 为什么 accept 很快但队列还是溢出？accept 消费的是 ESTABLISHED，但握手本身要占内核时间；洪峰下 SYN 重传也会挤占半连接队列，必要时开 syncookies 并加连接级限流（见 Q656）。2) 应用层怎么观测队列溢出？ss -lnt 看 LISTEN 的 Recv-Q(当前全连接队列长度)与 Send-Q(上限);netstat -s 里「times the listen queue of a socket overflowed」计数增长就是溢出实锤，配合 accept 线程 CPU 定位消费慢。3) 生效值由哪些参数共同决定？全连接队列生效值是 min(listen 的 backlog, net.core.somaxconn)，只改应用层 backlog 不调 sysctl 常常白调；半连接队列由 tcp_max_syn_backlog 与 syncookies 约束，两者别混为一谈。4) 生产陷阱？accept 循环里做 DNS/DB 等阻塞调用拖慢消费，队列恒满；压测 connect 超时被误判为带宽问题；backlog 调大只是延缓，真正要修的是 accept 速度。
 
 ---
 

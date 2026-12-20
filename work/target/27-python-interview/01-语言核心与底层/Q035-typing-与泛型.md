@@ -44,7 +44,7 @@ if __name__ == "__main__":
     print(__import__("typing").get_type_hints(first))  # 运行时可读取注解
 ```
 
-**追问**：1) 运行时如何强制类型？注解本身不强制，可在 `__init_subclass__`、描述符或 pydantic 类库中读取 `__annotations__` 做校验。2) `X | None` 在什么版本能直接写在运行时注解里？3.10+;3.9 会 TypeError,除非加 `from __future__ import annotations` 让注解延迟成字符串不求值。3) TypeVar 的 bound 与 constraints 有何区别？`T bound=Animal` 表示任意子类都行（上界）;`T = TypeVar('T', int, float)` 表示限定集合，值只能是列举类型之一，重载语义不同。
+**追问**：1) 运行时如何强制类型？注解本身不强制，可在 `__init_subclass__`、描述符或 pydantic 类库中读取 `__annotations__` 做校验。2) `X | None` 在什么版本能直接写在运行时注解里？3.10+;3.9 会 TypeError，除非加 `from __future__ import annotations` 让注解延迟成字符串不求值。3) TypeVar 的 bound 与 constraints 有何区别？`T bound=Animal` 表示任意子类都行（上界）;`T = TypeVar('T', int, float)` 表示限定集合，值只能是列举类型之一，重载语义不同。
 
 ## 背诵要点
 

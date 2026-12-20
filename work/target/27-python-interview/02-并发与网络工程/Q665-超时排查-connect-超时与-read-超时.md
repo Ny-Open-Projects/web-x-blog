@@ -83,7 +83,7 @@ if __name__ == "__main__":
     print("结论: 先分清超时发生在哪个阶段, 病因清单完全不同")
 ```
 
-**追问**：1) 为什么 connect 超时经常正好等于你设置的超时值，而 read 超时可能提前？connect 超时由内核重传 SYN 决定，应用超时是「上限」所以经常顶满；read 超时若对端 RST 会提前以异常结束，只有静默时才顶满。2) 两个阶段的病因为什么清单不同？connect 超时=SYN 无响应（宕机/防火墙静默丢/半连接满）;read 超时=建连后数据不来（对端慢/死锁/中间设备掐空闲）;观测上 connect 慢查网络与队列，read 慢查对端日志与线程池，connect 计时 vs TTFB 分类是第一动作。3) 客户端代码怎么把两类超时分开？connect 单独计时或用 create_connection(timeout);读阶段 settimeout 管单次 recv;HTTP 库用 (connect, read) 元组超时(requests/urllib3),分别上报指标，排障时一眼分层。4) 生产陷阱？全部超时合成一个，连不上的问题被 read 超时掩盖；connect refused(立即错，端口没监听)与 connect timeout(顶满，网络/队列)混为一谈；超时后不 close socket 泄漏 fd(Q648);重试没区分两阶段，read 阶段重试打到已经写了一半的请求上。
+**追问**：1) 为什么 connect 超时经常正好等于你设置的超时值，而 read 超时可能提前？connect 超时由内核重传 SYN 决定，应用超时是「上限」所以经常顶满；read 超时若对端 RST 会提前以异常结束，只有静默时才顶满。2) 两个阶段的病因为什么清单不同？connect 超时=SYN 无响应（宕机/防火墙静默丢/半连接满）;read 超时=建连后数据不来（对端慢/死锁/中间设备掐空闲）；观测上 connect 慢查网络与队列，read 慢查对端日志与线程池，connect 计时 vs TTFB 分类是第一动作。3) 客户端代码怎么把两类超时分开？connect 单独计时或用 create_connection(timeout)；读阶段 settimeout 管单次 recv;HTTP 库用 (connect, read) 元组超时(requests/urllib3)，分别上报指标，排障时一眼分层。4) 生产陷阱？全部超时合成一个，连不上的问题被 read 超时掩盖；connect refused(立即错，端口没监听)与 connect timeout(顶满，网络/队列)混为一谈；超时后不 close socket 泄漏 fd(Q648)；重试没区分两阶段，read 阶段重试打到已经写了一半的请求上。
 
 ## 背诵要点
 

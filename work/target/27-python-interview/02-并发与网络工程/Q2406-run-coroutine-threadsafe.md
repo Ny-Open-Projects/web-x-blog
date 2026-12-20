@@ -8,17 +8,17 @@ type: 面试题
 
 ### Q2406 · run_coroutine_threadsafe:线程把协程寄回循环
 
-> 难度：★★★ | 标签：run_coroutine_threadsafe, 线程池， Future
+> 难度：★★★ | 标签：run_coroutine_threadsafe，线程池， Future
 
 **问**：线程池里的回调想用异步能力，怎么办？
 
-**答**：协程只能跑在事件循环线程上，线程侧的正确姿势是 run_coroutine_threadsafe(coro, loop):协程被寄回循环执行，线程侧拿到 concurrent.futures.Future,用 result(timeout) 等待。
+**答**：协程只能跑在事件循环线程上，线程侧的正确姿势是 run_coroutine_threadsafe(coro, loop):协程被寄回循环执行，线程侧拿到 concurrent.futures.Future，用 result(timeout) 等待。
 
 - 实测成功路径：线程侧提交、拿到「查询-done」，concurrent Future 的语义与线程池一致；
 
 - 实测异常路径：协程里的 ValueError 原样穿到线程侧的 result() 调用点，类型不丢；
 
-- 实测超时路径：循环线程被占住时，线程侧 result(timeout=0.1) 抛 concurrent.futures.TimeoutError,注意 3.9 里它与内建 TimeoutError 不同，要显式捕获；
+- 实测超时路径：循环线程被占住时，线程侧 result(timeout=0.1) 抛 concurrent.futures.TimeoutError，注意 3.9 里它与内建 TimeoutError 不同，要显式捕获；
 
 - 超时只是线程侧放弃等待，协程还在循环里，停机前要补收或取消，别留悬空任务。
 
@@ -92,7 +92,7 @@ if __name__ == "__main__":
     main_entry()
 ```
 
-**追问**：1) 反过来，循环里想调阻塞函数呢？run_in_executor 扔线程池，两座桥方向相反，别搭反了。 run_coroutine_threadsafe 的 Future 能 cancel 吗？能，取消会被投回循环侧注入 CancelledError,与直接 cancel Task 等效。2) 两座桥的方向与超时语义？线程→循环：run_coroutine_threadsafe(返回 concurrent Future);循环→线程：run_in_executor/to_thread(返回 asyncio Future)，「协程只能在循环线程跑」是两桥存在的根本原因；concurrent Future 的超时抛 concurrent.futures.TimeoutError（3.9 与内建 TimeoutError 不同，3.11+ 归一，要显式捕）。3) 超时后的悬空任务怎么收？超时只是线程侧放弃，协程还在循环里跑：停机前补收（注册表 Q1588）或 cancel;与 as_completed 超时(Q2399)同构，「放弃等待≠任务终止」。4) 生产陷阱？线程里直接 await(语法或语义错);超时后不收尾（悬空协程）;异常类型捕获错（3.9 的双 TimeoutError）;桥接方向搭反；result(timeout) 无限等（线程永久阻塞）;concurrent Future 与 asyncio Future 混用 API(result/cancel 语义不同)。
+**追问**：1) 反过来，循环里想调阻塞函数呢？run_in_executor 扔线程池，两座桥方向相反，别搭反了。 run_coroutine_threadsafe 的 Future 能 cancel 吗？能，取消会被投回循环侧注入 CancelledError，与直接 cancel Task 等效。2) 两座桥的方向与超时语义？线程→循环：run_coroutine_threadsafe(返回 concurrent Future)；循环→线程：run_in_executor/to_thread(返回 asyncio Future)，「协程只能在循环线程跑」是两桥存在的根本原因；concurrent Future 的超时抛 concurrent.futures.TimeoutError（3.9 与内建 TimeoutError 不同，3.11+ 归一，要显式捕）。3) 超时后的悬空任务怎么收？超时只是线程侧放弃，协程还在循环里跑：停机前补收（注册表 Q1588）或 cancel；与 as_completed 超时(Q2399)同构，「放弃等待≠任务终止」。4) 生产陷阱？线程里直接 await(语法或语义错)；超时后不收尾（悬空协程）；异常类型捕获错（3.9 的双 TimeoutError）；桥接方向搭反；result(timeout) 无限等（线程永久阻塞）;concurrent Future 与 asyncio Future 混用 API(result/cancel 语义不同)。
 
 ---
 
@@ -100,9 +100,9 @@ if __name__ == "__main__":
 
 - 协程只能跑在事件循环线程上，线程侧的正确姿势是 run_coroutine_threadsafe(coro, loop):协程被寄回循环执行，线程侧拿到 concurrent.futures.Future 用 result(timeout) 等待；协程里的异常原样穿到线程侧 result() 调用点，类型不丢。
 - result(timeout=0.1) 抛 concurrent.futures.TimeoutError，3.9 与内建 TimeoutError 不同；线程→循环 run_coroutine_threadsafe。
-- 超时只是线程侧放弃等待，协程还在循环里跑，停机前要补收（注册表）或 cancel,别留悬空任务。
+- 超时只是线程侧放弃等待，协程还在循环里跑，停机前要补收（注册表）或 cancel，别留悬空任务。
 
 ## 复盘追问
 
-- concurrent Future 能 cancel 吗？（能，取消被投回循环侧注入 CancelledError,与直接 cancel Task 等效）
+- concurrent Future 能 cancel 吗？（能，取消被投回循环侧注入 CancelledError，与直接 cancel Task 等效）
 - result(timeout) 无限等会怎样？（线程永久阻塞；concurrent 与 asyncio Future 的 result/cancel 语义不同，别混用 API）

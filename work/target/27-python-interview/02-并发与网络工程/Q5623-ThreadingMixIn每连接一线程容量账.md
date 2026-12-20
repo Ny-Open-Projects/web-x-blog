@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5623 · ThreadingMixIn 每连接一线程模型的容量账
 
-> 难度：★★★☆☆ | 标签：容量规划， socketserver, 线程模型
+> 难度：★★★☆☆ | 标签：容量规划， socketserver，线程模型
 
 **问**：用 `socketserver.ThreadingMixIn` 起个内部服务，压测到 2000 并发就崩了，账应该怎么算？每连接一线程的模型在 fd、内存、调度三个维度的上限各是多少？`daemon_threads` 和 `block_on_close` 这两个开关分别防什么事故？
 

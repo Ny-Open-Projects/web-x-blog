@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1043 · between_time/at_time 时段切片
 
-> 难度：★★☆☆ | 标签：pandas, 时间序列
+> 难度：★★☆☆ | 标签：pandas，时间序列
 
 **问**：想只看每天 9 点到 18 点的数据，或者晚上 22 点到次日 2 点的夜间流量，怎么做？
 
-**答**：DatetimeIndex 数据用 `between_time("09:00", "18:00")` 按一天内时刻过滤，`at_time("12:00")` 取精确时刻，与日期无关、只看钟面时间，非常适合营业时段和值班时段分析。跨零点时段直接写 `between_time("22:00", "02:00")`,pandas 会理解为跨夜的区间。前提是索引为 DatetimeIndex,若是普通列先 `set_index` 或用 `.dt` 配合布尔条件；时区要先归一，否则钟面时间在 DST 期会有歧义。
+**答**：DatetimeIndex 数据用 `between_time("09:00", "18:00")` 按一天内时刻过滤，`at_time("12:00")` 取精确时刻，与日期无关、只看钟面时间，非常适合营业时段和值班时段分析。跨零点时段直接写 `between_time("22:00", "02:00")`,pandas 会理解为跨夜的区间。前提是索引为 DatetimeIndex，若是普通列先 `set_index` 或用 `.dt` 配合布尔条件；时区要先归一，否则钟面时间在 DST 期会有歧义。
 
 ```python
 # file: code/05_数据分析与工程化/q1043_between_time.py

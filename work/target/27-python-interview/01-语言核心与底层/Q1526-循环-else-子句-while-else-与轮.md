@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：while 的 else 你实际用过吗？它和 for 的 else 是同一套语义吗？哪类循环最适合用循环 else?
 
-**答**：for/while 的 else 共用同一套 nobreak 语义：循环没有被 break 打断、自然结束时执行，空迭代也算自然结束，else 照走。Q518 讲过 for-else 的可读性争议，本题补 while-else 的工程正用：轮询与重试循环，while 条件管超时上限，return/break 管成功，else 承接「超时未成功」的失败分支，比标志位干净。三个要点：① else 只被 break 跳过，return 与异常同样离开循环并绕过 else;② else 与循环条件是「与」的关系，超时退出走 else,成功 return 不走；③ 团队没有约定时，把重试逻辑包成函数、内部用 while-else,是最小侵入的折中。
+**答**：for/while 的 else 共用同一套 nobreak 语义：循环没有被 break 打断、自然结束时执行，空迭代也算自然结束，else 照走。Q518 讲过 for-else 的可读性争议，本题补 while-else 的工程正用：轮询与重试循环，while 条件管超时上限，return/break 管成功，else 承接「超时未成功」的失败分支，比标志位干净。三个要点：① else 只被 break 跳过，return 与异常同样离开循环并绕过 else;② else 与循环条件是「与」的关系，超时退出走 else，成功 return 不走；③ 团队没有约定时，把重试逻辑包成函数、内部用 while-else，是最小侵入的折中。
 
 ```python
 # file: code/01_语言核心与底层/q1526_loop_else.py

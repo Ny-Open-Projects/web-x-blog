@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：ORM 怎么知道哪些属性改过？为什么 UPDATE 语句里只有两列？
 
-**答**：Session 在对象载入时保存一份属性快照，flush 前逐对象对比当前值与快照，差集就是脏属性，UPDATE 只写这些列，这就是「只更新 age 和 city,不碰 name」的原理。触发时机：flush 由 commit、查询前的 autoflush 或手动 flush 触发；flush 后快照刷新为当前值，再次 flush 零 SQL。理解这套机制能解释很多现象：绕过 ORM 直接 UPDATE 数据库不会更新任何对象的快照；expire 后属性标记失效，下次访问重发 SELECT 重建快照。性能上，上千个对象逐个脏检查不划算，批量修改应直接发批量 UPDATE。
+**答**：Session 在对象载入时保存一份属性快照，flush 前逐对象对比当前值与快照，差集就是脏属性，UPDATE 只写这些列，这就是「只更新 age 和 city，不碰 name」的原理。触发时机：flush 由 commit、查询前的 autoflush 或手动 flush 触发；flush 后快照刷新为当前值，再次 flush 零 SQL。理解这套机制能解释很多现象：绕过 ORM 直接 UPDATE 数据库不会更新任何对象的快照；expire 后属性标记失效，下次访问重发 SELECT 重建快照。性能上，上千个对象逐个脏检查不划算，批量修改应直接发批量 UPDATE。
 
 ```python
 # file: code/04_数据库与缓存/q1684_dirty_check.py
@@ -56,7 +56,7 @@ print("      大批量修改绕过逐对象脏检查, 用批量 UPDATE 语句更
 ```
 
 **追问**：
-- 为什么 commit 后再改属性不重算快照就检测不出来？恰恰相反，commit 默认 expire 全部属性，访问时会重读；若配置 expire_on_commit=False,快照保留，改动仍会被下次 flush 捕获。
+- 为什么 commit 后再改属性不重算快照就检测不出来？恰恰相反，commit 默认 expire 全部属性，访问时会重读；若配置 expire_on_commit=False，快照保留，改动仍会被下次 flush 捕获。
 - Mutable 类型怎么被脏检查发现？dict/list 就地修改不触发属性 set 事件，必须用 MutableList/MutableDict 包装或 JSON 序列化对比。
 
 ---

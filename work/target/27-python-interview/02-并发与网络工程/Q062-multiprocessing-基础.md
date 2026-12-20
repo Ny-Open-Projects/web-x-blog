@@ -8,9 +8,9 @@ type: 面试题
 
 ### Q062 · multiprocessing 基础
 
-> 难度：★★☆ | 标签：multiprocessing, 进程
+> 难度：★★☆ | 标签：multiprocessing，进程
 
-**问**：multiprocessing 和 threading 的本质区别？为什么子进程代码要放在 if __name__ == 「__main__」里？
+**问**：multiprocessing 和 threading 的本质区别？为什么子进程代码要放在 if `__name__` == 「`__main__`」里？
 
 **答**：每个子进程有独立的解释器和内存空间，绕开 GIL 获得真并行，代价是创建开销大、数据要序列化传递。在 Windows/macOS 的 spawn 启动方式下，子进程会重新 import 主模块，不加 `if __name__ == "__main__":` 保护会无限递归创建进程。进程间共享状态需显式使用 Queue、Pipe 或共享内存。
 
@@ -46,7 +46,7 @@ if __name__ == "__main__":
 ## 背诵要点
 
 - 每个子进程有独立解释器和内存空间，绕开 GIL 拿真并行，代价是创建开销大、数据必须序列化传递。
-- macOS/Windows 默认 spawn,子进程会重新 import 主模块，入口必须加 `if __name__ == "__main__":`,否则递归创建进程直至爆掉。
+- macOS/Windows 默认 spawn，子进程会重新 import 主模块，入口必须加 `if __name__ == "__main__":`,否则递归创建进程直至爆掉。
 - fork 是写时复制的副本、父子修改互不可见；spawn 下变量只能靠参数 pickle 传过去，共享状态一律走 Queue/Pipe/共享内存。
 
 ## 复盘追问

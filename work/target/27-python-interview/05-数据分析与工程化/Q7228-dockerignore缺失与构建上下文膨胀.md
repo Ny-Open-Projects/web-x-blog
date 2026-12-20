@@ -108,7 +108,7 @@ if __name__ == "__main__":
 
 ## 背诵要点
 
-- docker build 把整个目录递归打包给 daemon，.git/.venv/data/__pycache__ 不排除就撑大上下文、拖慢传输。
+- docker build 把整个目录递归打包给 daemon，.git/.venv/data/`__pycache__` 不排除就撑大上下文、拖慢传输。
 - COPY . . 的缓存键是被复制内容的哈希，任何「git 忽略但 docker 没忽略」的文件变化都会让该层及之后所有层失效。
 - .dockerignore 排除噪声但不能漏掉 pyproject/锁文件/源码；Dockerfile 先拷依赖清单装依赖、再拷源码，让依赖层独立缓存。
 

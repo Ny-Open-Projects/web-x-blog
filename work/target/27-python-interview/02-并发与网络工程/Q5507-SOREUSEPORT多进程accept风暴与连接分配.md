@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5507 · SO_REUSEPORT 多进程 accept 风暴与连接分配
 
-> 难度：★★★ | 标签：SO_REUSEPORT, 惊群，多进程
+> 难度：★★★ | 标签：SO_REUSEPORT，惊群，多进程
 
 **问**：多进程服务用 SO_REUSEPORT 让每个 worker 各自 bind 同一端口，和「父进程监听 + 子进程 accept」比，连接是怎么分配的？为什么会出现 accept 风暴/连接倾斜？内核哈希分配有什么坑，怎么在应用层补救？
 

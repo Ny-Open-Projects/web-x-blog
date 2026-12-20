@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：要给每个城市算自己的 7 日移动平均，直接 `df.groupby("city").rolling(7)` 会得到什么结构？怎么对齐回原表？
 
-**答**：groupby 加 rolling 会按组独立滑动，结果索引变成「分组键 + 时间」的双层 MultiIndex,直接赋值回原表会报索引不匹配。两种工程写法：一是链式结果 `reset_index()` 拍平成新表；二是 `groupby(键)[列].transform(lambda s: s.rolling(n).mean())`,transform 返回与原表同长同序的序列，可直接赋新列。前提都是先把数据按时间排好，组内 rolling 不会替你排序。
+**答**：groupby 加 rolling 会按组独立滑动，结果索引变成「分组键 + 时间」的双层 MultiIndex，直接赋值回原表会报索引不匹配。两种工程写法：一是链式结果 `reset_index()` 拍平成新表；二是 `groupby(键)[列].transform(lambda s: s.rolling(n).mean())`,transform 返回与原表同长同序的序列，可直接赋新列。前提都是先把数据按时间排好，组内 rolling 不会替你排序。
 
 ```python
 # file: code/05_数据分析与工程化/q1029_groupby_rolling.py
@@ -44,8 +44,8 @@ else:
 ```
 
 **追问**：
-- 追问 1:transform 里能直接写 `s.rolling(7).mean()` 吗？能，lambda 拿到的是每组独立 Series,滚动在组内完成。
-- 追问 2:组内时间窗呢？需要把时间设为索引后 `groupby(键).resample("7D")`,或组内 rolling("7D") 要求每组都是 DatetimeIndex,一般先 set_index 再分组。
+- 追问 1:transform 里能直接写 `s.rolling(7).mean()` 吗？能，lambda 拿到的是每组独立 Series，滚动在组内完成。
+- 追问 2:组内时间窗呢？需要把时间设为索引后 `groupby(键).resample("7D")`,或组内 rolling("7D") 要求每组都是 DatetimeIndex，一般先 set_index 再分组。
 
 ## 背诵要点
 

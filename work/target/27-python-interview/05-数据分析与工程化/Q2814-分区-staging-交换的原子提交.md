@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：面试官：重跑分区写到一半进程挂了，读者会看到半成品吗？
 
-**答**：不会，前提是「staging 加 rename」。流程：先写旁名 .staging_分区 文件，校验（行数下限等）通过后 os.replace 原子换名到 final;校验不过就删除 staging,final 分毫不动。实测：合法重跑提交成功，final 从 2 行变 3 行；非法重跑（空文件）在校验处被拒，残留 staging 清理干净，final 保持新数据 3 行，读者任何时刻看到的都是完整旧版或完整新版，绝无半成品。os.replace 在同一文件系统内是原子操作，这是文件系统上最便宜的原子性；两个注意点：staging 与 final 必须同一挂载点，跨文件系统 rename 会退化成拷贝；校验必须前移到 rename 之前，坏分区根本不该进正式路径。
+**答**：不会，前提是「staging 加 rename」。流程：先写旁名 .staging_分区 文件，校验（行数下限等）通过后 os.replace 原子换名到 final；校验不过就删除 staging,final 分毫不动。实测：合法重跑提交成功，final 从 2 行变 3 行；非法重跑（空文件）在校验处被拒，残留 staging 清理干净，final 保持新数据 3 行，读者任何时刻看到的都是完整旧版或完整新版，绝无半成品。os.replace 在同一文件系统内是原子操作，这是文件系统上最便宜的原子性；两个注意点：staging 与 final 必须同一挂载点，跨文件系统 rename 会退化成拷贝；校验必须前移到 rename 之前，坏分区根本不该进正式路径。
 
 ```python
 # file: code/05_数据分析与工程化/q2814_staging_swap.py

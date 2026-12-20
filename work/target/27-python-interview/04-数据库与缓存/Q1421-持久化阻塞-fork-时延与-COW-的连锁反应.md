@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1421 · 持久化阻塞： fork 时延与 COW 的连锁反应
 
-> 难度：★★★☆ | 标签：Redis, 持久化
+> 难度：★★★☆ | 标签：Redis，持久化
 
 **问**：bgsave 不是后台线程做的吗，为什么还会阻塞主线程？
 
-**答**：阻塞点在 fork:Linux 的 fork 要复制父进程页表并标记写时复制，实例内存越大页表越大，fork 耗时越长，INFO 里的 latest_fork_usec 就是这个值，大实例可达几百毫秒，这段时间主线程完全停摆，所有命令排队。fork 之后子进程遍历数据写 RDB;期间主进程的每次写都会触发 COW 复制对应内存页，内存占用最高可能接近翻倍，内存不足就会 swap,延迟雪崩；AOF rewrite 同理。缓解：实例内存别无限膨胀（拆分比调参有效）;RDB/AOF rewrite 错峰到低峰期；监控 latest_fork_usec 与 swap;关闭透明大页 THP，4MB 大页会让 COW 的复制粒度放大几百倍。Q167 讲持久化原理，本题聚焦「它什么时候会疼」。
+**答**：阻塞点在 fork:Linux 的 fork 要复制父进程页表并标记写时复制，实例内存越大页表越大，fork 耗时越长，INFO 里的 latest_fork_usec 就是这个值，大实例可达几百毫秒，这段时间主线程完全停摆，所有命令排队。fork 之后子进程遍历数据写 RDB；期间主进程的每次写都会触发 COW 复制对应内存页，内存占用最高可能接近翻倍，内存不足就会 swap，延迟雪崩；AOF rewrite 同理。缓解：实例内存别无限膨胀（拆分比调参有效）;RDB/AOF rewrite 错峰到低峰期；监控 latest_fork_usec 与 swap；关闭透明大页 THP，4MB 大页会让 COW 的复制粒度放大几百倍。Q167 讲持久化原理，本题聚焦「它什么时候会疼」。
 
 ```python
 # file: code/04_数据库与缓存/q1421_persistence_block.py

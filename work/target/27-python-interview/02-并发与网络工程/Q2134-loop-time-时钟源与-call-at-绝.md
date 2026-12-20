@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2134 · loop.time 时钟源与 call_at 绝对重调度
 
-> 难度：★★★ | 标签：call_at, 时钟源，定时器
+> 难度：★★★ | 标签：call_at，时钟源，定时器
 
 **问**：loop 内部定时器用的是什么钟？周期任务用 call_at 和用 sleep 链差在哪？
 
-**答**：事件循环用 loop.time(),与 time.monotonic() 同源的单调钟，不受系统改表影响；call_at 以「绝对时刻」为锚，周期任务按 base + n*period 排，回调晚点不影响下一拍。
+**答**：事件循环用 loop.time()，与 time.monotonic() 同源的单调钟，不受系统改表影响；call_at 以「绝对时刻」为锚，周期任务按 base + n*period 排，回调晚点不影响下一拍。
 
 - 实测 sleep 链各拍漂移单调累积到 +9.5ms;
 
@@ -89,13 +89,13 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) call_later 和 call_at 谁是底层？call_later 内部就是 call_at(loop.time()+delay),三层 API 一个堆。2) 系统时间被 NTP 回拨会影响什么？wall clock 相关逻辑会乱，但 monotonic 驱动的定时器不受影响，这也是选 loop.time 的理由。3) sleep 链漂移的数学与 call_at 的修正？sleep 链锚在「上一拍结束」：实际周期=period+任务耗时，漂移线性累积；call_at 锚在 base+n×period(数学时刻表):单拍迟到不传给下一拍；实现：每拍 next+=period,若已过则立即追平（不补跑堆积，Q1579 同源）。4) loop.time 的时钟源与选型？与 time.monotonic 同源（单调、不受 NTP 影响）;call_later=call_at(loop.time()+delay) 的便捷包装；三层 API 一个定时器堆，「绝对时刻调度」是周期任务/心跳/限速器的统一答案。5) 生产陷阱？sleep 链周期任务（漂移累积，见原问）;系统 NTP 回拨影响 loop 定时器（不会，monotonic 源）但影响业务时间戳逻辑；call_at 用 wall clock 时刻（错，要用 loop.time 的时基）;取消周期任务后 call_handle 泄漏（要 handle.cancel）;周期任务在回调里再做长任务（下一拍堆积）。
+**追问**：1) call_later 和 call_at 谁是底层？call_later 内部就是 call_at(loop.time()+delay)，三层 API 一个堆。2) 系统时间被 NTP 回拨会影响什么？wall clock 相关逻辑会乱，但 monotonic 驱动的定时器不受影响，这也是选 loop.time 的理由。3) sleep 链漂移的数学与 call_at 的修正？sleep 链锚在「上一拍结束」：实际周期=period+任务耗时，漂移线性累积；call_at 锚在 base+n×period(数学时刻表):单拍迟到不传给下一拍；实现：每拍 next+=period，若已过则立即追平（不补跑堆积，Q1579 同源）。4) loop.time 的时钟源与选型？与 time.monotonic 同源（单调、不受 NTP 影响）;call_later=call_at(loop.time()+delay) 的便捷包装；三层 API 一个定时器堆，「绝对时刻调度」是周期任务/心跳/限速器的统一答案。5) 生产陷阱？sleep 链周期任务（漂移累积，见原问）；系统 NTP 回拨影响 loop 定时器（不会，monotonic 源）但影响业务时间戳逻辑；call_at 用 wall clock 时刻（错，要用 loop.time 的时基）；取消周期任务后 call_handle 泄漏（要 handle.cancel）；周期任务在回调里再做长任务（下一拍堆积）。
 
 ---
 
 ## 背诵要点
 
-- 事件循环定时器用 loop.time(),与 time.monotonic() 同源的单调钟，不受系统改表影响；call_later 内部就是 call_at(loop.time()+delay),三层 API 一个定时器堆。
+- 事件循环定时器用 loop.time()，与 time.monotonic() 同源的单调钟，不受系统改表影响；call_later 内部就是 call_at(loop.time()+delay)，三层 API 一个定时器堆。
 - call_at 以「绝对时刻」为锚：周期任务按 base + n*period 排，回调晚点不影响下一拍；实测 sleep 链 5 拍漂移单调累积 +9.5ms,call_at 各拍在 ±2ms 内波动不累积。
 - 原理：sleep 链锚在「上一拍结束」，实际周期=period+任务耗时，误差滚雪球；call_at 锚在数学时刻表，周期任务、心跳、限速器一律用绝对时刻调度。
 

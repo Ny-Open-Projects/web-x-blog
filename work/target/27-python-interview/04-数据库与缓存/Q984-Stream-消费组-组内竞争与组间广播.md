@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q984 · Stream 消费组：组内竞争与组间广播
 
-> 难度：★★★★ | 标签：Stream, 消费组
+> 难度：★★★★ | 标签：Stream，消费组
 
 **问**：Stream 消费组怎么工作？同一消息能被多个组消费吗？
 
-**答**：三条命令定义世界：XGROUP CREATE 建组（可从 0 或 $ 起始）、XREADGROUP GROUP 组 消费者 COUNT n BLOCK ms 读消息（组内消费者竞争，每条消息只投给组内一人）、XACK 确认。语义：组间广播，不同组各自维护 last_delivered,同一条消息每个组都会投一次（适合「订单事件」同时给库存、积分、营销消费）;组内竞争，组内多消费者分摊。last_delivered 随读取推进，pending 列表(PEL)记录已投未确认，重启不重复投给同一消费者。生产形态：每服务一个组、组内多 worker,监控 lag 与 PEL 深度。
+**答**：三条命令定义世界：XGROUP CREATE 建组（可从 0 或 $ 起始）、XREADGROUP GROUP 组 消费者 COUNT n BLOCK ms 读消息（组内消费者竞争，每条消息只投给组内一人）、XACK 确认。语义：组间广播，不同组各自维护 last_delivered，同一条消息每个组都会投一次（适合「订单事件」同时给库存、积分、营销消费）；组内竞争，组内多消费者分摊。last_delivered 随读取推进，pending 列表(PEL)记录已投未确认，重启不重复投给同一消费者。生产形态：每服务一个组、组内多 worker，监控 lag 与 PEL 深度。
 
 ```python
 # file: code/04_数据库与缓存/q984_consumer_group.py

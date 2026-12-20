@@ -87,7 +87,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) 同步库想跑协程怎么办？检测 get_running_loop,在循环内就抛错或要求异步版本，别偷偷起线程。2) 嵌套循环和 run_coroutine_threadsafe 什么关系？后者是跨线程把协程寄回已有循环，是正解；前者是想要第二个循环，是歧途。3) 底层机制：循环「不可重入」卡在哪？循环有唯一的运行标志与线程归属检查，已在运行时 run_until_complete/asyncio.run 直接拒绝；语义死结在于外层 await 挂起时控制权在循环手里，内层 run 要循环先停才可能执行，互相等不到。4) 生产陷阱？同步库里偷起线程跑 asyncio.run,连接池挂在新循环上无法复用还要手动回收；嵌套失败的协程对象没 close,"coroutine was never awaited" 刷屏；把 run_coroutine_threadsafe 返回的 concurrent.futures.Future 当 asyncio.Future 去 await。
+**追问**：1) 同步库想跑协程怎么办？检测 get_running_loop，在循环内就抛错或要求异步版本，别偷偷起线程。2) 嵌套循环和 run_coroutine_threadsafe 什么关系？后者是跨线程把协程寄回已有循环，是正解；前者是想要第二个循环，是歧途。3) 底层机制：循环「不可重入」卡在哪？循环有唯一的运行标志与线程归属检查，已在运行时 run_until_complete/asyncio.run 直接拒绝；语义死结在于外层 await 挂起时控制权在循环手里，内层 run 要循环先停才可能执行，互相等不到。4) 生产陷阱？同步库里偷起线程跑 asyncio.run，连接池挂在新循环上无法复用还要手动回收；嵌套失败的协程对象没 close,"coroutine was never awaited" 刷屏；把 run_coroutine_threadsafe 返回的 concurrent.futures.Future 当 asyncio.Future 去 await。
 
 ---
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5073 · struct 二进制编解码的成本账
 
-> 难度：★★★☆ | 标签：成本工程， struct, 二进制协议
+> 难度：★★★☆ | 标签：成本工程， struct，二进制协议
 
 **问**：设备上报的遥测要走二进制协议，为什么团队会用 `struct` 而不是拼字符串/json？`struct.pack` 与手动 `to_bytes`/`int.from_bytes` 的成本差异在哪？`struct.Struct` 预编译对象省的是什么？什么规模下值得自己写解析器？
 

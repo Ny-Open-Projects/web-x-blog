@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：如何在运行时拿到调用者的帧？帧对象上有哪些可用信息？frame.clear() 是干什么的？
 
-**答**：`sys._getframe(depth)` 直接取当前调用栈上的帧对象：depth 0 是自己，1 是调用者，沿 `f_back` 可以一路走到栈底。帧上最有用的属性：`f_code`（代码对象）、`f_lineno`（当前执行行号；平时只读，在 trace 函数里可以写，调试器的「跳到这一行」就是改它）、`f_locals`（局部变量字典）与 `f_globals`。注意 `f_locals` 是「按需物化」的快照，CPython 的局部变量存在连续槽位数组里，访问 f_locals 才把它们拷成字典，所以函数内修改 `locals()` 是未定义行为。`frame.clear()` 用于强制释放一个被 traceback 之类引用挂住的帧的局部变量，防止异常对象长期滞留把整条调用链钉在内存里（Q424 的对症手术）;正在执行的帧不能 clear,会抛 RuntimeError。
+**答**：`sys._getframe(depth)` 直接取当前调用栈上的帧对象：depth 0 是自己，1 是调用者，沿 `f_back` 可以一路走到栈底。帧上最有用的属性：`f_code`（代码对象）、`f_lineno`（当前执行行号；平时只读，在 trace 函数里可以写，调试器的「跳到这一行」就是改它）、`f_locals`（局部变量字典）与 `f_globals`。注意 `f_locals` 是「按需物化」的快照，CPython 的局部变量存在连续槽位数组里，访问 f_locals 才把它们拷成字典，所以函数内修改 `locals()` 是未定义行为。`frame.clear()` 用于强制释放一个被 traceback 之类引用挂住的帧的局部变量，防止异常对象长期滞留把整条调用链钉在内存里（Q424 的对症手术）；正在执行的帧不能 clear，会抛 RuntimeError。
 
 ```python
 # file: code/01_语言核心与底层/q1256_frame_introspect.py

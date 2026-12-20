@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6037 · CORS 预检的成本账与 Access-Control-Max-Age
 
-> 难度：★★★ | 标签：成本工程， CORS, OPTIONS, 容量
+> 难度：★★★ | 标签：成本工程， CORS, OPTIONS，容量
 
 **问**：为什么每个跨域「自定义头」请求前都有一个 OPTIONS 预检？预检的成本有多大？`Access-Control-Max-Age` 各浏览器真实支持多少？服务端怎么处理这些「零业务价值」的请求？
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6529 · 数据库连接 TLS 与 sslmode 治理
 
-> 难度：★★★ | 标签：PostgreSQL, MySQL, 安全
+> 难度：★★★ | 标签：PostgreSQL, MySQL，安全
 
 **问**：安全审计要求「数据库连接必须加密」。DBA 把 PG 的 `sslmode=require` 加进 DSN 就算合规了吗？六档 sslmode 的真实差异是什么？
 

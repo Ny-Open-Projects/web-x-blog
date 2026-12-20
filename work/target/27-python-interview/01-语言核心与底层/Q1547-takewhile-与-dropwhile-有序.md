@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1547 · takewhile 与 dropwhile:有序流的前缀截断
 
-> 难度：★★★☆☆ | 标签：itertools, 流式， takewhile
+> 难度：★★★☆☆ | 标签：itertools，流式， takewhile
 
 **问**：处理「按时间有序」的日志流，要取截止时间前的部分，takewhile 为什么比生成器条件过滤好？它的条件为什么「不可恢复」？
 
@@ -57,7 +57,7 @@ if __name__ == "__main__":
     print("prefix size:", len(prefix), "| remaining:", list(it))
 ```
 
-**追问**：1) takewhile 停机后想「恢复扫描」怎么办？takewhile 不会把停机后的元素吐回来；需要「分段」语义就自己在循环里管理状态，或用 dropwhile 接力。2) takewhile/dropwhile 的语义边界？takewhile 取「谓词为真的前缀」，首个 False 即停（不吐回）;dropwhile 跳过前缀、False 之后全部保留（含后续重新为真的）;两者都是前缀工具，不是过滤器。3) 与 filter 的差别？filter 全程扫描不短路；takewhile 短路且语义是「有序流的截断」；谓词必须与流的单调性匹配。4) 生产陷阱？对非单调流用 takewhile(中间 False 后的真数据被吞);把 dropwhile 当过滤器（丢前缀之外的语义误解）;停机点吃掉的元素以为还在。
+**追问**：1) takewhile 停机后想「恢复扫描」怎么办？takewhile 不会把停机后的元素吐回来；需要「分段」语义就自己在循环里管理状态，或用 dropwhile 接力。2) takewhile/dropwhile 的语义边界？takewhile 取「谓词为真的前缀」，首个 False 即停（不吐回）;dropwhile 跳过前缀、False 之后全部保留（含后续重新为真的）；两者都是前缀工具，不是过滤器。3) 与 filter 的差别？filter 全程扫描不短路；takewhile 短路且语义是「有序流的截断」；谓词必须与流的单调性匹配。4) 生产陷阱？对非单调流用 takewhile(中间 False 后的真数据被吞)；把 dropwhile 当过滤器（丢前缀之外的语义误解）；停机点吃掉的元素以为还在。
 
 ## 背诵要点
 - takewhile(pred, it) 从头消费直到 pred 首次为假整条停机，表达「有序流的前缀截断」，利用单调性：条件一旦破坏，后面不可能再满足；惰性、O(前缀长度)。

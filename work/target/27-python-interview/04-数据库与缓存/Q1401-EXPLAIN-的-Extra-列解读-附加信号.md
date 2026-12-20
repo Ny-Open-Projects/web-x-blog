@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1401 · EXPLAIN 的 Extra 列解读：附加信号全谱
 
-> 难度：★★★☆ | 标签：EXPLAIN, 调优
+> 难度：★★★☆ | 标签：EXPLAIN，调优
 
 **问**：Extra 列里 Using index、Using where、Using filesort、Using temporary 分别代表什么？哪些是好信号？
 
@@ -39,7 +39,7 @@ show("SELECT DISTINCT a FROM t ORDER BY a DESC", "Using temporary + Using fileso
 ```
 
 **追问**：
-- Backward index scan 出现在 Extra 里说明什么？8.0 能倒序扫索引满足 ORDER BY col DESC,这是免 filesort 的新能力，5.7 只能正扫。
+- Backward index scan 出现在 Extra 里说明什么？8.0 能倒序扫索引满足 ORDER BY col DESC，这是免 filesort 的新能力，5.7 只能正扫。
 - Using index condition(ICP)省的是什么？把能用的索引列条件下推到存储引擎，先在索引上过滤再回表，减少回表次数，联合索引的后缀列过滤收益最大。
 - Using temporary 与 Using filesort 谁先谁后？先物化再排序，两者常成对出现；Extra 的排列不代表执行顺序，要结合 type/key/rows 一起读。
 - 生产陷阱？只盯 type=ALL 下结论，漏掉 type=ref 却带着 temporary+filesort 的隐形大户；把 Extra 列固定纳入慢 SQL 审计字段。

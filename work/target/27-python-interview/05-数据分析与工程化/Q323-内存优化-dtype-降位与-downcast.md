@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q323 · 内存优化：.dtype 降位与 downcast
 
-> 难度：★★☆ | 标签：pandas, 内存
+> 难度：★★☆ | 标签：pandas，内存
 
 **问**：如何把一个吃掉大量内存的 DataFrame 瘦身？有哪些降位技巧？
 
-**答**：核心是按数据实际范围选最小够用的 dtype:int64 降到 int32/int16/int8,float64 降到 float32,object 字符串转 category,重复率高的布尔转 bool。pandas 提供 `pd.to_numeric(downcast=...)` 自动降位；工程做法是写一个通用的 reduce_memory 函数，读取后统一处理再进入计算。注意降位有精度风险，金额类列建议保留 decimal 或 float64,降位前确认极值范围。
+**答**：核心是按数据实际范围选最小够用的 dtype:int64 降到 int32/int16/int8,float64 降到 float32,object 字符串转 category，重复率高的布尔转 bool。pandas 提供 `pd.to_numeric(downcast=...)` 自动降位；工程做法是写一个通用的 reduce_memory 函数，读取后统一处理再进入计算。注意降位有精度风险，金额类列建议保留 decimal 或 float64，降位前确认极值范围。
 
 ```python
 # file: code/05_数据分析与工程化/q323_memory_downcast.py

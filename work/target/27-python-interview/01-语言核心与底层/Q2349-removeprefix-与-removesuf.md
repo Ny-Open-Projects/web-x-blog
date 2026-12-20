@@ -41,7 +41,7 @@ if __name__ == "__main__":
 ## 背诵要点
 - 旧写法各有暗坑：`s[len(p):]` 不判断前缀存在与否、`startswith`+切片两步易复制粘贴错、`lstrip("test_")` 按「字符集合」从左连续剥离会把前缀之外的字符也剥掉。
 - 3.9 的 removeprefix/removesuffix 语义精确：前缀/后缀匹配则去掉、不匹配原样返回，幂等且安全，实现等价于官方替你写好的 if+切片，没有性能开销。
-- 职责划分：strip 家族继续用于「去空白/字符集」，前后缀边界语义交给 removeprefix/removesuffix,天然适合链式处理多级后缀（如 a.tar.gz）。
+- 职责划分：strip 家族继续用于「去空白/字符集」，前后缀边界语义交给 removeprefix/removesuffix，天然适合链式处理多级后缀（如 a.tar.gz）。
 
 ## 复盘追问
 - "testest_value".lstrip("test_") 会剥成什么？为什么？（lstrip 按字符集合从左连续剥离直到遇到集合外字符，会把前缀之外的字符也剥掉；removeprefix 只整串匹配一次）

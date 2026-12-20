@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5039 · itertools.batched(3.12 新增)：分块处理的成本账
 
-> 难度：★★★ | 标签：itertools, batched, 3.12, 版本演进，流式处理
+> 难度：★★★ | 标签：itertools, batched, 3.12，版本演进，流式处理
 
 **问**：3.12 新增的 `itertools.batched` 解决了什么重复代码？它和手写切片、grouper 配方、生成器分块在内存与成本上差在哪？分块大小怎么定？
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q436 · itertools 深水区：tee、groupby、islice 的陷阱
 
-> 难度：★★★★ | 标签：itertools, 迭代器
+> 难度：★★★★ | 标签：itertools，迭代器
 
 **问**：itertools.groupby 的分组结果为什么「用一次就没了」？tee 什么情况下会吃掉大量内存？
 

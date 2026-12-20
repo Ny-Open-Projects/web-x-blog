@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6062 · ASGI 中间件双层结构：框架中间件与原生 ASGI 中间件
 
-> 难度：★★★★★ | 标签：原理深挖， ASGI, 中间件， Starlette
+> 难度：★★★★★ | 标签：原理深挖， ASGI，中间件， Starlette
 
 **问**：FastAPI 加中间件有两种姿势：`app.add_middleware(BaseHTTPMiddleware)` 和手写 `@app.middleware("http")`，还有更底层的「纯 ASGI 中间件」。三层各自发生在协议栈哪一层？为什么 BaseHTTPMiddleware 大量使用会有任务泄漏与流式失效问题？性能敏感路径该用哪层？
 

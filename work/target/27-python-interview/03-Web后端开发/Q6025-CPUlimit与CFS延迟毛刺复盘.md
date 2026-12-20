@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6025 · 容器 CPU limit 与 CFS throttling：Python 服务的延迟毛刺
 
-> 难度：★★★★☆ | 标签：K8s, CFS throttling, 容量规划
+> 难度：★★★★☆ | 标签：K8s, CFS throttling，容量规划
 
 **问**：Pod 的 CPU utilization 只有 40%，p99 却周期性毛刺，CPU limit 和 CFS throttling 是怎么合谋的？为什么 Python(GIL + 多线程)对 CPU limit 特别敏感？quota/period 怎么算有效核数，`nr_throttled/throttled_usec` 怎么读？
 

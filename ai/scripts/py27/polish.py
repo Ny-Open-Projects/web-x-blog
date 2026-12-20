@@ -8,10 +8,11 @@
 规则（只作用于正文散文段；front-matter、围栏代码、行内代码、URL 一律跳过）：
 - R1 全角标点后面的空格，若下一个有效字符是汉字（中间可隔 ** 等标记）则删掉；
       后面是英文 / 数字 / 行内代码的空格保留（中英混排惯例）
-- 加粗小标题后的冒号（`**结论**： xxx`）由 R1 覆盖
-- 英文词 / 数字后面的半角标点（`3.13, 代码`、`CSRF;用`）不动，那是 11-26 那轮
-  「标点前是汉字才转全角」留下的口径
-- 标题（front-matter title）同样过 R1，并加双引号（js-yaml 解析 `[Q1] xx` 这种裸标题会出错）
+- R2 英文词、数字、右括号后面的半角逗号，后面紧跟汉字时改成全角「，」（`str, 性能` → `str，性能`）
+- R3 半角分号后面紧跟汉字时改成全角「；」（`casefold);数字` → `casefold)；数字`）
+      汉字后面的半角逗号不动（`(词, 词频)` 这类代码式写法）；冒号、问号、感叹号也不动，
+      它们有 `IP:端口`、SQL 的 `?` 占位符、`!s` 转换这类记号用法，机械改会改错
+- 标题（front-matter title）过同一套规则，并加双引号（js-yaml 解析 `[Q1] xx` 这种裸标题会出错）
 - 正文含 {{ 或 {% 的卡加 disableNunjucks: true
 """
 import json
@@ -25,10 +26,13 @@ CARDS = ROOT / "work/target/27-python-interview"
 HAN = r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]"
 FW = "，。；：？！、）】」』"
 R1 = re.compile(r"([" + FW + r"])[ \t]+(?=(?:\*\*|__|\*|_)*" + HAN + ")")
+R2 = re.compile(r"(?<=[A-Za-z0-9_\)\]\}%'\"])[ \t]?,[ \t]?(?=" + HAN + ")")
+R3 = re.compile(r"[ \t]*;[ \t]*(?=" + HAN + ")")
 PROTECT = re.compile(
     r"`+[^`\n]*`+|https?://[^\s)>\]）」』，。；：？！、]+|www\.[^\s)>\]）」』，。；：？！、]+"
 )
 OPEN_FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
+FOLD = str.maketrans({"，": ",", "；": ";"})
 
 
 def all_cards():
@@ -85,14 +89,23 @@ def tokenize(body):
 
 
 def fix_prose(text):
-    return R1.sub(r"\1", text)
+    new = R1.sub(r"\1", text)
+    new = R2.sub("，", new)
+
+    def semi(m):
+        # HTML 实体（&nbsp; &#123;）里的分号不动
+        if re.search(r"&(?:[A-Za-z]+|#\d+)$", new[: m.start()]):
+            return m.group(0)
+        return "；"
+
+    return R3.sub(semi, new)
 
 
 def plan(path):
     """返回 (old, new, stats)。不需要改时 new == old。"""
     old = path.read_text(encoding="utf-8")
     fm, body = split_fm(old)
-    st = {"r1": 0, "title": 0, "nunjucks": 0}
+    st = {"r1": 0, "r2": 0, "r3": 0, "title": 0, "nunjucks": 0}
     segs = tokenize(body)
     assert "".join(t for _, t in segs) == body, "分段没有还原出原文"
     new_segs = []
@@ -101,6 +114,8 @@ def plan(path):
             new_segs.append(seg)
             continue
         st["r1"] += sum(1 for _ in R1.finditer(seg))
+        st["r2"] += sum(1 for _ in R2.finditer(seg))
+        st["r3"] += sum(1 for _ in R3.finditer(seg))
         new_segs.append(fix_prose(seg))
     new_body = "".join(new_segs)
     new_fm = fm
@@ -109,10 +124,11 @@ def plan(path):
         for idx, line in enumerate(lines):
             if line.startswith("title:"):
                 raw = line[len("title:"):].strip()
-                if raw.startswith('"') and raw.endswith('"') and len(raw) >= 2:
+                quoted = raw.startswith('"')
+                if quoted:
                     raw = json.loads(raw)
-                new_val = R1.sub(r"\1", raw)
-                if new_val != raw or not line[len("title:"):].strip().startswith('"'):
+                new_val = fix_prose(raw)
+                if new_val != raw or not quoted:
                     lines[idx] = "title: " + json.dumps(new_val, ensure_ascii=False)
                     st["title"] = 1
                 break
@@ -127,7 +143,7 @@ def plan(path):
 
 def check(old, new):
     """不变量：分段能还原原文；分段结构不变；代码 / 行内代码 / URL 逐段相同；
-    散文段只少了空白；front-matter 除 title、disableNunjucks 外逐行相同。"""
+    散文段只少空白、或只是半角逗号 / 分号换成了全角；front-matter 除 title、disableNunjucks 外逐行相同。"""
     ofm, obody = split_fm(old)
     nfm, nbody = split_fm(new)
     ot, nt = tokenize(obody), tokenize(nbody)
@@ -135,11 +151,15 @@ def check(old, new):
         return "分段没有还原出原文"
     if [k for k, _ in ot] != [k for k, _ in nt]:
         return "分段结构变了"
+
+    def fold(s):
+        return re.sub(r"\s+", "", s).translate(FOLD)
+
     for (k, a), (_, b) in zip(ot, nt):
         if k != "prose":
             if a != b:
                 return "代码 / URL 段被改动"
-        elif re.sub(r"\s+", "", a) != re.sub(r"\s+", "", b):
+        elif fold(a) != fold(b):
             return "散文段出现了规则以外的改动"
     if ofm or nfm:
         ol = [l for l in ofm.split("\n") if not l.startswith(("title:", "disableNunjucks"))]
@@ -150,14 +170,13 @@ def check(old, new):
 
 
 def run_all():
-    tot = {"r1": 0, "cards_r1": 0, "title": 0, "nunjucks": 0, "changed": 0, "bad": 0}
+    keys = ("r1", "r2", "r3", "title", "nunjucks", "changed", "bad")
+    tot = dict.fromkeys(keys, 0)
     for p in all_cards():
         old, new, st = plan(p)
         tot["changed"] += new != old
-        tot["r1"] += st["r1"]
-        tot["cards_r1"] += st["r1"] > 0
-        tot["title"] += st["title"]
-        tot["nunjucks"] += st["nunjucks"]
+        for k in ("r1", "r2", "r3", "title", "nunjucks"):
+            tot[k] += st[k]
         err = check(old, new)
         if err:
             tot["bad"] += 1
@@ -169,15 +188,17 @@ def cmd_stats():
     print(run_all())
 
 
-def cmd_sample(n=10, seed=5):
+def cmd_sample(n=12, seed=5):
     random.seed(seed)
     pool, titles = [], []
     for p in all_cards():
         old, new, st = plan(p)
+        if not (st["r2"] or st["r3"]):
+            continue
         ofm, obody = split_fm(old)
-        _, nbody = split_fm(new)
-        if st["title"] and len(titles) < 6:
-            titles.append((ofm.split("\n")[1], split_fm(new)[0].split("\n")[1]))
+        nfm, nbody = split_fm(new)
+        if st["title"] and len(titles) < 5:
+            titles.append((ofm.split("\n")[1], nfm.split("\n")[1]))
         for (k, a), (_, b) in zip(tokenize(obody), tokenize(nbody)):
             if k == "prose" and a != b:
                 pool.append((p.name[:30], a.strip()[:110], b.strip()[:110]))

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1079 · pytest 插件机制与 hookimpl
 
-> 难度：★★★★★ | 标签：pytest, 插件
+> 难度：★★★★★ | 标签：pytest，插件
 
 **问**：pytest 的插件体系底层是什么？写一个最小插件要做什么？
 
-**答**：底层是 pluggy:pytest 定义一组钩子规范(hook spec),插件实现同名钩子函数(装饰 `@pytest.hookimpl`),pluggy 在框架执行的固定时点调用所有实现，结果可按 firstresult/historic 语义合并。分发方式三种：入口点（setuptools entry-points,安装即生效）、`conftest.py`（目录级）、`-p` 参数（显式加载）。写插件的最小集：实现 1-2 个钩子如 `pytest_addoption`、`pytest_collection_modifyitems`,再加 setup.cfg 声明 entry point。理解 pluggy 后，pytest 的一切「魔法」都是钩子调用的结果。
+**答**：底层是 pluggy:pytest 定义一组钩子规范(hook spec)，插件实现同名钩子函数(装饰 `@pytest.hookimpl`),pluggy 在框架执行的固定时点调用所有实现，结果可按 firstresult/historic 语义合并。分发方式三种：入口点（setuptools entry-points，安装即生效）、`conftest.py`（目录级）、`-p` 参数（显式加载）。写插件的最小集：实现 1-2 个钩子如 `pytest_addoption`、`pytest_collection_modifyitems`,再加 setup.cfg 声明 entry point。理解 pluggy 后，pytest 的一切「魔法」都是钩子调用的结果。
 
 ```python
 # file: code/05_数据分析与工程化/q1079_plugin_mechanism.py

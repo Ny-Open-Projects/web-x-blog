@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7031 · CUPED 方差缩减：实验前数据当协变量
 
-> 难度：★★★★ | 标签：A/B 实验， CUPED, 统计
+> 难度：★★★★ | 标签：A/B 实验， CUPED，统计
 
 **问**：A/B 实验转化率提升 2%，置信区间跨 0，扩大样本要再等两周。CUPED（Controlled-experiment Using Pre-Experiment Data）是什么原理？协变量怎么选？什么时候会失效？新用户没有实验前数据怎么办？
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5529 · QUIC 与 HTTP/3：Python 侧的现状与取舍
 
-> 难度：★★★☆ | 标签：QUIC, HTTP3, 版本演进
+> 难度：★★★☆ | 标签：QUIC, HTTP3，版本演进
 
 **问**：QUIC 相对 TCP+TLS 的四个核心变化是什么？Python 生态现状，aioquic 之外为什么主流客户端（httpx/aiohttp）还没上车？「什么时候值得上 HTTP/3」的决策矩阵怎么打分？0-RTT 在 QUIC 层和 TLS 层的重放语义有什么差别？
 

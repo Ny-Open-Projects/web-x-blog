@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q081 · TaskGroup 与结构化并发
 
-> 难度：★★★★ | 标签：asyncio, TaskGroup, 结构化并发
+> 难度：★★★★ | 标签：asyncio, TaskGroup，结构化并发
 
 **问**：什么是结构化并发？TaskGroup 相比 gather 好在哪？
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2427 · 304 Not Modified 的条件组合裁决
 
-> 难度：★★★☆ | 标签：HTTP, 条件请求，缓存
+> 难度：★★★☆ | 标签：HTTP，条件请求，缓存
 
 **问**：If-None-Match、If-Modified-Since、If-Match 同时出现时，304 与 412 到底怎么裁决？
 
-**答**：RFC 7232 给了固定顺序：If-Match 先行，不匹配则回 412（RFC 7232 §3.1 不分方法，GET 也一样）；接着 If-Unmodified-Since,资源在其后修改过回 412;然后 If-None-Match,命中时 GET/HEAD 回 304、其他方法回 412;只有 If-None-Match 不存在时才轮到 If-Modified-Since。两个关键细节：If-None-Match 出现时 If-Modified-Since 整体失效，不存在「两个都看一下」的混合逻辑；ETag 的弱比较忽略 W/ 前缀，强比较(If-Match)必须逐字节一致。304 响应不能带响应体，但应该回填当前的 ETag、Cache-Control 与 Vary,让客户端缓存的元数据跟着更新。If-Modified-Since 的秒级精度是它不如 ETag 可靠的根本原因，同秒内两次修改会漏检。
+**答**：RFC 7232 给了固定顺序：If-Match 先行，不匹配则回 412（RFC 7232 §3.1 不分方法，GET 也一样）；接着 If-Unmodified-Since，资源在其后修改过回 412；然后 If-None-Match，命中时 GET/HEAD 回 304、其他方法回 412；只有 If-None-Match 不存在时才轮到 If-Modified-Since。两个关键细节：If-None-Match 出现时 If-Modified-Since 整体失效，不存在「两个都看一下」的混合逻辑；ETag 的弱比较忽略 W/ 前缀，强比较(If-Match)必须逐字节一致。304 响应不能带响应体，但应该回填当前的 ETag、Cache-Control 与 Vary，让客户端缓存的元数据跟着更新。If-Modified-Since 的秒级精度是它不如 ETag 可靠的根本原因，同秒内两次修改会漏检。
 
 ```python
 # file: code/03_Web后端开发/q2427_conditional_304.py
@@ -80,7 +80,7 @@ print("要点: 裁决顺序 If-Match -> If-Unmodified-Since -> If-None-Match -> 
 
 **追问**：
 - 为什么 If-None-Match 命中时 PUT 是 412 而不是 304?304 语义是「你缓存的那份还能用」，写请求的答案是「资源已被人改过，你的条件假设不成立」。
-- If-Match 在并发编辑里扮演什么角色？它是乐观锁的 HTTP 表达，提交时带上读到的 ETag,被别人改过就拒绝。
+- If-Match 在并发编辑里扮演什么角色？它是乐观锁的 HTTP 表达，提交时带上读到的 ETag，被别人改过就拒绝。
 
 ## 背诵要点
 

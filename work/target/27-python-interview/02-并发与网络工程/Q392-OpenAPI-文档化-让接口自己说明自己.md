@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q392 · OpenAPI 文档化：让接口自己说明自己
 
-> 难度：★★☆ | 标签：OpenAPI, FastAPI, 文档
+> 难度：★★☆ | 标签：OpenAPI, FastAPI，文档
 
 **问**：什么是 OpenAPI 规范？如何避免「文档和代码不一致」？
 

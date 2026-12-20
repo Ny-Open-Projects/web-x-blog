@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q324 · datetime 与时区处理
 
-> 难度：★★★ | 标签：pandas, 时区
+> 难度：★★★ | 标签：pandas，时区
 
 **问**：pandas 中如何处理带时区的时间？tz_convert 和 tz_localize 有什么区别？
 
-**答**：tz_localize 给 naive 时间「赋予」时区（不改变表盘时间）,tz_convert 在已有时区之间「换算」（改变表盘时间）,对 naive 时间直接 tz_convert 会报错。工程要点：入库统一 UTC 存储或 UTC-naive,展示层再转本地时区；跨时区列做差会自动对齐；夏令时切换时用 `ambiguous="NaT"` 或 `nonexistent` 参数显式处理歧义时间。混用 naive 和 aware 列做运算会抛 TypeError,这其实是好事，逼你统一口径。
+**答**：tz_localize 给 naive 时间「赋予」时区（不改变表盘时间）,tz_convert 在已有时区之间「换算」（改变表盘时间）,对 naive 时间直接 tz_convert 会报错。工程要点：入库统一 UTC 存储或 UTC-naive，展示层再转本地时区；跨时区列做差会自动对齐；夏令时切换时用 `ambiguous="NaT"` 或 `nonexistent` 参数显式处理歧义时间。混用 naive 和 aware 列做运算会抛 TypeError，这其实是好事，逼你统一口径。
 
 ```python
 # file: code/05_数据分析与工程化/q324_datetime_tz.py

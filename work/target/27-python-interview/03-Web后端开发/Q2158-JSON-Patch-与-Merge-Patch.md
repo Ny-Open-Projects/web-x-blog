@@ -10,9 +10,9 @@ type: 面试题
 
 > 难度：★★★★ | 标签：REST, PATCH
 
-**问**：同样是 PATCH,什么时候选 JSON Patch(RFC 6902),什么时候选 Merge Patch?
+**问**：同样是 PATCH，什么时候选 JSON Patch(RFC 6902)，什么时候选 Merge Patch?
 
-**答**：两者表达力不同层级：Merge Patch 表达「我要的最终样子」，JSON Patch 表达「请依次执行这些步骤」。JSON Patch 是操作列表(add/replace/remove/test/move/copy),路径用 JSON Pointer 定位，适合三类场景：需要条件更新的 test 前置断言、数组元素级操作、操作历史可审计。它的关键性质是原子性：操作按序应用，任一步失败则整体拒绝，不产生半成品文档，服务端必须在副本上执行，成功才提交。选型口诀：简单字段更新用 Merge Patch(客户端构造成本低),条件写、数组精细操作、幂等重放语义要求强时用 JSON Patch;两者可以并存，靠 Content-Type 区分。
+**答**：两者表达力不同层级：Merge Patch 表达「我要的最终样子」，JSON Patch 表达「请依次执行这些步骤」。JSON Patch 是操作列表(add/replace/remove/test/move/copy)，路径用 JSON Pointer 定位，适合三类场景：需要条件更新的 test 前置断言、数组元素级操作、操作历史可审计。它的关键性质是原子性：操作按序应用，任一步失败则整体拒绝，不产生半成品文档，服务端必须在副本上执行，成功才提交。选型口诀：简单字段更新用 Merge Patch(客户端构造成本低)，条件写、数组精细操作、幂等重放语义要求强时用 JSON Patch；两者可以并存，靠 Content-Type 区分。
 
 ```python
 # file: code/03_Web后端开发/q2158_json_patch_vs_merge.py
@@ -93,9 +93,9 @@ print("要点: Merge Patch 表达我要的样子, JSON Patch 表达请执行这�
 
 ## 背诵要点
 
-- 层级不同：Merge Patch 表达「我要的最终样子」，JSON Patch(RFC 6902)表达「请依次执行这些步骤」，操作列表(add/replace/remove/test/move/copy),路径用 JSON Pointer 定位
+- 层级不同：Merge Patch 表达「我要的最终样子」，JSON Patch(RFC 6902)表达「请依次执行这些步骤」，操作列表(add/replace/remove/test/move/copy)，路径用 JSON Pointer 定位
 - JSON Patch 适合三类场景：test 前置断言的条件更新、数组元素级操作、操作历史可审计；关键性质是原子性，操作按序应用，任一步失败整体拒绝，服务端必须在副本上执行成功才提交
-- 选型口诀：简单字段更新用 Merge Patch(客户端构造成本低),条件写、数组精细操作、幂等重放语义要求强时用 JSON Patch;两者可并存靠 Content-Type 区分
+- 选型口诀：简单字段更新用 Merge Patch(客户端构造成本低)，条件写、数组精细操作、幂等重放语义要求强时用 JSON Patch；两者可并存靠 Content-Type 区分
 
 ## 复盘追问
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q678 · protobuf 编码原理：varint 与 tag
 
-> 难度：★★★★ | 标签：protobuf, varint, 编码
+> 难度：★★★★ | 标签：protobuf, varint，编码
 
 **问**：protobuf 怎么把一条消息压成几个字节？varint 的编码规则是什么？
 
-**答**：每个字段编码成 tag+value:tag = (field_number << 3) | wire_type,wire_type 标记载荷形态（0=varint,1=64位，2=长度前缀，5=32位）。varint 是可变长整数：每字节低 7 位承载数据，最高位是「还有后续」标志，小数字(0-127)只要 1 字节，这是 protobuf 体积小的主要来源（字段号小+varint 短）。字符串/嵌套消息用 wire_type 2:长度前缀+UTF-8/字节载荷。解码端靠 tag 里的字段号定位，未知字段跳过（前向兼容）。经典例子：field 1 = 150 编码为 0x08 0x96 0x01,只有 3 字节。
+**答**：每个字段编码成 tag+value:tag = (field_number << 3) | wire_type,wire_type 标记载荷形态（0=varint,1=64位，2=长度前缀，5=32位）。varint 是可变长整数：每字节低 7 位承载数据，最高位是「还有后续」标志，小数字(0-127)只要 1 字节，这是 protobuf 体积小的主要来源（字段号小+varint 短）。字符串/嵌套消息用 wire_type 2:长度前缀+UTF-8/字节载荷。解码端靠 tag 里的字段号定位，未知字段跳过（前向兼容）。经典例子：field 1 = 150 编码为 0x08 0x96 0x01，只有 3 字节。
 
 ```python
 # file: code/02_并发与网络工程/q678_protobuf_varint.py

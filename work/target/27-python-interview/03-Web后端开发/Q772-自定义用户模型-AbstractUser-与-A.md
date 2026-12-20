@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q772 · 自定义用户模型：AbstractUser 与 AbstractBaseUser
 
-> 难度：★★★★ | 标签：Django, 用户模型
+> 难度：★★★★ | 标签：Django，用户模型
 
 **问**：为什么自定义用户模型必须在第一个迁移之前定？两种基类怎么选？
 
@@ -59,7 +59,7 @@ print("存储的是哈希:", u.password.startswith("pbkdf2"))
 
 **追问**：
 - USERNAME_FIELD 的要求？必须是唯一字段，且自定义 Manager 要实现 create_user/create_superuser 约定。
-- 第三方包引用 User 模型怎么办？统一用 get_user_model() 或 settings.AUTH_USER_MODEL,生态都支持。
+- 第三方包引用 User 模型怎么办？统一用 get_user_model() 或 settings.AUTH_USER_MODEL，生态都支持。
 
 ## 背诵要点
 
@@ -72,4 +72,4 @@ print("存储的是哈希:", u.password.startswith("pbkdf2"))
 - USERNAME_FIELD 的要求？
   提示：必须是唯一字段，且自定义 Manager 要实现 create_user/create_superuser 约定。
 - 第三方包引用 User 模型怎么办？
-  提示：统一用 get_user_model() 或 settings.AUTH_USER_MODEL,生态都支持。
+  提示：统一用 get_user_model() 或 settings.AUTH_USER_MODEL，生态都支持。

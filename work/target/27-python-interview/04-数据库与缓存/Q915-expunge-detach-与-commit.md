@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：commit 之后对象为什么「失明」？想安全地把 ORM 对象传给其他层怎么办？
 
-**答**：默认 expire_on_commit=True,commit 后所有属性被标记过期，下次访问任意属性会隐式开新事务回查，在已 close 的 session 上就是 DetachedInstanceError,在长连接上是意外的额外查询。出层策略三种：一、session 内完成全部属性访问再关闭；二、`session.expunge(obj)` 主动卸载（先确保属性已加载，或配合 refresh）;三、常见工程配置 `expire_on_commit=False`,commit 后属性保持可读，代价是放弃「commit 后自动反映 DB 默认值」的新鲜度。顺序纪律：先 flush 拿到主键、再 commit、最后访问/序列化，序列化应转 DTO 而非 ORM 对象满天飞。
+**答**：默认 expire_on_commit=True,commit 后所有属性被标记过期，下次访问任意属性会隐式开新事务回查，在已 close 的 session 上就是 DetachedInstanceError，在长连接上是意外的额外查询。出层策略三种：一、session 内完成全部属性访问再关闭；二、`session.expunge(obj)` 主动卸载（先确保属性已加载，或配合 refresh）；三、常见工程配置 `expire_on_commit=False`,commit 后属性保持可读，代价是放弃「commit 后自动反映 DB 默认值」的新鲜度。顺序纪律：先 flush 拿到主键、再 commit、最后访问/序列化，序列化应转 DTO 而非 ORM 对象满天飞。
 
 ```python
 # file: code/04_数据库与缓存/q915_expunge_commit.py

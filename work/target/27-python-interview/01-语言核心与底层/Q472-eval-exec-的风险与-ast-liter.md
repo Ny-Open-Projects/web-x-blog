@@ -46,7 +46,7 @@ if __name__ == "__main__":
             print("blocked:", e)
 ```
 
-**追问**：1) ast.literal_eval 绝对安全吗？它不执行代码但没限制资源：超深嵌套或超长字符串仍可能耗尽内存/栈，彻底安全要配合输入长度与 AST 深度上限。2) literal_eval 与 eval 的实现差异？literal_eval 在 ast.parse 结果上只接受字面量节点（容器/数字/字符串/字节，及复数的 +/- BinOp）,名字、调用、属性访问一律 ValueError;全程无名字查找，攻击面只剩资源耗尽。3) eval 的执行链为什么防不住？compile+eval 把字符串编成代码对象再执行；即使注入受限 globals,dunder 探索链(().__class__.__bases__)可以拿到危险类型，历史上所有「安全 eval 沙箱」都被攻破过。4) 生产陷阱？用 eval 做配置/规则「灵活性」，配置被注入即 RCE;正确路径是白名单操作符 DSL、JSON schema 校验或显式解释器，eval/exec 只留给 REPL 类工具。
+**追问**：1) ast.literal_eval 绝对安全吗？它不执行代码但没限制资源：超深嵌套或超长字符串仍可能耗尽内存/栈，彻底安全要配合输入长度与 AST 深度上限。2) literal_eval 与 eval 的实现差异？literal_eval 在 ast.parse 结果上只接受字面量节点（容器/数字/字符串/字节，及复数的 +/- BinOp）,名字、调用、属性访问一律 ValueError；全程无名字查找，攻击面只剩资源耗尽。3) eval 的执行链为什么防不住？compile+eval 把字符串编成代码对象再执行；即使注入受限 globals,dunder 探索链(().`__class__`.`__bases__`)可以拿到危险类型，历史上所有「安全 eval 沙箱」都被攻破过。4) 生产陷阱？用 eval 做配置/规则「灵活性」，配置被注入即 RCE；正确路径是白名单操作符 DSL、JSON schema 校验或显式解释器，eval/exec 只留给 REPL 类工具。
 
 ## 背诵要点
 

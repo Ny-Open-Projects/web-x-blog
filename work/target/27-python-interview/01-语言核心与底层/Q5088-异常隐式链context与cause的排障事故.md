@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5088 · 异常隐式链 __context__ 误导排障的事故复盘
+### Q5088 · 异常隐式链 `__context__` 误导排障的事故复盘
 
-难度：★★★★☆ ｜ 标签：异常链 / 事故复盘 / __cause__ / __context__
+难度：★★★★☆ ｜ 标签：异常链 / 事故复盘 / `__cause__` / `__context__`
 
 **问**：告警里看到根因是 `KeyError: 'config'`，但代码里根本没有这行 raise；真正的业务异常被埋在 traceback 中间。隐式异常链是怎么回事？`raise ... from e` 与裸 raise 在链路上有什么差别？
 

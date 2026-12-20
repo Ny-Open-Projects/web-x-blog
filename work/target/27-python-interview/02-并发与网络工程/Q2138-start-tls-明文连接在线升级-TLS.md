@@ -8,19 +8,19 @@ type: 面试题
 
 ### Q2138 · start_tls:明文连接在线升级 TLS
 
-> 难度：★★★★ | 标签：start_tls, TLS, 协议升级
+> 难度：★★★★ | 标签：start_tls, TLS，协议升级
 
 **问**：SMTP 的 STARTTLS、FTP 的 AUTH TLS 都是「先明文后加密」，Python 怎么实现？
 
-**答**：双方先在明文上协商升级指令，各自调用 loop.start_tls 把现有 transport 原地换成 SSL transport,后继字节全部加密，连接不换。
+**答**：双方先在明文上协商升级指令，各自调用 loop.start_tls 把现有 transport 原地换成 SSL transport，后继字节全部加密，连接不换。
 
 - 回环实测：明文应答、TLSv1.2 握手、密文回显三段完整走通；
 
-- 证书由 LibreSSL 生成，-config 扩展段写 SAN,否则主机名校验不过；
+- 证书由 LibreSSL 生成，-config 扩展段写 SAN，否则主机名校验不过；
 
-- 3.9 细节：升级后要补 proto._over_ssl = True,否则 EOF 时的警告是已知毛病；
+- 3.9 细节：升级后要补 proto._over_ssl = True，否则 EOF 时的警告是已知毛病；
 
-- 服务端用 server_side=True,客户端带 server_hostname 做主机名校验。
+- 服务端用 server_side=True，客户端带 server_hostname 做主机名校验。
 
 ```python
 # file: code/02_并发与网络工程/q2138_start_tls_upgrade.py
@@ -111,15 +111,15 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) 为什么升级前必须只发纯 ASCII 指令？TLS ClientHello 的首字节可能撞上应用层协议的字节语义，升级点必须是双方都无歧义的边界。2) 升级失败连接还在吗？不在了，握手失败会关闭底层连接，所以升级前的会话状态要设计成可丢弃或可重试。3) 升级时序的协议边界怎么定？升级点必须是「双方无歧义的边界」：客户端发 STARTTLS 指令→服务端 220 确认→双方不再发明文→各自 start_tls;中途任何明文字节都进入 TLS 流（被当 ClientHello），「切换点之后一条明文都不能有」。4) 升级失败的连接处置？start_tls 失败连接已死（握手失败关闭底层）;升级前的会话状态要可丢弃/可重试；错误分类（证书失败 vs 协议失败）决定重试策略（Q1313 分诊）。5) 生产陷阱？升级后忘记 proto._over_ssl=True(3.9 已知毛病，EOF 警告);证书 SAN 缺失（hostname 校验挂，Q1609）;server_hostname 不传（校验失效）;升级前明文阶段传输敏感数据（用户名密码，SMTP AUTH 要在 TLS 后）;升级是单向的（降回明文不可能，设计别赌）。
+**追问**：1) 为什么升级前必须只发纯 ASCII 指令？TLS ClientHello 的首字节可能撞上应用层协议的字节语义，升级点必须是双方都无歧义的边界。2) 升级失败连接还在吗？不在了，握手失败会关闭底层连接，所以升级前的会话状态要设计成可丢弃或可重试。3) 升级时序的协议边界怎么定？升级点必须是「双方无歧义的边界」：客户端发 STARTTLS 指令→服务端 220 确认→双方不再发明文→各自 start_tls；中途任何明文字节都进入 TLS 流（被当 ClientHello），「切换点之后一条明文都不能有」。4) 升级失败的连接处置？start_tls 失败连接已死（握手失败关闭底层）；升级前的会话状态要可丢弃/可重试；错误分类（证书失败 vs 协议失败）决定重试策略（Q1313 分诊）。5) 生产陷阱？升级后忘记 proto._over_ssl=True(3.9 已知毛病，EOF 警告)；证书 SAN 缺失（hostname 校验挂，Q1609）;server_hostname 不传（校验失效）；升级前明文阶段传输敏感数据（用户名密码，SMTP AUTH 要在 TLS 后）；升级是单向的（降回明文不可能，设计别赌）。
 
 ---
 
 ## 背诵要点
 
-- 双方先在明文上协商升级指令(SMTP STARTTLS、FTP AUTH TLS),各自调用 loop.start_tls 把现有 transport 原地换成 SSL transport，同一条连接，后继字节全部加密；回环实测明文应答、TLSv1.2 握手、密文回显三段走通。
-- 升级点必须是双方无歧义的边界：切换点之后一条明文都不能有（任何明文字节进入 TLS 流会被当 ClientHello）;升级失败连接已死（握手失败关闭底层）,升级前的会话状态要可丢弃或可重试。
-- 证书要用 -config 扩展段写 SAN(subjectAltName),否则主机名校验不过；服务端 server_side=True,客户端带 server_hostname;3.9 细节：升级后要补 proto._over_ssl=True,否则 EOF 时误报警告。
+- 双方先在明文上协商升级指令(SMTP STARTTLS、FTP AUTH TLS)，各自调用 loop.start_tls 把现有 transport 原地换成 SSL transport，同一条连接，后继字节全部加密；回环实测明文应答、TLSv1.2 握手、密文回显三段走通。
+- 升级点必须是双方无歧义的边界：切换点之后一条明文都不能有（任何明文字节进入 TLS 流会被当 ClientHello）；升级失败连接已死（握手失败关闭底层）,升级前的会话状态要可丢弃或可重试。
+- 证书要用 -config 扩展段写 SAN(subjectAltName)，否则主机名校验不过；服务端 server_side=True，客户端带 server_hostname;3.9 细节：升级后要补 proto._over_ssl=True，否则 EOF 时误报警告。
 
 ## 复盘追问
 

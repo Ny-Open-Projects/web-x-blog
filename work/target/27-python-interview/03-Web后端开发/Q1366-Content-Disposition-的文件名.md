@@ -37,7 +37,7 @@ assert "\r" not in safe and "\n" not in safe
 
 **追问**：
 - 为什么还要 ascii 兜底？老浏览器与部分代理不认 filename*,双字段保证兼容且非 ASCII 不乱码。
-- 下载 HTML 要不要强制 attachment?要，凡用户可控内容的下载都带 attachment,防同源渲染成页面偷 Cookie。
+- 下载 HTML 要不要强制 attachment?要，凡用户可控内容的下载都带 attachment，防同源渲染成页面偷 Cookie。
 
 ## 背诵要点
 

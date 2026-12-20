@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：给一张千万行的线上表加一列，直接 ALTER 会发生什么？MySQL 8 有哪些改进？
 
-**答**：DDL 需要拿元数据锁 MDL:执行开始和结束各有一次短暂的 MDL 排他锁窗口，期间所有读写都被阻塞；若前面有长事务/慢查询持有该表 MDL 读锁，ALTER 会排队，后续所有新查询也会被它卡住，容易演变成全表不可用事故。MySQL 5.6+ 的 Online DDL 对多数操作(INPLACE)允许并发 DML,只在首尾短暂锁表；MySQL 8.0 的 `ALGORITHM=INSTANT` 让加列（末尾位置）只改元数据、秒级完成。工程纪律：先查 information_schema 的长事务，DDL 设 lock_wait_timeout 短超时，重试而非长等；超大表优先 gh-ost/pt-osc(Q870)。
+**答**：DDL 需要拿元数据锁 MDL:执行开始和结束各有一次短暂的 MDL 排他锁窗口，期间所有读写都被阻塞；若前面有长事务/慢查询持有该表 MDL 读锁，ALTER 会排队，后续所有新查询也会被它卡住，容易演变成全表不可用事故。MySQL 5.6+ 的 Online DDL 对多数操作(INPLACE)允许并发 DML，只在首尾短暂锁表；MySQL 8.0 的 `ALGORITHM=INSTANT` 让加列（末尾位置）只改元数据、秒级完成。工程纪律：先查 information_schema 的长事务，DDL 设 lock_wait_timeout 短超时，重试而非长等；超大表优先 gh-ost/pt-osc(Q870)。
 
 ```python
 # file: code/04_数据库与缓存/q869_ddl_mdl.py

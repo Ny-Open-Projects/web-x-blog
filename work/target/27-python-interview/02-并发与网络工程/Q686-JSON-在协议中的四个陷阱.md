@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q686 · JSON 在协议中的四个陷阱
 
-> 难度：★★☆ | 标签：JSON, 陷阱，互操作
+> 难度：★★☆ | 标签：JSON，陷阱，互操作
 
 **问**：都说 JSON 简单，作为线上协议它有哪些真实的坑？
 
-**答**：四个高频坑：1) 数字精度，超出 2^53 的整数（JS 消费方）与 float 精度(0.1+0.2)都会静默失真，金额/ID 类要传字符串；2) 类型宽泛，dict 的 int key 会被转成字符串，解析回来类型变了；3) 非法扩展，Python 默认允许 NaN/Infinity 序列化（不是合法 JSON,其他语言解析直接炸）;4) 重复键与编码，重复 key 解析时后者覆盖（校验绕过源）,ensure_ascii 默认转义使中文体积翻三倍。工程对策：协议文档明确「字段类型+取值域」，入口处 schema 校验，序列化参数显式化(allow_nan=False, ensure_ascii=False)。
+**答**：四个高频坑：1) 数字精度，超出 2^53 的整数（JS 消费方）与 float 精度(0.1+0.2)都会静默失真，金额/ID 类要传字符串；2) 类型宽泛，dict 的 int key 会被转成字符串，解析回来类型变了；3) 非法扩展，Python 默认允许 NaN/Infinity 序列化（不是合法 JSON，其他语言解析直接炸）;4) 重复键与编码，重复 key 解析时后者覆盖（校验绕过源）,ensure_ascii 默认转义使中文体积翻三倍。工程对策：协议文档明确「字段类型+取值域」，入口处 schema 校验，序列化参数显式化(allow_nan=False, ensure_ascii=False)。
 
 ```python
 # file: code/02_并发与网络工程/q686_json_pitfalls.py
@@ -58,7 +58,7 @@ if __name__ == "__main__":
     print("\n工程建议: 入口 schema 校验 + 显式序列化参数 + 金额/ID 字符串化")
 ```
 
-**追问**：1) JSON Numbers 为什么注定不能承载全部数值？ECMAScript 规定 Number 是 IEEE754 double,跨到 JS 生态的整数超过 2^53 必丢精度；Python 端虽然 int 无限，但线上格式只有一整套标准，取最弱者。2) 重复键为什么是校验绕过源？解析「后者覆盖」，而校验层可能只检查第一个同名键：{「role」：「user」，「role」：「admin」} 检查看到 user、应用拿到 admin;防御：入口 schema 校验+拒绝重复键（对象对不允许）。3) NaN/Infinity 与 ensure_ascii 的对策？json.dumps 默认 allow_nan=True 产出非法 JSON,其他语言解析直接炸，显式 allow_nan=False 提前报错；ensure_ascii=False 让中文不再 \u 转义（体积省 3 倍）,前提传输层是 UTF-8。4) 生产陷阱？float 存金额（0.1 累加误差，用 Decimal 或整数分）;int key 的 dict 序列化后 key 变字符串，消费方类型断言崩；日期字段没约定格式（ISO 8601 字符串是惯例）。
+**追问**：1) JSON Numbers 为什么注定不能承载全部数值？ECMAScript 规定 Number 是 IEEE754 double，跨到 JS 生态的整数超过 2^53 必丢精度；Python 端虽然 int 无限，但线上格式只有一整套标准，取最弱者。2) 重复键为什么是校验绕过源？解析「后者覆盖」，而校验层可能只检查第一个同名键：{「role」：「user」，「role」：「admin」} 检查看到 user、应用拿到 admin；防御：入口 schema 校验+拒绝重复键（对象对不允许）。3) NaN/Infinity 与 ensure_ascii 的对策？json.dumps 默认 allow_nan=True 产出非法 JSON，其他语言解析直接炸，显式 allow_nan=False 提前报错；ensure_ascii=False 让中文不再 \u 转义（体积省 3 倍）,前提传输层是 UTF-8。4) 生产陷阱？float 存金额（0.1 累加误差，用 Decimal 或整数分）;int key 的 dict 序列化后 key 变字符串，消费方类型断言崩；日期字段没约定格式（ISO 8601 字符串是惯例）。
 
 ---
 

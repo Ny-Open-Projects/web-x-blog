@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2679 · 自定义 Task 工厂：set_task_factory 给每个任务挂档案
 
-> 难度：★★★★ | 标签：task factory, 可观测性，任务档案
+> 难度：★★★★ | 标签：task factory，可观测性，任务档案
 
 **问**：想对所有 asyncio.Task 的创建做登记，有什么必经之路？
 
-**答**：loop.set_task_factory:工厂在每次 create_task 时被调用，任务创建一个不漏。工厂里登记出生时刻，done_callback 注销死亡，就得到一份实时在途任务清单。实测 0.1 秒时清单里只剩没跑完的 slow 与 mid,收尾后注册表归零。3.9 有个坑：自定义工厂会忽略 create_task 的 name 参数，名字得让协程自己用current_task().set_name 挂。
+**答**：loop.set_task_factory:工厂在每次 create_task 时被调用，任务创建一个不漏。工厂里登记出生时刻，done_callback 注销死亡，就得到一份实时在途任务清单。实测 0.1 秒时清单里只剩没跑完的 slow 与 mid，收尾后注册表归零。3.9 有个坑：自定义工厂会忽略 create_task 的 name 参数，名字得让协程自己用current_task().set_name 挂。
 
 - 工厂是任务可观测性的入口：看门狗、泄漏检测、慢任务报告都从这里拿数据；
 
@@ -20,7 +20,7 @@ type: 面试题
 
 - done_callback 里只做注销这类轻活，重活交给队列；
 
-- 工厂必须返回 Task,忘记返回会得到 None 引发连锁错误。
+- 工厂必须返回 Task，忘记返回会得到 None 引发连锁错误。
 
 ```python
 # file: code/02_并发与网络工程/q2679_task_factory.py
@@ -71,7 +71,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) 工厂能替换 Task 实现吗？能，可以返回自定义子类，埋点、统计、调试钩子都在构造与回调里加。2) 登记表会不会泄漏？不会，done_callback 注销是出生登记的对偶，只要任务终态必达，表就必然归零。3) 底层机制：工厂的调用时机与签名？循环在每次 create_task/ensure_future 时以 (loop, coro) 调用工厂，必须返回 Task 实例；3.9 的自定义工厂忽略 create_task 的 name 参数，3.10+ 才把 name 传入；done_callback 在任务终态后由循环调用，只适合轻量注销。4) 生产陷阱？工厂忘记 return Task,全部任务变 None 连锁报错；done_callback 里做重活拖慢循环；用任务名当登记键，重名互相覆盖，应以对象身份为键。
+**追问**：1) 工厂能替换 Task 实现吗？能，可以返回自定义子类，埋点、统计、调试钩子都在构造与回调里加。2) 登记表会不会泄漏？不会，done_callback 注销是出生登记的对偶，只要任务终态必达，表就必然归零。3) 底层机制：工厂的调用时机与签名？循环在每次 create_task/ensure_future 时以 (loop, coro) 调用工厂，必须返回 Task 实例；3.9 的自定义工厂忽略 create_task 的 name 参数，3.10+ 才把 name 传入；done_callback 在任务终态后由循环调用，只适合轻量注销。4) 生产陷阱？工厂忘记 return Task，全部任务变 None 连锁报错；done_callback 里做重活拖慢循环；用任务名当登记键，重名互相覆盖，应以对象身份为键。
 
 ---
 

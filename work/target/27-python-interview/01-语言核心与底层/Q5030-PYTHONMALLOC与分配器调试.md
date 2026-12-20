@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5030 · PYTHONMALLOC 与 pymalloc：分配器调试的开关
 
-> 难度：★★★★ | 标签：pymalloc, PYTHONMALLOC, 内存
+> 难度：★★★★ | 标签：pymalloc, PYTHONMALLOC，内存
 
 **问**：CPython 的 pymalloc 是怎么分层的？`PYTHONMALLOC` 的三个值（pymalloc / malloc / debug）分别改变什么行为？「tracemalloc 看到的很小、RSS 却很大」和分配器有什么关系？调试内存踩踏时 debug 模式提供了什么证据？
 

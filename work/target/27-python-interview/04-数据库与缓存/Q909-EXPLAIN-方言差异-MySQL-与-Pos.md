@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：MySQL 与 PostgreSQL 的执行计划体系有什么主要差异？读计划时各关注什么？
 
-**答**：MySQL EXPLAIN 输出每张表的访问行(type/key/rows/Extra),8.0 加 EXPLAIN ANALYZE 真实执行；它的优化器相对保守，依赖统计信息+hint,常见结论是「看 type 梯度与 Extra 标记」。PostgreSQL 计划是树形节点(Seq Scan/Index Scan/Nested Loop/Hash Join/Sort),自带成本估算与实际行数的对比(EXPLAIN ANALYZE),BUFFER 选项能看页面读取；PG 的优化器对 join 重排与并行查询更激进。共同方法论：先看扫描方式与估算偏差，再看排序/哈希的内存溢出，最后用 ANALYZE 修正统计。SQLite 则用 EXPLAIN QUERY PLAN 的扁平列表，SCAN/SEARCH 关键字对应全扫与索引定位。
+**答**：MySQL EXPLAIN 输出每张表的访问行(type/key/rows/Extra),8.0 加 EXPLAIN ANALYZE 真实执行；它的优化器相对保守，依赖统计信息+hint，常见结论是「看 type 梯度与 Extra 标记」。PostgreSQL 计划是树形节点(Seq Scan/Index Scan/Nested Loop/Hash Join/Sort)，自带成本估算与实际行数的对比(EXPLAIN ANALYZE),BUFFER 选项能看页面读取；PG 的优化器对 join 重排与并行查询更激进。共同方法论：先看扫描方式与估算偏差，再看排序/哈希的内存溢出，最后用 ANALYZE 修正统计。SQLite 则用 EXPLAIN QUERY PLAN 的扁平列表，SCAN/SEARCH 关键字对应全扫与索引定位。
 
 ```python
 # file: code/04_数据库与缓存/q909_explain_dialects.py

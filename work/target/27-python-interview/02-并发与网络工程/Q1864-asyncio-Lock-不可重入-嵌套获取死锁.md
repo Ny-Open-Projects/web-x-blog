@@ -8,15 +8,15 @@ type: 面试题
 
 ### Q1864 · asyncio.Lock 不可重入：嵌套获取死锁与可重入锁实现
 
-> 难度：★★★ | 标签：asyncio.Lock, 可重入，死锁
+> 难度：★★★ | 标签：asyncio.Lock，可重入，死锁
 
 **问**：线程锁有 RLock,asyncio.Lock 为什么嵌套获取就死锁？真需要重入怎么办？
 
-**答**：内建 asyncio.Lock 没有属主概念，它不知道 '持锁的就是我自己',同一任务第二次 acquire 永远等不到自己释放，挂起点无异常无日志，只能靠 wait_for 兜底暴露。
+**答**：内建 asyncio.Lock 没有属主概念，它不知道 '持锁的就是我自己'，同一任务第二次 acquire 永远等不到自己释放，挂起点无异常无日志，只能靠 wait_for 兜底暴露。
 
 - 可重入锁的实现：记录属主 task 与深度，同任务重入只加计数直接放行，退出计数归零才真正释放底层锁；
 
-- 释放校验属主：别的任务代为释放是 bug,抛 RuntimeError;
+- 释放校验属主：别的任务代为释放是 bug，抛 RuntimeError;
 
 - 不同任务之间依然互斥，重入是属主特权，互斥是任务间义务，两者不冲突。
 
@@ -105,7 +105,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) asyncio.Lock 嵌套死锁和线程死锁排查方式一样吗？不一样，asyncio 死锁是单线程内的 await 挂起，线程栈 dump 看不出来；要用 asyncio 的调试模式、任务列表和 wait_for 超时来定位。2) asyncio 死锁为什么比线程死锁更隐蔽？await 挂起无异常无日志，任务列表里状态是 pending;定位手段：调试模式(loop.set_debug)、asyncio.all_tasks 快照看谁在等谁、wait_for 兜底把「永久」变成「超时+可观测」；线程死锁还有 jstack/py-spy 的栈 dump,asyncio 的「栈」在任务图里。3) 可重入锁的属主校验为什么必要？release 校验属主（别人的 release 是 bug,抛 RuntimeError）;没有校验，「A 任务释放了 B 的锁」这种竞态会静默破坏互斥，锁的「属主语义」与「计数语义」要一起实现。4) 生产陷阱？嵌套 acquire(挂起死锁，见原问);把线程 RLock 直接在协程里用（阻塞事件循环）;可重入锁被跨任务误 release;用 wait_for 包住所有 acquire(掩盖设计问题，嵌套结构该重构);重入深度无上限（递归失控）。
+**追问**：1) asyncio.Lock 嵌套死锁和线程死锁排查方式一样吗？不一样，asyncio 死锁是单线程内的 await 挂起，线程栈 dump 看不出来；要用 asyncio 的调试模式、任务列表和 wait_for 超时来定位。2) asyncio 死锁为什么比线程死锁更隐蔽？await 挂起无异常无日志，任务列表里状态是 pending；定位手段：调试模式(loop.set_debug)、asyncio.all_tasks 快照看谁在等谁、wait_for 兜底把「永久」变成「超时+可观测」；线程死锁还有 jstack/py-spy 的栈 dump,asyncio 的「栈」在任务图里。3) 可重入锁的属主校验为什么必要？release 校验属主（别人的 release 是 bug，抛 RuntimeError）；没有校验，「A 任务释放了 B 的锁」这种竞态会静默破坏互斥，锁的「属主语义」与「计数语义」要一起实现。4) 生产陷阱？嵌套 acquire(挂起死锁，见原问)；把线程 RLock 直接在协程里用（阻塞事件循环）；可重入锁被跨任务误 release；用 wait_for 包住所有 acquire(掩盖设计问题，嵌套结构该重构)；重入深度无上限（递归失控）。
 
 ---
 

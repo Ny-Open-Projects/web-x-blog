@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：router.register 之后 urlpatterns 里到底多了什么？list 与 retrieve 的 URL 怎么来的？
 
-**答**：SimpleRouter 内部维护 routes 模板：标准动作生成 `{prefix}`(list/create)与 `{prefix}/{lookup}`(retrieve/update/destroy),额外动作由 `@action(detail=...)` 追加；每条 URL 配上 name(如 `note-list`)供 reverse。DefaultRouter 在此基础上加 API root 视图与 format 后缀。理解模板就能解释：lookup_value_regex 控制主键匹配形态、自定义 action 的 url_path/name 如何反向解析。
+**答**：SimpleRouter 内部维护 routes 模板：标准动作生成 `{prefix}`(list/create)与 `{prefix}/{lookup}`(retrieve/update/destroy)，额外动作由 `@action(detail=...)` 追加；每条 URL 配上 name(如 `note-list`)供 reverse。DefaultRouter 在此基础上加 API root 视图与 format 后缀。理解模板就能解释：lookup_value_regex 控制主键匹配形态、自定义 action 的 url_path/name 如何反向解析。
 
 ```python
 # file: code/03_Web后端开发/q782_router_urls.py

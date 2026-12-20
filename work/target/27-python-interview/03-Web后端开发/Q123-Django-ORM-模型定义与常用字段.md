@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：如何定义 Django Model?一对一、一对多、多对多关系分别用什么字段？
 
-**答**：模型继承 `models.Model`,每个字段映射数据库列，关系字段：外键 `ForeignKey`（一对多，多的那方持有）、`OneToOneField`（一对一）、`ManyToManyField`(多对多，Django 自动建中间表);都要写 `on_delete` 策略(CASCADE/SET_NULL/PROTECT)。常用 `Meta` 控制 ordering 和表名，`__str__` 提供可读表示，`related_name` 定义反向查询名。
+**答**：模型继承 `models.Model`,每个字段映射数据库列，关系字段：外键 `ForeignKey`（一对多，多的那方持有）、`OneToOneField`（一对一）、`ManyToManyField`(多对多，Django 自动建中间表)；都要写 `on_delete` 策略(CASCADE/SET_NULL/PROTECT)。常用 `Meta` 控制 ordering 和表名，`__str__` 提供可读表示，`related_name` 定义反向查询名。
 
 ```python
 # file: code/03_Web后端开发/q123_django_models.py
@@ -83,9 +83,9 @@ if __name__ == "__main__":
 
 ## 背诵要点
 
-- 模型继承 `models.Model`,三种关系字段：`ForeignKey` 一对多（多的那方持有）、`OneToOneField` 一对一、`ManyToManyField` 多对多（Django 自动建中间表）;关系字段都要写 `on_delete`(CASCADE/SET_NULL/PROTECT)。
-- `Meta` 控制 ordering 与表名，`__str__` 提供可读表示，`related_name` 定义反向查询名(示例 `author.books.all()`);不写默认 `<model>_set`。
-- 跨表查询用双下划线(示例 `Book.objects.filter(author__name='alice')`);关系带属性（如订单-商品数量）时 M2M 要 `through` 自定义中间表。
+- 模型继承 `models.Model`,三种关系字段：`ForeignKey` 一对多（多的那方持有）、`OneToOneField` 一对一、`ManyToManyField` 多对多（Django 自动建中间表）；关系字段都要写 `on_delete`(CASCADE/SET_NULL/PROTECT)。
+- `Meta` 控制 ordering 与表名，`__str__` 提供可读表示，`related_name` 定义反向查询名(示例 `author.books.all()`)；不写默认 `<model>_set`。
+- 跨表查询用双下划线(示例 `Book.objects.filter(author__name='alice')`)；关系带属性（如订单-商品数量）时 M2M 要 `through` 自定义中间表。
 
 ## 复盘追问
 

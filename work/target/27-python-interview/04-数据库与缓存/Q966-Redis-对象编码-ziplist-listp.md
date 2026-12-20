@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q966 · Redis 对象编码： ziplist / listpack / skiplist
 
-> 难度：★★★★ | 标签：Redis, 底层结构
+> 难度：★★★★ | 标签：Redis，底层结构
 
-**问**：Redis 的 zset 底层是什么？为什么小数据用 ziplist/listpack,大数据才用 skiplist?
+**问**：Redis 的 zset 底层是什么？为什么小数据用 ziplist/listpack，大数据才用 skiplist?
 
-**答**：每种类型按数据量动态选编码：小体量时 hash/zset/list 用 ziplist(Redis 7 起为 listpack,紧凑连续内存、省指针),超过阈值（如 zset 128 个元素或单值 64 字节，listpack-max-xxx 配置）转为 skiplist+dict 双结构。zset 的 skiplist 维护按 score 排序的跳表实现范围查询，dict 维护 member->score 实现 O(1) 查分，两者共享元素。意义：小集合全在一段连续内存，缓存友好且省内存；大集合才值得付出多结构代价。面试要点：能说出「编码随阈值切换」与「zset 双结构分工」即可，极端细节（listpack 与 ziplist 的级联更新差异）属于加分项。
+**答**：每种类型按数据量动态选编码：小体量时 hash/zset/list 用 ziplist(Redis 7 起为 listpack，紧凑连续内存、省指针)，超过阈值（如 zset 128 个元素或单值 64 字节，listpack-max-xxx 配置）转为 skiplist+dict 双结构。zset 的 skiplist 维护按 score 排序的跳表实现范围查询，dict 维护 member->score 实现 O(1) 查分，两者共享元素。意义：小集合全在一段连续内存，缓存友好且省内存；大集合才值得付出多结构代价。面试要点：能说出「编码随阈值切换」与「zset 双结构分工」即可，极端细节（listpack 与 ziplist 的级联更新差异）属于加分项。
 
 ```python
 # file: code/04_数据库与缓存/q966_encoding.py

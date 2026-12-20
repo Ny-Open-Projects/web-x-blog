@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q084 · uvloop 与性能
 
-> 难度：★★☆ | 标签：uvloop, 事件循环，性能
+> 难度：★★☆ | 标签：uvloop，事件循环，性能
 
 **问**：uvloop 是什么？为什么快？有什么限制？
 
@@ -50,9 +50,9 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- uvloop 为什么快？libuv 把 selector、定时器、缓冲管理下沉到 C,减少 Python 层对象操作与系统调用开销，并发模型本身没变。
+- uvloop 为什么快？libuv 把 selector、定时器、缓冲管理下沉到 C，减少 Python 层对象操作与系统调用开销，并发模型本身没变。
 - 生产上启用要注意什么？API 兼容但调试特性与堆栈信息略有差异；预发压测对比、灰度开启、保留环境变量开关可回退。
-- 怎么和现有框架组合？脚本用 `uvloop.run(main)`;uvicorn/FastAPI 用 `--loop uvloop` 或 UvicornWorker,配置一行完成。
+- 怎么和现有框架组合？脚本用 `uvloop.run(main)`;uvicorn/FastAPI 用 `--loop uvloop` 或 UvicornWorker，配置一行完成。
 
 ---
 

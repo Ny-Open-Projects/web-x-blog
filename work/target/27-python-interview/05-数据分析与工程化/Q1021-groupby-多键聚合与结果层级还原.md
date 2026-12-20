@@ -10,7 +10,7 @@ type: 面试题
 
 > 难度：★★★☆ | 标签：pandas, groupby
 
-**问**：多列 groupby 之后结果索引变成了 MultiIndex,报表要一维平铺，你一般怎么处理？有哪些坑？
+**问**：多列 groupby 之后结果索引变成了 MultiIndex，报表要一维平铺，你一般怎么处理？有哪些坑？
 
 **答**：多键 groupby 默认 `as_index=True`,分组键会变成行上的 MultiIndex。报表导出场景推荐直接 `as_index=False`,让分组键回到普通列，一步到位；已经拿到 MultiIndex 结果时用 `reset_index()` 事后还原。两个常见坑：一是分组键顺序决定结果排序与层级结构，`sort=False` 可以保留原始出现顺序；二是分组键为 category 类型时，groupby 默认会输出所有类别组合（包括空组）,要用 `observed=True` 只输出实际出现的组合，否则笛卡尔组合会让结果行数暴涨。
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5106 · fromisoformat 与 strptime 解析成本账
 
-> 难度：★★★☆☆ | 标签：datetime, 成本工程，热路径
+> 难度：★★★☆☆ | 标签：datetime，成本工程，热路径
 
 **问**：批量日志解析每秒几十万条时间戳，`datetime.strptime` 成了 CPU 热点，怎么办？
 

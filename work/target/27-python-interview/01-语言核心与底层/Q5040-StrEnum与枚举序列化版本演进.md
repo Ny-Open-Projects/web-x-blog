@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q5040 · StrEnum(3.11)与枚举序列化的版本演进
 
-> 难度：★★★ | 标签：enum, StrEnum, 版本演进，序列化
+> 难度：★★★ | 标签：enum, StrEnum，版本演进，序列化
 
 **问**：`enum.StrEnum`（3.11）解决了什么老问题？它和 `class Color(str, Enum)` 的自创混入有什么语义差异？枚举做 API 序列化时有哪些坑？
 
-**答**：StrEnum 是官方把社区自创的 `class X(str, Enum)` 混入模式标准化：成员**是** str 子类，`f"{S.RED}"` 得到 `"red"`、`json.dumps` 直接可用、`S.RED == "red"` 为真，解决了老 `Enum` 在字符串上下文里输出 `Color.RED`（str() 行为）导致 API/日志/DB 序列化要到处 `.value` 的痛点。语义差异必须背三条：1) **str() 与 format() 分离的坑被修平**：老混入类里 `str()` 返回 `X.RED` 而 `format()`/f-string 返回 `"red"`（3.11 前 str 继承但 __str__ 被 Enum 覆写），StrEnum 的 `__str__` 就是 `str.__str__`，两者一致；2) **成员值必须全为字符串**（StrEnum 强制），混入类可以混 int；3) **别在混入类里重写 `__str__`**：那是历史事故重灾区。序列化坑：a) 老库（3.10-）的 `json.dumps(enum)` 抛 TypeError，需要 `default=lambda o: o.value` 或自写 encoder(Q516)；b) 反序列化用 `X(value)` 会抛 ValueError，用 `X._value2member_map_` 或 `X._missing_` 钩子（Q2619）做宽松映射；c) IntEnum 在布尔上下文里是真 int(`STATUS.ACTIVE and 1` 意外为真)，StrEnum 无此问题但注意 `""` 成员是 falsy。取舍：**新代码 3.11+ 一律 StrEnum；兼容库内部用 `(str, Enum)` 时要写升级说明**。
+**答**：StrEnum 是官方把社区自创的 `class X(str, Enum)` 混入模式标准化：成员**是** str 子类，`f"{S.RED}"` 得到 `"red"`、`json.dumps` 直接可用、`S.RED == "red"` 为真，解决了老 `Enum` 在字符串上下文里输出 `Color.RED`（str() 行为）导致 API/日志/DB 序列化要到处 `.value` 的痛点。语义差异必须背三条：1) **str() 与 format() 分离的坑被修平**：老混入类里 `str()` 返回 `X.RED` 而 `format()`/f-string 返回 `"red"`（3.11 前 str 继承但 `__str__` 被 Enum 覆写），StrEnum 的 `__str__` 就是 `str.__str__`，两者一致；2) **成员值必须全为字符串**（StrEnum 强制），混入类可以混 int；3) **别在混入类里重写 `__str__`**：那是历史事故重灾区。序列化坑：a) 老库（3.10-）的 `json.dumps(enum)` 抛 TypeError，需要 `default=lambda o: o.value` 或自写 encoder(Q516)；b) 反序列化用 `X(value)` 会抛 ValueError，用 `X._value2member_map_` 或 `X._missing_` 钩子（Q2619）做宽松映射；c) IntEnum 在布尔上下文里是真 int(`STATUS.ACTIVE and 1` 意外为真)，StrEnum 无此问题但注意 `""` 成员是 falsy。取舍：**新代码 3.11+ 一律 StrEnum；兼容库内部用 `(str, Enum)` 时要写升级说明**。
 
 ```python
 # file: code/01_语言核心与底层/q5040_strenum.py

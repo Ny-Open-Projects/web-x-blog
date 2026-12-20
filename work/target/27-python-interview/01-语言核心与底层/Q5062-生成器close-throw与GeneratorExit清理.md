@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5062 · 生成器 close/throw 与 GeneratorExit 清理
 
-> 难度：★★★★★ | 标签：原理深挖，生成器， GeneratorExit, 资源清理
+> 难度：★★★★★ | 标签：原理深挖，生成器， GeneratorExit，资源清理
 
 **问**：生成器被 GC 回收时 `close()` 会注入 `GeneratorExit`。为什么在 finally 里 `yield` 会炸出 `RuntimeError: generator ignored GeneratorExit`？`throw()` 与 `close()` 的状态机差异是什么？写带资源清理的生成器有哪些红线？
 

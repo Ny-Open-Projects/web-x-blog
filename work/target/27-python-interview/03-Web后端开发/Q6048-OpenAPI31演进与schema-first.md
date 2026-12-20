@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6048 · OpenAPI 3.0→3.1 演进与 schema-first 工作流
 
-> 难度：★★★☆ | 标签：OpenAPI, 版本演进， Pydantic v2, schema
+> 难度：★★★☆ | 标签：OpenAPI，版本演进， Pydantic v2, schema
 
 **问**：OpenAPI 3.1 相对 3.0 最关键的规范变化是什么（与 JSON Schema 2020-12 对齐）？`nullable` 与类型数组的表达差异会让旧工具链怎么坏？Pydantic v2 与 FastAPI 在这个演进里各扮演什么角色？schema-first 工作流如何落地？
 

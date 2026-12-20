@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6511 · PgBouncer 事务池模式下的 Python 连接陷阱
 
-> 难度：★★★★ | 标签：PostgreSQL, 连接池， PgBouncer
+> 难度：★★★★ | 标签：PostgreSQL，连接池， PgBouncer
 
 **问**：接入层加了 PgBouncer(transaction pooling)后，偶发 「prepared statement does not exist」、SET 丢参数、CURSOR 还能跨事务用吗？事务池模式下 Python 应用有哪些代码不能照旧写？
 

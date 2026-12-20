@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1825 · stat:st_mode 位掩码与类型判断
 
-> 难度：★☆☆☆☆ | 标签：stat, 文件系统，位运算
+> 难度：★☆☆☆☆ | 标签：stat，文件系统，位运算
 
 **问**：os.path.isdir 之外，stat 模块直接读 st_mode 有什么不可替代的能力？
 
@@ -44,7 +44,7 @@ if __name__ == "__main__":
               oct(os.stat(f).st_mode & 0o170000))
 ```
 
-**追问**：1) os.stat 对悬空符号链接会怎样？跟随目标抛 FileNotFoundError,而 lstat 对链接本身永远成功；「这个链接存在吗」要用 lstat/os.path.lexists。2) st_mode 的判断工具？stat.S_ISDIR/S_ISREG/S_ISLNK 按位掩码解析；mode 按位与权限位（S_IRUSR 等）;三函数分工：stat 跟随目标、lstat 链接本身、fstat 已打开 fd。3) TOCTOU 竞态？stat 与 open 之间目标可能被替换；安全敏感路径用 open(O_NOFOLLOW) 或先 fd 后 fstat;检查与使用要原子化。4) 生产陷阱？悬空链接让「存在性检查」误判；符号链接跟随被用于路径逃逸（安全）;跨平台权限位语义差异。
+**追问**：1) os.stat 对悬空符号链接会怎样？跟随目标抛 FileNotFoundError，而 lstat 对链接本身永远成功；「这个链接存在吗」要用 lstat/os.path.lexists。2) st_mode 的判断工具？stat.S_ISDIR/S_ISREG/S_ISLNK 按位掩码解析；mode 按位与权限位（S_IRUSR 等）；三函数分工：stat 跟随目标、lstat 链接本身、fstat 已打开 fd。3) TOCTOU 竞态？stat 与 open 之间目标可能被替换；安全敏感路径用 open(O_NOFOLLOW) 或先 fd 后 fstat；检查与使用要原子化。4) 生产陷阱？悬空链接让「存在性检查」误判；符号链接跟随被用于路径逃逸（安全）；跨平台权限位语义差异。
 
 ## 背诵要点
 - st_mode 一个字段同时编码「文件类型位」与「权限位」：低 9 位是三组 rwx，0o170000 掩码后的类型段用 S_ISDIR/S_ISREG/S_ISLNK 判定，stat.filemode 直接给出 -rw-r----- 风格十字符串。

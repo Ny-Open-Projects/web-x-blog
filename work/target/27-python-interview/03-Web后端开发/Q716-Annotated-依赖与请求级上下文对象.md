@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q716 · Annotated 依赖与请求级上下文对象
 
-> 难度：★★★☆ | 标签：FastAPI, 依赖注入， Annotated
+> 难度：★★★☆ | 标签：FastAPI，依赖注入， Annotated
 
 **问**：团队统一用 Annotated 写依赖有什么好处？多个依赖之间怎么共享数据？
 

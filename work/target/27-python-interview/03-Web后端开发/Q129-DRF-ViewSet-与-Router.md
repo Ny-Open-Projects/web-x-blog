@@ -92,7 +92,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- ViewSet 和 APIView 怎么选？标准 CRUD + Router 自动路由用 ViewSet;非标准端点、需要完全控制方法映射用 APIView。
+- ViewSet 和 APIView 怎么选？标准 CRUD + Router 自动路由用 ViewSet；非标准端点、需要完全控制方法映射用 APIView。
 - @action(detail=False) 是什么意思？作用于集合级(`GET /users/active`),detail=True 作用于单个对象(`POST /users/42/down`)。
 - get_serializer_class 的常见用法？按 self.action 返回不同序列化器：list 用简版、create 用完整版，避免一个 serializer 包打天下。
 
@@ -105,6 +105,6 @@ if __name__ == "__main__":
 ## 复盘追问
 
 - ViewSet 和 APIView 的选型分界线在哪？
-  提示：标准 CRUD + 自动路由用 ViewSet;非标准端点、完全控制方法映射用 APIView。
+  提示：标准 CRUD + 自动路由用 ViewSet；非标准端点、完全控制方法映射用 APIView。
 - 六个标准动作分别映射到哪些 HTTP 方法与 URL?
   提示：list/retrieve 走 GET,create 走 POST,update/partial_update 走 PUT/PATCH,destroy 走 DELETE。

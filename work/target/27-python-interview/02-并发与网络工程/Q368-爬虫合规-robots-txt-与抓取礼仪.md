@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q368 · 爬虫合规：robots.txt 与抓取礼仪
 
-> 难度：★★☆ | 标签：爬虫， robots, 合规
+> 难度：★★☆ | 标签：爬虫， robots，合规
 
 **问**：robots.txt 在爬虫中如何程序化遵守？除此之外还有哪些合规要点？
 
-**答**：用标准库 `urllib.robotparser` 解析目标站 robots.txt,对每个 URL 调 `can_fetch(useragent, url)` 判断，并用 `crawl_delay`/`request_rate` 决定限速。合规要点还包括：①带真实 UA 和联系方式；②避开登录态/付费内容和个人信息（个保法/著作权边界）;③尊重 `Cache-Control` 与版权；④高并发前先做压测评估对站点影响；⑤优先使用官方 API 或开放数据。
+**答**：用标准库 `urllib.robotparser` 解析目标站 robots.txt，对每个 URL 调 `can_fetch(useragent, url)` 判断，并用 `crawl_delay`/`request_rate` 决定限速。合规要点还包括：①带真实 UA 和联系方式；②避开登录态/付费内容和个人信息（个保法/著作权边界）;③尊重 `Cache-Control` 与版权；④高并发前先做压测评估对站点影响；⑤优先使用官方 API 或开放数据。
 
 ```python
 # file: code/02_并发与网络工程/q368_robots.py

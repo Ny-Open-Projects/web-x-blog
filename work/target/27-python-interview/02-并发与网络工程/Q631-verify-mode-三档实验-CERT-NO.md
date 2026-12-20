@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q631 · verify_mode 三档实验：CERT_NONE / OPTIONAL / REQUIRED
 
-> 难度：★★★☆ | 标签：verify_mode, ssl, 证书
+> 难度：★★★☆ | 标签：verify_mode, ssl，证书
 
 **问**：客户端 verify_mode 的三档分别意味着什么？错误分别发生在哪个阶段？
 
-**答**：CERT_NONE 不校验（仅加密不认证，等同裸奔；`ssl` 模块本身不告警，requests 在 `verify=False` 时才补一句 InsecureRequestWarning）;CERT_REQUIRED 必须校验通过（链+域名+有效期）,失败抛 SSLCertVerificationError 且连接根本建立不起来，注意这是握手期失败，不是应用层错误；CERT_OPTIONAL 分两侧看：服务端上是「客户端给了证书才校验、不给也放行」（可选客户端认证）；客户端上的含义是「向服务端要证书，给了就必须验通过」，而 TLS 服务端总会给证书，所以客户端上它和 CERT_REQUIRED 实际等价（本卡实测对自签服务端同样握手失败），因而很少用。实验能直观看到：同样一个自签证书服务器，三种模式分别是「连上」「握手被拒」「握手被拒」，错误信息里写明是 self signed 还是 hostname mismatch,排障时先看这个分类。
+**答**：CERT_NONE 不校验（仅加密不认证，等同裸奔；`ssl` 模块本身不告警，requests 在 `verify=False` 时才补一句 InsecureRequestWarning）;CERT_REQUIRED 必须校验通过（链+域名+有效期）,失败抛 SSLCertVerificationError 且连接根本建立不起来，注意这是握手期失败，不是应用层错误；CERT_OPTIONAL 分两侧看：服务端上是「客户端给了证书才校验、不给也放行」（可选客户端认证）；客户端上的含义是「向服务端要证书，给了就必须验通过」，而 TLS 服务端总会给证书，所以客户端上它和 CERT_REQUIRED 实际等价（本卡实测对自签服务端同样握手失败），因而很少用。实验能直观看到：同样一个自签证书服务器，三种模式分别是「连上」「握手被拒」「握手被拒」，错误信息里写明是 self signed 还是 hostname mismatch，排障时先看这个分类。
 
 ```python
 # file: code/02_并发与网络工程/q631_verify_modes.py
@@ -110,7 +110,7 @@ if __name__ == "__main__":
         lsock.close()
 ```
 
-**追问**：1) 为什么 CERT_OPTIONAL 在客户端很少用？客户端侧它的意思是「服务端给了证书就必须验通过」，而 TLS 服务端总会给证书，所以效果和 CERT_REQUIRED 一样（上面实测对自签服务端同样失败）；它真正有用的位置是服务端的可选客户端认证。2) SSLCertVerificationError 里能读出什么？verify message 直接分类：self signed certificate(加信任)、unable to get local issuer certificate(链不全，补中间证书)、hostname mismatch(SAN 配置)、certificate has expired(换证);排障先按错误文本归类再动手。3) mTLS 怎么配？服务端 load_verify_locations(信任客户端 CA)+ verify_mode=CERT_REQUIRED;客户端额外 load_cert_chain 出示自己的证书；CERT_OPTIONAL 用于「允许匿名、出示了就验」的服务端场景。4) 生产陷阱？ssl._create_unverified_context() 这类测试后门进生产；mTLS 客户端证书过期，全量请求在握手期失败，应用层监控看不到错误（要盯握手指标）;把握手失败当业务错误上报，错误分类失真。
+**追问**：1) 为什么 CERT_OPTIONAL 在客户端很少用？客户端侧它的意思是「服务端给了证书就必须验通过」，而 TLS 服务端总会给证书，所以效果和 CERT_REQUIRED 一样（上面实测对自签服务端同样失败）；它真正有用的位置是服务端的可选客户端认证。2) SSLCertVerificationError 里能读出什么？verify message 直接分类：self signed certificate(加信任)、unable to get local issuer certificate(链不全，补中间证书)、hostname mismatch(SAN 配置)、certificate has expired(换证)；排障先按错误文本归类再动手。3) mTLS 怎么配？服务端 load_verify_locations(信任客户端 CA)+ verify_mode=CERT_REQUIRED；客户端额外 load_cert_chain 出示自己的证书；CERT_OPTIONAL 用于「允许匿名、出示了就验」的服务端场景。4) 生产陷阱？ssl._create_unverified_context() 这类测试后门进生产；mTLS 客户端证书过期，全量请求在握手期失败，应用层监控看不到错误（要盯握手指标）；把握手失败当业务错误上报，错误分类失真。
 
 ---
 

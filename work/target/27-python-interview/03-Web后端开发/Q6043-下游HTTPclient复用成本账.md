@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6043 · 下游 HTTP client 的复用成本账（每请求新建 vs 池化）
 
-> 难度：★★★☆ | 标签：httpx, 连接池，成本工程， TCP
+> 难度：★★★☆ | 标签：httpx，连接池，成本工程， TCP
 
 **问**：review 时发现 handler 里每次请求都 `with httpx.Client() as client:`。这个写法的成本账怎么算（TCP/TLS 握手、TIME_WAIT、端口耗尽）？池化 client 的正确生命周期是什么？如何用实测数据说服团队改掉？
 

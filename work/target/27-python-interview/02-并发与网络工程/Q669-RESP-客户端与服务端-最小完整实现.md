@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q669 · RESP 客户端与服务端：最小完整实现
 
-> 难度：★★★☆ | 标签：RESP, Redis, 协议实现
+> 难度：★★★☆ | 标签：RESP, Redis，协议实现
 
 **问**：不引 redis 库，用标准库实现一个能跑 SET/GET/DEL/PING 的 Redis 风格服务端和客户端，核心代码路径是什么？
 
@@ -201,7 +201,7 @@ if __name__ == "__main__":
     stop.set()
 ```
 
-**追问**：1) 这套同步客户端改造成异步要动哪里？只换传输层（recv 换成 await reader.read,发送不变）,协议编解码层零改动，这也是协议与传输解耦的价值。2) 服务端 dispatch 要注意什么？单命令异常要回 -ERR 而不是崩掉处理循环；dispatch 用 dict 查表，未注册命令回 unknown command;写回要循环 send 补齐半写。3) 协议层与传输层的解耦怎么体现？RespParser/编码器不 import socket,输入输出都是 bytes 与结构；换 asyncio/WS 传输零改动，demo 的分层就是 redis-py 的分层方式，也是「协议可测性」的来源。4) 生产陷阱？一次 recv 带来多条命令只处理第一条；连接关闭没清理会话状态（泄漏）;回复类型与语义不匹配（SET 成功应回简单字符串 OK 而不是 bulk）。
+**追问**：1) 这套同步客户端改造成异步要动哪里？只换传输层（recv 换成 await reader.read，发送不变）,协议编解码层零改动，这也是协议与传输解耦的价值。2) 服务端 dispatch 要注意什么？单命令异常要回 -ERR 而不是崩掉处理循环；dispatch 用 dict 查表，未注册命令回 unknown command；写回要循环 send 补齐半写。3) 协议层与传输层的解耦怎么体现？RespParser/编码器不 import socket，输入输出都是 bytes 与结构；换 asyncio/WS 传输零改动，demo 的分层就是 redis-py 的分层方式，也是「协议可测性」的来源。4) 生产陷阱？一次 recv 带来多条命令只处理第一条；连接关闭没清理会话状态（泄漏）；回复类型与语义不匹配（SET 成功应回简单字符串 OK 而不是 bulk）。
 
 ---
 

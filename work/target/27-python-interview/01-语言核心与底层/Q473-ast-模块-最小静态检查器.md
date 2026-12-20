@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q473 · ast 模块：最小静态检查器
 
-> 难度：★★★★ | 标签：ast, 静态分析
+> 难度：★★★★ | 标签：ast，静态分析
 
 **问**：如何用 ast 模块写一个自定义 lint?NodeVisitor 的访问机制是什么？
 
@@ -61,7 +61,7 @@ if __name__ == "__main__":
         print(p)
 ```
 
-**追问**：1) 为什么 lint 要看 AST 而不是正则匹配源码？正则不理解语法上下文，字符串里的 「except:」、注释里的代码都会误报；AST 拿到的是解释器同源的语法事实。2) NodeVisitor 与 NodeTransformer 分工？Visitor 只读收集问题；Transformer 的 visit_XXX 返回新节点完成改写，配 ast.unparse(3.9+)可写 codemod(批量加注解、改名),两者是静态工具链的读写两面。3) ast 节点的位置信息？3.8 起每个节点带 lineno/end_lineno/col_offset/end_col_offset,函数体长度、代码块覆盖分析不用手工数行；parse 传 type_comments 才能读类型注释。4) 生产陷阱？parse 用户代码再 exec,以为检查过就安全，实际 exec 仍可逃逸，静态分析必须只读不执行；以及 lint 假设单一 Python 版本的 AST,跨版本 CI 里节点结构差异会让规则失效。
+**追问**：1) 为什么 lint 要看 AST 而不是正则匹配源码？正则不理解语法上下文，字符串里的 「except:」、注释里的代码都会误报；AST 拿到的是解释器同源的语法事实。2) NodeVisitor 与 NodeTransformer 分工？Visitor 只读收集问题；Transformer 的 visit_XXX 返回新节点完成改写，配 ast.unparse(3.9+)可写 codemod(批量加注解、改名)，两者是静态工具链的读写两面。3) ast 节点的位置信息？3.8 起每个节点带 lineno/end_lineno/col_offset/end_col_offset，函数体长度、代码块覆盖分析不用手工数行；parse 传 type_comments 才能读类型注释。4) 生产陷阱？parse 用户代码再 exec，以为检查过就安全，实际 exec 仍可逃逸，静态分析必须只读不执行；以及 lint 假设单一 Python 版本的 AST，跨版本 CI 里节点结构差异会让规则失效。
 
 ## 背诵要点
 

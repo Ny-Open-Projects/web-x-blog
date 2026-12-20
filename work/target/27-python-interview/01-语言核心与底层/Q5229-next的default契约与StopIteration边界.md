@@ -61,7 +61,7 @@ print("    空结果首条 =", first, "-> 空表/有表分支可以平滑写")
 **追问二**：`next(it, default)` 与 `iter(callable, sentinel)`（Q023）怎么配合？两者是同一协议的两端：`iter(callable, sentinel)` 把「调用到返回哨兵为止」包装成迭代器（哨兵本身不产出），`next(it, default)` 把「耗尽」翻译成默认值。典型组合：`next(iter(partial.recv_chunk, b''), None)` 这类「读到 EOF 给默认」的写法。注意哨兵必须是**可比较相等且数据里不会出现的值**（如独立对象 object()），否则会把正常数据误判为结束，与 default 侧「区分空与 None」的哨兵思想（Q1282）是同一个镜像。
 
 ## 背诵要点
-- next(it, default) 只在 __next__ 抛 StopIteration 时给 default；业务异常原样穿透；耗尽是永久态，重试需重建迭代器。
+- next(it, default) 只在 `__next__` 抛 StopIteration 时给 default；业务异常原样穿透；耗尽是永久态，重试需重建迭代器。
 - 数据层禁止 raise StopIteration 当业务信号；生成器体内 StopIteration 被 PEP 479 转 RuntimeError。
 - 两参 next 甜点位：取首条空兜底；与 iter(callable, sentinel) 配合做「读到 EOF 给默认」。
 

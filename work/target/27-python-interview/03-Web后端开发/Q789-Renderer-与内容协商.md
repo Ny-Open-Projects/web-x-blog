@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q789 · Renderer 与内容协商
 
-> 难度：★★★☆ | 标签：DRF, 内容协商
+> 难度：★★★☆ | 标签：DRF，内容协商
 
 **问**：怎么让同一接口根据 Accept 返回裸 JSON 或带包络的 JSON?
 
-**答**：DRF 的 `renderer_classes` 决定响应形态，内容协商按 Accept 头选择 renderer。自定义 renderer 继承 JSONRenderer 重写 render,把 data 包进统一结构；BrowsableAPIRenderer 是调试用的 HTML 形态。工程建议：**对机器客户端关掉 Browsable**(减少 XSS 面与性能开销),包络渲染器只挂在需要兼容旧前端的版本上，新版本直接裸 JSON 加标准状态码。
+**答**：DRF 的 `renderer_classes` 决定响应形态，内容协商按 Accept 头选择 renderer。自定义 renderer 继承 JSONRenderer 重写 render，把 data 包进统一结构；BrowsableAPIRenderer 是调试用的 HTML 形态。工程建议：**对机器客户端关掉 Browsable**(减少 XSS 面与性能开销)，包络渲染器只挂在需要兼容旧前端的版本上，新版本直接裸 JSON 加标准状态码。
 
 ```python
 # file: code/03_Web后端开发/q789_renderer.py
@@ -54,18 +54,18 @@ print(resp.content.decode())
 ```
 
 **追问**：
-- 404 也走 renderer 吗？DRF 处理的异常响应走 renderer,统一包络要连异常处理器一起改。
+- 404 也走 renderer 吗？DRF 处理的异常响应走 renderer，统一包络要连异常处理器一起改。
 - 状态码和包络 code 不一致会被前端挑战吗？会，所以包络设计要文档化，并保证 code 与状态码的映射表唯一。
 
 ## 背诵要点
 
-- `renderer_classes` 决定响应形态，内容协商按 Accept 头选择 renderer;自定义 renderer 继承 JSONRenderer 重写 render 把 data 包进统一结构；BrowsableAPIRenderer 是调试用的 HTML 形态。
-- 工程建议：**对机器客户端关掉 Browsable**(减少 XSS 面与性能开销);包络渲染器只挂在需要兼容旧前端的版本上，新版本直接裸 JSON 加标准状态码。
-- DRF 处理的异常响应也走 renderer,统一包络要连异常处理器一起改；包络 code 与状态码的映射表要唯一并文档化。
+- `renderer_classes` 决定响应形态，内容协商按 Accept 头选择 renderer；自定义 renderer 继承 JSONRenderer 重写 render 把 data 包进统一结构；BrowsableAPIRenderer 是调试用的 HTML 形态。
+- 工程建议：**对机器客户端关掉 Browsable**(减少 XSS 面与性能开销)；包络渲染器只挂在需要兼容旧前端的版本上，新版本直接裸 JSON 加标准状态码。
+- DRF 处理的异常响应也走 renderer，统一包络要连异常处理器一起改；包络 code 与状态码的映射表要唯一并文档化。
 
 ## 复盘追问
 
 - 404 也走 renderer 吗？
-  提示：DRF 处理的异常响应走 renderer,统一包络要连异常处理器一起改。
+  提示：DRF 处理的异常响应走 renderer，统一包络要连异常处理器一起改。
 - 状态码和包络 code 不一致会被前端挑战吗？
   提示：会，所以包络设计要文档化，并保证 code 与状态码的映射表唯一。

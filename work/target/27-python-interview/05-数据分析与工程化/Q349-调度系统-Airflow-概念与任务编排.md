@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q349 · 调度系统 Airflow 概念与任务编排
 
-> 难度：★★★ | 标签：Airflow, 调度
+> 难度：★★★ | 标签：Airflow，调度
 
 **问**：Airflow 的核心概念有哪些？设计 DAG 时要注意什么？
 
@@ -64,7 +64,7 @@ if __name__ == "__main__":
 
 **追问**：
 - execution_date 为什么容易理解错？它是数据日期（区间左端）不是运行时间；每日任务在次日跑，execution_date 是前一天，回填逻辑全靠它。
-- 怎么避免用 sleep 凑时序？显式声明依赖 `upstream >> downstream`;外部系统就绪用 sensor 而不是猜时间。
+- 怎么避免用 sleep 凑时序？显式声明依赖 `upstream >> downstream`；外部系统就绪用 sensor 而不是猜时间。
 - DAG 文件为什么要秒级解析？调度器周期性解析所有 DAG 文件，文件里的重计算会拖垮调度循环；重活放 task 内。
 
 ---

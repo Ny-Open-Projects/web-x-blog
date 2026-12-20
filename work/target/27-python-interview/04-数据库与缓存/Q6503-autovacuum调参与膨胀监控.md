@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6503 · MVCC 膨胀：autovacuum 调参实例与 dead tuple 监控
 
-> 难度：★★★ | 标签：PostgreSQL, MVCC, 运维
+> 难度：★★★ | 标签：PostgreSQL, MVCC，运维
 
 **问**：一张高频更新的订单状态表，半年后查询越来越慢、磁盘涨了 3 倍，VACUUM 也在跑但没回收。这道题考 MVCC 膨胀的机理：autovacuum 为什么「跑了但没用」，你怎么调参和监控？
 

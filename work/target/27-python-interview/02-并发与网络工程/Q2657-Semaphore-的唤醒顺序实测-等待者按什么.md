@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2657 · Semaphore 的唤醒顺序实测：等待者按什么顺序拿到票
 
-> 难度：★★★ | 标签：Semaphore, FIFO, 实现细节
+> 难度：★★★ | 标签：Semaphore, FIFO，实现细节
 
 **问**：6 个线程睡在 Semaphore 上，放一张票，谁先拿到？这个顺序有保证吗？
 
-**答**：CPython 的 Semaphore 内部是 Condition + 计数器，release 走 notify(1),从 waiters 队列头唤醒，实测 12 轮里第一个等待者 12 次全部先拿到票，后续顺序接近 FIFO 但偶有穿插。要点是：这是 CPython 实现细节，语言规范不承诺 FIFO,跨解释器或未来版本都可能变化。
+**答**：CPython 的 Semaphore 内部是 Condition + 计数器，release 走 notify(1)，从 waiters 队列头唤醒，实测 12 轮里第一个等待者 12 次全部先拿到票，后续顺序接近 FIFO 但偶有穿插。要点是：这是 CPython 实现细节，语言规范不承诺 FIFO，跨解释器或未来版本都可能变化。
 
 - 需要严格公平要自己造票号队列（先到先发号，叫号入席）;
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7001 · pandas 2.x Arrow dtype 后端迁移矩阵
 
-> 难度：★★★ | 标签：pandas, PyArrow, 迁移
+> 难度：★★★ | 标签：pandas, PyArrow，迁移
 
 **问**：我们有个 1 亿行的特征宽表，pandas 2.0 出了 `dtype_backend="pyarrow"`，说内存省一半、字符串快很多。直接全局切会踩什么坑？给一个迁移矩阵，哪些操作受益、哪些会翻车。
 

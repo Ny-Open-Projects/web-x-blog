@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5066 · deque 与 list 双端操作的容量成本账
 
-> 难度：★★★☆ | 标签：容量规划， deque, list, 数据结构选型
+> 难度：★★★☆ | 标签：容量规划， deque, list，数据结构选型
 
 **问**：滑动窗口要频繁在头部插入删除，同事把 list 换成 `collections.deque` 后 CPU 降了 30%。`list.pop(0)` 到底贵在哪？deque 的块状结构和 maxlen 有什么容量特性？什么场景下 deque 反而更慢？
 

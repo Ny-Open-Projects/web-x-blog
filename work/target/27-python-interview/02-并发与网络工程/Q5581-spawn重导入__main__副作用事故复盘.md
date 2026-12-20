@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5581 · spawn 重导入 __main__ 副作用的事故复盘
+### Q5581 · spawn 重导入 `__main__` 副作用的事故复盘
 
-难度：★★★★☆ ｜ 标签：multiprocessing / spawn / 事故复盘 / __main__ 守卫
+难度：★★★★☆ ｜ 标签：multiprocessing / spawn / 事故复盘 / `__main__` 守卫
 
 **问**：一段脚本在 Linux 开发机上正常，部署到 macOS 容器后每次启动：监听 socket 被创建两次、DB 连接数翻倍、日志打两份。为什么 spawn 启动方式会导致模块级代码「再跑一遍」？正确的工程护栏是什么？
 
@@ -52,7 +52,7 @@ if __name__ == "__main__":                       # 守卫：spawn re-import 时 
    2. 追问：什么情况下 forkserver 反而慢？任务极短、进程创建占比高时，forkserver 的每次 fork 仍要走 IPC 与页表复制，远不如线程池；短任务应整体换并发模型而不是调 start method。
 
 ## 背诵要点
-- macOS/Windows 默认 spawn：子进程重导入主模块（__main__ → __mp_main__），模块级副作用全部重复执行。
+- macOS/Windows 默认 spawn：子进程重导入主模块（`__main__` → `__mp_main__`），模块级副作用全部重复执行。
 - 唯一护栏：入口包 `if __name__ == "__main__":`；target 必须是可导入模块的具名函数，lambda/闭包不可 spawn。
 - forkserver = 从干净进程 fork，兼顾安全与无重导入；3.14 起 macOS 默认向 forkserver 演进。
 

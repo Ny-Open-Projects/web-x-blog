@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q783 · 深分页 OFFSET 的性能问题与 keyset 改造
 
-> 难度：★★★★ | 标签：DRF, 分页，性能
+> 难度：★★★★ | 标签：DRF，分页，性能
 
 **问**：LIMIT OFFSET 翻到第 10 万页为什么慢？游标分页的原理和约束？
 
-**答**：OFFSET N 要**扫过并丢弃前 N 行**,页码越深越慢，且翻页间隙数据变动会导致重复/漏行。keyset(游标)分页记住「上一页最后一行的排序键」，下一页用 `WHERE sort_key < :cursor ORDER BY sort_key DESC LIMIT n`,索引直达、代价恒定、翻页期间稳定。约束：排序键必须**唯一且有序**(单列唯一或组合键),只支持顺序翻页不能跳页。DRF 的 CursorPagination 即此思想，自定义场景用 `pk__lt` 手写。
+**答**：OFFSET N 要**扫过并丢弃前 N 行**,页码越深越慢，且翻页间隙数据变动会导致重复/漏行。keyset(游标)分页记住「上一页最后一行的排序键」，下一页用 `WHERE sort_key < :cursor ORDER BY sort_key DESC LIMIT n`,索引直达、代价恒定、翻页期间稳定。约束：排序键必须**唯一且有序**(单列唯一或组合键)，只支持顺序翻页不能跳页。DRF 的 CursorPagination 即此思想，自定义场景用 `pk__lt` 手写。
 
 ```mermaid
 graph TD
@@ -68,17 +68,17 @@ print("游标后第二页:", page2)
 
 **追问**：
 - CursorPagination 的 cursor 为什么要签名？防止客户端篡改排序方向与锚点做注入，签名串里编码了位置参数。
-- 业务一定要跳页怎么办？给管理端用 offset(数据小),C 端列表用 keyset,两者按场景分接口。
+- 业务一定要跳页怎么办？给管理端用 offset(数据小),C 端列表用 keyset，两者按场景分接口。
 
 ## 背诵要点
 
 - OFFSET N 要**扫过并丢弃前 N 行**,页码越深越慢，且翻页间隙数据变动会重复/漏行；keyset(游标)分页用 `WHERE sort_key < :cursor ORDER BY sort_key DESC LIMIT n`,索引直达、代价恒定、翻页稳定。
-- 约束：排序键必须**唯一且有序**(单列唯一或组合键),只支持顺序翻页不能跳页；DRF 的 CursorPagination 即此思想，自定义场景用 `pk__lt` 手写。
-- CursorPagination 的 cursor 要签名，防止客户端篡改排序方向与锚点做注入；管理端数据小可用 offset,C 端列表用 keyset,按场景分接口。
+- 约束：排序键必须**唯一且有序**(单列唯一或组合键)，只支持顺序翻页不能跳页；DRF 的 CursorPagination 即此思想，自定义场景用 `pk__lt` 手写。
+- CursorPagination 的 cursor 要签名，防止客户端篡改排序方向与锚点做注入；管理端数据小可用 offset,C 端列表用 keyset，按场景分接口。
 
 ## 复盘追问
 
 - CursorPagination 的 cursor 为什么要签名？
   提示：防止客户端篡改排序方向与锚点做注入，签名串里编码了位置参数。
 - 业务一定要跳页怎么办？
-  提示：管理端用 offset(数据小),C 端列表用 keyset,两者按场景分接口。
+  提示：管理端用 offset(数据小),C 端列表用 keyset，两者按场景分接口。

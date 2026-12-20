@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：双提交 cookie 防 CSRF 的原理是什么？裸的双提交为什么不够？
 
-**答**：原理是利用「浏览器会自动带 cookie,但攻击者站点读不到本域 cookie」的边界：服务端把随机 token 写入一个非 HttpOnly 的 cookie,同时要求前端脚本读取它并放进自定义请求头(X-CSRF-Token);校验时比对 cookie 值与请求头是否一致，跨站伪造请求只能自动带 cookie,读不到值，头对不上即拒绝。裸双提交的漏洞在于子域：任何能写主域 cookie 的子域 XSS 或子域接管，可以伪造一个自洽的 cookie 头对（表单字段版直接中招；像本卡这样用自定义请求头回显的，跨站请求带不上自定义头，还要站点 CORS 信任了子域才会中招）；所以生产实现必须给 token 加签名或与会话绑定(HMAC(session, nonce)),服务端验签，cookie 值就不再由客户端说了算。与 SameSite 的关系：SameSite=Lax 挡大部分 CSRF,双提交是纵深防御的第二层，跨浏览器兜底。
+**答**：原理是利用「浏览器会自动带 cookie，但攻击者站点读不到本域 cookie」的边界：服务端把随机 token 写入一个非 HttpOnly 的 cookie，同时要求前端脚本读取它并放进自定义请求头(X-CSRF-Token)；校验时比对 cookie 值与请求头是否一致，跨站伪造请求只能自动带 cookie，读不到值，头对不上即拒绝。裸双提交的漏洞在于子域：任何能写主域 cookie 的子域 XSS 或子域接管，可以伪造一个自洽的 cookie 头对（表单字段版直接中招；像本卡这样用自定义请求头回显的，跨站请求带不上自定义头，还要站点 CORS 信任了子域才会中招）；所以生产实现必须给 token 加签名或与会话绑定(HMAC(session, nonce))，服务端验签，cookie 值就不再由客户端说了算。与 SameSite 的关系：SameSite=Lax 挡大部分 CSRF，双提交是纵深防御的第二层，跨浏览器兜底。
 
 ```python
 # file: code/03_Web后端开发/q2185_csrf_double_submit.py
@@ -62,9 +62,9 @@ print("要点: 双提交把自动带 cookie 变成脚本主动回显; 加签名�
 
 ## 背诵要点
 
-- 原理是利用「浏览器会自动带 cookie,但攻击者站点读不到本域 cookie」的边界：服务端把随机 token 写入非 HttpOnly cookie,要求前端脚本读取并放进自定义请求头(X-CSRF-Token);校验比对 cookie 值与请求头一致，跨站伪造请求只能自动带 cookie 读不到值
-- 裸双提交的漏洞在子域：任何能写主域 cookie 的子域 XSS 或子域接管可伪造自洽的 cookie 头对（请求头版要 CORS 信任子域才中招）；生产实现必须给 token 加签名或与会话绑定(HMAC(session, nonce)),服务端验签后 cookie 值不再由客户端说了算
-- 与 SameSite 的关系：SameSite=Lax 挡大部分 CSRF,双提交是纵深防御的第二层；token 会话级即可，登录后必须轮换一次防会话固定
+- 原理是利用「浏览器会自动带 cookie，但攻击者站点读不到本域 cookie」的边界：服务端把随机 token 写入非 HttpOnly cookie，要求前端脚本读取并放进自定义请求头(X-CSRF-Token)；校验比对 cookie 值与请求头一致，跨站伪造请求只能自动带 cookie 读不到值
+- 裸双提交的漏洞在子域：任何能写主域 cookie 的子域 XSS 或子域接管可伪造自洽的 cookie 头对（请求头版要 CORS 信任子域才中招）；生产实现必须给 token 加签名或与会话绑定(HMAC(session, nonce))，服务端验签后 cookie 值不再由客户端说了算
+- 与 SameSite 的关系：SameSite=Lax 挡大部分 CSRF，双提交是纵深防御的第二层；token 会话级即可，登录后必须轮换一次防会话固定
 
 ## 复盘追问
 

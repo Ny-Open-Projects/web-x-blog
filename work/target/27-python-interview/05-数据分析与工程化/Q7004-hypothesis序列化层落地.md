@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7004 · property-based testing(hypothesis)在序列化层的落地
 
-> 难度：★★★ | 标签：测试， hypothesis, 质量
+> 难度：★★★ | 标签：测试， hypothesis，质量
 
 **问**：我们序列化层（Pydantic v2 模型 ↔ JSON ↔ DB 行）只写了十几条手写用例，线上出过 Unicode 边界和浮点精度 bug。用 hypothesis 做属性测试，该定义哪些「性质」？怎么避免它跑出不可复现的随机失败？
 

@@ -6,7 +6,7 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5151 · __missing__ 协议原理：defaultdict、Counter 与自定义映射
+### Q5151 · `__missing__` 协议原理：defaultdict、Counter 与自定义映射
 
 难度：P7 ｜ 标签：`__missing__`、defaultdict、Counter、映射协议
 

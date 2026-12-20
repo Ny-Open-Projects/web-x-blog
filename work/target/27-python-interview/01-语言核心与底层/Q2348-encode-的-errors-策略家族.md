@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：encode 遇到编码不了的字符，除了报错还能怎么办？各策略分别适合什么场景？
 
-**答**：encode 的 errors 参数是一组策略：strict 默认抛 UnicodeEncodeError;ignore 静默丢字符（审计场景禁用，信息无声消失）;replace 用 ? 顶替（适合日志预览）;xmlcharrefreplace 把字符转成 `&#NNNN;` 实体（HTML/XML 输出专用，encode 独有）;backslashreplace 转成 \xNN 转义（适合错误消息与日志，能原样还原）;namereplace 转成 \N{名称}。策略还可以自定义：`codecs.register_error` 注册一个处理器，函数收到异常、返回「替换串与消费终点」二元组，就能实现星号顶替、拼音转写等业务策略。注意 encode 与 decode 的策略集不对称：xmlcharrefreplace 只属于 encode,而 decode 有自己的 surrogateescape 等选项。选型原则是「信息是否有价值」：宁可显式 replace 也不要 ignore,转义类策略保留可逆性最好。
+**答**：encode 的 errors 参数是一组策略：strict 默认抛 UnicodeEncodeError;ignore 静默丢字符（审计场景禁用，信息无声消失）;replace 用 ? 顶替（适合日志预览）;xmlcharrefreplace 把字符转成 `&#NNNN;` 实体（HTML/XML 输出专用，encode 独有）;backslashreplace 转成 \xNN 转义（适合错误消息与日志，能原样还原）;namereplace 转成 \N{名称}。策略还可以自定义：`codecs.register_error` 注册一个处理器，函数收到异常、返回「替换串与消费终点」二元组，就能实现星号顶替、拼音转写等业务策略。注意 encode 与 decode 的策略集不对称：xmlcharrefreplace 只属于 encode，而 decode 有自己的 surrogateescape 等选项。选型原则是「信息是否有价值」：宁可显式 replace 也不要 ignore，转义类策略保留可逆性最好。
 
 ```python
 # file: code/01_语言核心与底层/q2348_encode_errors.py
@@ -46,7 +46,7 @@ if __name__ == "__main__":
 ## 背诵要点
 - errors 策略：strict、ignore（丢）、replace（?）、xmlcharrefreplace（HTML 实体）、backslashreplace（\xNN）、namereplace（\N{名称}）。
 - 可用 codecs.register_error 注册自定义策略，处理器函数收到异常后返回「替换串与消费终点」二元组，实现星号顶替、拼音转写等业务规则。
-- encode 与 decode 的策略集不对称：xmlcharrefreplace 只属于 encode,decode 另有 surrogateescape;选型原则是宁可显式 replace 也不要 ignore,转义类策略保留可逆性最好。
+- encode 与 decode 的策略集不对称：xmlcharrefreplace 只属于 encode,decode 另有 surrogateescape；选型原则是宁可显式 replace 也不要 ignore，转义类策略保留可逆性最好。
 
 ## 复盘追问
 - surrogateescape 的「字节保真」机制是什么？适合什么场景？（解不开的字节暂存为代理区码点，再 encode 时原样吐回字节；用于按 ASCII 处理未知编码文件而不破坏原始数据）

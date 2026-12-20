@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2970 · pytest 完整测试类示例：夹具+参数化+异常断言
 
-> 难度：★★★☆ | 标签：pytest, 单元测试
+> 难度：★★★☆ | 标签：pytest，单元测试
 
 **问**：面试官：现场写一个测试类，把夹具、参数化、异常断言完整串起来。
 
-**答**：被测对象 TinyKV:容量 3 的 KV 存储，超容抛 RuntimeError,取缺失抛 KeyError。夹具 kv 负责搭种子数据并在 yield 后清理，每个测试拿到全新实例互不污染。参数化 test_set_then_get 覆盖两组用例 b 为 2、c 为 3;异常断言用 pytest.raises 分别验证 KeyError 与容量满的 RuntimeError。共 4 个测试方法；本机没有 pytest 时内置降级 runner 复现同一套断言，4 例全部 PASS;有 pytest 时同一文件可被直接收集。这套组合覆盖了单测 80% 的日常场景：状态准备、多组输入、异常路径。
+**答**：被测对象 TinyKV:容量 3 的 KV 存储，超容抛 RuntimeError，取缺失抛 KeyError。夹具 kv 负责搭种子数据并在 yield 后清理，每个测试拿到全新实例互不污染。参数化 test_set_then_get 覆盖两组用例 b 为 2、c 为 3；异常断言用 pytest.raises 分别验证 KeyError 与容量满的 RuntimeError。共 4 个测试方法；本机没有 pytest 时内置降级 runner 复现同一套断言，4 例全部 PASS；有 pytest 时同一文件可被直接收集。这套组合覆盖了单测 80% 的日常场景：状态准备、多组输入、异常路径。
 
 ```python
 # file: code/05_数据分析与工程化/q2970_pytest_demo.py
@@ -140,7 +140,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:夹具比 setUp 好在哪？依赖注入、可嵌套、可指定 scope,多个夹具组合不需要继承链。
+- 追问 1:夹具比 setUp 好在哪？依赖注入、可嵌套、可指定 scope，多个夹具组合不需要继承链。
 - 追问 2:参数化用例失败怎么定位？ pytest 把每组参数当独立用例，用例 ID 可读，失败哪组一目了然。
 
 ## 背诵要点

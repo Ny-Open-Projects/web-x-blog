@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q051 · Semaphore 限流
 
-> 难度：★★☆ | 标签：threading, Semaphore, 限流
+> 难度：★★☆ | 标签：threading, Semaphore，限流
 
 **问**：Semaphore 的典型用途是什么？举一个限制并发数的例子。
 
@@ -39,8 +39,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- Semaphore 和 BoundedSemaphore 怎么选？优先 Bounded:release 超过初始值会抛 ValueError,能立刻暴露「多放令牌」的 bug;裸 Semaphore 会静默抬高并发上限。
-- acquire 能带 timeout 吗？可以，拿到许可返回 True、超时返回 False,适合「抢不到就走降级」的限流分支。
+- Semaphore 和 BoundedSemaphore 怎么选？优先 Bounded:release 超过初始值会抛 ValueError，能立刻暴露「多放令牌」的 bug；裸 Semaphore 会静默抬高并发上限。
+- acquire 能带 timeout 吗？可以，拿到许可返回 True、超时返回 False，适合「抢不到就走降级」的限流分支。
 - 并发数设成多少合理？按下游容量而不是本机，通常等于下游并发上限或连接池大小；设得比下游大等于没限流，下游先被打挂。
 
 ---
@@ -48,8 +48,8 @@ if __name__ == "__main__":
 ## 背诵要点
 
 - Semaphore 维护一个计数器，`acquire` 减一、`release` 加一，减到 0 就阻塞，用于资源池与并发限流。
-- 优先选 `BoundedSemaphore`:`release` 超过初始值抛 ValueError,能立刻暴露多放令牌；裸 Semaphore 会静默抬高并发上限。
-- 并发数按下游容量或连接池大小定，设得比下游大等于没限流；`acquire(timeout)` 拿不到返回 False,可走降级分支。
+- 优先选 `BoundedSemaphore`:`release` 超过初始值抛 ValueError，能立刻暴露多放令牌；裸 Semaphore 会静默抬高并发上限。
+- 并发数按下游容量或连接池大小定，设得比下游大等于没限流；`acquire(timeout)` 拿不到返回 False，可走降级分支。
 
 ## 复盘追问
 

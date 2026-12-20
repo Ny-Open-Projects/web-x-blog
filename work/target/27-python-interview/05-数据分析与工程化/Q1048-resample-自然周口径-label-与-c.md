@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1048 · resample 自然周口径 label 与 closed
 
-> 难度：★★★★ | 标签：pandas, 重采样
+> 难度：★★★★ | 标签：pandas，重采样
 
 **问**：周报口径是「周一为一周起点」，但 resample 默认周口径是周日结束，怎么改？label 和 closed 到底控制什么？
 

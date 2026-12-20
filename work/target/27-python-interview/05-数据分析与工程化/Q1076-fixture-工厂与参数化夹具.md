@@ -50,7 +50,7 @@ if __name__ == "__main__":
 
 **追问**：
 - 追问 1:工厂和 yield fixture 怎么配合清理？ fixture 里 `yield make_user_fixture(store)`,yield 之后遍历 created 回收，测试体不需要感知清理。
-- 追问 2:工厂创建的对象要进缓存复用怎么办？工厂内部按参数做 memo,或结合 request.cache,避免同配置重复创建。
+- 追问 2:工厂创建的对象要进缓存复用怎么办？工厂内部按参数做 memo，或结合 request.cache，避免同配置重复创建。
 
 ## 背诵要点
 

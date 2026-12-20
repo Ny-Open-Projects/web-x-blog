@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5008 · PEP 696 TypeVar 默认值与泛型协议实战
 
-> 难度：★★★ | 标签：PEP 696, TypeVar, 泛型
+> 难度：★★★ | 标签：PEP 696, TypeVar，泛型
 
 **问**：PEP 696(3.13)给 TypeVar/ParamSpec 加了默认值，解决什么真实痛点？`T = TypeVar("T", default=str)` 在运行时和检查器两侧分别怎么生效？设计泛型容器/客户端基类时默认值怎么用才不出事故？
 
@@ -49,10 +49,10 @@ else:
 ## 背诵要点
 
 - PEP696 给 TypeVar/ParamSpec 加默认值，消除裸泛型引用报错，裸写 Client 时自动取默认。
-- 运行时 TypeVar 接受 default= 并暴露 __default__，Generic/Protocol 解析裸参数时读取它。
+- 运行时 TypeVar 接受 default= 并暴露 `__default__`，Generic/Protocol 解析裸参数时读取它。
 - 默认值本身必须是类型：写 default=None(值)会被检查器拒，应写 NoneType 或 X | None。
 
 ## 复盘追问
 
-- 运行时代码靠 __orig_class__ 判断参数是否显式指定时，默认值会带来什么误判？
+- 运行时代码靠 `__orig_class__` 判断参数是否显式指定时，默认值会带来什么误判？
 - 协变 TypeVar 设默认值时，为什么默认类型必须也在协变位置合法？

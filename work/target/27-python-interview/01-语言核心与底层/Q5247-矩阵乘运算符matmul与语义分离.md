@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5247 · @ 运算符与 __matmul__：矩阵语义、PEP 465 与重载边界
+### Q5247 · @ 运算符与 `__matmul__`：矩阵语义、PEP 465 与重载边界
 
-难度：P6 ｜ 标签：__matmul__、__rmatmul__、PEP 465、运算符重载、矩阵乘、语义分离、operator.matmul、DSL
+难度：P6 ｜ 标签：`__matmul__`、`__rmatmul__`、PEP 465、运算符重载、矩阵乘、语义分离、operator.matmul、DSL
 
 **问**：`@` 是装饰器符号也是矩阵乘运算符，解释器怎么区分？PEP 465 为什么给矩阵乘单开一个运算符而不是复用 `*`？`__matmul__`/`__rmatmul__` 的分派规则与 `__add__`/`__radd__`（Q531）有何异同？自研向量/矩阵类怎么设计 `*`（数乘/逐元素）与 `@`（真矩阵乘）的语义分工？
 
@@ -92,9 +92,9 @@ print("[rule ] @ 保留给线性代数语义; * 与 @ 形状规则不同; NotImp
 
 ## 背诵要点
 - @ 的双身份靠语法位置区分（def 上一行=装饰器、表达式=中缀）；PEP 465 单开运算符消除 * 的逐元素 vs 矩阵乘歧义，3.5 时无内置类型占用=语义保留区。
-- 分派与算术族同规则：__matmul__ → NotImplemented → __rmatmul__（self/other 互换）→ TypeError；配套 __imatmul__ 必须返回绑定值（可变类 return self）。
+- 分派与算术族同规则：`__matmul__` → NotImplemented → `__rmatmul__`（self/other 互换）→ TypeError；配套 `__imatmul__` 必须返回绑定值（可变类 return self）。
 - 语义分工：* 逐元素/数乘（同形/标量），@ 内维契合的线性代数；自研类两种形状规则都要显式报错，禁止语义互渗。
 
 ## 复盘追问
 - 为什么 PEP 465 不让 * 智能分派而要新符号？（语义由类型定而非值定；历史代码迁移破坏面；与数学文献符号对齐；@ 成为数值生态的线性代数指纹）
-- a @= b 后变量变 None 是什么 bug？（可变类 __imatmul__ 忘 return self：原地修改生效但返回值 None 绑回变量名；__i* 家族统一纪律 return self 或新对象）
+- a @= b 后变量变 None 是什么 bug？（可变类 `__imatmul__` 忘 return self：原地修改生效但返回值 None 绑回变量名；__i* 家族统一纪律 return self 或新对象）

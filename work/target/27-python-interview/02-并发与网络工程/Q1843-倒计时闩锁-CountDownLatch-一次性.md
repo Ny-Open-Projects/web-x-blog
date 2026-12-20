@@ -8,19 +8,19 @@ type: 面试题
 
 ### Q1843 · 倒计时闩锁 CountDownLatch:一次性计数汇聚点
 
-> 难度：★★☆ | 标签：Latch, 同步，优雅启动
+> 难度：★★☆ | 标签：Latch，同步，优雅启动
 
 **问**：Java 里遍地都是 CountDownLatch,Python 没有，它和 Event 差在哪？怎么自己实现一个？
 
-**答**：Latch 是 '还差几个' 的量化汇聚：计数到零对所有人永久放行，之后任何 wait 都立即通过，永不复位；Event 是二态开关，天然可 set/clear,但数不了进度。
+**答**：Latch 是 '还差几个' 的量化汇聚：计数到零对所有人永久放行，之后任何 wait 都立即通过，永不复位；Event 是二态开关，天然可 set/clear，但数不了进度。
 
 - 实现就是一个 Condition 加一个只减不增的计数，count_down 到零时 notify_all 广播放行；
 
-- wait 必须支持 timeout,返回 True/False 而不是抛异常，'还没就绪' 是正常业务状态不是错误；
+- wait 必须支持 timeout，返回 True/False 而不是抛异常，'还没就绪' 是正常业务状态不是错误；
 
 - 典型用途：主流程等 n 个子系统初始化完毕再对外服务，演示里 db、cache、config 三个倒计时者到齐后主流程放行。
 
-和 Event 的分工：Event 管 '开关状态',Latch 管 '汇聚进度';需要重复开合的一组信号，还要上 Condition 自己维护。
+和 Event 的分工：Event 管 '开关状态',Latch 管 '汇聚进度'；需要重复开合的一组信号，还要上 Condition 自己维护。
 
 ```python
 # file: code/02_并发与网络工程/q1843_countdown_latch.py
@@ -102,7 +102,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) Latch 计数能再加回去吗？不能，这正是它与 Semaphore 的本质区别；可重置的计数语义请用 Condition 自己实现，Semaphore 的 release 会加计数，语义完全不同。2) wait 返回 True/False 而不是抛异常为什么是对的？「还没就绪」是正常业务状态不是错误：调用方要么再等要么放弃，用返回值表达比异常便宜且不会被 try/except 误吞；这也是 Latch 与 Barrier(broken 是真错误)的语义差异之一。3) Latch 与 gather/Event 的组合边界？asyncio 世界里 gather 本身就是「等 N 个完成」的 Latch,线程世界才是自实现的主场；混合场景（线程初始化+主线程放行）用 Latch 做「线程→主线程」的汇聚点，Event 做不了计数只能做开关。4) 生产陷阱？count_down 漏调（计数永远到不了零，全场挂起，要配超时）;把 Latch 用成可重复开关（复位语义不支持）;子任务异常没 count_down(finally 里补);wait 无 timeout(初始化失败永久阻塞服务启动)。
+**追问**：1) Latch 计数能再加回去吗？不能，这正是它与 Semaphore 的本质区别；可重置的计数语义请用 Condition 自己实现，Semaphore 的 release 会加计数，语义完全不同。2) wait 返回 True/False 而不是抛异常为什么是对的？「还没就绪」是正常业务状态不是错误：调用方要么再等要么放弃，用返回值表达比异常便宜且不会被 try/except 误吞；这也是 Latch 与 Barrier(broken 是真错误)的语义差异之一。3) Latch 与 gather/Event 的组合边界？asyncio 世界里 gather 本身就是「等 N 个完成」的 Latch，线程世界才是自实现的主场；混合场景（线程初始化+主线程放行）用 Latch 做「线程→主线程」的汇聚点，Event 做不了计数只能做开关。4) 生产陷阱？count_down 漏调（计数永远到不了零，全场挂起，要配超时）；把 Latch 用成可重复开关（复位语义不支持）；子任务异常没 count_down(finally 里补);wait 无 timeout(初始化失败永久阻塞服务启动)。
 
 ---
 
@@ -110,7 +110,7 @@ if __name__ == "__main__":
 
 - Latch 是「还差几个」的量化汇聚：计数到零对所有人永久放行，之后任何 wait 立即通过，永不复位（count_down 只减不增）;Event 是二态开关数不了进度，Event 管「开关状态」，Latch 管「汇聚进度」。
 - 实现 = Condition + 只减不增的计数，count_down 到零 notify_all 广播放行；wait 必须支持 timeout 且返回 True/False 而不抛异常，「还没就绪」是正常业务状态不是错误。
-- 典型用途：主流程等 n 个子系统初始化完毕再对外服务；asyncio 世界里 gather 本身就是「等 N 个完成」的 Latch,线程世界才是自实现主场。
+- 典型用途：主流程等 n 个子系统初始化完毕再对外服务；asyncio 世界里 gather 本身就是「等 N 个完成」的 Latch，线程世界才是自实现主场。
 
 ## 复盘追问
 

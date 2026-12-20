@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：SQLAlchemy 的 Session 应该遵循怎样的生命周期？ORM 对象有哪些状态？
 
-**答**：Session 是 Unit of Work,生命周期应为「一次请求一个 Session」：请求开始创建，结束 commit/rollback 并 close,可用上下文管理器或框架中间件托管。对象五种状态：transient(未入 session)、pending(已 add 尚未 flush)、persistent(已入库且被 session 跟踪)、detached(close 后脱离)、deleted(标记删除)。commit 时 flush 发出 SQL,过期属性在下次访问时重新加载(expire_on_commit=True)。
+**答**：Session 是 Unit of Work，生命周期应为「一次请求一个 Session」：请求开始创建，结束 commit/rollback 并 close，可用上下文管理器或框架中间件托管。对象五种状态：transient(未入 session)、pending(已 add 尚未 flush)、persistent(已入库且被 session 跟踪)、detached(close 后脱离)、deleted(标记删除)。commit 时 flush 发出 SQL，过期属性在下次访问时重新加载(expire_on_commit=True)。
 
 ```mermaid
 flowchart LR

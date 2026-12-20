@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6508 · 慢查询治理：pg_stat_statements 与计划回归
 
-> 难度：★★★ | 标签：PostgreSQL, 性能，观测
+> 难度：★★★ | 标签：PostgreSQL，性能，观测
 
 **问**：线上某接口时好时坏，慢查询日志抓到的 SQL 都是同一条，EXPLAIN 又很快。这种「薛定谔的慢查询」怎么系统性治理？pg_stat_statements 在里面扮演什么角色？
 

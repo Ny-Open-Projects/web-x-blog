@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q376 · secrets:密码学安全的随机数
 
-> 难度：★★☆ | 标签：secrets, 安全，随机数
+> 难度：★★☆ | 标签：secrets，安全，随机数
 
 **问**：生成 token、密钥、验证码为什么禁止用 `random` 模块？
 
-**答**：`random` 是 Mersenne Twister 伪随机，观察足够多输出可预测后续值，不能用于安全场景。`secrets` 底层用操作系统的熵源(`/dev/urandom`),专用于 token、密钥、盐、重置链接。口诀：安全用 `secrets`,模拟抽样用 `random`,统计/游戏用 `random` 无妨。
+**答**：`random` 是 Mersenne Twister 伪随机，观察足够多输出可预测后续值，不能用于安全场景。`secrets` 底层用操作系统的熵源(`/dev/urandom`)，专用于 token、密钥、盐、重置链接。口诀：安全用 `secrets`,模拟抽样用 `random`,统计/游戏用 `random` 无妨。
 
 ```python
 # file: code/02_并发与网络工程/q376_secrets.py

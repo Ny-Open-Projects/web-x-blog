@@ -48,7 +48,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:partial indirect 怎么写？ `indirect=["db"]` 只对列表内参数走 fixture,其余仍直接传入，适合混合参数。
+- 追问 1:partial indirect 怎么写？ `indirect=["db"]` 只对列表内参数走 fixture，其余仍直接传入，适合混合参数。
 - 追问 2:fixture 里怎么拿到 parametrize 的 id? `request.node.callspec.id`,可用于日志与按 id 跳过。
 
 ## 背诵要点

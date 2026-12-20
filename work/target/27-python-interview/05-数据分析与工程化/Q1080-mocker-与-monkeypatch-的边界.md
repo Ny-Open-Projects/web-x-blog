@@ -10,9 +10,9 @@ type: 面试题
 
 > 难度：★★★☆ | 标签：pytest, mock
 
-**问**：pytest 自带 monkeypatch,为什么还有人装 pytest-mock 的 mocker?两者怎么选？
+**问**：pytest 自带 monkeypatch，为什么还有人装 pytest-mock 的 mocker?两者怎么选？
 
-**答**：monkeypatch 是基础工具： setattr/delitem/patch.dict,改属性、改环境变量、改 cwd,退出自动还原，胜在零依赖直接。mocker 是 unittest.mock 的 fixture 化包装，强项是 mock 语义：patch 后拿到 Mock 对象，能断言 `assert_called_once_with`、控制 return_value/side_effect,还能用 `spy` 包装真函数记录调用。选型口诀：换行为、改环境用 monkeypatch;要验证「有没有被调用、用什么参数调用」的交互行为用 mocker。别混用两层导致还原顺序混乱。
+**答**：monkeypatch 是基础工具： setattr/delitem/patch.dict，改属性、改环境变量、改 cwd，退出自动还原，胜在零依赖直接。mocker 是 unittest.mock 的 fixture 化包装，强项是 mock 语义：patch 后拿到 Mock 对象，能断言 `assert_called_once_with`、控制 return_value/side_effect，还能用 `spy` 包装真函数记录调用。选型口诀：换行为、改环境用 monkeypatch；要验证「有没有被调用、用什么参数调用」的交互行为用 mocker。别混用两层导致还原顺序混乱。
 
 ```python
 # file: code/05_数据分析与工程化/q1080_mocker_boundary.py

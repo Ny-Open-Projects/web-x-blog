@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1816 · ExitStack 的所有权转移：pop_all 与事务式交接
 
-> 难度：★★★★☆ | 标签：ExitStack, 所有权，事务
+> 难度：★★★★☆ | 标签：ExitStack，所有权，事务
 
 **问**：Q448 讲了 ExitStack 管动态资源，pop_all 的所有权转移在事务场景怎么用？
 
@@ -67,7 +67,7 @@ if __name__ == "__main__":
         print("失败路径:", e, "→ 临时文件已随栈清理")
 ```
 
-**追问**：1) pop_all 之后想撤销 commit 怎么办？keep 栈再 close 就完成回滚；这正是「提交/回滚」两相齐全的实现基础。2) 事务式交接的全貌？work 栈登记全部清理；成功路径 pop_all 移交 commit 栈并 close(执行清理);失败路径原栈 close(执行清理)，同一批动作按结果分流。3) 与直接 close 的差异？pop_all 转移所有权，Q448;移交后旧栈清空，再 close 是 no-op;适合「资源由谁负责」动态决定的场景（连接池移交请求）。4) 生产陷阱？移交后两条路径都 close 导致双重清理；忘记 close commit 栈（泄漏转移）;异常发生在 pop_all 与 commit close 之间。
+**追问**：1) pop_all 之后想撤销 commit 怎么办？keep 栈再 close 就完成回滚；这正是「提交/回滚」两相齐全的实现基础。2) 事务式交接的全貌？work 栈登记全部清理；成功路径 pop_all 移交 commit 栈并 close(执行清理)；失败路径原栈 close(执行清理)，同一批动作按结果分流。3) 与直接 close 的差异？pop_all 转移所有权，Q448；移交后旧栈清空，再 close 是 no-op；适合「资源由谁负责」动态决定的场景（连接池移交请求）。4) 生产陷阱？移交后两条路径都 close 导致双重清理；忘记 close commit 栈（泄漏转移）；异常发生在 pop_all 与 commit close 之间。
 
 ```mermaid
 flowchart TD

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：解释 Django 的 MTV 模式，它与 MVC 的对应关系是什么？
 
-**答**：Django 的 MTV:Model 负责数据与业务规则（对应 MVC 的 Model）、Template 负责展示层（对应 View）、View 负责接收请求返回响应的业务逻辑（对应 Controller）。请求路径是：URLconf 按 url 匹配到 View,View 调用 Model 读写数据、渲染 Template,返回 HttpResponse。对比 MVC 只是命名侧重不同，Django 把「控制器」职责交给了框架自身的 URL 分发。
+**答**：Django 的 MTV:Model 负责数据与业务规则（对应 MVC 的 Model）、Template 负责展示层（对应 View）、View 负责接收请求返回响应的业务逻辑（对应 Controller）。请求路径是：URLconf 按 url 匹配到 View,View 调用 Model 读写数据、渲染 Template，返回 HttpResponse。对比 MVC 只是命名侧重不同，Django 把「控制器」职责交给了框架自身的 URL 分发。
 
 ```python
 # file: code/03_Web后端开发/q122_django_mtv.py

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1836 · faulthandler:崩溃时的栈回溯与定时转储
 
-> 难度：★★☆☆☆ | 标签：faulthandler, 崩溃诊断，运维
+> 难度：★★☆☆☆ | 标签：faulthandler，崩溃诊断，运维
 
 **问**：进程段错误直接死掉什么都不留，怎么让 CPython 在崩溃瞬间吐出 Python 栈？
 
@@ -49,7 +49,7 @@ if __name__ == "__main__":
     print("disable 后 is_enabled:", faulthandler.is_enabled())
 ```
 
-**追问**：1) faulthandler 的转储信号安全吗？处理器只调用 async-signal-safe 的 write,不分配内存不做 Python 调用，所以崩溃路径上仍然可靠；这也是它打不出丰富信息的原因。2) 三种触发方式？崩溃信号（SIGSEGV/SIGFPE/SIGABRT 等）自动转储、faulthandler.dump_traceback_later 定时看门狗、register 注册自定义信号；全部只打印「哪个线程哪一行」。3) 与调试器的分工？faulthandler 管「崩溃时留证据」（生产）,GDB/lldb 管「现场深挖」（开发）;核心转储配合 coredumpctl。4) 生产陷阱？未启用 faulthandler,崩溃只剩 exit code;采集管道忽略 stderr 丢转储；定时转储的文件句柄没关。
+**追问**：1) faulthandler 的转储信号安全吗？处理器只调用 async-signal-safe 的 write，不分配内存不做 Python 调用，所以崩溃路径上仍然可靠；这也是它打不出丰富信息的原因。2) 三种触发方式？崩溃信号（SIGSEGV/SIGFPE/SIGABRT 等）自动转储、faulthandler.dump_traceback_later 定时看门狗、register 注册自定义信号；全部只打印「哪个线程哪一行」。3) 与调试器的分工？faulthandler 管「崩溃时留证据」（生产）,GDB/lldb 管「现场深挖」（开发）；核心转储配合 coredumpctl。4) 生产陷阱？未启用 faulthandler，崩溃只剩 exit code；采集管道忽略 stderr 丢转储；定时转储的文件句柄没关。
 
 ## 背诵要点
 - faulthandler.enable() 挂上 SIGSEGV/SIGFPE/SIGABRT 等致命信号的处理器，崩溃时把所有线程的 Python 级栈写到指定文件，纯 C 栈对 Python 工程师没用，这层翻译是它的价值；入口处 enable(file=sys.stderr) 是无代价保险。

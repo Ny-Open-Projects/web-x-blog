@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5054 · array 与 list 存大规模数值的内存容量账
 
-> 难度：★★★ | 标签：array, list, 内存，容量规划， sys.getsizeof
+> 难度：★★★ | 标签：array, list，内存，容量规划， sys.getsizeof
 
 **问**：要在内存里放 1000 万个采样点（int64），产品经理拍脑袋说「1000 万个数字才几十 MB 吧」。用 list 和用 `array` 各要多少内存？为什么差这么多？什么时候该换 bytes/array，什么时候必须留 list？
 

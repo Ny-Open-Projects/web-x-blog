@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5548 · subprocess API 收敛演进与 shell=True 治理
 
-> 难度：★★★ | 标签：subprocess, 版本演进， shell=True, 安全
+> 难度：★★★ | 标签：subprocess，版本演进， shell=True，安全
 
 **问**：subprocess 从 `Popen` 时代到 `run/capture_output/check=True` 的 API 收敛发生了什么？为什么「新代码禁 shell=True」是硬规范而不是风格偏好？遗留代码里几十处 Popen 怎么系统性地收敛？
 

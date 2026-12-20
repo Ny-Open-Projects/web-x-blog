@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6006 · Django 5 异步视图与 ORM sync 桥接的线程池耗尽
 
-> 难度：★★★ | 标签：Django 4.2+/5, sync_to_async, 容量规划
+> 难度：★★★ | 标签：Django 4.2+/5, sync_to_async，容量规划
 
 **问**：async view 里直接调 ORM 会发生什么？用 `sync_to_async` 桥接后，高并发下为什么会把线程池和数据库连接一起拖垮？
 

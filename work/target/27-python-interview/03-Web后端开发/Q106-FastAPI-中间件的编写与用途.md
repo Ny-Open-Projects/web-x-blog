@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q106 · FastAPI 中间件的编写与用途
 
-> 难度：★★☆ | 标签：FastAPI, 中间件
+> 难度：★★☆ | 标签：FastAPI，中间件
 
 **问**：如何给 FastAPI 写自定义中间件？典型用途有哪些？
 
@@ -56,7 +56,7 @@ def root():
 ## 背诵要点
 
 - 两种写法：`@app.middleware('http')` 是函数式(`await call_next(request)`),`app.add_middleware(SomeMiddleware)` 是类式且能传构造参数。
-- 典型用途四件套：请求日志与耗时统计、统一响应头(如 `x-request-id`)、全局限流、异常兜底转 JSON;后注册的中间件在外层，先进入、最后离开。
+- 典型用途四件套：请求日志与耗时统计、统一响应头(如 `x-request-id`)、全局限流、异常兜底转 JSON；后注册的中间件在外层，先进入、最后离开。
 - 坑：`BaseHTTPMiddleware` 会给每个请求包一层任务和内存流，大并发下开销明显，纯 ASGI 函数式更快；中间件里读过 body 必须重新塞回 `receive`,否则路由拿到空 body。
 
 ## 复盘追问

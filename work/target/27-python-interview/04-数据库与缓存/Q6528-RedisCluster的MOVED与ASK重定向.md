@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6528 · Redis Cluster 的 MOVED 与 ASK 重定向
 
-> 难度：★★★★ | 标签：Redis, Cluster, 一致性哈希
+> 难度：★★★★ | 标签：Redis, Cluster，一致性哈希
 
 **问**：集群扩容 reshard 时，业务方观察到延迟毛刺和少量报错。`MOVED` 和 `ASK` 重定向的区别是什么？redis-py 的 RedisCluster 会自动处理吗？为什么 reshard 期间批量管道会大面积失败？
 

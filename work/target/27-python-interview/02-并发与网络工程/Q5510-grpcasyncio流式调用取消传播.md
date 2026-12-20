@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5510 · gRPC/protobuf 流式调用在 asyncio 下的取消传播
 
-> 难度：★★★ | 标签：gRPC, asyncio, 取消传播
+> 难度：★★★ | 标签：gRPC, asyncio，取消传播
 
 **问**：客户端断开连接后，gRPC 服务端的流式 handler 还在跑，取消是怎么传播的？`grpc.aio` 服务端在客户端 cancel 后 handler 里会看到什么？timeout 在 gRPC 里怎么跨服务传递（deadline propagation）？半途取消的计费/副作用一致性怎么处理？
 

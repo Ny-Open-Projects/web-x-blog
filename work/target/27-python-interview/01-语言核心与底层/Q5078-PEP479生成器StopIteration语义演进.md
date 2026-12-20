@@ -70,5 +70,5 @@ print("async 生成器 3.7+ 同规则; python:", sys.version.split()[0])
 - async 生成器同规则，结束信号是 StopAsyncIteration；迁移清单：裸 next、raise StopIteration、异常控制流调用。
 
 ## 复盘追问
-- 你们有没有升级 3.6→3.7/3.8 后「迭代提前结束」变报错的模块？当时怎么定位的？（提示：RuntimeError 的 __cause__ 链指向原始 StopIteration 抛出点）
+- 你们有没有升级 3.6→3.7/3.8 后「迭代提前结束」变报错的模块？当时怎么定位的？（提示：RuntimeError 的 `__cause__` 链指向原始 StopIteration 抛出点）
 - 手写解析器/状态机代码里还有多少「异常当控制流」的写法？（提示：本卡清单 grep 一轮，把裸 next 换 next(it, default) 并补单测覆盖结束分支）

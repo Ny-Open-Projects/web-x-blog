@@ -6,7 +6,7 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q028 · __getattr__ 与 __getattribute__ 的区别
+### Q028 · `__getattr__` 与 `__getattribute__` 的区别
 
 > 难度：★★★ | 标签：魔法方法，类
 
@@ -42,7 +42,7 @@ if __name__ == "__main__":
     _ = g._x
 ```
 
-**追问**：1) 动态代理 RPC 客户端常用哪个？`__getattr__`,把未知方法名转发给远端，避免拦截每一个内部属性访问带来的开销。2) __getattr__ 里的无限递归怎么发生？在 `__getattr__` 内访问任何「不存在的」属性都会再次触发自身；安全写法是先访问 `self.__dict__` 或 `super().__getattribute__` 里的真实属性。3) 属性访问的完整查找顺序？`type.__mro__` 上的 data descriptor → 实例 `__dict__` → non-data descriptor/类属性 → `__getattr__` 兜底；`__getattribute__` 是全量拦截入口，热路径上慎用。
+**追问**：1) 动态代理 RPC 客户端常用哪个？`__getattr__`,把未知方法名转发给远端，避免拦截每一个内部属性访问带来的开销。2) `__getattr__` 里的无限递归怎么发生？在 `__getattr__` 内访问任何「不存在的」属性都会再次触发自身；安全写法是先访问 `self.__dict__` 或 `super().__getattribute__` 里的真实属性。3) 属性访问的完整查找顺序？`type.__mro__` 上的 data descriptor → 实例 `__dict__` → non-data descriptor/类属性 → `__getattr__` 兜底；`__getattribute__` 是全量拦截入口，热路径上慎用。
 
 ## 背诵要点
 

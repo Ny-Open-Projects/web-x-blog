@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6046 · 数据库连接池 sizing 与 worker 配比容量账
 
-> 难度：★★★★ | 标签：连接池，容量规划， sizing, 多worker
+> 难度：★★★★ | 标签：连接池，容量规划， sizing，多worker
 
 **问**：池大小怎么定？公式 `workers × pool_size ≤ max_connections` 之外还有哪些约束？为什么「连接越多越快」在 DB 层通常不成立？多服务、多实例部署时这笔账怎么算才不会打爆数据库？
 

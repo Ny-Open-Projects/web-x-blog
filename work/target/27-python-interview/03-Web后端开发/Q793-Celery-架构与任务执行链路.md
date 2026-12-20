@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q793 · Celery 架构与任务执行链路
 
-> 难度：★★★☆ | 标签：Celery, 任务队列
+> 难度：★★★☆ | 标签：Celery，任务队列
 
 **问**：画一下 Celery 的架构：一次 delay 调用之后发生了什么？
 
-**答**：链路：业务代码调用 `task.delay(args)` → 任务消息（函数名+参数序列化）投递到 **broker**(Redis/RabbitMQ)→ **worker** 进程消费消息、反序列化、执行函数 → 结果（可选）写入 **result backend** → 业务方用 AsyncResult 取结果。关键概念：任务按名字路由（不传代码）,worker 并发模型 prefork/gevent/eventlet,消息 ack 与重投递决定「至少一次」语义，这正是任务必须**幂等**的根因。beat 是独立的定时投递器，与 worker 分离。
+**答**：链路：业务代码调用 `task.delay(args)` → 任务消息（函数名+参数序列化）投递到 **broker**(Redis/RabbitMQ)→ **worker** 进程消费消息、反序列化、执行函数 → 结果（可选）写入 **result backend** → 业务方用 AsyncResult 取结果。关键概念：任务按名字路由（不传代码）,worker 并发模型 prefork/gevent/eventlet，消息 ack 与重投递决定「至少一次」语义，这正是任务必须**幂等**的根因。beat 是独立的定时投递器，与 worker 分离。
 
 ```mermaid
 graph LR
@@ -68,8 +68,8 @@ print(results[tid])
 ## 背诵要点
 
 - 链路：`task.delay(args)` → 任务消息（函数名+参数序列化）投递 **broker**(Redis/RabbitMQ)→ **worker** 进程消费、反序列化、执行 → 结果（可选）写 **result backend** → 业务方用 AsyncResult 取。
-- 任务按名字路由（不传代码）;worker 并发模型 prefork/gevent/eventlet;消息 ack 与重投递决定「至少一次」语义，这正是任务必须**幂等**的根因；beat 是独立的定时投递器，与 worker 分离。
-- broker 挂了 delay 抛连接错误、消息不落地，生产要开持久化与镜像；结果多数业务可不用 backend,靠副作用与状态表即可。
+- 任务按名字路由（不传代码）;worker 并发模型 prefork/gevent/eventlet；消息 ack 与重投递决定「至少一次」语义，这正是任务必须**幂等**的根因；beat 是独立的定时投递器，与 worker 分离。
+- broker 挂了 delay 抛连接错误、消息不落地，生产要开持久化与镜像；结果多数业务可不用 backend，靠副作用与状态表即可。
 
 ## 复盘追问
 

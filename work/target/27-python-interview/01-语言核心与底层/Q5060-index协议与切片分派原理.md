@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5060 · __index__ 协议与切片下标的分派原理
+### Q5060 · `__index__` 协议与切片下标的分派原理
 
-> 难度：★★★ | 标签：__index__, __int__, operator.index, 切片，协议
+> 难度：★★★ | 标签：`__index__`, `__int__`, operator.index，切片，协议
 
 **问**：自定义类实现了 `__int__` 却当不了下标，`seq[MyInt()]` 报 TypeError。切片/下标背后到底调什么？`__index__` 和 `__int__` 为什么分成两个协议？哪些内建行为走 `__index__`？
 

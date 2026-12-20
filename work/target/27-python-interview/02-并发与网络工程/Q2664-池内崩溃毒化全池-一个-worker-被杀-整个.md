@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2664 · 池内崩溃毒化全池：一个 worker 被杀，整个池进入残局
 
-> 难度：★★★★ | 标签：进程池， BrokenProcessPool, 崩溃
+> 难度：★★★★ | 标签：进程池， BrokenProcessPool，崩溃
 
 **问**：任务抛异常池子还能用，那 worker 进程被 kill -9 杀掉呢？
 
-**答**：性质完全不同：任务异常只是数据层面回传，池照常服务；worker 被 SIGKILL 是进程层面死亡，池被判 broken，实测崩溃任务本身抛 BrokenProcessPool,与它同池的在途任务一并失败，旧池继续提交也立即 BrokenProcessPool,唯一出路是重建一个新池。这就是「崩溃毒化全池」：池无法确认死掉的 worker 手里有哪些任务，只能宣布全部作废。
+**答**：性质完全不同：任务异常只是数据层面回传，池照常服务；worker 被 SIGKILL 是进程层面死亡，池被判 broken，实测崩溃任务本身抛 BrokenProcessPool，与它同池的在途任务一并失败，旧池继续提交也立即 BrokenProcessPool，唯一出路是重建一个新池。这就是「崩溃毒化全池」：池无法确认死掉的 worker 手里有哪些任务，只能宣布全部作废。
 
 - 业务异常与进程崩溃必须分诊：前者重试任务，后者重建池；
 
@@ -88,7 +88,7 @@ if __name__ == "__main__":
         print("重建新池后:", ex2.submit(slow_good, 42).result())
 ```
 
-**追问**：1) 为什么池不自动拉起新 worker 继续干？被杀 worker 可能正持有共享状态（锁、半写的文件）,池无法保证续跑的正确性。2) maxtasksperchild 换班和崩溃是一回事吗？不是，换班是任务边界上的正常退休，不会毒化在途任务。3) 底层机制：池怎么发现 worker 死了？管理线程读到 worker 退出码非正常（如 -9）或结果管道 EOF,立即把池标记 broken,在途与排队的 future 全部 set_exception(BrokenProcessPool),后续 submit 直接拒绝；检测点是进程级信号而非应用层异常，异常回传与进程死亡是两套通道。4) 生产陷阱？任务代码裸调 os._exit、C 扩展段错误触发毒化；把 BrokenProcessPool 当普通异常对旧池重试提交，永远失败；池重建后没重发在途任务，静默丢活（至少一次语义要上层兜底）。
+**追问**：1) 为什么池不自动拉起新 worker 继续干？被杀 worker 可能正持有共享状态（锁、半写的文件）,池无法保证续跑的正确性。2) maxtasksperchild 换班和崩溃是一回事吗？不是，换班是任务边界上的正常退休，不会毒化在途任务。3) 底层机制：池怎么发现 worker 死了？管理线程读到 worker 退出码非正常（如 -9）或结果管道 EOF，立即把池标记 broken，在途与排队的 future 全部 set_exception(BrokenProcessPool)，后续 submit 直接拒绝；检测点是进程级信号而非应用层异常，异常回传与进程死亡是两套通道。4) 生产陷阱？任务代码裸调 os._exit、C 扩展段错误触发毒化；把 BrokenProcessPool 当普通异常对旧池重试提交，永远失败；池重建后没重发在途任务，静默丢活（至少一次语义要上层兜底）。
 
 ---
 

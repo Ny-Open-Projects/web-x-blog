@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q750 · response_model 裁剪响应
 
-> 难度：★★★☆ | 标签：FastAPI, 响应模型
+> 难度：★★★☆ | 标签：FastAPI，响应模型
 
 **问**：handler 返回的对象带了密码、内部字段，怎么保证不会漏出去？
 
@@ -45,7 +45,7 @@ print(client.get("/users/1").json())
 
 ## 背诵要点
 
-- `response_model` 是**出口白名单**：FastAPI 按声明模型重新序列化，未声明字段直接丢弃（即使 handler 返回了）;列表接口用 `response_model=list[ItemOut]` 同样生效。
+- `response_model` 是**出口白名单**：FastAPI 按声明模型重新序列化，未声明字段直接丢弃（即使 handler 返回了）；列表接口用 `response_model=list[ItemOut]` 同样生效。
 - 它是防敏感泄露的最后一道闸，也是 OpenAPI 文档的输出契约；会按模型做类型校验与转换，可能触发 Pydantic 校验错误，输入输出模型要分开定义。
 - 原则是**设计专用输出模型**,不依赖 `response_model_exclude_*` 在调用点打补丁，每处都要记得写，漏一处就泄一次；应急可用 exclude_unset 等参数，长期维护独立输入/输出模型对。
 

@@ -88,7 +88,7 @@ if __name__ == "__main__":
 ## 背诵要点
 - pytest 8 破坏面：warns(None) 移除、tmp_path 化、collection/import-mode 收紧、插件矩阵全动。
 - 升级流程：`--co` 先验收集 → `-W error::pytest.PytestDeprecationWarning` 清零弃用 → 插件版本表逐个 pin。
-- 长期方向：`--import-mode=importlib`（免 sys.path 污染与空 __init__.py），灰度切换验证插件兼容。
+- 长期方向：`--import-mode=importlib`（免 sys.path 污染与空 `__init__`.py），灰度切换验证插件兼容。
 
 ## 复盘追问
 - 为什么几千条用例的套件升级要先看 collection 而不是先跑用例？提示：收集失败会让整批用例没机会执行，错误形态也与断言失败不同；先收集能快速暴露结构性破坏（重名/导入错误），把修复分层。

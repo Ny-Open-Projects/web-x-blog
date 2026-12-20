@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q079 · time.sleep vs asyncio.sleep
 
-> 难度：★★☆ | 标签：asyncio, 阻塞陷阱
+> 难度：★★☆ | 标签：asyncio，阻塞陷阱
 
 **问**：在协程里误用 time.sleep 会发生什么？如何发现和规避这类阻塞？
 

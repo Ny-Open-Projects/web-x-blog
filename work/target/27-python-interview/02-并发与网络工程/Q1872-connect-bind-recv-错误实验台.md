@@ -8,17 +8,17 @@ type: 面试题
 
 ### Q1872 · connect/bind/recv 错误实验台：三种 errno 各有各的病因
 
-> 难度：★★★ | 标签：errno, 排障， socket
+> 难度：★★★ | 标签：errno，排障， socket
 
-**问**：Connection refused、Address already in use、ENOTCONN,这三个错误各自的病因和排查方向是什么？
+**问**：Connection refused、Address already in use、ENOTCONN，这三个错误各自的病因和排查方向是什么？
 
-**答**：ECONNREFUSED 是对方给的：目标端口无人监听，内核直接回 RST,客户端立刻失败，注意它和 connect 超时不同，refused 是 '明确拒绝',超时是 '路上丢了',排查方向完全不同。
+**答**：ECONNREFUSED 是对方给的：目标端口无人监听，内核直接回 RST，客户端立刻失败，注意它和 connect 超时不同，refused 是 '明确拒绝'，超时是 '路上丢了'，排查方向完全不同。
 
 - EADDRINUSE 是自己的锅：本地地址端口被占，bind 阶段失败；要么是另一个进程占着，要么是 TIME_WAIT 没带 SO_REUSEADDR;
 
-- ENOTCONN 是顺序错误：没建立连接就 recv,这类错误说明状态机写漏了分支；
+- ENOTCONN 是顺序错误：没建立连接就 recv，这类错误说明状态机写漏了分支；
 
-- 实验台用 errno 模块把错误码显式断言：61/48/57,错误分类写进告警规则，排障时一眼定位层面。
+- 实验台用 errno 模块把错误码显式断言：61/48/57，错误分类写进告警规则，排障时一眼定位层面。
 
 好习惯：网络层异常按 errno 分类打点，refused 计数、timeout 计数、reset 计数分开，告警才有语义。
 
@@ -88,14 +88,14 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) ECONNREFUSED 为什么比 connect 超时 '好'?refused 意味着路由通、主机活、只是端口没人听，重试有意义；超时可能是网络黑洞，重试只是放大流量，两者的重试策略应该不同。2) 「refused 比超时好」的重试策略差异怎么落地？refused(路由通、端口没人听):短退避重试（服务可能在启动）;超时（黑洞）:先降频探测（重试只是放大流量）,要查网络；错误分类驱动重试策略（Q1311 分诊表的工程化落地）。3) errno 分类怎么进告警规则？ECONNREFUSED 归服务部署告警；EADDRINUSE 归配置/部署；ENOTCONN 归代码缺陷（状态机漏分支）;错误码显式断言（实验台的做法）推广到生产日志：分类计数器让「错误类型分布」可观测。4) 生产陷阱？所有 OSError 一个 except(分类全丢);把 EADDRINUSE 重试（端口占用重试无意义，要人工/部署介入）;ENOTCONN 当网络问题排查（是顺序 bug）;refused 与 timeout 合并成「连接失败」指标（归因混乱）。
+**追问**：1) ECONNREFUSED 为什么比 connect 超时 '好'?refused 意味着路由通、主机活、只是端口没人听，重试有意义；超时可能是网络黑洞，重试只是放大流量，两者的重试策略应该不同。2) 「refused 比超时好」的重试策略差异怎么落地？refused(路由通、端口没人听):短退避重试（服务可能在启动）；超时（黑洞）:先降频探测（重试只是放大流量）,要查网络；错误分类驱动重试策略（Q1311 分诊表的工程化落地）。3) errno 分类怎么进告警规则？ECONNREFUSED 归服务部署告警；EADDRINUSE 归配置/部署；ENOTCONN 归代码缺陷（状态机漏分支）；错误码显式断言（实验台的做法）推广到生产日志：分类计数器让「错误类型分布」可观测。4) 生产陷阱？所有 OSError 一个 except(分类全丢)；把 EADDRINUSE 重试（端口占用重试无意义，要人工/部署介入）;ENOTCONN 当网络问题排查（是顺序 bug）;refused 与 timeout 合并成「连接失败」指标（归因混乱）。
 
 ---
 
 ## 背诵要点
 
 - 三种 errno 各有病因：ECONNREFUSED 目标端口无人监听内核回 RST(对方给的，立刻失败而非超时);EADDRINUSE 本地端口被占（自己的锅，另一进程或 TIME_WAIT 没带 REUSEADDR）;ENOTCONN 未建立连接就 recv(顺序错误，状态机漏分支)。
-- refused 与超时的重试策略不同：refused=路由通主机活端口没人听，短退避重试有意义（服务可能在启动）;超时=可能是网络黑洞，先降频探测（重试只是放大流量），错误分类驱动重试策略（Q1311 分诊工程化）。
+- refused 与超时的重试策略不同：refused=路由通主机活端口没人听，短退避重试有意义（服务可能在启动）；超时=可能是网络黑洞，先降频探测（重试只是放大流量），错误分类驱动重试策略（Q1311 分诊工程化）。
 - 工程纪律：网络异常按 errno 分类打点（refused/timeout/reset 计数分开）,错误分类进告警规则，refused 归服务部署、EADDRINUSE 归配置/部署、ENOTCONN 归代码缺陷。
 
 ## 复盘追问

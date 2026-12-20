@@ -59,7 +59,7 @@ if __name__ == "__main__":
     print("Counter initialized:", Counter.instances, "times,应为 1")
 ```
 
-**追问**：1) super 能在类外调用吗？可以但要显式传参 `super(Child, obj)`,常见于 Mixin 复用逻辑。2) `super(Child)` 只传一个参数是什么？未绑定形式，返回类代理只能访问类属性；常规 `super()` 是编译器注入 `super(__class__, 第一个参数)` 的零开销语法糖。3) Mixin 的设计纪律？无状态、不单独实例化、内部协作一律走 super(),否则多继承组合时初始化链断裂；需要状态时用组合而不是 Mixin。
+**追问**：1) super 能在类外调用吗？可以但要显式传参 `super(Child, obj)`,常见于 Mixin 复用逻辑。2) `super(Child)` 只传一个参数是什么？未绑定形式，返回类代理只能访问类属性；常规 `super()` 是编译器注入 `super(__class__, 第一个参数)` 的零开销语法糖。3) Mixin 的设计纪律？无状态、不单独实例化、内部协作一律走 super()，否则多继承组合时初始化链断裂；需要状态时用组合而不是 Mixin。
 
 ## 背诵要点
 

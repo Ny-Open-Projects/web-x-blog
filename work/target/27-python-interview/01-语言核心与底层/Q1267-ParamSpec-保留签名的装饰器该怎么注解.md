@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1267 · ParamSpec:保留签名的装饰器该怎么注解
 
-> 难度：★★★★☆ | 标签：typing, ParamSpec, 装饰器
+> 难度：★★★★☆ | 标签：typing, ParamSpec，装饰器
 
 **问**：写一个透传所有参数的装饰器，类型注解怎么写才能让 mypy 知道 `add(1, 2)` 依然合法？`Callable[..., R]` 差在哪？
 
@@ -63,7 +63,7 @@ if __name__ == "__main__":
         print("3.9 请用 TypeVar bound=Callable 的恒等式写法, 见 q1270")
 ```
 
-**追问**：1) ParamSpec 能表达「包装器少一个参数」吗？能，`Callable[Concatenate[str, P], R]` 描述被装饰函数：首位固定为 str、其余参数跟随 P，装饰器返回 `Callable[P, R]` 就等于对外少暴露一个参数；ParamSpec 必须是 Concatenate 的最后一项，写成 `Concatenate[P, str]` 在 3.10+ 直接抛 TypeError。2) ParamSpec 与 TypeVar 的分工？TypeVar 保持「类型不丢」（T 进 T 出）,ParamSpec 捕获「整个参数表」；包装体内用 P.args/P.kwargs 转发，调用方签名与返回类型都保留。3) 运行时形态？ParamSpec/Concatenate 不参与运行时的参数检查，但参数顺序解释器会校验：`Concatenate[P, str]` 实测抛 TypeError「The last parameter to Concatenate should be a ParamSpec variable or ellipsis.」；类型层面的推导仍要靠新版 mypy/pyright。4) 生产陷阱？装饰器注解成 **kwargs: Any,调用方全部丢类型；3.10- 退化成 Callable[..., R];Concatenate 只能固定头部参数，尾部固定表达不了。
+**追问**：1) ParamSpec 能表达「包装器少一个参数」吗？能，`Callable[Concatenate[str, P], R]` 描述被装饰函数：首位固定为 str、其余参数跟随 P，装饰器返回 `Callable[P, R]` 就等于对外少暴露一个参数；ParamSpec 必须是 Concatenate 的最后一项，写成 `Concatenate[P, str]` 在 3.10+ 直接抛 TypeError。2) ParamSpec 与 TypeVar 的分工？TypeVar 保持「类型不丢」（T 进 T 出）,ParamSpec 捕获「整个参数表」；包装体内用 P.args/P.kwargs 转发，调用方签名与返回类型都保留。3) 运行时形态？ParamSpec/Concatenate 不参与运行时的参数检查，但参数顺序解释器会校验：`Concatenate[P, str]` 实测抛 TypeError「The last parameter to Concatenate should be a ParamSpec variable or ellipsis.」；类型层面的推导仍要靠新版 mypy/pyright。4) 生产陷阱？装饰器注解成 **kwargs: Any，调用方全部丢类型；3.10- 退化成 Callable[..., R];Concatenate 只能固定头部参数，尾部固定表达不了。
 
 ## 背诵要点
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5573 · StreamWriter drain 背压与写缓冲水位控制
 
-> 难度：★★★★ | 标签：容量规划， asyncio, 背压， StreamWriter
+> 难度：★★★★ | 标签：容量规划， asyncio，背压， StreamWriter
 
 **问**：推送服务往慢客户端发消息，进程内存随时间线性增长直到 OOM。`writer.write()` 不阻塞、`drain()` 才会等，这对组合的内存账怎么算？`write()` 之后不 `await drain()` 会怎样？`drain()` 等的到底是什么水位线，怎么为十万级连接推导每连接写缓冲上限？
 

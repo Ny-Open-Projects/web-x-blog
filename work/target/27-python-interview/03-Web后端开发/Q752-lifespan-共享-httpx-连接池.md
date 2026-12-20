@@ -8,9 +8,9 @@ type: 面试题
 
 ### Q752 · lifespan 共享 httpx 连接池
 
-> 难度：★★★★ | 标签：FastAPI, httpx, 性能
+> 难度：★★★★ | 标签：FastAPI, httpx，性能
 
-**问**：每个请求新建 httpx 客户端调外部 API,有什么问题？正确的姿势是什么？
+**问**：每个请求新建 httpx 客户端调外部 API，有什么问题？正确的姿势是什么？
 
 **答**：每请求新建 AsyncClient 会丢失**连接复用、DNS 缓存、TLS 会话复用**,高并发下 TIME_WAIT 堆积、延迟放大。正确做法：在 lifespan 里创建**一个共享的 AsyncClient**（配 timeout 与 Limits 连接池上限）挂到 `app.state`,所有请求复用，关闭时统一 aclose。连接池上限要协调：应用池 ≤ 下游可承受并发，否则会把下游打挂。超时要分层配置 connect/read/write/pool。
 

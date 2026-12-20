@@ -8,13 +8,13 @@ type: 面试题
 
 ### Q2144 · SO_SNDTIMEO:发送超时与慢接收者
 
-> 难度：★★★ | 标签：SO_SNDTIMEO, 慢消费者， socket 选项
+> 难度：★★★ | 标签：SO_SNDTIMEO，慢消费者， socket 选项
 
-**问**：对端一直不 recv,我的 send 会发生什么？怎么把「发不出去」变成可观测的？
+**问**：对端一直不 recv，我的 send 会发生什么？怎么把「发不出去」变成可观测的？
 
 **答**：内核发送缓冲灌满后 send 阻塞；SO_SNDTIMEO 给每次 send 设上限，超时返回 EAGAIN,Python 侧抛 BlockingIOError，慢接收者从这里显形。
 
-- 实测对端不读时，塞入约 40 万字节后报 BlockingIOError,总耗时 0.8s;
+- 实测对端不读时，塞入约 40 万字节后报 BlockingIOError，总耗时 0.8s;
 
 - 那个字节数就是对端未确认缓冲容量的快照，是排障线索；
 
@@ -114,7 +114,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) sendall 和 SO_SNDTIMEO 配合有什么坑？sendall 中途超时无法续传，数据可能半途而废，重要传输要用 send 循环自己记账。2) 为什么选 SO_SNDTIMEO 而不是应用层心跳？两者互补：选项管单次调用的硬上限，心跳管端到端活性，前者是底线。3) SO_SNDTIMEO 与 settimeout 的关系？settimeout 同时设 SO_RCVTIMEO/SO_SNDTIMEO(内核语义);SO_SNDTIMEO 单独管 send 超时，超时抛 BlockingIOError(带 EAGAIN)而不是 socket.timeout(Python 3.10+ 行为差异要注意);超时后数据可能部分已入缓冲（sendall 不可续，Q2144 原问）。4) 「缓冲容量快照」的排障价值怎么用？对端不读时 send 塞入的字节数≈发送缓冲+拥塞窗口；这个数字与 SO_SNDBUF 对账，差异反映对端窗口/网络状况；配合 TCP_INFO(Linux)看对端确认进度，「写不进去的量」是链路诊断的一手数据。5) 生产陷阱？sendall 配 SNDTIMEO(中途超时半截数据);把 BlockingIOError 当致命错误断连（应重试）;缓冲调大掩盖慢消费者（背压延迟，Q1600）;无 SNDTIMEO 的 send(慢接收者拖死线程);心跳与 SNDTIMEO 二选一（互补，前者管活性后者管单次上限）。
+**追问**：1) sendall 和 SO_SNDTIMEO 配合有什么坑？sendall 中途超时无法续传，数据可能半途而废，重要传输要用 send 循环自己记账。2) 为什么选 SO_SNDTIMEO 而不是应用层心跳？两者互补：选项管单次调用的硬上限，心跳管端到端活性，前者是底线。3) SO_SNDTIMEO 与 settimeout 的关系？settimeout 同时设 SO_RCVTIMEO/SO_SNDTIMEO(内核语义);SO_SNDTIMEO 单独管 send 超时，超时抛 BlockingIOError(带 EAGAIN)而不是 socket.timeout(Python 3.10+ 行为差异要注意)；超时后数据可能部分已入缓冲（sendall 不可续，Q2144 原问）。4) 「缓冲容量快照」的排障价值怎么用？对端不读时 send 塞入的字节数≈发送缓冲+拥塞窗口；这个数字与 SO_SNDBUF 对账，差异反映对端窗口/网络状况；配合 TCP_INFO(Linux)看对端确认进度，「写不进去的量」是链路诊断的一手数据。5) 生产陷阱？sendall 配 SNDTIMEO(中途超时半截数据)；把 BlockingIOError 当致命错误断连（应重试）；缓冲调大掩盖慢消费者（背压延迟，Q1600）；无 SNDTIMEO 的 send(慢接收者拖死线程)；心跳与 SNDTIMEO 二选一（互补，前者管活性后者管单次上限）。
 
 ---
 

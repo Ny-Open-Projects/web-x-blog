@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q727 · 序列化控制：dump 的字段选择
 
-> 难度：★★★☆ | 标签：Pydantic v2, 序列化
+> 难度：★★★☆ | 标签：Pydantic v2，序列化
 
 **问**：model_dump 的 include/exclude 怎么用？嵌套字段怎么精细控制？
 
-**答**：`exclude={"password"}` 顶层排除，`include={"name", "addr"}` 白名单式输出；嵌套用 dict 指定层级，如 `exclude={"addr": {"zip_code"}}` 只排除子模型的一个字段。`exclude_none`、`exclude_unset`、`exclude_defaults` 是三类常用过滤器，PATCH 场景用 unset,输出瘦身用 none。原则：**敏感字段用专门的输出模型裁剪，而不是到处写 exclude**,否则新增字段容易漏。
+**答**：`exclude={"password"}` 顶层排除，`include={"name", "addr"}` 白名单式输出；嵌套用 dict 指定层级，如 `exclude={"addr": {"zip_code"}}` 只排除子模型的一个字段。`exclude_none`、`exclude_unset`、`exclude_defaults` 是三类常用过滤器，PATCH 场景用 unset，输出瘦身用 none。原则：**敏感字段用专门的输出模型裁剪，而不是到处写 exclude**,否则新增字段容易漏。
 
 ```python
 # file: code/03_Web后端开发/q727_dump_control.py
@@ -44,8 +44,8 @@ print(u.model_dump_json())
 ## 背诵要点
 
 - `exclude={"password"}` 顶层排除、`include={"name", "addr"}` 白名单输出；嵌套用 dict 指定层级，如 `exclude={"addr": {"zip_code"}}` 只排除子模型一个字段。
-- `exclude_none`、`exclude_unset`、`exclude_defaults` 三类过滤器：PATCH 场景用 unset,输出瘦身用 none。
-- include 和 exclude 可组合（include 先圈定范围，exclude 再排除）;原则是**敏感字段用专门的输出模型裁剪**,而不是到处写 exclude,否则新增字段容易漏且文档与实际不一致。
+- `exclude_none`、`exclude_unset`、`exclude_defaults` 三类过滤器：PATCH 场景用 unset，输出瘦身用 none。
+- include 和 exclude 可组合（include 先圈定范围，exclude 再排除）；原则是**敏感字段用专门的输出模型裁剪**,而不是到处写 exclude，否则新增字段容易漏且文档与实际不一致。
 
 ## 复盘追问
 

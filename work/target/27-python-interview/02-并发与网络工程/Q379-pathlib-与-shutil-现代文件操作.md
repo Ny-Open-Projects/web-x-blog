@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q379 · pathlib 与 shutil:现代文件操作
 
-> 难度：★★☆ | 标签：pathlib, shutil, 文件 IO
+> 难度：★★☆ | 标签：pathlib, shutil，文件 IO
 
 **问**：pathlib 相比 os.path 好在哪？批量备份一个目录用什么？
 

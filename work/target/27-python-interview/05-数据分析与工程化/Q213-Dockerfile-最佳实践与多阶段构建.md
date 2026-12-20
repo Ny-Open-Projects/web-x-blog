@@ -10,9 +10,9 @@ type: 面试题
 
 > 难度：★★★ | 标签：Docker, multi-stage
 
-**问**：写一个生产级 Python Dockerfile,要注意什么？
+**问**：写一个生产级 Python Dockerfile，要注意什么？
 
-**答**：核心实践：一，**多阶段构建**：builder 阶段装编译依赖与 dev 工具，运行阶段只拷贝 wheel/site-packages,不带 gcc;二，**层缓存友好**：先 COPY pyproject/lock 装依赖，再 COPY 代码，依赖不变时重建秒级；三，用 `python:3.12-slim` 而非 latest 或 alpine(Python 的 alpine 因 musl 编译包常翻车);四，**非 root 用户**运行；五，固定依赖来源（uv sync --frozen / pip install -r 带 hash）;六，容器是单进程逻辑，前台运行，信号交给 PID 1 处理（可用 tini 或 exec 形式启动）。
+**答**：核心实践：一，**多阶段构建**：builder 阶段装编译依赖与 dev 工具，运行阶段只拷贝 wheel/site-packages，不带 gcc；二，**层缓存友好**：先 COPY pyproject/lock 装依赖，再 COPY 代码，依赖不变时重建秒级；三，用 `python:3.12-slim` 而非 latest 或 alpine(Python 的 alpine 因 musl 编译包常翻车)；四，**非 root 用户**运行；五，固定依赖来源（uv sync --frozen / pip install -r 带 hash）；六，容器是单进程逻辑，前台运行，信号交给 PID 1 处理（可用 tini 或 exec 形式启动）。
 
 ```dockerfile
 # Dockerfile:非 python 文件

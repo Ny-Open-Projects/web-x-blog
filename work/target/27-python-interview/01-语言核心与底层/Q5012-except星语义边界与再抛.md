@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5012 · except* 语义边界：嵌套、再抛与未匹配子组去向
 
-> 难度：★★★★☆ | 标签：PEP 654, ExceptionGroup, 异常处理
+> 难度：★★★★☆ | 标签：PEP 654, ExceptionGroup，异常处理
 
 **问**：`except*` 和 `except` 的根本区别是什么？在 `except*` 分支里裸 `raise` 会抛出什么？未匹配的子异常会不会丢失？
 
@@ -55,7 +55,7 @@ except* Exception as eg:
     print("外层剩余(重复出现的 ValueError 也在这):", [type(x).__name__ for sub in eg.exceptions for x in sub.exceptions])
 ```
 
-**追问**：1) 实测里裸 raise 后顶层为什么还能看到 ValueError？裸 `raise` 重抛的是本分支匹配到的子组（PEP 654），它和未匹配的剩余部分合并后一起上抛，所以顶层拿到的仍是整组；对照实验是分支里不再抛，顶层只会收到 `[TypeError]`。所以想让上层看到全部就裸 raise，只想让上层看到剩余部分就别再抛，要换成别的异常才显式 `raise`。2) TaskGroup 里怎么和 `except*` 配合？`async with asyncio.TaskGroup()` 收集所有子任务异常后抛出 `ExceptionGroup`(TaskGroup 的实现保证无并发异常时直接抛单个异常，不组包);调用端用 `except* ValueError` 摘出业务失败、`except* asyncio.CancelledError` 单独处理取消，比在 except 里遍历 `eg.exceptions` 手写过滤更清晰。3) 为什么 except* 里不能 `return`?组语义要求「所有子异常都被明确处置或传播」，半途 return 等于吞掉未匹配分支，语言层直接禁止。
+**追问**：1) 实测里裸 raise 后顶层为什么还能看到 ValueError？裸 `raise` 重抛的是本分支匹配到的子组（PEP 654），它和未匹配的剩余部分合并后一起上抛，所以顶层拿到的仍是整组；对照实验是分支里不再抛，顶层只会收到 `[TypeError]`。所以想让上层看到全部就裸 raise，只想让上层看到剩余部分就别再抛，要换成别的异常才显式 `raise`。2) TaskGroup 里怎么和 `except*` 配合？`async with asyncio.TaskGroup()` 收集所有子任务异常后抛出 `ExceptionGroup`(TaskGroup 的实现保证无并发异常时直接抛单个异常，不组包)；调用端用 `except* ValueError` 摘出业务失败、`except* asyncio.CancelledError` 单独处理取消，比在 except 里遍历 `eg.exceptions` 手写过滤更清晰。3) 为什么 except* 里不能 `return`?组语义要求「所有子异常都被明确处置或传播」，半途 return 等于吞掉未匹配分支，语言层直接禁止。
 
 ## 背诵要点
 

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：用户报障只发一张截图，怎么保证任何错误响应都能让他报出一个可查的编号？
 
-**答**：trace-id 兜底注入中间件：入口生成或透传（上游网关注入的合法头优先）,存进 contextvar,所有错误出口，业务异常、框架 4xx、未捕获 500，统一从 contextvar 取值写进错误体与 X-Trace-Id 响应头，连 500 都带号，这是用户报障的凭据。兜底链设计：透传头先过格式校验（长度、字符集白名单）才采信，防日志注入；没透传就现场生成 uuid4;异常处理器不能假设中间件已 set,要独立兜底。FastAPI 两层都要配：middleware 设值，exception_handler(Exception) 兜未捕获异常，测试时 TestClient 要 raise_server_exceptions=False 才能看到 500 响应体。错误体的 trace_id 与响应头的 X-Trace-Id 必须同值，否则工单对不上。
+**答**：trace-id 兜底注入中间件：入口生成或透传（上游网关注入的合法头优先）,存进 contextvar，所有错误出口，业务异常、框架 4xx、未捕获 500，统一从 contextvar 取值写进错误体与 X-Trace-Id 响应头，连 500 都带号，这是用户报障的凭据。兜底链设计：透传头先过格式校验（长度、字符集白名单）才采信，防日志注入；没透传就现场生成 uuid4；异常处理器不能假设中间件已 set，要独立兜底。FastAPI 两层都要配：middleware 设值，exception_handler(Exception) 兜未捕获异常，测试时 TestClient 要 raise_server_exceptions=False 才能看到 500 响应体。错误体的 trace_id 与响应头的 X-Trace-Id 必须同值，否则工单对不上。
 
 ```python
 # file: code/03_Web后端开发/q2711_trace_id_inject.py

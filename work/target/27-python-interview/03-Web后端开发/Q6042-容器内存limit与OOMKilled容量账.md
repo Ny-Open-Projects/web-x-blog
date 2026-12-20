@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6042 · 容器内存 limit 与 OOMKilled 容量账
 
-> 难度：★★★★ | 标签：容器， OOMKilled, 容量规划， K8s
+> 难度：★★★★ | 标签：容器， OOMKilled，容量规划， K8s
 
 **问**：Python 服务在 K8s 里频繁 OOMKilled 但 `top` 里看着没超，为什么？Python 运行时的内存行为（arena 不归还、GC 时机）对 limit 设置有什么影响？requests/limits 该怎么定、怎么用监控数据校准？
 

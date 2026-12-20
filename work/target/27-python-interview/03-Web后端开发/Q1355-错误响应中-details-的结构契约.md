@@ -48,7 +48,7 @@ print(json.dumps(validation_error(raw), ensure_ascii=False, indent=1))
 ## 背诵要点
 
 - 三层结构：`message` 给人看、`error` 语义名给程序判断、`details` 是数组且每项固定 `field + reason(+ input)`。
-- 字段路径用点分带位置前缀(`body.address.city`),同名参数在 body/query 含义不同，不带位置就无法定位。
+- 字段路径用点分带位置前缀(`body.address.city`)，同名参数在 body/query 含义不同，不带位置就无法定位。
 - 敏感字段(password/token/id_card/bank_no)绝不回显原值，只给校验结论；details 的 key 只许加、删除要走弃用流程。
 
 ## 复盘追问

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6079 · Django 中间件的 async 演进与 sync/async 适配链
 
-> 难度：★★★☆ | 标签：版本演进， Django, 中间件， async
+> 难度：★★★☆ | 标签：版本演进， Django，中间件， async
 
 **问**：Django 1.10 的 MIDDLEWARE 设置取代 MIDDLEWARE_CLASSES 后，中间件的钩子（process_request/process_view/process_response）与 `__call__` 形态怎么演进？3.1+ 的 `async_capable`/`sync_capable` 双标志机制是什么？一个 sync 中间件混在 ASGI 链路里会发生什么（性能与语义）？`process_exception` 与新式 `__call__` try/except 的关系？
 

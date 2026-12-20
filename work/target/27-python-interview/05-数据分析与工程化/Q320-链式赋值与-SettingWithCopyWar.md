@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q320 · 链式赋值与 SettingWithCopyWarning
 
-> 难度：★★★ | 标签：pandas, 坑
+> 难度：★★★ | 标签：pandas，坑
 
-**问**：什么是链式赋值？为什么会触发 SettingWithCopyWarning,如何根治？
+**问**：什么是链式赋值？为什么会触发 SettingWithCopyWarning，如何根治？
 
-**答**：链式赋值指 `df[df.a > 0]["b"] = 1` 这种「两次索引拼接」的写法：第一步返回的可能是副本也可能是视图，pandas 无法确定，导致赋值可能落在临时对象上而原表未变，于是发出 SettingWithCopyWarning。根治方法是「一次 loc 完成定位与赋值」：`df.loc[df.a > 0, "b"] = 1`;若确实要在切片上操作，先显式 `df2 = df[...].copy()` 摆脱歧义。新版本 pandas 引入了 Copy-on-Write,默认下修改永远不回写原表，更要靠 loc 写法保证修改生效。
+**答**：链式赋值指 `df[df.a > 0]["b"] = 1` 这种「两次索引拼接」的写法：第一步返回的可能是副本也可能是视图，pandas 无法确定，导致赋值可能落在临时对象上而原表未变，于是发出 SettingWithCopyWarning。根治方法是「一次 loc 完成定位与赋值」：`df.loc[df.a > 0, "b"] = 1`；若确实要在切片上操作，先显式 `df2 = df[...].copy()` 摆脱歧义。新版本 pandas 引入了 Copy-on-Write，默认下修改永远不回写原表，更要靠 loc 写法保证修改生效。
 
 ```python
 # file: code/05_数据分析与工程化/q320_chained_assignment.py

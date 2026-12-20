@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5199 · type() 动态建类后 pickle 报 not the same object
 
-难度：P7 ｜ 标签：type()、pickle、__qualname__、按引用序列化、插件注册表
+难度：P7 ｜ 标签：type()、pickle、`__qualname__`、按引用序列化、插件注册表
 
 **问**：ORM/插件框架用 `type(name, bases, attrs)` 动态生成模型类，本地测试正常，一进多进程任务（`multiprocessing` 或 Celery）就抛 `PicklingError: Can't pickle <class 'app.models.User'>: it's not the same object as app.models.User`。`pickle` 怎么序列化一个类？为什么「名字对得上」还不够？动态类到底该怎么注册才能被反序列化？
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6538 · PostgreSQL TOAST：大字段行外存储与行宽治理
 
-> 难度：★★★★ | 标签：PostgreSQL, TOAST, 行宽治理
+> 难度：★★★★ | 标签：PostgreSQL, TOAST，行宽治理
 
 **问**：主表里放了长文本/JSONB 大字段后查询整体变慢。TOAST 是什么机制？为什么很多查询明明没取大字段也会变慢？`SET STORAGE` 的 EXTENDED/EXTERNAL 怎么选？治理大字段的工程手段有哪些？
 

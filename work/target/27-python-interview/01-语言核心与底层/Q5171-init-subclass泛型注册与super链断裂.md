@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5171 · __init_subclass__ 忘记 super 与泛型基类注册时序
+### Q5171 · `__init_subclass__` 忘记 super 与泛型基类注册时序
 
-难度：P7 ｜ 标签：PEP 487、Generic、__init_subclass__、__parameters__、插件注册
+难度：P7 ｜ 标签：PEP 487、Generic、`__init_subclass__`、`__parameters__`、插件注册
 
 **问**：插件框架用 `Generic[T]` 做基类、用 `__init_subclass__` 自动注册子类。为什么某个子类明明写的是 `class Handler(Base[int])`，运行时却还能被 `Handler[str]` 二次下标？`__init_subclass__` 里到底该在 `super()` 之前还是之后读 `__parameters__`？这和 Q455(init_subclass 注册与约束)、Q5139（init_subclass 与 class_getitem 插件演进）的边界在哪？
 

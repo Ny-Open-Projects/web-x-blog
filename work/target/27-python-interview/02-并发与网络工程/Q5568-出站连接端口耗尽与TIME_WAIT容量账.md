@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5568 · 出站连接 ephemeral port 耗尽与 TIME_WAIT 容量账
 
-> 难度：★★★★ | 标签：容量规划， TIME_WAIT, 短连接，端口耗尽
+> 难度：★★★★ | 标签：容量规划， TIME_WAIT，短连接，端口耗尽
 
 **问**：爬虫服务高峰期 `OSError: [Errno 99] Cannot assign requested address` / `Address already in use`，重启也没用。为什么短连接打满了 ~28k 端口？TIME_WAIT 为什么是分钟级？连接池、ip_local_port_range、tw_reuse 各怎么配才算治本？
 

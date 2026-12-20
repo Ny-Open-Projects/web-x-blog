@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q911 · SQLAlchemy 2.0 select 语法入门
 
-> 难度：★★★☆ | 标签：SQLAlchemy, 查询
+> 难度：★★★☆ | 标签：SQLAlchemy，查询
 
 **问**：SQLAlchemy 2.0 的 select 写法和 1.x 的 query 有什么区别？执行结果怎么取？
 
-**答**：2.0 统一了 ORM 与 Core:`select(User).where(User.id == 1)` 返回 Select 对象，通过 `session.execute()` 执行，ORM 实体用 `session.scalars()` 取标量行，列查询用 `.scalars()`/`.all()` 按列取。1.x 的 `session.query()` 风格在 2.0 属遗留，新代码统一 select 语法，好处是查询对象与 Core/异步完全一致、类型标注友好。常用形态：where 多条件用 & | 且要加括号、order_by、limit/offset、join、group_by,链式组装天然支持动态条件。
+**答**：2.0 统一了 ORM 与 Core:`select(User).where(User.id == 1)` 返回 Select 对象，通过 `session.execute()` 执行，ORM 实体用 `session.scalars()` 取标量行，列查询用 `.scalars()`/`.all()` 按列取。1.x 的 `session.query()` 风格在 2.0 属遗留，新代码统一 select 语法，好处是查询对象与 Core/异步完全一致、类型标注友好。常用形态：where 多条件用 & | 且要加括号、order_by、limit/offset、join、group_by，链式组装天然支持动态条件。
 
 ```python
 # file: code/04_数据库与缓存/q911_select_20.py
@@ -49,7 +49,7 @@ if __name__ == "__main__":
 
 **追问**：
 - scalars 与 execute 的区别？execute 返回 Row 元组集合，scalars 取每行第一列（常用于实体或单列）,count 之类单值用 scalar。
-- 动态条件怎么拼？预先构造 `conds = []`,按需 append,最后 `select(User).where(*conds)`,空列表表示无条件。
+- 动态条件怎么拼？预先构造 `conds = []`,按需 append，最后 `select(User).where(*conds)`,空列表表示无条件。
 
 ---
 

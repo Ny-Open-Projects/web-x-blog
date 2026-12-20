@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7025 · dataclasses 与 Pydantic 选型矩阵
 
-> 难度：★★★ | 标签：dataclasses, Pydantic, 类型
+> 难度：★★★ | 标签：dataclasses, Pydantic，类型
 
 **问**：团队新代码全在用 Pydantic v2 模型，连纯内部函数的数据载体也用。dataclasses 在哪些场景下是更好的选择？两者混用的边界怎么划？
 

@@ -48,15 +48,15 @@ def delete_user(user_id: int):
 ```
 
 **追问**：
-- 「无状态」对横向扩容意味着什么？任一实例可处理任一请求，会话必须外置(Redis/JWT);把状态藏在本地内存的接口无法水平扩展。
+- 「无状态」对横向扩容意味着什么？任一实例可处理任一请求，会话必须外置(Redis/JWT)；把状态藏在本地内存的接口无法水平扩展。
 - 动作类业务怎么 REST 化？把动作建模为资源子集合，如 `POST /orders/42/cancellation`,而不是 `/cancelOrder?id=42`。
 - 过滤排序参数如何防注入？白名单校验字段名（映射到列）,值走参数化查询；`?sort=` 直接拼 SQL 是注入高发点。
 
 ## 背诵要点
 
 - 五条原则：URL 用名词复数表资源(`GET /users/42`)、HTTP 方法表达动作、无状态、正确状态码、过滤/分页/排序走查询参数(`?page=2&size=20&sort=-created_at`)。
-- 取舍：无状态的代价是每请求都要带全上下文，会话必须外置到 Redis/JWT,换来任一实例可处理任一请求的横向扩容能力。
-- 反例判定：`GET /getUser?id=1`、`POST /deleteUser` 都是把动词塞进 URL;动作类业务应建模为子资源，如 `POST /orders/42/cancellation`。
+- 取舍：无状态的代价是每请求都要带全上下文，会话必须外置到 Redis/JWT，换来任一实例可处理任一请求的横向扩容能力。
+- 反例判定：`GET /getUser?id=1`、`POST /deleteUser` 都是把动词塞进 URL；动作类业务应建模为子资源，如 `POST /orders/42/cancellation`。
 
 ## 复盘追问
 

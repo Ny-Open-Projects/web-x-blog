@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5224 · raise 的三种形式与裸 raise 重抛语义
 
-难度：P6 ｜ 标签：raise、裸重抛、__context__、__cause__、异常链、traceback 保真
+难度：P6 ｜ 标签：raise、裸重抛、`__context__`、`__cause__`、异常链、traceback 保真
 
 **问**：`raise` 有哪三种合法形式？`except` 里裸 `raise` 与 `raise SameException`、`raise NewError from exc` 各有什么区别？`__context__` 与 `__cause__` 分别记录什么？为什么说「裸 raise 是唯一保真重抛」？
 
@@ -63,9 +63,9 @@ print("[6] except 块里裸 raise 必须在当前 except 作用域内, 出了作
 
 ## 背诵要点
 - raise 三形式：裸 raise(同一对象保真重抛)、raise 类/实例（新异常）、raise X from cause(显式链)。
-- __cause__ 只由 from 设置；__context__ 是隐式现场链；from None 压链用于面向用户错误防泄漏。
+- `__cause__` 只由 from 设置；`__context__` 是隐式现场链；from None 压链用于面向用户错误防泄漏。
 - 重抛铁律：不改语义就裸 raise；包装需继承原类型或重写捕获矩阵；裸 raise 不可离开 except 作用域。
 
 ## 复盘追问
 - 重试装饰器为什么让上层的 except TimeoutError 失效？（包装重抛换了类型；裸透传或继承原类型修契约）
-- __context__ 与 __cause__ 排障时先看哪个？（cause 是显式根因，context 是隐式现场；from None 会销毁线索）
+- `__context__` 与 `__cause__` 排障时先看哪个？（cause 是显式根因，context 是隐式现场；from None 会销毁线索）

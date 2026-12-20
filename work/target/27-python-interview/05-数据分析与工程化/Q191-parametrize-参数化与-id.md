@@ -45,9 +45,9 @@ def test_cartesian(a, b):
 ```
 
 **追问**：
-- 参数化和 fixture 能一起用吗？可以，fixture 通过 `request.param` 间接参数化(`params=[...]`),适合「环境矩阵」；直接数据矩阵用 parametrize。
+- 参数化和 fixture 能一起用吗？可以，fixture 通过 `request.param` 间接参数化(`params=[...]`)，适合「环境矩阵」；直接数据矩阵用 parametrize。
 - ids 为什么重要？失败报告按 id 展示，默认显示参数值，复杂对象可读性差；业务化的 id 让 CI 失败一眼定位场景。
-- 怎么给个别参数打标记？`pytest.param(v, marks=pytest.mark.xfail)`;组合 xfail/skip 与参数化是处理已知 bad case 的正路。
+- 怎么给个别参数打标记？`pytest.param(v, marks=pytest.mark.xfail)`；组合 xfail/skip 与参数化是处理已知 bad case 的正路。
 
 ## 背诵要点
 

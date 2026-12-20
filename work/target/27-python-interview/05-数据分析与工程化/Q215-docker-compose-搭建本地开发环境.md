@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q215 · docker-compose 搭建本地开发环境
 
-> 难度：★★☆ | 标签：docker-compose, 本地环境
+> 难度：★★☆ | 标签：docker-compose，本地环境
 
 **问**：本地开发为什么要用 docker-compose?怎么让服务起来就绪后才跑应用？
 

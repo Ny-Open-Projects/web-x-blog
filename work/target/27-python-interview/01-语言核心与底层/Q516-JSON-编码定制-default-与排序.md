@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q516 · JSON 编码定制：default 与排序
 
-> 难度：★★☆☆ | 标签：JSON, 序列化
+> 难度：★★☆☆ | 标签：JSON，序列化
 
-**问**：json.dumps 遇到 datetime/Decimal/Enum 抛 TypeError,正确的扩展点是什么？
+**问**：json.dumps 遇到 datetime/Decimal/Enum 抛 TypeError，正确的扩展点是什么？
 
-**答**：两条路：json.dumps 的 default 参数（或 JSONEncoder 子类的 default 钩子），它只被「无法序列化的对象」调用，返回可序列化替身；反之解析侧用 object_hook 处理嵌套 dict。decimal 千万别转 float(精度丢失),转 str 并在文档里约定；datetime 用 isoformat;Enum 取 value 或 name。工程要点：统一一个项目级 encoder 类而不是散落的 lambda;sort_keys 让输出稳定（利于 diff 与缓存键）;ensure_ascii=False 输出真 UTF-8 并在响应头声明编码。
+**答**：两条路：json.dumps 的 default 参数（或 JSONEncoder 子类的 default 钩子），它只被「无法序列化的对象」调用，返回可序列化替身；反之解析侧用 object_hook 处理嵌套 dict。decimal 千万别转 float(精度丢失)，转 str 并在文档里约定；datetime 用 isoformat;Enum 取 value 或 name。工程要点：统一一个项目级 encoder 类而不是散落的 lambda;sort_keys 让输出稳定（利于 diff 与缓存键）;ensure_ascii=False 输出真 UTF-8 并在响应头声明编码。
 
 ```python
 # file: code/01_语言核心与底层/q516_json_encoder.py

@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q6023 · Pydantic v2 自定义类型接入：__get_pydantic_core_schema__
+### Q6023 · Pydantic v2 自定义类型接入：`__get_pydantic_core_schema__`
 
-> 难度：★★★★ | 标签：Pydantic 2.x, core_schema, 自定义类型
+> 难度：★★★★ | 标签：Pydantic 2.x, core_schema，自定义类型
 
 **问**：想让第三方类型（如自研 Snowflake、ObjectId、Money）直接当 Pydantic v2 字段用，有哪两条接入路径？`__get_pydantic_core_schema__` 的执行时机与 `handler` 是什么？「轻量 AfterValidator」与 「自定义 core schema」的成本/能力边界在哪？
 
@@ -75,7 +75,7 @@ else:
 **追问**：1) `handler(source)` 什么时候用？想让「用户写的类型参数」（如 `Snowflake` 或 `Annotated[Snowflake, ...]` 的元数据）参与 schema 生成时，先 `handler(source)` 拿默认推断再 wrap；直接返回自定义 schema 则完全接管。2) 深度路径怎么支持「str 或 int 都能进」？`core_schema.chain_schema([union_schema, ...])` 或 `custom_error` 归一化，构建期组合节点；比运行时 if/else 快。3) 为什么 dump 出 JS 要转字符串？Snowflake 超过 JS `Number.MAX_SAFE_INTEGER`（Q2734），schema 里挂 `to_string_ser_schema` 让 Rust 序列化直出字符串，不进 Python 回调。
 
 ## 背诵要点
-- 轻量 = Annotated+AfterValidator(Rust 校验后 Python 回调)；深度 = __get_pydantic_core_schema__（构建期一次性声明 schema）。
+- 轻量 = Annotated+AfterValidator(Rust 校验后 Python 回调)；深度 = `__get_pydantic_core_schema__`（构建期一次性声明 schema）。
 - 深度路径可同时声明序列化行为（to_string_ser_schema），dump 与校验一体化。
 - 接入时机在模型构建期而非每次校验；错误用 PydanticCustomError 保持统一体验。
 

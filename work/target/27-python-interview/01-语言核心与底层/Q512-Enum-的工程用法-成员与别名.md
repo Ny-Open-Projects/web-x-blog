@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q512 · Enum 的工程用法：成员与别名
 
-> 难度：★★★☆ | 标签：Enum, 常量
+> 难度：★★★☆ | 标签：Enum，常量
 
 **问**：为什么状态码该用 Enum 而不是模块级常量？Enum 的别名机制与 @unique 有什么关系？
 
@@ -52,7 +52,7 @@ if __name__ == "__main__":
         print("immutable:", e)
 ```
 
-**追问**：1) Enum 成员能比较大小吗？默认只能判等，继承 IntEnum/IntFlag 后获得整数比较；纯 Enum 要排序需要实现 __orderings__ 或自定义 mixin,通常说明它在建模「无序集合」，排序是设计信号。2) 别名机制与坑？同值成员自动成为别名(Color.red is Color.crimson),_ignore_ 可排除；不想要别名用 @unique 或 unique 校验抛错，否则「以为多了个成员其实还是同一个」。3) 底层机制？EnumType(3.11 前叫 EnumMeta)在类创建时拦截成员构造，维护 _member_map_ 与 _value2member_map_ 双表；__members__ 含别名；查找按名字或值都走这张表。4) 生产陷阱？DB 存 name 与 value 口径不一致，迁移改 value 后旧数据失配；IntEnum 与任意 int 相等破坏类型墙；对外 API 序列化应统一 str 值。
+**追问**：1) Enum 成员能比较大小吗？默认只能判等，继承 IntEnum/IntFlag 后获得整数比较；纯 Enum 要排序需要实现 `__orderings__` 或自定义 mixin，通常说明它在建模「无序集合」，排序是设计信号。2) 别名机制与坑？同值成员自动成为别名(Color.red is Color.crimson),_ignore_ 可排除；不想要别名用 @unique 或 unique 校验抛错，否则「以为多了个成员其实还是同一个」。3) 底层机制？EnumType(3.11 前叫 EnumMeta)在类创建时拦截成员构造，维护 _member_map_ 与 _value2member_map_ 双表；`__members__` 含别名；查找按名字或值都走这张表。4) 生产陷阱？DB 存 name 与 value 口径不一致，迁移改 value 后旧数据失配；IntEnum 与任意 int 相等破坏类型墙；对外 API 序列化应统一 str 值。
 
 ## 背诵要点
 

@@ -100,7 +100,7 @@ graph TD
 
 - 比较 freshness_lifetime 与 current_age：按优先级取 s-max-age、max-age、Expires 减 Date，无则用启发式 Date 减 Last-Modified 的 10%。
 - current_age 计算：apparent_age(响应到达时间与 Date 的差)与 Age 头取较大者，再加请求耗时修正与本地驻留时间；中间每过一跳老化都在累积，这就是 Age 越滚越大的原因；age 小于 lifetime 即新鲜直接命中。
-- 不新鲜则回源或带 If-None-Match 条件重验证，304 命中时只刷新 age 不重传体；Age 超过 max-age 不是坏响应，只是不新鲜；分清 s-maxage(管共享缓存的时长)与 no-cache(强制每次重验证),语义完全不同。
+- 不新鲜则回源或带 If-None-Match 条件重验证，304 命中时只刷新 age 不重传体；Age 超过 max-age 不是坏响应，只是不新鲜；分清 s-maxage(管共享缓存的时长)与 no-cache(强制每次重验证)，语义完全不同。
 
 ## 复盘追问
 

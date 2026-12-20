@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：MyISAM 不带 WHERE 的 count(*) 为什么快？InnoDB 下大表 count 慢怎么优化？
 
-**答**：MyISAM 存了精确总行数变量，无 WHERE 时直接读；InnoDB 的 MVCC 下「每个事务看到的行数不同」，必须实际扫描（小代价可走最小的索引）才能给出本事务可见的 count。优化路径：对「总数仅供参考」的场景用 `EXPLAIN` 的估算行数或 information_schema 统计；需要精确但允许秒级延迟时维护计数器表（在业务事务里 upsert加减）,或用缓存/异步任务定期刷新；展示层直接砍掉总数，只给「下一页」。count(*) 与 count(1) 无性能差异，count(col) 会跳过 NULL,语义不同。
+**答**：MyISAM 存了精确总行数变量，无 WHERE 时直接读；InnoDB 的 MVCC 下「每个事务看到的行数不同」，必须实际扫描（小代价可走最小的索引）才能给出本事务可见的 count。优化路径：对「总数仅供参考」的场景用 `EXPLAIN` 的估算行数或 information_schema 统计；需要精确但允许秒级延迟时维护计数器表（在业务事务里 upsert加减）,或用缓存/异步任务定期刷新；展示层直接砍掉总数，只给「下一页」。count(*) 与 count(1) 无性能差异，count(col) 会跳过 NULL，语义不同。
 
 ```python
 # file: code/04_数据库与缓存/q872_counter_table.py

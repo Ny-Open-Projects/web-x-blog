@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6505 · Redis 7 Functions vs Lua 脚本：部署与原子性
 
-> 难度：★★★ | 标签：Redis, Lua, 架构
+> 难度：★★★ | 标签：Redis, Lua，架构
 
 **问**：团队里 Lua 脚本散落在各服务的代码仓库里，同一逻辑多个版本，出过一次「两服务改同名 key 逻辑不一致」的事故。Redis 7 的 Functions 机制能不能解决？和 EVAL 的原子性有区别吗？
 

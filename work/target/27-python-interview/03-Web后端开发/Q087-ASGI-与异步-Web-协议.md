@@ -54,7 +54,7 @@ if __name__ == '__main__':
 - ASGI 能兼容 WSGI 应用吗？可以通过 asgiref 提供的 `WSGIToASGI` 适配器包装，但不能享受异步收益。
 - ASGI 的 receive/send 事件模型长什么样？receive 收 http.request/websocket.connect 等事件字典，send 发 http.response.body 等事件；协议就是事件循环上的消息协议。
 - 一个事件循环能扛多少连接？取决于内存与文件描述符上限，数万长连接可行；瓶颈从线程数变成每个连接的状态大小。
-- ASGI 里怎么跑后台任务？lifespan 内启动 asyncio 任务或独立 worker;直接在请求协程里开火不再管会泄漏。
+- ASGI 里怎么跑后台任务？lifespan 内启动 asyncio 任务或独立 worker；直接在请求协程里开火不再管会泄漏。
 
 ## 背诵要点
 

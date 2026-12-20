@@ -10,9 +10,9 @@ type: 面试题
 
 > 难度：★★☆☆ | 标签：编码，请求解析
 
-**问**：客户端发的 JSON 有时带 BOM,有时 charset 声明缺失，解析层怎么容错？
+**问**：客户端发的 JSON 有时带 BOM，有时 charset 声明缺失，解析层怎么容错？
 
-**答**：解码一次到位，三层策略：声明了 charset 就按声明来，utf-8 且开头有 BOM 时换 utf-8-sig 一次性剥掉，它只认开头的 BOM,正文里出现 U+FEFF 码位不受影响，比 decode 后手动 lstrip 稳；声明缺失走回退链，utf-8 失败再试 gbk,这是对接历史系统的现实；回退仍失败就显式 400,绝不猜到乱码为止。配套纪律：响应永远带 charset=utf-8 从源头减少歧义；GBK 回退只保留在明确允许老客户端的接口，新接口一律 utf-8 硬校验，防止回退链掩盖真正的编码 bug。json.loads 遇到带 BOM 的 str 会直接抛 Unexpected UTF-8 BOM,所以 BOM 处理必须在 loads 之前。
+**答**：解码一次到位，三层策略：声明了 charset 就按声明来，utf-8 且开头有 BOM 时换 utf-8-sig 一次性剥掉，它只认开头的 BOM，正文里出现 U+FEFF 码位不受影响，比 decode 后手动 lstrip 稳；声明缺失走回退链，utf-8 失败再试 gbk，这是对接历史系统的现实；回退仍失败就显式 400，绝不猜到乱码为止。配套纪律：响应永远带 charset=utf-8 从源头减少歧义；GBK 回退只保留在明确允许老客户端的接口，新接口一律 utf-8 硬校验，防止回退链掩盖真正的编码 bug。json.loads 遇到带 BOM 的 str 会直接抛 Unexpected UTF-8 BOM，所以 BOM 处理必须在 loads 之前。
 
 ```python
 # file: code/03_Web后端开发/q2703_charset_bom.py
@@ -68,8 +68,8 @@ print("BOM 剥除 / 回退链 / 正文中段保留 均通过")
 
 ## 背诵要点
 
-- 解码一次到位，三层策略：声明了 charset 就按声明来；utf-8 且开头有 BOM 时换 `utf-8-sig` 一次剥掉（只认开头的 BOM,正文里 U+FEFF 码位不受影响，比手动 lstrip 稳）;声明缺失走回退链 utf-8 失败再试 gbk,回退仍失败显式 400,绝不猜到乱码为止。
-- json.loads 遇到带 BOM 的 str 会直接抛 Unexpected UTF-8 BOM,所以 BOM 处理必须在 loads 之前；响应永远带 charset=utf-8 从源头减少歧义。
+- 解码一次到位，三层策略：声明了 charset 就按声明来；utf-8 且开头有 BOM 时换 `utf-8-sig` 一次剥掉（只认开头的 BOM，正文里 U+FEFF 码位不受影响，比手动 lstrip 稳）；声明缺失走回退链 utf-8 失败再试 gbk，回退仍失败显式 400，绝不猜到乱码为止。
+- json.loads 遇到带 BOM 的 str 会直接抛 Unexpected UTF-8 BOM，所以 BOM 处理必须在 loads 之前；响应永远带 charset=utf-8 从源头减少歧义。
 - GBK 回退只保留在明确允许老客户端的接口，新接口一律 utf-8 硬校验，防止回退链掩盖真正的编码 bug。
 
 ## 复盘追问

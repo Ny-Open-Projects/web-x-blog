@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5272 · defaultdict 的 default_factory 边界：[] 建键、get 不建与 __missing__ 钩子
+### Q5272 · defaultdict 的 default_factory 边界：[] 建键、get 不建与 `__missing__` 钩子
 
-难度：P6 ｜ 标签：collections、defaultdict、__missing__、建键副作用、内存
+难度：P6 ｜ 标签：collections、defaultdict、`__missing__`、建键副作用、内存
 
 基线：CPython 3.12.2，纯标准库；对比 `[]`、`.get()`、`in`、`setdefault` 四条读取路径的建键副作用，并自定义 `__missing__` 实现受控建键。
 

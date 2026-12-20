@@ -40,7 +40,7 @@ print("缺头 ->", not_modified_since(last_modified, None))
 
 **追问**：
 - 静态文件该用哪个？两者都给：Last-Modified 免费、ETag 精确，Nginx 对静态文件默认就是这套组合。
-- 为什么必须用 GMT?HTTP 日期规范只接受 GMT,本地时区会被解析失败或判错。
+- 为什么必须用 GMT?HTTP 日期规范只接受 GMT，本地时区会被解析失败或判错。
 
 ```mermaid
 graph LR
@@ -56,7 +56,7 @@ graph LR
 ## 背诵要点
 
 - HTTP 日期只有秒级精度，服务端必须 `replace(microsecond=0)` 截断后再与 `If-Modified-Since` 比较，否则微秒差会让它永远判「已修改」回 200。
-- 生成头用 `email.utils.format_datetime(dt, usegmt=True)` 输出 GMT,解析用 `parsedate_to_datetime`;非 GMT 时区会解析失败或判错。
+- 生成头用 `email.utils.format_datetime(dt, usegmt=True)` 输出 GMT，解析用 `parsedate_to_datetime`；非 GMT 时区会解析失败或判错。
 - 一秒内多次修改 Last-Modified 感知不到，这类资源改用 ETag 或在写入时保证秒级单调；两者并存时 `If-None-Match` 优先。
 
 ## 复盘追问

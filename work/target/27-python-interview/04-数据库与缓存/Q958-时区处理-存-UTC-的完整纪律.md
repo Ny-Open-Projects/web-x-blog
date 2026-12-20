@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：用户在东京报了订单时间不对，数据层的时区纪律应该怎么建立？
 
-**答**：铁律是「存储统一 UTC,展示按用户时区渲染」：库内 timestamp/datetime 一律 UTC(或 epoch),应用内 datetime 对象必须 timezone-aware;Python 的坑在于 naive datetime 的隐式本地化，用 `datetime.now(timezone.utc)` 代替 `datetime.now()`,反序列化统一 `fromisoformat` + 补时区；转换只在展示层 `astimezone(user_tz)`。数据库会话也显式设置时区（MySQL 连接参数 time_zone='+00:00'）,避免「库是 UTC、会话却是本地」的错位。比较运算前统一成 aware,naive 与 aware 相减直接 TypeError,这反而是好防线。
+**答**：铁律是「存储统一 UTC，展示按用户时区渲染」：库内 timestamp/datetime 一律 UTC(或 epoch)，应用内 datetime 对象必须 timezone-aware;Python 的坑在于 naive datetime 的隐式本地化，用 `datetime.now(timezone.utc)` 代替 `datetime.now()`,反序列化统一 `fromisoformat` + 补时区；转换只在展示层 `astimezone(user_tz)`。数据库会话也显式设置时区（MySQL 连接参数 time_zone='+00:00'）,避免「库是 UTC、会话却是本地」的错位。比较运算前统一成 aware,naive 与 aware 相减直接 TypeError，这反而是好防线。
 
 ```python
 # file: code/04_数据库与缓存/q958_timezone.py

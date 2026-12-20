@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2635 · itertools.accumulate 的 func 与 initial:前缀聚合一把梭
 
-> 难度：★★★☆☆ | 标签：itertools, accumulate, 流式计算
+> 难度：★★★☆☆ | 标签：itertools, accumulate，流式计算
 
 **问**：accumulate 除了前缀和还能干什么？initial 参数解决什么问题？
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q375 · hashlib 与 HMAC:完整性校验与签名
 
-> 难度：★★★ | 标签：hashlib, HMAC, 安全
+> 难度：★★★ | 标签：hashlib, HMAC，安全
 
 **问**：hash 和 HMAC 有什么区别？如何设计一个标准库可跑的 API 签名方案？
 
-**答**：hash(如 SHA-256)只有完整性能力，可被彩虹表/重放攻击；HMAC = hash + 密钥，既验完整性又验来源（只有持有密钥的双方能生成）。API 签名常见方案：客户端把 `method + path + timestamp + body` 按规则拼接，用共享密钥算 HMAC-SHA256 放进请求头；服务端用同样规则重算并 `hmac.compare_digest` 恒定时间比较；带上时间戳并在服务端校验窗口来防重放。注意密码存储要用 `hashlib.pbkdf2_hmac`/bcrypt,不能裸 hash。
+**答**：hash(如 SHA-256)只有完整性能力，可被彩虹表/重放攻击；HMAC = hash + 密钥，既验完整性又验来源（只有持有密钥的双方能生成）。API 签名常见方案：客户端把 `method + path + timestamp + body` 按规则拼接，用共享密钥算 HMAC-SHA256 放进请求头；服务端用同样规则重算并 `hmac.compare_digest` 恒定时间比较；带上时间戳并在服务端校验窗口来防重放。注意密码存储要用 `hashlib.pbkdf2_hmac`/bcrypt，不能裸 hash。
 
 ```python
 # file: code/02_并发与网络工程/q375_hmac_sign.py

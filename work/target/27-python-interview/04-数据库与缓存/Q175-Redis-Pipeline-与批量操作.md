@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q175 · Redis Pipeline 与批量操作
 
-> 难度：★★★ | 标签：Redis, pipeline, 性能
+> 难度：★★★ | 标签：Redis, pipeline，性能
 
 **问**：pipeline 解决什么问题？和事务、Lua 有什么区别？
 

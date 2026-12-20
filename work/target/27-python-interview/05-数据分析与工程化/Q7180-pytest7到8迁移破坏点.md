@@ -78,7 +78,7 @@ print(f"8.x 语义：pytest.warns 块内没匹配上的警告会在退出时重�
 
 ## 背诵要点
 - pytest 8 四破坏面：弃用变错误（PytestRemovedIn8Warning）、收集树重构（Directory/Dir/Package 节点）、warns 重新发出未匹配的警告、nose 支持移除与插件矩阵（pluggy>=1.3）。
-- 升级剧本：7.4 上 `-W error::PytestDeprecationWarning` 清零 → 修 __init__.py 包结构 → 插件逐个升 → JUnit XML diff 失败集。
+- 升级剧本：7.4 上 `-W error::PytestDeprecationWarning` 清零 → 修 `__init__`.py 包结构 → 插件逐个升 → JUnit XML diff 失败集。
 - `--import-mode=importlib` 解同名冲突但改导入语义，必须全量回归；禁止用 filterwarnings 一刀切静默行为变化。
 
 ## 复盘追问

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q570 · Barrier 栅栏：分阶段并行计算
 
-> 难度：★★☆ | 标签：Barrier, 同步，并行
+> 难度：★★☆ | 标签：Barrier，同步，并行
 
 **问**：Barrier 和 Event/Condition 有什么区别？什么场景必须用栅栏？
 
@@ -67,7 +67,7 @@ if __name__ == "__main__":
         t.join()
 ```
 
-**追问**：1) Barrier 和 CountDownLatch 的本质区别？latch 是一次性倒计数（等事件）,Barrier 是可复用的集合点（等人）,且 broken 语义让整组能协同失败。2) broken 的传播机制？一方超时/退出→ barrier 置 broken → 其他等待者全部 BrokenBarrierError 抛出；reset() 恢复新代；这让「部分成员失联」不会永久卡死全组（Q572 的回退思想）。3) 分阶段并行的工程要点？每阶段 barrier(action) 汇总；action 要短（长动作拖全员，Q582 呼应）;阶段间数据交换用锁内共享结构。4) 生产陷阱？成员数与 parties 不匹配永久等待；broken 后不 reset 复用；action 里做重活；超时为零死等。
+**追问**：1) Barrier 和 CountDownLatch 的本质区别？latch 是一次性倒计数（等事件）,Barrier 是可复用的集合点（等人）,且 broken 语义让整组能协同失败。2) broken 的传播机制？一方超时/退出→ barrier 置 broken → 其他等待者全部 BrokenBarrierError 抛出；reset() 恢复新代；这让「部分成员失联」不会永久卡死全组（Q572 的回退思想）。3) 分阶段并行的工程要点？每阶段 barrier(action) 汇总；action 要短（长动作拖全员，Q582 呼应）；阶段间数据交换用锁内共享结构。4) 生产陷阱？成员数与 parties 不匹配永久等待；broken 后不 reset 复用；action 里做重活；超时为零死等。
 
 ---
 

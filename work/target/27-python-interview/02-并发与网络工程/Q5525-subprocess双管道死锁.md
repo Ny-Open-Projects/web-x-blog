@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5525 · subprocess 双管道死锁：communicate 的语义
 
-> 难度：★★★★ | 标签：subprocess, 管道，死锁
+> 难度：★★★★ | 标签：subprocess，管道，死锁
 
 **问**：`Popen(stdout=PIPE, stderr=PIPE)` 后先读 stdout 再读 stderr，为什么可能永远卡死？死锁的精确时序是什么？`communicate()` 为什么能解决、它和「逐行流式读」（Q2123）怎么取舍？
 

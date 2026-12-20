@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7028 · Notebook 定时生产化
 
-> 难度：★★★ | 标签：Jupyter, papermill, 生产化
+> 难度：★★★ | 标签：Jupyter, papermill，生产化
 
 **问**：数据分析师用 Jupyter Notebook 做的周报，现在要求「每周一 8 点自动跑、失败告警、产出发到邮箱」。直接把 notebook 挂 cron 有哪些坑？正确的生产化路径是什么？
 

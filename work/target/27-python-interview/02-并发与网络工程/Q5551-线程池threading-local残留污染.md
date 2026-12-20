@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5551 · 线程池复用导致 threading.local 残留污染事故
 
-> 难度：★★★★ | 标签：threading.local, 线程池， contextvars, 事故复盘
+> 难度：★★★★ | 标签：threading.local，线程池， contextvars，事故复盘
 
 **问**：一个内部工具把 `threading.local` 当「请求上下文」用，偶发出现用户 A 看到用户 B 的数据。线程池下 `threading.local` 的生命周期到底是什么？为什么偶发而不是必现？正确选型是什么？
 

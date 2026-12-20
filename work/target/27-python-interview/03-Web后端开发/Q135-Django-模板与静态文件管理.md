@@ -13,7 +13,7 @@ disableNunjucks: true
 
 **问**：Django 开发与生产环境如何组织模板和静态文件？collectstatic 干什么的？
 
-**答**：模板通过 `TEMPLATES[DIRS]` 加全局目录、app 内 `templates/` 自动发现；静态文件同理，app 的 `static/` + `STATICFILES_DIRS` 在开发期由 `runserver` 自动服务。生产环境执行 `collectstatic` 把所有静态文件汇总到 `STATIC_ROOT`,交给 Nginx/CDN 直接服务（不要走 Django）;`{% static %}` 标签生成带版本指纹的 URL,配合 ManifestStaticFilesStorage 做缓存失效。
+**答**：模板通过 `TEMPLATES[DIRS]` 加全局目录、app 内 `templates/` 自动发现；静态文件同理，app 的 `static/` + `STATICFILES_DIRS` 在开发期由 `runserver` 自动服务。生产环境执行 `collectstatic` 把所有静态文件汇总到 `STATIC_ROOT`,交给 Nginx/CDN 直接服务（不要走 Django）;`{% static %}` 标签生成带版本指纹的 URL，配合 ManifestStaticFilesStorage 做缓存失效。
 
 ```python
 # file: code/03_Web后端开发/q135_django_static.py

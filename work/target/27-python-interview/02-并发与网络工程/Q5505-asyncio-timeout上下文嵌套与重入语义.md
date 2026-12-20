@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5505 · asyncio timeout 上下文管理器的嵌套/重入语义
 
-> 难度：★★★ | 标签：asyncio, timeout, 取消语义
+> 难度：★★★ | 标签：asyncio, timeout，取消语义
 
 **问**：`async with asyncio.timeout(3)` 嵌套在另一个 timeout 里，超时预算怎么算？同一个 timeout 对象能不能重入（退出后再进）？超时后块内代码「还差一点就完成」时，外层还能拿到结果吗？TimeoutError 和 CancelledError 在嵌套下怎么区分归属？
 

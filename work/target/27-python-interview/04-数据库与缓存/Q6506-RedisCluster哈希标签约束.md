@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6506 · Redis Cluster hash tag 的批量与事务约束
 
-> 难度：★★★ | 标签：Redis, Cluster, 数据分布
+> 难度：★★★ | 标签：Redis, Cluster，数据分布
 
 **问**：业务想在 Cluster 里用 MSET/MULTI 一次写用户的一组 key，结果报 CROSSSLOT。hash tag 到底怎么工作？用了 hash tag 之后，又引入了什么新问题？
 

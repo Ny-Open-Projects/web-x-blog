@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q742 · pydantic-settings 多环境配置与优先级
 
-> 难度：★★★☆ | 标签：pydantic-settings, 配置
+> 难度：★★★☆ | 标签：pydantic-settings，配置
 
 **问**：dev/staging/prod 三套环境，配置怎么组织？环境变量、.env、默认值谁覆盖谁？
 

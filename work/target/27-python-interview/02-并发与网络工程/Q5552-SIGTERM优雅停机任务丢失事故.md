@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5552 · SIGTERM 优雅停机导致任务丢失的事故复盘
 
-> 难度：★★★★ | 标签：SIGTERM, 优雅停机， ThreadPoolExecutor, cancel_futures, 事故复盘
+> 难度：★★★★ | 标签：SIGTERM，优雅停机， ThreadPoolExecutor, cancel_futures，事故复盘
 
 **问**：滚动发布后每天定时任务少跑一批：进程收到 SIGTERM 直接退出，线程池里排队的任务凭空消失。优雅停机的完整流程应该有哪几步？`shutdown(wait=True)` 和 `cancel_futures=True` 各管什么？K8s 环境里还有哪个时间参数在暗中使坏？
 

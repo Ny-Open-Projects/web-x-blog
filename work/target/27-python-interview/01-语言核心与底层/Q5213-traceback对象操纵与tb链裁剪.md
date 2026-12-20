@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5213 · traceback 对象操纵：tb_next 裁剪、__traceback__ 改写与脱敏格式化
+### Q5213 · traceback 对象操纵：tb_next 裁剪、`__traceback__` 改写与脱敏格式化
 
-难度：P7 ｜ 标签：traceback、tb_next、__traceback__、TracebackException、异常对象、脱敏
+难度：P7 ｜ 标签：traceback、tb_next、`__traceback__`、TracebackException、异常对象、脱敏
 
 **问**：异常对象的 `__traceback__` 是什么结构？想在把异常上报给网关前裁掉中间若干帧（隐藏内部实现路径），直接改 `tb_next` 链合法吗？`traceback.print_exc` 拿到的信息和 tb 链有什么对应关系？线上想把 traceback 脱敏后入库，标准姿势是什么？
 

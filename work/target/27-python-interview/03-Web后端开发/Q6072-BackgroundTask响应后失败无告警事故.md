@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6072 · BackgroundTask 响应后失败无告警的事故复盘
 
-> 难度：★★★★ | 标签：事故复盘， Starlette, BackgroundTasks, 可靠性
+> 难度：★★★★ | 标签：事故复盘， Starlette, BackgroundTasks，可靠性
 
 **问**：订单接口把「发通知、写统计」塞进 FastAPI 的 `BackgroundTasks`，响应 200 返回后任务悄悄失败，用户没收到通知却无任何告警，持续一周。BackgroundTasks 的执行时机与异常去向是什么？它和「真任务队列」（Celery/RQ/arq）的可靠性差距在哪几层？什么边界内可以用 BackgroundTasks、什么边界必须换队列？
 

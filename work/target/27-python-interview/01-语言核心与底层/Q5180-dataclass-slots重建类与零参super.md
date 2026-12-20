@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5180 · dataclass(slots=True) 重建类与零参 super 失效
 
-难度：P7 ｜ 标签：dataclass、slots、super、__classcell__、类重建
+难度：P7 ｜ 标签：dataclass、slots、super、`__classcell__`、类重建
 
 **问**：为了省内存给一个继承体系加上 `@dataclass(slots=True)`，上线后子类方法一调用就 `TypeError: super(type, obj): obj must be an instance or subtype of type`。方法里写的是最常见的零参 `super().describe()`，语法没错、基类也没变，为什么一加 `slots=True` 就崩？`dataclass` 到底做了什么？为什么 `__init_subclass__` 还会被触发两次、注册表出现重复项？本题与 Q1273(slots 内存收益)、Q559(多继承布局)、Q5140(C3/super)的边界在哪？
 

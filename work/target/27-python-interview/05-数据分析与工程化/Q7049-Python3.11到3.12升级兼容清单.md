@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7049 · Python 3.11 到 3.12 升级兼容清单：distutils 移除与 GC 变更
 
-> 难度：★★★ | 标签：版本演进， Python 3.12, 升级清单
+> 难度：★★★ | 标签：版本演进， Python 3.12，升级清单
 
 **问**：把服务从 3.11 升到 3.12(再到 3.13)，除了跑一遍测试还有哪些坑？distutils 移除、GC 行为变更、asyncio 内部调整分别影响什么？一套可执行的升级审计怎么做？
 
@@ -17,7 +17,7 @@ type: 面试题
 机理与实战：
 - **distutils**：3.12 从标准库移除，任何 `import distutils` 都会 ImportError。检查面不只是自己的代码，第三方老包（setup.py 时代）也会在运行时 import；解法是先升 setuptools（它自带 distutils 遮蔽层 `SETUPTOOLS_USE_DISTUTILS=local`），再逐个替换为 shutil/sysconfig 等价物。
 - **C 扩展与 ABI**：numpy/scipy 等二进制包按 CPython 小版本编译（cp311/cp312 wheel），升级解释器必须同步升级所有带 C 扩展的依赖到支持 cp312 的版本；锁文件要按「解释器版本 × 平台」维度重建，这正是 uv 全平台 lock 的价值场景。
-- **GC 与生命周期**：3.12 推导式作用域优化（PEP 709）让推导式内联执行，配合 `gc.freeze`（fork 前冻结避免 COW 翻倍）相关调整，弱引用/终结器时序与 3.11 有差异，依赖「对象何时被回收」的代码（缓存弱引用、__del__ 清理）要在新版本下重点回归。
+- **GC 与生命周期**：3.12 推导式作用域优化（PEP 709）让推导式内联执行，配合 `gc.freeze`（fork 前冻结避免 COW 翻倍）相关调整，弱引用/终结器时序与 3.11 有差异，依赖「对象何时被回收」的代码（缓存弱引用、`__del__` 清理）要在新版本下重点回归。
 - **可执行审计**：① 静态扫描：`import distutils`、弃用装饰器、`Task._` 私有属性；② 依赖矩阵：`uv lock --python 3.12` 求解是否可行，列出需要跳版本的包；③ 双解释器 CI 矩阵先跑 3.11+3.12 并行，金样本对拍输出一致后切换。
 
 ```python
@@ -94,7 +94,7 @@ if __name__ == "__main__":
 答：fork 前调用 `gc.freeze()` 把现有对象移出 GC 跟踪集，避免子进程里 GC 触发的引用计数写把父进程页全部标脏（COW 失效），对预加载大对象的服务能省 30-50% 内存，3.12 对此又有优化，跨版本时 fork 类服务（gunicorn pre-fork）要重点回归内存画像。这也是 macOS spawn 多进程与 Linux fork 服务在升级验证时要分开测的原因。
 
 ## 背诵要点
-- 3.12 四断点：distutils 移除（升 setuptools>=60 遮蔽）、GC/推导式作用域变更（弱引用与 __del__ 时序回归）、asyncio 内部重构（禁用 Task._ 私有属性）、弃用 API 终清（utcnow/makeSuite/get_event_loop）。
+- 3.12 四断点：distutils 移除（升 setuptools>=60 遮蔽）、GC/推导式作用域变更（弱引用与 `__del__` 时序回归）、asyncio 内部重构（禁用 Task._ 私有属性）、弃用 API 终清（utcnow/makeSuite/get_event_loop）。
 - C 扩展按 cp312 ABI 编译：升级前先跑 `uv lock --python 3.12` 评估依赖矩阵，求解失败的包才是真实升级成本。
 - 升级审计三步：静态扫描（distutils/私有属性/弃用 API）→ 依赖矩阵重建（解释器×平台）→ 双解释器 CI+金样本对拍后切换。
 

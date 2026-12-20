@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：发版说明每次手写又漏又乱，怎么从提交记录自动生成 changelog?
 
-**答**：约定式提交的红利就是 changelog 可以机器生成：解析 type 加 scope 加感叹号加描述，按 feat、fix、docs、chore 分节渲染，带感叹号的提交进 BREAKING 区并要求附迁移说明；版本号由提交类型推导，有 breaking 升主版本，有 feat 升次版本，否则升修订号，完全不用人拍脑袋，实测里一次含 breaking 的提交把 1.4.2 推到 2.0.0。配套是 commit lint 进 CI,不合规提交直接拒，范围漏写、描述空泛同样拦；changelog 生成后进发布说明，和 git tag 原子对应存档。这套机制的真正价值是让「改了什么」有唯一事实源，事故追溯和客户通知都从这里出发。
+**答**：约定式提交的红利就是 changelog 可以机器生成：解析 type 加 scope 加感叹号加描述，按 feat、fix、docs、chore 分节渲染，带感叹号的提交进 BREAKING 区并要求附迁移说明；版本号由提交类型推导，有 breaking 升主版本，有 feat 升次版本，否则升修订号，完全不用人拍脑袋，实测里一次含 breaking 的提交把 1.4.2 推到 2.0.0。配套是 commit lint 进 CI，不合规提交直接拒，范围漏写、描述空泛同样拦；changelog 生成后进发布说明，和 git tag 原子对应存档。这套机制的真正价值是让「改了什么」有唯一事实源，事故追溯和客户通知都从这里出发。
 
 ```python
 # file: code/05_数据分析与工程化/q1750_changelog.py

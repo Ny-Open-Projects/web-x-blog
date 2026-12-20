@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1095 · monorepo 与包拆分
 
-> 难度：★★★★ | 标签：monorepo, 架构
+> 难度：★★★★ | 标签：monorepo，架构
 
 **问**：仓库里 apps 和 libs 越长越乱，循环依赖频发，monorepo 怎么治理？
 

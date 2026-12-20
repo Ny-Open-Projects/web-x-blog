@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5009 · pickle 协议 5 out-of-band 缓冲：零拷贝语义与安全边界
 
-> 难度：★★★ | 标签：pickle, PEP 574, 序列化
+> 难度：★★★ | 标签：pickle, PEP 574，序列化
 
 **问**：pickle 协议 5(PEP 574)的 out-of-band 缓冲解决了什么问题？`buffer_callback` 的语义是什么，漏收缓冲会怎样？为什么说它和 pickle 的安全边界是「两回事」？多进程大数据传输怎么用它省内存？
 

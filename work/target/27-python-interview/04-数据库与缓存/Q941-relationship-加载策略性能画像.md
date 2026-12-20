@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q941 · relationship 加载策略性能画像
 
-> 难度：★★★★ | 标签：SQLAlchemy, 性能
+> 难度：★★★★ | 标签：SQLAlchemy，性能
 
 **问**：lazy、selectin、joined 三种加载策略在同一负载下的 SQL 条数、行数、耗时各是什么量级？怎么做出选择？
 
@@ -66,7 +66,7 @@ if __name__ == "__main__":
 
 **追问**：
 - 返回行数膨胀的实际代价是什么？网络传输、ORM 行解析、joined 去重（哈希全行）都会按膨胀行数付费，百万行级直接打爆内存。
-- 一层多对一 + 一层一对多怎么组合？joinedload(A.b) 套 selectinload(B.c),多对一走连接、集合走二次查询，混合是常态。
+- 一层多对一 + 一层一对多怎么组合？joinedload(A.b) 套 selectinload(B.c)，多对一走连接、集合走二次查询，混合是常态。
 
 ---
 

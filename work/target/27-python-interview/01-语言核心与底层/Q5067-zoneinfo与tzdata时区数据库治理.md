@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5067 · zoneinfo 与 tzdata：时区数据库的加载与降级
 
-> 难度：★★★★ | 标签：版本演进， zoneinfo, tzdata, 部署
+> 难度：★★★★ | 标签：版本演进， zoneinfo, tzdata，部署
 
 **问**：服务从 pytz 迁到 3.9+ 标准库 `zoneinfo` 后，测试机正常，镜像里一跑就报 `ZoneInfoNotFoundError: 'Asia/Shanghai'`。zoneinfo 的查找链路是什么？为什么容器/Windows 常缺时区数据？pytz 与 zoneinfo 的语义差异在哪？
 

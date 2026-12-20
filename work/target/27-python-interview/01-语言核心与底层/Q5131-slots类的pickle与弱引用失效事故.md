@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5131 · __slots__ 类的 pickle 与弱引用失效事故
+### Q5131 · `__slots__` 类的 pickle 与弱引用失效事故
 
-难度：P6 | 标签：__slots__、pickle、weakref、事故复盘
+难度：P6 | 标签：`__slots__`、pickle、weakref、事故复盘
 
 **问**：团队为省内存给热点数据类加了 `__slots__`，上线后出现两类诡异故障：`pickle.dumps` 对某些对象直接报错，另一处代码拿到的 `weakref.ref` 返回 None 导致缓存清理逻辑失效。为什么加了 `__slots__` 会同时影响 pickle 和 weakref？如何修复？
 
@@ -16,7 +16,7 @@ type: 面试题
 
 **结论**：`__slots__` 会阻止 Python 为实例创建 `__dict__`，同时默认也不会创建 `__weakref__` 槽位。影响面有三处：(1) 默认 pickle 协议走 `__dict__`/`__reduce_ex__` 时拿不到实例状态，抛 `AttributeError` 或静默丢状态；(2) `weakref.ref(obj)` 抛 `TypeError: cannot create weak reference to ... object`；(3) 任何依赖 `vars(obj)`、`obj.__dict__` 的调试/序列化/ORM 代码全部失效。
 
-**取舍**：修复方式按需求分层，需要弱引用就加 `"__weakref__"` 槽；需要 pickle 就实现 `__getstate__`/`__setstate__` 或用 `copyreg` 注册；两者都要就在 slots 里显式声明。省内存的收益仍在（实例从「对象头+__dict__」变成紧凑槽位数组），但不能把 slots 当纯优化无脑加。
+**取舍**：修复方式按需求分层，需要弱引用就加 `"__weakref__"` 槽；需要 pickle 就实现 `__getstate__`/`__setstate__` 或用 `copyreg` 注册；两者都要就在 slots 里显式声明。省内存的收益仍在（实例从「对象头+`__dict__`」变成紧凑槽位数组），但不能把 slots 当纯优化无脑加。
 
 **实战**：事故的根因几乎都是「类定义者」和「使用者」不是同一批人：加 slots 的人只跑了单元测试，而 pickle 落盘和弱引用缓存在集成链路里。上线前用 `hasattr(cls, '__getstate__')` 与 `weakref.ref(cls())` 做契约测试；dataclass(slots=True)（3.10+）同样有这两个坑，且 3.11 前 dataclass slots=True 会重新创建类导致 `super()` 语义变化。
 

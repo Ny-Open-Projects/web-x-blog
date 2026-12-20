@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5055 · Top-K 部分排序 heapq.nsmallest 的成本工程
 
-> 难度：★★★ | 标签：heapq, nsmallest, sorted, 排序，成本工程
+> 难度：★★★ | 标签：heapq, nsmallest, sorted，排序，成本工程
 
 **问**：账单页要「消费额最高的前 10 笔」，后台任务写了 `sorted(transactions)[:10]`，数据到千万级后越来越慢。Top-K 问题有几种解法？`heapq.nsmallest` 为什么快？什么时候它反而比 sorted 慢？
 

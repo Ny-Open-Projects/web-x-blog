@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q919 · hybrid_property: Python 属性与 SQL 表达式两栖
 
-> 难度：★★★☆ | 标签：SQLAlchemy, 查询
+> 难度：★★★☆ | 标签：SQLAlchemy，查询
 
 **问**：普通 @property 与 hybrid_property 有什么区别？什么时候必须用后者？
 
-**答**：@property 只在 Python 对象层工作，不能出现在 where/order_by 里，ORM 会因为不知道如何翻译成 SQL 而报错。hybrid_property 提供两栖定义：实例层用 Python 函数计算，类层默认同一函数被当作 SQL 表达式调用，复杂逻辑可用 @x.expression 自定义 SQL 版本。典型场景：全名字段 first+last、状态推导 is_expired、软删除过滤条件，这些既要读对象时算，又要进查询条件时翻译成 SQL,避免「写死在 SQL 里对象上没有」或反之的割裂。
+**答**：@property 只在 Python 对象层工作，不能出现在 where/order_by 里，ORM 会因为不知道如何翻译成 SQL 而报错。hybrid_property 提供两栖定义：实例层用 Python 函数计算，类层默认同一函数被当作 SQL 表达式调用，复杂逻辑可用 @x.expression 自定义 SQL 版本。典型场景：全名字段 first+last、状态推导 is_expired、软删除过滤条件，这些既要读对象时算，又要进查询条件时翻译成 SQL，避免「写死在 SQL 里对象上没有」或反之的割裂。
 
 ```python
 # file: code/04_数据库与缓存/q919_hybrid_property.py

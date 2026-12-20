@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q397 · str 与 bytes:编码处理的正确姿势
 
-> 难度：★★☆ | 标签：bytes, 编码， Unicode
+> 难度：★★☆ | 标签：bytes，编码， Unicode
 
 **问**：`str` 和 `bytes` 的边界在哪？线上中文乱码一般怎么排查？
 
-**答**：str 是 Unicode 码点序列，bytes 是原始字节；所有 IO(文件、socket、HTTP)里都是 bytes,进出都要显式编解码(`encode`/`decode`)。排查乱码三板斧：①确认数据的真实编码（看响应头 charset/文件 BOM/抓包）;②`bytes.decode("utf-8", errors="strict")` 让错误早暴露，不要 `errors="ignore"` 吞掉；③Windows 文件默认 GBK 是重灾区，读写一律显式 `encoding="utf-8"`。协议处理时记住：`b"abc"[0]` 是 int,切片才是 bytes。
+**答**：str 是 Unicode 码点序列，bytes 是原始字节；所有 IO(文件、socket、HTTP)里都是 bytes，进出都要显式编解码(`encode`/`decode`)。排查乱码三板斧：①确认数据的真实编码（看响应头 charset/文件 BOM/抓包）;②`bytes.decode("utf-8", errors="strict")` 让错误早暴露，不要 `errors="ignore"` 吞掉；③Windows 文件默认 GBK 是重灾区，读写一律显式 `encoding="utf-8"`。协议处理时记住：`b"abc"[0]` 是 int，切片才是 bytes。
 
 ```python
 # file: code/02_并发与网络工程/q397_str_bytes.py
@@ -44,7 +44,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- `UnicodeEncodeError` 和 `UnicodeDecodeError` 分别发生在哪？encode 是 str→bytes(如字符串里含 surrogate 码点),decode 是 bytes→str(字节流不符合目标编码);前者少见后者是乱码主因。
+- `UnicodeEncodeError` 和 `UnicodeDecodeError` 分别发生在哪？encode 是 str→bytes(如字符串里含 surrogate 码点),decode 是 bytes→str(字节流不符合目标编码)；前者少见后者是乱码主因。
 - ASCII 字符串拼接 bytes 为什么报错？Python 3 严禁 str 和 bytes 混算，必须显式 `.encode()` 或 `.decode()`,这是刻意的语言设计。
 
 ## 背诵要点

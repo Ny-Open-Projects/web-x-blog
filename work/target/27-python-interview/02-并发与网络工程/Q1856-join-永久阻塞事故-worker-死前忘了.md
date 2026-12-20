@@ -8,13 +8,13 @@ type: 面试题
 
 ### Q1856 · join 永久阻塞事故：worker 死前忘了 task_done
 
-> 难度：★★★ | 标签：asyncio.Queue, 事故复盘， finally
+> 难度：★★★ | 标签：asyncio.Queue，事故复盘， finally
 
 **问**：生产上 queue.join() 偶尔永远不返回，task 明明都在跑，最可能的原因是什么？
 
 **答**：最典型账目事故：某条数据触发 worker 抛异常，死在 task_done 之前，该次 get 的计数永远没减，未完成计数卡在正数，join 无限等。
 
-- 演示一条毒丸数据让 worker 当场死亡，join 被 wait_for 兜底查出永久阻塞；修复版把处理逻辑放进 try/finally,task_done 放 finally,成败都记账；
+- 演示一条毒丸数据让 worker 当场死亡，join 被 wait_for 兜底查出永久阻塞；修复版把处理逻辑放进 try/finally,task_done 放 finally，成败都记账；
 
 - 排查手段二：join 永远套 wait_for 把永久阻塞变成可观测超时；线上再加 '未完成计数' 的指标暴露；
 
@@ -92,7 +92,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) 毒丸数据该重试还是丢弃？进入死账说明是确定性失败，重试只会再死一次；正确做法是记账后跳过、进死信队列，task_done 照常调用，让计数回到正轨。2) 「未完成计数指标」怎么设计才能定位事故？暴露 qsize 与 unfinished_tasks 两个数：qsize 归零而 unfinished>0 =「有数据被取走但没记账」，直接指向 worker 异常路径；配合 worker 异常计数与死信队列计数，事故链一分钟还原。3) 死账数据的处置链？确定性失败记账后跳过（Q1856 原问）;进入死信队列（带原始数据+异常摘要）;task_done 在 finally 必调；死信率是「数据质量/代码 bug」的指标，要告警而不是默默吞。4) 生产陷阱？task_done 放在处理逻辑尾部（异常跳过）;重试在 worker 内无限做（毒丸反复死）;join 无 wait_for 兜底（永久阻塞）;gather 不带 return_exceptions(异常静默);重启后队列计数丢失（内存队列无持久化，要外部 MQ 承接）。
+**追问**：1) 毒丸数据该重试还是丢弃？进入死账说明是确定性失败，重试只会再死一次；正确做法是记账后跳过、进死信队列，task_done 照常调用，让计数回到正轨。2) 「未完成计数指标」怎么设计才能定位事故？暴露 qsize 与 unfinished_tasks 两个数：qsize 归零而 unfinished>0 =「有数据被取走但没记账」，直接指向 worker 异常路径；配合 worker 异常计数与死信队列计数，事故链一分钟还原。3) 死账数据的处置链？确定性失败记账后跳过（Q1856 原问）；进入死信队列（带原始数据+异常摘要）;task_done 在 finally 必调；死信率是「数据质量/代码 bug」的指标，要告警而不是默默吞。4) 生产陷阱？task_done 放在处理逻辑尾部（异常跳过）；重试在 worker 内无限做（毒丸反复死）;join 无 wait_for 兜底（永久阻塞）;gather 不带 return_exceptions(异常静默)；重启后队列计数丢失（内存队列无持久化，要外部 MQ 承接）。
 
 ```mermaid
 sequenceDiagram

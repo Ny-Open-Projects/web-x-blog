@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q060 · 生产者消费者：queue.Queue 实现
 
-> 难度：★★☆ | 标签：queue, 生产者消费者
+> 难度：★★☆ | 标签：queue，生产者消费者
 
 **问**：用标准库实现一个多线程生产者消费者，如何控制背压？
 
@@ -55,7 +55,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- maxsize 满了 put 会怎样？默认阻塞形成背压；`put_nowait` 抛 queue.Full,要 try 处理或带 timeout,按业务选「等」还是「丢」。
+- maxsize 满了 put 会怎样？默认阻塞形成背压；`put_nowait` 抛 queue.Full，要 try 处理或带 timeout，按业务选「等」还是「丢」。
 - task_done 和 join 的配对规则？每个 get 出来的任务处理完必须 task_done 一次，次数不齐 `q.join()` 永久阻塞，这是排查高频点。
 - 多消费者怎么优雅退出？放与消费者等量的哨兵，或 q.join 等清空再退出；只放一个 None 会让其余消费者永久阻塞。
 

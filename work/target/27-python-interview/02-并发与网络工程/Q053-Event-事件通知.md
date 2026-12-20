@@ -43,7 +43,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- Event 和 Condition 的本质区别？Event 只有一个布尔状态、面向「发生了没」；Condition 管理任意条件谓词和等待队列。一次性广播用 Event,复杂条件用 Condition。
+- Event 和 Condition 的本质区别？Event 只有一个布尔状态、面向「发生了没」；Condition 管理任意条件谓词和等待队列。一次性广播用 Event，复杂条件用 Condition。
 - `event.wait(timeout)` 的返回值怎么用？True 表示被置位，False 表示超时；循环体里用它实现「等退出信号 + 周期巡检」。
 - Event 自身线程安全，业务还用加锁吗？加不加取决于业务：单次读写状态安全，但「检查 Event 再修改共享数据」的复合逻辑仍要锁。
 

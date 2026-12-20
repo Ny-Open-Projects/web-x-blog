@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q873 · 批量 upsert: 冲突时更新
 
-> 难度：★★★☆ | 标签：upsert, 批量
+> 难度：★★★☆ | 标签：upsert，批量
 
 **问**：批量导入数据且可能主键冲突，怎么做？MySQL 与 SQLite 语法有什么差异？
 
-**答**：标准做法是 `INSERT ... ON CONFLICT(唯一键) DO UPDATE`(SQLite/PostgreSQL)或 `INSERT ... ON DUPLICATE KEY UPDATE`(MySQL，按任意唯一键或主键判冲突),一条语句内由数据库原子地「存在则更新、不存在则插入」，避免应用层先查后插的竞态。批量写用 executemany 一批提交，而不是逐行逐事务。注意：MySQL 的 ON DUPLICATE KEY UPDATE 会消耗自增 id 并可能带来主备 gap;SQLite 必须显式给冲突目标列。若「冲突就跳过」，用 DO NOTHING / INSERT IGNORE。
+**答**：标准做法是 `INSERT ... ON CONFLICT(唯一键) DO UPDATE`(SQLite/PostgreSQL)或 `INSERT ... ON DUPLICATE KEY UPDATE`(MySQL，按任意唯一键或主键判冲突)，一条语句内由数据库原子地「存在则更新、不存在则插入」，避免应用层先查后插的竞态。批量写用 executemany 一批提交，而不是逐行逐事务。注意：MySQL 的 ON DUPLICATE KEY UPDATE 会消耗自增 id 并可能带来主备 gap;SQLite 必须显式给冲突目标列。若「冲突就跳过」，用 DO NOTHING / INSERT IGNORE。
 
 ```python
 # file: code/04_数据库与缓存/q873_batch_upsert.py

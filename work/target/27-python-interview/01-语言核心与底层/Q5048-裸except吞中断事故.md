@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5048 · 裸 except 吞 KeyboardInterrupt 事故复盘
 
-> 难度：★★★ | 标签：异常， BaseException, 事故复盘， except
+> 难度：★★★ | 标签：异常， BaseException，事故复盘， except
 
 **问**：一次发版回滚时服务「杀不掉」：SIGTERM 无效、Ctrl-C 也停不下来，最终靠 kill -9。排查发现热循环里有一处 `except:`。裸 except 为什么能吞掉 KeyboardInterrupt 和 SystemExit？异常层次到底怎么设计？catch 的正确姿势是什么？
 

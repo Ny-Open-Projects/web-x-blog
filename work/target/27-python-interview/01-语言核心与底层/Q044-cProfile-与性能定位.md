@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：怀疑代码慢，第一步做什么？cProfile 输出怎么读？
 
-**答**：先测量再优化。cProfile 按函数统计调用次数、总耗时(cumtime)与自身耗时(tottime),排序看 tottime 找热点函数、看 cumtime 找高成本调用链；`pstats` 可编程分析。微观层面用 `timeit` 做可靠的小段计时（自动处理多次采样）。警惕过早优化：profile 证明的热点才值得动。
+**答**：先测量再优化。cProfile 按函数统计调用次数、总耗时(cumtime)与自身耗时(tottime)，排序看 tottime 找热点函数、看 cumtime 找高成本调用链；`pstats` 可编程分析。微观层面用 `timeit` 做可靠的小段计时（自动处理多次采样）。警惕过早优化：profile 证明的热点才值得动。
 
 ```python
 # file: code/01_语言核心与底层/q044_cprofile.py

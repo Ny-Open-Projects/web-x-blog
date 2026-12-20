@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5509 · shared_memory 生命周期陷阱与孤儿块泄漏排查
 
-> 难度：★★★ | 标签：shared_memory, 泄漏排查， multiprocessing
+> 难度：★★★ | 标签：shared_memory，泄漏排查， multiprocessing
 
 **问**：`multiprocessing.shared_memory` 在什么情况下会变成「孤儿块」泄漏到重启？`close`/`unlink`/resource_tracker 三者的关系怎么理清？子进程崩溃后怎么找出并清理孤儿块？3.13 的 track 参数改变了什么默认行为？
 

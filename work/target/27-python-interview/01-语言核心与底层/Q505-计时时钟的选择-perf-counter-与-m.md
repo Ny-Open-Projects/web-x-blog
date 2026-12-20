@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q505 · 计时时钟的选择：perf_counter 与 monotonic
 
-> 难度：★★☆☆ | 标签：time, 计时
+> 难度：★★☆☆ | 标签：time，计时
 
 **问**：测代码耗时为什么不该用 time.time()?四个时间函数各适合什么？
 
@@ -32,7 +32,7 @@ if __name__ == "__main__":
     print("monotonic non-decreasing:", time.monotonic() >= start_wall)
 ```
 
-**追问**：1) perf_counter 的起点是什么？未定义的任意点（通常系统启动）,不同进程间不可比；跨进程对时只能用 time.time 或 time.time_ns。2) 三种时钟怎么选？time.time 墙钟（日志时间戳、对外对时）但可被调整；monotonic 保证单调，适合超时与重试间隔；perf_counter 高分辨率单调，适合 benchmark;process_time 只算 CPU 时间不含等待。3) 底层来源？封装 OS 时钟（clock_gettime 的 CLOCK_MONOTONIC/CLOCK_MONOTONIC_RAW 等）,分辨率与精度由内核与硬件决定，time.time_ns(3.7+)提供纳秒接口避免浮点丢精度。4) 生产陷阱？用 time.time 做重试间隔，NTP 回拨让超时逻辑错乱；benchmark 用 time.time,分辨率不够测不出差异；两套时钟混着相减。
+**追问**：1) perf_counter 的起点是什么？未定义的任意点（通常系统启动）,不同进程间不可比；跨进程对时只能用 time.time 或 time.time_ns。2) 三种时钟怎么选？time.time 墙钟（日志时间戳、对外对时）但可被调整；monotonic 保证单调，适合超时与重试间隔；perf_counter 高分辨率单调，适合 benchmark;process_time 只算 CPU 时间不含等待。3) 底层来源？封装 OS 时钟（clock_gettime 的 CLOCK_MONOTONIC/CLOCK_MONOTONIC_RAW 等）,分辨率与精度由内核与硬件决定，time.time_ns(3.7+)提供纳秒接口避免浮点丢精度。4) 生产陷阱？用 time.time 做重试间隔，NTP 回拨让超时逻辑错乱；benchmark 用 time.time，分辨率不够测不出差异；两套时钟混着相减。
 
 ## 背诵要点
 

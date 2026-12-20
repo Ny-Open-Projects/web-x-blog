@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6112 · 中间件消费 body 后下游不可读事故
 
-> 难度：★★★★☆ | 标签：事故复盘， ASGI, 请求体
+> 难度：★★★★☆ | 标签：事故复盘， ASGI，请求体
 
 **问**：给 Starlette/FastAPI 加了一个签名校验中间件，在里面 `await request.body()` 读完整请求体验签，结果下游 handler 里 Pydantic 一直报「body 为空」。为什么 body 只能读一次？中间件里怎么正确地「读完再还给下游」？
 

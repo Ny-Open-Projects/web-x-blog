@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q369 · JSON 序列化进阶：default 与自定义 Encoder
 
-> 难度：★★☆ | 标签：JSON, 序列化
+> 难度：★★☆ | 标签：JSON，序列化
 
 **问**：`json.dumps` 遇到 `datetime`、`Decimal`、自定义对象会怎样？怎么优雅支持？
 

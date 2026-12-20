@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q219 · 内存泄漏排查：tracemalloc
 
-> 难度：★★★★ | 标签：tracemalloc, 内存泄漏， gc
+> 难度：★★★★ | 标签：tracemalloc，内存泄漏， gc
 
-**问**：服务 RSS 缓慢上涨最终 OOM,你怎么定位？
+**问**：服务 RSS 缓慢上涨最终 OOM，你怎么定位？
 
-**答**：先确认是真泄漏还是**内存碎片/缓存无上限**（如全局 list 一直 append、lru_cache 无界）。工具链：**tracemalloc** 在 Python 层精确到分配代码行，`start()` 采样，定时 `take_snapshot()`,两次快照 `compare_to` 按增量排序，top 文件+行号直接指认泄漏点；**objgraph** 找引用链(`find_backref_chain`)看谁持有了本该释放的对象；**gc.get_objects/gc.collect** 检测循环引用。经典根因：全局缓存无界、闭包/异常对象被日志持有、C 扩展（如 pandas 临时大对象）、跨请求持有 session。生产建议：低频开启 tracemalloc(有 2 倍左右开销),配合按请求的内存指标。
+**答**：先确认是真泄漏还是**内存碎片/缓存无上限**（如全局 list 一直 append、lru_cache 无界）。工具链：**tracemalloc** 在 Python 层精确到分配代码行，`start()` 采样，定时 `take_snapshot()`,两次快照 `compare_to` 按增量排序，top 文件+行号直接指认泄漏点；**objgraph** 找引用链(`find_backref_chain`)看谁持有了本该释放的对象；**gc.get_objects/gc.collect** 检测循环引用。经典根因：全局缓存无界、闭包/异常对象被日志持有、C 扩展（如 pandas 临时大对象）、跨请求持有 session。生产建议：低频开启 tracemalloc(有 2 倍左右开销)，配合按请求的内存指标。
 
 ```python
 # file: code/05_数据分析与工程化/q219_tracemalloc.py

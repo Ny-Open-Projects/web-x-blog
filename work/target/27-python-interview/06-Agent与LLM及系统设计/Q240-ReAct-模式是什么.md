@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：解释 ReAct 模式，它为什么比一次性回答效果更好？
 
-**答**：ReAct = Reasoning + Acting,模型交替输出 Thought(推理当前缺什么)、Action(调用哪个工具)、Observation(工具结果),循环直到 Thought 判断信息足够再输出 Final Answer。优势：1) 复杂问题分解为多步，每步基于真实观察修正方向，减少幻觉；2) 推理轨迹天然可解释、可审计；3) 遇到工具报错能在下一轮自纠。代价是更多轮调用、更高延迟与成本，简单问题不值得用。
+**答**：ReAct = Reasoning + Acting，模型交替输出 Thought(推理当前缺什么)、Action(调用哪个工具)、Observation(工具结果)，循环直到 Thought 判断信息足够再输出 Final Answer。优势：1) 复杂问题分解为多步，每步基于真实观察修正方向，减少幻觉；2) 推理轨迹天然可解释、可审计；3) 遇到工具报错能在下一轮自纠。代价是更多轮调用、更高延迟与成本，简单问题不值得用。
 
 ```python
 # file: code/06_Agent与LLM及系统设计/q240_react.py
@@ -73,7 +73,7 @@ if __name__ == "__main__":
 
 ## 背诵要点
 
-- ReAct = Reasoning + Acting:交替输出 Thought(缺什么)→ Action(调哪个工具)→ Observation(工具结果),循环至信息足够出 Final Answer。
+- ReAct = Reasoning + Acting:交替输出 Thought(缺什么)→ Action(调哪个工具)→ Observation(工具结果)，循环至信息足够出 Final Answer。
 - 比一次性回答好的三点：每步基于真实观察修正方向减少幻觉、推理轨迹可解释可审计、工具报错下一轮自纠。
 - 代价是多轮调用、更高延迟与成本：Observation 要截断/摘要防上下文撑爆，单步可解的问题不该用 ReAct。
 

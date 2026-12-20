@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5578 · ssl 默认安全策略演进与 seclevel 兼容事故
 
-> 难度：★★★☆ | 标签：版本演进， ssl, OpenSSL, 安全策略
+> 难度：★★★☆ | 标签：版本演进， ssl, OpenSSL，安全策略
 
 **问**：升级 Python/OpenSSL 后客户端突然连不上老网关（握手报 DH_KEY_TOO_SMALL 或证书校验失败），这类「没改任何代码就炸」的事故根源是什么？`SSLContext` 的默认值随版本怎么演进（ciphers、verify_mode、check_hostname、seclevel）？灰度期需要「兼容老对端」时正确降级姿势是什么？
 

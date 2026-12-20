@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q340 · Excel / CSV 导入导出健壮性
 
-> 难度：★★☆ | 标签：csv, 编码，脏行
+> 难度：★★☆ | 标签：csv，编码，脏行
 
 **问**：导入外部 CSV 时常见哪些坑？如何写出健壮的导入代码？
 
-**答**：高频坑：编码（GBK vs UTF-8,先用 chardet/file 命令探测或逐个尝试）、脏行（字段数不对、引号未闭合、混入小计行）、类型污染（同一列混有 「1,000」千分位、「N/A」文本）、大文件内存、以及 Excel 的日期自动转换篡改数据。健壮做法：csv 模块显式指定 encoding 和 quoting、逐行校验字段数并把坏行写入 reject 文件而不是中断、数值解析统一走 `to_numeric(errors="coerce")` 后检查 coerce 数量、导出时用 `utf-8-sig` 兼容 Excel 打开。
+**答**：高频坑：编码（GBK vs UTF-8，先用 chardet/file 命令探测或逐个尝试）、脏行（字段数不对、引号未闭合、混入小计行）、类型污染（同一列混有 「1,000」千分位、「N/A」文本）、大文件内存、以及 Excel 的日期自动转换篡改数据。健壮做法：csv 模块显式指定 encoding 和 quoting、逐行校验字段数并把坏行写入 reject 文件而不是中断、数值解析统一走 `to_numeric(errors="coerce")` 后检查 coerce 数量、导出时用 `utf-8-sig` 兼容 Excel 打开。
 
 ```python
 # file: code/05_数据分析与工程化/q340_csv_robust.py
@@ -61,7 +61,7 @@ if __name__ == "__main__":
 **追问**：
 - pandas 里如何拿到坏行？没有直接参数，思路是先用 `on_bad_lines="skip"` 粗导，再与逐行校验的结果做差集定位坏行，或干脆用 csv 模块预清洗。
 - utf-8-sig 解决什么？Excel 打开 UTF-8 CSV 中文乱码，BOM 头让 Excel 识别编码；导出给 Excel 用户必带。
-- 千分位与货币符号怎么清洗？`str.replace(',','')` 后 to_numeric(errors='coerce'),并统计 coerce 出的 NaT/NaN 数量验证清洗率。
+- 千分位与货币符号怎么清洗？`str.replace(',','')` 后 to_numeric(errors='coerce')，并统计 coerce 出的 NaT/NaN 数量验证清洗率。
 - Excel 日期篡改怎么防？「1-2」被转日期、长数字转科学计数；模板列设文本格式，或改用 CSV 交付关键数据。
 
 ## 背诵要点

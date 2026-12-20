@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1823 · importlib.metadata:已安装发行版的版本与元数据探测
 
-> 难度：★★☆☆☆ | 标签：importlib.metadata, 打包，内省
+> 难度：★★☆☆☆ | 标签：importlib.metadata，打包，内省
 
 **问**：不靠 pip 子进程，运行期怎么查某个发行版的版本与元数据？
 
@@ -49,12 +49,12 @@ if __name__ == "__main__":
     show_first(found)
 ```
 
-**追问**：1) 为什么查版本用 metadata 而不是 import 后读 __version__?不是所有包都有 __version__,且那查的是「导入单元」而 metadata 查的是「安装单元」，多模块发行版下两者不一一对应。2) metadata 的能力面？version/Requires/entry_points;3.10+ entry_points(group=...) 返回可 select 的对象；插件发现走 entry points 是发行级标准（比目录扫描更解耦）。3) 与运行环境的关系？查的是当前解释器 site-packages 里的安装记录；editable 安装与离线环境可能没有 metadata(PackageNotFoundError);依赖检查要 catch。4) 生产陷阱？把 __version__ 当真值做依赖仲裁；在冻结/打包环境假设 metadata 可查；entry points 解析老 API(group 参数前返回 dict)。
+**追问**：1) 为什么查版本用 metadata 而不是 import 后读 `__version__`?不是所有包都有 `__version__`，且那查的是「导入单元」而 metadata 查的是「安装单元」，多模块发行版下两者不一一对应。2) metadata 的能力面？version/Requires/entry_points;3.10+ entry_points(group=...) 返回可 select 的对象；插件发现走 entry points 是发行级标准（比目录扫描更解耦）。3) 与运行环境的关系？查的是当前解释器 site-packages 里的安装记录；editable 安装与离线环境可能没有 metadata(PackageNotFoundError)；依赖检查要 catch。4) 生产陷阱？把 `__version__` 当真值做依赖仲裁；在冻结/打包环境假设 metadata 可查；entry points 解析老 API(group 参数前返回 dict)。
 
 ## 背诵要点
 - importlib.metadata(3.8+)：version(name) 拿版本、缺失抛 PackageNotFoundError，metadata(name) 返回 email.Message，字段 .get 取。
 - entry_points 看注册的入口（3.9 与 3.10+ 的 API 形态不同，兼容代码要先判 hasattr）；packages_distributions 给出「顶层导入名到发行版」的反查（3.10+ 才有）。
-- 为什么查版本用 metadata 而不是 import 后读 __version__：不是所有包都有 __version__，且那查的是「导入单元」而 metadata 查的是「安装单元」，多模块发行版下两者不一一对应。
+- 为什么查版本用 metadata 而不是 import 后读 `__version__`：不是所有包都有 `__version__`，且那查的是「导入单元」而 metadata 查的是「安装单元」，多模块发行版下两者不一一对应。
 
 ## 复盘追问
 - editable 安装与冻结/打包环境下 metadata 会怎样？（可能没有 metadata 抛 PackageNotFoundError，依赖检查要 catch）

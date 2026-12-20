@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q387 · contextvars 实现请求级链路追踪
 
-> 难度：★★★ | 标签：contextvars, 链路追踪，并发
+> 难度：★★★ | 标签：contextvars，链路追踪，并发
 
 **问**：多线程/asyncio 服务里，怎么给每个请求一个 trace_id 并让全链路日志都带上？
 

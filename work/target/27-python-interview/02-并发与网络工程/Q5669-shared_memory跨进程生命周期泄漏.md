@@ -62,5 +62,5 @@ print("shm path prefix: /dev/shm/" + name, "exists after unlink:",
 - resource_tracker 警告可能是 SIGKILL 误报，先 `ls /dev/shm` 确认再清理；强杀场景父进程维护名字清单做启动清理。
 
 ## 复盘追问
-- 批处理跑完 /dev/shm 被撑满导致后续任务创建失败，如何用所有权模型定位并修复？（明确 unlink 所有者、上下文管理器、启动清理残留，讨论 __del__ 为何不 unlink）
+- 批处理跑完 /dev/shm 被撑满导致后续任务创建失败，如何用所有权模型定位并修复？（明确 unlink 所有者、上下文管理器、启动清理残留，讨论 `__del__` 为何不 unlink）
 - 日志刷 `leaked shared_memory` 但 /dev/shm 看似正常，如何判断真泄漏还是 SIGKILL 误报？（查名字实际残留与持有进程，讨论误删在用段的风险）

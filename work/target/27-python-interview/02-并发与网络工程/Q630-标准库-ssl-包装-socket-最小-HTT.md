@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q630 · 标准库 ssl 包装 socket:最小 HTTPS 服务
 
-> 难度：★★★☆ | 标签：ssl, HTTPS, 标准库
+> 难度：★★★☆ | 标签：ssl, HTTPS，标准库
 
 **问**：不用任何框架，标准库怎么搭一个 HTTPS 服务和对应客户端？
 
@@ -88,7 +88,7 @@ if __name__ == "__main__":
         lsock.close()
 ```
 
-**追问**：1) wrap_socket 之后还能拿到原始 socket 吗？可以，tls.unwrap() 或访问底层对象，但一般不应该；想在 TLS 之外做代理隧道逻辑，应在 wrap 之前完成 CONNECT 握手。2) 为什么 SSLContext 要全局复用？context 持有会话缓存与 ticket 密钥，复用才能做会话恢复省握手 RTT;每请求新建 context 既慢又让 session 复用失效，这是 HTTPS 性能的基础项。3) server_hostname 什么时候必须显式传？wrap 的 socket 不是自己 connect 出来的（经过自建隧道/代理）时，SNI 与 hostname 校验都没有默认值，不传直接报「check_hostname requires server_hostname」。4) 生产陷阱？wrap_socket 失败后没 close 底层 socket(fd 泄漏，Q648);非阻塞 socket 上同步 wrap 抛 BlockingIOError(do_handshake_on_connect=False + 手动驱动握手);双向认证只配了服务端要证书、客户端没 load_cert_chain。
+**追问**：1) wrap_socket 之后还能拿到原始 socket 吗？可以，tls.unwrap() 或访问底层对象，但一般不应该；想在 TLS 之外做代理隧道逻辑，应在 wrap 之前完成 CONNECT 握手。2) 为什么 SSLContext 要全局复用？context 持有会话缓存与 ticket 密钥，复用才能做会话恢复省握手 RTT；每请求新建 context 既慢又让 session 复用失效，这是 HTTPS 性能的基础项。3) server_hostname 什么时候必须显式传？wrap 的 socket 不是自己 connect 出来的（经过自建隧道/代理）时，SNI 与 hostname 校验都没有默认值，不传直接报「check_hostname requires server_hostname」。4) 生产陷阱？wrap_socket 失败后没 close 底层 socket(fd 泄漏，Q648)；非阻塞 socket 上同步 wrap 抛 BlockingIOError(do_handshake_on_connect=False + 手动驱动握手)；双向认证只配了服务端要证书、客户端没 load_cert_chain。
 
 ---
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5619 · Manager 代理对象与 BaseManager RPC 原理
 
-> 难度：★★★★★ | 标签：原理深挖， multiprocessing, 代理
+> 难度：★★★★★ | 标签：原理深挖， multiprocessing，代理
 
 **问**：`mp.Manager().dict()` 返回的对象能在多进程间「共享」，每进程改一下别人都能看见，它不是真 dict，那是什么？每次 `d[key]=v` 背后发生了什么网络往返？为什么说 Manager 是「最贵但最灵活」的共享方式（对照 Q5543 pickle 税、Q567 Value 原子性）？
 

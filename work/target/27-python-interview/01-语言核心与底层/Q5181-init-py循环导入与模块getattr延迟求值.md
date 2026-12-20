@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5181 · __init__.py 循环导入：模块级 __getattr__ 延迟求值
+### Q5181 · `__init__`.py 循环导入：模块级 `__getattr__` 延迟求值
 
-难度：P6 ｜ 标签：import、循环依赖、PEP 562、__getattr__、importlib
+难度：P6 ｜ 标签：import、循环依赖、PEP 562、`__getattr__`、importlib
 
 **问**：一个 SDK 包在 `__init__.py` 里 `from .a import A`，a.py 又 `from .b import B`，b.py 再 `from .a import A`，`import pkg` 直接 `ImportError: cannot import name 'A' from partially initialized module`。为什么偏偏是「包顶层 re-export」最容易炸？`from .a import A` 和 `import pkg.a` 的差别在哪？PEP 562 的模块级 `__getattr__` 为什么能把它变成惰性求值，又有什么代价？
 

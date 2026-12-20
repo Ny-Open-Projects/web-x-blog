@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7504 · 混合检索后的 rerank 成本分层与降级矩阵
 
-> 难度：★★★ | 标签：RAG, rerank, 成本
+> 难度：★★★ | 标签：RAG, rerank，成本
 
 **问**：混合检索（BM25+向量+RRF 融合）后接 rerank，QPS 高时 rerank 模型费用和延迟都顶不住了。rerank 的成本怎么分层控制？哪些查询可以不 rerank？高峰降级的优先级怎么定？
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5502 · asyncio.eager_task_factory(3.12)：降低任务启动延迟
 
-> 难度：★★★ | 标签：asyncio, eager_task_factory, 性能
+> 难度：★★★ | 标签：asyncio, eager_task_factory，性能
 
 **问**：默认的 `create_task` 为什么要「先挂起、下个循环迭代才执行」？`asyncio.eager_task_factory` 改变了什么？什么场景收益最大，什么场景反而要小心？和 TaskGroup 混用有什么注意点？
 

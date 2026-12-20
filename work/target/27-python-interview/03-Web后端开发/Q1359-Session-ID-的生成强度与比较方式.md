@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：Session ID 用 `random` 生成行不行？比较两个 SID 用 `==` 有什么问题？
 
-**答**：不行：Python 的 `random` 是 Mersenne Twister,不是密码学安全的，攻击者观察到少量输出就能预测后续状态，必须用 `secrets`（底层 os.urandom）。强度上 SID 至少 128 位熵，`secrets.token_urlsafe(32)` 提供 256 位，配合足够长过期策略可以认为不可穷举。比较时用 `hmac.compare_digest` 恒定时间比较，防止逐字节短路带来的计时侧信道（单独看收益小，但这是零成本的正确习惯）。另外 SID 永远不要出现在 URL 里，只走 HttpOnly + Secure Cookie。
+**答**：不行：Python 的 `random` 是 Mersenne Twister，不是密码学安全的，攻击者观察到少量输出就能预测后续状态，必须用 `secrets`（底层 os.urandom）。强度上 SID 至少 128 位熵，`secrets.token_urlsafe(32)` 提供 256 位，配合足够长过期策略可以认为不可穷举。比较时用 `hmac.compare_digest` 恒定时间比较，防止逐字节短路带来的计时侧信道（单独看收益小，但这是零成本的正确习惯）。另外 SID 永远不要出现在 URL 里，只走 HttpOnly + Secure Cookie。
 
 ```python
 # file: code/03_Web后端开发/q1359_sid_strength.py
@@ -41,7 +41,7 @@ print("compare_digest 他人:", hmac.compare_digest(strong, b))
 
 - `random` 是 Mersenne Twister 非密码学安全，必须用 `secrets`(底层 os.urandom);`secrets.token_urlsafe(32)` 提供 256 位熵。
 - SID 至少 128 位熵；uuid4 底层也是 CSPRNG、122 位可用，自增 ID、时间戳、uuid1 绝对不行。
-- 比较用 `hmac.compare_digest` 恒定时间，防逐字节短路的计时侧信道；SID 永不进 URL,只走 HttpOnly + Secure Cookie。
+- 比较用 `hmac.compare_digest` 恒定时间，防逐字节短路的计时侧信道；SID 永不进 URL，只走 HttpOnly + Secure Cookie。
 
 ## 复盘追问
 

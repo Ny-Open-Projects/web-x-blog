@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q400 · 生产 code review 清单：上线前你检查什么
 
-> 难度：★★★ | 标签：code review, 工程规范，上线
+> 难度：★★★ | 标签：code review，工程规范，上线
 
-**问**：作为 reviewer,一份要上生产运行的 Python 改动，你会按什么清单检查？
+**问**：作为 reviewer，一份要上生产运行的 Python 改动，你会按什么清单检查？
 
-**答**：结合业界 checklist,按优先级过六层：①正确性，逻辑边界、异常是否捕获具体类型(禁止裸 `except:`)、失败路径是否处理；②资源与并发，超时、连接池、锁、幂等、优雅停机；③安全，不硬编码密钥、输入校验、SQL/命令注入、日志脱敏；④可观测性，关键路径有结构化日志与指标、错误带上下文；⑤测试，单测覆盖成功与失败分支、边界值，lint/type check 通过；⑥依赖与兼容，新依赖的必要性、Python 版本兼容、迁移脚本可回滚。AI 辅助生成的代码同样按此清单，尤其要审「看起来对但没有错误处理」的片段。
+**答**：结合业界 checklist，按优先级过六层：①正确性，逻辑边界、异常是否捕获具体类型(禁止裸 `except:`)、失败路径是否处理；②资源与并发，超时、连接池、锁、幂等、优雅停机；③安全，不硬编码密钥、输入校验、SQL/命令注入、日志脱敏；④可观测性，关键路径有结构化日志与指标、错误带上下文；⑤测试，单测覆盖成功与失败分支、边界值，lint/type check 通过；⑥依赖与兼容，新依赖的必要性、Python 版本兼容、迁移脚本可回滚。AI 辅助生成的代码同样按此清单，尤其要审「看起来对但没有错误处理」的片段。
 
 ```python
 # file: code/02_并发与网络工程/q400_review_checklist.py
@@ -65,7 +65,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 裸 `except: pass` 为什么是最恶劣的反模式？吞掉一切异常包括 KeyboardInterrupt/SystemExit,错误无迹可查；至少 `except Exception as e: logger.exception(e)`。
+- 裸 `except: pass` 为什么是最恶劣的反模式？吞掉一切异常包括 KeyboardInterrupt/SystemExit，错误无迹可查；至少 `except Exception as e: logger.exception(e)`。
 - 如何把清单自动化？pre-commit 钩子跑 ruff/mypy/bandit/secret 扫描，CI 阻断高危项，人只审逻辑与设计，清单里能自动化的都不该靠人眼。
 
 ## 背诵要点

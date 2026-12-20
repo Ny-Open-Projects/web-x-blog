@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6128 · FastAPI jsonable_encoder 与响应序列化成本账
 
-> 难度：★★★★☆ | 标签：成本工程， FastAPI, 序列化
+> 难度：★★★★☆ | 标签：成本工程， FastAPI，序列化
 
 **问**：一个返回大列表的 FastAPI 接口，响应路径上到底发生了几次「转换」？`jsonable_encoder` 慢在哪？response_model 的二次校验什么时候是白付的？从 orjson 响应类到 `model_dump(mode="json")` 的优化阶梯怎么排？
 

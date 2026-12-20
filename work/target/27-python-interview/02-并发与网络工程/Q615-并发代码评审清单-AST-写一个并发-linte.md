@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q615 · 并发代码评审清单：AST 写一个并发 linter
 
-> 难度：★★★★ | 标签：code review, AST, 静态检查
+> 难度：★★★★ | 标签：code review, AST，静态检查
 
 **问**：review 并发代码时你按什么清单看？能不能把部分检查自动化？
 
@@ -105,7 +105,7 @@ if __name__ == "__main__":
     print("人工清单补充项: 锁顺序 / 临界区完整性 / CancelledError 不得吞掉")
 ```
 
-**追问**：1) 为什么「裸 except 吞 CancelledError」值得进 linter?async 任务里 `except Exception` 捕不到 CancelledError(它继承 BaseException)是对的，但 `except BaseException` 或裸 except 会吞取消，任务杀不死，这类模式静态可查，危害极大。2) 并发 linter 的检查面？裸 except、time.sleep in async def、create_task 不持引用（启发式）、锁内 await、阻塞调用进循环；AST 检查的边界：跨文件调用链查不到，靠约定+评审。3) 规则的落地？ruff 自定义规则或项目 lint(Q511);每条规则给修复建议；误报高的降为 warning。4) 生产陷阱？linter 只匹配 time.sleep 这一种写法，会漏 from-import 别名与间接引用；规则太严被绕过；静态检查替代不了压测(Q608)。
+**追问**：1) 为什么「裸 except 吞 CancelledError」值得进 linter?async 任务里 `except Exception` 捕不到 CancelledError(它继承 BaseException)是对的，但 `except BaseException` 或裸 except 会吞取消，任务杀不死，这类模式静态可查，危害极大。2) 并发 linter 的检查面？裸 except、time.sleep in async def、create_task 不持引用（启发式）、锁内 await、阻塞调用进循环；AST 检查的边界：跨文件调用链查不到，靠约定+评审。3) 规则的落地？ruff 自定义规则或项目 lint(Q511)；每条规则给修复建议；误报高的降为 warning。4) 生产陷阱？linter 只匹配 time.sleep 这一种写法，会漏 from-import 别名与间接引用；规则太严被绕过；静态检查替代不了压测(Q608)。
 
 ## 背诵要点
 

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：SQLAlchemy 的 Core 和 ORM 有什么区别？什么时候选 Core?
 
-**答**：Core 是「SQL 表达式语言」，围绕 Table 对象构造 SQL,所见即所得、开销小、可控性强，适合批量处理、报表和性能敏感场景；ORM 在其上叠加对象关系映射与 Unit of Work,适合业务建模。2.x 统一了 API:用 `Engine` + `Connection` + `select()/insert()` 表达式，执行时通过 `connection.execute()`。
+**答**：Core 是「SQL 表达式语言」，围绕 Table 对象构造 SQL，所见即所得、开销小、可控性强，适合批量处理、报表和性能敏感场景；ORM 在其上叠加对象关系映射与 Unit of Work，适合业务建模。2.x 统一了 API:用 `Engine` + `Connection` + `select()/insert()` 表达式，执行时通过 `connection.execute()`。
 
 ```python
 # file: code/04_数据库与缓存/q159_sqlalchemy_core.py

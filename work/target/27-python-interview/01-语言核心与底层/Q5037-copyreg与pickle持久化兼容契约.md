@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5037 · copyreg 与 pickle 的长期持久化兼容契约
 
-> 难度：★★★★ | 标签：pickle, copyreg, 兼容性，事故复盘
+> 难度：★★★★ | 标签：pickle, copyreg，兼容性，事故复盘
 
 **问**：用 pickle 做长期持久化（落盘/进缓存）为什么会在半年后爆炸？`copyreg`（`__reduce__`/`__getstate__`）如何建立兼容契约？类改名、字段增删分别怎么处理？
 

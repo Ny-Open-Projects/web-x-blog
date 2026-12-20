@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2416 · urllib opener 链定制：代理豁免与重定向闸门
 
-> 难度：★★★ | 标签：urllib, opener, 重定向
+> 难度：★★★ | 标签：urllib, opener，重定向
 
 **问**：build_opener 的 Handler 链怎么定制出「不走环境代理、重定向受限」的客户端？
 
@@ -16,9 +16,9 @@ type: 面试题
 
 - 实测代理豁免：把 http_proxy 指到没人监听的死端口，默认 urlopen 报 URLError，带 ProxyHandler({}) 的 opener 照常 200；
 
-- 实测限跳数：自定义 Handler 维护 hop_count,超过两跳抛 TooManyRedirects,自环重定向在第三次被斩断，服务端实测恰好收到三次 /loop;
+- 实测限跳数：自定义 Handler 维护 hop_count，超过两跳抛 TooManyRedirects，自环重定向在第三次被斩断，服务端实测恰好收到三次 /loop;
 
-- 实测跨站防线：比较新旧 URL 的 scheme 与 netloc,跨站重定向直接拒绝，防 open redirect 滥用；
+- 实测跨站防线：比较新旧 URL 的 scheme 与 netloc，跨站重定向直接拒绝，防 open redirect 滥用；
 
 - 计数长在 Request 对象上随重定向旅行，这是 urllib 的惯用挂载点。
 
@@ -171,7 +171,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) 为什么每个网络演示都要 ProxyHandler({})?CI 与开发者机器常配 http_proxy,不豁免的话回环请求会被代理截走，测试结果由代理决定。2) 重定向时 POST 会怎样？urllib 对 301/302 改写为 GET,业务上依赖方法保持的跳转要单独处理 307/308。3) ProxyHandler({}) 与环境代理的完整交互？urllib 默认 getproxies() 读环境(HTTP_PROXY/NO_PROXY,Q697);ProxyHandler({}) 显式空代理顶掉环境；CI 与开发者机器常配代理，回环请求被截走=「测试结果由代理决定」，「每个网络演示都豁免代理」是测试卫生。4) 重定向闸门的定制点？HTTPRedirectHandler 子类：redirect_request 里检查跳数/跨站（比较 scheme+netloc）,拒绝时返回 None(urllib 抛 HTTPError);计数挂在 Request 对象随跳转旅行，「把跟随权收回来」是 SSRF 防线的客户端侧。5) 生产陷阱？不豁免代理（CI 挂在代理上）;跨站重定向跟随（凭据泄露 Q1598）;POST 被 301/302 改 GET(丢 body,要 307/308);跳数无上限（自环吊死）;open redirect 只在服务端防（客户端也要闸门）。
+**追问**：1) 为什么每个网络演示都要 ProxyHandler({})?CI 与开发者机器常配 http_proxy，不豁免的话回环请求会被代理截走，测试结果由代理决定。2) 重定向时 POST 会怎样？urllib 对 301/302 改写为 GET，业务上依赖方法保持的跳转要单独处理 307/308。3) ProxyHandler({}) 与环境代理的完整交互？urllib 默认 getproxies() 读环境(HTTP_PROXY/NO_PROXY,Q697);ProxyHandler({}) 显式空代理顶掉环境；CI 与开发者机器常配代理，回环请求被截走=「测试结果由代理决定」，「每个网络演示都豁免代理」是测试卫生。4) 重定向闸门的定制点？HTTPRedirectHandler 子类：redirect_request 里检查跳数/跨站（比较 scheme+netloc）,拒绝时返回 None(urllib 抛 HTTPError)；计数挂在 Request 对象随跳转旅行，「把跟随权收回来」是 SSRF 防线的客户端侧。5) 生产陷阱？不豁免代理（CI 挂在代理上）；跨站重定向跟随（凭据泄露 Q1598）;POST 被 301/302 改 GET(丢 body，要 307/308)；跳数无上限（自环吊死）;open redirect 只在服务端防（客户端也要闸门）。
 
 ```mermaid
 flowchart TD

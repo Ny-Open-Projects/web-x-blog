@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q981 · 排行榜： zset 的正确打开方式
 
-> 难度：★★★☆ | 标签：zset, 排行榜
+> 难度：★★★☆ | 标签：zset，排行榜
 
 **问**：实时排行榜用 zset 怎么实现？并列名次与分页翻页怎么处理？
 
-**答**：ZADD 更新分数、ZINCRBY 累加、ZREVRANGE/ZREVRANK 取名次、ZRANGE 按名次分页，全是 O(logN)。两个工程细节：一、并列，同分时业务通常要求「先达成者靠前」，把 score 拼成 `主分 * 1e10 + (MAX_TS - 达成时间戳)`,或 score 存主分、member 用 (主分， ts, id) 编码，保证确定序；二、深排名翻页用 `ZRANGEBYSCORE (max, min) LIMIT offset count` 以分数为游标，避免按 index 大偏移；三、亿级用户全量榜不可行，只维护 TopN(如前 1 万),其余用户排名走「分数区间统计 ZCOUNT + 我的分数」推导名次段。更新频率极高时考虑本地聚合 + 批量刷 zset。
+**答**：ZADD 更新分数、ZINCRBY 累加、ZREVRANGE/ZREVRANK 取名次、ZRANGE 按名次分页，全是 O(logN)。两个工程细节：一、并列，同分时业务通常要求「先达成者靠前」，把 score 拼成 `主分 * 1e10 + (MAX_TS - 达成时间戳)`,或 score 存主分、member 用 (主分， ts, id) 编码，保证确定序；二、深排名翻页用 `ZRANGEBYSCORE (max, min) LIMIT offset count` 以分数为游标，避免按 index 大偏移；三、亿级用户全量榜不可行，只维护 TopN(如前 1 万)，其余用户排名走「分数区间统计 ZCOUNT + 我的分数」推导名次段。更新频率极高时考虑本地聚合 + 批量刷 zset。
 
 ```python
 # file: code/04_数据库与缓存/q981_leaderboard.py

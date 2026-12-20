@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q346 · Parquet 格式的优势
 
-> 难度：★★★ | 标签：parquet, 存储
+> 难度：★★★ | 标签：parquet，存储
 
 **问**：为什么数仓和分析场景偏爱 Parquet 而不是 CSV?列出关键技术优势。
 
-**答**：Parquet 是列式存储 + 自描述 schema 的二进制格式。优势：①列式读取，查几列只解压几列，配合谓词下推和 row group 统计信息可跳过无关数据块；②内置压缩（通常比 CSV 小 5-10 倍）与编码(RLE/dictionary);③保留类型信息(int64/datetime/decimal),不存在 CSV 的类型解析歧义；④生态通用，Spark/DuckDB/Polars/pandas 直接读写。工程建议：分析型中间数据一律 parquet,CSV 只留给对外交付；大表按分区键（如 date）写分区目录。
+**答**：Parquet 是列式存储 + 自描述 schema 的二进制格式。优势：①列式读取，查几列只解压几列，配合谓词下推和 row group 统计信息可跳过无关数据块；②内置压缩（通常比 CSV 小 5-10 倍）与编码(RLE/dictionary);③保留类型信息(int64/datetime/decimal)，不存在 CSV 的类型解析歧义；④生态通用，Spark/DuckDB/Polars/pandas 直接读写。工程建议：分析型中间数据一律 parquet,CSV 只留给对外交付；大表按分区键（如 date）写分区目录。
 
 ```python
 # file: code/05_数据分析与工程化/q346_parquet_advantage.py

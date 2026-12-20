@@ -10,7 +10,7 @@ type: 面试题
 
 > 难度：★★★ | 标签：MySQL, EXPLAIN
 
-**问**：拿到一条慢 SQL,你会重点看 EXPLAIN 输出的哪些字段？
+**问**：拿到一条慢 SQL，你会重点看 EXPLAIN 输出的哪些字段？
 
 **答**：重点看 type(访问类型，至少到 range,ALL 表示全表扫描)、key 与 key_len(实际用的索引及长度)、rows(预估扫描行数)、Extra（Using index 好，Using filesort / Using temporary 坏）。分析路径：先看 type 和 rows 定位是否全表，再看 key_len 判断联合索引用了几列，最后依据 Extra 决定加索引还是改写 SQL。
 

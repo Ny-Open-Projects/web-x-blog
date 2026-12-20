@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5522 · asyncio.Queue.shutdown()：3.13 把关停协议内置化
 
-> 难度：★★★☆ | 标签：3.13, asyncio.Queue, 优雅关闭
+> 难度：★★★☆ | 标签：3.13, asyncio.Queue，优雅关闭
 
 **问**：3.13 之前「关闭一个 asyncio.Queue」要靠什么约定？新 API `Queue.shutdown()` 的精确语义是什么，存量消息还取得到吗？`put` 和 `get` 各抛什么？它解决了哨兵方案的哪三类缺陷？
 

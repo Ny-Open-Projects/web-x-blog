@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q802 · 时区处理：USE_TZ 与 aware datetime
 
-> 难度：★★★★ | 标签：Django, 时区
+> 难度：★★★★ | 标签：Django，时区
 
 **问**：USE_TZ=True 之后，数据库存的是什么？naive 和 aware 混用会出什么事？
 
@@ -56,7 +56,7 @@ except TypeError as e:
 
 **追问**：
 - 为什么坚持全 UTC 存储？单一时区真相源，多时区展示与跨区计算不歧义，夏令时切换不出重复/缺失时段。
-- 前端只传日期不带时区怎么办？约定按用户时区解释并服务端 make_aware,别存 naive,边界（生日这类纯日期）用 DateField。
+- 前端只传日期不带时区怎么办？约定按用户时区解释并服务端 make_aware，别存 naive，边界（生日这类纯日期）用 DateField。
 
 ## 背诵要点
 
@@ -69,4 +69,4 @@ except TypeError as e:
 - 为什么坚持全 UTC 存储？
   提示：单一时区真相源，多时区展示与跨区计算不歧义，夏令时切换不出重复/缺失时段。
 - 前端只传日期不带时区怎么办？
-  提示：约定按用户时区解释并服务端 make_aware,别存 naive,边界（生日这类纯日期）用 DateField。
+  提示：约定按用户时区解释并服务端 make_aware，别存 naive，边界（生日这类纯日期）用 DateField。

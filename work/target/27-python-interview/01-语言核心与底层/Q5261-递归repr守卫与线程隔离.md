@@ -6,7 +6,7 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5261 · 递归 __repr__ 的守卫：reprlib.recursive_repr 的线程隔离与 fillvalue
+### Q5261 · 递归 `__repr__` 的守卫：reprlib.recursive_repr 的线程隔离与 fillvalue
 
 难度：P6 ｜ 标签：repr、recursive_repr、递归、线程隔离、日志、调试
 

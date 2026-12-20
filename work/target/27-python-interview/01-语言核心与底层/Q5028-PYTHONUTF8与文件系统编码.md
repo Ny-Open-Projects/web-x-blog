@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5028 · PYTHONUTF8 与文件系统编码：容器里的编码事故
 
-> 难度：★★★☆ | 标签：编码， PEP 540, 部署
+> 难度：★★★☆ | 标签：编码， PEP 540，部署
 
 **问**：同一个脚本，开发机（macOS）跑得好好的，进容器（`LANG=C`）就 `UnicodeEncodeError: 'ascii' codec can't encode`。根因链是什么？`PYTHONUTF8=1`、PEP 538 强制转换、显式 encoding 三道防线分别管什么？文件系统编码的 surrogateescape 又是怎么回事？
 

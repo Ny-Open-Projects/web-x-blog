@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2662 · imap_unordered 的完成序实测：先跑完的先回来
 
-> 难度：★★★ | 标签：imap_unordered, 完成序，长尾
+> 难度：★★★ | 标签：imap_unordered，完成序，长尾
 
 **问**：12 个任务里 0 号要跑 1 秒，其余只要 50 毫秒，imap 和 imap_unordered 的交付差别有多大？
 
@@ -72,7 +72,7 @@ if __name__ == "__main__":
     print("unordered 期间快结果已陆续交付, 长尾只在最后收一次")
 ```
 
-**追问**：1) chunksize 对 imap_unordered 有影响吗？有，chunk 大会把多个任务绑给一个 worker,完成序被块内顺序拉平。2) 什么时候必须用 imap?结果之间有顺序依赖（比如按序写文件）时，乱序反而制造额外排序成本。3) 底层机制：完成序从哪来？池的任务处理线程从结果队列收到谁就先交付谁，imap_unordered 不按提交序重排；imap 则维护索引压着 0 号等齐；worker 的执行分配仍按 chunk 走，所以 unordered 只是交付层乱序，不是并行度提升。4) 生产陷阱？假设第 i 个输出对应第 i 个输入，错位事故（任务必须自带编号）;轻任务用默认 chunksize,长尾被块内顺序掩盖；把 unordered 当成「更快」，总耗时其实与 imap 相同。
+**追问**：1) chunksize 对 imap_unordered 有影响吗？有，chunk 大会把多个任务绑给一个 worker，完成序被块内顺序拉平。2) 什么时候必须用 imap?结果之间有顺序依赖（比如按序写文件）时，乱序反而制造额外排序成本。3) 底层机制：完成序从哪来？池的任务处理线程从结果队列收到谁就先交付谁，imap_unordered 不按提交序重排；imap 则维护索引压着 0 号等齐；worker 的执行分配仍按 chunk 走，所以 unordered 只是交付层乱序，不是并行度提升。4) 生产陷阱？假设第 i 个输出对应第 i 个输入，错位事故（任务必须自带编号）；轻任务用默认 chunksize，长尾被块内顺序掩盖；把 unordered 当成「更快」，总耗时其实与 imap 相同。
 
 ```mermaid
 flowchart LR

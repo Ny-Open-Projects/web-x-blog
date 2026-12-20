@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q963 · 批量更新： CASE WHEN 与 executemany 对比
 
-> 难度：★★★☆ | 标签：SQLAlchemy, 批量
+> 难度：★★★☆ | 标签：SQLAlchemy，批量
 
 **问**：一次更新 5000 个商品的价格，逐条 UPDATE、executemany、CASE WHEN 三种写法怎么选？
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q119 · Flask 请求钩子 before/after_request
 
-> 难度：★★☆ | 标签：Flask, 钩子
+> 难度：★★☆ | 标签：Flask，钩子
 
 **问**：Flask 的四个请求钩子分别在什么时机执行？有什么典型用途？
 
@@ -53,7 +53,7 @@ if __name__ == '__main__':
 **追问**：
 - before_request 返回非 None 会怎样？短路：该返回值直接作为响应，后续 before_request 与视图不执行；可用于维护窗口拦截。
 - after_request 在视图抛异常时还执行吗？不执行（走异常路径）,teardown_request 才执行；要处理异常响应要用 errorhandler。
-- 数据库会话的清理放哪个钩子？teardown_appcontext,它在应用上下文弹出时必定执行，无论成功异常；放 after_request 会漏异常路径。
+- 数据库会话的清理放哪个钩子？teardown_appcontext，它在应用上下文弹出时必定执行，无论成功异常；放 after_request 会漏异常路径。
 
 ## 背诵要点
 

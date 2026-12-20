@@ -80,5 +80,5 @@ print("total_ordering:", Score(1) <= Score(2), Score(3) > Score(1))
 - `==` 回落 identity，`!=` 默认自动取反 `__eq__`；total_ordering 从 eq+lt 补全但多一层调用。
 
 ## 复盘追问
-- 代码评审中如何一眼识别「__eq__ 返回 False 应为 NotImplemented」的隐患？用什么测试用例暴露？
+- 代码评审中如何一眼识别「`__eq__` 返回 False 应为 NotImplemented」的隐患？用什么测试用例暴露？
 - 排序稳定性依赖 `__lt__`，如果比较函数有浮点 NaN 会发生什么？

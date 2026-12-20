@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q798 · 事务边界：on_commit 再发任务
 
-> 难度：★★★★ | 标签：Django, Celery, 事务
+> 难度：★★★★ | 标签：Django, Celery，事务
 
 **问**：atomic 里 create 完就 delay 发邮件，为什么会出现「邮件发了记录却没有」？怎么修？
 
-**答**：`delay` 立即投递，但事务**尚未提交**;若事务随后回滚，worker 却已经拿着不存在的数据干活，幽灵消息。修复：`transaction.on_commit(lambda: task.delay(...))`,把投递挂到**提交成功之后**,回滚则不投递。它解决的是「数据库状态与外部副作用的一致性」方向；反方向（worker 先成功、提交失败）要靠下游幂等兜底。测试里 `TestCase` 包事务导致 on_commit 不触发，要用 `captureOnCommitCallbacks` 或 TransactionTestCase。
+**答**：`delay` 立即投递，但事务**尚未提交**；若事务随后回滚，worker 却已经拿着不存在的数据干活，幽灵消息。修复：`transaction.on_commit(lambda: task.delay(...))`,把投递挂到**提交成功之后**,回滚则不投递。它解决的是「数据库状态与外部副作用的一致性」方向；反方向（worker 先成功、提交失败）要靠下游幂等兜底。测试里 `TestCase` 包事务导致 on_commit 不触发，要用 `captureOnCommitCallbacks` 或 TransactionTestCase。
 
 ```mermaid
 sequenceDiagram

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2343 · bytes 与 str 的比较：两个不相通的世界
 
-> 难度：★★☆☆☆ | 标签：bytes, str, 编码
+> 难度：★★☆☆☆ | 标签：bytes, str，编码
 
 **问**：b"abc" 和 "abc" 相等吗？为什么 bytes 能当 dict key 却取不到 str 存的值？
 
@@ -46,7 +46,7 @@ if __name__ == "__main__":
         print("in 跨类型:", exc)
 ```
 
-**追问**：1) 那 `b"abc" == b"abc"` 的比较成本是 O(1) 吗？不是，是逐字节的 O(n) 最坏比较，先比长度；与 str 一样，等值检查在长字节串上并不免费。2) 两个世界的隔离规则？bytes/str 之间 == 直接 False、不转换；拼接/切片/比较各自成体系；桥梁只有 encode/decode 一次转换，边界处理 errors 策略(Q1541)。3) 混用的典型报错？TypeError: can't concat str to bytes;UnicodeDecodeError 在 decode 边界；f-string 混两者产生 b'...' 文本。4) 生产陷阱？网络/文件层混用 bytes 与 str;在边界重复 encode/decode;按 str 假设切片（bytes 切片还是 bytes,len 是字节数不是字符数）。
+**追问**：1) 那 `b"abc" == b"abc"` 的比较成本是 O(1) 吗？不是，是逐字节的 O(n) 最坏比较，先比长度；与 str 一样，等值检查在长字节串上并不免费。2) 两个世界的隔离规则？bytes/str 之间 == 直接 False、不转换；拼接/切片/比较各自成体系；桥梁只有 encode/decode 一次转换，边界处理 errors 策略(Q1541)。3) 混用的典型报错？TypeError: can't concat str to bytes;UnicodeDecodeError 在 decode 边界；f-string 混两者产生 b'...' 文本。4) 生产陷阱？网络/文件层混用 bytes 与 str；在边界重复 encode/decode；按 str 假设切片（bytes 切片还是 bytes,len 是字节数不是字符数）。
 
 ## 背诵要点
 - bytes 与 str 是两种独立类型，相等比较跨类型返回 False 而不报错（大小比较则抛 TypeError），`b"\xe4\xb8\xad" == "中"` 永远是 False，`==` 跨类型直接判不等，不做任何隐式解码；哈希遵循同一套字节/码点口径，bytes 与其编码结果哈希不同，放进同一个 dict 是两个不同的键互取不到。

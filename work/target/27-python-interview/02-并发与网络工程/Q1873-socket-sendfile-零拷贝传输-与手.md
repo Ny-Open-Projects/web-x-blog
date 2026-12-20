@@ -8,15 +8,15 @@ type: 面试题
 
 ### Q1873 · socket.sendfile 零拷贝传输：与手工 sendall 循环对照
 
-> 难度：★★★ | 标签：sendfile, 零拷贝，性能
+> 难度：★★★ | 标签：sendfile，零拷贝，性能
 
 **问**：发大文件为什么推荐 socket.sendfile 而不是 read 后 sendall?
 
 **答**：手工循环要把文件数据从内核页缓存拷到用户缓冲，再从用户缓冲拷进 socket 缓冲，两次拷贝加两次上下文切换；sendfile 把数据从页缓存直接推进 socket 缓冲，绕过用户态，这就是零拷贝。
 
-- Python 的 socket.sendfile(f) 内部走 os.sendfile,返回已发送字节数，失败时记住偏移量支持续传；
+- Python 的 socket.sendfile(f) 内部走 os.sendfile，返回已发送字节数，失败时记住偏移量支持续传；
 
-- 不变式实验：两种方式各发 256KB,服务端收到的字节必须与源文件完全一致，零拷贝优化不许改变结果；
+- 不变式实验：两种方式各发 256KB，服务端收到的字节必须与源文件完全一致，零拷贝优化不许改变结果；
 
 - 回环加小文件测不出吞吐差，差距在大文件、高并发、跨机网络下才显性化，但 syscall 次数与用户态内存占用的节约是结构性的。
 
@@ -138,7 +138,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) sendfile 能配合 TLS 吗？不能直发，TLS 要在用户态加密，数据必须过用户态，openSSL 路径上 sendfile 失效；加密传输用 sendall 或让内核 TLS(kTLS)接管。2) sendfile 的「结构性收益」具体在哪几个账上？syscall 次数（read+send 循环→单次 sendfile,可 offset 推进）、用户态内存（数据不过用户缓冲，GC 零参与）、上下文切换（减少）;吞吐差在「大文件+高并发+跨机」显性化，回环小文件测不出是常态（Q1873 原问）。3) 续传与部分发送怎么处理？sendfile 返回已发字节数（可能小于请求，socket 缓冲满）,循环推进 offset;socket.sendfile 记录 offset 失败可续传；非阻塞 socket 上 BlockingIOError 要重试（Q660 的边界清单）。4) 生产陷阱？TLS 场景仍想 sendfile(失效，见原问);管道/非 regular file 输入（报错）;对端断开未处理(ConnectionResetError);把 sendfile 当「零拷贝=零成本」（页缓存未命中仍有磁盘 IO）;手工循环版被当作「等价实现」做基准（漏了 syscall 账）。
+**追问**：1) sendfile 能配合 TLS 吗？不能直发，TLS 要在用户态加密，数据必须过用户态，openSSL 路径上 sendfile 失效；加密传输用 sendall 或让内核 TLS(kTLS)接管。2) sendfile 的「结构性收益」具体在哪几个账上？syscall 次数（read+send 循环→单次 sendfile，可 offset 推进）、用户态内存（数据不过用户缓冲，GC 零参与）、上下文切换（减少）；吞吐差在「大文件+高并发+跨机」显性化，回环小文件测不出是常态（Q1873 原问）。3) 续传与部分发送怎么处理？sendfile 返回已发字节数（可能小于请求，socket 缓冲满）,循环推进 offset;socket.sendfile 记录 offset 失败可续传；非阻塞 socket 上 BlockingIOError 要重试（Q660 的边界清单）。4) 生产陷阱？TLS 场景仍想 sendfile(失效，见原问)；管道/非 regular file 输入（报错）；对端断开未处理(ConnectionResetError)；把 sendfile 当「零拷贝=零成本」（页缓存未命中仍有磁盘 IO）；手工循环版被当作「等价实现」做基准（漏了 syscall 账）。
 
 ```mermaid
 flowchart TD
@@ -156,10 +156,10 @@ flowchart TD
 ## 背诵要点
 
 - 手工 read+sendall 循环要经历页缓存→用户缓冲→socket 缓冲两次拷贝加两次上下文切换；socket.sendfile 走 os.sendfile 从页缓存直接推进 socket 缓冲，绕过用户态即零拷贝。
-- 不变式：两种方式传输的字节必须与源文件完全一致；sendfile 返回已发送字节数且记录 offset,失败可续传，非阻塞下 BlockingIOError 要重试。
+- 不变式：两种方式传输的字节必须与源文件完全一致；sendfile 返回已发送字节数且记录 offset，失败可续传，非阻塞下 BlockingIOError 要重试。
 - 回环+小文件测不出吞吐差，收益在「大文件+高并发+跨机」下显性化，但 syscall 次数与用户态内存占用的节约是结构性的；TLS 要在用户态加密所以 sendfile 失效，需 kTLS 接管。
 
 ## 复盘追问
 
 - sendfile 能配合 TLS 吗？（不能直发，加密必须过用户态，要么 sendall 要么内核 TLS/kTLS）
-- 「结构性收益」具体记在哪几本账上？（syscall 次数、用户态内存/GC 零参与、上下文切换；页缓存未命中仍有磁盘 IO,零拷贝≠零成本）
+- 「结构性收益」具体记在哪几本账上？（syscall 次数、用户态内存/GC 零参与、上下文切换；页缓存未命中仍有磁盘 IO，零拷贝≠零成本）

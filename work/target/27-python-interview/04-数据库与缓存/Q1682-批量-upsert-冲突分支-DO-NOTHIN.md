@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：一批价格数据导入，已存在的不覆盖、降价才覆盖，一条语句能做到吗？
 
-**答**：做不到「一条语句两种动作」，一条 INSERT 只能挂一个 ON CONFLICT 动作，正确做法是拆成两条：新套装 DO NOTHING,更新套 DO UPDATE 加 WHERE 条件，让冲突更新只在满足业务条件（如降价）时生效，excluded 引用待插入的新值与表内旧值比较。SQLite 有个语法陷阱：INSERT 的数据源是 SELECT 时必须在 SELECT 里写 WHERE true,否则解析器会把 ON 当成 JOIN 条件报语法错。rowcount 只统计实际变更行，幂等重跑时它自然归零，可以直接当「本次生效行数」用。
+**答**：做不到「一条语句两种动作」，一条 INSERT 只能挂一个 ON CONFLICT 动作，正确做法是拆成两条：新套装 DO NOTHING，更新套 DO UPDATE 加 WHERE 条件，让冲突更新只在满足业务条件（如降价）时生效，excluded 引用待插入的新值与表内旧值比较。SQLite 有个语法陷阱：INSERT 的数据源是 SELECT 时必须在 SELECT 里写 WHERE true，否则解析器会把 ON 当成 JOIN 条件报语法错。rowcount 只统计实际变更行，幂等重跑时它自然归零，可以直接当「本次生效行数」用。
 
 ```python
 # file: code/04_数据库与缓存/q1682_bulk_upsert_branch.py

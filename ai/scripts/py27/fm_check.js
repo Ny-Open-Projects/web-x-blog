@@ -45,7 +45,7 @@ for (const f of files) {
   types[r.type] = (types[r.type] || 0) + 1;
   const h3 = body.match(/^### (\S+) · (.*)$/m);
   if (!h3) err.push("正文缺 `### 编号 · 标题` 行");
-  else if (`[${h3[1]}] ${h3[2]}` !== r.title) err.push("H3 与 title 不一致");
+  else if (`[${h3[1]}] ${h3[2].replace(/`/g, "")}` !== r.title.replace(/`/g, "")) err.push("H3 与 title 不一致");
   if (/\{\{|\{%/.test(text) && r.disableNunjucks !== true) err.push("含 {{ 或 {% 但没有 disableNunjucks");
   // U+FFFD 在讲解码错误的卡里是正文要展示的字符（行内代码或「」里），只查裸露的
   if (text.replace(/`+[^`\n]*`+/g, "").replace(/「\uFFFD」/g, "").includes("\uFFFD")) {

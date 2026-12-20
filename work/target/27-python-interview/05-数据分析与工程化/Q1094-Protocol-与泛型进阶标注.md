@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：函数参数想要「任何有 close 方法的对象」，用基类太重，typing 怎么解？
 
-**答**：用 `Protocol`(结构化子类型，静态 duck typing):定义 `class Closer(Protocol): def close(self) -> None`,任何长出 close 方法的类都天然满足，无需继承；`@runtime_checkable` 还能配合 isinstance 做运行时检查。泛型用 `Generic[T]`/PEP 695 的 `class Box[T]` 让容器保住元素类型。组合价值：库代码面向 Protocol 编程，调用方零耦合；资源管理函数参数标注为 Protocol,测试里随手写的 fake 也能通过类型检查。
+**答**：用 `Protocol`(结构化子类型，静态 duck typing):定义 `class Closer(Protocol): def close(self) -> None`,任何长出 close 方法的类都天然满足，无需继承；`@runtime_checkable` 还能配合 isinstance 做运行时检查。泛型用 `Generic[T]`/PEP 695 的 `class Box[T]` 让容器保住元素类型。组合价值：库代码面向 Protocol 编程，调用方零耦合；资源管理函数参数标注为 Protocol，测试里随手写的 fake 也能通过类型检查。
 
 ```python
 # file: code/05_数据分析与工程化/q1094_protocol_generic.py

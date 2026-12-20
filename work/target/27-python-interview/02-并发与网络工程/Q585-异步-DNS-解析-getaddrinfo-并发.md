@@ -59,7 +59,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-**追问**：1) 为什么解析 IP 字面量也要小心？getaddrinfo 对 「127.0.0.1」走快速路径，但带端口号的字符串或非法字面量仍会走到解析分支；热路径上应显式用 `family` + 数值化预处理。2) 异步 DNS 的本质？asyncio 的 getaddrinfo 走线程池(run_in_executor),不是真异步；阻塞的是池线程不是循环，但池饱和会排队(Q599);真异步 DNS 要 aioredis 风格的专用解析库或 c-ares。3) 解析的工程优化？TTL 缓存结果；并发预解析（Q585 本题）;负缓存防解析风暴；上游 DNS 故障的降级（失败快、重试退避）。4) 生产陷阱？以为 getaddrinfo 不阻塞；DNS 慢导致连接超时链放大（配 deadline,Q1285）;每请求重复解析。
+**追问**：1) 为什么解析 IP 字面量也要小心？getaddrinfo 对 「127.0.0.1」走快速路径，但带端口号的字符串或非法字面量仍会走到解析分支；热路径上应显式用 `family` + 数值化预处理。2) 异步 DNS 的本质？asyncio 的 getaddrinfo 走线程池(run_in_executor)，不是真异步；阻塞的是池线程不是循环，但池饱和会排队(Q599)；真异步 DNS 要 aioredis 风格的专用解析库或 c-ares。3) 解析的工程优化？TTL 缓存结果；并发预解析（Q585 本题）；负缓存防解析风暴；上游 DNS 故障的降级（失败快、重试退避）。4) 生产陷阱？以为 getaddrinfo 不阻塞；DNS 慢导致连接超时链放大（配 deadline,Q1285）；每请求重复解析。
 
 ---
 

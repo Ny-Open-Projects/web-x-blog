@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q765 · annotate 与 Subquery/Exists 子查询
 
-> 难度：★★★★ | 标签：Django ORM, 查询
+> 难度：★★★★ | 标签：Django ORM，查询
 
 **问**：每个作者要带「作品数」和「最新作品名」，一次查询怎么做？
 
-**答**：聚合用 `annotate(Count("book"))` 一次 GROUP BY 搞定；「每行的最新关联值」用 `Subquery`:内层 QuerySet 通过 `OuterRef` 引用外层行，`values(...)[:1]` 限定单值。相比 join 整表再聚合，Subquery 走相关子查询，大表下更可控。EXISTS 判断用 `Exists()` 包子查询配 annotate 布尔列。注意 annotate 后的聚合值参与 filter 时要用 alias,避免隐式 HAVING 语义混乱。
+**答**：聚合用 `annotate(Count("book"))` 一次 GROUP BY 搞定；「每行的最新关联值」用 `Subquery`:内层 QuerySet 通过 `OuterRef` 引用外层行，`values(...)[:1]` 限定单值。相比 join 整表再聚合，Subquery 走相关子查询，大表下更可控。EXISTS 判断用 `Exists()` 包子查询配 annotate 布尔列。注意 annotate 后的聚合值参与 filter 时要用 alias，避免隐式 HAVING 语义混乱。
 
 ```python
 # file: code/03_Web后端开发/q765_annotate_subquery.py
@@ -63,7 +63,7 @@ print(list(qs.values("name", "book_count", "latest_title")))
 ## 背诵要点
 
 - 聚合用 `annotate(Count("book"))` 一次 GROUP BY 搞定；「每行的最新关联值」用 `Subquery`:内层 QuerySet 通过 `OuterRef` 引用外层行，`values(...)[:1]` 限定单值；EXISTS 判断用 `Exists()` 包子查询配 annotate 布尔列。
-- 相比 join 整表再聚合，Subquery 走相关子查询，大表下更可控；annotate 后的聚合值参与 filter 时要用 alias,避免隐式 HAVING 语义混乱。
+- 相比 join 整表再聚合，Subquery 走相关子查询，大表下更可控；annotate 后的聚合值参与 filter 时要用 alias，避免隐式 HAVING 语义混乱。
 - annotate 与 aggregate 的区别：annotate 给每行加计算列（分组到模型行）,aggregate 出单个汇总值字典；Subquery 一次只取一个值列，多列要写多个 Subquery。
 
 ## 复盘追问

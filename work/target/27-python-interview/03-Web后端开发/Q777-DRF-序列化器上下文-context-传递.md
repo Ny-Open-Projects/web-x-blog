@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q777 · DRF 序列化器上下文 context 传递
 
-> 难度：★★★☆ | 标签：DRF, 序列化器
+> 难度：★★★☆ | 标签：DRF，序列化器
 
 **问**：SerializerMethodField 里要用当前用户做判断，context 怎么传进来？视图到序列化器的默认上下文有什么？
 
@@ -70,4 +70,4 @@ print(out.data)
 - 序列化器嵌套时 context 会传给子序列化器吗？
   提示：会，context 沿嵌套传递；深度依赖 context 是可读性坏味道，及时收敛。
 - to_representation 里怎么拿请求用户？
-  提示：self.context["request"].user,但测试直调序列化器时必须手动给 context。
+  提示：self.context["request"].user，但测试直调序列化器时必须手动给 context。

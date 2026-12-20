@@ -37,7 +37,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- Pipe 和 Queue 怎么选？两点之间低延迟双向通信用 Pipe;多生产者多消费者、需要缓冲公平性用 Queue。
+- Pipe 和 Queue 怎么选？两点之间低延迟双向通信用 Pipe；多生产者多消费者、需要缓冲公平性用 Queue。
 - Pipe 同一端并发读写会怎样？数据流可能交错损坏，每个进程独占一端，或对该端加锁。
 - Connection 有什么独门能力？除了可 pickle 对象，还能经 reduction 直接传文件描述符，这是 Queue 做不到的。
 

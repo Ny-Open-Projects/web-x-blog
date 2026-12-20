@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5543 · 多进程 IPC 的 pickle 传输税成本账
 
-> 难度：★★★☆ | 标签：multiprocessing, pickle, 成本工程， IPC
+> 难度：★★★☆ | 标签：multiprocessing, pickle，成本工程， IPC
 
 **问**：多进程 worker 划分后吞吐不升反降。IPC 的「传输税」由哪几笔成本构成（序列化、拷贝、管道传输）？`multiprocessing.Pipe/Queue` 与 `shared_memory` 各自的适用边界怎么划？如何实测算清这笔账？
 

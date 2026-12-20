@@ -6,13 +6,13 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1820 · 相对导入的边界：__package__ 与 beyond top-level 解剖
+### Q1820 · 相对导入的边界：`__package__` 与 beyond top-level 解剖
 
-> 难度：★★★☆☆ | 标签：相对导入， __package__, 工程
+> 难度：★★★☆☆ | 标签：相对导入， `__package__`，工程
 
 **问**：Q484 讲了「no known parent package」，另一种报错 attempted relative import beyond top-level package 什么时候出现？两者怎么区分？
 
-**答**：相对导入按当前模块的 __package__ 逐级上跳解析，两类报错对应两种病灶：① __package__ 为空（脚本直跑、顶层模块），一级相对导入都解析不了，报 no known parent package;② __package__ 有值但层级不够（包内模块再往外跳一层，如包内写 from ...），跳出了自己的顶层，报 beyond top-level package。demo 在临时目录搭包树、子进程实测三种情形，并打印 __package__ 对照：顶层模块是空串、包本身是自己的名字、子模块是父包点名，这张对照表就是排查相对导入问题的第一现场。规范不变：入口脚本只用绝对导入，包内用相对导入表达包内依赖，包外安装为正式包(Q485)。
+**答**：相对导入按当前模块的 `__package__` 逐级上跳解析，两类报错对应两种病灶：① `__package__` 为空（脚本直跑、顶层模块），一级相对导入都解析不了，报 no known parent package;② `__package__` 有值但层级不够（包内模块再往外跳一层，如包内写 from ...），跳出了自己的顶层，报 beyond top-level package。demo 在临时目录搭包树、子进程实测三种情形，并打印 `__package__` 对照：顶层模块是空串、包本身是自己的名字、子模块是父包点名，这张对照表就是排查相对导入问题的第一现场。规范不变：入口脚本只用绝对导入，包内用相对导入表达包内依赖，包外安装为正式包(Q485)。
 
 ```python
 # file: code/01_语言核心与底层/q1820_relative_boundary.py
@@ -67,13 +67,13 @@ if __name__ == "__main__":
         print(p.stdout.strip() or p.stderr.strip().splitlines()[-1])
 ```
 
-**追问**：1) 为什么 -m 方式跑包内模块就没这些问题？-m 把包根放进 sys.path 并以完整点名加载，__package__ 正确，相对导入自然可用。2) beyond top-level 的机理？相对导入按 __package__ 逐级上溯；脚本模式 __package__ 为空，一层也上不去；`-m pkg.mod` 由 runpy 设置完整包路径(Q484)。3) main 双入口的处理？包提供 python -m pkg 入口（__main__.py 委托）,模块内的 __main__ 块用绝对导入或临时 sys.path 修补；测试统一从包根跑。4) 生产陷阱？cron/运维直接 `python pkg/mod.py`;IDE 运行配置用脚本路径跑包内模块；入口文件从「成员」变「脚本」后相对导入全断，排查看 __package__ 与 __file__。
+**追问**：1) 为什么 -m 方式跑包内模块就没这些问题？-m 把包根放进 sys.path 并以完整点名加载，`__package__` 正确，相对导入自然可用。2) beyond top-level 的机理？相对导入按 `__package__` 逐级上溯；脚本模式 `__package__` 为空，一层也上不去；`-m pkg.mod` 由 runpy 设置完整包路径(Q484)。3) main 双入口的处理？包提供 python -m pkg 入口（`__main__`.py 委托）,模块内的 `__main__` 块用绝对导入或临时 sys.path 修补；测试统一从包根跑。4) 生产陷阱？cron/运维直接 `python pkg/mod.py`;IDE 运行配置用脚本路径跑包内模块；入口文件从「成员」变「脚本」后相对导入全断，排查看 `__package__` 与 `__file__`。
 
 ## 背诵要点
-- 相对导入按当前模块的 __package__ 逐级上跳解析，两类报错对应两种病灶：__package__ 为空（脚本直跑、顶层模块）一级相对导入都解析不了，报 no known parent package；__package__ 有值但层级不够（包内模块再往外跳一层）报 beyond top-level package。
-- __package__ 对照表是排查第一现场：顶层模块是空串、包本身是自己的名字、子模块是父包点名；-m 方式由 runpy 设置完整包路径，__package__ 正确相对导入自然可用。
+- 相对导入按当前模块的 `__package__` 逐级上跳解析，两类报错对应两种病灶：`__package__` 为空（脚本直跑、顶层模块）一级相对导入都解析不了，报 no known parent package；`__package__` 有值但层级不够（包内模块再往外跳一层）报 beyond top-level package。
+- `__package__` 对照表是排查第一现场：顶层模块是空串、包本身是自己的名字、子模块是父包点名；-m 方式由 runpy 设置完整包路径，`__package__` 正确相对导入自然可用。
 - 规范不变：入口脚本只用绝对导入，包内用相对导入表达包内依赖，包外安装为正式包（Q485）；入口文件从「成员」变「脚本」后相对导入全断。
 
 ## 复盘追问
-- cron/运维直接 `python pkg/mod.py` 会怎样？（脚本模式 __package__ 为空，相对导入全断，包要提供 python -m pkg 入口）
-- 排查相对导入问题先看哪两个属性？（__package__ 与 __file__；IDE 运行配置用脚本路径跑包内模块也是常见踩坑源）
+- cron/运维直接 `python pkg/mod.py` 会怎样？（脚本模式 `__package__` 为空，相对导入全断，包要提供 python -m pkg 入口）
+- 排查相对导入问题先看哪两个属性？（`__package__` 与 `__file__`；IDE 运行配置用脚本路径跑包内模块也是常见踩坑源）

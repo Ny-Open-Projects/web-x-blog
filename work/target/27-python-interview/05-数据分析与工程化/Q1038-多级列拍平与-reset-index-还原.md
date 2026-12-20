@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1038 · 多级列拍平与 reset_index 还原
 
-> 难度：★★☆☆ | 标签：pandas, 透视
+> 难度：★★☆☆ | 标签：pandas，透视
 
 **问**：groupby 多函数聚合后列是双层结构，导出 Excel 前怎么拍平最稳？
 
-**答**：两层列拍平的标准写法是列表推导 `"|".join(map(str, col))`,把元组列名拼成 `amount|sum` 这样的单层字符串列；若只想去掉某一层用 `droplevel(0/1)`;行方向的多层索引用 `reset_index(level=...)` 选择性还原。导出前统一拍平是团队规范，因为 Excel、BI 工具和下游脚本大多不认嵌套表头；拍平时建议用下划线或竖线做分隔符并立刻 rename 成业务可读名。
+**答**：两层列拍平的标准写法是列表推导 `"|".join(map(str, col))`,把元组列名拼成 `amount|sum` 这样的单层字符串列；若只想去掉某一层用 `droplevel(0/1)`；行方向的多层索引用 `reset_index(level=...)` 选择性还原。导出前统一拍平是团队规范，因为 Excel、BI 工具和下游脚本大多不认嵌套表头；拍平时建议用下划线或竖线做分隔符并立刻 rename 成业务可读名。
 
 ```python
 # file: code/05_数据分析与工程化/q1038_flatten_columns.py

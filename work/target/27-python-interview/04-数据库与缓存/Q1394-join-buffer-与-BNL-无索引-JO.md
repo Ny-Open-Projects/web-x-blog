@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：JOIN 的关联列没索引会怎样？Block Nested Loop 和 Hash Join 怎么救？
 
-**答**：没索引时每行外表都要全扫一次内表，plain NLJ 的代价是 m×n 次比较。BNL 的救法是把外表按 join_buffer_size 分块装载，每块只扫一遍内表，比较次数降到 n×ceil(m/buffer);代价是内表要被反复扫。MySQL 8.0.18 起等值 JOIN 默认改用 Hash Join:对小侧建哈希表、大侧逐行探测，比较量从乘法降为加法，内存够就一次成活。共同结论：join buffer / hash 表都吃内存，不是越大越好；真正的根治仍然是被驱动表的关联列建索引，让优化器根本用不上这两条退路。
+**答**：没索引时每行外表都要全扫一次内表，plain NLJ 的代价是 m×n 次比较。BNL 的救法是把外表按 join_buffer_size 分块装载，每块只扫一遍内表，比较次数降到 n×ceil(m/buffer)；代价是内表要被反复扫。MySQL 8.0.18 起等值 JOIN 默认改用 Hash Join:对小侧建哈希表、大侧逐行探测，比较量从乘法降为加法，内存够就一次成活。共同结论：join buffer / hash 表都吃内存，不是越大越好；真正的根治仍然是被驱动表的关联列建索引，让优化器根本用不上这两条退路。
 
 ```python
 # file: code/04_数据库与缓存/q1394_join_buffer.py

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2043 · 新旧索引对拍门禁：查询级 diff 与切换决策
 
-> 难度：★★★☆ | 标签：RAG, 索引，发布
+> 难度：★★★☆ | 标签：RAG，索引，发布
 
 **问**：索引重建完了，你怎么敢把流量切过去？
 
-**答**：不敢直接切，先对拍。新旧索引并行服务同一批 golden 查询，按查询级 diff 分类：结果完全一致的计入 same,不一致的再看新结果，期望文档还在但文案变了算 changed,期望文档消失算 regressed。切换门禁是硬规则：有 regressed 就拦住，changed 要逐条确认是预期改进。演示里三同一变更，放行；把退货文档改成不含检索词的文案，门禁立刻报回归拦下。对拍报告留档，切换决策从信心变成证据。
+**答**：不敢直接切，先对拍。新旧索引并行服务同一批 golden 查询，按查询级 diff 分类：结果完全一致的计入 same，不一致的再看新结果，期望文档还在但文案变了算 changed，期望文档消失算 regressed。切换门禁是硬规则：有 regressed 就拦住，changed 要逐条确认是预期改进。演示里三同一变更，放行；把退货文档改成不含检索词的文案，门禁立刻报回归拦下。对拍报告留档，切换决策从信心变成证据。
 
 ```python
 # file: code/06_Agent与LLM及系统设计/q2043_index_canary.py
@@ -97,7 +97,7 @@ graph TD
 
 ## 背诵要点
 
-- 新旧索引并行服务同一批 golden,查询级 diff 分 same/changed/regressed;门禁硬规则：有 regressed 就拦，changed 逐条确认。
+- 新旧索引并行服务同一批 golden，查询级 diff 分 same/changed/regressed；门禁硬规则：有 regressed 就拦，changed 逐条确认。
 - regressed 是旧索引命中期望文档、新索引没命中；search 按词交集打分取 top-k,switch_allowed 取决于有无 regressed。
 - 易错点：golden 只保底线，切流前抽线上真实查询做影子对拍覆盖长尾；changed 扎堆通常说明分块或语料动了大结构。
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q6075 · Pydantic v2 嵌套模型校验的成本与按需校验策略
 
-> 难度：★★★★ | 标签：成本工程， Pydantic v2, 校验
+> 难度：★★★★ | 标签：成本工程， Pydantic v2，校验
 
 **问**：一个导入接口传 5 万条嵌套记录，Pydantic v2 校验一次 800ms，CPU 打满。v2 的 Rust 核心（pydantic-core）快在哪、嵌套模型的成本结构是什么？`model_construct`/`TypeAdapter`/`skip_validation`/批量 `RootModel` 各自省在哪一步、什么时候能用什么时候会埋雷？为什么「校验一次」和「序列化一次」成本差距很大？
 
-**答**：结论：pydantic-core 是 Rust 实现的**单遍 schema 编译执行器**：模型类定义时 schema 编译成 Rust 端验证器，`model_validate` 一次走完「类型检查+转换+约束」，比 v1 的 Python 递归快 5-50 倍，但复杂度仍在**嵌套结构展开**：`List[Item]` 里 Item 又嵌 `List[Sub]`，每层都要「建 Python 对象 + 子验证器调用」，5 万条 × 每条 10 字段 ≈ 百万次对象构造，Python 对象分配（不是校验本身）成为大头。成本分层与工具箱：a) `Model.model_construct(**data)`（v1 的 construct）**跳过全部校验**直接 `__init__` 建对象，适合「上游已可信」（内部服务、已校验过的存储回读），埋雷点：脏数据原样进内存，配合可信边界的注释使用；b) `TypeAdapter(list[Item]).validate_python(raw)` 比「逐条 Item(**x)」快，TypeAdapter 针对列表整体编译一次 Rust schema，减少每条的进入/退出开销，嵌套层级越多收益越大；c) `model_config` 的 `validate_assignment=False`（默认）避免每次赋值重校验，开了 validate_assignment 的模型在热循环里赋值就是每次全字段校验（Q6003 矩阵的深水区）；d) 字段级 `SkipValidation` 注解跳过单个字段；e) 真正大批量导入的正确架构是**流式 + 分批**：`RootModel[list[Item]]` 一次校验一批（如 1000 条），把 800ms 拆成无毛刺的批次，同时限制单批内存。取舍：校验（入口不可信，必须全量）与转换/序列化（出口可控，可精简）成本不同，`model_dump` 有 `mode='json'` 与 `exclude_defaults` 等裁剪项，序列化成本通常只有校验的 1/3-1/5，别在出口重复校验。
+**答**：结论：pydantic-core 是 Rust 实现的**单遍 schema 编译执行器**：模型类定义时 schema 编译成 Rust 端验证器，`model_validate` 一次走完「类型检查+转换+约束」，比 v1 的 Python 递归快 5-50 倍，但复杂度仍在**嵌套结构展开**：`List[Item]` 里 Item 又嵌 `List[Sub]`，每层都要「建 Python 对象 + 子验证器调用」，5 万条 × 每条 10 字段 ≈ 百万次对象构造，Python 对象分配（不是校验本身）成为大头。成本分层与工具箱：a) `Model.model_construct(**data)`（v1 的 construct）**跳过全部校验**直接 `__init__` 建对象，适合「上游已可信」（内部服务、已校验过的存储回读），埋雷点：脏数据原样进内存，配合可信边界的注释使用；b) `TypeAdapter(list[Item]).validate_python(raw)` 比「逐条 Item(`**x`)」快，TypeAdapter 针对列表整体编译一次 Rust schema，减少每条的进入/退出开销，嵌套层级越多收益越大；c) `model_config` 的 `validate_assignment=False`（默认）避免每次赋值重校验，开了 validate_assignment 的模型在热循环里赋值就是每次全字段校验（Q6003 矩阵的深水区）；d) 字段级 `SkipValidation` 注解跳过单个字段；e) 真正大批量导入的正确架构是**流式 + 分批**：`RootModel[list[Item]]` 一次校验一批（如 1000 条），把 800ms 拆成无毛刺的批次，同时限制单批内存。取舍：校验（入口不可信，必须全量）与转换/序列化（出口可控，可精简）成本不同，`model_dump` 有 `mode='json'` 与 `exclude_defaults` 等裁剪项，序列化成本通常只有校验的 1/3-1/5，别在出口重复校验。
 
 ```python
 # file: code/03-Web后端开发/q6075_pydantic_cost.py

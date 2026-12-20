@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q551 · signal 的执行时机：主线程与字节码间隙
 
-> 难度：★★★★★ | 标签：signal, 线程
+> 难度：★★★★★ | 标签：signal，线程
 
 **问**：信号处理函数什么时候真正执行？为什么工作线程里注册 handler 会直接报错？
 
@@ -48,7 +48,7 @@ if __name__ == "__main__":
     t.join()
 ```
 
-**追问**：1) 怎么让「主线程卡在 C 调用」也能响应 SIGTERM?约定俗成的方案：把长 C 调用切片、或用 setitimer/alarm 配合、或在另一个线程用 self-pipe 把信号转成事件循环可读的 fd(asyncio 的信号处理就是这个思路)。2) handler 到底什么时候执行？信号到达只置标志，解释器在主线程下一条字节码边界检查并执行；C 扩展长时间运行期间不检查；handler 必须在主线程注册（非主线程注册抛 ValueError）。3) 底层机制？eval breaker:每次字节码边界测 pending signals;signal.set_wakeup_fd 把信号写到 fd,事件循环 select 到即感知，这是「信号转 IO」的官方通道。4) 生产陷阱？优雅停机的清理逻辑放 handler 里风险大（handler 重入、与主流程并发）;多线程程序信号只投递主线程；超时强杀兜底(supervisor)必须有，不能全指望优雅退出。
+**追问**：1) 怎么让「主线程卡在 C 调用」也能响应 SIGTERM?约定俗成的方案：把长 C 调用切片、或用 setitimer/alarm 配合、或在另一个线程用 self-pipe 把信号转成事件循环可读的 fd(asyncio 的信号处理就是这个思路)。2) handler 到底什么时候执行？信号到达只置标志，解释器在主线程下一条字节码边界检查并执行；C 扩展长时间运行期间不检查；handler 必须在主线程注册（非主线程注册抛 ValueError）。3) 底层机制？eval breaker:每次字节码边界测 pending signals;signal.set_wakeup_fd 把信号写到 fd，事件循环 select 到即感知，这是「信号转 IO」的官方通道。4) 生产陷阱？优雅停机的清理逻辑放 handler 里风险大（handler 重入、与主流程并发）；多线程程序信号只投递主线程；超时强杀兜底(supervisor)必须有，不能全指望优雅退出。
 
 ## 背诵要点
 

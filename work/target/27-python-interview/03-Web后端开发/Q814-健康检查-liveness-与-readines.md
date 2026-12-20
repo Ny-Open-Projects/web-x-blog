@@ -45,7 +45,7 @@ print("readyz(依赖故障):", client.get("/readyz").status_code)
 ```
 
 **追问**：
-- 启动很慢的服务还需要什么探针？startupProbe 给足启动时间，启动完成前不跑 liveness,避免被误杀。
+- 启动很慢的服务还需要什么探针？startupProbe 给足启动时间，启动完成前不跑 liveness，避免被误杀。
 - 健康检查挂了但业务正常是什么问题？通常是探针实现引入了新依赖（如查了慢表）,探针要最简、超时要短。
 
 ## 背诵要点
@@ -57,6 +57,6 @@ print("readyz(依赖故障):", client.get("/readyz").status_code)
 ## 复盘追问
 
 - 启动很慢的服务还需要什么探针？
-  提示：startupProbe 给足启动时间，启动完成前不跑 liveness,避免被误杀。
+  提示：startupProbe 给足启动时间，启动完成前不跑 liveness，避免被误杀。
 - 健康检查挂了但业务正常是什么问题？
   提示：通常是探针实现引入了新依赖（如查了慢表）,探针要最简、超时要短。

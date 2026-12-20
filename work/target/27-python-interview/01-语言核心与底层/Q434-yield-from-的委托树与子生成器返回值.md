@@ -41,7 +41,7 @@ if __name__ == "__main__":
         print("final result:", stop.value)    # B total=7
 ```
 
-**追问**：1) throw 在委托树上如何传播？沿着委托链一直扔到当前真正挂起的叶子生成器，叶子捕获则继续，不捕获则异常沿链上抛到调用方。2) yield from 相比手写 for 转发强在哪？除 next 转发外还双向直通 send/throw、透传子生成器的 StopIteration.value,手写等价物要处理六七个分支，PEP 380 把这些语义收进一条语句。3) await 与 yield from 在字节码层什么关系？await 编译为 GET_AWAITABLE + SEND 一族指令，语义是「带协议校验的 yield from」：对协程直接驱动，对其他对象先取 __await__。4) 生产陷阱？委托树中间层生成器没预激就被 send 非 None 值，TypeError 从最深层冒出来难定位；以及委托 list 失去惰性，大流量场景内存翻倍。
+**追问**：1) throw 在委托树上如何传播？沿着委托链一直扔到当前真正挂起的叶子生成器，叶子捕获则继续，不捕获则异常沿链上抛到调用方。2) yield from 相比手写 for 转发强在哪？除 next 转发外还双向直通 send/throw、透传子生成器的 StopIteration.value，手写等价物要处理六七个分支，PEP 380 把这些语义收进一条语句。3) await 与 yield from 在字节码层什么关系？await 编译为 GET_AWAITABLE + SEND 一族指令，语义是「带协议校验的 yield from」：对协程直接驱动，对其他对象先取 `__await__`。4) 生产陷阱？委托树中间层生成器没预激就被 send 非 None 值，TypeError 从最深层冒出来难定位；以及委托 list 失去惰性，大流量场景内存翻倍。
 
 ## 背诵要点
 

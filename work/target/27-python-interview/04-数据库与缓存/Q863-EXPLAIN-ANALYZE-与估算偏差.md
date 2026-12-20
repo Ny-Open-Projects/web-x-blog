@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：EXPLAIN 的 rows 估算和实际执行差很远会发生什么？怎么发现和修正？
 
-**答**：EXPLAIN 只展示优化器「打算怎么做」，行数来自统计信息（索引基数、采样）的估算；估算失真会让优化器选错 join 顺序或索引，比如把 10 行估成 10 万行后放弃索引。用 MySQL 8 或 PostgreSQL 的 `EXPLAIN ANALYZE` 可以看到每步「估算行 vs 实际行 vs 实际耗时」的偏差；SQLite 没有 EXPLAIN ANALYZE,对应手段是 `EXPLAIN QUERY PLAN` 看计划、`EXPLAIN` 看字节码、`ANALYZE` 维护统计信息。修正手段：执行 `ANALYZE TABLE` 更新统计信息，或针对倾斜列加直方图；应用层避免「刚批量导入就查询」导致的统计陈旧。面试时能讲出「估算驱动优化器，统计信息是优化器的眼睛」即可。
+**答**：EXPLAIN 只展示优化器「打算怎么做」，行数来自统计信息（索引基数、采样）的估算；估算失真会让优化器选错 join 顺序或索引，比如把 10 行估成 10 万行后放弃索引。用 MySQL 8 或 PostgreSQL 的 `EXPLAIN ANALYZE` 可以看到每步「估算行 vs 实际行 vs 实际耗时」的偏差；SQLite 没有 EXPLAIN ANALYZE，对应手段是 `EXPLAIN QUERY PLAN` 看计划、`EXPLAIN` 看字节码、`ANALYZE` 维护统计信息。修正手段：执行 `ANALYZE TABLE` 更新统计信息，或针对倾斜列加直方图；应用层避免「刚批量导入就查询」导致的统计陈旧。面试时能讲出「估算驱动优化器，统计信息是优化器的眼睛」即可。
 
 ```python
 # file: code/04_数据库与缓存/q863_explain_analyze.py
@@ -37,8 +37,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 统计信息多久更新一次？MySQL 5.7 起默认自动重采样（innodb_stats_auto_recalc,表变化超 10% 触发）,大变更后也可手动 ANALYZE。
-- 优化器估算错还能强行干预吗？可以，用 FORCE INDEX / 直方图 / 调整 join 顺序等 hint,但应作为最后手段并记录原因。
+- 统计信息多久更新一次？MySQL 5.7 起默认自动重采样（innodb_stats_auto_recalc，表变化超 10% 触发）,大变更后也可手动 ANALYZE。
+- 优化器估算错还能强行干预吗？可以，用 FORCE INDEX / 直方图 / 调整 join 顺序等 hint，但应作为最后手段并记录原因。
 
 ---
 

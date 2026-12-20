@@ -47,7 +47,7 @@ if __name__ == "__main__":
 **追问**：
 - add_done_callback 的回调里抛异常会怎样？被 Future 捕获并立即用 logging（`concurrent.futures` 的 logger）记录完整 traceback，不传给调用方、不影响结果和其它回调；没配 logging 就只是悄悄打到 stderr，容易被忽略，回调内必须自己 try/except 并记录。（「GC 时才打印 exception was never retrieved」是 asyncio.Task 的行为，别混淆。）
 - Future.cancel 什么时候成功？任务还没开始执行才可取消；线程池里已在运行的任务无法强停，只能协作式检查退出标志。
-- 回调在哪个线程执行，要注意什么？完成它的 worker 线程（或结果处理线程）;回调里访问共享数据要加锁，别再做重活。
+- 回调在哪个线程执行，要注意什么？完成它的 worker 线程（或结果处理线程）；回调里访问共享数据要加锁，别再做重活。
 
 ---
 

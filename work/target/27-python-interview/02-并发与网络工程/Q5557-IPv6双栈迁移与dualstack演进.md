@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5557 · IPv6 双栈迁移与 dualstack 监听的版本演进
 
-> 难度：★★★ | 标签：IPv6, dualstack, socket.create_server, V6ONLY, 版本演进
+> 难度：★★★ | 标签：IPv6, dualstack, socket.create_server, V6ONLY，版本演进
 
 **问**：机房推行 IPv6-only 网段，老服务只 bind 了 0.0.0.0，迁移窗口全挂。双栈监听怎么做？`socket.create_server(dualstack_ipv6=True)` 帮你省了什么？应用层拿到的对端地址长什么样、要怎么处理？
 

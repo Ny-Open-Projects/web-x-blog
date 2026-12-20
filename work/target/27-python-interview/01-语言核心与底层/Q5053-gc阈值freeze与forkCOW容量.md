@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5053 · gc 分代阈值调优与 gc.freeze 的容量规划
 
-> 难度：★★★★ | 标签：gc, 分代回收， gc.freeze, fork COW, 容量规划
+> 难度：★★★★ | 标签：gc，分代回收， gc.freeze, fork COW，容量规划
 
 **问**：一个 fork 出 16 个 worker 的常驻服务，预热后做一次全量缓存加载，结果 worker 的 RSS 全部翻倍、P99 出现周期性毛刺。分代 GC 的触发条件是什么？`gc.freeze()` 解决什么问题？gc 调优在容量规划里怎么算账？
 

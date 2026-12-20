@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1539 · partition vs split:单刀切分的语义与选型
 
-> 难度：★★☆☆☆ | 标签：str, 解析，字符串
+> 难度：★★☆☆☆ | 标签：str，解析，字符串
 
 **问**：解析 「host:port」这类单分隔符字符串，partition 和 split 选哪个？它们语义差在哪？
 
-**答**：partition(sep) 沿第一个分隔符切成 (head, sep, tail) 三元组，sep 不存在时返回 (原串， '', ''),返回形状恒定，解构不需要判长度、不写防御分支；rpartition 从右往左找第一刀，扩展名、路径尾段这类「从右解析」必须用它。split 更通用但形状不定：无分隔符时返回单元素列表，多次出现时全切，maxsplit 控制刀数。细节差异常考：split() 无参按任意空白切并压缩连续空白，split(' ') 只按单个空格切、连续空格产生空串。选型：「恰好切一刀」的键值对、协议行用 partition;多字段、去空白、批量切分用 split。
+**答**：partition(sep) 沿第一个分隔符切成 (head, sep, tail) 三元组，sep 不存在时返回 (原串， '', '')，返回形状恒定，解构不需要判长度、不写防御分支；rpartition 从右往左找第一刀，扩展名、路径尾段这类「从右解析」必须用它。split 更通用但形状不定：无分隔符时返回单元素列表，多次出现时全切，maxsplit 控制刀数。细节差异常考：split() 无参按任意空白切并压缩连续空白，split(' ') 只按单个空格切、连续空格产生空串。选型：「恰好切一刀」的键值对、协议行用 partition；多字段、去空白、批量切分用 split。
 
 ```python
 # file: code/01_语言核心与底层/q1539_partition_vs_split.py
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     print("partition 一刀   :", "k=v=more".partition("="))
 ```
 
-**追问**：1) partition 对多字节分隔符呢？sep 可以是任意长字符串，同样只切第一刀；rpartition 找最后一刀，「从右解析」场景必须用它。2) partition 与 split 的选型？单刀用 partition:恒返回 3 元组(找不到 sep 时是 (原串, '', '')),无需判断列表长度；split 适合多段与 maxsplit 语义；扩展名分离 rpartition(".") 才对（文件名里可能有点）。3) 解析链组合？partition 返回 (before, sep, after),after 继续下一刀，比 split(":", 1) 后再拼更清晰；不依赖分隔符出现与否的分支。4) 生产陷阱？split 结果空列表/长度不定导致 IndexError;从左 partition 处理扩展名/路径把第一个点当分隔；忘记 partition 找不到时 sep 是空串。
+**追问**：1) partition 对多字节分隔符呢？sep 可以是任意长字符串，同样只切第一刀；rpartition 找最后一刀，「从右解析」场景必须用它。2) partition 与 split 的选型？单刀用 partition:恒返回 3 元组(找不到 sep 时是 (原串, '', ''))，无需判断列表长度；split 适合多段与 maxsplit 语义；扩展名分离 rpartition(".") 才对（文件名里可能有点）。3) 解析链组合？partition 返回 (before, sep, after),after 继续下一刀，比 split(":", 1) 后再拼更清晰；不依赖分隔符出现与否的分支。4) 生产陷阱？split 结果空列表/长度不定导致 IndexError；从左 partition 处理扩展名/路径把第一个点当分隔；忘记 partition 找不到时 sep 是空串。
 
 ## 背诵要点
 - partition(sep) 沿第一个分隔符切成 (head, sep, tail) 三元组，返回形状恒定（sep 不存在返回 （原串， '', ''）），解构不需要判长度；rpartition 从右往左找第一刀，扩展名/路径尾段「从右解析」必须用它。

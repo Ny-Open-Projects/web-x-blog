@@ -9,7 +9,7 @@ disableNunjucks: true
 
 ### Q121 · Jinja2 模板引擎与继承
 
-> 难度：★★☆ | 标签：Jinja2, 模板
+> 难度：★★☆ | 标签：Jinja2，模板
 
 **问**：Jinja2 的模板继承、宏和过滤器分别解决什么问题？XSS 如何防护？
 
@@ -51,7 +51,7 @@ print('<script' not in html.lower(), '| 已转义:', '&lt;script&gt;' in html)  
 
 **追问**：
 - SSTI 的攻击路径是什么？`render_template_string(user_input)` 让用户输入当模板执行，可读出对象链到 `__globals__` 拿敏感数据；用户内容永远作为变量传入。
-- |safe 的使用纪律？仅限服务端可信 HTML(如渲染后的富文本经 bleach 清洗);对用户输入关转义等于开 XSS 大门。
+- |safe 的使用纪律？仅限服务端可信 HTML(如渲染后的富文本经 bleach 清洗)；对用户输入关转义等于开 XSS 大门。
 - 模板里能调复杂逻辑吗？能但不应：模板只做展示，业务计算放视图/服务层；filter/macro 封装展示逻辑。
 
 ```mermaid
@@ -68,7 +68,7 @@ flowchart TD
 ## 背诵要点
 
 - 模板继承用 `{% extends %}` + `{% block %}` 复用布局，`{% include %}` 复用片段，`{% macro %}` 定义可复用组件；过滤器 `{{ value | filter }}` 处理显示格式，自定义用 `app.add_template_filter`。
-- XSS 防护：`{{ }}` 输出自动转义(示例 `select_autoescape(['html'])`),`| safe` 关闭转义仅限服务端可信 HTML;用户输入关转义等于开 XSS 大门。
+- XSS 防护：`{{ }}` 输出自动转义(示例 `select_autoescape(['html'])`),`| safe` 关闭转义仅限服务端可信 HTML；用户输入关转义等于开 XSS 大门。
 - SSTI:`render_template_string(用户输入)` 让用户内容当模板执行，可沿对象链读到 `__globals__` 拿敏感数据，用户内容永远作为变量传入，绝不做模板。
 
 ## 复盘追问

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6059 · SSRF 防护：用户提交 URL 的内网访问校验
 
-> 难度：★★★★ | 标签：SSRF, ipaddress, DNS rebinding, 安全工程， webhook
+> 难度：★★★★ | 标签：SSRF, ipaddress, DNS rebinding，安全工程， webhook
 
 **问**：一个「填 URL 就预览」的功能被安全团队通报 SSRF：攻击者填 `http://169.254.169.254/` 读到了云元数据（AK/SK）。SSRF 的攻击面有哪些？校验该在哪一层做？DNS rebinding 怎么防？
 

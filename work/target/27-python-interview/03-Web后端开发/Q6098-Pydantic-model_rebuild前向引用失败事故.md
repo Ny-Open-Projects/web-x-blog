@@ -93,7 +93,7 @@ print("启动自检:", startup_schema_check(ALL_MODELS) or "all models buildable
 
 ## 背诵要点
 - Pydantic v2 类定义时即尝试构建 schema；前向名解析不了时定义不报错，首次使用抛 PydanticUserError，此时 `model_rebuild()` 而名字仍缺失抛 PydanticUndefinedAnnotation；补齐定义后 rebuild 解决。
-- 「CI 绿、容器炸」源于导入顺序与环境差异；治本解环，治标在包 __init__ 集中 rebuild。
+- 「CI 绿、容器炸」源于导入顺序与环境差异；治本解环，治标在包 `__init__` 集中 rebuild。
 - 启动自检：遍历模型 model_json_schema() 做 readiness 前冒烟，把失败挡在放流量前。
 
 ## 复盘追问

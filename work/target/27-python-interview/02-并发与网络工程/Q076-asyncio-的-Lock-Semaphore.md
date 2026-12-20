@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：asyncio.Lock 和 threading.Lock 能混用吗？asyncio.Queue 适合什么场景？
 
-**答**：不能混用：threading.Lock 的 acquire 是阻塞线程的，会卡死事件循环；asyncio.Lock 在协程内 await 加锁，排队时不阻塞线程。同理，协程间通信用 asyncio.Queue(put/get 都是协程),跨线程投递任务则用 `loop.call_soon_threadsafe` 或 run_coroutine_threadsafe。典型场景是限制对下游的并发请求数、单飞(single-flight)缓存。
+**答**：不能混用：threading.Lock 的 acquire 是阻塞线程的，会卡死事件循环；asyncio.Lock 在协程内 await 加锁，排队时不阻塞线程。同理，协程间通信用 asyncio.Queue(put/get 都是协程)，跨线程投递任务则用 `loop.call_soon_threadsafe` 或 run_coroutine_threadsafe。典型场景是限制对下游的并发请求数、单飞(single-flight)缓存。
 
 ```python
 # file: code/02_并发与网络工程/q076_async_lock_sem_queue.py
@@ -67,7 +67,7 @@ if __name__ == "__main__":
 
 - threading.Lock 与 asyncio.Lock 不能混用：前者 acquire 阻塞线程、会卡死事件循环，后者在协程内 await 加锁、排队只挂起当前协程。
 - `async with sem:` 用 `asyncio.Semaphore(N)` 把对下游的并发限制在 N 以内，超出排队而非报错，是爬虫/网关限流与单飞缓存的标配。
-- 协程间通信用 asyncio.Queue(put/get 都是协程);跨线程投递用 `loop.call_soon_threadsafe` 或 run_coroutine_threadsafe。
+- 协程间通信用 asyncio.Queue(put/get 都是协程)；跨线程投递用 `loop.call_soon_threadsafe` 或 run_coroutine_threadsafe。
 
 ## 复盘追问
 

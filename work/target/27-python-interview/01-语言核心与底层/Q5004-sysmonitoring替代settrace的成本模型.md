@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5004 · sys.monitoring(PEP 669)替代 sys.settrace 的成本模型
 
-> 难度：★★★ | 标签：PEP 669, sys.monitoring, 可观测性
+> 难度：★★★ | 标签：PEP 669, sys.monitoring，可观测性
 
 **问**：3.12 的 `sys.monitoring` 为什么能把插桩开销从 settrace 的几十倍降到接近零？它的「事件 + 工具 ID」模型怎么用？调试器/覆盖率/APM 什么时候还必须退回 settrace？
 

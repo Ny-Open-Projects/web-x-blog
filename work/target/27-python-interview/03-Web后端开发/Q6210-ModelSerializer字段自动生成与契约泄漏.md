@@ -6,7 +6,7 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q6210 · ModelSerializer fields='__all__'：自动字段与新列泄漏
+### Q6210 · ModelSerializer fields='`__all__`'：自动字段与新列泄漏
 
 难度：P6 ｜ 标签：DRF、ModelSerializer、fields、契约管理、字段泄漏、显式白名单
 
@@ -17,7 +17,7 @@ type: 面试题
 
 取舍：a) 内部原型/一次性内部工具：`__all__` 可接受，前提是模型不含敏感列且接口不对外；b) 正式 API：显式 fields + `read_only_fields` 是底线，敏感列天然隔离；c) 白名单的维护代价用两招摊薄：字段多时按职责拆多个 serializer(列表瘦身版/详情完整版/管理版)，字段变更走 code review(diff 里 fields 列表变化一目了然)；d) `exclude` 只在「模型列很多、白名单反而长」且团队确认新增列全部可公开时用，并在模型加敏感列的路径上设防（命名约定 + review gate）；e) DRF 的 `Meta.extra_kwargs`/字段级声明覆盖自动生成行为，但「生成什么」仍由 fields 决定，先锁范围，再调细节。
 
-实战：事故形态是「账号接口用 fields='__all__'，安全迭代给 User 模型加了 password_hash 与 mfa_enabled 两列，上线后 /users/me 响应里直接返回 password_hash(bcrypt 哈希，非明文但可离线爆破)；修复改显式白名单，同时加了一个 system check：序列化器 fields 出现敏感前缀列即 ERROR」。下面模拟两种契约策略的扩张行为。
+实战：事故形态是「账号接口用 fields='`__all__`'，安全迭代给 User 模型加了 password_hash 与 mfa_enabled 两列，上线后 /users/me 响应里直接返回 password_hash(bcrypt 哈希，非明文但可离线爆破)；修复改显式白名单，同时加了一个 system check：序列化器 fields 出现敏感前缀列即 ERROR」。下面模拟两种契约策略的扩张行为。
 
 ```python
 class ImproperlyConfigured(Exception):
@@ -74,5 +74,5 @@ except ImproperlyConfigured as e:
 - fields 同时管读与写：新列可写即权限提升风险；防线是白名单 + read_only_fields + 契约快照测试。
 
 ## 复盘追问
-- 模型加了 password_hash 第二天接口就返回它，机制上怎么解释？（__all__ 契约跟随模型元数据自动生成字段）
+- 模型加了 password_hash 第二天接口就返回它，机制上怎么解释？（`__all__` 契约跟随模型元数据自动生成字段）
 - exclude 和显式 fields 的本质区别是什么？（默认允许 vs 默认拒绝；未知的未来列一个默认暴露一个默认挡住）

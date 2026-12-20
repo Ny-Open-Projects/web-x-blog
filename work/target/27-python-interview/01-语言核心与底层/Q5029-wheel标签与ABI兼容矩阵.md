@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5029 · wheel 标签与 ABI 兼容：cp3xx、abi3 与 manylinux
 
-> 难度：★★★★ | 标签：wheel, ABI, 打包
+> 难度：★★★★ | 标签：wheel, ABI，打包
 
 **问**：`cryptography-43.0.0-cp39-abi3-manylinux_2_28_x86_64.whl` 这一长串是什么（wheel 的构建与私有源分发链路见 Q1097）？为什么升级 Python 小版本时「纯 Python 包不用动、C 扩展包要重装」？abi3 是怎么做到一个 wheel 跨多个版本的？pip 装不上 wheel 转而「源码编译」意味着什么？
 

@@ -10,9 +10,9 @@ type: 面试题
 
 > 难度：★★★★ | 标签：缓存击穿， singleflight
 
-**问**：热点 key 失效瞬间上千请求同时回源 DB,除了分布式锁还有什么解法？
+**问**：热点 key 失效瞬间上千请求同时回源 DB，除了分布式锁还有什么解法？
 
-**答**：singleflight(单飞):同进程内，对同一 key 的并发请求合并成一次真实回源，第一个请求执行加载，其余等待共享结果。它把「进程内并发」直接压成 1 次 DB 查询，与分布式锁互补：锁解决「跨实例互斥」，singleflight 解决「实例内重复」。实现：in-flight 字典 {key: Future},首个请求占位，后来者 await/等待同一 Future,完成后统一返回；加载失败则异常共享。配合：逻辑过期（Q171 的思路）让热点永不物理失效，singleflight 兜住冷启动与版本切换；超时保护防止上游 hang 死拖住全部等待者。Go 的 golang.org/x/sync/singleflight 是同名词来源。
+**答**：singleflight(单飞):同进程内，对同一 key 的并发请求合并成一次真实回源，第一个请求执行加载，其余等待共享结果。它把「进程内并发」直接压成 1 次 DB 查询，与分布式锁互补：锁解决「跨实例互斥」，singleflight 解决「实例内重复」。实现：in-flight 字典 {key: Future}，首个请求占位，后来者 await/等待同一 Future，完成后统一返回；加载失败则异常共享。配合：逻辑过期（Q171 的思路）让热点永不物理失效，singleflight 兜住冷启动与版本切换；超时保护防止上游 hang 死拖住全部等待者。Go 的 golang.org/x/sync/singleflight 是同名词来源。
 
 ```python
 # file: code/04_数据库与缓存/q1017_singleflight.py

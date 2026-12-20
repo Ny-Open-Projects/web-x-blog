@@ -33,7 +33,7 @@ if __name__ == "__main__":
     print(f"差距:          +{(t_py - t_bi) / t_bi * 100:.0f}%")
 ```
 
-**追问**：1) lambda 比普通函数调用更快吗？不会，lambda 同样是 Python 层调用，机制与开销完全一致，「用 lambda 提速」是常见误解。2) 开销构成？Python 层调用：建帧/参数打包/字节码执行/返回；C 层调用（list.append、sorted 的 C 路径）省帧；3.11 起内联 Python-to-Python 调用（去帧）让纯 Python 调用显著变快；kwargs 调用比位置参数贵。3) 优化方向？把热路径回调换成 C 实现(operator.itemgetter,Q2624);减少调用层数；3.11+ 依赖特化；微优化先 profile。4) 生产陷阱？拿 lambda「优化」；参数打包滥用（**kwargs 热路径）;基准没测调用开销占比就重构。
+**追问**：1) lambda 比普通函数调用更快吗？不会，lambda 同样是 Python 层调用，机制与开销完全一致，「用 lambda 提速」是常见误解。2) 开销构成？Python 层调用：建帧/参数打包/字节码执行/返回；C 层调用（list.append、sorted 的 C 路径）省帧；3.11 起内联 Python-to-Python 调用（去帧）让纯 Python 调用显著变快；kwargs 调用比位置参数贵。3) 优化方向？把热路径回调换成 C 实现(operator.itemgetter,Q2624)；减少调用层数；3.11+ 依赖特化；微优化先 profile。4) 生产陷阱？拿 lambda「优化」；参数打包滥用（**kwargs 热路径）；基准没测调用开销占比就重构。
 
 ```mermaid
 flowchart TD
@@ -55,4 +55,4 @@ flowchart TD
 
 ## 复盘追问
 - lambda 比普通函数调用快吗？（不会，lambda 同样是 Python 层调用，机制与开销完全一致）
-- 优化调用开销的方向？(热路径回调换 C 实现(operator.itemgetter);减少调用层数；3.11+ 依赖特化；kwargs 比位置参数贵；微优化先 profile)
+- 优化调用开销的方向？(热路径回调换 C 实现(operator.itemgetter)；减少调用层数；3.11+ 依赖特化；kwargs 比位置参数贵；微优化先 profile)

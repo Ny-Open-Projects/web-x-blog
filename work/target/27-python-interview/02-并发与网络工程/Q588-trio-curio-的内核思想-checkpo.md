@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q588 · trio/curio 的内核思想：checkpoint 与显式调度
 
-> 难度：★★★★ | 标签：trio, curio, 调度
+> 难度：★★★★ | 标签：trio, curio，调度
 
 **问**：curio/trio 这类「新一代」异步库和 asyncio 最本质的设计差异是什么？
 
-**答**：两点。第一，取消必须显式配合：trio 的取消只在 checkpoint(如 `await sleep(0)`)处发生，库作者能明确指出「这里可中断」，避免 asyncio 里「任意 await 都可能被取消」的隐式炸弹；第二，内核极简：curio 坚持调度器只做调度，所有 IO/同步原语都是显式 trap,性能开销更可预测。结构化并发(nursery)就诞生于 trio。下面实现一个 curio 风格的迷你内核：任务用生成器 yield trap,内核统一处理 sleep 与唤醒，展示「调度权完全在内核」的模型。
+**答**：两点。第一，取消必须显式配合：trio 的取消只在 checkpoint(如 `await sleep(0)`)处发生，库作者能明确指出「这里可中断」，避免 asyncio 里「任意 await 都可能被取消」的隐式炸弹；第二，内核极简：curio 坚持调度器只做调度，所有 IO/同步原语都是显式 trap，性能开销更可预测。结构化并发(nursery)就诞生于 trio。下面实现一个 curio 风格的迷你内核：任务用生成器 yield trap，内核统一处理 sleep 与唤醒，展示「调度权完全在内核」的模型。
 
 ```python
 # file: code/02_并发与网络工程/q588_curio_kernel.py
@@ -87,7 +87,7 @@ if __name__ == "__main__":
     print("结果:", results, f"耗时 {time.perf_counter() - t0:.2f}s")
 ```
 
-**追问**：1) trio 为什么坚持「取消必须到达 checkpoint」？它把「哪里可能被打断」变成代码里可见的事实，审查者只需检查 checkpoint 分布，而不是推理任意 await 点的状态一致性。2) checkpoint 与 asyncio 的差异？asyncio 任意 await 都可能取消；trio 要求显式 checkpoint(或裸 await 点);内核级保护结构(nursery/cancel scope)让取消可组合。3) 显式调度的收益？可读性与可审计性（取消语义字面可见）;shield 的显式变体(Protect);与结构化并发完全自洽(Q589)。4) 生产陷阱？长 CPU 段无 checkpoint(取消饿死);把 checkpoint 当性能税删掉；混用 asyncio 心智写 trio 代码。
+**追问**：1) trio 为什么坚持「取消必须到达 checkpoint」？它把「哪里可能被打断」变成代码里可见的事实，审查者只需检查 checkpoint 分布，而不是推理任意 await 点的状态一致性。2) checkpoint 与 asyncio 的差异？asyncio 任意 await 都可能取消；trio 要求显式 checkpoint(或裸 await 点)；内核级保护结构(nursery/cancel scope)让取消可组合。3) 显式调度的收益？可读性与可审计性（取消语义字面可见）;shield 的显式变体(Protect)；与结构化并发完全自洽(Q589)。4) 生产陷阱？长 CPU 段无 checkpoint(取消饿死)；把 checkpoint 当性能税删掉；混用 asyncio 心智写 trio 代码。
 
 ---
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7022 · 大表导出的 chunked Parquet 流水线
 
-> 难度：★★★★ | 标签：parquet, pandas, 数据导出
+> 难度：★★★★ | 标签：parquet, pandas，数据导出
 
 **问**：把 3 亿行日志表导出为 Parquet 给数仓，`df.to_parquet("out.parquet")` 在 16G 内存机器上 OOM。怎么设计一条「常量内存」的导出流水线？分片文件和单文件怎么选？
 

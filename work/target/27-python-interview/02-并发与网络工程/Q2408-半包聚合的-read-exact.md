@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2408 · 半包聚合的 read_exact
 
-> 难度：★★★ | 标签：read_exact, 半包， recv
+> 难度：★★★ | 标签：read_exact，半包， recv
 
 **问**：recv(1024) 为什么不能当「读一帧」用？
 
@@ -97,7 +97,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) read_exact 会不会永远阻塞？调用前设 socket 超时，阻塞被 SO_RCVTIMEO 转成 timeout 异常，层与层之间的超时责任要交接清楚。2) UDP 需要它吗？不需要，UDP 有报文边界，recv 一次至多拿一个报文，半包是 TCP 流式的专属烦恼。3) read_exact 的 EOF 语义与超时责任交接？凑不满且对端关闭=协议级错误（报告 EOF 位点）;调用前设 socket 超时，SO_RCVTIMEO 把阻塞转 timeout，「层与层的超时责任」：socket 层管单次调用，协议层管帧级 deadline(Q2417 预算),别混。4) 为什么 UDP 不需要 read_exact?UDP 有报文边界，recv 一次至多一个报文（半包不存在）,但会丢包/乱序(Q1867/Q1868)，「流式才有半包，数据报才有丢失」是两种传输模型的分工。5) 生产陷阱？recv(n) 当「读一帧」（只拿到内核现有）;read_exact 无超时（慢对端钉死）;不分帧内帧外把 EOF 一律当异常或一律当正常关闭（帧边界 EOF 是正常收尾，帧中间凑不满的 EOF 才是 ConnectionError，Q2148 矩阵）;剩余字节跨多次 recv 的拼接 bug(缓冲管理);把 read_exact 用在 UDP 上（语义不存在）。
+**追问**：1) read_exact 会不会永远阻塞？调用前设 socket 超时，阻塞被 SO_RCVTIMEO 转成 timeout 异常，层与层之间的超时责任要交接清楚。2) UDP 需要它吗？不需要，UDP 有报文边界，recv 一次至多拿一个报文，半包是 TCP 流式的专属烦恼。3) read_exact 的 EOF 语义与超时责任交接？凑不满且对端关闭=协议级错误（报告 EOF 位点）；调用前设 socket 超时，SO_RCVTIMEO 把阻塞转 timeout，「层与层的超时责任」：socket 层管单次调用，协议层管帧级 deadline(Q2417 预算)，别混。4) 为什么 UDP 不需要 read_exact?UDP 有报文边界，recv 一次至多一个报文（半包不存在）,但会丢包/乱序(Q1867/Q1868)，「流式才有半包，数据报才有丢失」是两种传输模型的分工。5) 生产陷阱？recv(n) 当「读一帧」（只拿到内核现有）;read_exact 无超时（慢对端钉死）；不分帧内帧外把 EOF 一律当异常或一律当正常关闭（帧边界 EOF 是正常收尾，帧中间凑不满的 EOF 才是 ConnectionError，Q2148 矩阵）；剩余字节跨多次 recv 的拼接 bug(缓冲管理)；把 read_exact 用在 UDP 上（语义不存在）。
 
 ---
 
@@ -105,7 +105,7 @@ if __name__ == "__main__":
 
 - recv 的返回量只取决于内核此刻有什么，与协议帧边界无关，网络一慢一帧被拆成几段先后到达，单次 recv 只能拿到前半截；实测 11 字节帧分三段 0.2s 间隔发出，立即 recv 只拿到第一段 3 字节。
 - read_exact 骨架：循环 recv 直到凑满 n 字节，对端先关闭则抛 ConnectionError 报告 EOF 位点；实测剩余 8 字节跨两次 recv 凑齐拼出完整帧；所有定长帧、长度前缀帧解析器的底层都是这个原语。
-- EOF 语义：凑不满且对端关闭就是协议级错误；调用前设 socket 超时（SO_RCVTIMEO 把阻塞转 timeout），socket 层管单次调用，协议层管帧级 deadline,层与层的超时责任要交接清楚。
+- EOF 语义：凑不满且对端关闭就是协议级错误；调用前设 socket 超时（SO_RCVTIMEO 把阻塞转 timeout），socket 层管单次调用，协议层管帧级 deadline，层与层的超时责任要交接清楚。
 
 ## 复盘追问
 

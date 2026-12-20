@@ -42,7 +42,7 @@ except ValidationError as e:
 
 ## 背诵要点
 
-- `TypeAdapter(类型)` 可校验/序列化**任意类型注解**(dict[str, int]、list[str] 等),不需包一层模型，适合校验配置片段、消息队列 payload、缓存 JSON。
+- `TypeAdapter(类型)` 可校验/序列化**任意类型注解**(dict[str, int]、list[str] 等)，不需包一层模型，适合校验配置片段、消息队列 payload、缓存 JSON。
 - 顶层是 list/dict 但业务上想定义为「模型」获得文档能力时，用 `RootModel[...]` 包住根类型，数据放在 `.root` 属性。
 - 两者享受同一套 ValidationError 与性能优化；TypeAdapter 有编译开销，应模块级创建一次复用，不要每次新建。
 

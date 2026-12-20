@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5553 · fd 上限与 「Too many open files」的容量规划
 
-> 难度：★★★ | 标签：RLIMIT_NOFILE, fd 泄漏， socket, 容量规划
+> 难度：★★★ | 标签：RLIMIT_NOFILE, fd 泄漏， socket，容量规划
 
 **问**：一个代理服务高峰期报 `OSError: [Errno 24] Too many open files`，随后整个进程 accept 全挂。fd 预算怎么算？soft/hard limit 的关系是什么？怎么区分「上限太低」和「fd 泄漏」？
 

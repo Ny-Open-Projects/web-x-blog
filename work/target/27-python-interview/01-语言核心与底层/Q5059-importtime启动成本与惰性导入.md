@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5059 · -X importtime 定位启动成本与惰性导入
 
-> 难度：★★★ | 标签：import, importtime, 惰性导入， CLI, 成本工程
+> 难度：★★★ | 标签：import, importtime，惰性导入， CLI，成本工程
 
 **问**：CLI 工具被投诉「敲个 `--help` 要等 1.5 秒」，一查 import 表有 400 行。import 的成本结构是什么？怎么用 `-X importtime` 定位？惰性导入的三种写法与各自的坑是什么？
 

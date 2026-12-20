@@ -58,7 +58,7 @@ if __name__ == "__main__":
 **追问**：
 - gather(return_exceptions=True) 的结果怎么判断成败？成功值与异常对象混排在结果列表里，逐个 `isinstance(x, Exception)` 分类处理。
 - 什么场景必须用 wait?需要 FIRST_COMPLETED/FIRST_EXCEPTION 触发的竞赛与快速失败模式，gather 表达不了。
-- gather 会不会创建 Task?传入协程会被包装成 Task;传入已有 Task 时，取消 gather 也会取消它们，生命周期要心里有数。
+- gather 会不会创建 Task?传入协程会被包装成 Task；传入已有 Task 时，取消 gather 也会取消它们，生命周期要心里有数。
 
 ---
 
@@ -66,7 +66,7 @@ if __name__ == "__main__":
 
 - `gather` 按提交顺序返回结果列表，默认一个异常导致整体取消，`return_exceptions=True` 把异常对象混排进结果列表，逐个 isinstance 分类处理。
 - `wait` 返回 done/pending 两个集合，支持 FIRST_COMPLETED/FIRST_EXCEPTION 触发，适合「任一完成就行动」；`as_completed` 按完成顺序逐个产出，适合流式处理和整体超时。
-- gather 传入协程会自动包装成 Task;传入已有 Task 时，取消 gather 也会取消它们。
+- gather 传入协程会自动包装成 Task；传入已有 Task 时，取消 gather 也会取消它们。
 
 ## 复盘追问
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q136 · Gunicorn 与 Uvicorn 部署选择
 
-> 难度：★★☆ | 标签：Gunicorn, Uvicorn, 部署
+> 难度：★★☆ | 标签：Gunicorn, Uvicorn，部署
 
 **问**：同步 Django 项目和异步 FastAPI 项目分别怎么选部署组合？worker 类型如何决定？
 
@@ -43,7 +43,7 @@ preload_app = True          # 主进程预加载,省内存但注意 fork 安全
 
 ## 背诵要点
 
-- 同步 Flask/Django 走 WSGI 栈用 Gunicorn 管理 worker;FastAPI/Django-async 走 ASGI 栈用 Uvicorn,生产建议 `gunicorn -k uvicorn.workers.UvicornWorker`:Gunicorn 管进程与崩溃重启，Uvicorn 管协议与事件循环。
+- 同步 Flask/Django 走 WSGI 栈用 Gunicorn 管理 worker;FastAPI/Django-async 走 ASGI 栈用 Uvicorn，生产建议 `gunicorn -k uvicorn.workers.UvicornWorker`:Gunicorn 管进程与崩溃重启，Uvicorn 管协议与事件循环。
 - worker 类型按应用特征选：IO 密集用 gevent/uvicorn worker,CPU 密集用 sync + 多进程；经验公式 `workers = CPU 核数 * 2 + 1`(示例 `multiprocessing.cpu_count() * 2 + 1`)。
 - `timeout=30` 超时被杀、`graceful_timeout=20`、`preload_app=True`；`kill -HUP` 优雅重启；sync worker 前置 Nginx。
 

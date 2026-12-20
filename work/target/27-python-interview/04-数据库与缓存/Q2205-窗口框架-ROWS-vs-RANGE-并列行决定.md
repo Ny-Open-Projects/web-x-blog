@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2205 · 窗口框架 ROWS vs RANGE: 并列行决定累计值
 
-> 难度：★★★☆ | 标签：SQL, 窗口函数
+> 难度：★★★☆ | 标签：SQL，窗口函数
 
 **问**：同样是累计求和，ROWS 与 RANGE 框架结果为什么不一样？什么场景必须用哪个？
 
-**答**：ROWS 按物理行数取框，CURRENT ROW 就是当前这一行；RANGE 按排序列的值域取框，与当前行排序列相同的「并列行」(peers)会被整体纳入。所以有并列时，RANGE 的累计会把同一组一次性加进去，ROWS 则逐行推进，日累计报表里，同一订单日的多笔交易在 RANGE 下显示的是「当日合计」，在 ROWS 下显示的是「滚动到本笔为止」。移动平均同理：ROWS 2 PRECEDING 是固定最近三行，RANGE 2 PRECEDING 是值域在 day-2 到 day 之间的所有行，窗口大小随数据密度变化。选型口诀：要「每行一个新值」用 ROWS,要「按业务分组边界」用 RANGE;用 RANGE 时必须想清楚排序列的值域语义，文本列上的数值偏移是无意义的。
+**答**：ROWS 按物理行数取框，CURRENT ROW 就是当前这一行；RANGE 按排序列的值域取框，与当前行排序列相同的「并列行」(peers)会被整体纳入。所以有并列时，RANGE 的累计会把同一组一次性加进去，ROWS 则逐行推进，日累计报表里，同一订单日的多笔交易在 RANGE 下显示的是「当日合计」，在 ROWS 下显示的是「滚动到本笔为止」。移动平均同理：ROWS 2 PRECEDING 是固定最近三行，RANGE 2 PRECEDING 是值域在 day-2 到 day 之间的所有行，窗口大小随数据密度变化。选型口诀：要「每行一个新值」用 ROWS，要「按业务分组边界」用 RANGE；用 RANGE 时必须想清楚排序列的值域语义，文本列上的数值偏移是无意义的。
 
 ```python
 # file: code/04_数据库与缓存/q2205_window_frame.py
@@ -49,7 +49,7 @@ for day, rep, ra, rg in c.execute(sql2):
 
 **追问**：
 - 同一天内的累计想逐笔递增怎么办？ ORDER BY day, id 加二级排序列消掉并列，ROWS 与 RANGE 就一致了，这是最常用的兜底手法。
-- RANGE 的默认框架是什么？不写框架时默认 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW,所以「以为在逐行累计、其实并列行被合并」是高频事故。
+- RANGE 的默认框架是什么？不写框架时默认 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW，所以「以为在逐行累计、其实并列行被合并」是高频事故。
 
 ---
 

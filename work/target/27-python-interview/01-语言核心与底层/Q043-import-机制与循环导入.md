@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q043 · import 机制与循环导入
 
-> 难度：★★★ | 标签：import, 模块
+> 难度：★★★ | 标签：import，模块
 
 **问**：import 一个模块时发生了什么？循环导入为什么报错，怎么破？
 
-**答**：import 会查找 sys.modules 缓存，未命中则按 sys.path 查找定位器，加载后执行模块顶层代码并把模块对象放入 sys.modules,之后重复导入直接命中缓存。循环导入：A 导入 B 时 B 又导入 A,此时 A 在 sys.modules 中存在但尚未执行完毕，`from a import name` 可能拿到不完整的模块而报 ImportError。解法：重构抽出公共依赖、把 import 下沉到函数内（延迟导入）、或改用 `import a` 后属性访问。
+**答**：import 会查找 sys.modules 缓存，未命中则按 sys.path 查找定位器，加载后执行模块顶层代码并把模块对象放入 sys.modules，之后重复导入直接命中缓存。循环导入：A 导入 B 时 B 又导入 A，此时 A 在 sys.modules 中存在但尚未执行完毕，`from a import name` 可能拿到不完整的模块而报 ImportError。解法：重构抽出公共依赖、把 import 下沉到函数内（延迟导入）、或改用 `import a` 后属性访问。
 
 ```python
 # file: code/01_语言核心与底层/q043_import_cycle.py

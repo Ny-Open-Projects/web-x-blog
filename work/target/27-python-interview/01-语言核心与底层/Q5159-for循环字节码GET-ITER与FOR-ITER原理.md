@@ -68,5 +68,5 @@ except StopIteration as e:
 - 3.12 新增 SEND/END_FOR 与 FOR_ITER_LIST/TUPLE 特化：生成器消费省 StopIteration 开销，内置容器走快路径。
 
 ## 复盘追问
-- 一个自定义迭代器在 finally 里 raise 了清理异常，for 循环行为变得不可预测，如何定位这类「迭代器异常语义」问题？（区分 StopIteration/其他异常在 FOR_ITER 的处理路径，讨论清理异常应走 __del__/close）
+- 一个自定义迭代器在 finally 里 raise 了清理异常，for 循环行为变得不可预测，如何定位这类「迭代器异常语义」问题？（区分 StopIteration/其他异常在 FOR_ITER 的处理路径，讨论清理异常应走 `__del__`/close）
 - 为什么「生成器套一层包装迭代器」比直接迭代容器慢？从字节码特化角度解释。（通用 FOR_ITER 无特化 + 每层 Python 帧，讨论去包装策略）

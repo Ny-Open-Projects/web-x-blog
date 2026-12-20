@@ -46,7 +46,7 @@ if __name__ == "__main__":
     print("a kept:", cache.get("a"), "c:", cache.get("c"))
 ```
 
-**追问**：1) 普通 dict 模拟 LRU 缺什么？没有 O(1) 的重排：每次命中要 del 再重新插入，虽然摊还也快，但语义和可读性都不如 move_to_end 一行明确。2) OrderedDict 的额外成本？为 O(1) move_to_end 维护双向链表，每键多两个指针的内存开销，遍历也稍慢；纯插入序场景普通 dict 更省，「访问即重排」的 LRU 才是 OrderedDict 主场。3) lru_cache 的 C 实现结构？哈希表 + 双向循环链表：命中把节点搬到链表头，超 maxsize 淘汰尾部；cache_info 提供 hits/misses/maxsize/currsize,命中率是调参依据。4) 生产陷阱？lru_cache(maxsize=None) 在长寿命进程里变成纯 memoization 只增不减；方法级 lru_cache 以 self 为参数会把实例钉死在缓存里造成泄漏，要用实例级缓存或弱引用包装。
+**追问**：1) 普通 dict 模拟 LRU 缺什么？没有 O(1) 的重排：每次命中要 del 再重新插入，虽然摊还也快，但语义和可读性都不如 move_to_end 一行明确。2) OrderedDict 的额外成本？为 O(1) move_to_end 维护双向链表，每键多两个指针的内存开销，遍历也稍慢；纯插入序场景普通 dict 更省，「访问即重排」的 LRU 才是 OrderedDict 主场。3) lru_cache 的 C 实现结构？哈希表 + 双向循环链表：命中把节点搬到链表头，超 maxsize 淘汰尾部；cache_info 提供 hits/misses/maxsize/currsize，命中率是调参依据。4) 生产陷阱？lru_cache(maxsize=None) 在长寿命进程里变成纯 memoization 只增不减；方法级 lru_cache 以 self 为参数会把实例钉死在缓存里造成泄漏，要用实例级缓存或弱引用包装。
 
 ```mermaid
 flowchart TD

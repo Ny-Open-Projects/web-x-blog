@@ -14,9 +14,9 @@ type: 面试题
 
 **答**：close 是温和关门：不再收新任务，已收下的全部跑完，实测 6 个任务结果一张不少；terminate 是立即清场：worker 马上被杀，没跑的任务永远不会有结果，实测完成 2 个、4 个永远拿不到，对后者调 get() 会无限阻塞，必须带 timeout 并按 TimeoutError 处理。
 
-- 正常收尾用 close + join,异常收尾（超时、崩溃、停机信号）才用 terminate;
+- 正常收尾用 close + join，异常收尾（超时、崩溃、停机信号）才用 terminate;
 
-- terminate 之后不要无超时地 get,那是一个新的挂死；
+- terminate 之后不要无超时地 get，那是一个新的挂死；
 
 - 判断「哪些任务没跑」要靠业务侧登记，池不提供回执；
 
@@ -64,7 +64,7 @@ if __name__ == "__main__":
     print("terminate 语义: 完成 %d 个, 永远拿不到结果 %d 个" % (done, lost))
 ```
 
-**追问**：1) terminate 时正在跑的任务会怎样？worker 被杀，任务结果既不成功也不失败，直接蒸发，上层要靠超时或幂等兜底。2) close 之后还能 submit 吗？不能，会抛 ValueError,这正是「关门」的语义。3) 底层机制：terminate 杀掉什么、结果为什么蒸发？terminate 对每个 worker 发 SIGTERM 不等完成，任务与 worker 一起死，结果管道随之关闭，父进程侧的 AsyncResult 永远等不到数据，get() 无限阻塞；close 只是拒绝新任务，存量继续由存活 worker 跑完。4) 生产陷阱？terminate 后对未完成任务无 timeout 的 get,制造新的挂死；把 terminate 当常规收尾手段，却没有幂等与重发机制；concurrent.futures 侧忘记 shutdown(cancel_futures=True),排队任务继续占资源。
+**追问**：1) terminate 时正在跑的任务会怎样？worker 被杀，任务结果既不成功也不失败，直接蒸发，上层要靠超时或幂等兜底。2) close 之后还能 submit 吗？不能，会抛 ValueError，这正是「关门」的语义。3) 底层机制：terminate 杀掉什么、结果为什么蒸发？terminate 对每个 worker 发 SIGTERM 不等完成，任务与 worker 一起死，结果管道随之关闭，父进程侧的 AsyncResult 永远等不到数据，get() 无限阻塞；close 只是拒绝新任务，存量继续由存活 worker 跑完。4) 生产陷阱？terminate 后对未完成任务无 timeout 的 get，制造新的挂死；把 terminate 当常规收尾手段，却没有幂等与重发机制；concurrent.futures 侧忘记 shutdown(cancel_futures=True)，排队任务继续占资源。
 
 ---
 

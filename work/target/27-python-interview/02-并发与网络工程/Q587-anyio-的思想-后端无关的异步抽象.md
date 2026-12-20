@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：anyio 解决什么问题？它和直接写 asyncio 有什么区别？
 
-**答**：anyio 是「异步后端无关」的高层库：同一套代码可以跑在 asyncio 或 trio 上，提供统一的 TaskGroup、同步原语、流和内存对象通道。三个思想值得借鉴：一是结构化并发是原生语义（nursery 模型，任务不会逃逸出作用域）;二是取消是「作用域级」的，cancel scope 进入异常即取消该作用域内全部任务，而非逐个 task.cancel;三是 Level 触发的事件语义（如 Event.set 是持久的，不依赖唤醒顺序）。面试重点是能对比：裸 asyncio 的任务可以 fire-and-forget 导致失控，anyio/trio 从类型系统上 discourages 这种写法。下面用纯 asyncio 模拟 nursery 的核心行为。注意内置 ExceptionGroup 是 3.11+ 才有，低版本直接 NameError，模拟实现要按版本分流：3.11+ 抛原生 ExceptionGroup,老版本用普通异常携带 `.exceptions` 列表聚合，捕获侧统一用 `getattr(e, "exceptions", [e])` 展开。
+**答**：anyio 是「异步后端无关」的高层库：同一套代码可以跑在 asyncio 或 trio 上，提供统一的 TaskGroup、同步原语、流和内存对象通道。三个思想值得借鉴：一是结构化并发是原生语义（nursery 模型，任务不会逃逸出作用域）；二是取消是「作用域级」的，cancel scope 进入异常即取消该作用域内全部任务，而非逐个 task.cancel；三是 Level 触发的事件语义（如 Event.set 是持久的，不依赖唤醒顺序）。面试重点是能对比：裸 asyncio 的任务可以 fire-and-forget 导致失控，anyio/trio 从类型系统上 discourages 这种写法。下面用纯 asyncio 模拟 nursery 的核心行为。注意内置 ExceptionGroup 是 3.11+ 才有，低版本直接 NameError，模拟实现要按版本分流：3.11+ 抛原生 ExceptionGroup，老版本用普通异常携带 `.exceptions` 列表聚合，捕获侧统一用 `getattr(e, "exceptions", [e])` 展开。
 
 ```python
 # file: code/02_并发与网络工程/q587_nursery_sim.py
@@ -82,7 +82,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) anyio 的 cancel scope 和 asyncio.wait_for 的区别？wait_for 只取消单个 await;cancel scope 是一个词法块，块内启动的所有任务（包括再嵌套的）都会被取消，并能区分「超时取消」与「外部取消」。2) 后端无关的价值？同一代码跑 asyncio/trio;标准化的任务组、信号量、流抽象；框架层（anyio 作为 asyncio 高层封装）与直接 asyncio 的取舍。3) 与 TaskGroup 的关系？asyncio.TaskGroup(3.11+)借了 trio nursery 思想；anyio 的 TaskGroup 更早且跨后端；取消树传播(Q589)是共同内核。4) 生产陷阱？混用两套高层 API 语义；cancel scope 外捕获取消继续跑；假设 wait_for 能取消嵌套任务。
+**追问**：1) anyio 的 cancel scope 和 asyncio.wait_for 的区别？wait_for 只取消单个 await;cancel scope 是一个词法块，块内启动的所有任务（包括再嵌套的）都会被取消，并能区分「超时取消」与「外部取消」。2) 后端无关的价值？同一代码跑 asyncio/trio；标准化的任务组、信号量、流抽象；框架层（anyio 作为 asyncio 高层封装）与直接 asyncio 的取舍。3) 与 TaskGroup 的关系？asyncio.TaskGroup(3.11+)借了 trio nursery 思想；anyio 的 TaskGroup 更早且跨后端；取消树传播(Q589)是共同内核。4) 生产陷阱？混用两套高层 API 语义；cancel scope 外捕获取消继续跑；假设 wait_for 能取消嵌套任务。
 
 ---
 

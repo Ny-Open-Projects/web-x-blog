@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q193 · patch 最常见的坑：patch 在哪里
 
-> 难度：★★★ | 标签：mock, patch, 坑
+> 难度：★★★ | 标签：mock, patch，坑
 
 **问**：为什么 `patch("mymodule.add")` 之后被测函数还在调真实现？
 

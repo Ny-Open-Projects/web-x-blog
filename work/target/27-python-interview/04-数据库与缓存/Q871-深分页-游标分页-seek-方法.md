@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：除了延迟关联，还有什么办法彻底解决深分页？游标分页的原理和局限是什么？
 
-**答**：seek 方法(keyset pagination)不用 OFFSET,而是记住上一页最后一行的排序键，下一页改为 `WHERE (sort_key, id) < (last_key, last_id) ORDER BY sort_key DESC, id DESC LIMIT n`,直接从索引定位起点，扫描行数恒定约等于页大小，与页深无关。复合键比较 `(a, b) < (x, y)` 是行值比较，SQLite 与 MySQL 8 都支持，老版本可展开成 `(a < x) OR (a = x AND b < y)`。局限：只能顺序翻页（或配合记录的游标跳转）,不支持随机跳页，前端要改成「下一页」交互或存游标 token。
+**答**：seek 方法(keyset pagination)不用 OFFSET，而是记住上一页最后一行的排序键，下一页改为 `WHERE (sort_key, id) < (last_key, last_id) ORDER BY sort_key DESC, id DESC LIMIT n`,直接从索引定位起点，扫描行数恒定约等于页大小，与页深无关。复合键比较 `(a, b) < (x, y)` 是行值比较，SQLite 与 MySQL 8 都支持，老版本可展开成 `(a < x) OR (a = x AND b < y)`。局限：只能顺序翻页（或配合记录的游标跳转）,不支持随机跳页，前端要改成「下一页」交互或存游标 token。
 
 ```python
 # file: code/04_数据库与缓存/q871_seek_pagination.py
@@ -45,7 +45,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- seek 分页怎么知道有没有下一页？多取一条(limit n+1),取到 n+1 条说明还有剩余，去掉最后一条返回。
+- seek 分页怎么知道有没有下一页？多取一条(limit n+1)，取到 n+1 条说明还有剩余，去掉最后一条返回。
 - 用户坚持要跳转到第 1000 页怎么办？限制最大可跳页数、预计算页首游标，或对跳页请求走延迟关联/搜索引擎方案。
 
 ---

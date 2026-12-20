@@ -40,7 +40,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 为什么 np.append 在循环里是陷阱？每次都整块拷贝新数组，O(n²);预分配 `np.empty` 后按位填充，或攒 list 一次性 np.array。
+- 为什么 np.append 在循环里是陷阱？每次都整块拷贝新数组，O(n²)；预分配 `np.empty` 后按位填充，或攒 list 一次性 np.array。
 - ndarray 的 strides 是什么？描述每维移动一步的字节数，切片/转置只是改 strides 不拷贝，这是视图机制的底层。
 - 什么时候必须用 list?元素类型异构、频繁增删、长度未知的小集合；ndarray 的强项是大规模同构数值。
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2173 · Deprecation 与 Sunset 头的自动注入
 
-> 难度：★★★☆ | 标签：HTTP, 弃用治理
+> 难度：★★★☆ | 标签：HTTP，弃用治理
 
 **问**：弃用一个路由时，Deprecation 和 Sunset 响应头应该怎么规范地发？散落在 handler 里写行吗？
 

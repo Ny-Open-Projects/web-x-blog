@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q581 · call_soon / call_at / call_later 的调度层次
 
-> 难度：★★★☆ | 标签：asyncio, 事件循环，调度
+> 难度：★★★☆ | 标签：asyncio，事件循环，调度
 
 **问**：call_soon、call_later、call_at、call_soon_threadsafe 之间是什么关系？事件循环每轮怎么消费它们？
 
-**答**：call_soon 把回调放进 `_ready` 双端队列，下一轮迭代立即执行，是最快的；call_later 是 call_at 的语法糖（绝对时间 = now + delay）,进 `_scheduled` 最小堆；每轮循环开始时把堆里已到期的搬到 _ready 尾部。执行顺序因此是：先清 _ready(含上一轮搬进来的),再 select 阻塞一小段，再处理到期定时器。`call_soon_threadsafe` 是唯一能从其他线程调用的版本，因为它在入队后会向自管道写一个字节唤醒可能正在 select 里睡眠的事件循环。写断言时注意：线程投递回调的落点是竞争条件，断言「第 N 个位置是谁」必然偶发失败，只能对确定性维度（_ready FIFO、到期时间顺序、同到期入堆顺序）做相对顺序断言。
+**答**：call_soon 把回调放进 `_ready` 双端队列，下一轮迭代立即执行，是最快的；call_later 是 call_at 的语法糖（绝对时间 = now + delay）,进 `_scheduled` 最小堆；每轮循环开始时把堆里已到期的搬到 _ready 尾部。执行顺序因此是：先清 _ready(含上一轮搬进来的)，再 select 阻塞一小段，再处理到期定时器。`call_soon_threadsafe` 是唯一能从其他线程调用的版本，因为它在入队后会向自管道写一个字节唤醒可能正在 select 里睡眠的事件循环。写断言时注意：线程投递回调的落点是竞争条件，断言「第 N 个位置是谁」必然偶发失败，只能对确定性维度（_ready FIFO、到期时间顺序、同到期入堆顺序）做相对顺序断言。
 
 ```python
 # file: code/02_并发与网络工程/q581_call_soon_layers.py
@@ -59,7 +59,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) 在普通线程里直接调 loop.call_soon 会怎样？不保证唤醒正在 select 的循环，回调可能延迟到下次循环被别的事件唤醒才执行，甚至一直睡着；必须用 call_soon_threadsafe。2) 调度三层的层次？call_soon:就绪队列立即（下一迭代）;call_later/call_at:定时器堆；call_soon_threadsafe:跨线程安全（写自管道唤醒 select,Q600）;回调执行顺序分层保证。3) 与 Future.set_result 的关系？跨线程 set_result 内部就是 call_soon_threadsafe;同线程内是 call_soon(Q578)。4) 生产陷阱？工作线程直接 call_soon「偶尔生效」的隐性 bug;跨线程改循环状态无防护；回调内抛异常无人接收(Q1561)。
+**追问**：1) 在普通线程里直接调 loop.call_soon 会怎样？不保证唤醒正在 select 的循环，回调可能延迟到下次循环被别的事件唤醒才执行，甚至一直睡着；必须用 call_soon_threadsafe。2) 调度三层的层次？call_soon:就绪队列立即（下一迭代）;call_later/call_at:定时器堆；call_soon_threadsafe:跨线程安全（写自管道唤醒 select,Q600）；回调执行顺序分层保证。3) 与 Future.set_result 的关系？跨线程 set_result 内部就是 call_soon_threadsafe；同线程内是 call_soon(Q578)。4) 生产陷阱？工作线程直接 call_soon「偶尔生效」的隐性 bug；跨线程改循环状态无防护；回调内抛异常无人接收(Q1561)。
 
 ---
 

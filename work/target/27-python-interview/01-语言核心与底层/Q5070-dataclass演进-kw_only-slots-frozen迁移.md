@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5070 · dataclass 演进：kw_only/slots/frozen 的版本迁移
 
-> 难度：★★★☆ | 标签：版本演进， dataclass, 3.10, 工程迁移
+> 难度：★★★☆ | 标签：版本演进， dataclass, 3.10，工程迁移
 
 **问**：团队代码里 `@dataclass` 大多是裸用，升级 3.10+ 后哪些新参数值得全量开启？`kw_only` 解决什么继承陷阱？`slots=True`（3.10）与 `frozen=True` 的收益和冲突是什么？从裸 dataclass 迁移要注意哪些破坏性变化？
 

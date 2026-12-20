@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5554 · 进程池 worker 数与 RSS 的内存容量账
 
-> 难度：★★★★ | 标签：multiprocessing, Pool, RSS, spawn, fork, 容量规划
+> 难度：★★★★ | 标签：multiprocessing, Pool, RSS, spawn, fork，容量规划
 
 **问**：给 2GB 的容器配了 8 个进程池 worker，跑批时被 OOMKilled。进程池的内存账怎么算？fork 和 spawn 的基线差多少？worker 数到底该按什么定？
 

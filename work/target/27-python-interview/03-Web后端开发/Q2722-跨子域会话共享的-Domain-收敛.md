@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2722 · 跨子域会话共享的 Domain 收敛
 
-> 难度：★★★☆ | 标签：Cookie, 会话，安全
+> 难度：★★★☆ | 标签：Cookie，会话，安全
 
 **问**：多个子域应用要共享登录态，Cookie 的 Domain 怎么配才不引火烧身？
 
-**答**：规则先记住：不写 Domain 属性的 Cookie 是 host-only,只有设置它的精确主机收到；写了 Domain=example.com,所有子域包括 evil.example.com 都收到。共享的代价因此明确：任何一个子域被 XSS 或供应链攻破，主域会话 Cookie 就裸奔，子域越多爆炸半径越大。收敛策略三步：默认 host-only;确需共享才把 Domain 收到主域，并全线 Secure 加 HttpOnly 加 SameSite;高敏感会话收敛到专用认证域，业务子域只持短期授权令牌。匹配校验时后缀必须带点，notexample.com 不是 example.com 的子域；前导点写法与不带点等价，新代码统一不带点。
+**答**：规则先记住：不写 Domain 属性的 Cookie 是 host-only，只有设置它的精确主机收到；写了 Domain=example.com，所有子域包括 evil.example.com 都收到。共享的代价因此明确：任何一个子域被 XSS 或供应链攻破，主域会话 Cookie 就裸奔，子域越多爆炸半径越大。收敛策略三步：默认 host-only；确需共享才把 Domain 收到主域，并全线 Secure 加 HttpOnly 加 SameSite；高敏感会话收敛到专用认证域，业务子域只持短期授权令牌。匹配校验时后缀必须带点，notexample.com 不是 example.com 的子域；前导点写法与不带点等价，新代码统一不带点。
 
 ```python
 # file: code/03_Web后端开发/q2722_cookie_domain.py

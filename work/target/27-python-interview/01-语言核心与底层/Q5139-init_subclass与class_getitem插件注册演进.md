@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5139 · __init_subclass__ 与 __class_getitem__ 的插件注册演进
+### Q5139 · `__init_subclass__` 与 `__class_getitem__` 的插件注册演进
 
-难度：P6-P7 | 标签：__init_subclass__、__class_getitem__、PEP 487、插件架构
+难度：P6-P7 | 标签：`__init_subclass__`、`__class_getitem__`、PEP 487、插件架构
 
 **问**：写插件框架时，为什么 PEP 487 的 `__init_subclass__` 被称为「去 metaclass 化」的演进？`__class_getitem__`（3.7+）又解决了什么？请实现一个基于两者的类型驱动插件注册器，并说明它们与 metaclass、`__init_subclass__` 与 `__subclasshook__` 的取舍边界。
 
@@ -73,5 +73,5 @@ class Strict(Handler):
 
 ## 复盘追问
 
-- SQLAlchemy 2.0 的声明式 Base 用的是 metaclass 还是 __init_subclass__？为什么？（提示：列描述符需要 process，历史兼容）
+- SQLAlchemy 2.0 的声明式 Base 用的是 metaclass 还是 `__init_subclass__`？为什么？（提示：列描述符需要 process，历史兼容）
 - 插件注册器如何在多进程 worker 下保持一致？（提示：注册发生在 import 期，spawn 重新 import 保证）

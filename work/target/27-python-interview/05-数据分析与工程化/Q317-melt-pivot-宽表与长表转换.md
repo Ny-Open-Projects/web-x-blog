@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q317 · melt / pivot 宽表与长表转换
 
-> 难度：★★☆ | 标签：pandas, 宽长转换
+> 难度：★★☆ | 标签：pandas，宽长转换
 
 **问**：什么是宽表和长表？pandas 如何在两者之间转换？
 
@@ -52,7 +52,7 @@ if __name__ == "__main__":
 **追问**：
 - pivot 报「Index contains duplicate entries」怎么办？index+columns 组合有重复，先 groupby 聚合或用 pivot_table(自带 aggfunc)。
 - melt 后列名怎么自定义？`var_name=`/`value_name=` 参数；tidy 后列名规范便于后续 groupby 和画图。
-- 长表和宽表怎么选存储？明细入仓用长表（加指标维度不改动表结构）;给运营看的报表用宽表，列即指标直观。
+- 长表和宽表怎么选存储？明细入仓用长表（加指标维度不改动表结构）；给运营看的报表用宽表，列即指标直观。
 
 ```mermaid
 flowchart LR

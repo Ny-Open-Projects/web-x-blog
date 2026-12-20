@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q373 · 时间处理：naive 与 aware、时区转换
 
-> 难度：★★★ | 标签：datetime, 时区， zoneinfo
+> 难度：★★★ | 标签：datetime，时区， zoneinfo
 
 **问**：什么是 naive datetime?为什么生产代码强烈建议存 UTC?
 
-**答**：naive 是不带 tzinfo 的 datetime,解释它依赖「你以为的时区」，跨环境和夏令时会出错；aware 携带 tzinfo 可精确换算。生产规范：①存储与传输一律 UTC(数据库存 UTC 或时间戳);②展示时再转本地时区；③Python 3.9+ 用 `zoneinfo.ZoneInfo` 处理 IANA 时区，能正确处理夏令时；④比较、运算只在同类（最好都 aware）之间做，naive 与 aware 比较 直接抛 TypeError,这是好事。
+**答**：naive 是不带 tzinfo 的 datetime，解释它依赖「你以为的时区」，跨环境和夏令时会出错；aware 携带 tzinfo 可精确换算。生产规范：①存储与传输一律 UTC(数据库存 UTC 或时间戳);②展示时再转本地时区；③Python 3.9+ 用 `zoneinfo.ZoneInfo` 处理 IANA 时区，能正确处理夏令时；④比较、运算只在同类（最好都 aware）之间做，naive 与 aware 比较 直接抛 TypeError，这是好事。
 
 ```python
 # file: code/02_并发与网络工程/q373_timezone.py

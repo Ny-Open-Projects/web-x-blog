@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q807 · DRF 测试：APIRequestFactory 与 force_authenticate
 
-> 难度：★★★☆ | 标签：DRF, 测试
+> 难度：★★★☆ | 标签：DRF，测试
 
 **问**：DRF 的测试工具和 Django 的 Client 有什么区别？怎么模拟登录用户？
 
-**答**：`APIRequestFactory` 构造的是** DRF Request 管线认可的请求**,直接调 ViewSet/View 可控中间层；`force_authenticate(request, user=u)` 绕过认证器直接注入用户，比伪造 token 稳定。区别于 Django Client:DRF 测试聚焦视图层行为（序列化、权限、节流）,不跑完整中间件栈；要端到端时用 Django Client 配 APIClient。断言响应用 `resp.status_code` 与渲染后的 content,权限和节流场景记得检查 403/429 路径。
+**答**：`APIRequestFactory` 构造的是** DRF Request 管线认可的请求**,直接调 ViewSet/View 可控中间层；`force_authenticate(request, user=u)` 绕过认证器直接注入用户，比伪造 token 稳定。区别于 Django Client:DRF 测试聚焦视图层行为（序列化、权限、节流）,不跑完整中间件栈；要端到端时用 Django Client 配 APIClient。断言响应用 `resp.status_code` 与渲染后的 content，权限和节流场景记得检查 403/429 路径。
 
 ```python
 # file: code/03_Web后端开发/q807_drf_testing.py
@@ -72,18 +72,18 @@ print("未认证:", r2.status_code)
 ```
 
 **追问**：
-- force_authenticate 和 token 认证测试怎么取舍？单测视图逻辑用 force,认证链路本身有专门的集成测试覆盖。
-- 测试要不要跑节流？要，清空缓存后循环调用断言 429,防止有人顺手关掉限流。
+- force_authenticate 和 token 认证测试怎么取舍？单测视图逻辑用 force，认证链路本身有专门的集成测试覆盖。
+- 测试要不要跑节流？要，清空缓存后循环调用断言 429，防止有人顺手关掉限流。
 
 ## 背诵要点
 
 - `APIRequestFactory` 构造的是 **DRF Request 管线认可的请求**,直接调 ViewSet/View 可控中间层；`force_authenticate(request, user=u)` 绕过认证器直接注入用户，比伪造 token 稳定。
 - 区别于 Django Client:DRF 测试聚焦视图层行为（序列化、权限、节流）,不跑完整中间件栈；端到端用 Django Client 配 APIClient。
-- 断言用 `resp.status_code` 与渲染后的 content;权限和节流场景记得检查 403/429 路径（清空缓存后循环调用断言 429,防止有人顺手关掉限流）。
+- 断言用 `resp.status_code` 与渲染后的 content；权限和节流场景记得检查 403/429 路径（清空缓存后循环调用断言 429，防止有人顺手关掉限流）。
 
 ## 复盘追问
 
 - force_authenticate 和 token 认证测试怎么取舍？
-  提示：单测视图逻辑用 force,认证链路本身有专门的集成测试覆盖。
+  提示：单测视图逻辑用 force，认证链路本身有专门的集成测试覆盖。
 - 测试要不要跑节流？
-  提示：要，清空缓存后循环调用断言 429,防止有人顺手关掉限流。
+  提示：要，清空缓存后循环调用断言 429，防止有人顺手关掉限流。

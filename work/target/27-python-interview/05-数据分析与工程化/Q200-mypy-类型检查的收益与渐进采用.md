@@ -41,8 +41,8 @@ def test_none_handling():
 **追问**：
 - pyright 和 mypy 选哪个？两者都成熟；pyright 更快且和 VSCode(Pylance)集成好，mypy 生态和插件多，团队统一一个即可。
 - mypy 对第三方库报 missing stubs 怎么办？装 types-* 包或 `ignore_missing_imports` 局部豁免；给核心依赖自写 .pyi 桥接。
-- strict 模式包含什么？disallow_untyped_defs、warn_return_any 等开关集合；核心模块先 strict,存量模块渐进。
-- 类型注解会拖慢运行吗？不会，注解不求值（除非显式）;运行时校验是 pydantic 这类库显式做的事，与 mypy 分工不同。
+- strict 模式包含什么？disallow_untyped_defs、warn_return_any 等开关集合；核心模块先 strict，存量模块渐进。
+- 类型注解会拖慢运行吗？不会，注解不求值（除非显式）；运行时校验是 pydantic 这类库显式做的事，与 mypy 分工不同。
 
 ## 背诵要点
 

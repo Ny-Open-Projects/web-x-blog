@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：什么是 Index Condition Pushdown?它解决了什么问题？
 
-**答**：ICP(MySQL 5.6+)把「能用索引列判断的 WHERE 条件」下推到 InnoDB 存储引擎层，在索引上逐条判断后再决定是否回表。没有 ICP 时，联合索引 `(name, age)` 上 `name LIKE '张%' AND age = 20` 会把所有姓张的索引项全部回表，再由 server 层过滤 age;有了 ICP,age 条件在索引里先过滤，回表次数大幅减少。收益取决于索引无法继续定位的「残留条件」的选择性；EXPLAIN 的 Extra 出现 `Using index condition` 即生效。SQLite 没有独立存储引擎架构（过滤本来就在取行路径上做）,概念上天然具备，面试主要考 MySQL 场景。
+**答**：ICP(MySQL 5.6+)把「能用索引列判断的 WHERE 条件」下推到 InnoDB 存储引擎层，在索引上逐条判断后再决定是否回表。没有 ICP 时，联合索引 `(name, age)` 上 `name LIKE '张%' AND age = 20` 会把所有姓张的索引项全部回表，再由 server 层过滤 age；有了 ICP,age 条件在索引里先过滤，回表次数大幅减少。收益取决于索引无法继续定位的「残留条件」的选择性；EXPLAIN 的 Extra 出现 `Using index condition` 即生效。SQLite 没有独立存储引擎架构（过滤本来就在取行路径上做）,概念上天然具备，面试主要考 MySQL 场景。
 
 ```python
 # file: code/04_数据库与缓存/q866_icp_concept.py

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q427 · singledispatch 的注册顺序陷阱与 MRO
 
-> 难度：★★★☆☆ | 标签：functools, singledispatch, 陷阱
+> 难度：★★★☆☆ | 标签：functools, singledispatch，陷阱
 
 **问**：`functools.singledispatch` 注册 `list` 之后又注册 `object` 会覆盖吗？为什么给 `Sequence` 注册后传 `list` 能命中？运行期修改注册表（条件注册）有什么坑？
 

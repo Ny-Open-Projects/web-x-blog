@@ -6,7 +6,7 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5203 · metaclass __prepare__：在类体执行前接管命名空间
+### Q5203 · metaclass `__prepare__`：在类体执行前接管命名空间
 
 难度：P7 ｜ 标签：metaclass、`__prepare__`、命名空间、声明式 DSL、字段顺序
 

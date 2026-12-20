@@ -9,11 +9,11 @@ disableNunjucks: true
 
 ### Q639 · SSE 服务器实现
 
-> 难度：★★☆ | 标签：SSE, 服务端推送， EventSource
+> 难度：★★☆ | 标签：SSE，服务端推送， EventSource
 
 **问**：SSE 的报文格式是什么？与 WebSocket 相比什么时候选 SSE?
 
-**答**：SSE 是单向服务器推送：text/event-stream 响应里，事件用字段行表示，`data:` 是载荷（可多行，每行一个 data）,`event:` 自定义事件名，`id:` 断线重连时通过 Last-Event-ID 自动续传，事件之间用空行分隔。浏览器端 EventSource 自动重连并带 Last-Event-ID,这是 WS 没有的免费能力。选型：只需要服务器→客户端的单向流（行情、日志、AI 打字机效果）选 SSE,更简单且天然走 HTTP(代理友好);双向交互才用 WS。注意要禁用代理缓冲(X-Accel-Buffering: no)否则事件会被攒包。
+**答**：SSE 是单向服务器推送：text/event-stream 响应里，事件用字段行表示，`data:` 是载荷（可多行，每行一个 data）,`event:` 自定义事件名，`id:` 断线重连时通过 Last-Event-ID 自动续传，事件之间用空行分隔。浏览器端 EventSource 自动重连并带 Last-Event-ID，这是 WS 没有的免费能力。选型：只需要服务器→客户端的单向流（行情、日志、AI 打字机效果）选 SSE，更简单且天然走 HTTP(代理友好)；双向交互才用 WS。注意要禁用代理缓冲(X-Accel-Buffering: no)否则事件会被攒包。
 
 ```python
 # file: code/02_并发与网络工程/q639_sse.py
@@ -114,7 +114,7 @@ if __name__ == "__main__":
     stop.set()
 ```
 
-**追问**：1) SSE 断线续传是怎么实现的？服务端给每个事件递增 id 并保留最近事件缓冲，客户端重连时带 Last-Event-ID,服务端从中断处的下一条开始重放，实现「至少一次」送达。2) id/Last-Event-ID 的可靠性边界？服务端重放缓冲有限（内存）,断开过久超出窗口就退化为「从最新开始」；语义是至少一次而非恰好一次，重要业务要配合客户端主动拉取补偿，不能只靠续传。3) 网关层有哪些坑？响应被代理缓冲（X-Accel-Buffering: no 或关 proxy buffering）;gzip 中间件攒事件（禁用压缩或每事件 flush）;HTTP/1.1 浏览器同域连接数限制 6 条（EventSource 占连接）,高并发订阅建议 HTTP/2 或独立域。4) 生产陷阱？忘发事件间空行，客户端永不派发；data 多行只发第一行；没有注释行心跳(: keepalive),中间设备掐空闲连接；重连风暴没做退避（EventSource 自带，自研客户端要补 Q623）。
+**追问**：1) SSE 断线续传是怎么实现的？服务端给每个事件递增 id 并保留最近事件缓冲，客户端重连时带 Last-Event-ID，服务端从中断处的下一条开始重放，实现「至少一次」送达。2) id/Last-Event-ID 的可靠性边界？服务端重放缓冲有限（内存）,断开过久超出窗口就退化为「从最新开始」；语义是至少一次而非恰好一次，重要业务要配合客户端主动拉取补偿，不能只靠续传。3) 网关层有哪些坑？响应被代理缓冲（X-Accel-Buffering: no 或关 proxy buffering）;gzip 中间件攒事件（禁用压缩或每事件 flush）;HTTP/1.1 浏览器同域连接数限制 6 条（EventSource 占连接）,高并发订阅建议 HTTP/2 或独立域。4) 生产陷阱？忘发事件间空行，客户端永不派发；data 多行只发第一行；没有注释行心跳(: keepalive)，中间设备掐空闲连接；重连风暴没做退避（EventSource 自带，自研客户端要补 Q623）。
 
 ---
 

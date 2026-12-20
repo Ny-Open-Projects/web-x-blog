@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5611 · SO_REUSEADDR 语义差异重启事故
 
-> 难度：★★★★☆ | 标签：事故复盘， socket, 跨平台
+> 难度：★★★★☆ | 标签：事故复盘， socket，跨平台
 
 **问**：服务在 Linux 上重启秒起，迁到 macOS(或反过来)后重启报 `Address already in use`，有时又「能绑上别人的监听端口」。`SO_REUSEADDR` 到底改了什么？跨平台语义差在哪？和 `SO_REUSEPORT` 是什么关系（后者另见 Q5507）？
 

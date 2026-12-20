@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：一个 ORM 对象有哪几种状态？分别在什么操作后流转？
 
-**答**：四态：transient(刚 new,无 session 无主键)、pending(加入 session,add 之后，等待 flush)、persistent（在 session 身份映射中且数据库有对应行，flush/查询后）、detached（曾被管理，现脱离 session,如 session.close 或 expunge 后）。关键机制是 identity map:同一 session 内同主键只会有一个对象实例，重复查询返回同一引用；detached 对象访问未加载的延迟属性会报 DetachedInstanceError，这是「session 关了还能不能用对象」问题的根源。inspect(obj) 可随时查看状态，面试能画清楚 add→flush→commit 的流转即可。
+**答**：四态：transient(刚 new，无 session 无主键)、pending(加入 session,add 之后，等待 flush)、persistent（在 session 身份映射中且数据库有对应行，flush/查询后）、detached（曾被管理，现脱离 session，如 session.close 或 expunge 后）。关键机制是 identity map:同一 session 内同主键只会有一个对象实例，重复查询返回同一引用；detached 对象访问未加载的延迟属性会报 DetachedInstanceError，这是「session 关了还能不能用对象」问题的根源。inspect(obj) 可随时查看状态，面试能画清楚 add→flush→commit 的流转即可。
 
 ```python
 # file: code/04_数据库与缓存/q914_object_states.py

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1096 · uv lock 与可复现构建
 
-> 难度：★★★☆ | 标签：uv, 依赖锁定
+> 难度：★★★☆ | 标签：uv，依赖锁定
 
 **问**：为什么 pip install -r requirements.txt 还不够，必须要有 lock 文件？
 
-**答**：requirements.txt 只钉顶层依赖，传递依赖在每台机器上按当时最新解析，CI 与生产可能装出不同版本，「在我机器上是好的」由此而来。lock 文件(uv.lock/poetry.lock)锁定整棵依赖树的精确版本与哈希，任何机器 `uv sync` 都装出位对位相同的环境；升级是显式动作(`uv lock --upgrade-package x`)走评审。工程纪律：lock 提交入库、CI 用 lock 安装、基础镜像或 venv 缓存以 lock 哈希为 key,让「可复现」从口号变成机制。
+**答**：requirements.txt 只钉顶层依赖，传递依赖在每台机器上按当时最新解析，CI 与生产可能装出不同版本，「在我机器上是好的」由此而来。lock 文件(uv.lock/poetry.lock)锁定整棵依赖树的精确版本与哈希，任何机器 `uv sync` 都装出位对位相同的环境；升级是显式动作(`uv lock --upgrade-package x`)走评审。工程纪律：lock 提交入库、CI 用 lock 安装、基础镜像或 venv 缓存以 lock 哈希为 key，让「可复现」从口号变成机制。
 
 ```python
 # file: code/05_数据分析与工程化/q1096_uv_lock.py

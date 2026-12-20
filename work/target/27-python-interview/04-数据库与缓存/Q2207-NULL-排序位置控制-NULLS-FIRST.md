@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2207 · NULL 排序位置控制： NULLS FIRST/LAST 与 IS NULL 技巧
 
-> 难度：★★☆☆ | 标签：SQL, NULL, 排序
+> 难度：★★☆☆ | 标签：SQL, NULL，排序
 
 **问**：NULL 在 ORDER BY 里排最前还是最后？怎么按业务把它放到指定位置？
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6080 · multipart 解析原理与临时文件落盘策略
 
-> 难度：★★★☆ | 标签：原理深挖， multipart, 文件上传， Starlette
+> 难度：★★★☆ | 标签：原理深挖， multipart，文件上传， Starlette
 
 **问**：multipart/form-data 的报文结构（boundary 分帧）是什么、与 chunked 传输怎么叠加？Python 侧解析为什么「小文件进内存、大文件落临时盘」，这个阈值由谁决定、怎么调？`UploadFile` 的 `.file` 句柄生命周期（何时删除临时文件）与「解析阶段内存峰值」的关系是什么？恶意 multipart(超多 part/无终止 boundary)怎么防？
 

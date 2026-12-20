@@ -8,19 +8,19 @@ type: 面试题
 
 ### Q2382 · notify 的配额与丢失通知
 
-> 难度：★★★ | 标签：Condition, notify, 丢失唤醒
+> 难度：★★★ | 标签：Condition, notify，丢失唤醒
 
 **问**：notify 在没有等待者时调用会怎样？notify(2) 对三个等待者意味着什么？
 
-**答**：Condition 是纯内存原语，没有记忆：notify 发出时没有人在等，通知就地蒸发，后来的 wait 只能等下一次 notify,这就是丢失通知 lost wakeup。
+**答**：Condition 是纯内存原语，没有记忆：notify 发出时没有人在等，通知就地蒸发，后来的 wait 只能等下一次 notify，这就是丢失通知 lost wakeup。
 
-- 实测先 notify 后 wait,消费者只能靠超时逃生，谓词没变、通知没了；
+- 实测先 notify 后 wait，消费者只能靠超时逃生，谓词没变、通知没了；
 
-- notify(n) 是配额制：最多放行 n 个，实测 3 个等待者 notify(2),两人被唤醒、第三人超时；
+- notify(n) 是配额制：最多放行 n 个，实测 3 个等待者 notify(2)，两人被唤醒、第三人超时；
 
 - 配额应与新增资源数量一致，放 n 件资源就 notify(n);
 
-- 唯一的安全姿势是谓词循环：wait 返回后重查条件，不成立继续 wait,任何唤醒语义的坑都被它兜住。
+- 唯一的安全姿势是谓词循环：wait 返回后重查条件，不成立继续 wait，任何唤醒语义的坑都被它兜住。
 
 ```python
 # file: code/02_并发与网络工程/q2382_notify_n_lost.py
@@ -111,13 +111,13 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) wait 被虚假唤醒 spurious wakeup 打断怎么办？wait 放在 while 谓词循环里正是为此，虚假唤醒重查谓词后继续睡。2) Condition 换成 Event 能避开丢失通知吗？Event 有状态位能记住「发生过」，但它只有一档广播，做不了按配额的精准唤醒。3) 「条件变量没有记忆」的工程含义？通知是瞬时事件，不是状态：notify 时无等待者就蒸发；正确性只能建立在「谓词+重查」上，不能建立在「我 notify 过了」上，Event(有状态位)与 Condition(无记忆)的语义分界就在这。4) notify(n) 配额的匹配规则？放 n 件资源 notify(n);一次放多件（批量 put）notify(len(items));配额过多=空唤醒，过少=有人饿着，「配额=新增可用量」是精确唤醒的公式，广播则是偷懒但昂贵的兜底。5) 生产陷阱？先 notify 后改状态（通知与谓词时序倒置）;依赖「notify 必达」（蒸发）;Event 当队列用（只有一档广播）;谓词循环里改共享状态没持锁；把 spurious wakeup 当 bug 修（它是特性，while 兜住即可）。
+**追问**：1) wait 被虚假唤醒 spurious wakeup 打断怎么办？wait 放在 while 谓词循环里正是为此，虚假唤醒重查谓词后继续睡。2) Condition 换成 Event 能避开丢失通知吗？Event 有状态位能记住「发生过」，但它只有一档广播，做不了按配额的精准唤醒。3) 「条件变量没有记忆」的工程含义？通知是瞬时事件，不是状态：notify 时无等待者就蒸发；正确性只能建立在「谓词+重查」上，不能建立在「我 notify 过了」上，Event(有状态位)与 Condition(无记忆)的语义分界就在这。4) notify(n) 配额的匹配规则？放 n 件资源 notify(n)；一次放多件（批量 put）notify(len(items))；配额过多=空唤醒，过少=有人饿着，「配额=新增可用量」是精确唤醒的公式，广播则是偷懒但昂贵的兜底。5) 生产陷阱？先 notify 后改状态（通知与谓词时序倒置）；依赖「notify 必达」（蒸发）;Event 当队列用（只有一档广播）；谓词循环里改共享状态没持锁；把 spurious wakeup 当 bug 修（它是特性，while 兜住即可）。
 
 ---
 
 ## 背诵要点
 
-- Condition 是纯内存原语没有记忆：notify 发出时无人在等，通知就地蒸发，后来的 wait 只能等下一次，丢失通知 lost wakeup;实测先 notify 后 wait,消费者只能靠超时逃生。
+- Condition 是纯内存原语没有记忆：notify 发出时无人在等，通知就地蒸发，后来的 wait 只能等下一次，丢失通知 lost wakeup；实测先 notify 后 wait，消费者只能靠超时逃生。
 - notify(n) 是配额制：最多放行 n 个，实测 3 个等待者 notify(2) 两人被唤醒、第三人超时；配额应与新增资源数量一致，放 n 件资源就 notify(n)。
 - 唯一安全姿势是谓词循环：wait 返回后重查条件，不成立继续 wait，虚假唤醒与任何唤醒语义的坑都被它兜住；Event 有状态位能记住「发生过」但只有一档广播，做不了精准配额唤醒。
 

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：EXISTS 与 IN 有什么区别？NOT IN 遇到 NULL 为什么会「全军覆没」？
 
-**答**：语义上，`x IN (子查询)` 与 `EXISTS(相关子查询)` 在「判断存在性」场景等价，优化器通常都能转成半连接(semi-join),性能差异更多来自旧版本实现而非语法本身。真正的分水岭是 NULL:IN 列表里出现 NULL 时，`x NOT IN (1, NULL)` 对任何 x 都无法判定为真，三值逻辑下要么 FALSE 要么 UNKNOWN,结果集直接为空；NOT EXISTS 不受影响，这就是「NOT IN 遇 NULL 必出事」的经典坑。工程规则：NOT 场景优先 NOT EXISTS 或 LEFT JOIN ... IS NULL;IN 的子查询列保证 NOT NULL;大数据量时把子查询物化或改 JOIN 由优化器接管。
+**答**：语义上，`x IN (子查询)` 与 `EXISTS(相关子查询)` 在「判断存在性」场景等价，优化器通常都能转成半连接(semi-join)，性能差异更多来自旧版本实现而非语法本身。真正的分水岭是 NULL:IN 列表里出现 NULL 时，`x NOT IN (1, NULL)` 对任何 x 都无法判定为真，三值逻辑下要么 FALSE 要么 UNKNOWN，结果集直接为空；NOT EXISTS 不受影响，这就是「NOT IN 遇 NULL 必出事」的经典坑。工程规则：NOT 场景优先 NOT EXISTS 或 LEFT JOIN ... IS NULL;IN 的子查询列保证 NOT NULL；大数据量时把子查询物化或改 JOIN 由优化器接管。
 
 ```python
 # file: code/04_数据库与缓存/q890_not_in_null.py

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7007 · OpenTelemetry Python:手动 span 与 auto-instrumentation 的成本分层
 
-> 难度：★★★ | 标签：可观测性， OpenTelemetry, 性能
+> 难度：★★★ | 标签：可观测性， OpenTelemetry，性能
 
 **问**：接 OTel 时团队吵起来了：运维要求全量 auto-instrumentation，开发嫌它慢、span 噪音大。手动 span 和自动埋点的真实成本差异是什么？生产上怎么分层取舍？
 

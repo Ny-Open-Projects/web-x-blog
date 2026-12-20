@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q589 · 取消树：TaskGroup 如何传播取消
 
-> 难度：★★★☆ | 标签：TaskGroup, 取消，结构化并发
+> 难度：★★★☆ | 标签：TaskGroup，取消，结构化并发
 
 **问**：TaskGroup 里一个任务抛异常，其他任务是什么命运？取消是怎么一层层传播的？
 
@@ -94,7 +94,7 @@ if __name__ == "__main__":
         asyncio.run(main_compat())
 ```
 
-**追问**：1) 子任务里吞掉 CancelledError 不抛会怎样？它会「违抗」取消，TaskGroup 的 join 会等它跑完（或超时后再次 cancel）,整棵树的退出时间被这个任务绑架；清理代码要么 finally 要么 catch 后 re-raise。2) 取消树传播的机制？父取消→所有子 cancel→TaskGroup 等全退出→聚合异常抛出（Q604 的 ExceptionGroup）;兄弟任务被连带取消（快速失败）;3.11 uncancel 计数(Q590)。3) 与 shield 的组合？不可中断段用 shield(Q590);但 shield 只护 await 点、finally 清理仍要短；取消嵌套深度不影响传播。4) 生产陷阱？except Exception 误吞 CancelledError(它继承 BaseException,Q2639);吞掉后继续 await;long-running 任务不响应取消。
+**追问**：1) 子任务里吞掉 CancelledError 不抛会怎样？它会「违抗」取消，TaskGroup 的 join 会等它跑完（或超时后再次 cancel）,整棵树的退出时间被这个任务绑架；清理代码要么 finally 要么 catch 后 re-raise。2) 取消树传播的机制？父取消→所有子 cancel→TaskGroup 等全退出→聚合异常抛出（Q604 的 ExceptionGroup）；兄弟任务被连带取消（快速失败）;3.11 uncancel 计数(Q590)。3) 与 shield 的组合？不可中断段用 shield(Q590)；但 shield 只护 await 点、finally 清理仍要短；取消嵌套深度不影响传播。4) 生产陷阱？except Exception 误吞 CancelledError(它继承 BaseException,Q2639)；吞掉后继续 await;long-running 任务不响应取消。
 
 ---
 

@@ -29,7 +29,7 @@ if __name__ == "__main__":
     print("first three search locations:", shadow)
 ```
 
-**追问**：1) 模块名与第三方包撞名（自己的 email.py）为什么危险？sys.path[0] 优先级最高，自己的文件遮蔽标准库 email,所有依赖它的导入（如 smtplib）连锁损坏；排查手段是打印模块的 __file__。2) sys.path 的污染源有哪些？脚本目录(sys.path[0])、PYTHONPATH、site 初始化的 site-packages、.pth 文件、user site;前两个最难控制，容器与 CI 里要显式清理。3) 解析的底层顺序？先查 sys.modules 缓存，再 meta_path finder,最后逐个尝试 sys.path 条目；首个命中者赢，所以「遮蔽」由路径顺序决定而与文件新旧无关。4) 生产陷阱？部署包把本地同名脚本一起打包遮蔽标准库；调试用 `import mod; print(mod.__file__)` 与 sys.path 快照定位遮蔽源。
+**追问**：1) 模块名与第三方包撞名（自己的 email.py）为什么危险？sys.path[0] 优先级最高，自己的文件遮蔽标准库 email，所有依赖它的导入（如 smtplib）连锁损坏；排查手段是打印模块的 `__file__`。2) sys.path 的污染源有哪些？脚本目录(sys.path[0])、PYTHONPATH、site 初始化的 site-packages、.pth 文件、user site；前两个最难控制，容器与 CI 里要显式清理。3) 解析的底层顺序？先查 sys.modules 缓存，再 meta_path finder，最后逐个尝试 sys.path 条目；首个命中者赢，所以「遮蔽」由路径顺序决定而与文件新旧无关。4) 生产陷阱？部署包把本地同名脚本一起打包遮蔽标准库；调试用 `import mod; print(mod.__file__)` 与 sys.path 快照定位遮蔽源。
 
 ## 背诵要点
 

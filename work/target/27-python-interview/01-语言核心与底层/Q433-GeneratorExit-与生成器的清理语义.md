@@ -38,7 +38,7 @@ if __name__ == "__main__":
     print("done")
 ```
 
-**追问**：1) @contextmanager 的 with 块退出和它有关吗？基本无关：`__exit__` 正常路径调 `next(self.gen)` 等 StopIteration，异常路径 `self.gen.throw(原始异常)`，两条路径都不注入 GeneratorExit；`close()` 只在生成器没按协议停下（报 generator didn't stop）的兜底分支里才调。2) 为什么它继承 BaseException 而非 Exception?它是解释器注入的控制流信号，继承 Exception 会被 `except Exception` 兜底误吞导致 close 失败；CancelledError(3.8+)同理也放在 BaseException 下。3) 隐式 close 在什么时机触发？生成器对象销毁时 CPython 立即调用 gen_close;有循环引用时推迟到 GC;异步生成器由 loop.shutdown_asyncgens 兜底，这是 asyncio.run 退出时的固定动作。4) 生产陷阱？在 finally 里做无超时的阻塞清理，close 时整个程序卡死；清理要幂等、短小，长清理交给显式生命周期管理。
+**追问**：1) @contextmanager 的 with 块退出和它有关吗？基本无关：`__exit__` 正常路径调 `next(self.gen)` 等 StopIteration，异常路径 `self.gen.throw(原始异常)`，两条路径都不注入 GeneratorExit；`close()` 只在生成器没按协议停下（报 generator didn't stop）的兜底分支里才调。2) 为什么它继承 BaseException 而非 Exception?它是解释器注入的控制流信号，继承 Exception 会被 `except Exception` 兜底误吞导致 close 失败；CancelledError(3.8+)同理也放在 BaseException 下。3) 隐式 close 在什么时机触发？生成器对象销毁时 CPython 立即调用 gen_close；有循环引用时推迟到 GC；异步生成器由 loop.shutdown_asyncgens 兜底，这是 asyncio.run 退出时的固定动作。4) 生产陷阱？在 finally 里做无超时的阻塞清理，close 时整个程序卡死；清理要幂等、短小，长清理交给显式生命周期管理。
 
 ## 背诵要点
 

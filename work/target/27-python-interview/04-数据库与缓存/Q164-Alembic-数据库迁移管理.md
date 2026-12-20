@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q164 · Alembic 数据库迁移管理
 
-> 难度：★★★ | 标签：SQLAlchemy, Alembic, 迁移
+> 难度：★★★ | 标签：SQLAlchemy, Alembic，迁移
 
 **问**：团队如何管理表结构变更？说说 Alembic 的工作流程。
 
-**答**：Alembic 为每次变更生成带版本号的迁移脚本(up/down),数据库用 alembic_version 表记录当前版本，`upgrade head` 按链回放未应用脚本。流程：模型变更 → `alembic revision --autogenerate` 生成差异 → 人工审查脚本 → 测试库验证 → 各环境 `upgrade head`。要点：autogenerate 结果必须人工检查（它识别不了改列名等语义变更）,脚本只前进不修改历史。
+**答**：Alembic 为每次变更生成带版本号的迁移脚本(up/down)，数据库用 alembic_version 表记录当前版本，`upgrade head` 按链回放未应用脚本。流程：模型变更 → `alembic revision --autogenerate` 生成差异 → 人工审查脚本 → 测试库验证 → 各环境 `upgrade head`。要点：autogenerate 结果必须人工检查（它识别不了改列名等语义变更）,脚本只前进不修改历史。
 
 ```python
 # file: code/04_数据库与缓存/q164_alembic_workflow.py

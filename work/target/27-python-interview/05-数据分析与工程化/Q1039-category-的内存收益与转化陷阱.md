@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1039 · category 的内存收益与转化陷阱
 
-> 难度：★★★☆ | 标签：pandas, 性能
+> 难度：★★★☆ | 标签：pandas，性能
 
 **问**：什么情况下把字符串列转 category 收益最大？转化后有哪些容易踩的坑？
 
-**答**：category 用整数 codes 加一张类别字典表示字符串，基数低、重复度高的列（城市、状态、渠道）内存能降一个数量级，groupby/sort 也更快。三个经典坑：切片后残留未使用的类别，占内存且会让 groupby 出空组，要 `cat.remove_unused_categories()`;两个 category 列合并时类别集合不一致会被升回 object,应先 `union_categoricals` 或统一 dtype;把高基数字段（用户 ID）转 category 反而膨胀，先算基数占比再决定。另外 groupby 默认会输出所有类别组合，加 `observed=True` 只保留实际出现的。
+**答**：category 用整数 codes 加一张类别字典表示字符串，基数低、重复度高的列（城市、状态、渠道）内存能降一个数量级，groupby/sort 也更快。三个经典坑：切片后残留未使用的类别，占内存且会让 groupby 出空组，要 `cat.remove_unused_categories()`；两个 category 列合并时类别集合不一致会被升回 object，应先 `union_categoricals` 或统一 dtype；把高基数字段（用户 ID）转 category 反而膨胀，先算基数占比再决定。另外 groupby 默认会输出所有类别组合，加 `observed=True` 只保留实际出现的。
 
 ```python
 # file: code/05_数据分析与工程化/q1039_category_memory.py

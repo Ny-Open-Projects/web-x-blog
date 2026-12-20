@@ -102,7 +102,7 @@ if __name__ == "__main__":
 
 - basicConfig 只在调用时刻 root 无 handler 时生效；库顶层先调就抢占默认格式，应用随后配置静默失效（除非 force=True）。
 - 重复输出因子 logger 自带 handler 且 propagate=True，一条记录被子 handler 与 root 各打一次。
-- 库只应 getLogger(__name__)+NullHandler，配置权交应用入口 dictConfig；排查看 handlers/propagate/level 三件套。
+- 库只应 getLogger(`__name__`)+NullHandler，配置权交应用入口 dictConfig；排查看 handlers/propagate/level 三件套。
 
 ## 复盘追问
 

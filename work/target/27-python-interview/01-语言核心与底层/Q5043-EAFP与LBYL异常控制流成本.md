@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5043 · EAFP vs LBYL：异常控制流的成本账
 
-> 难度：★★★ | 标签：EAFP, LBYL, 异常，成本工程， timeit
+> 难度：★★★ | 标签：EAFP, LBYL，异常，成本工程， timeit
 
 **问**：团队规范争论：热路径里该用 `try/except KeyError`（EAFP）还是 `if key in d`（LBYL）？3.11 的零开销异常（Q1260）改变了什么？除了性能，还有哪些正确性维度要一起权衡？
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q856 · 窗口函数基础： row_number / rank / dense_rank
 
-> 难度：★★★☆ | 标签：SQL, 窗口函数
+> 难度：★★★☆ | 标签：SQL，窗口函数
 
 **问**：窗口函数 ROW_NUMBER、RANK、DENSE_RANK 有什么区别？并列名次时三者各返回什么？
 
-**答**：三者都是「每行一个值」的排序窗口函数，区别只在并列值的处理。ROW_NUMBER 对每一行给唯一递增序号，并列也强行分先后；RANK 并列给相同名次，且跳过后续名次，如 1、2、2、4;DENSE_RANK 并列相同且不跳号，如 1、2、2、3。面试要点：需要「取每条第几名」用 ROW_NUMBER,需要「名次并列」语义用 RANK/DENSE_RANK;排序键不唯一时必须补 tie-breaker 列，否则 ROW_NUMBER 结果不稳定。
+**答**：三者都是「每行一个值」的排序窗口函数，区别只在并列值的处理。ROW_NUMBER 对每一行给唯一递增序号，并列也强行分先后；RANK 并列给相同名次，且跳过后续名次，如 1、2、2、4;DENSE_RANK 并列相同且不跳号，如 1、2、2、3。面试要点：需要「取每条第几名」用 ROW_NUMBER，需要「名次并列」语义用 RANK/DENSE_RANK；排序键不唯一时必须补 tie-breaker 列，否则 ROW_NUMBER 结果不稳定。
 
 ```python
 # file: code/04_数据库与缓存/q856_window_rank.py

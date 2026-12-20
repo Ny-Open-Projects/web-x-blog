@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5025 · os.chdir 的进程级全局状态与 contextlib.chdir
 
-> 难度：★★★☆ | 标签：chdir, 全局状态， contextlib
+> 难度：★★★☆ | 标签：chdir，全局状态， contextlib
 
 **问**：`os.chdir` 为什么是线程不安全的？3.11 的 `contextlib.chdir` 提供了什么保证、又没保证什么？相对路径、子进程、第三方库各自会受什么影响？
 

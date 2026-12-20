@@ -12,9 +12,9 @@ type: 面试题
 
 **问**：服务要升级，怎么做到重启期间客户端一次都不被拒？
 
-**答**：双进程交接：新进程预启动并等在 socketpair 上；旧进程把监听 socket 的文件描述符经 socketpair 发过去，新进程接管同一个监听 socket 继续 accept,旧进程处理完存量再退出。实测升级全程哨兵客户端 37 次轮询，v1 应答 20 次、v2 应答 17 次、失败 0 次，零失败的根因是监听队列随 fd 走，交接窗口内没人真正关闭它。
+**答**：双进程交接：新进程预启动并等在 socketpair 上；旧进程把监听 socket 的文件描述符经 socketpair 发过去，新进程接管同一个监听 socket 继续 accept，旧进程处理完存量再退出。实测升级全程哨兵客户端 37 次轮询，v1 应答 20 次、v2 应答 17 次、失败 0 次，零失败的根因是监听队列随 fd 走，交接窗口内没人真正关闭它。
 
-- fd 移交用 Unix 域 socketpair 的 SCM_RIGHTS(socket.send_fds / recv_fds);接管方 fromfd 复用同一内核 socket;
+- fd 移交用 Unix 域 socketpair 的 SCM_RIGHTS(socket.send_fds / recv_fds)；接管方 fromfd 复用同一内核 socket;
 
 - 就绪握手靠管道：新进程 READY 消息到了，父进程才让旧进程退；
 
@@ -149,7 +149,7 @@ if __name__ == "__main__":
         supervise()
 ```
 
-**追问**：1) 为什么不用 SO_REUSEPORT 让两个进程各绑一次？各绑各的 socket 会在内核分流，交接瞬间连接归属飘忽；移交 fd 是同一个 socket,队列共享，语义最干净。2) 父进程在交接里扮演什么角色？编排者：起新进程、传话 HANDOFF、等 READY、让旧进程退，自己不碰业务 socket。3) 底层机制：fd 号变了为什么还是同一个 socket?send_fds 经 Unix 域辅助消息传的是内核文件描述的引用，接收进程在自己 fd 表里拿到新号，但指向同一内核 socket,监听队列、端口、连接状态全部共享；socket.socket(fileno=...) 只是把这个 fd 包回 Python 对象。4) 生产陷阱？握手顺序错，新进程 recv_fds 前旧进程先退，监听 socket 引用归零端口释放、排队连接被重置；交接后新旧进程日志混写，断代难查；误以为还需要重新 bind(SO_REUSEADDR 在这里是干扰项)。
+**追问**：1) 为什么不用 SO_REUSEPORT 让两个进程各绑一次？各绑各的 socket 会在内核分流，交接瞬间连接归属飘忽；移交 fd 是同一个 socket，队列共享，语义最干净。2) 父进程在交接里扮演什么角色？编排者：起新进程、传话 HANDOFF、等 READY、让旧进程退，自己不碰业务 socket。3) 底层机制：fd 号变了为什么还是同一个 socket?send_fds 经 Unix 域辅助消息传的是内核文件描述的引用，接收进程在自己 fd 表里拿到新号，但指向同一内核 socket，监听队列、端口、连接状态全部共享；socket.socket(fileno=...) 只是把这个 fd 包回 Python 对象。4) 生产陷阱？握手顺序错，新进程 recv_fds 前旧进程先退，监听 socket 引用归零端口释放、排队连接被重置；交接后新旧进程日志混写，断代难查；误以为还需要重新 bind(SO_REUSEADDR 在这里是干扰项)。
 
 ```mermaid
 sequenceDiagram

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5002 · 3.13/3.14 free-threading 下 dict/list 线程安全语义边界
 
-> 难度：★★★ | 标签：free-threading, 线程安全， PEP 703
+> 难度：★★★ | 标签：free-threading，线程安全， PEP 703
 
 **问**：free-threaded 构建（`python3.13t`）去掉 GIL 后，`dict` 和 `list` 的哪些操作还是线程安全的？「单个方法调用是原子的」这条 GIL 时代的老经验还剩多少？check-then-act 为什么必坏？怎么在压测里证明？
 

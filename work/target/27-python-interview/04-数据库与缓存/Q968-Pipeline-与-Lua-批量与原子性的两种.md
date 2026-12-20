@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q968 · Pipeline 与 Lua: 批量与原子性的两种武器
 
-> 难度：★★★★ | 标签：Redis, 原子性
+> 难度：★★★★ | 标签：Redis，原子性
 
 **问**：Pipeline 和 Lua 脚本都能减少往返，它们的本质区别是什么？
 
-**答**：Pipeline 解决网络往返：把 N 条命令打包一次发送、一次收齐，省 N-1 个 RTT,但服务端仍逐条执行，中间可能插入其他客户端命令，不保证原子性。Lua 脚本由 EVAL 执行，整个脚本在 Redis 单线程里一次跑完，天然原子，且能在命令间做逻辑判断（读-算-写）,这是 pipeline 做不到的。选型：纯批量读写（INCR 一堆、MGET 一批）用 pipeline;需要「检查再写」的复合逻辑（限流、扣库存、锁）必须 Lua。注意 Lua 里别做重计算与阻塞调用，脚本超时会卡住整个实例(`lua-time-limit` 超时不会中断脚本，只会让实例进入 BUSY 并拒绝新命令；需 `SCRIPT KILL` 或 `SHUTDOWN NOSAVE`。Redis 7 起允许 KILL 已执行写命令的脚本，但脚本仍不会被自动中断)。
+**答**：Pipeline 解决网络往返：把 N 条命令打包一次发送、一次收齐，省 N-1 个 RTT，但服务端仍逐条执行，中间可能插入其他客户端命令，不保证原子性。Lua 脚本由 EVAL 执行，整个脚本在 Redis 单线程里一次跑完，天然原子，且能在命令间做逻辑判断（读-算-写）,这是 pipeline 做不到的。选型：纯批量读写（INCR 一堆、MGET 一批）用 pipeline；需要「检查再写」的复合逻辑（限流、扣库存、锁）必须 Lua。注意 Lua 里别做重计算与阻塞调用，脚本超时会卡住整个实例(`lua-time-limit` 超时不会中断脚本，只会让实例进入 BUSY 并拒绝新命令；需 `SCRIPT KILL` 或 `SHUTDOWN NOSAVE`。Redis 7 起允许 KILL 已执行写命令的脚本，但脚本仍不会被自动中断)。
 
 ```python
 # file: code/04_数据库与缓存/q968_pipeline_vs_lua.py

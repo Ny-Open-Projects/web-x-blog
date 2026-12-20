@@ -53,7 +53,7 @@ print("线程演示:", threading.active_count(), "个活动线程")
 ## 背诵要点
 
 - sync worker 适合 WSGI 短请求，并发上限 = worker 数 × threads；gevent 用协程 monkey patch 把阻塞 IO 变可切换，但需全链路兼容，不与 asyncio 通。
-- **UvicornWorker** 让 Gunicorn 只做进程管理，事件循环里跑 ASGI 应用，是 FastAPI/Django-async 的标准组合；其下不需要 threads,事件循环内并发由协程承担。
+- **UvicornWorker** 让 Gunicorn 只做进程管理，事件循环里跑 ASGI 应用，是 FastAPI/Django-async 的标准组合；其下不需要 threads，事件循环内并发由协程承担。
 - CPU 密集任何 worker 类型都救不了，要拆进程或下推；gevent 的 monkey patch 必须入口第一行（晚打会出现部分代码用真阻塞的混合态）。
 
 ## 复盘追问

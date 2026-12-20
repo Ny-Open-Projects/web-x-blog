@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q573 · multiprocessing.Manager 与代理对象的陷阱
 
-> 难度：★★★☆ | 标签：Manager, 代理对象， IPC
+> 难度：★★★☆ | 标签：Manager，代理对象， IPC
 
 **问**：Manager 和 shared_memory/Value 有什么本质区别？Manager 的 dict 是不是就线程/进程安全了？
 
-**答**：Manager 起了一个独立的服务进程，其他进程拿到的是 Proxy 对象，每次操作都通过 socket/pickle 转发给服务进程，所以单个操作(如 `d[k] = v`)是原子的；但它慢一个数量级，且「复合操作」(`d[k] = d.get(k, 0) + 1`)依然是读-改-写两步，必须配合 `manager.Lock()`。另一个大坑：嵌套对象，往 proxy dict 里放一个普通 dict,读出来的副本是反 pickle 的新对象，原地修改不会同步回去，要用 `m.dict()` 做嵌套。Manager 的价值是任意 Python 对象的跨进程共享，代价是性能。
+**答**：Manager 起了一个独立的服务进程，其他进程拿到的是 Proxy 对象，每次操作都通过 socket/pickle 转发给服务进程，所以单个操作(如 `d[k] = v`)是原子的；但它慢一个数量级，且「复合操作」(`d[k] = d.get(k, 0) + 1`)依然是读-改-写两步，必须配合 `manager.Lock()`。另一个大坑：嵌套对象，往 proxy dict 里放一个普通 dict，读出来的副本是反 pickle 的新对象，原地修改不会同步回去，要用 `m.dict()` 做嵌套。Manager 的价值是任意 Python 对象的跨进程共享，代价是性能。
 
 ```python
 # file: code/02_并发与网络工程/q573_manager.py
@@ -77,7 +77,7 @@ if __name__ == "__main__":
         assert d4["inner"].get("hit") == 1
 ```
 
-**追问**：1) Manager 的性能瓶颈在哪，怎么优化？每次操作一次 IPC 往返 + pickle;优化方向是批量读写（一次取回大对象本地处理）、或换成 Value/Array+锁、或重新设计为消息传递。2) 代理对象的边界？proxy 方法转发 IPC;嵌套 proxy(m_list[i].append)一次调用多轮往返；Proxy 不可 pickle 传递给孙进程；比较/切片语义与本地对象有差。3) 与 shared_memory 的分工？Manager 管「结构同步」（dict/list 语义）;shared_memory 管「大块字节」（零拷贝，Q567）;消息传递管「松耦合」。4) 生产陷阱？循环里逐元素改 proxy(万次 IPC);proxy 对象长期持有（管理进程状态膨胀）;Manager 进程崩溃全代理失效。
+**追问**：1) Manager 的性能瓶颈在哪，怎么优化？每次操作一次 IPC 往返 + pickle；优化方向是批量读写（一次取回大对象本地处理）、或换成 Value/Array+锁、或重新设计为消息传递。2) 代理对象的边界？proxy 方法转发 IPC；嵌套 proxy(m_list[i].append)一次调用多轮往返；Proxy 不可 pickle 传递给孙进程；比较/切片语义与本地对象有差。3) 与 shared_memory 的分工？Manager 管「结构同步」（dict/list 语义）;shared_memory 管「大块字节」（零拷贝，Q567）；消息传递管「松耦合」。4) 生产陷阱？循环里逐元素改 proxy(万次 IPC);proxy 对象长期持有（管理进程状态膨胀）;Manager 进程崩溃全代理失效。
 
 ---
 

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：Python 的调用栈和 C 栈是什么关系？`sys.setrecursionlimit` 调大为什么可能直接段错误？`RecursionError` 的默认 1000 是怎么来的，3.12 有什么变化？
 
-**答**：每层 Python 调用在数据栈上分配一个轻量的 `_PyInterpreterFrame`(3.11 起不再每次调用都建堆上的 `PyFrameObject`,它只在 traceback、`sys._getframe`、生成器需要时才惰性物化),串成 `f_back` 链，这是 Python 层看到的栈；同时解释器自身跑在 C 栈上，递归保护 3.12 起分成两个计数：Python 层深度在 ceval 调用处查 `recursion_remaining`，C 层递归走 `Py_EnterRecursiveCall` 扣 `c_recursion_remaining`。`sys.setrecursionlimit` 只调 Python 层的计数，而 C 栈大小固定（通常 8MB）,纯 Python 调用在 3.11 后几乎不消耗 C 栈，但对象析构、`__eq__` 嵌套等仍会回退到 C 递归，把 limit 调到百万级可能在真正耗尽 C 栈时直接崩溃而不是抛异常。3.12 起 CPython 引入「接近 C 栈上限时强制抛 RecursionError」的软保护(`Py_C_RECURSION_LIMIT`),默认 Python 限 1000 只是防失控的策略值，不是硬资源边界。
+**答**：每层 Python 调用在数据栈上分配一个轻量的 `_PyInterpreterFrame`(3.11 起不再每次调用都建堆上的 `PyFrameObject`,它只在 traceback、`sys._getframe`、生成器需要时才惰性物化)，串成 `f_back` 链，这是 Python 层看到的栈；同时解释器自身跑在 C 栈上，递归保护 3.12 起分成两个计数：Python 层深度在 ceval 调用处查 `recursion_remaining`，C 层递归走 `Py_EnterRecursiveCall` 扣 `c_recursion_remaining`。`sys.setrecursionlimit` 只调 Python 层的计数，而 C 栈大小固定（通常 8MB）,纯 Python 调用在 3.11 后几乎不消耗 C 栈，但对象析构、`__eq__` 嵌套等仍会回退到 C 递归，把 limit 调到百万级可能在真正耗尽 C 栈时直接崩溃而不是抛异常。3.12 起 CPython 引入「接近 C 栈上限时强制抛 RecursionError」的软保护(`Py_C_RECURSION_LIMIT`)，默认 Python 限 1000 只是防失控的策略值，不是硬资源边界。
 
 ```python
 # file: code/01_语言核心与底层/q409_frames_stack.py

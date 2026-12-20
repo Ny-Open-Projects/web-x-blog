@@ -45,7 +45,7 @@ def patch_user(uid: int, body: UserIn):
 
 **追问**：
 - PATCH 什么情况下不幂等？提交 `{"balance": balance+100}` 这类相对变更时重复执行会累加；绝对值更新才可幂等。
-- JSON Merge Patch 与 JSON Patch 的区别？RFC 7386 用 null 表示删除、只支持替换；RFC 6902 用 op 指令数组支持 add/remove/move,表达力强但复杂。
+- JSON Merge Patch 与 JSON Patch 的区别？RFC 7386 用 null 表示删除、只支持替换；RFC 6902 用 op 指令数组支持 add/remove/move，表达力强但复杂。
 - FastAPI 里怎么只更新传入字段？`TargetModel(**request.model_dump(exclude_unset=True))` 配合 PATCH（`exclude_unset` 是 `model_dump()` 的参数，别再传给模型构造器）,未传字段保持原值。
 
 ## 背诵要点

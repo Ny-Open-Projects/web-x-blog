@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5107 · tomllib 内置化与配置解析演进
 
-> 难度：★★★☆☆ | 标签：版本演进， tomllib, 配置
+> 难度：★★★☆☆ | 标签：版本演进， tomllib，配置
 
 **问**：3.11 为什么把 tomllib 收进标准库？对比 configparser/json/yaml，工程选型怎么定？
 

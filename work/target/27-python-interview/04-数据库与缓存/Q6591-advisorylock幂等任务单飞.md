@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6591 · PostgreSQL advisory lock 的幂等单飞与锁释放边界
 
-> 难度：★★★★ | 标签：PostgreSQL, 分布式锁，任务调度
+> 难度：★★★★ | 标签：PostgreSQL，分布式锁，任务调度
 
 **问**：定时任务多副本部署，cron 到点全都会跑，想「只有一个实例执行」。用 advisory lock 怎么实现单飞？`pg_advisory_lock`、`pg_try_advisory_lock`、`pg_advisory_xact_lock` 三个函数在 Python 里怎么选、锁什么时候释放？
 

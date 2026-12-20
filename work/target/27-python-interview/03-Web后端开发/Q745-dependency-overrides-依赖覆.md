@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q745 · dependency_overrides 依赖覆盖测试
 
-> 难度：★★★☆ | 标签：FastAPI, 测试，依赖注入
+> 难度：★★★☆ | 标签：FastAPI，测试，依赖注入
 
 **问**：怎么在不改业务代码的情况下，把测试里的数据库、外部服务替换成假实现？
 
@@ -57,7 +57,7 @@ app.dependency_overrides.clear()
 
 - `app.dependency_overrides[原依赖] = 假实现` 是内置依赖替换机制：键是**依赖函数对象**,值是替代函数；覆盖**子依赖自动作用于整棵依赖树**,只需替换最底层的 get_db / get_client。
 - 测试结束 `clear()` 恢复，pytest 里做成 fixture 最稳；机制前提是业务按依赖倒置组织，所有资源访问都从依赖拿。
-- override 只作用于依赖体系，中间件和 lifespan 不能覆盖，中间件要靠环境变量/配置注入开关；相比 monkeypatch,依赖覆盖更显式、不污染全局状态、恢复容易。
+- override 只作用于依赖体系，中间件和 lifespan 不能覆盖，中间件要靠环境变量/配置注入开关；相比 monkeypatch，依赖覆盖更显式、不污染全局状态、恢复容易。
 
 ## 复盘追问
 

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：用 Redis 做消息队列，List(BRPOP)和 Stream(XREADGROUP)差在哪？
 
-**答**：List 方案(LPUSH+BRPOP):极简、毫秒级阻塞弹出，但消费即删除，没有「消息还在不在」的概念，消费失败无法重试、没有消费组、不能回看历史，多消费者靠抢不靠订阅。Stream 是「日志型」结构：消息带 ID 持久存放、消费组按 offset 独立消费、XACK 确认、PEL 记录待确认、可 XAUTOCLAIM 转移死信消费者，接近 Kafka 的心智模型。选型：允许丢失的通知类（短信、日志采集）List 足够；要求可靠投递、多消费组、重试与回溯的选 Stream;更强需求（RocketMQ/Kafka 级吞吐与事务）直接上专业 MQ,Redis MQ 适合中小流量与已有 Redis 基础设施的场景。
+**答**：List 方案(LPUSH+BRPOP):极简、毫秒级阻塞弹出，但消费即删除，没有「消息还在不在」的概念，消费失败无法重试、没有消费组、不能回看历史，多消费者靠抢不靠订阅。Stream 是「日志型」结构：消息带 ID 持久存放、消费组按 offset 独立消费、XACK 确认、PEL 记录待确认、可 XAUTOCLAIM 转移死信消费者，接近 Kafka 的心智模型。选型：允许丢失的通知类（短信、日志采集）List 足够；要求可靠投递、多消费组、重试与回溯的选 Stream；更强需求（RocketMQ/Kafka 级吞吐与事务）直接上专业 MQ,Redis MQ 适合中小流量与已有 Redis 基础设施的场景。
 
 ```python
 # file: code/04_数据库与缓存/q983_list_vs_stream.py

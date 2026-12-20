@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1093 · mypy 渐进治理策略
 
-> 难度：★★★★ | 标签：mypy, 类型标注
+> 难度：★★★★ | 标签：mypy，类型标注
 
-**问**：几十万行的存量项目想上 mypy,一跑几千个错，怎么推进？
+**问**：几十万行的存量项目想上 mypy，一跑几千个错，怎么推进？
 
-**答**：渐进四步：先 `--ignore-missing-imports` 全库跑通拿到基线错误数，写入 CI 报告（不阻断）;开启新代码严格(`disallow_untyped_defs`),用文件级豁免(`# mypy: ignore-file` 或 per-module overrides)保护存量；按目录逐个收紧，错误数单调下降；最后全局 strict 并把豁免清零。配套手段：`reveal_type` 与 `mypy --strict` 本地快速反馈、CI 里比较错误数禁止回升、公共 API 优先标注。原则：类型是渐进承诺，先把「新增欠债」堵住，再还旧账。
+**答**：渐进四步：先 `--ignore-missing-imports` 全库跑通拿到基线错误数，写入 CI 报告（不阻断）；开启新代码严格(`disallow_untyped_defs`)，用文件级豁免(`# mypy: ignore-file` 或 per-module overrides)保护存量；按目录逐个收紧，错误数单调下降；最后全局 strict 并把豁免清零。配套手段：`reveal_type` 与 `mypy --strict` 本地快速反馈、CI 里比较错误数禁止回升、公共 API 优先标注。原则：类型是渐进承诺，先把「新增欠债」堵住，再还旧账。
 
 ```python
 # file: code/05_数据分析与工程化/q1093_mypy_gradual.py

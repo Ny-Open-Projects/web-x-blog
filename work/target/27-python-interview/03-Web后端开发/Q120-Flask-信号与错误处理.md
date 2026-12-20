@@ -58,7 +58,7 @@ if __name__ == '__main__':
 
 - 信号基于 blinker 的观察者机制：`request_started`、`request_finished`、`got_request_exception` 等由框架广播，任意多处订阅者收通知但不改变流程；钩子参与请求处理链且可修改响应。
 - 选型口径：改流程/响应用钩子，旁路观察（日志、埋点、审计）用信号，解耦不侵入请求链；`got_request_exception` 不能改响应，改响应用 errorhandler。
-- 错误统一处理：`@app.errorhandler(APIError)` 注册处理器(示例返回 `jsonify({'error': e.message}), e.status`),视图直接 raise 即可。
+- 错误统一处理：`@app.errorhandler(APIError)` 注册处理器(示例返回 `jsonify({'error': e.message}), e.status`)，视图直接 raise 即可。
 
 ## 复盘追问
 

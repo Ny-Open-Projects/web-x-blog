@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q418 · asyncio 任务泄漏：fire-and-forget 的代价
 
-> 难度：★★★★★ | 标签：asyncio, 任务泄漏，协程
+> 难度：★★★★★ | 标签：asyncio，任务泄漏，协程
 
 **问**：`asyncio.create_task(coro())` 返回值随手一扔会发生什么？「Task exception was never retrieved」警告哪来的？怎么系统地防任务泄漏？
 
@@ -61,7 +61,7 @@ else:
     print(f"该特性需要 Python 3.11+,当前 {sys.version_info.major}.{sys.version_info.minor},演示跳过")
 ```
 
-**追问**：1) `asyncio.wait_for` 超时后原任务状态？任务被取消(`CancelledError` 注入),但如果任务吞掉取消或内部 shield,任务会继续在后台跑，「cancel 不是同步终止」。2) `TaskGroup` 与 `gather` 的关键差别？TaskGroup 中任一子任务失败即取消其余全部并等待收尾，gather 默认 `return_exceptions=False` 时直接抛出，其余任务仍在跑。
+**追问**：1) `asyncio.wait_for` 超时后原任务状态？任务被取消(`CancelledError` 注入)，但如果任务吞掉取消或内部 shield，任务会继续在后台跑，「cancel 不是同步终止」。2) `TaskGroup` 与 `gather` 的关键差别？TaskGroup 中任一子任务失败即取消其余全部并等待收尾，gather 默认 `return_exceptions=False` 时直接抛出，其余任务仍在跑。
 
 ## 背诵要点
 

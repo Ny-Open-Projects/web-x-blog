@@ -6,9 +6,9 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q416 · 命名空间包：没有 __init__.py 的包是怎么回事?
+### Q416 · 命名空间包：没有 `__init__`.py 的包是怎么回事?
 
-> 难度：★★★★☆ | 标签：PEP 420, import, 打包
+> 难度：★★★★☆ | 标签：PEP 420, import，打包
 
 **问**：一个目录没有 `__init__.py`,`import` 居然成功了，`__file__` 是 None,`__path__` 是 list，这背后是什么机制？它和 regular package、以及「两个发行版合并一个包」的场景有什么关系？
 
@@ -52,4 +52,4 @@ print("origin:", pkg_mod.__spec__.origin)                  # None
 ## 复盘追问
 
 - regular package 能合并 portion 吗？（不能，有 `__init__.py` 时 `__path__` 初始化即固化为单一路径，PEP 420 只对无 `__init__.py` 目录生效）
-- 为什么 mypy 等静态工具对命名空间包支持麻烦？（动态合成的 __path__ 无法在 import 前静态确定 portion 布局）
+- 为什么 mypy 等静态工具对命名空间包支持麻烦？（动态合成的 `__path__` 无法在 import 前静态确定 portion 布局）

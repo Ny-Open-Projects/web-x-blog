@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2639 · except Exception 的漏网之鱼：BaseException 直系亲属
 
-> 难度：★☆☆☆☆ | 标签：异常， BaseException, 异常层次
+> 难度：★☆☆☆☆ | 标签：异常， BaseException，异常层次
 
 **问**：为什么「包住一切」的 `except Exception` 还是会漏？漏掉的是谁，该不该接？
 
@@ -45,7 +45,7 @@ if __name__ == "__main__":
 
 ## 背诵要点
 - BaseException 的直系子类 KeyboardInterrupt(Ctrl+C)、SystemExit(sys.exit)、GeneratorExit(生成器关闭)刻意不是 Exception 的子类，设计意图是让 except Exception 不拦截用户主动退出与控制流信号。
-- except Exception 是「业务异常兜底」而非「绝对兜底」；真要最外层收口（守护进程主循环、崩溃报告）才用 except BaseException,且必须重新 raise 而非吞掉。
+- except Exception 是「业务异常兜底」而非「绝对兜底」；真要最外层收口（守护进程主循环、崩溃报告）才用 except BaseException，且必须重新 raise 而非吞掉。
 - async 任务里 except Exception 会误吞 CancelledError 破坏取消传播；裸 except 才兜住一切，那是更大的错误。
 
 ## 复盘追问

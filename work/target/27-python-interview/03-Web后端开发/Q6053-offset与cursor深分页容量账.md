@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6053 · offset 深分页与 cursor 游标分页的容量账
 
-> 难度：★★★★ | 标签：分页， offset, cursor, LIMIT, 容量规划
+> 难度：★★★★ | 标签：分页， offset, cursor, LIMIT，容量规划
 
 **问**：订单列表翻到第 5 万页时接口 P99 从 20ms 涨到 8 秒。`LIMIT 20 OFFSET 9999980` 慢在哪？cursor 分页（`WHERE id > last LIMIT 20`）为什么快？两种方案的 API 契约和迁移代价分别是什么？
 

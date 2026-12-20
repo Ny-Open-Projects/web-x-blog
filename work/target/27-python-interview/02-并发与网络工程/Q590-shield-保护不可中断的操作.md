@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q590 · shield:保护不可中断的操作
 
-> 难度：★★★☆ | 标签：shield, 取消， asyncio
+> 难度：★★★☆ | 标签：shield，取消， asyncio
 
 **问**：取消风暴里，怎么保证「写审计日志」这类必须完成的操作不被打断？
 
-**答**：`asyncio.shield(inner)` 给内部任务加一层壳：取消打到 shield 所在的外层 await 点，CancelledError 在外层抛出，但 inner 任务继续运行不受影响。要理解两个细节：shield 保护的是 inner 这个 task 对象，如果你 cancel 的是 inner 本身，shield 挡不住；外层被取消后想拿 inner 的结果，要继续 await inner。典型用途：优雅关闭时把「落盘/提交事务」包进 shield,或者反向，超时放弃等待但让任务在后台继续。
+**答**：`asyncio.shield(inner)` 给内部任务加一层壳：取消打到 shield 所在的外层 await 点，CancelledError 在外层抛出，但 inner 任务继续运行不受影响。要理解两个细节：shield 保护的是 inner 这个 task 对象，如果你 cancel 的是 inner 本身，shield 挡不住；外层被取消后想拿 inner 的结果，要继续 await inner。典型用途：优雅关闭时把「落盘/提交事务」包进 shield，或者反向，超时放弃等待但让任务在后台继续。
 
 ```python
 # file: code/02_并发与网络工程/q590_shield.py

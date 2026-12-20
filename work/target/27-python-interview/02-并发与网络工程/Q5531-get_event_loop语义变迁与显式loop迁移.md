@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5531 · get_event_loop 的语义变迁与显式 loop 迁移
 
-> 难度：★★★★ | 标签：版本演进， asyncio, get_event_loop, 事件循环
+> 难度：★★★★ | 标签：版本演进， asyncio, get_event_loop，事件循环
 
 **问**：`asyncio.get_event_loop()` 的行为在 3.10/3.12/3.14 之间怎么变？为什么「主线程能跑、子线程报错」？现代写法应该怎么取 loop？
 

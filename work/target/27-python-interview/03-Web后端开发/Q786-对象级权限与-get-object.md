@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q786 · 对象级权限与 get_object
 
-> 难度：★★★★ | 标签：DRF, 权限
+> 难度：★★★★ | 标签：DRF，权限
 
 **问**：用户 A 能不能访问用户 B 的订单，这个判断应该在哪做？has_object_permission 何时触发？
 
-**答**：对象级授权两个挂点：重写 `get_object`(取数后校验归属，失败抛 PermissionDenied),或用 DRF 的 `has_object_permission`，但它**只在 retrieve/update/destroy 这类已取对象的动作触发**,list 不会调用，所以列表范围必须在 get_queryset 过滤，否则「列表泄数据、详情才拦截」。铁律：**数据隔离在 get_queryset,对象校验在取数点**,两层都要；只靠前端隐藏入口不叫权限。
+**答**：对象级授权两个挂点：重写 `get_object`(取数后校验归属，失败抛 PermissionDenied)，或用 DRF 的 `has_object_permission`，但它**只在 retrieve/update/destroy 这类已取对象的动作触发**,list 不会调用，所以列表范围必须在 get_queryset 过滤，否则「列表泄数据、详情才拦截」。铁律：**数据隔离在 get_queryset，对象校验在取数点**,两层都要；只靠前端隐藏入口不叫权限。
 
 ```python
 # file: code/03_Web后端开发/q786_obj_permission.py
@@ -85,9 +85,9 @@ print("取自己笔记:", r2.status_code)
 
 ## 背诵要点
 
-- 对象级授权两个挂点：重写 `get_object`(取数后校验归属，失败抛 PermissionDenied),或 DRF 的 `has_object_permission`，但它**只在 retrieve/update/destroy 这类已取对象的动作触发**,list 不会调用。
-- 铁律：**数据隔离在 get_queryset,对象校验在取数点**,两层都要；列表范围只在 get_queryset 过滤，否则「列表泄数据、详情才拦截」；归属判断不写在 serializer(授权属访问控制，混入无法统一审计)。
-- 只靠前端隐藏入口不叫权限；retrieve 越权时 get_object 基于隔离后 queryset 查不到返回 404,与显式 403 的取舍要统一（建议 404 不暴露存在性）。
+- 对象级授权两个挂点：重写 `get_object`(取数后校验归属，失败抛 PermissionDenied)，或 DRF 的 `has_object_permission`，但它**只在 retrieve/update/destroy 这类已取对象的动作触发**,list 不会调用。
+- 铁律：**数据隔离在 get_queryset，对象校验在取数点**,两层都要；列表范围只在 get_queryset 过滤，否则「列表泄数据、详情才拦截」；归属判断不写在 serializer(授权属访问控制，混入无法统一审计)。
+- 只靠前端隐藏入口不叫权限；retrieve 越权时 get_object 基于隔离后 queryset 查不到返回 404，与显式 403 的取舍要统一（建议 404 不暴露存在性）。
 
 ## 复盘追问
 

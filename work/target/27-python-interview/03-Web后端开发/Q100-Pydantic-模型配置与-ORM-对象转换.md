@@ -41,14 +41,14 @@ print(UserOut.model_validate(user))   # password_hash 被过滤
 ```
 
 **追问**：
-- from_attributes 的原理？v2 从对象属性（而非仅 dict）读取数据，兼容 ORM 实例；等价 v1 的 orm_mode,迁移时直接改配置名。
-- extra='forbid' 什么时候开？对外 API 入参要严格：多传字段直接 422,避免「拼错字段名静默被忽略」；内部模型可保持 ignore。
+- from_attributes 的原理？v2 从对象属性（而非仅 dict）读取数据，兼容 ORM 实例；等价 v1 的 orm_mode，迁移时直接改配置名。
+- extra='forbid' 什么时候开？对外 API 入参要严格：多传字段直接 422，避免「拼错字段名静默被忽略」；内部模型可保持 ignore。
 - strict=True 与默认 lax 模式的差异？lax 允许 '1'→1 等隐式转换，strict 全部拒绝；对接不可控上游时 lax 省事，内部服务间用 strict 暴露问题。
 
 ## 背诵要点
 
 - 一句话配方：`model_config = ConfigDict(from_attributes=True)`(v1 的 `orm_mode`)+ `Model.model_validate(orm_obj)`,即可从 ORM 实例/dataclass 按属性取值构造模型。
-- 取舍：`extra='forbid'` 用于对外入参，多传字段直接 422,挡住「字段名拼错被静默忽略」；内部模型可留 ignore,`strict=True` 则拒绝 `'1'→1` 这类隐式转换。
+- 取舍：`extra='forbid'` 用于对外入参，多传字段直接 422，挡住「字段名拼错被静默忽略」；内部模型可留 ignore,`strict=True` 则拒绝 `'1'→1` 这类隐式转换。
 - 坑：只有声明在输出模型里的字段才会被序列化，`from_attributes` 不会自动挡敏感字段，`password_hash` 靠不给 UserOut 声明这一字段才被过滤掉。
 
 ## 复盘追问

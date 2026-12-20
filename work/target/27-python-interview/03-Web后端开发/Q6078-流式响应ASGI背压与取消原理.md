@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6078 · StreamingResponse 的 ASGI 背压与取消原理
 
-> 难度：★★★★ | 标签：原理深挖， ASGI, StreamingResponse, 背压
+> 难度：★★★★ | 标签：原理深挖， ASGI, StreamingResponse，背压
 
 **问**：`StreamingResponse` 的生成器每个 chunk 是怎么变成 HTTP 字节的（ASGI `http.response.body` 消息流）？生成器产出快于客户端接收时背压在哪一层生效，`await send()` 什么时候会阻塞？客户端中途断开时生成器怎么被通知（GeneratorExit/CancelledError 走哪条路）？为什么流式接口里生成器抛异常会变成「半截响应」且状态码已无法更改？
 

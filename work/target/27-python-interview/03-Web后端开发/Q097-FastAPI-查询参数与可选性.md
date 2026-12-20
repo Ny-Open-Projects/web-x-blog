@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q097 · FastAPI 查询参数与可选性
 
-> 难度：★☆☆ | 标签：FastAPI, 查询参数
+> 难度：★☆☆ | 标签：FastAPI，查询参数
 
 **问**：查询参数怎么声明？必填、可选、默认值、约束分别怎么表达？
 
@@ -39,12 +39,12 @@ def search(
 **追问**：
 - list[str] 查询参数怎么传？`?tag=a&tag=b` 重复键；默认值用 `Query(default=[])`,注意可变默认值由 FastAPI 内部处理为每次新列表。
 - 别名什么时候用？上游字段名是 Python 关键字或不合规范(如 `from`)时 `Query(alias='from')`,内部仍用合法名。
-- 必填与「可为 None」的区别？`x: str` 必填且不可空；`x: str | None = None` 可不传；`x: str = ...` 必填但可为 None 传 null,语义三种不同。
+- 必填与「可为 None」的区别？`x: str` 必填且不可空；`x: str | None = None` 可不传；`x: str = ...` 必填但可为 None 传 null，语义三种不同。
 
 ## 背诵要点
 
 - 签名里非路径的简单类型参数自动成为查询参数：有默认值即可选，`Query(...)` 的 `...` 即必填，`Query(..., min_length=1, max_length=50)` 承担长度/正则/`ge`/`le` 约束与文档描述。
-- 取舍：约束写在 `Query` 里比手写 if 校验好，校验失败统一走 422 结构化 detail,还自动进 OpenAPI;列表参数用 `list[str]`,靠重复键 `?tag=a&tag=b` 传值。
+- 取舍：约束写在 `Query` 里比手写 if 校验好，校验失败统一走 422 结构化 detail，还自动进 OpenAPI；列表参数用 `list[str]`,靠重复键 `?tag=a&tag=b` 传值。
 - 坑：`Query(alias='from')` 用于上游字段是 Python 关键字的情况，内部仍用合法名；布尔参数自动接受 `1/true/yes`,但传空字符串和漏传要分清。
 
 ## 复盘追问

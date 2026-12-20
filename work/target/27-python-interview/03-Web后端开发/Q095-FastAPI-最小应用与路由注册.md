@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q095 · FastAPI 最小应用与路由注册
 
-> 难度：★☆☆ | 标签：FastAPI, 路由
+> 难度：★☆☆ | 标签：FastAPI，路由
 
 **问**：写一个最小 FastAPI 应用，并说明路由有哪几种注册方式。
 
@@ -65,7 +65,7 @@ if __name__ == '__main__':
 
 ## 背诵要点
 
-- 技术栈 = Starlette(异步 Web 层)+ Pydantic(校验),路由三种注册方式：装饰器挂 `app`、`APIRouter` 拆模块后 `include_router`、`add_api_route` 编程式。
+- 技术栈 = Starlette(异步 Web 层)+ Pydantic(校验)，路由三种注册方式：装饰器挂 `app`、`APIRouter` 拆模块后 `include_router`、`add_api_route` 编程式。
 - 取舍：单文件装饰器起步最快，但工程必须按资源域拆 `APIRouter`，前缀、`tags`、依赖都能按模块收敛，还便于分模块授权与测试。
 - 坑：路由按注册顺序匹配，`/items/{item_id}` 写在 `/items/latest` 之前，固定路径会被路径参数吃成 422。
 

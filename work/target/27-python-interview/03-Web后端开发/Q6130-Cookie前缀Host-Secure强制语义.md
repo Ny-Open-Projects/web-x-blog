@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6130 · Cookie 前缀 __Host- 与 __Secure- 的强制语义
 
-> 难度：★★★☆☆ | 标签：原理深挖， Cookie, 安全
+> 难度：★★★☆☆ | 标签：原理深挖， Cookie，安全
 
 **问**：Session cookie 改名成 `__Host-session` 后线上登录全挂，浏览器静默拒收，为什么？`__Host-` 与 `__Secure-` 前缀各强制什么条件？服务端「设置失败」为什么没有报错可看？Python 侧怎么在 set 前自检？
 

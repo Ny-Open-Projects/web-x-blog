@@ -10,9 +10,9 @@ type: 面试题
 
 > 难度：★★★ | 标签：requests, httpx, HTTP 客户端
 
-**问**：生产代码里用 requests/httpx 调外部 API,你会强制做哪几件事？
+**问**：生产代码里用 requests/httpx 调外部 API，你会强制做哪几件事？
 
-**答**：四件事：①显式超时，`timeout` 必须设置，且最好区分连接超时与读超时(httpx 支持 `httpx.Timeout(5, read=30)`),默认无超时是最常见的线上事故；②重试只针对幂等请求(GET/PUT)或幂等操作，配指数退避与抖动，可用 `urllib3.Retry`/httpx 的 `transport` 机制；③连接池复用，用 `requests.Session`/`httpx.Client` 而不是每次新建，降低握手开销并限制并发；④带 UA、校验状态码 `raise_for_status()`、记录请求 ID 便于排查。
+**答**：四件事：①显式超时，`timeout` 必须设置，且最好区分连接超时与读超时(httpx 支持 `httpx.Timeout(5, read=30)`)，默认无超时是最常见的线上事故；②重试只针对幂等请求(GET/PUT)或幂等操作，配指数退避与抖动，可用 `urllib3.Retry`/httpx 的 `transport` 机制；③连接池复用，用 `requests.Session`/`httpx.Client` 而不是每次新建，降低握手开销并限制并发；④带 UA、校验状态码 `raise_for_status()`、记录请求 ID 便于排查。
 
 ```python
 # file: code/02_并发与网络工程/q364_http_client.py
@@ -64,7 +64,7 @@ if __name__ == "__main__":
 
 **追问**：
 - POST 请求能盲目重试吗？不能，可能造成重复下单；除非携带幂等键 idempotency-key 且服务端支持去重。
-- httpx 与 requests 怎么选？requests 同步生态最成熟；httpx API 相似且原生支持 async/HTTP2,适合 asyncio 项目。
+- httpx 与 requests 怎么选？requests 同步生态最成熟；httpx API 相似且原生支持 async/HTTP2，适合 asyncio 项目。
 
 ## 背诵要点
 

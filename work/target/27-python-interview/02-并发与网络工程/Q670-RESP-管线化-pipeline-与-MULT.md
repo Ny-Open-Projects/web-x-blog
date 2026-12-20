@@ -199,7 +199,7 @@ if __name__ == "__main__":
     stop.set()
 ```
 
-**追问**：1) 为什么真实 Redis 上 pipeline 提升比本例更夸张？本机回环 RTT 极小；真实网络 1ms RTT 下，200 条串行仅网络等待就 200ms,管线化仍是 1ms,加上服务端 epoll 唤醒次数减少，差距更大。2) pipeline 与 MULTI 的原子性差异有什么后果？pipeline 中间可插入其他客户端的命令，「读-改-写」序列仍会竞态，扣款类必须 MULTI/EXEC+WATCH(乐观锁)或 Lua 脚本；把 pipeline 当事务是经典事故源。3) 批量上限怎么定？命令与回复都整批驻留内存（客户端攒、服务端输出缓冲也攒）,过大打爆两端；几百到几千条分批，大 value 的 GET 批量要更小，同时盯 client-output-buffer-limit。4) 生产陷阱？fire-and-forget 攒几万条不取回复（内存爆+错误不可见）;异步客户端里多协程共用连接的 pipeline,回复按请求序错位归属；pipeline 里夹管理命令（EXEC 前的观测）导致语义混乱。
+**追问**：1) 为什么真实 Redis 上 pipeline 提升比本例更夸张？本机回环 RTT 极小；真实网络 1ms RTT 下，200 条串行仅网络等待就 200ms，管线化仍是 1ms，加上服务端 epoll 唤醒次数减少，差距更大。2) pipeline 与 MULTI 的原子性差异有什么后果？pipeline 中间可插入其他客户端的命令，「读-改-写」序列仍会竞态，扣款类必须 MULTI/EXEC+WATCH(乐观锁)或 Lua 脚本；把 pipeline 当事务是经典事故源。3) 批量上限怎么定？命令与回复都整批驻留内存（客户端攒、服务端输出缓冲也攒）,过大打爆两端；几百到几千条分批，大 value 的 GET 批量要更小，同时盯 client-output-buffer-limit。4) 生产陷阱？fire-and-forget 攒几万条不取回复（内存爆+错误不可见）；异步客户端里多协程共用连接的 pipeline，回复按请求序错位归属；pipeline 里夹管理命令（EXEC 前的观测）导致语义混乱。
 
 ---
 

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：单机内存限流多 worker 就失效了，分布式限流怎么做？
 
-**答**：把令牌桶状态放 **Redis**,用 Lua 脚本保证「计算余量 + 扣减」的原子性：tokens = min(capacity, tokens + elapsed × rate),够就扣并返回允许，不够返回拒绝。维度按 需求组合：用户、API key、接口、租户。要点：Redis 挂了的策略（降级放行还是拒绝，建议放行+告警）、时钟偏差用 Redis 的 TIME、热 key 用本地预扣减。分层限流：网关粗粒度 → 应用细粒度，互为补充。
+**答**：把令牌桶状态放 **Redis**,用 Lua 脚本保证「计算余量 + 扣减」的原子性：tokens = min(capacity, tokens + elapsed × rate)，够就扣并返回允许，不够返回拒绝。维度按 需求组合：用户、API key、接口、租户。要点：Redis 挂了的策略（降级放行还是拒绝，建议放行+告警）、时钟偏差用 Redis 的 TIME、热 key 用本地预扣减。分层限流：网关粗粒度 → 应用细粒度，互为补充。
 
 ```mermaid
 flowchart TD
@@ -55,9 +55,9 @@ print("等待后两连发:", [bucket.allow() for _ in range(2)])
 
 ## 背诵要点
 
-- 单机内存限流多 worker 就失效；分布式令牌桶把状态放 **Redis**,用 Lua 脚本保证「计算余量 + 扣减」原子性：tokens = min(capacity, tokens + elapsed × rate),够就扣并放行，不够返回 429 + Retry-After。
+- 单机内存限流多 worker 就失效；分布式令牌桶把状态放 **Redis**,用 Lua 脚本保证「计算余量 + 扣减」原子性：tokens = min(capacity, tokens + elapsed × rate)，够就扣并放行，不够返回 429 + Retry-After。
 - 维度按需求组合：用户、API key、接口、租户；限流键按「最细的有身份维度+接口」组合，过粗会误伤、过细失去保护意义。
-- 要点：Redis 挂了的策略建议降级放行+告警；时钟偏差用 Redis 服务端 TIME(多客户端时钟不一致会让补币计算漂移);热 key 用本地预扣减；分层限流网关粗粒度 → 应用细粒度互为补充。
+- 要点：Redis 挂了的策略建议降级放行+告警；时钟偏差用 Redis 服务端 TIME(多客户端时钟不一致会让补币计算漂移)；热 key 用本地预扣减；分层限流网关粗粒度 → 应用细粒度互为补充。
 
 ## 复盘追问
 

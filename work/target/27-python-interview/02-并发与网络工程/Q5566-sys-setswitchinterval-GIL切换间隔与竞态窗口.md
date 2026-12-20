@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5566 · sys.setswitchinterval 与 GIL 切换间隔的竞态窗口
 
-> 难度：★★★★★ | 标签：原理深挖， GIL, switch interval, 竞态
+> 难度：★★★★★ | 标签：原理深挖， GIL, switch interval，竞态
 
 **问**：`x += 1` 加了锁就不竞态了，可为什么「检查再执行」（check-then-act）即使每步原子也可能竞态？GIL 的切换机制从 pyc 计数器改成 5ms 超时后意味着什么？`sys.setswitchinterval` 调大调小各会怎样？
 

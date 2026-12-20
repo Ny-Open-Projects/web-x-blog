@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：groupby 之后 agg 和 transform 有什么区别？什么场景必须用 transform?
 
-**答**：agg 把每个分组压缩成一行，结果行数等于分组数；transform 对每个分组计算后广播回原形状，结果行数与原表相同，天然适合「组均值填充」「组内占比」「组内排名」这类特征。需要把组级统计量放回明细行时必须用 transform,否则只能靠低效的 merge 回表。此外 groupby+apply 最灵活但最慢，优先用内置 agg/transform 的向量化实现。
+**答**：agg 把每个分组压缩成一行，结果行数等于分组数；transform 对每个分组计算后广播回原形状，结果行数与原表相同，天然适合「组均值填充」「组内占比」「组内排名」这类特征。需要把组级统计量放回明细行时必须用 transform，否则只能靠低效的 merge 回表。此外 groupby+apply 最灵活但最慢，优先用内置 agg/transform 的向量化实现。
 
 ```python
 # file: code/05_数据分析与工程化/q315_groupby_transform.py

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：一条批量 upsert 语句执行完，怎么知道哪些键是新插入、哪些走了更新分支？这有什么用？
 
-**答**：upsert 把 insert 与 update 合并成一条语句，代价是丢掉了分支可见性：changes 只返回受影响总行数，不告诉你各分支占比。两种实测归因办法：逐行 INSERT OR IGNORE 加 UPDATE, 用 total_changes 差值精确判定每一行的分支，适合需要逐行审计的场景；批量 ON CONFLICT 语句则先查已存在键集，再用总变更数减去新键数反推 update 行数。EXCLUDED 伪表引用本次候选值，是 DO UPDATE 分支里做增量累加的关键。分支统计的用途很实际：监控新客占比与热键更新比、驱动对账、以及压测时确认批量语句真的命中了预期路径。
+**答**：upsert 把 insert 与 update 合并成一条语句，代价是丢掉了分支可见性：changes 只返回受影响总行数，不告诉你各分支占比。两种实测归因办法：逐行 INSERT OR IGNORE 加 UPDATE，用 total_changes 差值精确判定每一行的分支，适合需要逐行审计的场景；批量 ON CONFLICT 语句则先查已存在键集，再用总变更数减去新键数反推 update 行数。EXCLUDED 伪表引用本次候选值，是 DO UPDATE 分支里做增量累加的关键。分支统计的用途很实际：监控新客占比与热键更新比、驱动对账、以及压测时确认批量语句真的命中了预期路径。
 
 ```python
 # file: code/04_数据库与缓存/q1942_upsert_branch_stats.py
@@ -65,7 +65,7 @@ print("结论: changes 口径只给总行数 分支归因靠存在性预查或�
 ```
 
 **追问**：
-- RETURNING 子句能直接区分分支吗？ SQLite 3.35 与 PG 都支持 RETURNING, 但返回的行不直接带分支标记，仍要配合 EXCLUDED 或哑列技巧（PG 里常用 RETURNING (xmax = 0) AS inserted 判定是否新插入）。
+- RETURNING 子句能直接区分分支吗？ SQLite 3.35 与 PG 都支持 RETURNING，但返回的行不直接带分支标记，仍要配合 EXCLUDED 或哑列技巧（PG 里常用 RETURNING (xmax = 0) AS inserted 判定是否新插入）。
 - 存在性预查会不会有竞态？并发下预查结果可能过期，归因用于统计而非业务决策即可，业务判定仍以数据库唯一约束为准。
 
 ---

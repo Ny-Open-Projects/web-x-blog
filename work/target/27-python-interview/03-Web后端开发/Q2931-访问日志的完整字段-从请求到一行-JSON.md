@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：一行访问日志应该有哪些字段？每个字段从请求的哪个部位提取，哪些东西绝对不能落日志？
 
-**答**：字段集要稳定，值可缺但键不缺，采集端才能按列解析。时间双钟：墙钟出 ts 给人看，单调钟算 duration_ms 不受校时影响。身份链： request_id 优先复用上游传来的，没有才自己生成； client_ip 只在直连方是可信代理时采信 XFF 链最左值，否则落直连地址防伪造； user 从认证上下文取。聚合维度： route 落模板如 GET /api/users/{id} 不落原始 path, 否则基数无限撑爆聚合。隐私纪律：查询串常被塞 token, 只落 query_bytes 字节数不落原文； authorization 与 cookie 这类头整个不进日志； error 落异常类名不落堆栈， 5xx 才有值。
+**答**：字段集要稳定，值可缺但键不缺，采集端才能按列解析。时间双钟：墙钟出 ts 给人看，单调钟算 duration_ms 不受校时影响。身份链： request_id 优先复用上游传来的，没有才自己生成； client_ip 只在直连方是可信代理时采信 XFF 链最左值，否则落直连地址防伪造； user 从认证上下文取。聚合维度： route 落模板如 GET /api/users/{id} 不落原始 path，否则基数无限撑爆聚合。隐私纪律：查询串常被塞 token，只落 query_bytes 字节数不落原文； authorization 与 cookie 这类头整个不进日志； error 落异常类名不落堆栈， 5xx 才有值。
 
 ```python
 # file: code/03_Web后端开发/q2931_access_log_fields.py

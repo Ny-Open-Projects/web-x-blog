@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q780 · SerializerMethodField 与 source 的边界
 
-> 难度：★★☆☆ | 标签：DRF, 序列化器
+> 难度：★★☆☆ | 标签：DRF，序列化器
 
 **问**：输出字段与模型字段对不上时，source 和 SerializerMethodField 怎么选？
 
@@ -66,18 +66,18 @@ print(UserOut(User.objects.select_related("profile").get(pk=u.pk)).data)
 ```
 
 **追问**：
-- source 指向不存在的属性会怎样？序列化时抛 AttributeError,通常由错误的字段路径或漏 prefetch 引起。
+- source 指向不存在的属性会怎样？序列化时抛 AttributeError，通常由错误的字段路径或漏 prefetch 引起。
 - MethodField 能参与写吗？不能，只读；写路径请显式声明可写字段或拆输入序列化器。
 
 ## 背诵要点
 
-- `source="profile.bio"` 适合**取值路径**不同但仍是纯取数（支持跨关系点路径）;`SerializerMethodField` 适合**需要计算、拼接、条件逻辑**的输出，实现 get_<field>(obj);两者都是只读字段。
+- `source="profile.bio"` 适合**取值路径**不同但仍是纯取数（支持跨关系点路径）;`SerializerMethodField` 适合**需要计算、拼接、条件逻辑**的输出，实现 get_<field>(obj)；两者都是只读字段。
 - source 跨关系会触发关联加载注意 N+1(配 select_related/prefetch_related);MethodField 里避免做查询，数据该在 view 层 prefetch 好。
 - 写路径需要同名输入时必须另建输入模型，读写模型分离是 DRF 的常态；source 指向不存在属性会抛 AttributeError。
 
 ## 复盘追问
 
 - source 指向不存在的属性会怎样？
-  提示：序列化时抛 AttributeError,通常由错误的字段路径或漏 prefetch 引起。
+  提示：序列化时抛 AttributeError，通常由错误的字段路径或漏 prefetch 引起。
 - MethodField 能参与写吗？
   提示：不能，只读；写路径请显式声明可写字段或拆输入序列化器。

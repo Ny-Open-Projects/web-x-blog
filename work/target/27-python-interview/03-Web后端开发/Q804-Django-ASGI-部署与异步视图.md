@@ -73,12 +73,12 @@ print("ASGI 响应状态:", sent[0]["status"])
 ## 背诵要点
 
 - 默认 `CONN_MAX_AGE=0`:每请求建连、结束关闭，PG 建连开销（认证、fork）高 QPS 下可观；设 `CONN_MAX_AGE=60` 开持久连接，`CONN_HEALTH_CHECKS=True` 复用前 ping 剔除死连。
-- 边界：持久连接是**每进程一份**,worker 多时总连接数 = 进程数，要 ≤ DB max_connections 预算；PG 更彻底的池化用 pgbouncer(transaction 模式),此时要禁用服务端会话特性。
-- 长连接遇 MySQL wait_timeout 断连：开 CONN_HEALTH_CHECKS 并把 CONN_MAX_AGE 设小于 wait_timeout,或用 pgbouncer;总连接数 = worker × 线程/协程数 × 连接池大小，与 DB max_connections 对账并留管理余量。
+- 边界：持久连接是**每进程一份**,worker 多时总连接数 = 进程数，要 ≤ DB max_connections 预算；PG 更彻底的池化用 pgbouncer(transaction 模式)，此时要禁用服务端会话特性。
+- 长连接遇 MySQL wait_timeout 断连：开 CONN_HEALTH_CHECKS 并把 CONN_MAX_AGE 设小于 wait_timeout，或用 pgbouncer；总连接数 = worker × 线程/协程数 × 连接池大小，与 DB max_connections 对账并留管理余量。
 
 ## 复盘追问
 
 - 长连接遇到 MySQL wait_timeout 断连怎么办？
-  提示：开 CONN_HEALTH_CHECKS 并把 CONN_MAX_AGE 设小于 wait_timeout,或用 pgbouncer。
+  提示：开 CONN_HEALTH_CHECKS 并把 CONN_MAX_AGE 设小于 wait_timeout，或用 pgbouncer。
 - 总连接数怎么算？
   提示：gunicorn worker × 线程/协程数 × 每连接池大小，再与 DB max_connections 对账，留管理连接余量。

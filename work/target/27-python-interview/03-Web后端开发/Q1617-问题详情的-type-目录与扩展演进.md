@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1617 · 问题详情的 type 目录与扩展演进
 
-> 难度：★★★☆ | 标签：HTTP, 接口演进
+> 难度：★★★☆ | 标签：HTTP，接口演进
 
 **问**：problem+json 的 type URI 和扩展字段，在多版本演进中怎么管理才不会坑到老调用方？
 
@@ -58,7 +58,7 @@ except ValueError as e:
 
 ## 背诵要点
 
-- 把每种错误注册成稳定的 type URI 目录(如 `https://api.example.com/problems/insufficient-funds`),新错误类型必须先进目录再上线防魔法字符串散落；未注册的 kind 在构造层直接抛错，让漂移在开发期暴露。
+- 把每种错误注册成稳定的 type URI 目录(如 `https://api.example.com/problems/insufficient-funds`)，新错误类型必须先进目录再上线防魔法字符串散落；未注册的 kind 在构造层直接抛错，让漂移在开发期暴露。
 - 扩展成员遵守**只增不改不删**：老客户端按字段名读取，加字段是兼容变更，改语义或删除都是破坏；title 与 type 绑定保持不变，`detail` 才是放动态信息的地方。
 - type URI 会被客户端硬编码，所以 URI 一旦发布只加版本不迁移，旧 URI 重定向到新文档；扩展字段名冲突时加业务前缀或命名空间，注册表里同时登记字段含义与版本。
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q318 · apply / applymap / map 的性能差异
 
-> 难度：★★★ | 标签：pandas, 性能
+> 难度：★★★ | 标签：pandas，性能
 
 **问**：apply、applymap、map 分别作用于什么？为什么说它们慢？
 
@@ -51,7 +51,7 @@ if __name__ == "__main__":
 
 **追问**：
 - apply(axis=1) 有多慢？每行都会构造一个 Series 对象，开销巨大；逐行逻辑优先考虑拆成向量化列运算或用 numpy 的广播解决。
-- 元素级映射的最佳替代？`Series.map(dict)` 走 C 层哈希，比 apply 匿名函数快一个数量级；map 不上的键产生 NaN,注意 fillna。
+- 元素级映射的最佳替代？`Series.map(dict)` 走 C 层哈希，比 apply 匿名函数快一个数量级；map 不上的键产生 NaN，注意 fillna。
 - apply 真正适合的场景？确实无法向量化的复杂行逻辑（多列协同计算）、或作为 groupby 的自定义聚合；写入前先试 np.where/map。
 - 怎么量化慢在哪？%timeit 对比向量化与 apply 两版；没有对比数据，评审时说服力为零。
 

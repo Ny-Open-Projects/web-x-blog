@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q800 · 行级多租户实现：中间件 + Manager 过滤
 
-> 难度：★★★★ | 标签：Django, 多租户
+> 难度：★★★★ | 标签：Django，多租户
 
 **问**：行级租户在 Django 里怎么落地，才能保证「开发者不可能忘加过滤」？
 
@@ -71,7 +71,7 @@ print("逃生口全量:", Invoice.all_objects.count())
 ## 背诵要点
 
 - 行级租户三件套：**中间件/认证层**把租户放进 contextvar;**自定义 Manager** 的 get_queryset 恒定追加 `filter(tenant=当前租户)`,模型默认用它；`all_objects` 作为显式逃生口供后台任务与运维脚本用。
-- 配合：所有含租户表建 (tenant, ...) 复合索引；跨租户访问（客服）走显式授权接口并审计；迁移与回填脚本用 all_objects;原则 **默认安全，越权显式**。
+- 配合：所有含租户表建 (tenant, ...) 复合索引；跨租户访问（客服）走显式授权接口并审计；迁移与回填脚本用 all_objects；原则 **默认安全，越权显式**。
 - contextvar 在异步视图下可靠（ASGI 每请求独立 context,Django 3.x 起支持）,同步 WSGI 用线程本地等价；raw SQL 和 values 聚合要人工复查租户条件。
 
 ## 复盘追问

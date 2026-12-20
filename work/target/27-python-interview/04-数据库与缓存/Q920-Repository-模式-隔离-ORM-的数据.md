@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：什么是 Repository 模式？在 SQLAlchemy 项目里怎么落地，收益是什么？
 
-**答**：Repository 把「持久化操作」封装成面向领域的接口(get/save/list),业务层只依赖接口不接触 Session 与 ORM 模型，依赖倒置让单测可以换内存实现、换存储引擎不动业务。落地要点：一个聚合根一个 Repository;接口定义在领域层(Protocol/ABC),实现放在基础设施层注入；Repository 方法语义是业务动作(find_active_users)而非 CRUD 直译，避免退化为「贫血 DAO」；事务边界不放在 Repository 内部，由上层 Unit of Work 统一管(Q921),否则跨仓储操作无法同事务。
+**答**：Repository 把「持久化操作」封装成面向领域的接口(get/save/list)，业务层只依赖接口不接触 Session 与 ORM 模型，依赖倒置让单测可以换内存实现、换存储引擎不动业务。落地要点：一个聚合根一个 Repository；接口定义在领域层(Protocol/ABC)，实现放在基础设施层注入；Repository 方法语义是业务动作(find_active_users)而非 CRUD 直译，避免退化为「贫血 DAO」；事务边界不放在 Repository 内部，由上层 Unit of Work 统一管(Q921)，否则跨仓储操作无法同事务。
 
 ```python
 # file: code/04_数据库与缓存/q920_repository.py
@@ -71,7 +71,7 @@ if __name__ == "__main__":
 
 **追问**：
 - Repository 与 DAO 的区别？DAO 面向表做 CRUD,Repository 面向聚合根表达领域语义，并为聚合提供一致的存取入口。
-- 单测怎么替换实现？测试里写个 InMemoryUserRepository 维护 dict,业务服务代码零改动，这正是依赖倒置的验证点。
+- 单测怎么替换实现？测试里写个 InMemoryUserRepository 维护 dict，业务服务代码零改动，这正是依赖倒置的验证点。
 
 ---
 

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1685 · server_default 与客户端默认值：谁来填空
 
-> 难度：★★★☆ | 标签：ORM, 建模
+> 难度：★★★☆ | 标签：ORM，建模
 
 **问**：default 和 server_default 都写了默认值，它们分别在什么时候生效？
 
-**答**：客户端 default 由 ORM 在 INSERT 时补上，值会立刻出现在 Python 对象上，flush 后不用回读；server_default 是数据库列的 DEFAULT 子句，INSERT 里该列缺席时由库补齐，但 ORM 对象上不会有值，要看它必须 refresh 或重查。关键风险是批量写入：bulk insert、Core insert、以及其他语言写入都会绕过 ORM 的客户端 default,重要默认值必须在库端有 server_default 兜底，两者职责是「客户端默认值方便业务立即使用，服务端默认值保证数据完整性」。
+**答**：客户端 default 由 ORM 在 INSERT 时补上，值会立刻出现在 Python 对象上，flush 后不用回读；server_default 是数据库列的 DEFAULT 子句，INSERT 里该列缺席时由库补齐，但 ORM 对象上不会有值，要看它必须 refresh 或重查。关键风险是批量写入：bulk insert、Core insert、以及其他语言写入都会绕过 ORM 的客户端 default，重要默认值必须在库端有 server_default 兜底，两者职责是「客户端默认值方便业务立即使用，服务端默认值保证数据完整性」。
 
 ```python
 # file: code/04_数据库与缓存/q1685_server_default.py

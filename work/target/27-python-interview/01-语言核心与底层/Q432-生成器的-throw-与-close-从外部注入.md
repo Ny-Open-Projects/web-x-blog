@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：generator 的 throw 和 close 各自在什么位置抛异常？生成器可以「接住」它们吗？
 
-**答**：`throw(exc)` 在生成器当前挂起的 yield 处抛出异常，等于从内部那个 yield 点把异常炸出来；生成器可以用 try/except 捕获它，捕获后继续 yield 就还能继续使用，异常于是成为「带外控制信号」。`close()` 是语法糖：在 yield 处抛 GeneratorExit,正常情况下生成器执行 finally/清理后退出，close 返回 None。两者都要求生成器已启动，否则没有挂起点可操作。
+**答**：`throw(exc)` 在生成器当前挂起的 yield 处抛出异常，等于从内部那个 yield 点把异常炸出来；生成器可以用 try/except 捕获它，捕获后继续 yield 就还能继续使用，异常于是成为「带外控制信号」。`close()` 是语法糖：在 yield 处抛 GeneratorExit，正常情况下生成器执行 finally/清理后退出，close 返回 None。两者都要求生成器已启动，否则没有挂起点可操作。
 
 ```python
 # file: code/01_语言核心与底层/q432_generator_throw_close.py

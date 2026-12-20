@@ -10,9 +10,9 @@ type: 面试题
 
 > 难度：★★★★ | 标签：pytest, fixture
 
-**问**：测试运行中才知道要用哪个 fixture(比如按配置选数据库),怎么办？
+**问**：测试运行中才知道要用哪个 fixture(比如按配置选数据库)，怎么办？
 
-**答**：用 `request.getfixturevalue("名字")` 在测试体内按需解析 fixture,替代静态参数注入。典型场景：配置驱动选择 fixture、循环里依次取多个 fixture、条件性跳过某些 setup。注意三点：getfixturevalue 不走声明式依赖图，fixture 缓存(scope)仍然生效，同 scope 内重复取返回同一实例；名字拼错运行时才报错，建议封装一层常量；过度使用会让依赖关系不可见，评审时要克制，常规依赖仍走参数注入。
+**答**：用 `request.getfixturevalue("名字")` 在测试体内按需解析 fixture，替代静态参数注入。典型场景：配置驱动选择 fixture、循环里依次取多个 fixture、条件性跳过某些 setup。注意三点：getfixturevalue 不走声明式依赖图，fixture 缓存(scope)仍然生效，同 scope 内重复取返回同一实例；名字拼错运行时才报错，建议封装一层常量；过度使用会让依赖关系不可见，评审时要克制，常规依赖仍走参数注入。
 
 ```python
 # file: code/05_数据分析与工程化/q1082_getfixturevalue.py

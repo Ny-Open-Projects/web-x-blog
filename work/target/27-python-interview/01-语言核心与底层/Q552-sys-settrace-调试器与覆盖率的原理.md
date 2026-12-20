@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q552 · sys.settrace:调试器与覆盖率的原理
 
-> 难度：★★★★ | 标签：settrace, 调试
+> 难度：★★★★ | 标签：settrace，调试
 
 **问**：coverage.py 怎么知道执行了哪些行？自己实现一个行级 tracer 要处理什么性能问题？
 
@@ -44,7 +44,7 @@ if __name__ == "__main__":
     print("total traced lines in file:", len(lines_executed))
 ```
 
-**追问**：1) 3.12 的 sys.monitoring 强在哪？按事件类型注册、C 层回调、零包装帧开销，目标就是把 coverage/profiler 的税从数量级降到常数级；settrace 是纯 Python 回调的上一代方案。2) settrace 的开销模式？每行/每调用一次 Python 回调，通常慢 5-10 倍、回调重时可达数十倍，所以只用于调试器与开发期覆盖率；每次回调要拷贝 f_locals,高频路径上成本显著。3) 事件模型？'call'/'line'/'return'/'exception'/'opcode',全局 trace 返回局部 trace;asyncio/greenlet 的上下文切换会让「当前帧」与直觉不符。4) 生产陷阱？生产环境开 settrace 或覆盖率（慢且改时序，海森 bug）;调试器与 profiler 同时注册互相顶掉；3.12+ 的工具应迁移 sys.monitoring,而不是继续叠 settrace 补丁。
+**追问**：1) 3.12 的 sys.monitoring 强在哪？按事件类型注册、C 层回调、零包装帧开销，目标就是把 coverage/profiler 的税从数量级降到常数级；settrace 是纯 Python 回调的上一代方案。2) settrace 的开销模式？每行/每调用一次 Python 回调，通常慢 5-10 倍、回调重时可达数十倍，所以只用于调试器与开发期覆盖率；每次回调要拷贝 f_locals，高频路径上成本显著。3) 事件模型？'call'/'line'/'return'/'exception'/'opcode'，全局 trace 返回局部 trace;asyncio/greenlet 的上下文切换会让「当前帧」与直觉不符。4) 生产陷阱？生产环境开 settrace 或覆盖率（慢且改时序，海森 bug）；调试器与 profiler 同时注册互相顶掉；3.12+ 的工具应迁移 sys.monitoring，而不是继续叠 settrace 补丁。
 
 ## 背诵要点
 

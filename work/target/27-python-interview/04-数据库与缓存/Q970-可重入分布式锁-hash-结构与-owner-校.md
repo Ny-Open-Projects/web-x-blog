@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：SETNX 锁怎么升级成可重入锁？同一线程重复加锁与误删他人的锁分别怎么处理？
 
-**答**：可重入锁用 hash 而不是 string:key 存 `{owner: holder_id, count: 重入次数}`,加锁 Lua:若 key 不存在或 owner 匹配则 hincrby count、重设 TTL、返回成功；否则失败。解锁 Lua:owner 匹配才 hincrby -1,count 归零则 DEL,防止 A 超时后 B 获锁、A 回来删掉 B 的锁，这是 SETNX 锁最经典的误删事故，owner(token)校验是底线。重入场景：同一线程内嵌套调用同一临界区（方法 A 调方法 B 都加了同一把锁）。TTL 必须与加锁同命令设置(SET NX EX),避免「加了锁没来得及设过期就宕机」的死锁。续期问题交给看门狗(Q972)。
+**答**：可重入锁用 hash 而不是 string:key 存 `{owner: holder_id, count: 重入次数}`,加锁 Lua:若 key 不存在或 owner 匹配则 hincrby count、重设 TTL、返回成功；否则失败。解锁 Lua:owner 匹配才 hincrby -1,count 归零则 DEL，防止 A 超时后 B 获锁、A 回来删掉 B 的锁，这是 SETNX 锁最经典的误删事故，owner(token)校验是底线。重入场景：同一线程内嵌套调用同一临界区（方法 A 调方法 B 都加了同一把锁）。TTL 必须与加锁同命令设置(SET NX EX)，避免「加了锁没来得及设过期就宕机」的死锁。续期问题交给看门狗(Q972)。
 
 ```python
 # file: code/04_数据库与缓存/q970_reentrant_lock.py
@@ -69,7 +69,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- owner 用什么生成？每客户端实例一次的 UUID,而不是线程 id(跨进程无意义);校验是「是否同一持有者实例」。
+- owner 用什么生成？每客户端实例一次的 UUID，而不是线程 id(跨进程无意义)；校验是「是否同一持有者实例」。
 - 释放时 owner 校验失败说明什么？大概率锁已过期被他人持有，当前调用者应视为「加锁失败路径」处理业务，而不是强行删锁。
 
 ---

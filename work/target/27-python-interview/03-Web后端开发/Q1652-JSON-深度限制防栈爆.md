@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：一个几 KB 的 JSON 请求能把服务打挂？深度限制怎么实现？
 
-**答**：JSON 解析是递归下降，嵌套深度超过解释器递归上限会抛 RecursionError，被捕获还算运气好；真正危险的是超深嵌套触发 C 栈溢出导致进程段错误，或解析超时占满 CPU,几 KB 的 body 就能打挂一个 worker,这是经典的解析器 DoS。防线在解析之前：用一次线性扫描统计最大嵌套深度（跟踪左右括号计数，跳过字符串字面量内部）,超过阈值（64 层足够覆盖正常业务）直接以 400 拒绝，不给 json.loads 机会；再叠加 body 大小限制与解析超时。注意别用调大 recursionlimit 的方式修，那只会把 RecursionError 升级成不可恢复的段错误。
+**答**：JSON 解析是递归下降，嵌套深度超过解释器递归上限会抛 RecursionError，被捕获还算运气好；真正危险的是超深嵌套触发 C 栈溢出导致进程段错误，或解析超时占满 CPU，几 KB 的 body 就能打挂一个 worker，这是经典的解析器 DoS。防线在解析之前：用一次线性扫描统计最大嵌套深度（跟踪左右括号计数，跳过字符串字面量内部）,超过阈值（64 层足够覆盖正常业务）直接以 400 拒绝，不给 json.loads 机会；再叠加 body 大小限制与解析超时。注意别用调大 recursionlimit 的方式修，那只会把 RecursionError 升级成不可恢复的段错误。
 
 ```python
 # file: code/03_Web后端开发/q1652_json_depth.py
@@ -79,7 +79,7 @@ print("深度 65 载荷被限制拦截:", measure_depth(crafted) == -1)
 
 ## 背诵要点
 
-- 风险：JSON 解析是递归下降，超深嵌套触发 RecursionError 还算运气好，真正危险的是 C 栈溢出导致进程段错误或解析超时占满 CPU,几 KB 的 body 就能打挂一个 worker(经典解析器 DoS)。
+- 风险：JSON 解析是递归下降，超深嵌套触发 RecursionError 还算运气好，真正危险的是 C 栈溢出导致进程段错误或解析超时占满 CPU，几 KB 的 body 就能打挂一个 worker(经典解析器 DoS)。
 - 防线在解析之前：一次线性扫描统计最大嵌套深度（跟踪左右括号计数，跳过字符串字面量内部）,超阈值（64 层足够覆盖正常业务）直接 400 拒绝，不给 json.loads 机会；再叠加 body 大小限制与解析超时。
 - 别用调大 recursionlimit 修，只会把 RecursionError 升级成不可恢复的段错误；try/except RecursionError 能接住一次但依赖解释器在 C 栈溢出前抛出，极端输入下会段错误，前置深度检查才是确定性防线。
 

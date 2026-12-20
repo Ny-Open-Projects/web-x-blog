@@ -8,17 +8,17 @@ type: 面试题
 
 ### Q1870 · 双栈 IPv4/IPv6:两族并行与 getaddrinfo 选路
 
-> 难度：★★★ | 标签：IPv6, 双栈， getaddrinfo
+> 难度：★★★ | 标签：IPv6，双栈， getaddrinfo
 
-**问**：服务要同时支持 IPv4 和 IPv6,是开两个 socket 还是开一个？
+**问**：服务要同时支持 IPv4 和 IPv6，是开两个 socket 还是开一个？
 
 **答**：AF_INET 与 AF_INET6 是两个平行世界，端口号相同也不互通：演示里只有 v4 在监听时，v6 客户端连同一端口号直接被拒；v4 socket 则连 v6 地址都表达不了。
 
-- 姿势一：两族各一个 socket 各自 bind,代码直白，端口可以共用；
+- 姿势一：两族各一个 socket 各自 bind，代码直白，端口可以共用；
 
-- 姿势二：一个 AF_INET6 socket 设 IPV6_V6ONLY=0,内核把 v4 连接映射为 v4-mapped 地址，一把监听服务两族；平台默认值不统一（Linux/macOS 默认 0、Windows 默认 1），不能依赖默认，必须显式设置；
+- 姿势二：一个 AF_INET6 socket 设 IPV6_V6ONLY=0，内核把 v4 连接映射为 v4-mapped 地址，一把监听服务两族；平台默认值不统一（Linux/macOS 默认 0、Windows 默认 1），不能依赖默认，必须显式设置；
 
-- 地址解析统一走 getaddrinfo,它返回的列表按优先级排序，客户端遍历列表逐个尝试是标准写法（Happy Eyeballs 的基础）。
+- 地址解析统一走 getaddrinfo，它返回的列表按优先级排序，客户端遍历列表逐个尝试是标准写法（Happy Eyeballs 的基础）。
 
 演示在本机 ::1 与 127.0.0.1 各起回声服务，各自回声正确，跨族连接按预期失败。
 
@@ -151,17 +151,17 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**：1) V6ONLY=0 的映射有什么坑？v4 连接在应用里看到的是 ::ffff:x.x.x.x 形式的 v4-mapped 地址，ACL 与日志按字符串前缀匹配会漏；安全敏感的监听建议 V6ONLY=1 双 socket,语义更清晰。2) 程序里怎么把 v4-mapped 地址还原成普通 IPv4？`ipaddress.IPv6Address(peer[0]).ipv4_mapped`：v4 连接得到 IPv4Address、原生 v6 连接得到 None；日志、ACL、限流键入库前都先做这一步归一化，才能和 v4 侧的规则对上。3) getaddrinfo 的客户端遍历怎么写才健壮？按返回顺序逐个尝试（独立超时）,记住 last-good(Q1312);服务器侧用 AI_PASSIVE+通配地址绑定；客户端 v6 不通时的回退延迟是双栈常见性能坑(Q641)，双栈的「解析选路」比「socket 开几个」更容易出事。4) 生产陷阱？V6ONLY 默认值平台差异没显式设置（macOS/Linux 不同）;端口冲突（两族同一端口只在一族 bind）;v4-mapped 地址进 ACL;解析结果只用第一个地址（无故障转移）;IPv6-only 环境没测试（双栈代码在 v6-only 网络上翻车）。
+**追问**：1) V6ONLY=0 的映射有什么坑？v4 连接在应用里看到的是 ::ffff:x.x.x.x 形式的 v4-mapped 地址，ACL 与日志按字符串前缀匹配会漏；安全敏感的监听建议 V6ONLY=1 双 socket，语义更清晰。2) 程序里怎么把 v4-mapped 地址还原成普通 IPv4？`ipaddress.IPv6Address(peer[0]).ipv4_mapped`：v4 连接得到 IPv4Address、原生 v6 连接得到 None；日志、ACL、限流键入库前都先做这一步归一化，才能和 v4 侧的规则对上。3) getaddrinfo 的客户端遍历怎么写才健壮？按返回顺序逐个尝试（独立超时）,记住 last-good(Q1312)；服务器侧用 AI_PASSIVE+通配地址绑定；客户端 v6 不通时的回退延迟是双栈常见性能坑(Q641)，双栈的「解析选路」比「socket 开几个」更容易出事。4) 生产陷阱？V6ONLY 默认值平台差异没显式设置（macOS/Linux 不同）；端口冲突（两族同一端口只在一族 bind）;v4-mapped 地址进 ACL；解析结果只用第一个地址（无故障转移）;IPv6-only 环境没测试（双栈代码在 v6-only 网络上翻车）。
 
 ---
 
 ## 背诵要点
 
-- AF_INET 与 AF_INET6 是两个平行世界，端口号相同也不互通（v4 在听时 v6 客户端连同一端口号被拒，v4 socket 连 v6 地址直接报错）;双栈两姿势：两族各一个 socket 各自 bind,或一个 AF_INET6 socket 设 IPV6_V6ONLY=0 一把监听两族（平台默认值不统一（Linux/macOS 默认 0、Windows 默认 1），不能依赖默认，必须显式设置）。
-- V6ONLY=0 的坑：v4 连接在应用里看到 ::ffff:x.x.x.x 的 v4-mapped 地址，ACL/日志按字符串前缀匹配会漏，安全敏感监听建议 V6ONLY=1 双 socket,语义清晰。
-- 地址解析统一走 getaddrinfo,返回列表按优先级排序，客户端遍历逐个尝试是标准写法（Happy Eyeballs 基础）;服务器侧 AI_PASSIVE+通配地址绑定；双栈的「解析选路」（v6 不通回退延迟 Q641）比「socket 开几个」更容易出事。
+- AF_INET 与 AF_INET6 是两个平行世界，端口号相同也不互通（v4 在听时 v6 客户端连同一端口号被拒，v4 socket 连 v6 地址直接报错）；双栈两姿势：两族各一个 socket 各自 bind，或一个 AF_INET6 socket 设 IPV6_V6ONLY=0 一把监听两族（平台默认值不统一（Linux/macOS 默认 0、Windows 默认 1），不能依赖默认，必须显式设置）。
+- V6ONLY=0 的坑：v4 连接在应用里看到 ::ffff:x.x.x.x 的 v4-mapped 地址，ACL/日志按字符串前缀匹配会漏，安全敏感监听建议 V6ONLY=1 双 socket，语义清晰。
+- 地址解析统一走 getaddrinfo，返回列表按优先级排序，客户端遍历逐个尝试是标准写法（Happy Eyeballs 基础）；服务器侧 AI_PASSIVE+通配地址绑定；双栈的「解析选路」（v6 不通回退延迟 Q641）比「socket 开几个」更容易出事。
 
 ## 复盘追问
 
-- 客户端遍历 getaddrinfo 列表怎么写才健壮？（按返回顺序逐个尝试、独立超时、记住 last-good Q1312;解析结果只用第一个地址则无故障转移）
+- 客户端遍历 getaddrinfo 列表怎么写才健壮？（按返回顺序逐个尝试、独立超时、记住 last-good Q1312；解析结果只用第一个地址则无故障转移）
 - 生产陷阱有哪些？(V6ONLY 默认值平台差异；端口冲突（两族同一端口只在一族 bind）;IPv6-only 环境没测试)

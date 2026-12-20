@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：介绍 MCP 协议，它解决了什么问题？
 
-**答**：MCP(Model Context Protocol)是 Anthropic 提出的开放协议，标准化 LLM 应用与外部数据源、工具之间的连接。核心角色：Host(LLM 应用，如 IDE/客户端)、Client(Host 内的连接器)、Server（提供能力的一端，暴露 tools/resources/prompts 三类原语）。它解决的痛点是 M×N 集成爆炸，以前每个应用要为每个工具各写一遍适配，现在工具方实现一次 MCP Server,任何支持 MCP 的 Host 都能接入，类似「AI 应用的 USB-C」。传输支持 stdio(本地)与 Streamable HTTP(远程)。
+**答**：MCP(Model Context Protocol)是 Anthropic 提出的开放协议，标准化 LLM 应用与外部数据源、工具之间的连接。核心角色：Host(LLM 应用，如 IDE/客户端)、Client(Host 内的连接器)、Server（提供能力的一端，暴露 tools/resources/prompts 三类原语）。它解决的痛点是 M×N 集成爆炸，以前每个应用要为每个工具各写一遍适配，现在工具方实现一次 MCP Server，任何支持 MCP 的 Host 都能接入，类似「AI 应用的 USB-C」。传输支持 stdio(本地)与 Streamable HTTP(远程)。
 
 ```mermaid
 flowchart LR
@@ -71,14 +71,14 @@ if __name__ == "__main__":
 
 **追问**：
 - MCP 的三类原语是什么？tools(模型可调用)、resources(上下文数据)、prompts(模板);Host 决定暴露给模型哪些。
-- MCP Server 的传输方式？stdio(本地进程)与 Streamable HTTP(远程，支持 SSE 流与无状态部署);远程场景必须考虑鉴权与会话。
+- MCP Server 的传输方式？stdio(本地进程)与 Streamable HTTP(远程，支持 SSE 流与无状态部署)；远程场景必须考虑鉴权与会话。
 - 它和 Function calling 的关系？互补不冲突：MCP 标准化「工具如何被发现与连接」，function calling 仍是模型决定调用的机制。
 
 ## 背诵要点
 
 - MCP(Model Context Protocol)是 Anthropic 提出的开放协议，标准化 LLM 应用与外部数据源/工具的连接，解决 M×N 集成爆炸，类比「AI 应用的 USB-C」。
 - 三类角色：Host(LLM 应用)、Client(Host 内连接器)、Server(暴露 tools/resources/prompts 三类原语);Host 决定暴露给模型哪些。
-- 传输方式：stdio(本地进程)与 Streamable HTTP(远程，支持 SSE 流与无状态部署),远程场景必须考虑鉴权与会话；与 function calling 互补不冲突。
+- 传输方式：stdio(本地进程)与 Streamable HTTP(远程，支持 SSE 流与无状态部署)，远程场景必须考虑鉴权与会话；与 function calling 互补不冲突。
 
 ## 复盘追问
 

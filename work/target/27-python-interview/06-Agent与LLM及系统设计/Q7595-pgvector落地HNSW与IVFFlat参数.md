@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7595 · pgvector 落地：HNSW 与 IVFFlat 的参数与过滤性能
 
-> 难度：★★★★ | 标签：pgvector, RAG, 向量检索
+> 难度：★★★★ | 标签：pgvector, RAG，向量检索
 
 **问**：RAG 知识库选 pgvector(百万级块，768 维)。建 IVFFlat 还是 HNSW？业务还要求「只检索某部门的文档」，加了 WHERE 条件后召回率和延迟都崩了，为什么？
 

@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q600 · call_soon_threadsafe:跨线程唤醒事件循环
 
-> 难度：★★★☆ | 标签：call_soon_threadsafe, 自唤醒管道， asyncio
+> 难度：★★★☆ | 标签：call_soon_threadsafe，自唤醒管道， asyncio
 
 **问**：为什么事件循环要专门提供 threadsafe 版本的 call_soon?它内部靠什么立刻唤醒？
 
@@ -48,7 +48,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-**追问**：1) loop.stop() 与 add_signal_handler 之间的关系是什么？信号处理回调本质上也是通过 call_soon_threadsafe(信号处理由信号线程或自管道转入)排队的，统一走「事件入队→循环消费」模型。2) 跨线程唤醒的机制？call_soon_threadsafe 写 self-pipe 的写端，select 立即唤醒读端处理；信号 handler(set_wakeup_fd)走同通道（Q551 的 self-pipe 故事）;这是「信号→IO」的统一抽象。3) 使用纪律？跨线程只能用 _threadsafe 版；handler 里只做轻排队、重活转 Task;信号只投主线程。4) 生产陷阱？普通 call_soon 跨线程(Q581);handler 里做阻塞清理；优雅关闭依赖信号但没配 fallback(超时强杀)。
+**追问**：1) loop.stop() 与 add_signal_handler 之间的关系是什么？信号处理回调本质上也是通过 call_soon_threadsafe(信号处理由信号线程或自管道转入)排队的，统一走「事件入队→循环消费」模型。2) 跨线程唤醒的机制？call_soon_threadsafe 写 self-pipe 的写端，select 立即唤醒读端处理；信号 handler(set_wakeup_fd)走同通道（Q551 的 self-pipe 故事）；这是「信号→IO」的统一抽象。3) 使用纪律？跨线程只能用 _threadsafe 版；handler 里只做轻排队、重活转 Task；信号只投主线程。4) 生产陷阱？普通 call_soon 跨线程(Q581);handler 里做阻塞清理；优雅关闭依赖信号但没配 fallback(超时强杀)。
 
 ---
 

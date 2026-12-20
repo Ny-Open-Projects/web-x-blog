@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q242 · Plan-and-Execute 与 ReAct 的区别
 
-> 难度：★★★ | 标签：Agent, 规划
+> 难度：★★★ | 标签：Agent，规划
 
 **问**：Plan-and-Execute 模式是什么？什么场景选它而不是 ReAct?
 
@@ -76,8 +76,8 @@ if __name__ == "__main__":
 ## 背诵要点
 
 - Plan-and-Execute:规划器一次性产出完整任务清单，执行器逐步执行，失败/假设变化反馈规划器 replan;ReAct 是「边想边做」、Plan-and-Execute 是「先想清楚再做」。
-- 选型：长任务、多子任务、步骤可预估选 Plan-and-Execute(计划全局可见、便于并行与人工审批);探索性强、步骤无法预知选 ReAct;实践中常混合（规划出计划，子任务内部 ReAct）。
-- replan 触发时机：子任务失败、计划与现实冲突、关键中间结果改变假设；无脑每步 replan 等于退化成 ReAct;计划要持久化为 artifact 支持断点恢复。
+- 选型：长任务、多子任务、步骤可预估选 Plan-and-Execute(计划全局可见、便于并行与人工审批)；探索性强、步骤无法预知选 ReAct；实践中常混合（规划出计划，子任务内部 ReAct）。
+- replan 触发时机：子任务失败、计划与现实冲突、关键中间结果改变假设；无脑每步 replan 等于退化成 ReAct；计划要持久化为 artifact 支持断点恢复。
 
 ## 复盘追问
 

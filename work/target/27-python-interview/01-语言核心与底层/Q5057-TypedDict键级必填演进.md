@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5057 · TypedDict 的 Required/NotRequired/Unpack 语义演进
 
-> 难度：★★★★ | 标签：TypedDict, Required, NotRequired, Unpack, 版本演进
+> 难度：★★★★ | 标签：TypedDict, Required, NotRequired, Unpack，版本演进
 
 **问**：API 客户端 SDK 的参数字典一直用 `Dict[str, Any]`，评审全靠口口相传。TypedDict 从 3.8 到 3.11/3.12 演进了哪些能力？`Required`/`NotRequired` 解决什么矛盾？`Unpack` 又是把什么「升级成了类型」？
 

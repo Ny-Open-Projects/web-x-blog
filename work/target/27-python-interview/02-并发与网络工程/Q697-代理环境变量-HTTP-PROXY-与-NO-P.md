@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：HTTP_PROXY/NO_PROXY 的解析规则是什么？为什么「internal:8080」在 NO_PROXY 里行为有坑？
 
-**答**：HTTP_PROXY/HTTPS_PROXY 定义代理 URL(注意 HTTPS_PROXY 大写优先，小写 http_proxy 在 CGI 环境有安全歧义),ALL_PROXY 兜底。NO_PROXY 是「例外清单」，主流实现语义：逗号分隔；条目可以是主机名、.domain 后缀（匹配子域）、IP、CIDR(部分实现支持);带端口条目只匹配该端口，但「是否带端口匹配所有端口」各库实现不一致，历史上 requests/http.client 都踩过坑。防坑实践：内部域名统一用规范后缀形式(.svc.cluster.local),不依赖端口匹配；程序启动时打印 getproxies() 结果便于排障。
+**答**：HTTP_PROXY/HTTPS_PROXY 定义代理 URL(注意 HTTPS_PROXY 大写优先，小写 http_proxy 在 CGI 环境有安全歧义),ALL_PROXY 兜底。NO_PROXY 是「例外清单」，主流实现语义：逗号分隔；条目可以是主机名、.domain 后缀（匹配子域）、IP、CIDR(部分实现支持)；带端口条目只匹配该端口，但「是否带端口匹配所有端口」各库实现不一致，历史上 requests/http.client 都踩过坑。防坑实践：内部域名统一用规范后缀形式(.svc.cluster.local)，不依赖端口匹配；程序启动时打印 getproxies() 结果便于排障。
 
 ```python
 # file: code/02_并发与网络工程/q697_proxy_env.py
@@ -76,7 +76,7 @@ if __name__ == "__main__":
 ## 背诵要点
 
 - HTTP_PROXY/HTTPS_PROXY 定义代理 URL(HTTPS_PROXY 大写优先；小写 http_proxy 在 CGI 环境有安全歧义会被 urllib 跳过),ALL_PROXY 兜底；Windows 上读注册表代理。
-- NO_PROXY 是例外清单：逗号分隔，条目可为主机名、.domain 后缀（匹配子域）、IP、CIDR(部分实现支持);带端口条目只匹配该端口，但「不带端口是否匹配所有端口」各库实现不一致。
+- NO_PROXY 是例外清单：逗号分隔，条目可为主机名、.domain 后缀（匹配子域）、IP、CIDR(部分实现支持)；带端口条目只匹配该端口，但「不带端口是否匹配所有端口」各库实现不一致。
 - 防坑实践：内部域名统一用规范后缀形式(.svc.cluster.local)不依赖端口匹配；程序启动时打印 getproxies() 便于排障。
 
 ## 复盘追问

@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：bytes、bytearray、memoryview 之间的转换哪些拷贝、哪些不拷贝？写与 resize 的边界在哪？
 
-**答**：转换矩阵记三行：① bytes -> bytearray 拷贝、-> memoryview 零拷贝视图；② bytearray -> memoryview 零拷贝、-> bytes 拷贝出只读快照；③ 视图回 bytes/bytearray 都拷贝，视图切片不拷贝（Q493 讲零拷贝用法，本题给转换与读写边界）。写边界：只有底层可变且视图可写才能写，bytes 的视图只读，赋值抛 TypeError;对 bytearray 的视图写会写穿到底层。resize 边界最常踩：存在未释放视图时 bytearray 禁止扩缩（抛 BufferError）,必须先 mv.release() 或让视图离开作用域。进阶用 memoryview.cast 换格式重解释（比如按 h 把字节流当 short 数组读）,全程零拷贝，这是 struct.unpack_from 之外的第二条协议解析路径。
+**答**：转换矩阵记三行：① bytes -> bytearray 拷贝、-> memoryview 零拷贝视图；② bytearray -> memoryview 零拷贝、-> bytes 拷贝出只读快照；③ 视图回 bytes/bytearray 都拷贝，视图切片不拷贝（Q493 讲零拷贝用法，本题给转换与读写边界）。写边界：只有底层可变且视图可写才能写，bytes 的视图只读，赋值抛 TypeError；对 bytearray 的视图写会写穿到底层。resize 边界最常踩：存在未释放视图时 bytearray 禁止扩缩（抛 BufferError）,必须先 mv.release() 或让视图离开作用域。进阶用 memoryview.cast 换格式重解释（比如按 h 把字节流当 short 数组读）,全程零拷贝，这是 struct.unpack_from 之外的第二条协议解析路径。
 
 ```python
 # file: code/01_语言核心与底层/q1799_buffer_trio.py

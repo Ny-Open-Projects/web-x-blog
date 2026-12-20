@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5538 · asyncio.TimeoutError 与 TimeoutError 合并（3.11）的 except 顺序陷阱
 
-> 难度：★★★★ | 标签：版本演进， TimeoutError, 异常处理， asyncio
+> 难度：★★★★ | 标签：版本演进， TimeoutError，异常处理， asyncio
 
 **问**：3.11 把 `asyncio.TimeoutError` 和内置 `TimeoutError` 合并了，这改变什么？为什么 `except (socket.timeout, asyncio.TimeoutError, TimeoutError)` 这样的写法有历史兼容坑？超时后的清理路径有什么新要求？
 

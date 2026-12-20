@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：join 的作用是什么？join 不加超时有什么风险？
 
-**答**：`t.join()` 让当前线程阻塞直到 t 结束，可传 timeout。多线程程序收尾时通常对所有 worker join,保证结果完整；若不加超时且 worker 死循环，主线程会永久卡死，工程上建议带超时 join 并检查 `is_alive()`。
+**答**：`t.join()` 让当前线程阻塞直到 t 结束，可传 timeout。多线程程序收尾时通常对所有 worker join，保证结果完整；若不加超时且 worker 死循环，主线程会永久卡死，工程上建议带超时 join 并检查 `is_alive()`。
 
 ```python
 # file: code/02_并发与网络工程/q048_join_timeout.py

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q580 · call_later 与定时器堆的实现
 
-> 难度：★★★☆ | 标签：asyncio, 定时器， heapq
+> 难度：★★★☆ | 标签：asyncio，定时器， heapq
 
 **问**：asyncio 的 call_later 是怎么组织上千个定时器的？取消一个定时器是 O(1) 还是 O(n)?
 
-**答**：所有定时器放在一个最小堆里，元素是 `(deadline, 序号, TimerHandle)`,序号保证同时到期的按插入顺序弹出(FIFO),取堆顶 O(1)、插入 O(log n)。取消并不从堆里物理移除，而是把 TimerHandle 标记 `_cancelled=True`,事件循环弹堆时跳过已取消的句柄，所以取消是 O(1),垃圾留在堆里直到到期被弹出丢弃，这是典型的惰性删除。到期判断用单调时钟 `loop.time()`,不受系统时间回拨影响。
+**答**：所有定时器放在一个最小堆里，元素是 `(deadline, 序号, TimerHandle)`,序号保证同时到期的按插入顺序弹出(FIFO)，取堆顶 O(1)、插入 O(log n)。取消并不从堆里物理移除，而是把 TimerHandle 标记 `_cancelled=True`,事件循环弹堆时跳过已取消的句柄，所以取消是 O(1)，垃圾留在堆里直到到期被弹出丢弃，这是典型的惰性删除。到期判断用单调时钟 `loop.time()`,不受系统时间回拨影响。
 
 ```python
 # file: code/02_并发与网络工程/q580_timer_heap.py
@@ -85,7 +85,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-**追问**：1) 为什么 deadline 相同时需要 seq?堆比较元组时若 deadline 相等会继续比较第二个元素，没有 seq 就会比较 handle dict 直接 TypeError,同时它保证了同刻定时器的 FIFO 语义。2) 定时器堆的工程细节？(deadline, seq, handle) 元组；取消用「标志位 + 惰性弹出」（取消不物理删除）;heapq 不支持线程安全，跨线程要锁（Q581 层次）。3) 与 call_at 的关系？call_later(delay) = call_at(now + delay);loop.time() 是单调钟(Q505);最小堆顶 = 最近到期。4) 生产陷阱？比较元组含不可比对象 TypeError;取消不惰性让堆退化；用墙钟 time.time() 算 deadline 被回拨坑(Q505)。
+**追问**：1) 为什么 deadline 相同时需要 seq?堆比较元组时若 deadline 相等会继续比较第二个元素，没有 seq 就会比较 handle dict 直接 TypeError，同时它保证了同刻定时器的 FIFO 语义。2) 定时器堆的工程细节？(deadline, seq, handle) 元组；取消用「标志位 + 惰性弹出」（取消不物理删除）;heapq 不支持线程安全，跨线程要锁（Q581 层次）。3) 与 call_at 的关系？call_later(delay) = call_at(now + delay);loop.time() 是单调钟(Q505)；最小堆顶 = 最近到期。4) 生产陷阱？比较元组含不可比对象 TypeError；取消不惰性让堆退化；用墙钟 time.time() 算 deadline 被回拨坑(Q505)。
 
 ---
 

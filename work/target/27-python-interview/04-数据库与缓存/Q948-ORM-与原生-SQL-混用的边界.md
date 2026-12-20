@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q948 · ORM 与原生 SQL 混用的边界
 
-> 难度：★★★☆ | 标签：SQLAlchemy, 原生 SQL
+> 难度：★★★☆ | 标签：SQLAlchemy，原生 SQL
 
 **问**：什么时候应该放弃 ORM 写原生 SQL?怎么混用才不乱？
 
-**答**：该下放原生的场景：窗口函数/递归 CTE 等复杂分析、DB 特有语法（ON CONFLICT 细节、hint）、超大批量操作、需要精确控制计划的热点 SQL。混用纪律：原生 SQL 集中在 Repository 实现内部（上层接口不变）,参数一律绑定(text().bindparams 或 raw connection 的参数化),结果映射回领域对象；SQLAlchemy 用 text() 与 session.execute 保持同一事务与连接，别另开连接破坏事务。反过来，能用 ORM 表达清楚的别手写，ORM 帮你处理方言、参数化与组合，双轨制的关键是「谁负责什么」有明确边界。
+**答**：该下放原生的场景：窗口函数/递归 CTE 等复杂分析、DB 特有语法（ON CONFLICT 细节、hint）、超大批量操作、需要精确控制计划的热点 SQL。混用纪律：原生 SQL 集中在 Repository 实现内部（上层接口不变）,参数一律绑定(text().bindparams 或 raw connection 的参数化)，结果映射回领域对象；SQLAlchemy 用 text() 与 session.execute 保持同一事务与连接，别另开连接破坏事务。反过来，能用 ORM 表达清楚的别手写，ORM 帮你处理方言、参数化与组合，双轨制的关键是「谁负责什么」有明确边界。
 
 ```python
 # file: code/04_数据库与缓存/q948_native_sql_mix.py
@@ -54,8 +54,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- text() 结果怎么映射回实体？2.0 用 `session.scalars(select(User).from_statement(text(...)))`,或取 Row 后手动构造 DTO,保持接口返回类型一致。
-- 原生 SQL 的回归测试怎么做？集中在 Repository 层就有清晰测试面：真库集成测试跑 SQL,断言行集而非实现细节。
+- text() 结果怎么映射回实体？2.0 用 `session.scalars(select(User).from_statement(text(...)))`,或取 Row 后手动构造 DTO，保持接口返回类型一致。
+- 原生 SQL 的回归测试怎么做？集中在 Repository 层就有清晰测试面：真库集成测试跑 SQL，断言行集而非实现细节。
 
 ---
 

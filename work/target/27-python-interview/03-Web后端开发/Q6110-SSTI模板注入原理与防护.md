@@ -48,7 +48,7 @@ except ModuleNotFoundError:
 ## 背诵要点
 
 - SSTI 根因是把用户输入当模板代码编译，引擎会解析用户输入里的模板语法。
-- Jinja2 利用链从 __class__.__mro__ 摸到 object，再经 subclasses 找到 os/subprocess 执行命令。
+- Jinja2 利用链从 `__class__`.`__mro__` 摸到 object，再经 subclasses 找到 os/subprocess 执行命令。
 - 防护三件套：用户输入只作上下文变量、用 SandboxedEnvironment、限制全局与输出。
 
 ## 复盘追问

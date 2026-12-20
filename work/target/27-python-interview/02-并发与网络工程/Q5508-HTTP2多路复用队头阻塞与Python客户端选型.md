@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5508 · HTTP/2 多路复用下的队头阻塞与 Python 客户端选型
 
-> 难度：★★★ | 标签：HTTP/2, 队头阻塞，客户端选型
+> 难度：★★★ | 标签：HTTP/2，队头阻塞，客户端选型
 
 **问**：HTTP/2 的多路复用解决了 HTTP/1.1 的什么队头阻塞，又留下了什么？TCP 层丢包为什么会让所有 stream 卡住？Python 侧 httpx/httpcore、aiohttp、h2、grpc 对 HTTP/2 的支持矩阵怎么选？连接数该怎么配？
 
