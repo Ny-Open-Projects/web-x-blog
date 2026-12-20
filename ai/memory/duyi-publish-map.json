@@ -11560,5 +11560,53 @@
   "title": "人工智能专题（五）：RNN 入门与 seq2seq——BPTT、LSTM 三门、注意力机制与词对齐",
   "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/1. RNN入门（1）（2）.pptx + seq2seq+attention (1)(2).pptx",
   "url": "/2026/12/05/duiyi/1927-tech-m35-005/"
+ },
+ {
+  "slug": "1928-tech-m36-001",
+  "title": "人工智能专题（六）：NLP 基础与词嵌入——One-Hot、词袋模型、CBOW 与 FastText",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/NLP基础 (1).pptx",
+  "url": "/2026/12/05/duiyi/1928-tech-m36-001/"
+ },
+ {
+  "slug": "1929-tech-m36-002",
+  "title": "人工智能专题（七）：Transformers——自注意力、多头机制与 Attention is all you need",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/Transformers（修改）.pptx",
+  "url": "/2026/12/05/duiyi/1929-tech-m36-002/"
+ },
+ {
+  "slug": "1930-tech-m36-003",
+  "title": "人工智能专题（八）：目标检测导论与 R-CNN——从分类到回归、滑动窗口与候选框",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/目标检测导论 （1） .pptx + 目标检测导论 （2）.pptx",
+  "url": "/2026/12/05/duiyi/1930-tech-m36-003/"
+ },
+ {
+  "slug": "1931-tech-m36-004",
+  "title": "人工智能专题（九）：Fast R-CNN 与 Faster R-CNN——ROI Pooling、RPN、anchor 与 NMS",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/目标检测导论 （2）.pptx + faster rcnn.pdf",
+  "url": "/2026/12/05/duiyi/1931-tech-m36-004/"
+ },
+ {
+  "slug": "1932-tech-m36-005",
+  "title": "人工智能专题（十）：YOLO——单网络检测、7×7×30 张量与 NMS 的完整推演",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/YOLOv1_2.pptx",
+  "url": "/2026/12/05/duiyi/1932-tech-m36-005/"
+ },
+ {
+  "slug": "1933-tech-m36-006",
+  "title": "人工智能专题（十一）：生成对抗网络——纳什均衡、DCGAN 与 BigGAN",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/生成对抗网络（修改）.pptx",
+  "url": "/2026/12/05/duiyi/1933-tech-m36-006/"
+ },
+ {
+  "slug": "1934-tech-m36-007",
+  "title": "人工智能专题（十二）：图像风格迁移——内容表征、Gram 矩阵与 L-BFGS 优化",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/风格迁移网络.pptx",
+  "url": "/2026/12/05/duiyi/1934-tech-m36-007/"
+ },
+ {
+  "slug": "1935-tech-m36-008",
+  "title": "人工智能专题（十三）：大型卷积神经网络——从 AlexNet 到 ResNet、DenseNet 的结构演进",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/大型深度神经网络 （1）.pptx + 大型深度神经网络 （2） - 副本.pptx",
+  "url": "/2026/12/05/duiyi/1935-tech-m36-008/"
  }
 ]
