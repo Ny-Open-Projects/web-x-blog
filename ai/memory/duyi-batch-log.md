@@ -2464,3 +2464,11 @@
 - 基线四处同步：EXPECT_ARTICLES/EXPECT_PAGES 1939、map +4（src 指 30期/02.level two 对应场次）、report articles 1939；1935 导航「下一篇」由「敬请期待」接入 1936。
 - 验收：qc 18/18 PASS；batch_check 5 篇 PASS（JS 块 20）；hexo 隔离构建 PASS（1939 页，24 s，回灌完成）。
 - 素材源：/Volumes/XDISK X9/…/30期/02.level two/ 7 份 md（已导出 /tmp/c-class-30/）；剩余 3 篇素材：第 4 节 Tailwind+Vite、第 7 节 发布 npm 包、第 8 节 monorepo。
+
+## 2026-12-20 18:40 · C 类 m37 收官批（前端工程化后 3 篇，基线 1939→1942，m37 七篇完结）
+
+- 新增 3 篇（1940~1942，tech-m37，全部 ≥32768 B）：1940 Tailwind CSS 在 Vite 中的工程化实践（47410 B，13 个 H2：语义化 CSS 四痛点/BEM/原子化范式/七个质疑含 purgecss→JIT→v4 Oxide 演进与动态类名不生成/PostCSS 是 CSS→AST 平台非后处理器/插件顺序 tailwind→autoprefixer/Autoprefixer+Browserslist(v3 到 v4 基线 Chrome111+ Safari16.4+ Firefox128+)/Vite 四步接入/配置体系 content·theme·extend·plugins/@apply 与 @layer 边界/v4 CSS-first @theme·@tailwindcss/vite/八坑八问）；1941 从零发布 npm 包（47883 B，13 个实渲染 H2：包=有 package.json 的目录/开源≠发布/range 参数防御与步长符号纠偏三设计点/Jest 三组用例即契约/package.json 字段地图 main·module·exports·files·types·prepublishOnly/semver 与 CHANGELOG 联动/README(TODO/CHANGELOG/LICENSE/.gitignore)/git push 四命令/npm publish 全链路含 dry-run·access public·--tag·deprecate·unpublish 24h 政策/dist-tag 可移动/只发布 dist 三机制/security token·provenance·changesets/八坑九问）；1942 monorepo 与 pnpm workspace（52013 B，15 个 H2：mono+repo 定义与 .git 语义/multirepo 四伤口/五公司案例并勘误 Twitter 的 Pants 是构建系统/收益与三代价/monorepo 三工具对照/工作空间概念+pnpm-workspace.yaml 与目录分层/-w 根工具链与依赖分层表/tools 包 TS 源码与 ts-jest/rollup 三格式 cjs·es·iife 配置与用 tsconfigDeclarationDir/消费方 workspace:* 三写法与 --filter 依赖图语法（含课件 `pnpm add tools -w --filter tools-test` 勘误为 `pnpm --filter tools-test add tools`）/pnpm 内容寻址+严格依赖树+幽灵依赖/turbo ^build·changesets 四步·catalog 统一版本/八坑十问/m37 七篇回顾表）。
+- 途中修错：1940 两处 P0（配置示例 `3xl` 未加引号导致 SyntaxError、示例块 const cls 重复声明）当场修复；1940 有一处动态类名示例改用 picked 变量避免重复声明；1941 README 示例嵌套 ``` 围栏改为外层 ~~~markdown 内层 ```；1942 H2 超长（「十、让 projects/tools-test 消费它：…」46 字）缩短为「十、让子项目消费 tools：workspace 协议与 --filter」。
+- 基线四处同步：EXPECT_ARTICLES/EXPECT_PAGES 1942、map +3（src 取 30期/02.level two 真实目录与 md 文件）、report articles 1942。
+- 验收：qc 18/18 PASS；batch_check 3 篇 PASS（JS 块 17）；hexo 隔离构建 PASS（1942 页，24 s，回灌完成）。
+- 至此 m37「前端工程化与研发流程」7 篇全部完结（1936~1942）。剩余 C 类素材待评估：3 天笔面试训练营 6 个 mp4、前端新课程二阶段 8 个 mp4、零基础到实战集训资料。

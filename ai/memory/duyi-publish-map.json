@@ -11632,5 +11632,23 @@
   "title": "前端工程化（四）：手写简易测试框架——jest-haste-map、jest-worker 与 expect 的实现",
   "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/30期/02.level two/2023.05.29-谢杰-二阶段第六节直播课/手写简易测试框架.md",
   "url": "/2026/12/05/duiyi/1939-tech-m37-004/"
+ },
+ {
+  "slug": "1940-tech-m37-005",
+  "title": "前端工程化（五）：Tailwind CSS 在 Vite 中的工程化实践——PostCSS、原子化 CSS 与配置体系",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/30期/02.level two/2023.05.08-韩明洋_二阶段第四节直播课/2023.5.8 webσëìτ½»30µ£ƒ-tailwindσ£¿viteΣ╕¡Θ¢åµêÉ/duyi-tailwindσ£¿ViteΣ╕¡σ«ëΦúà.md",
+  "url": "/2026/12/05/duiyi/1940-tech-m37-005/"
+ },
+ {
+  "slug": "1941-tech-m37-006",
+  "title": "前端工程化（六）：从零发布一个 npm 包——参数防御、Jest 测试、文档体系与只发布 dist",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/30期/02.level two/2023.06.07_谢杰老师_二阶段第七节直播课/2023.6.7 Σ╗ÿΦ┤╣Φ»╛-30µ£ƒΣ║îΘÿ╢µ«╡τ¼¼Σ╕âµ¼íΦ»╛/σÅæσ╕âΦç¬σ╖▒τÜäΣ╕ÇΣ╕¬σîà.md",
+  "url": "/2026/12/05/duiyi/1941-tech-m37-006/"
+ },
+ {
+  "slug": "1942-tech-m37-007",
+  "title": "前端工程化（七）：monorepo 与 pnpm workspace——一个仓库管理多个项目",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/30期/02.level two/2023.06.13_谢杰老师_二阶段第八节直播课/2023.6.13 30µ£ƒτ¼¼σà½Φèéτ¢┤µÆ¡Φ»╛/monorepo.md",
+  "url": "/2026/12/05/duiyi/1942-tech-m37-007/"
  }
 ]
