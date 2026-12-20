@@ -11530,5 +11530,35 @@
   "title": "渡一阶段性测试题精讲（三）：JS 卷下半场——预编译、this 四连与全卷复盘",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/materials/资料-保存自资料资料.pdf_资料_阶段性测试题_html、css、js全阶段试题答案~0daff1c7.pdf",
   "url": "/2026/12/05/duiyi/1922-tech-m34-003/"
+ },
+ {
+  "slug": "1923-tech-m35-001",
+  "title": "人工智能专题（一）：TensorFlow 基础与深度学习框架版图——张量、数据流图与 Keras 实战",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/01_TensorFlow基础 （修改）.pdf + test6.py",
+  "url": "/2026/12/05/duiyi/1923-tech-m35-001/"
+ },
+ {
+  "slug": "1924-tech-m35-002",
+  "title": "人工智能专题（二）：深度学习概述与神经网络分类——三位教父、Softmax、交叉熵推导与正则化",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/02_深度学习概述.pptx + 神经网络进阶（修改）.pptx",
+  "url": "/2026/12/05/duiyi/1924-tech-m35-002/"
+ },
+ {
+  "slug": "1925-tech-m35-003",
+  "title": "人工智能专题（三）：反向传播及其推导——计算图、链式法则与逐层 delta 的完整推演",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/3. 反向传播及其推导（修改）.pptx",
+  "url": "/2026/12/05/duiyi/1925-tech-m35-003/"
+ },
+ {
+  "slug": "1926-tech-m35-004",
+  "title": "人工智能专题（四）：CNN 网络与进阶——卷积、池化、Dropout、批归一化与迁移学习",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/4.CNN网络（修改） - 副本.pptx + CNN进阶-修改.pptx",
+  "url": "/2026/12/05/duiyi/1926-tech-m35-004/"
+ },
+ {
+  "slug": "1927-tech-m35-005",
+  "title": "人工智能专题（五）：RNN 入门与 seq2seq——BPTT、LSTM 三门、注意力机制与词对齐",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/1. RNN入门（1）（2）.pptx + seq2seq+attention (1)(2).pptx",
+  "url": "/2026/12/05/duiyi/1927-tech-m35-005/"
  }
 ]
