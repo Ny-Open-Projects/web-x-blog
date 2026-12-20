@@ -1,5 +1,5 @@
 ---
-title: "[Q5093] shutil.rmtree 符号链接误删事故复盘"
+title: [Q5093] shutil.rmtree 符号链接误删事故复盘
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -13,9 +13,9 @@ type: 面试题
 **问**：一次清理临时目录的例行任务把线上共享目录删空了。复盘发现路径里混进了符号链接。`shutil.rmtree` 对 symlink 的真实行为是什么？这起事故的正确写法应该是怎样的？
 
 **答**：
-结论：`shutil.rmtree` 对"路径本身是符号链接"的情况会直接抛 `OSError("Cannot call rmtree on a symbolic link")`，这是 3.8 起的显式保护；真正的危险在**遍历中间层**：rmtree 默认递归进入目录，如果目录内部嵌套了指向外部（如 `/` 或共享卷）的符号链接目录，默认 `rmtree` 会拒绝吗？——3.8 后对 symlink 入口用 `os.lstat` 判断、只 unlink 不跟进，所以 rmtree 本身不会跟进目录符号链接。事故的真实根因通常是另一类：**清理目标路径本身来自拼接/环境变量**，rmtree 之前没有做边界校验，或者误用了 `rmtree(path, ignore_errors=True)` 把"路径不存在/权限错"和"路径是 symlink"一起吞了。
+结论：`shutil.rmtree` 对「路径本身是符号链接」的情况会直接抛 `OSError("Cannot call rmtree on a symbolic link")`，这是 3.8 起的显式保护；真正的危险在**遍历中间层**：rmtree 默认递归进入目录，如果目录内部嵌套了指向外部（如 `/` 或共享卷）的符号链接目录，默认 `rmtree` 会拒绝吗？3.8 后对 symlink 入口用 `os.lstat` 判断、只 unlink 不跟进，所以 rmtree 本身不会跟进目录符号链接。事故的真实根因通常是另一类：**清理目标路径本身来自拼接/环境变量**，rmtree 之前没有做边界校验，或者误用了 `rmtree(path, ignore_errors=True)` 把「路径不存在/权限错」和「路径是 symlink」一起吞了。
 取舍：`onexc`/`onerror` 回调（3.12 改名 onexc，onerror 已弃用）不能替代边界校验；真正要做的是 rmtree 前的三道闸：`os.path.realpath` 后校验前缀白名单、`os.lstat` 确认 `S_ISDIR` 且非 symlink、清理路径加入告警日志。
-实战：凡是"递归删除"代码，强制走一个 `safe_rmtree` 封装；`ignore_errors=True` 只允许在事后清理（幂等兜底）用，主路径禁用。
+实战：凡是「递归删除」代码，强制走一个 `safe_rmtree` 封装；`ignore_errors=True` 只允许在事后清理（幂等兜底）用，主路径禁用。
 
 ```python
 import os, stat, shutil, tempfile, sys
@@ -76,13 +76,13 @@ finally:
 
 **追问 2**：`onexc` 与旧 `onerror` 的差别？
 - 追问 2 层：3.12 起 onerror 弃用，onexc 直接收异常实例而不是 (type, value, tb) 三元组；回调里不抛异常等于吞掉失败，rmtree 会继续。
-- 追问 3 层：需要"尽力删、记清单"的批处理应在回调里收集失败路径统一上报，而不是 raise 中断整轮清理。
+- 追问 3 层：需要「尽力删、记清单」的批处理应在回调里收集失败路径统一上报，而不是 raise 中断整轮清理。
 
 ## 背诵要点
-1. rmtree 不跟进符号链接（3.8+ 显式拒绝 symlink 目标、中间层只 unlink），事故根因多在路径拼接与 ignore_errors 吞错。
-2. safe_rmtree 三道闸：realpath 前缀白名单 + lstat 确认非链接真目录 + 回调不吞错。
-3. realpath 有 TOCTOU 窗口，高危删除要靠挂载隔离/容器边界兜底。
+- rmtree 不跟进符号链接（3.8+ 显式拒绝 symlink 目标、中间层只 unlink），事故根因多在路径拼接与 ignore_errors 吞错。
+- safe_rmtree 三道闸：realpath 前缀白名单 + lstat 确认非链接真目录 + 回调不吞错。
+- realpath 有 TOCTOU 窗口，高危删除要靠挂载隔离/容器边界兜底。
 
 ## 复盘追问
-1. `ignore_errors=True` 应该用在哪个阶段？——幂等兜底阶段；主删除路径用它会把权限错静默化。
-2. 多进程并发 rmtree 同一目录会怎样？——ENTDIR 不存在的竞态 FileNotFoundError，回调里要区分"已被别人删掉"与真失败。
+- `ignore_errors=True` 应该用在哪个阶段？幂等兜底阶段；主删除路径用它会把权限错静默化。
+- 多进程并发 rmtree 同一目录会怎样？ENTDIR 不存在的竞态 FileNotFoundError，回调里要区分「已被别人删掉」与真失败。

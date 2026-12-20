@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q161 · Session 生命周期与对象状态
 
-> 难度:★★★★ | 标签:SQLAlchemy, ORM, session
+> 难度：★★★★ | 标签：SQLAlchemy, ORM, session
 
-**问**:SQLAlchemy 的 Session 应该遵循怎样的生命周期?ORM 对象有哪些状态?
+**问**：SQLAlchemy 的 Session 应该遵循怎样的生命周期？ORM 对象有哪些状态？
 
-**答**:Session 是 Unit of Work,生命周期应为"一次请求一个 Session":请求开始创建,结束 commit/rollback 并 close,可用上下文管理器或框架中间件托管。对象五种状态:transient(未入 session)、pending(已 add 尚未 flush)、persistent(已入库且被 session 跟踪)、detached(close 后脱离)、deleted(标记删除)。commit 时 flush 发出 SQL,过期属性在下次访问时重新加载(expire_on_commit=True)。
+**答**：Session 是 Unit of Work,生命周期应为「一次请求一个 Session」：请求开始创建，结束 commit/rollback 并 close,可用上下文管理器或框架中间件托管。对象五种状态：transient(未入 session)、pending(已 add 尚未 flush)、persistent(已入库且被 session 跟踪)、detached(close 后脱离)、deleted(标记删除)。commit 时 flush 发出 SQL,过期属性在下次访问时重新加载(expire_on_commit=True)。
 
 ```mermaid
 flowchart LR
@@ -91,8 +91,19 @@ if __name__ == "__main__":
         print("捕获:", exc)
 ```
 
-**追问**:
-- expire_on_commit=False 有什么影响?——commit 后不再过期属性,访问 detached 对象不触发新查询,但要承担数据过期风险。
-- 为什么 Web 场景推荐请求级 Session?——事务边界与请求对齐,避免长事务持锁,也保证同一请求内对象身份一致。
+**追问**：
+- expire_on_commit=False 有什么影响？commit 后不再过期属性，访问 detached 对象不触发新查询，但要承担数据过期风险。
+- 为什么 Web 场景推荐请求级 Session?事务边界与请求对齐，避免长事务持锁，也保证同一请求内对象身份一致。
 
 ---
+
+## 背诵要点
+
+- Session 是 Unit of Work，生命周期「一次请求一个 Session」：请求开始创建，结束 commit/rollback 并 close，用上下文管理器或中间件托管。
+- 对象五状态：transient(未入 session)→ pending(已 add 未 flush)→ persistent(入库被跟踪)→ deleted(标记删除)/ detached(close 后脱离)。
+- commit 时先 flush 发 SQL；expire_on_commit=True 下过期属性下次访问重新加载，False 则不重查但要承担数据过期风险。
+
+## 复盘追问
+
+- commit 后继续访问 detached 对象的属性会发生什么？（提示：expire_on_commit=True 会触发新查询，session 已关则 DetachedInstanceError）
+- 为什么 Web 场景推荐请求级 Session？（提示：事务边界与请求对齐，避免长事务持锁，保证请求内对象身份一致）

@@ -10,12 +10,12 @@ type: 面试题
 
 难度：P6 ｜ 标签：Redis / maxclients / 连接池 / 容量规划
 
-**问**：微服务扩容后 Redis 开始报 `ERR max number of clients reached`，运维把 maxclients 从 10000 调到 50000，问题"解决"了。这个做法藏了什么坑？Redis 的连接数容量到底怎么算？
+**问**：微服务扩容后 Redis 开始报 `ERR max number of clients reached`，运维把 maxclients 从 10000 调到 50000，问题「解决」了。这个做法藏了什么坑？Redis 的连接数容量到底怎么算？
 
 **答**：
-- **结论**：Redis 连接是每连接一个文件描述符 + 一块客户端缓冲内存（约几 KB 到几十 KB，输出缓冲区可以随慢客户端膨胀），50000 连接除了 FD 上限（还要看 `ulimit -n` 与 fs.file-max），更怕的是内存：连接层内存 ≈ 连接数 × 单连接缓冲，且慢客户端/大结果集会让输出缓冲冲到 `client-output-buffer-limit`。调大 maxclients 只是把"立即报错"改成"缓慢内存膨胀后 OOM"——错误可见性换成了隐患延迟。正确算法：`所需连接数 = Σ(每服务实例 × 池上限) + 发布期抖动（滚动重启瞬时翻倍）+ 监控/运维连接`，并把结果与实例内存账一起验算。
-- **取舍**：客户端连接池要设硬上限（redis-py `ConnectionPool(max_connections=...)`），超限行为选 `BlockingConnectionPool`（排队等待）而不是默认池（直接抛错）或无上限（连接泄漏）。分片/多实例时账要分开算：Cluster 里每个客户端会对每个主节点都建池，连接数是"服务实例 × 节点数 × 池大小"的乘积——扩容节点数时连接数也跟着乘上去，这是容量账里最常漏乘的一项。
-- **实战**：步骤：① 盘点所有客户端池上限，算乘积账；② maxclients 设为账面值 × 1.3（发布抖动），同时检查 `ulimit -n` ≥ maxclients + 1024；③ `info clients` 的 connected_clients 建立水位告警（70%/90%）；④ 用 `client list` 定期巡检空闲连接（idle 时间长的）找泄漏源——连接泄漏（只建不还）是池无上限部署的常见后果。
+- **结论**：Redis 连接是每连接一个文件描述符 + 一块客户端缓冲内存（约几 KB 到几十 KB，输出缓冲区可以随慢客户端膨胀），50000 连接除了 FD 上限（还要看 `ulimit -n` 与 fs.file-max），更怕的是内存：连接层内存 ≈ 连接数 × 单连接缓冲，且慢客户端/大结果集会让输出缓冲冲到 `client-output-buffer-limit`。调大 maxclients 只是把「立即报错」改成「缓慢内存膨胀后 OOM」，错误可见性换成了隐患延迟。正确算法：`所需连接数 = Σ(每服务实例 × 池上限) + 发布期抖动（滚动重启瞬时翻倍）+ 监控/运维连接`，并把结果与实例内存账一起验算。
+- **取舍**：客户端连接池要设硬上限（redis-py `ConnectionPool(max_connections=...)`），超限行为选 `BlockingConnectionPool`（排队等待）而不是默认池（直接抛错）或无上限（连接泄漏）。分片/多实例时账要分开算：Cluster 里每个客户端会对每个主节点都建池，连接数是「服务实例 × 节点数 × 池大小」的乘积，扩容节点数时连接数也跟着乘上去，这是容量账里最常漏乘的一项。
+- **实战**：步骤：① 盘点所有客户端池上限，算乘积账；② maxclients 设为账面值 × 1.3(发布抖动)，同时检查 `ulimit -n` ≥ maxclients + 1024；③ `info clients` 的 connected_clients 建立水位告警（70%/90%）；④ 用 `client list` 定期巡检空闲连接（idle 时间长的）找泄漏源，连接泄漏（只建不还）是池无上限部署的常见后果。
 
 ```python
 # Redis 连接数容量账计算器（纯标准库）
@@ -56,7 +56,7 @@ if __name__ == "__main__":
 ```
 
 **追问 1**：`client-output-buffer-limit` 和 maxclients 有什么联动风险？
-→ 一句话提示：慢客户端（如做大范围 SCAN 或订阅大消息）会让输出缓冲堆积，两个参数都要设——maxclients 管连接个数，output-buffer-limit 管单个连接能占多少内存，缺一个都可能 OOM。
+→ 一句话提示：慢客户端（如做大范围 SCAN 或订阅大消息）会让输出缓冲堆积，两个参数都要设，maxclients 管连接个数，output-buffer-limit 管单个连接能占多少内存，缺一个都可能 OOM。
 
 **追问 2**：为什么发布滚动重启时连接数会瞬时翻倍？
 → 一句话提示：旧实例还没退、新实例已建池，两端各持一份连接池；容量账的 burst_factor 就是为这种瞬时峰值预留的，不然每次发布都可能触发 maxclients 报错。

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q5602 · TLS verify=False 中间人事故复盘
 
-> 难度:★★★★☆ | 标签:事故复盘, TLS, 安全
+> 难度：★★★★☆ | 标签：事故复盘， TLS, 安全
 
-**问**:为了"先跑通"把证书校验关了，代码上线半年没人发现，风险评估与治理怎么做？
+**问**：为了「先跑通」把证书校验关了，代码上线半年没人发现，风险评估与治理怎么做？
 
-**答**:结论：`verify=False`（requests）或 `CERT_NONE`（ssl）意味着不再验证服务端身份与证书链，TLS 退化为纯加密通道——任何能介入网络路径的人（内网 ARP、代理、恶意 Wi-Fi）都可以冒充对端拿数据、改响应。风险面：出向凭据泄露、响应被注入、合规审计项直接红牌。治理动作分三层：① 代码层——CI 里静态扫描 `verify=False`/`CERT_NONE`/`_create_unverified_context`，发现即阻断；② 运行层——`PYTHONHTTPSVERIFY` 这类旁路手段不复存在（requests 只认参数），用自签内网 CA 时走 `REQUESTS_CA_BUNDLE`/`ssl.create_default_context(cafile=...)` 加载私有信任锚，而不是关校验；③ 事故复盘层——按"哪些主机被关过校验、期间是否有异常流量"回溯。取舍：内网自签证书的运维成本确实高，正确姿势是统一注入 CA 而非逐点开关。
+**答**：结论：`verify=False`（requests）或 `CERT_NONE`（ssl）意味着不再验证服务端身份与证书链，TLS 退化为纯加密通道，任何能介入网络路径的人（内网 ARP、代理、恶意 Wi-Fi）都可以冒充对端拿数据、改响应。风险面：出向凭据泄露、响应被注入、合规审计项直接红牌。治理动作分三层：① 代码层，CI 里静态扫描 `verify=False`/`CERT_NONE`/`_create_unverified_context`，发现即阻断；② 运行层，`PYTHONHTTPSVERIFY` 这类旁路手段不复存在（requests 只认参数），用自签内网 CA 时走 `REQUESTS_CA_BUNDLE`/`ssl.create_default_context(cafile=...)` 加载私有信任锚，而不是关校验；③ 事故复盘层，按「哪些主机被关过校验、期间是否有异常流量」回溯。取舍：内网自签证书的运维成本确实高，正确姿势是统一注入 CA 而非逐点开关。
 
 ```python
 import ssl, socket, sys
@@ -41,14 +41,13 @@ except Exception as e:
     print("演示环境无外网，降级打印:", type(e).__name__)
 ```
 
-**追问一层**:`check_hostname=False` 但 `verify_mode=CERT_REQUIRED` 会留下什么风险？
-**追二层**:TLS 1.3 下 MITM 与 0-RTT 重放的区别？为什么关校验后重放类攻击更隐蔽（引 Q5511）？
+**追问一层**：`check_hostname=False` 但 `verify_mode=CERT_REQUIRED` 会留下什么风险？
+**追二层**：TLS 1.3 下 MITM 与 0-RTT 重放的区别？为什么关校验后重放类攻击更隐蔽（引 Q5511）？
 
-**背诵要点**
+## 背诵要点
 - verify=False=只加密不认证，中间人可完整冒充对端。
 - 自签内网 CA 的正解是注入信任锚（cafile/REQUESTS_CA_BUNDLE），不是关校验。
 - CI 静态扫描三类写法：CERT_NONE、_create_unverified_context、check_hostname=False。
-
-**复盘追问**
-- 如何在运行期检测"某条连接实际没做校验"？提示：包装 ssl 模块断点/审计钩子（Q5022）。
+## 复盘追问
+- 如何在运行期检测「某条连接实际没做校验」？提示：包装 ssl 模块断点/审计钩子（Q5022）。
 - 第三方 SDK 内部写死 verify=False 怎么治理？提示：fork 补丁/代理层 TLS 终结。

@@ -6,16 +6,16 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q6632 · Redis 小对象编码优化与内存容量账
+### Q6632 · Redis 小对象编码（intset/ziplist/listpack）与内存容量账
 
 难度：P6 ｜ 标签：容量规划 / Redis / 内存
 
-**问**：同一份"1 万个用户 ID 列表"，用 List 存 hash node 与用 Set 存 int 有数倍内存差。Redis 的小对象编码（intset / listpack / ziplist / embstr）在容量账里能省多少？什么条件下会"悄悄"退回重型编码，导致容量估算失准？
+**问**：同一份「1 万个用户 ID 列表」，用 List 存 hash node 与用 Set 存 int 有数倍内存差。Redis 的小对象编码（intset / listpack / ziplist / embstr）在容量账里能省多少？什么条件下会「悄悄」退回重型编码，导致容量估算失准？
 
 **答**：
-- **结论**：Redis 每个 value 按"小而专用"优先选编码：小整数集合用 intset（每元素 4-8 字节 + 无指针），小 hash/zset/list 用 listpack（7.0 取代 ziplist，连续内存无指针），短字符串用 embstr。容量账意义：同为 1 万元素，intset 约 40KB 级，而 hashtable 编码的 set 每元素要走 dict entry（约 3 倍以上）。但编码有**隐式退化条件**：元素数超 `*-max-*` 配置（如 128/512）、单元素超 64 字节、有元素被改为非整数、`HSET` 大字段——任一触发就整表转 hashtable/listpack，且**多数不会转回来**（`OBJECT ENCODING` 可查）。所以容量估算必须按"最坏编码"算，不能按配置文件里的理想值算。7.x 的 listpack 将转换阈值集中到 `list-max-listpack-*`/`hash-max-listpack-*`，8.x 延续。
-- **取舍**：为了吃编码红利把大值拆小（字段分桶、ID 保持整数）会牺牲读模式的简洁（一次 HGETALL 变多次）；反向操作是把 listpack 阈值调大（如 512→1024），CPU 查找 O(n) 换内存——小对象才划算，单表上千字段是负优化。诊断顺序：先 `OBJECT ENCODING key` 看实际编码，再谈优化，别对着配置猜。
-- **实战**：① 容量账用"退化后编码 × 1.5 安全系数"，监控里对 TOP 内存 key 抽样记录 encoding；② 批量写入的 key 最易踩退化：先写小后补大字段会固化 hashtable；③ `MEMORY USAGE key`（含 `SAMPLES` 参数）是账面工具；④ Python 侧 redis-py 用 `memory_usage()` / `object('encoding', key)` 做巡检脚本。
+- **结论**：Redis 每个 value 按「小而专用」优先选编码：小整数集合用 intset(每元素 4-8 字节 + 无指针)，小 hash/zset/list 用 listpack(7.0 取代 ziplist，连续内存无指针)，短字符串用 embstr。容量账意义：同为 1 万元素，intset 约 40KB 级，而 hashtable 编码的 set 每元素要走 dict entry(约 3 倍以上)。但编码有**隐式退化条件**：元素数超 `*-max-*` 配置（如 128/512）、单元素超 64 字节、有元素被改为非整数、`HSET` 大字段，任一触发就整表转 hashtable/listpack，且**多数不会转回来**（`OBJECT ENCODING` 可查）。所以容量估算必须按「最坏编码」算，不能按配置文件里的理想值算。7.x 的 listpack 将转换阈值集中到 `list-max-listpack-*`/`hash-max-listpack-*`，8.x 延续。
+- **取舍**：为了吃编码红利把大值拆小（字段分桶、ID 保持整数）会牺牲读模式的简洁（一次 HGETALL 变多次）；反向操作是把 listpack 阈值调大（如 512→1024），CPU 查找 O(n) 换内存，小对象才划算，单表上千字段是负优化。诊断顺序：先 `OBJECT ENCODING key` 看实际编码，再谈优化，别对着配置猜。
+- **实战**：① 容量账用「退化后编码 × 1.5 安全系数」，监控里对 TOP 内存 key 抽样记录 encoding；② 批量写入的 key 最易踩退化：先写小后补大字段会固化 hashtable；③ `MEMORY USAGE key`（含 `SAMPLES` 参数）是账面工具；④ Python 侧 redis-py 用 `memory_usage()` / `object('encoding', key)` 做巡检脚本。
 
 ```python
 # Redis 小对象编码 vs 重型编码的内存账模型 (数值为演示量级)

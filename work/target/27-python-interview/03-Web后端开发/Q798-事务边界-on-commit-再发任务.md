@@ -1,18 +1,18 @@
 ---
-title: [Q798] 事务边界:on_commit 再发任务
+title: [Q798] 事务边界：on_commit 再发任务
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q798 · 事务边界:on_commit 再发任务
+### Q798 · 事务边界：on_commit 再发任务
 
-> 难度:★★★★ | 标签:Django, Celery, 事务
+> 难度：★★★★ | 标签：Django, Celery, 事务
 
-**问**:atomic 里 create 完就 delay 发邮件,为什么会出现"邮件发了记录却没有"?怎么修?
+**问**：atomic 里 create 完就 delay 发邮件，为什么会出现「邮件发了记录却没有」？怎么修？
 
-**答**:`delay` 立即投递,但事务**尚未提交**;若事务随后回滚,worker 却已经拿着不存在的数据干活——幽灵消息。修复:`transaction.on_commit(lambda: task.delay(...))`,把投递挂到**提交成功之后**,回滚则不投递。它解决的是"数据库状态与外部副作用的一致性"方向;反方向(worker 先成功、提交失败)要靠下游幂等兜底。测试里 `TestCase` 包事务导致 on_commit 不触发,要用 `captureOnCommitCallbacks` 或 TransactionTestCase。
+**答**：`delay` 立即投递，但事务**尚未提交**;若事务随后回滚，worker 却已经拿着不存在的数据干活，幽灵消息。修复：`transaction.on_commit(lambda: task.delay(...))`,把投递挂到**提交成功之后**,回滚则不投递。它解决的是「数据库状态与外部副作用的一致性」方向；反方向（worker 先成功、提交失败）要靠下游幂等兜底。测试里 `TestCase` 包事务导致 on_commit 不触发，要用 `captureOnCommitCallbacks` 或 TransactionTestCase。
 
 ```mermaid
 sequenceDiagram
@@ -75,6 +75,19 @@ except RuntimeError:
 print("回滚后不应发送:", "mail->x" not in sent)
 ```
 
-**追问**:
-- on_commit 的回调顺序?——按注册顺序执行,无嵌套事务时的标准行为;嵌套中只在外层提交时触发。
-- 提交后投递前进程崩了怎么办?——消息丢失,要更强保证用事务发件箱(outbox 表+轮询投递),on_commit 是低成本折中。
+**追问**：
+- on_commit 的回调顺序？按注册顺序执行，无嵌套事务时的标准行为；嵌套中只在外层提交时触发。
+- 提交后投递前进程崩了怎么办？消息丢失，要更强保证用事务发件箱（outbox 表+轮询投递）,on_commit 是低成本折中。
+
+## 背诵要点
+
+- 幽灵消息成因：`delay` 立即投递但事务**尚未提交**,事务回滚后 worker 已拿着不存在的数据干活；修复：`transaction.on_commit(lambda: task.delay(...))` 把投递挂到**提交成功之后**,回滚则不投递。
+- 它解决「数据库状态 → 外部副作用」方向的一致性；反方向（worker 先成功、提交失败）要靠下游幂等兜底；提交后投递前进程崩溃会丢消息，更强保证用事务发件箱（outbox 表+轮询投递）,on_commit 是低成本折中。
+- 回调按注册顺序执行，嵌套事务中只在外层提交时触发；测试里 `TestCase` 包事务导致 on_commit 不触发，要用 `captureOnCommitCallbacks` 或 TransactionTestCase。
+
+## 复盘追问
+
+- on_commit 的回调顺序？
+  提示：按注册顺序执行，嵌套事务中只在外层提交时触发。
+- 提交后投递前进程崩了怎么办？
+  提示：消息丢失，要更强保证用事务发件箱（outbox 表+轮询投递）,on_commit 是低成本折中。

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1832 · fnmatch:shell 通配与正则的两套引擎
 
-> 难度:★★☆☆☆ | 标签:fnmatch, 正则, 匹配
+> 难度：★★☆☆☆ | 标签：fnmatch, 正则， 匹配
 
-**问**:.txt 这类通配符匹配,fnmatch 与手写正则怎么选?大小写规则是什么?
+**问**：.txt 这类通配符匹配，fnmatch 与手写正则怎么选？大小写规则是什么？
 
-**答**:fnmatch 是 shell glob 语义的 Python 实现:fnmatch(name, pattern) 先经 os.path.normcase 规范化再匹配——POSIX 上区分大小写、Windows 上不区分,想要确定行为用 fnmatchcase;translate(pattern) 把通配编译成等价正则源码(*、[...] 展开),re.compile 一次后高频复用,这是「通配写配置、正则跑热路径」的组合套路。工程要点:① 多模式过滤用 any(fnmatchcase(n, p) for p in patterns) 自行组合;② glob 模块管文件系统遍历,fnmatch 管纯字符串匹配,职责分层;③ 通配符语义里 * 不跨目录分隔符,与正则 .* 不同——translate 产物里能看到这条边界处理。
+**答**：fnmatch 是 shell glob 语义的 Python 实现：fnmatch(name, pattern) 先经 os.path.normcase 规范化再匹配，POSIX 上区分大小写、Windows 上不区分，想要确定行为用 fnmatchcase;translate(pattern) 把通配编译成等价正则源码（*、[...] 展开）,re.compile 一次后高频复用，这是「通配写配置、正则跑热路径」的组合套路。工程要点：① 多模式过滤用 any(fnmatchcase(n, p) for p in patterns) 自行组合；② glob 模块管文件系统遍历，fnmatch 管纯字符串匹配，职责分层；③ 通配符语义里 * 不跨目录分隔符，与正则 .* 不同，translate 产物里能看到这条边界处理。
 
 ```python
 # file: code/01_语言核心与底层/q1832_fnmatch_engine.py
@@ -50,7 +50,7 @@ if __name__ == "__main__":
     print("多模式过滤:", filter_any(["a.csv", "b.TXT", "c.txt"], ["*.csv", "*.TXT"]))
 ```
 
-**追问**:1) fnmatch.filter 与列表推导的性能差在哪?——单模式 filter 走 C 级循环更快;多模式先把每个 pattern translate+compile 成正则再 any,比逐次 fnmatchcase 快一个量级。2) 两套引擎的边界?——fnmatch 是 shell 通配(* ? [seq]),内部 translate 成正则;它不是 glob(不递归、不支持 **),递归找文件用 Path.glob/rglob;大小写:fnmatch 在大小写敏感系统区分、fnmatchcase 强制区分。3) 组合模式?——| 串联多个 translate 后的正则一次匹配;Path.match 与 fnmatch 语义有差(路径段)。4) 生产陷阱?——期望 ** 递归(不支持);大小写差异跨平台;循环内重复 fnmatch(pattern) 编译;把通配符当正则写(. 不转义)。
+**追问**：1) fnmatch.filter 与列表推导的性能差在哪？单模式 filter 走 C 级循环更快；多模式先把每个 pattern translate+compile 成正则再 any,比逐次 fnmatchcase 快一个量级。2) 两套引擎的边界？fnmatch 是 shell 通配(* ? [seq]),内部 translate 成正则；它不是 glob(不递归、不支持 **),递归找文件用 Path.glob/rglob;大小写：fnmatch 在大小写敏感系统区分、fnmatchcase 强制区分。3) 组合模式？| 串联多个 translate 后的正则一次匹配；Path.match 与 fnmatch 语义有差（路径段）。4) 生产陷阱？期望 ** 递归（不支持）;大小写差异跨平台；循环内重复 fnmatch(pattern) 编译；把通配符当正则写（. 不转义）。
 
 ```mermaid
 flowchart LR
@@ -60,3 +60,12 @@ flowchart LR
     G[ipaddress] --> H[网段成员与 strict 归一化]
     I[fnmatch] --> J[translate 编译成正则]
 ```
+
+## 背诵要点
+- fnmatch 是 shell glob 语义的 Python 实现：fnmatch(name, pattern) 先经 os.path.normcase 规范化再匹配，POSIX 上区分大小写、Windows 上不区分，想要确定行为用 fnmatchcase。
+- translate(pattern) 把通配编译成等价正则源码（*、[...] 展开），re.compile 一次后高频复用，「通配写配置、正则跑热路径」的组合套路；多模式过滤把每个 pattern translate+compile 后再 any，比逐次 fnmatchcase 快一个量级。
+- 职责分层：glob 模块管文件系统遍历，fnmatch 管纯字符串匹配；通配符 * 不跨目录分隔符与正则 .* 不同，且不支持 ** 递归，递归找文件用 Path.glob/rglob。
+
+## 复盘追问
+- 循环内重复 fnmatch(pattern) 有什么问题？（每次编译；应预 compile；把通配符当正则写，. 不转义也错）
+- 大小写规则跨平台有什么风险？（fnmatch 在大小写敏感系统区分、fnmatchcase 强制区分；Path.match 与 fnmatch 语义有差，路径段）

@@ -1,5 +1,5 @@
 ---
-title: [Q7023] pandas dtype 瘦身与内存画像
+title: [Q7023] pandas dtype 瘦身：同一份数据如何省 70% 内存？
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,16 +8,16 @@ type: 面试题
 
 ### Q7023 · pandas dtype 瘦身：同一份数据如何省 70% 内存？
 
-> 难度:★★★ | 标签:pandas, 内存优化, dtype
+> 难度：★★★ | 标签：pandas, 内存优化， dtype
 
 **问**：一个 2000 万行的 pandas 清洗任务被 OOM 杀掉。除了升级机器，dtype 层面有哪些系统性的降内存手段？收益与风险怎么评估？
 
-**答**：结论：pandas 默认 dtype 极其"奢侈"——字符串是 object（每格一个 Python str 对象）、数值默认 int64/float64、低基数分类字段是重复字符串。系统性瘦身三板斧：**数值降宽**（int64→int32/int16，float64→float32，按值域）、**object→category**（低基数字段，如省份/状态，收益最大）、**日期用 datetime64 而非字符串**。通常可省 50-80% 内存，且 `astype` 降宽会带来溢出与精度风险，必须以值域扫描为前提，不是无脑转型。
+**答**：结论：pandas 默认 dtype 极其「奢侈」，字符串是 object(每格一个 Python str 对象)、数值默认 int64/float64、低基数分类字段是重复字符串。系统性瘦身三板斧：**数值降宽**（int64→int32/int16，float64→float32，按值域）、**object→category**（低基数字段，如省份/状态，收益最大）、**日期用 datetime64 而非字符串**。通常可省 50-80% 内存，且 `astype` 降宽会带来溢出与精度风险，必须以值域扫描为前提，不是无脑转型。
 
 机理与实战：
 - 内存画像先行：`df.memory_usage(deep=True)` 逐列看账，object 列的 deep 值才是真实占用（浅层只算指针 8 字节）。降宽决策必须基于画像，不是猜。
 - category 的边界：`unique/nunique/分组/内存` 全赢；但 `values` 每次访问要走 categories 映射，merge/category 对齐可能隐式转回 object；**category 只给低基数列**，唯一值占比 >50% 时反而变慢。
-- downcast 安全线：`pd.to_numeric(col, downcast=...)` 基于实际值域选型，比裸 astype 安全；但写入下游（Parquet/回 DB）要确认 schema，int16 写回 int64 列会有精度/兼容问题——瘦身在"计算态"做，落盘态与表 schema 对齐。
+- downcast 安全线：`pd.to_numeric(col, downcast=...)` 基于实际值域选型，比裸 astype 安全；但写入下游（Parquet/回 DB）要确认 schema，int16 写回 int64 列会有精度/兼容问题，瘦身在「计算态」做，落盘态与表 schema 对齐。
 
 ```python
 # 基线:Python 3.9+ / pandas 2.x ;缺库降级:纯标准库演示值域判定逻辑
@@ -74,19 +74,10 @@ if __name__ == "__main__":
 ```
 
 **追问一**：降宽后数值溢出的事故怎么防？
-答：downcast 本身基于当前值域不会溢出，风险在**后续写入新数据**——int8 列来了一个 300 就回绕成负数。防线：写入路径做断言或用约束校验（pandera/Pydantic），以及"瘦身只作用于一次性计算任务，长期驻留的表链路保持原宽"。
+答：downcast 本身基于当前值域不会溢出，风险在**后续写入新数据**：int8 列来了一个 300 就回绕成负数。防线：写入路径做断言或用约束校验（pandera/Pydantic），以及「瘦身只作用于一次性计算任务，长期驻留的表链路保持原宽」。
 
 **追问二**：category 列做 merge 时为什么内存暴涨？
 答：两侧 categories 集合不同时 merge 会物化为 object 再对齐，瞬间放大内存。工程惯例：merge 前把 category 显式 astype(object) 或统一 categories，merge 完再转回。
-
-**背诵要点**：
-- 画像先行：memory_usage(deep=True) 逐列看账，object 列 deep 值才是真实占用。
-- 三板斧：数值 downcast、低基数(<5% 唯一值占比)转 category、日期转 datetime64。
-- category 陷阱：merge 对齐物化、高基数反向劣化、访问走映射。
-
-**复盘追问**：
-- 如何自动化"值域扫描→dtype 建议"并纳入管道的 lint 步骤？
-- Arrow 后端（dtype_backend="pyarrow"）与手动降宽的收益/取舍差异？
 
 ## 背诵要点
 - int64→最小宽度按值域扫描选择，溢出风险靠写入断言兜底。
@@ -94,5 +85,5 @@ if __name__ == "__main__":
 - 瘦身作用于计算态，落盘 schema 与 DB/Parquet 对齐。
 
 ## 复盘追问
-- 一次 ETL 任务里"读入瘦身→计算→写出原宽"的 dtype 管线怎么组织？
+- 一次 ETL 任务里「读入瘦身→计算→写出原宽」的 dtype 管线怎么组织？
 - float64→float32 的精度损失在哪些聚合场景会显性暴露？

@@ -1,18 +1,18 @@
 ---
-title: [Q672] Memcached 文本协议:get/set 最小客户端
+title: [Q672] Memcached 文本协议：get/set 最小客户端
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q672 · Memcached 文本协议:get/set 最小客户端
+### Q672 · Memcached 文本协议：get/set 最小客户端
 
-> 难度:★★☆ | 标签:Memcached, 文本协议, 缓存
+> 难度：★★☆ | 标签：Memcached, 文本协议， 缓存
 
-**问**:Memcached 的 ASCII 协议长什么样?和 RESP 比,设计取向有什么不同?
+**问**：Memcached 的 ASCII 协议长什么样？和 RESP 比，设计取向有什么不同？
 
-**答**:Memcached 文本协议是"行命令+裸数据"风格:set 的请求是 `set key flags exptime bytes\r\n` + 恰好 bytes 字节的裸数据 + `\r\n`,回复 `STORED`;get 是 `get key1 key2\r\n`,回复若干 `VALUE key flags bytes\r\n<data>\r\n` 块,最后 `END\r\n`。与 RESP 的差异:Memcached 更"扁平"(无类型标签,靠命令区分),get 支持一次多 key,协议人肉 telnet 就能调;但二进制安全靠显式字节数声明,出错就整条流错位——所有长度必须精确。新版本也提供 binary 协议(见 Q673)。
+**答**：Memcached 文本协议是「行命令+裸数据」风格：set 的请求是 `set key flags exptime bytes\r\n` + 恰好 bytes 字节的裸数据 + `\r\n`,回复 `STORED`;get 是 `get key1 key2\r\n`,回复若干 `VALUE key flags bytes\r\n<data>\r\n` 块，最后 `END\r\n`。与 RESP 的差异：Memcached 更「扁平」（无类型标签，靠命令区分）,get 支持一次多 key,协议人肉 telnet 就能调；但二进制安全靠显式字节数声明，出错就整条流错位，所有长度必须精确。新版本也提供 binary 协议（见 Q673）。
 
 ```python
 # file: code/02_并发与网络工程/q672_memcached_text.py
@@ -140,6 +140,17 @@ if __name__ == "__main__":
     stop.set()
 ```
 
-**追问**:1) 为什么 get 的多 key 返回里"不存在的 key 完全不出现"?——省流量且语义明确(没有 VALUE 行=未命中);代价是调用方不能区分"未命中"与"该 key 曾被 CAS 删除后立刻过期",需要时得用 gets 带 cas 值。2) 「裸数据+显式字节数」出错会怎样?——长度声明与实际不符时整条流错位且无重同步机制,后续所有回复解析全乱;这是文本协议携带二进制的通病,RESP 用类型标签+长度前缀缓解。3) get 多 key 的返回怎么解析?——逐个 VALUE 块(头行+裸数据)读到 END;返回顺序不保证与请求一致,按 VALUE 行里的 key 归位;不存在的 key 静默缺失(见原问),要区分「未命中」语义就用 gets 带 cas。4) 生产陷阱?——value 超过单 key 上限(默认 1MB)写入失败但错误状态没人看;flags/exptime 非法值整条命令被拒;ASCII 协议端口对外暴露,telnet 即可改缓存。
+**追问**：1) 为什么 get 的多 key 返回里「不存在的 key 完全不出现」？省流量且语义明确（没有 VALUE 行=未命中）;代价是调用方不能区分「未命中」与「该 key 曾被 CAS 删除后立刻过期」，需要时得用 gets 带 cas 值。2) 「裸数据+显式字节数」出错会怎样？长度声明与实际不符时整条流错位且无重同步机制，后续所有回复解析全乱；这是文本协议携带二进制的通病，RESP 用类型标签+长度前缀缓解。3) get 多 key 的返回怎么解析？逐个 VALUE 块（头行+裸数据）读到 END;返回顺序不保证与请求一致，按 VALUE 行里的 key 归位；不存在的 key 静默缺失（见原问）,要区分「未命中」语义就用 gets 带 cas。4) 生产陷阱？value 超过单 key 上限（默认 1MB）写入失败但错误状态没人看；flags/exptime 非法值整条命令被拒；ASCII 协议端口对外暴露，telnet 即可改缓存。
 
 ---
+
+## 背诵要点
+
+- set `set key flags exptime bytes\r\n`+bytes 字节裸数据+\r\n 回 STORED；get `get k1 k2\r\n` 回 VALUE 块+END\r\n，可多 key。
+- 二进制安全靠显式字节数声明：长度声明与实际不符时整条流错位且无重同步机制，所有长度必须精确；与 RESP 差异是更扁平（无类型标签靠命令区分）。
+- get 多 key 返回里「不存在的 key 完全不出现」（省流量语义明确）；返回顺序不保证与请求一致，按 VALUE 行的 key 归位；要区分未命中语义用 gets 带 cas 值。
+
+## 复盘追问
+
+- 客户端为什么必须维护接收缓冲？（一次 recv 可能吞进多行/半个 VALUE 块，按帧切分残料留给后续）
+- ASCII 协议端口的运维风险？（对外暴露时 telnet 即可改缓存；value 超过默认 1MB 上限写入失败但错误没人看）

@@ -6,17 +6,17 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q7151 · PEP 751 pylock.toml：锁文件的标准化演进
+### Q7151 · PEP 751 pylock.toml 锁文件标准演进
 
 难度：P6 | 标签：PEP 751、锁文件、版本演进
 
 **问**：requirements.txt 锁定、poetry.lock、uv.lock、Pipfile.lock 并存多年，PEP 751 的 `pylock.toml` 要统一什么？与 requirements.txt 冻结相比强在哪？
 
-**答**：结论：PEP 751 定义**工具无关的通用锁文件**（`pylock.toml`）：锁定全闭包（含哈希、依赖元数据、环境标记），任何支持它的工具都能按同一结果安装。相比 `requirements.txt` 冻结：① 有 schema 与校验（版本字段、依赖关系而非平铺列表），② 区分直接/传递依赖，③ 原生支持 extras/groups（与 PEP 735 联动）、多环境标记。统一的意义是"锁文件不再被工具绑定"——换包管理器不换锁格式，CI/审计工具可直接读。
+**答**：结论：PEP 751 定义**工具无关的通用锁文件**（`pylock.toml`）：锁定全闭包（含哈希、依赖元数据、环境标记），任何支持它的工具都能按同一结果安装。相比 `requirements.txt` 冻结：① 有 schema 与校验（版本字段、依赖关系而非平铺列表），② 区分直接/传递依赖，③ 原生支持 extras/groups(与 PEP 735 联动)、多环境标记。统一的意义是「锁文件不再被工具绑定」，换包管理器不换锁格式，CI/审计工具可直接读。
 
 实战要点：
-1. 生成与消费：uv/pip（较新版）/pdm 等均可生成 `pylock.toml`；CI 消费时用 `--locked` 类参数校验一致性，漂移即失败（Q7102 的标准化解法）。
-2. 命名扩展：`pylock.dev.toml`、`pylock.audit.toml` 等按 group 命名，替代"多个 requirements-*.txt"。
+1. 生成与消费：uv/pip(较新版)/pdm 等均可生成 `pylock.toml`；CI 消费时用 `--locked` 类参数校验一致性，漂移即失败（Q7102 的标准化解法）。
+2. 命名扩展：`pylock.dev.toml`、`pylock.audit.toml` 等按 group 命名，替代「多个 requirements-*.txt」。
 3. 过渡策略：仓库里保留 `uv export` 出的 requirements.txt 作为旧工具兜底，CI 断言两者等价，待工具链齐备后删除。
 
 ```python
@@ -58,7 +58,7 @@ print(check_closure(data["packages"]))
 print("工具无关: 任何支持 PEP 751 的安装器读到同一闭包")
 ```
 
-**追问 1**：为什么"平铺的 requirements.txt"在审计场景不够用？
+**追问 1**：为什么「平铺的 requirements.txt」在审计场景不够用？
 **提示**：没有依赖关系图，SBOM/漏洞影响分析要靠解析器重建；pylock 自带包级元数据与关系，审计工具可直接消费。
 
 **追问 2**：锁文件里 `requires-python` 与项目 `pyproject.toml` 冲突时听谁的？

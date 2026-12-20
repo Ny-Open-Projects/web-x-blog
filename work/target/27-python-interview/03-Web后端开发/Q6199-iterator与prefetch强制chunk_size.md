@@ -1,5 +1,5 @@
 ---
-title: "[Q6199] iterator() 配 prefetch_related 必须给 chunk_size"
+title: [Q6199] iterator() 配 prefetch_related 必须给 chunk_size
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -13,11 +13,11 @@ type: 面试题
 **问**：导出 200 万行数据，为了省内存把 `for obj in qs` 改成 `qs.iterator()`，结果直接抛 `ValueError: chunk_size must be provided when using QuerySet.iterator() after prefetch_related()`。为什么裸 `iterator()` 不行？`chunk_size` 到底控制什么？加了之后内存会不会又爆？迭代中修改数据会不会漏行？
 
 **答**：
-结论：`iterator()` 绕过 QuerySet 的结果缓存，用数据库游标逐行取，默认 `chunk_size=None` 意味着"服务端游标一次取一行"或"客户端缓冲全部"（取决于后端）。`prefetch_related` 需要"主查询的一批 id"才能发起 `IN (...)` 子查询，而"流式逐行"没有批次边界，所以 Django 4.1+ 强制要求 `iterator(chunk_size=N)`：按 N 行一批，既保留批量预取，又限制内存。`chunk_size` 控制的是**每次从游标取多少行 + 每批 prefetch 的规模**，不是"总行数"。
+结论：`iterator()` 绕过 QuerySet 的结果缓存，用数据库游标逐行取，默认 `chunk_size=None` 意味着「服务端游标一次取一行」或「客户端缓冲全部」（取决于后端）。`prefetch_related` 需要「主查询的一批 id」才能发起 `IN (...)` 子查询，而「流式逐行」没有批次边界，所以 Django 4.1+ 强制要求 `iterator(chunk_size=N)`：按 N 行一批，既保留批量预取，又限制内存。`chunk_size` 控制的是**每次从游标取多少行 + 每批 prefetch 的规模**，不是「总行数」。
 
-取舍：a) 纯扫描无需关联时直接 `iterator(chunk_size=2000)`，避免默认一次性缓冲；b) 需要 prefetch 时必须给 `chunk_size`，且它要与 prefetch 的子查询规模平衡（太小 → 子查询次数多；太大 → 单批内存高）；c) 只取需要的列（`values_list`/`only`）比调 chunk_size 更有效；d) 迭代中修改被扫描的表，游标行为依赖隔离级别与索引：PostgreSQL 的游标在事务内看到快照，MySQL 可能看到新行/漏行——导出类任务应在只读事务/快照里做，或用 `id > last_id` 的键集分页。
+取舍：a) 纯扫描无需关联时直接 `iterator(chunk_size=2000)`，避免默认一次性缓冲；b) 需要 prefetch 时必须给 `chunk_size`，且它要与 prefetch 的子查询规模平衡（太小 → 子查询次数多；太大 → 单批内存高）；c) 只取需要的列（`values_list`/`only`）比调 chunk_size 更有效；d) 迭代中修改被扫描的表，游标行为依赖隔离级别与索引：PostgreSQL 的游标在事务内看到快照，MySQL 可能看到新行/漏行，导出类任务应在只读事务/快照里做，或用 `id > last_id` 的键集分页。
 
-实战：事故形态是"报表导出加 `iterator()` 后报错，随手补了 `chunk_size=100000`，结果单批 prefetch 把内存打满；后来改成 1000 并只 `values_list` 三列，内存才稳定"。下面用游标模拟"分批取 + 每批 prefetch"的内存与查询次数，并复现 Django 的强制校验。
+实战：事故形态是「报表导出加 `iterator()` 后报错，随手补了 `chunk_size=100000`，结果单批 prefetch 把内存打满；后来改成 1000 并只 `values_list` 三列，内存才稳定」。下面用游标模拟「分批取 + 每批 prefetch」的内存与查询次数，并复现 Django 的强制校验。
 
 ```python
 import sqlite3
@@ -81,9 +81,9 @@ print("[5] 迭代前已删除 5，结果:", again)
 conn.close()
 ```
 
-**追问一**：`iterator()` 期间能不能 `save()` 同一个对象？—— 不建议。`iterator()` 取出的对象不在 QuerySet 缓存里，但仍在 identity map 之外；如果你在循环里改字段并 `save()`，会与游标读取共享同一张表，可能触发锁等待（MySQL 的间隙锁）或让后续批次看到/看不到修改。导出/迁移类任务应"只读快照 + 另开连接写"，或分页键集（`filter(id__gt=last)`）处理。
+**追问一**：`iterator()` 期间能不能 `save()` 同一个对象？ 不建议。`iterator()` 取出的对象不在 QuerySet 缓存里，但仍在 identity map 之外；如果你在循环里改字段并 `save()`，会与游标读取共享同一张表，可能触发锁等待（MySQL 的间隙锁）或让后续批次看到/看不到修改。导出/迁移类任务应「只读快照 + 另开连接写」，或分页键集（`filter(id__gt=last)`）处理。
 
-**追问二**：为什么 `chunk_size` 太小反而慢？—— 每批都要发一次 `IN (...)` 的 prefetch 查询，批次越小，SQL 往返次数越多；同时数据库游标在网络往返上的固定开销被放大。经验值是让单批在"内存可控"（比如几 MB）与"往返次数可接受"之间平衡，常见 1000～5000；真正的优化顺序是"少选列 > 关掉不必要的 prefetch > 调 chunk_size"。
+**追问二**：为什么 `chunk_size` 太小反而慢？ 每批都要发一次 `IN (...)` 的 prefetch 查询，批次越小，SQL 往返次数越多；同时数据库游标在网络往返上的固定开销被放大。经验值是让单批在「内存可控」（比如几 MB）与「往返次数可接受」之间平衡，常见 1000～5000；真正的优化顺序是「少选列 > 关掉不必要的 prefetch > 调 chunk_size」。
 
 ## 背诵要点
 - `iterator()` 绕过结果缓存逐批取；`prefetch_related` 需要批次边界，Django 4.1+ 强制 `chunk_size`。

@@ -1,7 +1,7 @@
 ---
-title: "[Q7232] json.dumps 遇到 numpy 标量：TypeError 与 default=str 的两种坏解"
+title: [Q7232] json.dumps 遇到 numpy 标量：TypeError 与 default=str 的两种坏解
 date: 2026-11-24
-categories: [Python数据分析工程化]
+categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -17,7 +17,7 @@ type: 面试题
 **答**：
 - **结论**：`df.sum()` / `count()` 返回的是 **numpy 标量**（`np.int64` / `np.float64`），不是 Python `int`/`float`。`json` 只认 `int/float/str/bool/None/list/dict`，`np.int64` 不是 `int` 的子类，所以序列化失败。`default=str` 把未知类型一律 `str()`，`np.int64` 变 `"128"`、`Timestamp` 变 `"2026-11-24 00:00:00"`，类型信息全丢；`default=float` 又会把大整数丢精度。
 - **取舍**：三条正路：① 出口前逐字段 `int()`/`float()` 强转（最土但最准）；② 自定义 encoder 只处理已知类型（`np.integer`→`int`、`np.floating`→`float`、`np.bool_`→`bool`、`Timestamp`→isoformat），未知类型继续抛错（fail-fast）；③ 用 `orjson`/pydantic 做类型化序列化。关键原则：**不要用 `default=str` 兜底**。
-- **实战**：① 统一 `NumpyJSONEncoder` 放在 API 出口；② 契约测试断言 `type(payload["cnt"]) is int`；③ 金额用整数分（`int()` 安全），超过 2^53 的 ID 用字符串；④ 同时 `allow_nan=False` 挡掉 NaN；⑤ 让未知类型抛错，比"生产环境静默变字符串"好排查得多。
+- **实战**：① 统一 `NumpyJSONEncoder` 放在 API 出口；② 契约测试断言 `type(payload["cnt"]) is int`；③ 金额用整数分（`int()` 安全），超过 2^53 的 ID 用字符串；④ 同时 `allow_nan=False` 挡掉 NaN；⑤ 让未知类型抛错，比「生产环境静默变字符串」好排查得多。
 
 ```python
 """numpy 标量不可 JSON 序列化：default=str 的三种坏结果与类型化 encoder。"""
@@ -109,7 +109,18 @@ if __name__ == "__main__":
 ```
 
 **追问一**：为什么 `int(np.int64(2**53 + 1))` 之后前端还会丢精度？
-→ 解析：Python 侧转成 int 没问题，问题在 JSON 文本被 JS 解析时——JS 的 Number 是 IEEE754 双精度，安全整数上限 2^53-1。超过这个范围的 ID 必须以**字符串**形式输出（`str(int(...))`），而不是指望前端"小心处理"。
+→ 解析：Python 侧转成 int 没问题，问题在 JSON 文本被 JS 解析时，JS 的 Number 是 IEEE754 双精度，安全整数上限 2^53-1。超过这个范围的 ID 必须以**字符串**形式输出（`str(int(...))`），而不是指望前端「小心处理」。
 
 **追问二**：`json.dumps` 对 `Decimal`、`set`、`bytes` 分别怎么处理？
 → 解析：三者都不可序列化，全部抛 `TypeError`。`Decimal` 要显式转 `str` 或 `float`（金额优先 `str` 保单精度）；`set` 转 `sorted(...)` 保证输出确定性；`bytes` 转 base64 或 hex。都不要交给 `default=str` 自动处理。
+
+## 背诵要点
+
+- df.sum()/count() 返回 numpy 标量（np.int64 等）不是 Python int，json 不认故 TypeError；default=str 把数字变字符串、类型全丢。
+- default=float 会让大整数丢精度；正路是出口逐字段强转、自定义 encoder 只映射已知类型、未知类型 fail-fast，或用 orjson/pydantic。
+- 契约测试断言 type is int，金额用整数分，超 2^53 的 ID 用字符串输出，并 allow_nan=False 挡 NaN。
+
+## 复盘追问
+
+- 为什么 pandas 聚合结果直接 json.dumps 会报 int64 not serializable？
+- 为什么用 default=str 兜底，比显式类型映射更危险？

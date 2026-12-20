@@ -1,18 +1,18 @@
 ---
-title: [Q1600] socket 选项实验台:缓冲区与 keepalive 参数
+title: [Q1600] socket 选项实验台：缓冲区与 keepalive 参数
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1600 · socket 选项实验台:缓冲区与 keepalive 参数
+### Q1600 · socket 选项实验台：缓冲区与 keepalive 参数
 
-> 难度:★★★☆ | 标签:socket, SO_SNDBUF, keepalive
+> 难度：★★★☆ | 标签：socket, SO_SNDBUF, keepalive
 
-**问**:SO_SNDBUF 设了 4096,为什么 getsockopt 读回来是翻倍的值?缓冲区影响什么、不影响什么?
+**问**：SO_SNDBUF 设了 4096,为什么 getsockopt 读回来是翻倍的值？缓冲区影响什么、不影响什么？
 
-**答**:setsockopt 的值会被内核翻倍——内核用双倍空间做簿记,这是历史行为不是 bug。缓冲区影响吞吐与背压起点:发送方在缓冲满时阻塞或非阻塞失败,接收方在缓冲空时等待;它不影响正确性——4KB 的接收缓冲照样收完 512KB,只是节奏慢,实验里用 md5 验证完整性。keepalive 的平台差异也是实验台常客:Linux 有 KEEPIDLE、KEEPINTVL、KEEPCNT 三件套,macOS 的 TCP_KEEPALIVE 只管空闲间隔。结论:选项决定内核行为的手感,完整性永远靠应用层校验兜底。
+**答**：setsockopt 的值会被内核翻倍，内核用双倍空间做簿记，这是历史行为不是 bug。缓冲区影响吞吐与背压起点：发送方在缓冲满时阻塞或非阻塞失败，接收方在缓冲空时等待；它不影响正确性，4KB 的接收缓冲照样收完 512KB,只是节奏慢，实验里用 md5 验证完整性。keepalive 的平台差异也是实验台常客：Linux 有 KEEPIDLE、KEEPINTVL、KEEPCNT 三件套，macOS 的 TCP_KEEPALIVE 只管空闲间隔。结论：选项决定内核行为的手感，完整性永远靠应用层校验兜底。
 
 ```python
 # file: code/02_并发与网络工程/q1600_sockopt_bench.py
@@ -98,7 +98,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**:1) SO_SNDBUF 设为 0 会怎样?——多数平台按最小值处理;真正的同步零缓冲没有可移植开关,应用层用小包发送加等待 ACK 模拟。2) 缓冲区「影响节奏不影响正确性」的边界在哪?——吞吐、延迟、背压起点都受缓冲影响;但应用层校验(长度、checksum、md5)永远是完整性的最终裁决——内核缓冲丢不了已确认写入的数据,「丢包」发生在网络层,两层别混。3) keepalive 参数的平台差异怎么写可移植代码?——优先尝试 Linux 三件套(KEEPIDLE/KEEPINTVL/KEEPCNT),AttributeError/errno 降级到 macOS TCP_KEEPALIVE,再降级只开 SO_KEEPALIVE;封装成 try 链并记录生效配置——跨平台 socket 选项的通用套路。4) 生产陷阱?——以为 setsockopt 的值就是生效值(内核翻倍,容量规划按实际 getsockopt 算);缓冲调大掩盖慢接收问题(背压延迟,故障发现变晚);把内核缓冲当可靠性保证(进程崩溃缓冲数据仍丢);macOS 上用 Linux 常数名直接 AttributeError。
+**追问**：1) SO_SNDBUF 设为 0 会怎样？多数平台按最小值处理；真正的同步零缓冲没有可移植开关，应用层用小包发送加等待 ACK 模拟。2) 缓冲区「影响节奏不影响正确性」的边界在哪？吞吐、延迟、背压起点都受缓冲影响；但应用层校验（长度、checksum、md5）永远是完整性的最终裁决，内核缓冲丢不了已确认写入的数据，「丢包」发生在网络层，两层别混。3) keepalive 参数的平台差异怎么写可移植代码？优先尝试 Linux 三件套(KEEPIDLE/KEEPINTVL/KEEPCNT),AttributeError/errno 降级到 macOS TCP_KEEPALIVE,再降级只开 SO_KEEPALIVE;封装成 try 链并记录生效配置，跨平台 socket 选项的通用套路。4) 生产陷阱？以为 setsockopt 的值就是生效值（内核翻倍，容量规划按实际 getsockopt 算）;缓冲调大掩盖慢接收问题（背压延迟，故障发现变晚）;把内核缓冲当可靠性保证（进程崩溃缓冲数据仍丢）;macOS 上用 Linux 常数名直接 AttributeError。
 
 ```mermaid
 flowchart TD
@@ -111,3 +111,14 @@ flowchart TD
 ```
 
 ---
+
+## 背诵要点
+
+- setsockopt 的缓冲区值会被内核翻倍（簿记开销，历史行为不是 bug）;缓冲区影响吞吐、延迟、背压起点，不影响正确性，4KB 接收缓冲照样收完 512KB,只是节奏慢，完整性靠应用层校验(md5)裁决。
+- keepalive 平台差异：Linux 三件套 KEEPIDLE/KEEPINTVL/KEEPCNT,macOS 的 TCP_KEEPALIVE 只管空闲间隔；可移植写法是 try 链降级（Linux 三件套→macOS TCP_KEEPALIVE→只开 SO_KEEPALIVE）并记录生效配置。
+- 陷阱：内核缓冲不是可靠性保证（进程崩溃缓冲数据仍丢）;缓冲调大掩盖慢接收问题（背压延迟，故障发现变晚）。
+
+## 复盘追问
+
+- SO_SNDBUF 设 0 会怎样？（多数平台按最小值处理；真正的同步零缓冲没有可移植开关，应用层小包发送+等 ACK 模拟）
+- 容量规划按什么算缓冲？（按实际 getsockopt 读回值算，不是 setsockopt 传入值，内核翻倍；「丢包」发生在网络层，与内核缓冲两层别混）

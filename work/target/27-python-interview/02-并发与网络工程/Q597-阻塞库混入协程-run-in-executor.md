@@ -1,18 +1,18 @@
 ---
-title: [Q597] 阻塞库混入协程:run_in_executor 的正确姿势
+title: [Q597] 阻塞库混入协程：run_in_executor 的正确姿势
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q597 · 阻塞库混入协程:run_in_executor 的正确姿势
+### Q597 · 阻塞库混入协程：run_in_executor 的正确姿势
 
-> 难度:★★★☆ | 标签:run_in_executor, 阻塞, 混合栈
+> 难度：★★★☆ | 标签：run_in_executor, 阻塞， 混合栈
 
-**问**:手头只有一个同步 SDK(阻塞 50ms),在 async 服务里直接调用会怎样?怎么改造成本最低?
+**问**：手头只有一个同步 SDK(阻塞 50ms),在 async 服务里直接调用会怎样？怎么改造成本最低？
 
-**答**:直接调用会阻塞整个事件循环 50ms,期间所有协程(包括心跳、其他请求)全部冻结,这是 async 服务最常见的性能事故。改造成本最低的方案是 `loop.run_in_executor`:把阻塞调用丢进线程池,协程 await 它,循环继续跑别的任务;SDK 线程安全性未知时,给每个调用加 threading.Lock 或用单线程 executor 串行化。对于 CPU 密集的同步代码,换 ProcessPoolExecutor。判断口诀:阻塞 IO → to_thread,CPU → process pool,能改异步原生 → 最好。
+**答**：直接调用会阻塞整个事件循环 50ms,期间所有协程（包括心跳、其他请求）全部冻结，这是 async 服务最常见的性能事故。改造成本最低的方案是 `loop.run_in_executor`:把阻塞调用丢进线程池，协程 await 它，循环继续跑别的任务；SDK 线程安全性未知时，给每个调用加 threading.Lock 或用单线程 executor 串行化。对于 CPU 密集的同步代码，换 ProcessPoolExecutor。判断口诀：阻塞 IO → to_thread,CPU → process pool,能改异步原生 → 最好。
 
 ```python
 # file: code/02_并发与网络工程/q597_blocking_in_async.py
@@ -72,6 +72,17 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-**追问**:1) to_thread 和 run_in_executor 选哪个?——to_thread 是 3.9+ 的一步到位封装(用默认 executor),简单场景首选;需要自定义线程数/命名/复用池时用 run_in_executor + 显式 ThreadPoolExecutor。2) 正确姿势的完整清单?——默认 executor 线程数有限(min(32, cpu+4),Q599);阻塞调用永远不裸放进循环;CPU 密集用进程池;混用线程要处理 GIL 对纯 Python 的限制(Q576);异常经 Future 回传(Q565)。3) 与取消的边界?——线程内任务无法真正取消(await 取消只是不等它);长期阻塞调用要有自身超时。4) 生产陷阱?——默认 executor 被长任务占满饿死其他 to_thread;阻塞库(ORM 同步驱动)直接 await;线程内再操作循环对象。
+**追问**：1) to_thread 和 run_in_executor 选哪个？to_thread 是 3.9+ 的一步到位封装（用默认 executor）,简单场景首选；需要自定义线程数/命名/复用池时用 run_in_executor + 显式 ThreadPoolExecutor。2) 正确姿势的完整清单？默认 executor 线程数有限(min(32, cpu+4),Q599);阻塞调用永远不裸放进循环；CPU 密集用进程池；混用线程要处理 GIL 对纯 Python 的限制(Q576);异常经 Future 回传(Q565)。3) 与取消的边界？线程内任务无法真正取消（await 取消只是不等它）;长期阻塞调用要有自身超时。4) 生产陷阱？默认 executor 被长任务占满饿死其他 to_thread;阻塞库（ORM 同步驱动）直接 await;线程内再操作循环对象。
 
 ---
+
+## 背诵要点
+
+- 在 async 服务里直接调用阻塞 SDK 会阻塞整个事件循环，期间所有协程（心跳、其他请求）全部冻结，是 async 服务最常见性能事故。
+- 改造成本最低的方案是 loop.run_in_executor：阻塞调用丢进线程池、协程 await 它；SDK 线程安全性未知时按不安全处理（加 threading.Lock 或单线程 executor 串行化）；CPU 密集换 ProcessPoolExecutor。
+- 口诀：阻塞 IO → to_thread，CPU → 进程池，能改异步原生最好；线程内任务无法真正取消（await 取消只是不等它），长期阻塞调用要有自身超时。
+
+## 复盘追问
+
+- to_thread 和 run_in_executor 怎么选？（偶发调用用 to_thread 一步到位；要自定义线程数/命名/池复用限流时用 run_in_executor + 显式 ThreadPoolExecutor）
+- 默认 executor 被长任务占满会怎样？（其他 to_thread 调用排队饿死；重阻塞高频场景要独立命名的专属池隔离）

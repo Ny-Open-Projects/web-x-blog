@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1639 · values_list 的 named 与链式覆盖
 
-> 难度:★★☆☆ | 标签:Django ORM, 查询
+> 难度：★★☆☆ | 标签：Django ORM, 查询
 
-**问**:values_list(named=True) 好在哪?QuerySet 链式调用里 values 覆盖有什么坑?
+**问**：values_list(named=True) 好在哪？QuerySet 链式调用里 values 覆盖有什么坑？
 
-**答**:named=True 返回 namedtuple,既有元组的省内存,又有属性访问的可读性:row.id、row.views 不依赖列顺序,查询字段调整时下游代码不容易静默错位,CSV 导出时表头与取值天然一一对应。链式覆盖的坑:values(id,title).values(id,views) 只有后者生效,前一个投影被整体替换——不是很多人以为的合并字段;把 values 写在循环里逐步累加字段是常见误用,应该一次性给出最终字段列表。还有一处:values_list(作者外键) 拿到的是主键,想要关联对象属性要走双下划线路径 values(author__name)。
+**答**：named=True 返回 namedtuple,既有元组的省内存，又有属性访问的可读性：row.id、row.views 不依赖列顺序，查询字段调整时下游代码不容易静默错位，CSV 导出时表头与取值天然一一对应。链式覆盖的坑：values(id,title).values(id,views) 只有后者生效，前一个投影被整体替换，不是很多人以为的合并字段；把 values 写在循环里逐步累加字段是常见误用，应该一次性给出最终字段列表。还有一处：values_list(作者外键) 拿到的是主键，想要关联对象属性要走双下划线路径 values(author__name)。
 
 ```python
 # file: code/03_Web后端开发/q1639_values_named.py
@@ -44,6 +44,19 @@ print("链式覆盖 values(id,title).values(id,views) ->", chain_values(("id", "
 print("CSV 导出用 named 最稳: 表头与取值一一对应")
 ```
 
-**追问**:
-- named 字段名有约束吗?——必须是合法标识符,跨表路径取最后一跳作字段名,冲突时用 annotate 的 alias 改名。
-- flat 多列为什么报错?——flat 语义就是退化成一列,多列用 named 或默认元组。
+**追问**：
+- named 字段名有约束吗？必须是合法标识符，跨表路径取最后一跳作字段名，冲突时用 annotate 的 alias 改名。
+- flat 多列为什么报错？flat 语义就是退化成一列，多列用 named 或默认元组。
+
+## 背诵要点
+
+- named=True 返回 namedtuple:既有元组的省内存，又有属性访问的可读性（row.id、row.views 不依赖列顺序）,查询字段调整时下游代码不易静默错位，CSV 导出表头与取值天然一一对应。
+- 链式覆盖的坑：values(id,title).values(id,views) 只有后者生效，前一个投影被**整体替换**而非合并字段；把 values 写在循环里逐步累加字段是常见误用，应一次性给出最终字段列表。
+- named 字段名必须是合法标识符，跨表路径取最后一跳作字段名，冲突时用 annotate 的 alias 改名；flat 语义就是退化成一列，多列用 named 或默认元组。
+
+## 复盘追问
+
+- named 字段名有约束吗？
+  提示：必须是合法标识符，跨表路径取最后一跳作字段名，冲突时用 annotate 的 alias 改名。
+- flat 多列为什么报错？
+  提示：flat 语义就是退化成一列，多列用 named 或默认元组。

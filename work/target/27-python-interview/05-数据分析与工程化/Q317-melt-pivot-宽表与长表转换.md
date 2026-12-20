@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q317 · melt / pivot 宽表与长表转换
 
-> 难度:★★☆ | 标签:pandas, 宽长转换
+> 难度：★★☆ | 标签：pandas, 宽长转换
 
-**问**:什么是宽表和长表?pandas 如何在两者之间转换?
+**问**：什么是宽表和长表？pandas 如何在两者之间转换？
 
-**答**:长表是"一列指标名 + 一列值"的 tidy 数据,适合存储、聚合和画图;宽表是每个指标占一列,适合报表展示。melt 把宽转长(指定 id_vars 与 value_vars),pivot 把长转宽(index/columns/values),pivot_table 则附带聚合能力并能处理重复键。转换时注意 pivot 不允许重复的 index+columns 组合,有重复必须先聚合。
+**答**：长表是「一列指标名 + 一列值」的 tidy 数据，适合存储、聚合和画图；宽表是每个指标占一列，适合报表展示。melt 把宽转长（指定 id_vars 与 value_vars）,pivot 把长转宽(index/columns/values),pivot_table 则附带聚合能力并能处理重复键。转换时注意 pivot 不允许重复的 index+columns 组合，有重复必须先聚合。
 
 ```python
 # file: code/05_数据分析与工程化/q317_melt_pivot.py
@@ -49,10 +49,10 @@ if __name__ == "__main__":
             print(row)
 ```
 
-**追问**:
-- pivot 报「Index contains duplicate entries」怎么办?——index+columns 组合有重复,先 groupby 聚合或用 pivot_table(自带 aggfunc)。
-- melt 后列名怎么自定义?——`var_name=`/`value_name=` 参数;tidy 后列名规范便于后续 groupby 和画图。
-- 长表和宽表怎么选存储?——明细入仓用长表(加指标维度不改动表结构);给运营看的报表用宽表,列即指标直观。
+**追问**：
+- pivot 报「Index contains duplicate entries」怎么办？index+columns 组合有重复，先 groupby 聚合或用 pivot_table(自带 aggfunc)。
+- melt 后列名怎么自定义？`var_name=`/`value_name=` 参数；tidy 后列名规范便于后续 groupby 和画图。
+- 长表和宽表怎么选存储？明细入仓用长表（加指标维度不改动表结构）;给运营看的报表用宽表，列即指标直观。
 
 ```mermaid
 flowchart LR
@@ -64,3 +64,14 @@ flowchart LR
 ```
 
 ---
+
+## 背诵要点
+
+- 长表 = 一列指标名 + 一列值的 tidy 数据（适合存储/聚合/画图）；宽表 = 每指标一列（适合报表展示）；melt 宽转长（id_vars/value_vars），pivot 长转宽（index/columns/values），pivot_table 附带聚合。
+- pivot 不允许重复的 index+columns 组合，报「Index contains duplicate entries」时先 groupby 聚合或改用 pivot_table(自带 aggfunc)。
+- 存储选型：明细入仓用长表（加指标维度不改表结构）；运营报表用宽表（列即指标直观）。
+
+## 复盘追问
+
+- pivot 报重复键怎么办？（index+columns 组合有重复：先 groupby 聚合，或用 pivot_table 自带 aggfunc 处理）
+- 长表与宽表分别适合什么场景？（长表适合存储/聚合/画图，加指标不改结构；宽表适合报表展示，列即指标直观）

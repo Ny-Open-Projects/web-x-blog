@@ -1,18 +1,18 @@
 ---
-title: [Q626] SOCKS5 代理协议:握手与请求格式
+title: [Q626] SOCKS5 代理协议：握手与请求格式
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q626 · SOCKS5 代理协议:握手与请求格式
+### Q626 · SOCKS5 代理协议：握手与请求格式
 
-> 难度:★★★★ | 标签:SOCKS5, 代理, 二进制协议
+> 难度：★★★★ | 标签：SOCKS5, 代理， 二进制协议
 
-**问**:SOCKS5 比 HTTP 代理强在哪?握手报文长什么样?
+**问**：SOCKS5 比 HTTP 代理强在哪？握手报文长什么样？
 
-**答**:SOCKS5 是传输层级的代理协议:不解析 HTTP,支持 TCP 与 UDP ASSOCIATE,支持多种认证方法协商。握手两步:客户端发 `05 nmethods methods`(05 是版本,带支持的方法列表),服务端选一个回 `05 method`(00=无认证,02=用户密码);认证后发请求 `05 CMD 00 ATYP addr port`,CMD=01 是 CONNECT,ATYP 区分 IPv4/域名/IPv6,服务端回 `05 00 00 ATYP bndaddr bndport` 表示成功,之后同样是盲转发。相比 HTTP CONNECT,它协议更轻、天然支持 UDP 与域名解析代理端。
+**答**：SOCKS5 是传输层级的代理协议：不解析 HTTP,支持 TCP 与 UDP ASSOCIATE,支持多种认证方法协商。握手两步：客户端发 `05 nmethods methods`(05 是版本，带支持的方法列表),服务端选一个回 `05 method`(00=无认证，02=用户密码);认证后发请求 `05 CMD 00 ATYP addr port`,CMD=01 是 CONNECT,ATYP 区分 IPv4/域名/IPv6,服务端回 `05 00 00 ATYP bndaddr bndport` 表示成功，之后同样是盲转发。相比 HTTP CONNECT,它协议更轻、天然支持 UDP 与域名解析代理端。
 
 ```python
 # file: code/02_并发与网络工程/q626_socks5.py
@@ -142,6 +142,17 @@ if __name__ == "__main__":
     stop.set()
 ```
 
-**追问**:1) 为什么 curl 的 socks5h 和 socks5 选项结果不同?——socks5h 把域名解析也交给代理端做(远程解析,避免 DNS 泄漏/污染),socks5 在本地解析后只传 IP。2) 方法协商为什么设计成「客户端列清单、服务端选一个」?——版本演进兼容:老客户端只带 NO-AUTH,新服务端可选要求认证,不支持就回 0xFF 让客户端放弃;扩展不破坏老实现,这是二进制协议设计的通用范式。3) ATYP 三种地址类型怎么用?——IPv4/IPv6 直接地址;域名类型(0x03)把解析交给代理端(等价 socks5h 的语义,内网域名解析不出局),域名最长 255 字节因为长度字段是单字节。4) 生产陷阱?——握手没读完就当隧道用,残留字节污染第一条请求;UDP ASSOCIATE 回包的 BND.ADDR 写 0.0.0.0 客户端连错;无 TLS 的 SOCKS5 密码字段明文传输;版本字节写错(0x04)变成 SOCKS4 协议错乱。
+**追问**：1) 为什么 curl 的 socks5h 和 socks5 选项结果不同？socks5h 把域名解析也交给代理端做（远程解析，避免 DNS 泄漏/污染）,socks5 在本地解析后只传 IP。2) 方法协商为什么设计成「客户端列清单、服务端选一个」？版本演进兼容：老客户端只带 NO-AUTH,新服务端可选要求认证，不支持就回 0xFF 让客户端放弃；扩展不破坏老实现，这是二进制协议设计的通用范式。3) ATYP 三种地址类型怎么用？IPv4/IPv6 直接地址；域名类型(0x03)把解析交给代理端（等价 socks5h 的语义，内网域名解析不出局）,域名最长 255 字节因为长度字段是单字节。4) 生产陷阱？握手没读完就当隧道用，残留字节污染第一条请求；UDP ASSOCIATE 回包的 BND.ADDR 写 0.0.0.0 客户端连错；无 TLS 的 SOCKS5 密码字段明文传输；版本字节写错(0x04)变成 SOCKS4 协议错乱。
 
 ---
+
+## 背诵要点
+
+- SOCKS5 是传输层代理协议：不解析 HTTP、支持 TCP 与 UDP ASSOCIATE、支持认证方法协商；握手两步，客户端发 05 nmethods methods(版本 5 + 方法列表)，服务端回 05 method(00 无认证、02 用户密码)。
+- 请求格式 05 CMD 00 ATYP addr port：CMD=01 CONNECT，ATYP 区分 IPv4(0x01)/域名(0x03)/IPv6；服务端回 05 00 00 ATYP bndaddr bndport 成功后盲转发。
+- 相比 HTTP CONNECT：协议更轻、天然支持 UDP 与域名解析代理端；socks5h 把域名解析交给代理端（远程解析防 DNS 泄漏/污染），socks5 本地解析只传 IP。
+
+## 复盘追问
+
+- 方法协商为什么设计成「客户端列清单、服务端选一个」？（版本演进兼容：不支持就回 0xFF 让客户端放弃，扩展不破坏老实现，是二进制协议通用范式）
+- 最常见的实现错误是什么？（握手没读完就当隧道用，残留字节污染第一条请求；UDP ASSOCIATE 的 BND.ADDR 写 0.0.0.0 客户端连错；无 TLS 时密码明文）

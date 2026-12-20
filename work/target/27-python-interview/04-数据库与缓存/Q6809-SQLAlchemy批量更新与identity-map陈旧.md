@@ -1,5 +1,5 @@
 ---
-title: "[Q6809] SQLAlchemy 批量更新后 identity map 里还是旧对象"
+title: [Q6809] SQLAlchemy 批量更新后 identity map 里还是旧对象
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -16,9 +16,9 @@ type: 面试题
 
 **答**：
 
-- **结论**：SQLAlchemy 的 `Session` 有一层 **identity map**：同一个主键在会话内只对应一个 Python 对象。`Query.update()` 默认发的是**批量 UPDATE SQL**，不经过 ORM 的对象加载路径，数据库行改了，但 identity map 里的对象还是旧属性。`synchronize_session=False` 明确告诉 Session"别管缓存"，于是后续 `session.get()` 直接返回缓存对象，读到旧值。`evaluate` 会在 Python 里对缓存对象求值并同步属性（只支持简单表达式）；`fetch` 会先 `SELECT` 出受影响主键再让相关对象过期，代价是多一次查询。三者不是"性能开关"，是**缓存一致性策略**。
-- **取舍**：① `False` 最快，适合"批量更新后不再读这些对象"的场景（如离线批处理、更新完就提交退出）；② `evaluate` 零额外查询，但表达式复杂（函数、子查询、跨表）时回退或报错，适合简单过滤；③ `fetch` 最稳，额外一次主键查询，适合更新后还要在同一个 Session 里读对象；④ 更彻底的做法是 `session.expire_all()` 或提交后重新开事务读，但要注意 `expire_on_commit=False` 会让对象在提交后仍不过期。
-- **实战**：① 批量更新后要读，优先 `synchronize_session="fetch"`，或显式 `session.expire(obj)`；② 批量任务与在线读分离，批量更新走独立 Session/独立事务，别在同一请求里混用；③ 代码评审重点看 `synchronize_session=False` 后面有没有 `session.get/query`；④ 用 `session.is_modified(obj)` 与 `obj in session.dirty` 辅助排查"为什么没发 UPDATE"。
+- **结论**：SQLAlchemy 的 `Session` 有一层 **identity map**：同一个主键在会话内只对应一个 Python 对象。`Query.update()` 默认发的是**批量 UPDATE SQL**，不经过 ORM 的对象加载路径，数据库行改了，但 identity map 里的对象还是旧属性。`synchronize_session=False` 明确告诉 Session「别管缓存」，于是后续 `session.get()` 直接返回缓存对象，读到旧值。`evaluate` 会在 Python 里对缓存对象求值并同步属性（只支持简单表达式）；`fetch` 会先 `SELECT` 出受影响主键再让相关对象过期，代价是多一次查询。三者不是「性能开关」，是**缓存一致性策略**。
+- **取舍**：① `False` 最快，适合「批量更新后不再读这些对象」的场景（如离线批处理、更新完就提交退出）；② `evaluate` 零额外查询，但表达式复杂（函数、子查询、跨表）时回退或报错，适合简单过滤；③ `fetch` 最稳，额外一次主键查询，适合更新后还要在同一个 Session 里读对象；④ 更彻底的做法是 `session.expire_all()` 或提交后重新开事务读，但要注意 `expire_on_commit=False` 会让对象在提交后仍不过期。
+- **实战**：① 批量更新后要读，优先 `synchronize_session="fetch"`，或显式 `session.expire(obj)`；② 批量任务与在线读分离，批量更新走独立 Session/独立事务，别在同一请求里混用；③ 代码评审重点看 `synchronize_session=False` 后面有没有 `session.get/query`；④ 用 `session.is_modified(obj)` 与 `obj in session.dirty` 辅助排查「为什么没发 UPDATE」。
 
 下面模拟三种策略：同一个对象，批量更新后读到的余额不同。
 
@@ -81,9 +81,9 @@ assert s_commit.get(1)["balance"] == 100
 print("    → 实测 False 不碰缓存; fetch 只过期不原地改; 提交策略决定跨事务是否还旧")
 ```
 
-**追问一**：为什么 `synchronize_session=False` 不是"默认更快的等价选项"？—— 它等价于"我保证批量更新后不在这个 Session 里读受影响对象"。一旦读了，就是缓存与数据库分叉，而且不会报错，是最难排查的一类 bug。把它当性能优化随手加，等于用正确性换几毫秒。只有批量任务"更新完就结束"时才安全。
+**追问一**：为什么 `synchronize_session=False` 不是「默认更快的等价选项」？ 它等价于「我保证批量更新后不在这个 Session 里读受影响对象」。一旦读了，就是缓存与数据库分叉，而且不会报错，是最难排查的一类 bug。把它当性能优化随手加，等于用正确性换几毫秒。只有批量任务「更新完就结束」时才安全。
 
-**追问二**：`session.expire_all()` 之后，为什么有时读到的还是旧值？—— 可能处在 `REPEATABLE READ` 事务里，过期只会重新 `SELECT`，但事务快照仍是旧的；也可能 `expire_on_commit=False` 且没有真正重新查询。`expire` 解决的是"ORM 缓存"，不解决"数据库隔离级别快照"。两者要分开看。
+**追问二**：`session.expire_all()` 之后，为什么有时读到的还是旧值？ 可能处在 `REPEATABLE READ` 事务里，过期只会重新 `SELECT`，但事务快照仍是旧的；也可能 `expire_on_commit=False` 且没有真正重新查询。`expire` 解决的是「ORM 缓存」，不解决「数据库隔离级别快照」。两者要分开看。
 
 ## 背诵要点
 

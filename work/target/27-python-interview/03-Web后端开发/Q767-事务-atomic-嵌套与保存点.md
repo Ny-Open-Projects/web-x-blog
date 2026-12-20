@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q767 · 事务 atomic、嵌套与保存点
 
-> 难度:★★★★ | 标签:Django ORM, 事务
+> 难度：★★★★ | 标签：Django ORM, 事务
 
-**问**:atomic 可以嵌套吗?嵌套时内部回滚外部还在,这是什么机制?ATOMIC_REQUESTS 的取舍?
+**问**：atomic 可以嵌套吗？嵌套时内部回滚外部还在，这是什么机制？ATOMIC_REQUESTS 的取舍？
 
-**答**:`transaction.atomic()` 可嵌套:最外层开 BEGIN,内层变成 **SAVEPOINT**,内层异常回滚到保存点、外层可以捕获后继续,这是"局部失败不拖垮整体"的标准手段。但**异常若穿透最外层,全部回滚**。`ATOMIC_REQUESTS=True` 把每个请求包进事务,写路径省心,代价是长请求持锁久、第三方慢调用也被卷进事务——大请求应显式管理事务而非依赖它。atomic 块内禁止手动 commit/rollback 和捕获异常后继续用失效连接。
+**答**：`transaction.atomic()` 可嵌套：最外层开 BEGIN,内层变成 **SAVEPOINT**,内层异常回滚到保存点、外层可以捕获后继续，这是「局部失败不拖垮整体」的标准手段。但**异常若穿透最外层，全部回滚**。`ATOMIC_REQUESTS=True` 把每个请求包进事务，写路径省心，代价是长请求持锁久、第三方慢调用也被卷进事务，大请求应显式管理事务而非依赖它。atomic 块内禁止手动 commit/rollback 和捕获异常后继续用失效连接。
 
 ```mermaid
 flowchart TD
@@ -68,6 +68,19 @@ except ValueError:
 print(list(Ledger.objects.values_list("owner", "amount")))
 ```
 
-**追问**:
-- 怎么判断当前是否已在事务里?——`connection.in_atomic_block`,写库工具方法据此决定是否自己开 atomic。
-- SAVEPOINT 回滚后外层还能继续吗?——能,这正是保存点语义;但如果数据库连接本身报错(如死锁)就要整体重来。
+**追问**：
+- 怎么判断当前是否已在事务里？`connection.in_atomic_block`,写库工具方法据此决定是否自己开 atomic。
+- SAVEPOINT 回滚后外层还能继续吗？能，这正是保存点语义；但如果数据库连接本身报错（如死锁）就要整体重来。
+
+## 背诵要点
+
+- `transaction.atomic()` 可嵌套：最外层开 BEGIN,内层变成 **SAVEPOINT**,内层异常回滚到保存点、外层可捕获后继续，是「局部失败不拖垮整体」的标准手段；但**异常若穿透最外层，全部回滚**。
+- `ATOMIC_REQUESTS=True` 每请求包进事务，写路径省心，代价是长请求持锁久、第三方慢调用被卷进事务，大请求应显式管理事务；是否已在事务里用 `connection.in_atomic_block` 判断。
+- atomic 块内禁止手动 commit/rollback 和捕获异常后继续用失效连接；SAVEPOINT 回滚后外层能继续，但数据库连接级错误（如死锁）要整体重来。
+
+## 复盘追问
+
+- 怎么判断当前是否已在事务里？
+  提示：connection.in_atomic_block,写库工具方法据此决定是否自己开 atomic。
+- SAVEPOINT 回滚后外层还能继续吗？
+  提示：能，这正是保存点语义；但数据库连接本身报错（如死锁）就要整体重来。

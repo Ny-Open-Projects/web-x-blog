@@ -1,0 +1,179 @@
+A003	2	STRIP		见 Q066 大块数据合并	见大块数据合并	题库无专讲「大块数据先排序再归并」的卡；Q5653/Q7069 仅顺带提 heapq.merge/排序后归并，不采用
+A010	1	KEEP				
+A010	2	KEEP				
+A010	4	KEEP				
+A010	5	KEEP				
+A010	6	REPOINT	Q169			原指排行榜；maxmemory 淘汰策略在 Q169 内存淘汰策略
+A014	2	KEEP				
+A110	1	KEEP				
+A110	2	KEEP				
+A117	1	KEEP				
+A117	2	REPOINT	A115			原指 CORS；多租户配额限量在 A115
+A121	1	KEEP				
+A127	4	REPOINT	Q1698			A108 双写一致性无发件箱内容；Q1698 同时覆盖本地消息表与事务发件箱；备选:Q1643,Q1225
+A127	5	KEEP				
+A130	1	REPOINT	A124			原指 Django 迁移；A124 有「生效后回读比对（apply 验证）」
+A134	3	KEEP				
+A137	1	REPOINT	A123			原指 Django ORM；依赖地图反查在 A123
+A147	1	KEEP				
+A147	2	KEEP				
+A147	3	KEEP				
+A150	1	KEEP				
+A150	2	KEEP				
+A159	2	REPOINT	A123			依赖地图以 trace 数据为来源；备选:A160
+A163	2	STRIP		Q163 zombie 组件就是事故源	zombie 组件就是事故源	题库无讲 zombie/弃坑开源组件的卡（Q7135 是云僵尸资源，Q847 仅评审项一提）
+A166	1	REPOINT	A205			原指故障注入演练；健康分在 A205 服务健康度
+A166	2	REPOINT	A205			同上
+A169	1	KEEP				
+A169	2	KEEP				
+A169	3	REPOINT	A123			原指 Django ORM；影响面/爆炸半径在 A123
+A169	4	KEEP				
+A169	5	KEEP				
+A172	1	REPOINT	A147			原指 SLA 赔偿条款；完成≠有效的效果验证在 A147
+A172	2	KEEP				
+A172	3	REPOINT	A147			A147「完成 vs 有效」
+A172	4	REPOINT	A147			A147「同型复发≥3 次升级专项」；备选:A138（追问 3 亦提及）
+A172	5	REPOINT	A147			A147「演练失败 = 行动项回炉」
+A172	6	REPOINT	A140			原指 IP 限流；技术债务台账在 A140
+A176	1	REPOINT	A142			原指 API 版本管理；交接清单在 A142
+A176	2	REPOINT	A142			A142 问句含「值班疲劳对事故率的影响」
+A176	3	REPOINT	A142			A142 交接清单实为三节（在途/风险/变更），原文「四项」与卡片不符但目标正确
+A176	4	KEEP				
+A180	1	REPOINT	A111			原指 HTTPException；RBAC 在 A111
+A180	4	REPOINT	A137			原指 Worker 容量评估；服务下线审查在 A137
+A184	1	KEEP				
+A187	2	KEEP				
+A187	3	REPOINT	A185			A108 无数据兼容内容；回滚后新格式数据旧代码读不懂是 A185
+A187	4	KEEP				
+A187	5	REPOINT	Q1116			原指 binlog 缓存同步；Q1116 明写 99.9% 30 天窗口约 43 分钟；备选:Q844
+A190	1	REPOINT	A113			原指 OAuth2；A113 容灾演练分级「没真切过的容灾等于没有容灾」；明写「冷集群」与预热的是 A135；备选:A135
+A193	1	KEEP				
+A193	2	REPOINT	A115			原指 CORS；A115 按套餐限租户用量
+A193	3	REPOINT	A115			A115 超额分级（硬拒/软限速/升级引导）；备选:A241
+A193	4	REPOINT	A115			A115 付费版软限速；备选:A241
+A197	1	REPOINT	A180			原指 Redis 为什么快；A180「回收漏洞 → 僵尸账号」；备选:A181
+A202	1	STRIP		A168 文档时效机制	文档时效机制	「文档时效机制」只在 A202 本卡讲（近自指），A168 无时效内容，题库无其它可指的卡
+A202	3	REPOINT	A181			原指分布式锁；A181「SSO 接 HR 系统（离职自动禁用）」
+A205	1	KEEP				
+A205	2	REPOINT	A140			原指 IP 限流；技术债务登记台账在 A140
+A205	4	REPOINT	A140			同上
+A205	6	REPOINT	A137			原指 Worker 容量评估；服务下线审查在 A137
+A209	1	KEEP				
+A209	5	REPOINT	Q071			原指 Django MTV；Q071 事件循环原理：协程不让出则整个循环卡住；备选:Q5605,Q5563
+A209	6	REPOINT	Q010			原指 Django MTV；Q010 GIL 对 CPU/IO 密集任务的不同影响；备选:Q009
+A209	8	REPOINT	Q5563			Q5563 事件循环单线程单循环 + 多 loop 分片；备选:Q071
+A209	9	REPOINT	Q5563			Q5563 标题即「多 loop 分片」
+A213	2	REPOINT	A171			原指缓存雪崩；值班升级链在 A171
+A216	1	KEEP				
+A216	2	KEEP				
+A216	4	REPOINT	A166			原指唯一约束；A166 追问 2「租户感知口径」：影响面按租户维度记录
+A216	5	KEEP				
+A219	1	REPOINT	A167			原指 SLA 赔付；SLO 分级与通知路由矩阵在 A167
+A219	3	KEEP				
+A219	4	KEEP				
+A219	5	REPOINT	A167			同上
+A219	9	REPOINT	A202			原指过期键删除；文档时效元数据/过期告警在 A202
+A223	1	REPOINT	A224			原指热 key；值班经验库检索（关键词+向量混合检索）在 A224；通用 RAG 链路备选:Q2983,Q256
+A226	1	REPOINT	A220			原指性能压测；值班周报自动生成在 A220
+A226	2	REPOINT	A172			原指 pytest assert；月度评审会在 A172
+A226	3	REPOINT	A175			原指 conftest；能力矩阵/覆盖矩阵在 A175
+A226	4	REPOINT	A220			A220 周报看周度信号
+A226	5	REPOINT	A172			A172 月度评审执行改进项
+A226	6	REPOINT	A221			原指灰度发布策略；工作量再平衡在 A221
+A226	7	REPOINT	A220			A220 周报自动草稿
+A226	8	REPOINT	A214			原指镜像瘦身；值班工具箱在 A214
+A226	10	REPOINT	A172			原指发布日历；月度评审闭环在 A172
+A233	2	REPOINT	A145			原指框架选型；告警升级链在 A145
+A233	4	REPOINT	A145			A145「升级链本身就是兜底」
+A233	5	REPOINT	A145			A145 代码含 class DeliveryMonitor
+A233	6	REPOINT	A194			原指 Redis 为什么快；时区口径（UTC 存储、本地展示）在 A194
+A236	2	REPOINT	A194			同上，全球化时区口径
+A236	4	REPOINT	A194			同上，存储与渲染分离
+A236	5	REPOINT	A176			原指幂等框架；A176 计分制（白班1/夜班2/节假日3）即负担模型；A221 是告警处置负担；备选:A221
+A236	6	REPOINT	A176			同上；备选:A221
+A240	1	KEEP				
+A240	6	KEEP				
+A243	1	KEEP				
+A243	2	KEEP				
+A243	3	KEEP				
+A243	4	KEEP				
+A248	1	KEEP				
+A248	2	KEEP				
+A248	3	KEEP				
+A248	4	KEEP				
+A248	5	KEEP				
+A248	7	KEEP				
+A251	9	KEEP				
+A251	10	KEEP				
+A254	1	KEEP				
+A254	2	KEEP				
+A254	3	KEEP				
+A254	4	KEEP				
+A254	5	KEEP				
+A254	7	KEEP				
+A254	8	KEEP				
+A254	9	KEEP				
+A258	2	KEEP				
+A258	4	KEEP				
+A258	5	KEEP				
+A258	6	KEEP				
+A261	1	KEEP				
+A261	2	KEEP				
+A261	4	KEEP				
+A261	5	KEEP				
+A261	6	KEEP				
+A265	2	KEEP				
+A265	3	KEEP				
+A265	4	KEEP				
+A265	5	KEEP				
+A265	6	KEEP				
+A265	7	KEEP				
+A265	8	KEEP				
+A265	9	KEEP				
+A265	10	KEEP				
+A265	11	KEEP				
+A265	12	KEEP				
+A265	13	KEEP				
+A265	14	KEEP				
+A265	15	KEEP				
+A265	16	KEEP				
+A265	17	KEEP				
+A265	18	KEEP				
+A268	1	KEEP				
+A268	5	KEEP				
+A272	1	KEEP				
+A272	2	KEEP				
+A272	3	KEEP				
+A272	4	KEEP				
+A272	5	KEEP				
+A276	1	KEEP				
+A276	2	KEEP				
+A276	3	KEEP				
+A276	4	KEEP				
+A280	3	KEEP				
+A280	4	KEEP				
+A280	7	KEEP				
+A280	8	KEEP				
+A280	11	REPOINT	Q286			上下文是滑动窗口计数，Q980 是令牌桶；滑动窗口限流器原语在 Q286；备选:Q708
+A280	12	KEEP				
+A284	2	KEEP				
+A284	12	KEEP				
+A288	1	KEEP				
+A288	3	KEEP				
+A288	4	KEEP				
+A293	1	KEEP				
+A293	2	KEEP				
+A293	3	KEEP				
+A293	4	KEEP				
+A298	1	KEEP				
+A298	2	KEEP				
+A298	3	KEEP				
+A298	5	KEEP				
+A298	6	KEEP				
+A298	7	KEEP				
+A298	8	KEEP				
+A298	10	KEEP				
+A301	1	KEEP				
+A301	2	KEEP				
+A301	3	REPOINT	A258			A289 无 Fenwick；Fenwick 专卡是 A258，但原文「的 patience 对拍里出现过」对 A258 不成立，建议同步改措辞或改判 STRIP；备选:A296（仅对比时提到树状数组）
+A301	4	KEEP				

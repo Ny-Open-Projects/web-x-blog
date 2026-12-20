@@ -1,26 +1,26 @@
 ---
-title: [Q2152] 日志的异步化:QueueHandler 与 QueueListener
+title: [Q2152] 日志的异步化：QueueHandler 与 QueueListener
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q2152 · 日志的异步化:QueueHandler 与 QueueListener
+### Q2152 · 日志的异步化：QueueHandler 与 QueueListener
 
-> 难度:★★★ | 标签:logging, QueueHandler, 异步日志
+> 难度：★★★ | 标签：logging, QueueHandler, 异步日志
 
-**问**:日志写盘慢拖垮业务线程,怎么把"打日志"和"写日志"分开?
+**问**：日志写盘慢拖垮业务线程，怎么把「打日志」和「写日志」分开？
 
-**答**:QueueHandler 只把记录塞进内存队列,QueueListener 在独立线程里消费并交给真正的 handler;调用方与慢 sink 彻底解耦。
+**答**：QueueHandler 只把记录塞进内存队列，QueueListener 在独立线程里消费并交给真正的 handler;调用方与慢 sink 彻底解耦。
 
-- 实测模拟远程 syslog 的慢 sink:异步化后单条 34us,同步 606us,约 18 倍;
+- 实测模拟远程 syslog 的慢 sink:异步化后单条 34us,同步 606us,约 18 倍；
 
-- 三个业务线程并发打日志,同步版还要在 logging 模块锁上排队;
+- 三个业务线程并发打日志，同步版还要在 logging 模块锁上排队；
 
-- listener.stop 保证退出前排干队列,实测落盘 100/100 行;
+- listener.stop 保证退出前排干队列，实测落盘 100/100 行；
 
-- 代价:崩溃时队列里未刷出的记录会丢,审计日志别走异步。
+- 代价：崩溃时队列里未刷出的记录会丢，审计日志别走异步。
 
 ```python
 # file: code/02_并发与网络工程/q2152_async_logging.py
@@ -112,6 +112,17 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**:1) 队列满了怎么办?——标准库 QueueHandler 用无界队列,生产要换有界队列并定义丢弃策略,否则内存会被慢 sink 拖爆。2) 多进程下呢?——QueueListener 只管线程,多进程要用 QueueHandler 连到一个集中收集进程,或直接写本地文件让采集器收。3) QueueHandler 的队列选型与丢弃策略?——标准库 QueueHandler 无界队列(慢 sink 拖爆内存);生产换有界队列+丢弃策略(丢 DEBUG/INFO,保 WARNING+)+丢弃计数指标——日志丢失是可接受的(丢等级要设计),审计日志例外(Q709)。4) 多进程的日志架构怎么选?——QueueHandler 连集中收集进程(单点+复杂度);或各进程直接写本地文件由采集器收(简单、文件轮转交给 logrotate)——「集中 vs 分散」按运维能力选;QueueListener 只管线程不管进程(Q2152 原问)。5) 生产陷阱?——慢 sink 在 listener 里重试无限(队列积压);listener.stop 没调(退出丢日志,实测 100/100 依赖它);审计日志走异步(崩溃丢失);丢弃策略无指标(静默丢);多进程共享同一文件句柄(交叉写坏行)。
+**追问**：1) 队列满了怎么办？标准库 QueueHandler 用无界队列，生产要换有界队列并定义丢弃策略，否则内存会被慢 sink 拖爆。2) 多进程下呢？QueueListener 只管线程，多进程要用 QueueHandler 连到一个集中收集进程，或直接写本地文件让采集器收。3) QueueHandler 的队列选型与丢弃策略？标准库 QueueHandler 无界队列（慢 sink 拖爆内存）;生产换有界队列+丢弃策略（丢 DEBUG/INFO,保 WARNING+）+丢弃计数指标，日志丢失是可接受的（丢等级要设计）,审计日志例外(Q709)。4) 多进程的日志架构怎么选？QueueHandler 连集中收集进程（单点+复杂度）;或各进程直接写本地文件由采集器收（简单、文件轮转交给 logrotate），「集中 vs 分散」按运维能力选；QueueListener 只管线程不管进程（Q2152 原问）。5) 生产陷阱？慢 sink 在 listener 里重试无限（队列积压）;listener.stop 没调（退出丢日志，实测 100/100 依赖它）;审计日志走异步（崩溃丢失）;丢弃策略无指标（静默丢）;多进程共享同一文件句柄（交叉写坏行）。
 
 ---
+
+## 背诵要点
+
+- QueueHandler 只把记录塞进内存队列，QueueListener 在独立线程消费并交给真正的 handler，调用方与慢 sink 彻底解耦；实测慢 sink 场景异步单条 34us vs 同步 606us,约 18 倍。
+- listener.stop 保证退出前排干队列（实测落盘 100/100 行）,不调就丢日志；代价：崩溃时队列里未刷出的记录会丢，审计日志别走异步。
+- 标准库 QueueHandler 用无界队列，生产要换有界队列+丢弃策略（丢 DEBUG/INFO 保 WARNING+）+丢弃计数指标；QueueListener 只管线程，多进程要用集中收集进程或各写本地文件让采集器收。
+
+## 复盘追问
+
+- 队列满了怎么办？（无界队列会被慢 sink 拖爆内存；有界+丢弃策略，丢弃等级要设计）
+- 多进程日志架构怎么选？（集中收集进程=单点+复杂度；各进程写本地文件+采集器=简单，轮转交 logrotate，按运维能力选）

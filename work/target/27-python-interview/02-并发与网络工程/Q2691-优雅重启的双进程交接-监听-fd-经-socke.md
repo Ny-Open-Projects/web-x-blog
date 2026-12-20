@@ -1,26 +1,26 @@
 ---
-title: [Q2691] 优雅重启的双进程交接:监听 fd 经 socketpair 移交,客户端零失败
+title: [Q2691] 优雅重启的双进程交接：监听 fd 经 socketpair 移交，客户端零失败
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q2691 · 优雅重启的双进程交接:监听 fd 经 socketpair 移交,客户端零失败
+### Q2691 · 优雅重启的双进程交接：监听 fd 经 socketpair 移交，客户端零失败
 
-> 难度:★★★★ | 标签:优雅重启, fd 移交, 双进程
+> 难度：★★★★ | 标签：优雅重启， fd 移交， 双进程
 
-**问**:服务要升级,怎么做到重启期间客户端一次都不被拒?
+**问**：服务要升级，怎么做到重启期间客户端一次都不被拒？
 
-**答**:双进程交接:新进程预启动并等在 socketpair 上;旧进程把监听 socket 的文件描述符经 socketpair 发过去,新进程接管同一个监听 socket 继续 accept,旧进程处理完存量再退出。实测升级全程哨兵客户端 37 次轮询,v1 应答 20 次、v2 应答 17 次、失败 0 次——零失败的根因是监听队列随 fd 走,交接窗口内没人真正关闭它。
+**答**：双进程交接：新进程预启动并等在 socketpair 上；旧进程把监听 socket 的文件描述符经 socketpair 发过去，新进程接管同一个监听 socket 继续 accept,旧进程处理完存量再退出。实测升级全程哨兵客户端 37 次轮询，v1 应答 20 次、v2 应答 17 次、失败 0 次，零失败的根因是监听队列随 fd 走，交接窗口内没人真正关闭它。
 
 - fd 移交用 Unix 域 socketpair 的 SCM_RIGHTS(socket.send_fds / recv_fds);接管方 fromfd 复用同一内核 socket;
 
-- 就绪握手靠管道:新进程 READY 消息到了,父进程才让旧进程退;
+- 就绪握手靠管道：新进程 READY 消息到了，父进程才让旧进程退；
 
-- 这是 nginx、HAProxy 平滑 reload 的原理缩影,生产还叠加 SO_REUSEPORT 与配置热加载;
+- 这是 nginx、HAProxy 平滑 reload 的原理缩影，生产还叠加 SO_REUSEPORT 与配置热加载；
 
-- 旧进程退出前要排空存量连接,新进程同时开始接新。
+- 旧进程退出前要排空存量连接，新进程同时开始接新。
 
 ```python
 # file: code/02_并发与网络工程/q2691_handover.py
@@ -149,7 +149,7 @@ if __name__ == "__main__":
         supervise()
 ```
 
-**追问**:1) 为什么不用 SO_REUSEPORT 让两个进程各绑一次?——各绑各的 socket 会在内核分流,交接瞬间连接归属飘忽;移交 fd 是同一个 socket,队列共享,语义最干净。2) 父进程在交接里扮演什么角色?——编排者:起新进程、传话 HANDOFF、等 READY、让旧进程退,自己不碰业务 socket。3) 底层机制:fd 号变了为什么还是同一个 socket?——send_fds 经 Unix 域辅助消息传的是内核文件描述的引用,接收进程在自己 fd 表里拿到新号,但指向同一内核 socket,监听队列、端口、连接状态全部共享;socket.socket(fileno=...) 只是把这个 fd 包回 Python 对象。4) 生产陷阱?——握手顺序错,新进程 recv_fds 前旧进程先退,监听 socket 引用归零端口释放、排队连接被重置;交接后新旧进程日志混写,断代难查;误以为还需要重新 bind(SO_REUSEADDR 在这里是干扰项)。
+**追问**：1) 为什么不用 SO_REUSEPORT 让两个进程各绑一次？各绑各的 socket 会在内核分流，交接瞬间连接归属飘忽；移交 fd 是同一个 socket,队列共享，语义最干净。2) 父进程在交接里扮演什么角色？编排者：起新进程、传话 HANDOFF、等 READY、让旧进程退，自己不碰业务 socket。3) 底层机制：fd 号变了为什么还是同一个 socket?send_fds 经 Unix 域辅助消息传的是内核文件描述的引用，接收进程在自己 fd 表里拿到新号，但指向同一内核 socket,监听队列、端口、连接状态全部共享；socket.socket(fileno=...) 只是把这个 fd 包回 Python 对象。4) 生产陷阱？握手顺序错，新进程 recv_fds 前旧进程先退，监听 socket 引用归零端口释放、排队连接被重置；交接后新旧进程日志混写，断代难查；误以为还需要重新 bind(SO_REUSEADDR 在这里是干扰项)。
 
 ```mermaid
 sequenceDiagram
@@ -166,3 +166,14 @@ sequenceDiagram
 ```
 
 ---
+
+## 背诵要点
+
+- 双进程交接：新进程预启动等在 socketpair 上，旧进程经 SCM_RIGHTS 移交监听 fd，排空存量再退。
+- 零失败的根因是监听队列随内核 socket 走，交接窗口内没人真正关闭它；READY 握手后才让旧进程退。
+- 这是 nginx 与 HAProxy 平滑 reload 的缩影；握手顺序错了会端口释放、排队连接被重置。
+
+## 复盘追问
+
+- fd 号变了为什么还是同一个监听 socket？
+- 交接握手顺序错了会发生什么？

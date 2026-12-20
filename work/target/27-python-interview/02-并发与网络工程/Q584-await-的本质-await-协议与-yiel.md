@@ -1,18 +1,18 @@
 ---
-title: [Q584] await 的本质:__await__ 协议与 yield from 血统
+title: [Q584] await 的本质：__await__ 协议与 yield from 血统
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q584 · await 的本质:__await__ 协议与 yield from 血统
+### Q584 · await 的本质：__await__ 协议与 yield from 血统
 
-> 难度:★★★★ | 标签:await, 协议, 事件循环
+> 难度：★★★★ | 标签：await, 协议， 事件循环
 
-**问**:await 一个对象时解释器做了什么?为什么说 async/await 是 yield from 的语法糖?
+**问**：await 一个对象时解释器做了什么？为什么说 async/await 是 yield from 的语法糖？
 
-**答**:await x 要求 x 实现 `__await__`,返回一个迭代器;解释器对这个迭代器做 `yield from`,把内部 yield 出来的值(通常是 Future)一路抛给最外层的 Task,Task 看到的是 Future 就把自己挂到它的 done_callback 上,看到 None 就重新调度。协程对象本身也有 `__await__`(它的 `send/throw/close` 与生成器同源),所以 await 协程就是嵌套的 yield from 委托。这就是"用户态调度"的全部:挂起点 = yield 出 Future,恢复 = send 回结果。
+**答**：await x 要求 x 实现 `__await__`,返回一个迭代器；解释器对这个迭代器做 `yield from`,把内部 yield 出来的值（通常是 Future）一路抛给最外层的 Task,Task 看到的是 Future 就把自己挂到它的 done_callback 上，看到 None 就重新调度。协程对象本身也有 `__await__`(它的 `send/throw/close` 与生成器同源),所以 await 协程就是嵌套的 yield from 委托。这就是「用户态调度」的全部：挂起点 = yield 出 Future,恢复 = send 回结果。
 
 ```python
 # file: code/02_并发与网络工程/q584_await_protocol.py
@@ -64,7 +64,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-**追问**:1) Task 是怎么消费这些 yield 出来的 Future 的?——Task.__step 里捕获 yield 值,若是 Future 就 `future.add_done_callback(self.__wakeup)` 后返回;__wakeup 再 call_soon(__step) 恢复执行。2) __await__ 与 yield from 的血统?——await 编译为 GET_AWAITABLE + SEND,语义是带类型校验的 yield from(Q440);Future.__await__ yield self 是最底层挂起点;事件循环是唯一驱动者。3) 与 yield 的差异?——yield 纯迭代、yield from 委托、await = yield from + 协议校验;「穿透到最底层驱动者」是三者统一的模型。4) 生产陷阱?——在 __await__ 里 yield 循环不认识的对象(永久挂起);手动驱动协程(next)TypeError(Q439);理解错 await 阻塞的是「整个循环」(只挂起当前 Task)。
+**追问**：1) Task 是怎么消费这些 yield 出来的 Future 的？Task.__step 里捕获 yield 值，若是 Future 就 `future.add_done_callback(self.__wakeup)` 后返回；__wakeup 再 call_soon(__step) 恢复执行。2) __await__ 与 yield from 的血统？await 编译为 GET_AWAITABLE + SEND,语义是带类型校验的 yield from(Q440);Future.__await__ yield self 是最底层挂起点；事件循环是唯一驱动者。3) 与 yield 的差异？yield 纯迭代、yield from 委托、await = yield from + 协议校验；「穿透到最底层驱动者」是三者统一的模型。4) 生产陷阱？在 __await__ 里 yield 循环不认识的对象（永久挂起）;手动驱动协程(next)TypeError(Q439);理解错 await 阻塞的是「整个循环」（只挂起当前 Task）。
 
 ---
 
@@ -80,3 +80,14 @@ flowchart TD
 ```
 
 ---
+
+## 背诵要点
+
+- await x 要求 x 实现 __await__ 返回迭代器，解释器对它做 yield from，把内部 yield 的值（通常是 Future）一路抛给最外层 Task；Task 看到 Future 就挂到它的 done_callback，看到 None 就重新调度。
+- 协程对象本身也有 __await__（send/throw/close 与生成器同源），await 协程就是嵌套的 yield from 委托；Future.__await__ yield 自身是最底层挂起点。
+- 用户态调度全部机制：挂起点 = yield 出 Future，恢复 = send 回结果；await 只挂起当前 Task 不阻塞整个循环。
+
+## 复盘追问
+
+- Task 怎么消费 yield 出来的 Future？（Task.__step 捕获 yield 值，是 Future 就 add_done_callback(self.__wakeup) 后返回；__wakeup 再 call_soon(__step) 恢复）
+- await/yield from/yield 三者的关系？（yield 纯迭代、yield from 委托、await = yield from + 协议校验，三者统一于「穿透到最底层驱动者」模型）

@@ -1,7 +1,7 @@
 ---
-title: "[Q6729] innodb_flush_method=O_DIRECT：省下的那份内存从哪来"
+title: [Q6729] innodb_flush_method=O_DIRECT：省下的那份内存从哪来
 date: 2026-11-23
-categories: [Python数据库缓存]
+categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -63,3 +63,12 @@ if __name__ == "__main__":
 
 **追问二**：为什么很多云数据库默认不用 O_DIRECT？
 → 解析：云盘/网络存储的 O_DIRECT 语义与性能差异大，部分场景下直写延迟高于内核预读 + page cache；托管服务还要考虑多租户内存隔离与快照。默认值偏保守，高性能场景由用户按压测结果显式开启。
+
+## 背诵要点
+- 默认 fsync 下 InnoDB 经 OS page cache 与 buffer pool 双缓存；`O_DIRECT` 绕过它使内存可预测、避免双写；代价是 miss 真落盘、失去预读加速。
+- O_DIRECT 适合 buffer pool 大的专用机，对文件系统/对齐有要求，部分云盘不支持；`O_DIRECT_NO_FSYNC` 在 8.0 语义不同别混用；SSD 上推荐但需真实负载压测。
+- buffer pool + 索引/连接 + page cache，OS 留 10-15%；改 flush_method 需重启、从库压测；O_DIRECT 后 reads 上升不一定错，看端到端延迟与 IOPS。
+
+## 复盘追问
+- O_DIRECT 之后 Innodb_buffer_pool_reads 上升，是不是配置错了？（提示：不一定；原来一部分读命中 page cache 不计入 InnoDB 物理读，绕过 page cache 后同样的访问体现为 buffer pool miss + 物理读；判断标准是端到端延迟与 IOPS 是否可接受）
+- 为什么很多云数据库默认不用 O_DIRECT？（提示：云盘/网络存储的 O_DIRECT 语义与性能差异大，部分场景直写延迟高于内核预读 + page cache；托管服务还要考虑多租户内存隔离与快照；默认值偏保守，高性能场景由用户按压测结果显式开启）

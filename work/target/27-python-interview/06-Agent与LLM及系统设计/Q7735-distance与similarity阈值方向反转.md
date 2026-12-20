@@ -1,7 +1,7 @@
 ---
-title: "[Q7735] 阈值写在反方向：cosine distance 越小越像，你却筛 > 0.8"
+title: [Q7735] 阈值写在反方向：cosine distance 越小越像，你却筛 > 0.8
 date: 2026-11-24
-categories: [PythonAgent与LLM]
+categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -12,12 +12,12 @@ type: 面试题
 
 基线：Python 3.12；pgvector `<=>`（cosine distance）、`<#>`（负内积）；FAISS `IndexFlatIP`。
 
-**问**：换了一个向量库。之前用 cosine similarity（越大越像）设 `score_threshold=0.8`，新库返回的是 cosine **distance**（越小越像），代码照抄 `if score > 0.8`，召回几乎为空；改成 `< 0.8` 后又把不相关的都放进来了。distance 和 similarity 到底怎么换算？
+**问**：换了一个向量库。之前用 cosine similarity(越大越像)设 `score_threshold=0.8`，新库返回的是 cosine **distance**（越小越像），代码照抄 `if score > 0.8`，召回几乎为空；改成 `< 0.8` 后又把不相关的都放进来了。distance 和 similarity 到底怎么换算？
 
 **答**：
 - **结论**：cosine similarity ∈ [-1, 1]，越大越像；cosine distance = `1 - similarity` ∈ [0, 2]，越小越像。similarity 0.8 对应 distance 0.2，直接互换会差一个量级。不同库默认度量不同：pgvector `<=>` 是 cosine distance、`<#>` 是负内积；Milvus/Qdrant 用 `metric_type` 显式声明；FAISS `IndexFlatIP` 返回内积（越大越像）。**换库必须重标阈值**，不能平移。
-- **取舍**：distance 与 ANN 索引的"升序取前 k"天然一致；similarity 更符合人的直觉。工程上统一在应用层转成 similarity（`sim = 1 - dist`）再判断，避免两套方向混用；向量归一化后内积等价 cosine，可省一次除法。
-- **实战**：① 适配层暴露统一的 `similarity()`，内部按库的 metric 转换；② 阈值用固定标注集重标（正/负样本分布），不要拍脑袋；③ 单测断言"同一对向量在不同适配器上 similarity 相同"；④ 日志同时记录原始 score 与换算后的 similarity；⑤ 归一化入库，减少模长干扰。
+- **取舍**：distance 与 ANN 索引的「升序取前 k」天然一致；similarity 更符合人的直觉。工程上统一在应用层转成 similarity(`sim = 1 - dist`)再判断，避免两套方向混用；向量归一化后内积等价 cosine，可省一次除法。
+- **实战**：① 适配层暴露统一的 `similarity()`，内部按库的 metric 转换；② 阈值用固定标注集重标（正/负样本分布），不要拍脑袋；③ 单测断言「同一对向量在不同适配器上 similarity 相同」；④ 日志同时记录原始 score 与换算后的 similarity；⑤ 归一化入库，减少模长干扰。
 
 ```python
 """cosine similarity / distance 的换算与阈值方向事故。"""
@@ -100,4 +100,15 @@ if __name__ == "__main__":
 → 解析：`cos = (a·b) / (|a||b|)`，若 `|a| = |b| = 1` 则 `cos = a·b`。所以 embedding 先 L2 归一化再用内积索引，结果与 cosine 完全一致，还能省掉每次查询的除法；FAISS 的 `IndexFlatIP` + 归一化就是常用组合。
 
 **追问二**：欧氏距离和 cosine 排序一定一致吗？
-→ 解析：归一化向量下 `||a-b||² = 2 - 2·a·b`，与 cosine 单调对应，排序一致；**未归一化**时不一致——模长大的向量欧氏距离大，但方向可能高度相同。混用两个指标会出现"同一份数据两种 top-k"，排障时先确认向量是否归一化。
+→ 解析：归一化向量下 `||a-b||² = 2 - 2·a·b`，与 cosine 单调对应，排序一致；**未归一化**时不一致，模长大的向量欧氏距离大，但方向可能高度相同。混用两个指标会出现「同一份数据两种 top-k」，排障时先确认向量是否归一化。
+
+## 背诵要点
+
+- cosine similarity 越大越像，distance=1-similarity 越小越像，0.8 相似度对应 0.2 距离，互换会差一个量级。
+- 各库默认度量不同，pgvector 的 <=> 是距离、FAISS IndexFlatIP 是内积，换库必须按标注集重标阈值，不能平移。
+- 在适配层统一换算成 similarity 再判断，并记录原始 score 与换算值；向量归一化后内积等于 cosine 可省一次除法。
+
+## 复盘追问
+
+- 为什么把 similarity 的 0.8 直接当成 distance 阈值，会把不相关的都放进来？
+- 为什么 distance 语义与 ANN 升序取前 k 天然一致，而 similarity 更符合人的直觉？

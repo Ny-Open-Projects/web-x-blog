@@ -1,5 +1,5 @@
 ---
-title: "[Q5092] os.scandir 的 DirEntry stat 摊销成本"
+title: [Q5092] os.scandir 的 DirEntry stat 摊销成本
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -14,8 +14,8 @@ type: 面试题
 
 **答**：
 结论：瓶颈是 stat 系统调用的次数。`os.listdir` 只返回名字（一次 readdir），之后每个文件的 `os.stat(path)` 都是一次独立系统调用（open+getattr or statx）；百万文件就是百万次内核往返。`os.scandir` 返回的 `DirEntry` 在 `readdir` 时就携带了 `d_type`，多数文件系统还顺带带了 size/mtime 信息，访问 `entry.stat()` 在 Linux/macOS 上**不需要额外系统调用**，Windows 上更是完全免费（FindFirstFile 直接返回）。
-取舍：实测 scandir+entry.stat 比 listdir+stat 快 5-20 倍（视文件系统而定）。边界：① `entry.stat()` 结果是扫描时刻的快照，文件后续变更不会反映；② 若目录支持但 entry 缓存未命中（罕见），会回退成一次真 stat；③ `entry.is_dir()` 同样免 syscall（用 d_type），而 `Path.is_dir()` 每次都 stat。
-实战：目录遍历一律 scandir；用 `entry.stat(follow_symlinks=False)` 避免符号链接导致的额外 syscall 与误判；把"每文件 syscall 次数"作为扫描类任务的容量指标。
+取舍：实测 scandir+entry.stat 比 listdir+stat 快 5-20 倍（视文件系统而定）。边界：① `entry.stat()` 结果是扫描时刻的快照，文件后续变更不会反映；② 若目录支持但 entry 缓存未命中（罕见），会回退成一次真 stat；③ `entry.is_dir()` 同样免 syscall(用 d_type)，而 `Path.is_dir()` 每次都 stat。
+实战：目录遍历一律 scandir；用 `entry.stat(follow_symlinks=False)` 避免符号链接导致的额外 syscall 与误判；把「每文件 syscall 次数」作为扫描类任务的容量指标。
 
 ```python
 import os, sys, time, tempfile, shutil
@@ -76,10 +76,10 @@ finally:
 - 追问 3 层：需要增量扫描时记 mtime/INO 游标，配合 scandir 的快照语义做差量；否则全量重扫的成本随目录线性增长。
 
 ## 背诵要点
-1. listdir+stat = 1 + N 次 syscall；scandir 把 stat 摊销进 readdir，快 5-20 倍。
-2. DirEntry.stat/is_dir 是扫描时刻快照且多数免 syscall（d_type），Path.is_dir 每次真 stat。
-3. 单目录百万扇出是反模式，先分层再谈扫描优化。
+- listdir+stat = 1 + N 次 syscall；scandir 把 stat 摊销进 readdir，快 5-20 倍。
+- DirEntry.stat/is_dir 是扫描时刻快照且多数免 syscall(d_type)，Path.is_dir 每次真 stat。
+- 单目录百万扇出是反模式，先分层再谈扫描优化。
 
 ## 复盘追问
-1. 为什么 scandir 在 Windows 上收益更极端？——FindFirstFile/FindNextFile 直接返回全部元数据，stat 完全免费。
-2. 如果扫描期间文件被并发删除，代码会怎么挂？——stat 抛 FileNotFoundError，需要 try/except 或 follow_symlinks=False + 忽略策略。
+- 为什么 scandir 在 Windows 上收益更极端？FindFirstFile/FindNextFile 直接返回全部元数据，stat 完全免费。
+- 如果扫描期间文件被并发删除，代码会怎么挂？stat 抛 FileNotFoundError，需要 try/except 或 follow_symlinks=False + 忽略策略。

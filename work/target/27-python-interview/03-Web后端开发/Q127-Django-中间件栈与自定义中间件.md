@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q127 · Django 中间件栈与自定义中间件
 
-> 难度:★★★ | 标签:Django, 中间件
+> 难度：★★★ | 标签：Django, 中间件
 
-**问**:Django MIDDLEWARE 列表的顺序有什么影响?如何写一个自定义中间件?
+**问**：Django MIDDLEWARE 列表的顺序有什么影响？如何写一个自定义中间件？
 
-**答**:`MIDDLEWARE` 是有序列表,第一个在最外层:请求按列表正序穿过各层的处理(如 SecurityMiddleware 先做安全检查),响应按逆序返回;process_view/异常处理/模板响应各有插入点。自定义中间件用函数式(`def mw(get_response)`)或类式(`__init__/__call__`),典型用途:Request-ID、租户识别、性能埋点。内置栈包含 Security、Session、Common、Csrf、Auth 等,顺序有官方约定,勿随意打乱。
+**答**：`MIDDLEWARE` 是有序列表，第一个在最外层：请求按列表正序穿过各层的处理（如 SecurityMiddleware 先做安全检查）,响应按逆序返回；process_view/异常处理/模板响应各有插入点。自定义中间件用函数式(`def mw(get_response)`)或类式(`__init__/__call__`),典型用途：Request-ID、租户识别、性能埋点。内置栈包含 Security、Session、Common、Csrf、Auth 等，顺序有官方约定，勿随意打乱。
 
 ```python
 # file: code/03_Web后端开发/q127_django_middleware.py
@@ -50,10 +50,10 @@ class TimingMiddleware:
 # ]
 ```
 
-**追问**:
-- 自定义中间件放 MIDDLEWARE 哪个位置?——Request-ID/日志放最前(覆盖一切);依赖认证的中间件必须在 AuthenticationMiddleware 之后。
-- 函数式和类式中间件怎么选?——简单无状态用函数式;需要构造参数与实例状态(如限流器引用)用类式 `__init__(get_response)`。
-- 中间件抛异常会怎样?——向上传给外层中间件与异常处理器;中间件内部要捕获自己关心的异常,别让清理逻辑漏执行。
+**追问**：
+- 自定义中间件放 MIDDLEWARE 哪个位置？Request-ID/日志放最前（覆盖一切）;依赖认证的中间件必须在 AuthenticationMiddleware 之后。
+- 函数式和类式中间件怎么选？简单无状态用函数式；需要构造参数与实例状态（如限流器引用）用类式 `__init__(get_response)`。
+- 中间件抛异常会怎样？向上传给外层中间件与异常处理器；中间件内部要捕获自己关心的异常，别让清理逻辑漏执行。
 
 ```mermaid
 flowchart LR
@@ -68,3 +68,16 @@ flowchart LR
     M7 --> M8[SecurityMiddleware]
     M8 --> RES[HTTP 响应]
 ```
+
+## 背诵要点
+
+- `MIDDLEWARE` 是有序列表，第一个在最外层：请求按列表正序穿过、响应按逆序返回；内置栈含 Security/Session/Common/Csrf/Auth 等，顺序有官方约定勿随意打乱。
+- 自定义中间件两种写法：函数式 `def mw(get_response)` 简单无状态；类式 `__init__(get_response)` + `__call__` 承载实例状态（如限流器）;典型用途 Request-ID、租户识别、性能埋点。
+- 位置规则：Request-ID/日志类放最前覆盖一切；依赖认证的中间件必须排在 AuthenticationMiddleware 之后；中间件抛异常向上传给外层与异常处理器，内部要捕获自己关心的异常。
+
+## 复盘追问
+
+- 为什么依赖认证的中间件必须排在 AuthenticationMiddleware 之后？
+  提示：请求按列表正序穿过，排它之前时 request.user 尚未装配。
+- 函数式和类式中间件怎么选？
+  提示：无状态用函数式；需要构造参数与实例状态（限流器引用）用类式。

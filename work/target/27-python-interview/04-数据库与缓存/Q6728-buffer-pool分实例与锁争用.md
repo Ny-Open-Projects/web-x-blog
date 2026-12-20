@@ -1,7 +1,7 @@
 ---
-title: "[Q6728] buffer pool 分实例：为什么实例越多不一定越快"
+title: [Q6728] buffer pool 分实例：为什么实例越多不一定越快
 date: 2026-11-23
-categories: [Python数据库缓存]
+categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -56,3 +56,12 @@ if __name__ == "__main__":
 
 **追问二**：命中率 99% 但 P99 抖动，和 buffer pool 实例数有关吗？
 → 解析：可能有关但通常不是主因。实例过多会让单实例 LRU 变短，偶发的大查询把热页挤出，造成周期性 miss；也可能是 `innodb_buffer_pool_wait_free`（刷脏跟不上）或 checkpoint 抖动。要结合 `SHOW ENGINE INNODB STATUS` 的 `BUFFER POOL AND MEMORY` 段与慢日志一起看。
+
+## 背诵要点
+- buffer pool 分实例是为了把全局 LRU 链表锁拆成多把降低多核争用；每个实例有独立的空闲链表、LRU 和 mutex，页按页号哈希固定落到某个实例，不能跨实例共享缓存（共享就要引入跨实例锁，等于把拆掉的锁又加回来）。
+- 实例数过多的两个反效果：每个实例变小，同样的热数据被挤得更早淘汰命中率下降；热点页仍然只落在一个实例上，访问再集中也只有一个 mutex，分实例并不能把单页热点拆开；官方建议每个实例至少 1GB，通常 8-16 个足够。
+- 依据是锁等待（`innodb_buffer_pool_wait_free`、buf_pool_mutex）而非核数；命中率低时加实例更糟；单表/单页热点用本地缓存；改 instances 需重启、从库压测。
+
+## 复盘追问
+- 为什么 buffer pool 实例之间不能共享缓存页？（提示：每个实例独立管理自己的 LRU、空闲链表和哈希表，共享就要引入跨实例锁；页按页号固定映射保证任何线程查同一页都去同一实例；代价是缓存容量被硬切分，无法按热度动态调配）
+- 命中率 99% 但 P99 抖动，和 buffer pool 实例数有关吗？（提示：可能有关但通常不是主因；实例过多会让单实例 LRU 变短，偶发的大查询把热页挤出造成周期性 miss；也可能是 wait_free(刷脏跟不上)或 checkpoint 抖动，要结合 SHOW ENGINE INNODB STATUS 与慢日志一起看）

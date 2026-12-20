@@ -6,18 +6,18 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q7022 · 大表导出内存治理：单文件 DataFrame.to_parquet 为什么会 OOM？
+### Q7022 · 大表导出的 chunked Parquet 流水线
 
-> 难度:★★★★ | 标签:parquet, pandas, 数据导出
+> 难度：★★★★ | 标签：parquet, pandas, 数据导出
 
-**问**：把 3 亿行日志表导出为 Parquet 给数仓，`df.to_parquet("out.parquet")` 在 16G 内存机器上 OOM。怎么设计一条"常量内存"的导出流水线？分片文件和单文件怎么选？
+**问**：把 3 亿行日志表导出为 Parquet 给数仓，`df.to_parquet("out.parquet")` 在 16G 内存机器上 OOM。怎么设计一条「常量内存」的导出流水线？分片文件和单文件怎么选？
 
-**答**：结论：OOM 根因是"全量读进内存再一次写出"——DataFrame 3 亿行的峰值内存是文件体积的 3-10 倍（列式压缩前要物化 Python 对象）。改造为**游标分块读 → 每块直接写 Parquet 文件（append 模式写 ParquetDataset / row group）→ 目录形态交付**，内存峰值 = 单块行数，与总量无关。2.x 里首选 `pyarrow.dataset.write_dataset` 的 `existing_data_behavior="overwrite_or_ignore"` 或 `ParquetWriter` 逐块写 row group。
+**答**：结论：OOM 根因是「全量读进内存再一次写出」，DataFrame 3 亿行的峰值内存是文件体积的 3-10 倍（列式压缩前要物化 Python 对象）。改造为**游标分块读 → 每块直接写 Parquet 文件（append 模式写 ParquetDataset / row group）→ 目录形态交付**，内存峰值 = 单块行数，与总量无关。2.x 里首选 `pyarrow.dataset.write_dataset` 的 `existing_data_behavior="overwrite_or_ignore"` 或 `ParquetWriter` 逐块写 row group。
 
 取舍与实战：
 - 单文件 vs 分片：单文件多 row group 可以（ParquetWriter 持续 append row group），下载友好；分片目录并行消费友好、坏一块不影响整批。数仓（Spark/ClickHouse）通常更爱目录形态 + `_SUCCESS` 完成标记。
 - 分块大小：行宽 × 行数控制在 128-256MB 内存水位；块太小文件碎片化 row group 过多反而伤读取性能（每个 row group 至少 ~64MB 落盘）。
-- 元数据陷阱：目录形态下每个分片自带 schema，中途 schema 漂移（上游加列）会产生不兼容分片——导出前先做一次 `SELECT ... LIMIT 1` 校验列集合，或写 `_schema.json` 快照；pq 读侧用 `dataset(schema=...)` 强校验。
+- 元数据陷阱：目录形态下每个分片自带 schema，中途 schema 漂移（上游加列）会产生不兼容分片，导出前先做一次 `SELECT ... LIMIT 1` 校验列集合，或写 `_schema.json` 快照；pq 读侧用 `dataset(schema=...)` 强校验。
 
 ```python
 # 基线:Python 3.9+ / pyarrow 10+ / pandas 2.x ;缺 pyarrow 降级为 CSV 分块流
@@ -93,19 +93,10 @@ if __name__ == "__main__":
 ```
 
 **追问一**：为什么不用 `to_parquet(partition_cols=...)` 一次写完？
-答：它内部仍是全量物化 Table；数据在内存放不下时同样 OOM。分块写的前提是"块级物化、写完即释放"，pandas 的 partition 写 API 不满足块级流式语义。
+答：它内部仍是全量物化 Table；数据在内存放不下时同样 OOM。分块写的前提是「块级物化、写完即释放」，pandas 的 partition 写 API 不满足块级流式语义。
 
 **追问二**：导出中途失败怎么办？
-答：分片文件是天然断点——重跑前按文件名序号续传（已有分片跳过），整批完成后写 `_SUCCESS` 标记，下游以 `_SUCCESS` 存在为可读信号。这正是"目录 + 完成标记"比单文件稳的原因：单文件中途坏掉只能整废。
-
-**背诵要点**：
-- OOM 根因是全量物化，解法是游标分块 + 块级写 Parquet 分片，内存峰值=单块。
-- 分片目录 + `_SUCCESS` 标记：断点续跑、并行消费、坏片不影响整批。
-- schema 漂移在导出层强校验（cast 或拒绝），防目录内混入不兼容分片。
-
-**复盘追问**：
-- row group 大小对下游 Spark 读取并行度的影响是什么？
-- 如何在导出流水线里做行级 checksum 以支撑导出前后对账？
+答：分片文件是天然断点，重跑前按文件名序号续传（已有分片跳过），整批完成后写 `_SUCCESS` 标记，下游以 `_SUCCESS` 存在为可读信号。这正是「目录 + 完成标记」比单文件稳的原因：单文件中途坏掉只能整废。
 
 ## 背诵要点
 - ParquetWriter 逐块 append 与 write_dataset 分片是两条常量内存路径。

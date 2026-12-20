@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q641 · DNS 解析与 getaddrinfo 的行为细节
 
-> 难度:★★★☆ | 标签:DNS, getaddrinfo, 解析
+> 难度：★★★☆ | 标签：DNS, getaddrinfo, 解析
 
-**问**:socket.getaddrinfo 到底做了什么?有哪些容易忽略的行为?
+**问**：socket.getaddrinfo 到底做了什么？有哪些容易忽略的行为？
 
-**答**:getaddrinfo 完成主机名+服务名→地址列表的完整解析:IP 字面量直接走快速路径不查 DNS;服务名 "http" 会查 /etc/services 映射成 80;默认 AF_UNSPEC 可能同时返回 IPv4 与 IPv6(顺序受 RFC 6724 排序影响),双栈环境有时 v6 优先导致连接慢。关键认知:libc 解析器通常不做 TTL 缓存(nscd/systemd-resolved 配置了才有),热路径高频解析要自己缓存(Q642);解析失败抛 socket.gaierror,要按 errno 区分"域名不存在"(EAI_NONAME)与"临时故障"(EAI_AGAIN)。
+**答**：getaddrinfo 完成主机名+服务名→地址列表的完整解析：IP 字面量直接走快速路径不查 DNS;服务名 「http」 会查 /etc/services 映射成 80;默认 AF_UNSPEC 可能同时返回 IPv4 与 IPv6(顺序受 RFC 6724 排序影响),双栈环境有时 v6 优先导致连接慢。关键认知：libc 解析器通常不做 TTL 缓存（nscd/systemd-resolved 配置了才有）,热路径高频解析要自己缓存(Q642);解析失败抛 socket.gaierror,要按 errno 区分「域名不存在」(EAI_NONAME)与「临时故障」(EAI_AGAIN)。
 
 ```python
 # file: code/02_并发与网络工程/q641_getaddrinfo.py
@@ -60,6 +60,17 @@ if __name__ == "__main__":
     print(f"重复解析 20 次总耗时 {(t1 - t0) * 1000:.1f}ms → 平均 {(t1 - t0) * 20:.3f}ms 级别")
 ```
 
-**追问**:1) 连接时拿到的 addrinfo 列表该怎么用?——按序尝试(Happy Eyeballs 思想):优先上一次成功的族,并发发起 v4/v6 竞速,谁先成功用谁;Python 里 create_connection 已经按序回退。2) 为什么说 libc 解析器通常没有 TTL 缓存?——glibc resolver 直接询问 DNS 服务器,只有 nscd/systemd-resolved 等外部组件配置了才缓存;这解释了「每请求一次 getaddrinfo」既慢(毫秒级)又给 DNS 压力,热路径必须应用层自缓存(Q642)。3) gaierror 怎么分类处理?——EAI_NONAME(域名不存在,立即失败,重试无意义)vs EAI_AGAIN(临时故障,可退避重试);不区分就会对「不存在的域名」持续重试打爆 DNS,这是故障放大的常见路径。4) 生产陷阱?——双栈环境 v6 优先但 v6 不通,每请求先等 v6 失败再回退 v4(延迟翻倍,用 create_connection 的按序回退/Happy Eyeballs);缓存了可变 list 被下游改坏;在事件循环里同步调 getaddrinfo 阻塞全部连接(asyncio 版默认走线程池,自写的别阻塞)。
+**追问**：1) 连接时拿到的 addrinfo 列表该怎么用？按序尝试（Happy Eyeballs 思想）:优先上一次成功的族，并发发起 v4/v6 竞速，谁先成功用谁；Python 里 create_connection 已经按序回退。2) 为什么说 libc 解析器通常没有 TTL 缓存？glibc resolver 直接询问 DNS 服务器，只有 nscd/systemd-resolved 等外部组件配置了才缓存；这解释了「每请求一次 getaddrinfo」既慢（毫秒级）又给 DNS 压力，热路径必须应用层自缓存(Q642)。3) gaierror 怎么分类处理？EAI_NONAME(域名不存在，立即失败，重试无意义)vs EAI_AGAIN(临时故障，可退避重试);不区分就会对「不存在的域名」持续重试打爆 DNS,这是故障放大的常见路径。4) 生产陷阱？双栈环境 v6 优先但 v6 不通，每请求先等 v6 失败再回退 v4(延迟翻倍，用 create_connection 的按序回退/Happy Eyeballs);缓存了可变 list 被下游改坏；在事件循环里同步调 getaddrinfo 阻塞全部连接（asyncio 版默认走线程池，自写的别阻塞）。
 
 ---
+
+## 背诵要点
+
+- getaddrinfo 完成「主机名+服务名→地址列表」完整解析：IP 字面量走快速路径不查 DNS；服务名 「http」 查 /etc/services 映射成 80；默认 AF_UNSPEC 可能同时返回 v4/v6(顺序受 RFC 6724 排序影响)。
+- libc 解析器通常不做 TTL 缓存（nscd/systemd-resolved 配置了才有）：每请求一次 getaddrinfo 既慢（毫秒级）又给 DNS 压力，热路径必须应用层自缓存。
+- 解析失败抛 socket.gaierror，按 errno 分类：EAI_NONAME(域名不存在，重试无意义)vs EAI_AGAIN(临时故障，可退避重试)，不区分会对不存在的域名持续重试打爆 DNS。
+
+## 复盘追问
+
+- 双栈环境 v6 优先但 v6 不通会发生什么？（每请求先等 v6 失败再回退 v4 延迟翻倍；用 create_connection 按序回退/Happy Eyeballs 竞速）
+- addrinfo 列表怎么正确使用？（按序尝试，优先上一次成功的族；缓存要存只读快照防被下游改坏）

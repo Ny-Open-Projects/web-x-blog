@@ -1,18 +1,18 @@
 ---
-title: [Q678] protobuf 编码原理:varint 与 tag
+title: [Q678] protobuf 编码原理：varint 与 tag
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q678 · protobuf 编码原理:varint 与 tag
+### Q678 · protobuf 编码原理：varint 与 tag
 
-> 难度:★★★★ | 标签:protobuf, varint, 编码
+> 难度：★★★★ | 标签：protobuf, varint, 编码
 
-**问**:protobuf 怎么把一条消息压成几个字节?varint 的编码规则是什么?
+**问**：protobuf 怎么把一条消息压成几个字节？varint 的编码规则是什么？
 
-**答**:每个字段编码成 tag+value:tag = (field_number << 3) | wire_type,wire_type 标记载荷形态(0=varint,1=64位,2=长度前缀,5=32位)。varint 是可变长整数:每字节低 7 位承载数据,最高位是"还有后续"标志,小数字(0-127)只要 1 字节——这是 protobuf 体积小的主要来源(字段号小+varint 短)。字符串/嵌套消息用 wire_type 2:长度前缀+UTF-8/字节载荷。解码端靠 tag 里的字段号定位,未知字段跳过(前向兼容)。经典例子:field 1 = 150 编码为 0x08 0x96 0x01,只有 3 字节。
+**答**：每个字段编码成 tag+value:tag = (field_number << 3) | wire_type,wire_type 标记载荷形态（0=varint,1=64位，2=长度前缀，5=32位）。varint 是可变长整数：每字节低 7 位承载数据，最高位是「还有后续」标志，小数字(0-127)只要 1 字节，这是 protobuf 体积小的主要来源（字段号小+varint 短）。字符串/嵌套消息用 wire_type 2:长度前缀+UTF-8/字节载荷。解码端靠 tag 里的字段号定位，未知字段跳过（前向兼容）。经典例子：field 1 = 150 编码为 0x08 0x96 0x01,只有 3 字节。
 
 ```python
 # file: code/02_并发与网络工程/q678_protobuf_varint.py
@@ -96,6 +96,17 @@ if __name__ == "__main__":
     assert decode_varint(encode_varint(2 ** 31)) == (2 ** 31, 5)
 ```
 
-**追问**:1) 为什么 proto3 里字段删除要保留编号(reserved)?——字段号是线上格式的一部分,复用旧编号会让新字段被老实现按旧语义解码,数据静默损坏;reserved 编号+名称让编译器防住这种错误。2) wire_type 不匹配会发生什么?——解码按 wire_type 决定读多长载荷,类型改了就读错字节,数据静默损坏;这就是「同字段号禁换类型」的底层原因,与 reserved(见原问)同根源。3) 为什么负数要用 sint?——varint 对 int32 负数做符号扩展,编码成 10 字节;sint 用 zigzag(0→0,-1→1,1→2)把小负数压回 1 字节;字段可能为负时选型必须 sint32/sint64。4) 生产陷阱?——字段号复用新旧语义冲突,数据静默损坏;packed repeated 与旧解析器不兼容;float 存金额精度失真(用整数分或字符串);proto2 optional/proto3 presence 语义混用,「字段没发」与「字段为默认值」分不清。
+**追问**：1) 为什么 proto3 里字段删除要保留编号(reserved)?字段号是线上格式的一部分，复用旧编号会让新字段被老实现按旧语义解码，数据静默损坏；reserved 编号+名称让编译器防住这种错误。2) wire_type 不匹配会发生什么？解码按 wire_type 决定读多长载荷，类型改了就读错字节，数据静默损坏；这就是「同字段号禁换类型」的底层原因，与 reserved(见原问)同根源。3) 为什么负数要用 sint?varint 对 int32 负数做符号扩展，编码成 10 字节；sint 用 zigzag(0→0,-1→1,1→2)把小负数压回 1 字节；字段可能为负时选型必须 sint32/sint64。4) 生产陷阱？字段号复用新旧语义冲突，数据静默损坏；packed repeated 与旧解析器不兼容；float 存金额精度失真（用整数分或字符串）;proto2 optional/proto3 presence 语义混用，「字段没发」与「字段为默认值」分不清。
 
 ---
+
+## 背诵要点
+
+- 每字段编码成 tag+value：tag = (field_number << 3) | wire_type，wire_type 0=varint、1=64 位、2=长度前缀、5=32 位；varint 每字节低 7 位承载数据、最高位是「还有后续」标志，小数字 1 字节，体积小的主要来源。
+- 经典例子：field 1 = 150 编码为 0x08 0x96 0x01 仅 3 字节；字符串/嵌套消息用 wire_type 2(长度前缀+载荷)；解码靠字段号定位，未知字段跳过（前向兼容）。
+- 关键约束：字段号是线上格式的一部分，删除字段要 reserved(复用旧编号会让新字段被老实现按旧语义解码，数据静默损坏)；同字段号禁换 wire_type；负数用 sint（zigzag 0→0、-1→1、1→2，否则 varint 符号扩展成 10 字节）。
+
+## 复盘追问
+
+- float 存金额有什么问题？（精度失真；用整数分或字符串）
+- packed repeated 与旧解析器为什么不兼容？（编码形态变了；升级要两端同步）

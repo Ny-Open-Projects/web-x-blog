@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1561 · excepthook:未捕获异常的两类兜底
 
-> 难度:★★★☆☆ | 标签:excepthook, threading, 异常
+> 难度：★★★☆☆ | 标签：excepthook, threading, 异常
 
-**问**:线程里抛的异常为什么「悄悄消失」?sys.excepthook 和 threading.excepthook 各兜什么底?
+**问**：线程里抛的异常为什么「悄悄消失」？sys.excepthook 和 threading.excepthook 各兜什么底？
 
-**答**:两类未捕获异常两个兜底钩子:主线程未捕获异常走 sys.excepthook(type, value, tb)(默认打印 traceback 后以 1 退出);子线程未捕获异常走 threading.excepthook(3.8+,参数是含 exc_type/exc_value/exc_traceback/thread 的命名元组)——线程静默死亡、主流程无感知,是生产事故大户,必须装钩子记录并告警。纪律:① 钩子里只做记录与告警,别再抛异常;② 配 logging.fatal 与告警通道,保留线程名定位来源;③ faulthandler 兜段错误级硬崩溃;④ 边界要分清:concurrent.futures 的异常被 Future 收着等 get(),不走这个钩子。
+**答**：两类未捕获异常两个兜底钩子：主线程未捕获异常走 sys.excepthook(type, value, tb)(默认打印 traceback 后以 1 退出);子线程未捕获异常走 threading.excepthook（3.8+,参数是含 exc_type/exc_value/exc_traceback/thread 的命名元组），线程静默死亡、主流程无感知，是生产事故大户，必须装钩子记录并告警。纪律：① 钩子里只做记录与告警，别再抛异常；② 配 logging.fatal 与告警通道，保留线程名定位来源；③ faulthandler 兜段错误级硬崩溃；④ 边界要分清：concurrent.futures 的异常被 Future 收着等 get(),不走这个钩子。
 
 ```python
 # file: code/01_语言核心与底层/q1561_excepthook.py
@@ -55,7 +55,7 @@ if __name__ == "__main__":
         sys.excepthook = original
 ```
 
-**追问**:1) concurrent.futures 里的线程异常走 excepthook 吗?——不走,异常被 Future 收着,直到 result()/exception() 被调用;忘调 get 就是新的静默丢失点。2) 两类兜底的分工?——sys.excepthook 管主线程未捕获异常;threading.excepthook(3.8+)管子线程——不配置就是静默消失;asyncio 的 fire-and-forget task 异常要走 Task 异常处理器(loop.call_exception_handler)。3) 集成姿势?——hook 里转 logging/telemetry 后保留默认行为;hook 自身抛错会再进兜底,要防御;unraisablehook 管 __del__ 异常。4) 生产陷阱?——子线程异常无日志(排队任务悄悄死);提交任务后不收集 Future;hook 里二次抛错雪崩。
+**追问**：1) concurrent.futures 里的线程异常走 excepthook 吗？不走，异常被 Future 收着，直到 result()/exception() 被调用；忘调 get 就是新的静默丢失点。2) 两类兜底的分工？sys.excepthook 管主线程未捕获异常；threading.excepthook(3.8+)管子线程，不配置就是静默消失；asyncio 的 fire-and-forget task 异常要走 Task 异常处理器(loop.call_exception_handler)。3) 集成姿势？hook 里转 logging/telemetry 后保留默认行为；hook 自身抛错会再进兜底，要防御；unraisablehook 管 __del__ 异常。4) 生产陷阱？子线程异常无日志（排队任务悄悄死）;提交任务后不收集 Future;hook 里二次抛错雪崩。
 
 ```mermaid
 flowchart TD
@@ -67,3 +67,12 @@ flowchart TD
     A --> G[excepthook 兜住静默死亡的线程]
     F --> H[main 返回 int 入口统一 sys exit]
 ```
+
+## 背诵要点
+- 兜底钩子：主线程 sys.excepthook(type, value, tb) 打印 traceback 后以 1 退出，子线程 threading.excepthook（3.8+，命名元组），须装钩子记录告警。
+- 钩子纪律：只做记录与告警别再抛异常；配 logging.fatal 与告警通道，保留线程名定位来源；faulthandler 兜段错误级硬崩溃；unraisablehook 管 __del__ 异常。
+- 边界：concurrent.futures 的异常被 Future 收着等 get()，不走这个钩子；asyncio 的 fire-and-forget task 异常要走 Task 异常处理器（loop.call_exception_handler）。
+
+## 复盘追问
+- 提交 concurrent.futures 任务后不收集 Future 会怎样？（异常被收着没被取，新的静默丢失点）
+- hook 自身抛错会发生什么？（会再进兜底引发雪崩，钩子里要防御性编程）

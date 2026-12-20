@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q6023 · Pydantic v2 自定义类型接入：__get_pydantic_core_schema__
 
-> 难度:★★★★ | 标签:Pydantic 2.x, core_schema, 自定义类型
+> 难度：★★★★ | 标签：Pydantic 2.x, core_schema, 自定义类型
 
-**问**：想让第三方类型（如自研 Snowflake、ObjectId、Money）直接当 Pydantic v2 字段用，有哪两条接入路径？`__get_pydantic_core_schema__` 的执行时机与 `handler` 是什么？"轻量 AfterValidator" 与 "自定义 core schema" 的成本/能力边界在哪？
+**问**：想让第三方类型（如自研 Snowflake、ObjectId、Money）直接当 Pydantic v2 字段用，有哪两条接入路径？`__get_pydantic_core_schema__` 的执行时机与 `handler` 是什么？「轻量 AfterValidator」 与 「自定义 core schema」 的成本/能力边界在哪？
 
-**答**：两条路径：1) **轻量路径 `Annotated[X, AfterValidator(fn)]`**——Rust 侧先按原生类型（int/str）校验，通过后把值交给 Python 函数包成目标类型：实现两行、够用，但**每个值一次 Rust→Python 回调**（Q6004 的边界税）；2) **深度路径 `__get_pydantic_core_schema__`**——在类上实现该类方法，Pydantic **构建模型时**（首次定义/import 期，一次性）调用它来生成该字段的 core schema；参数 `handler(source)` 允许你先取"默认推断 schema"再改写（wrap/after 组合）。深度路径的价值：把"解析+构造"完整声明成 schema 节点（如 `int_schema` + `after_validator_function`），仍是一次 Rust 校验+一次 Python 包装，但可以进一步用 `no_op`/自定义 serde 让 dump 也按你的语义走（比如 Snowflake dump 成 int 而不是报错）。能力边界：需要"值域约束/跨类型归一化（str/bytes/int 都能进）"时用深度路径的 `chain_schema`；只是后置检查用轻量路径。错误信息两路径都走 `PydanticCustomError` 才能保持统一的错误体验。
+**答**：两条路径：1) **轻量路径 `Annotated[X, AfterValidator(fn)]`**：Rust 侧先按原生类型（int/str）校验，通过后把值交给 Python 函数包成目标类型：实现两行、够用，但**每个值一次 Rust→Python 回调**（Q6004 的边界税）；2) **深度路径 `__get_pydantic_core_schema__`**：在类上实现该类方法，Pydantic **构建模型时**（首次定义/import 期，一次性）调用它来生成该字段的 core schema；参数 `handler(source)` 允许你先取「默认推断 schema」再改写（wrap/after 组合）。深度路径的价值：把「解析+构造」完整声明成 schema 节点（如 `int_schema` + `after_validator_function`），仍是一次 Rust 校验+一次 Python 包装，但可以进一步用 `no_op`/自定义 serde 让 dump 也按你的语义走（比如 Snowflake dump 成 int 而不是报错）。能力边界：需要「值域约束/跨类型归一化（str/bytes/int 都能进）」时用深度路径的 `chain_schema`；只是后置检查用轻量路径。错误信息两路径都走 `PydanticCustomError` 才能保持统一的错误体验。
 
 ```python
 # file: code/03_Web后端开发/q6023_pydantic_custom_type.py
@@ -72,13 +72,13 @@ else:
         print("负数被拒:", e)
 ```
 
-**追问**：1) `handler(source)` 什么时候用？——想让"用户写的类型参数"（如 `Snowflake` 或 `Annotated[Snowflake, ...]` 的元数据）参与 schema 生成时，先 `handler(source)` 拿默认推断再 wrap；直接返回自定义 schema 则完全接管。2) 深度路径怎么支持"str 或 int 都能进"？——`core_schema.chain_schema([union_schema, ...])` 或 `custom_error` 归一化，构建期组合节点；比运行时 if/else 快。3) 为什么 dump 出 JS 要转字符串？——Snowflake 超过 JS `Number.MAX_SAFE_INTEGER`（Q2734），schema 里挂 `to_string_ser_schema` 让 Rust 序列化直出字符串，不进 Python 回调。
+**追问**：1) `handler(source)` 什么时候用？想让「用户写的类型参数」（如 `Snowflake` 或 `Annotated[Snowflake, ...]` 的元数据）参与 schema 生成时，先 `handler(source)` 拿默认推断再 wrap；直接返回自定义 schema 则完全接管。2) 深度路径怎么支持「str 或 int 都能进」？`core_schema.chain_schema([union_schema, ...])` 或 `custom_error` 归一化，构建期组合节点；比运行时 if/else 快。3) 为什么 dump 出 JS 要转字符串？Snowflake 超过 JS `Number.MAX_SAFE_INTEGER`（Q2734），schema 里挂 `to_string_ser_schema` 让 Rust 序列化直出字符串，不进 Python 回调。
 
 ## 背诵要点
-1. 轻量 = Annotated+AfterValidator（Rust 校验后 Python 回调）；深度 = __get_pydantic_core_schema__（构建期一次性声明 schema）。
-2. 深度路径可同时声明序列化行为（to_string_ser_schema），dump 与校验一体化。
-3. 接入时机在模型构建期而非每次校验；错误用 PydanticCustomError 保持统一体验。
+- 轻量 = Annotated+AfterValidator(Rust 校验后 Python 回调)；深度 = __get_pydantic_core_schema__（构建期一次性声明 schema）。
+- 深度路径可同时声明序列化行为（to_string_ser_schema），dump 与校验一体化。
+- 接入时机在模型构建期而非每次校验；错误用 PydanticCustomError 保持统一体验。
 
 ## 复盘追问
-1. 团队里同时存在轻量/深度两种接入，怎么定规范避免滥用？（提示：约定"仅后置校验用轻量；类型要在多处复用/涉及序列化语义才升级深度路径"，评审看 schema 复杂度）
-2. 升级 pydantic 小版本后自定义 schema 报不兼容，怎么预防？（提示：核心 schema API 有版本面，锁次版本 + 契约测试覆盖自定义类型字段 + 在 CI 双 pydantic 版本矩阵跑模型用例）
+- 团队里同时存在轻量/深度两种接入，怎么定规范避免滥用？（提示：约定「仅后置校验用轻量；类型要在多处复用/涉及序列化语义才升级深度路径」，评审看 schema 复杂度）
+- 升级 pydantic 小版本后自定义 schema 报不兼容，怎么预防？（提示：核心 schema API 有版本面，锁次版本 + 契约测试覆盖自定义类型字段 + 在 CI 双 pydantic 版本矩阵跑模型用例）

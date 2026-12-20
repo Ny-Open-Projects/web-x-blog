@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q215 · docker-compose 搭建本地开发环境
 
-> 难度:★★☆ | 标签:docker-compose, 本地环境
+> 难度：★★☆ | 标签：docker-compose, 本地环境
 
-**问**:本地开发为什么要用 docker-compose?怎么让服务起来就绪后才跑应用?
+**问**：本地开发为什么要用 docker-compose?怎么让服务起来就绪后才跑应用？
 
-**答**:compose 用一个 YAML 声明**整套依赖服务**(Postgres、Redis、消息队列),`docker compose up` 一键起齐,新人零配置搭环境,还能给集成测试提供隔离的临时数据库。关键问题:**依赖启动不等于就绪**——`depends_on` 只管启动顺序,Postgres 容器活着不代表能接受连接,要用 `healthcheck` + `depends_on.condition: service_healthy`,或应用侧重试。开发体验技巧:代码目录 volume 挂载实现热更新、固定容器名与端口、数据卷持久化数据库文件。
+**答**：compose 用一个 YAML 声明**整套依赖服务**(Postgres、Redis、消息队列),`docker compose up` 一键起齐，新人零配置搭环境，还能给集成测试提供隔离的临时数据库。关键问题：**依赖启动不等于就绪**：`depends_on` 只管启动顺序，Postgres 容器活着不代表能接受连接，要用 `healthcheck` + `depends_on.condition: service_healthy`,或应用侧重试。开发体验技巧：代码目录 volume 挂载实现热更新、固定容器名与端口、数据卷持久化数据库文件。
 
 ```yaml
 # docker-compose.yml:非 python 文件
@@ -65,7 +65,18 @@ def test_wait_until_ready():
     assert wait_until(ready, timeout=2) is True
 ```
 
-**追问**:
-- depends_on 和 service_healthy 的区别?——前者只保证启动顺序,后者等 healthcheck 通过才启动依赖方;数据库场景必须用后者。
-- volume 挂载热更新注意什么?——代码挂载生效,但装在镜像里的依赖变化要重建;uvicorn --reload 只适合开发环境。
-- compose 环境和生产的差异风险?——compose 是单机、明文配置;不要因为本地能跑就假设生产健康,集成测试要在类生产环境再过一遍。
+**追问**：
+- depends_on 和 service_healthy 的区别？前者只保证启动顺序，后者等 healthcheck 通过才启动依赖方；数据库场景必须用后者。
+- volume 挂载热更新注意什么？代码挂载生效，但装在镜像里的依赖变化要重建；uvicorn --reload 只适合开发环境。
+- compose 环境和生产的差异风险？compose 是单机、明文配置；不要因为本地能跑就假设生产健康，集成测试要在类生产环境再过一遍。
+
+## 背诵要点
+
+- compose 用一个 YAML 声明整套依赖服务（Postgres/Redis/MQ），一键起齐、新人零配置、可给集成测试提供隔离临时数据库。
+- 核心坑：依赖启动 ≠ 就绪，depends_on 只管启动顺序，必须 healthcheck + `depends_on.condition: service_healthy`（如 pg_isready），或应用侧 wait_until 重试。
+- 开发体验：代码 volume 挂载热更新（镜像内依赖变化要重建）、固定容器名与端口、数据卷持久化；compose 是单机明文配置，不能等同生产健康。
+
+## 复盘追问
+
+- depends_on 与 service_healthy 的区别？（前者只保证启动顺序，后者等 healthcheck 通过才启动依赖方；数据库场景必须用后者）
+- volume 挂载热更新的边界？（代码挂载即生效，但镜像里装的依赖变化要重建；uvicorn --reload 只适合开发环境）

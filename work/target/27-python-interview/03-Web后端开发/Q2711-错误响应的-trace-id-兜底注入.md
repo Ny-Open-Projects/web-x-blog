@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2711 · 错误响应的 trace-id 兜底注入
 
-> 难度:★★★☆ | 标签:可观测性, 错误处理, contextvars
+> 难度：★★★☆ | 标签：可观测性， 错误处理， contextvars
 
-**问**:用户报障只发一张截图,怎么保证任何错误响应都能让他报出一个可查的编号?
+**问**：用户报障只发一张截图，怎么保证任何错误响应都能让他报出一个可查的编号？
 
-**答**:trace-id 兜底注入中间件:入口生成或透传(上游网关注入的合法头优先),存进 contextvar,所有错误出口——业务异常、框架 4xx、未捕获 500——统一从 contextvar 取值写进错误体与 X-Trace-Id 响应头,连 500 都带号,这是用户报障的凭据。兜底链设计:透传头先过格式校验(长度、字符集白名单)才采信,防日志注入;没透传就现场生成 uuid4;异常处理器不能假设中间件已 set,要独立兜底。FastAPI 两层都要配:middleware 设值,exception_handler(Exception) 兜未捕获异常,测试时 TestClient 要 raise_server_exceptions=False 才能看到 500 响应体。错误体的 trace_id 与响应头的 X-Trace-Id 必须同值,否则工单对不上。
+**答**：trace-id 兜底注入中间件：入口生成或透传（上游网关注入的合法头优先）,存进 contextvar,所有错误出口，业务异常、框架 4xx、未捕获 500，统一从 contextvar 取值写进错误体与 X-Trace-Id 响应头，连 500 都带号，这是用户报障的凭据。兜底链设计：透传头先过格式校验（长度、字符集白名单）才采信，防日志注入；没透传就现场生成 uuid4;异常处理器不能假设中间件已 set,要独立兜底。FastAPI 两层都要配：middleware 设值，exception_handler(Exception) 兜未捕获异常，测试时 TestClient 要 raise_server_exceptions=False 才能看到 500 响应体。错误体的 trace_id 与响应头的 X-Trace-Id 必须同值，否则工单对不上。
 
 ```python
 # file: code/03_Web后端开发/q2711_trace_id_inject.py
@@ -86,6 +86,17 @@ else:
     print("标准库兜底链: 合法透传 > 生成, 非法透传拒绝")
 ```
 
-**追问**:
-- trace-id 和 W3C traceparent 什么关系?——traceparent 是标准化 trace 上下文含采样位,trace-id 是简化版;内部系统可以直接以 traceparent 为源提取 trace-id。
-- 500 的错误体里能放堆栈吗?——不能,堆栈只进日志;错误体放 trace_id 与人话描述,详情靠 trace_id 到日志系统查。
+**追问**：
+- trace-id 和 W3C traceparent 什么关系？traceparent 是标准化 trace 上下文含采样位，trace-id 是简化版；内部系统可以直接以 traceparent 为源提取 trace-id。
+- 500 的错误体里能放堆栈吗？不能，堆栈只进日志；错误体放 trace_id 与人话描述，详情靠 trace_id 到日志系统查。
+
+## 背诵要点
+
+- trace-id 兜底链优先级为合法透传头>contextvar 既有值>uuid4，透传头须过长度与字符集校验，防日志注入。
+- 所有错误出口共用构造器，错误体 trace_id 与 X-Trace-Id 响应头必须同值；异常处理器不能假设中间件已 set，要独立兜底。
+- TestClient 测 500 须设 raise_server_exceptions=False；500 错误体只放 trace_id 与人话，堆栈只进日志。
+
+## 复盘追问
+
+- 上游注入的非法透传头被拒后，兜底链该生成新值还是直接拒绝请求？
+- 同一 trace_id 出现在 body 与 header 却值不同，工单系统为何会对不上？

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q5523 · gRPC keepalive 误配复盘：空闲连接为什么被掐断
 
-> 难度:★★★★☆ | 标签:gRPC, keepalive, GOAWAY
+> 难度：★★★★☆ | 标签：gRPC, keepalive, GOAWAY
 
-**问**：长驻 gRPC 连接"每过一段时间第一发请求必失败（UNAVAILABLE）"，重试又好——典型因果链是什么？客户端 `keepalive_time_ms`、服务端 `permit_without_calls`/`time`/`timeout` 这组参数怎么配才不互相打架？为什么会有 `GOAWAY too_many_pings`？
+**问**：长驻 gRPC 连接「每过一段时间第一发请求必失败（UNAVAILABLE）」，重试又好，典型因果链是什么？客户端 `keepalive_time_ms`、服务端 `permit_without_calls`/`time`/`timeout` 这组参数怎么配才不互相打架？为什么会有 `GOAWAY too_many_pings`？
 
-**答**：三层超时在打架。链路复盘：1) LB/防火墙对**空闲 TCP** 有静默回收（常见 900s/350s），gRPC 客户端不知道连接已被掐，下次 RPC 复用死连接 → UNAVAILABLE，重试建新连接就好了；2) 客户端开 HTTP/2 PING 保活（`grpc.keepalive_time_ms`）能防，但服务端有反滥用闸门 `permit_without_calls` 与最小 ping 间隔：**客户端 ping 间隔 < 服务端允许值**（gRPC 官方服务端默认容忍下限 5 分钟）→ 服务端发 `GOAWAY too_many_pings` 主动断开——比不保活更糟；3) `keepalive_timeout_ms` 是"ping 发出去多久没 ACK 判死"，要明显小于 LB 空闲超时才能在掐断前探测到。配置公式：`keepalive_time_ms` ∈ (服务端允许下限, LB 空闲超时) 且留 2-3 倍余量；空闲期也要保活就开客户端 `keepalive_without_calls=True` 并在服务端配 `keepalive_permit_without_calls=1`——两边是**协商对**，改一边必改另一边。
+**答**：三层超时在打架。链路复盘：1) LB/防火墙对**空闲 TCP** 有静默回收（常见 900s/350s），gRPC 客户端不知道连接已被掐，下次 RPC 复用死连接 → UNAVAILABLE，重试建新连接就好了；2) 客户端开 HTTP/2 PING 保活（`grpc.keepalive_time_ms`）能防，但服务端有反滥用闸门 `permit_without_calls` 与最小 ping 间隔：**客户端 ping 间隔 < 服务端允许值**（gRPC 官方服务端默认容忍下限 5 分钟）→ 服务端发 `GOAWAY too_many_pings` 主动断开，比不保活更糟；3) `keepalive_timeout_ms` 是「ping 发出去多久没 ACK 判死」，要明显小于 LB 空闲超时才能在掐断前探测到。配置公式：`keepalive_time_ms` ∈ (服务端允许下限， LB 空闲超时) 且留 2-3 倍余量；空闲期也要保活就开客户端 `keepalive_without_calls=True` 并在服务端配 `keepalive_permit_without_calls=1`，两边是**协商对**，改一边必改另一边。
 
 ```python
 # file: code/02_并发与网络工程/q5523_grpc_keepalive.py
@@ -48,13 +48,13 @@ for name, t, to, lb, permit in CASES:
         print("   -", p)
 ```
 
-**追问**：1) `too_many_pings` 的确切触发条件？——服务端在**没有进行中的 RPC** 时收到 ping，且客户端 ping 频率超过服务端允许的 `grpc.keepalive_time_ms`（未显式配置时 gRPC 服务端默认按 5 分钟容忍），即对"空闲连接 ping"零容忍除非 `keepalive_permit_without_calls=1`。2) 客户端能不能"不 ping、只依赖传输层 TCP keepalive"？——TCP keepalive 默认 7200s 起步且进程外配置（Q617），粒度与可控性远不如 HTTP/2 PING；长驻 gRPC 用应用层 PING 是正解。3) UNAVAILABLE 的第一发请求怎么自愈？——透明重试策略（`UNAVAILABLE` 可重试 + 幂等方法）加连接退避，但要区分"死连接"与"服务真不可用"，重试预算见 Q1315/Q1853。
+**追问**：1) `too_many_pings` 的确切触发条件？服务端在**没有进行中的 RPC** 时收到 ping，且客户端 ping 频率超过服务端允许的 `grpc.keepalive_time_ms`（未显式配置时 gRPC 服务端默认按 5 分钟容忍），即对「空闲连接 ping」零容忍除非 `keepalive_permit_without_calls=1`。2) 客户端能不能「不 ping、只依赖传输层 TCP keepalive」？TCP keepalive 默认 7200s 起步且进程外配置（Q617），粒度与可控性远不如 HTTP/2 PING；长驻 gRPC 用应用层 PING 是正解。3) UNAVAILABLE 的第一发请求怎么自愈？透明重试策略（`UNAVAILABLE` 可重试 + 幂等方法）加连接退避，但要区分「死连接」与「服务真不可用」，重试预算见 Q1315/Q1853。
 
 ## 背诵要点
-1. 空闲被掐 = LB 静默回收 > 保活间隔；第一发 UNAVAILABLE 重试即好的典型指纹。
-2. ping 间隔必须落在 (服务端容忍下限， LB 空闲/3) 区间；两端 permit_without_calls 要成对开。
-3. `keepalive_timeout_ms` < `keepalive_time_ms`；违反服务端下限 = GOAWAY too_many_pings。
+- 空闲被掐 = LB 静默回收 > 保活间隔；第一发 UNAVAILABLE 重试即好的典型指纹。
+- ping 间隔必须落在 (服务端容忍下限， LB 空闲/3) 区间；两端 permit_without_calls 要成对开。
+- `keepalive_timeout_ms` < `keepalive_time_ms`；违反服务端下限 = GOAWAY too_many_pings。
 
 ## 复盘追问
-1. 线上只有"低峰期第一发失败"，怎么用证据链证明是 LB 掐连接而不是 gRPC bug？（提示：抓 GOAWAY/连接重建时间线 vs LB 空闲阈值，配 GRPC_VERBOSITY=DEBUG 日志，对照审计脚本输出）
-2. 服务端收到 too_many_pings 一定会断吗？有没有更温和的处置？（提示：gRPC 规范是回 GOAWAY 并可携带数据；可在服务端调大容忍/开 permit，客户端退避升级配置，靠灰度灰环境验证）
+- 线上只有「低峰期第一发失败」，怎么用证据链证明是 LB 掐连接而不是 gRPC bug？（提示：抓 GOAWAY/连接重建时间线 vs LB 空闲阈值，配 GRPC_VERBOSITY=DEBUG 日志，对照审计脚本输出）
+- 服务端收到 too_many_pings 一定会断吗？有没有更温和的处置？（提示：gRPC 规范是回 GOAWAY 并可携带数据；可在服务端调大容忍/开 permit，客户端退避升级配置，靠灰度灰环境验证）

@@ -1,7 +1,7 @@
 ---
-title: "[Q7226] 一个 NaN 让整列均值变 NaN：nanmean 也不是万能"
+title: [Q7226] 一个 NaN 让整列均值变 NaN：nanmean 也不是万能
 date: 2026-11-24
-categories: [Python数据分析工程化]
+categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -15,8 +15,8 @@ type: 面试题
 **问**：`np.mean([1.0, 2.0, np.nan])` 返回 nan，换 `np.nanmean` 得到 1.5。可某天整列都是 NaN，`np.nanmean` 返回 nan 并打了 `RuntimeWarning: Mean of empty slice`，而告警被 `-W ignore` 吞了，报表直接出现空值。NaN 到底该怎么处理？
 
 **答**：
-- **结论**：NumPy 的归约默认**传播 NaN**（`mean`/`sum`/`std` 都是），因为 NaN 表示"未知"，未知参与运算结果仍是未知；`nanmean`/`nansum` 跳过 NaN，但**全 NaN 时有效元素个数为 0**：`nanmean` 返回 nan 并触发 `RuntimeWarning: Mean of empty slice`，`nansum` 返回 `0.0`（更危险）。pandas 的 `mean()` 默认 `skipna=True`，全 NaN 返回 nan 且不报警。
-- **取舍**：跳过 NaN 让局部缺失不影响整体，但**分母变小**（1.5 是 2 个样本的均值，不是 3 个），在"缺失本身有信息"的场景（未评分用户、未激活设备）会高估。`nansum` 返回 0 会把"无数据"伪装成"零"。缺失率超阈值时应该**拒绝出数**而不是静默跳过。
+- **结论**：NumPy 的归约默认**传播 NaN**（`mean`/`sum`/`std` 都是），因为 NaN 表示「未知」，未知参与运算结果仍是未知；`nanmean`/`nansum` 跳过 NaN，但**全 NaN 时有效元素个数为 0**：`nanmean` 返回 nan 并触发 `RuntimeWarning: Mean of empty slice`，`nansum` 返回 `0.0`（更危险）。pandas 的 `mean()` 默认 `skipna=True`，全 NaN 返回 nan 且不报警。
+- **取舍**：跳过 NaN 让局部缺失不影响整体，但**分母变小**（1.5 是 2 个样本的均值，不是 3 个），在「缺失本身有信息」的场景（未评分用户、未激活设备）会高估。`nansum` 返回 0 会把「无数据」伪装成「零」。缺失率超阈值时应该**拒绝出数**而不是静默跳过。
 - **实战**：① 先算 `missing_rate`，超阈值直接 raise 或打标；② `warnings.catch_warnings` + `simplefilter("error")` 把警告升级为异常；③ 需要明确分母时写 `nansum(x) / count_valid(x)` 并处理 0 分母；④ pandas 聚合用 `min_count=1`，让全 NaN 组返回 NaN 而不是 0。
 
 ```python
@@ -81,7 +81,18 @@ if __name__ == "__main__":
 ```
 
 **追问一**：为什么 `np.nansum([nan, nan])` 返回 0.0 比返回 nan 更危险？
-→ 解析：0 是合法值，下游求均值、求和、同比时无法区分"和为 0"与"全缺失"，会算出 0 均值、0 增长，且不触发任何告警。统计口径上"无数据"必须显式传播为缺失，让报表显示"暂无数据"。
+→ 解析：0 是合法值，下游求均值、求和、同比时无法区分「和为 0」与「全缺失」，会算出 0 均值、0 增长，且不触发任何告警。统计口径上「无数据」必须显式传播为缺失，让报表显示「暂无数据」。
 
 **追问二**：pandas 的 `mean(skipna=False)` 和 numpy 的 `nanmean` 有什么区别？
-→ 解析：`skipna=False` 遇到 NaN 直接返回 nan（与 `np.mean` 一致），`skipna=True`（默认）跳过；`nanmean` 是"永远跳过"，没有开关。要精确控制就用 pandas 的 `skipna`，或在 numpy 侧自己算分子分母。
+→ 解析：`skipna=False` 遇到 NaN 直接返回 nan(与 `np.mean` 一致)，`skipna=True`（默认）跳过；`nanmean` 是「永远跳过」，没有开关。要精确控制就用 pandas 的 `skipna`，或在 numpy 侧自己算分子分母。
+
+## 背诵要点
+
+- np.mean/sum/std 默认传播 NaN；nanmean/nansum 跳过，但全 NaN 时 nanmean 返回 nan 并告警 Mean of empty slice，nansum 返回 0.0 更危险。
+- 跳过 NaN 会缩小分母（1.5 是 2 个样本的均值），缺失本身有信息时会高估；nansum 的 0 把「无数据」伪装成「零」。
+- 先算 missing_rate 超阈值拒绝出数，warnings 升级为异常，pandas 聚合用 min_count=1。
+
+## 复盘追问
+
+- 为什么一个 NaN 会让 np.mean 整列变 nan，而 nanmean 又给出 1.5？
+- 报表出数前如何用缺失率闸门拦住「全 NaN 却静默出 0」？

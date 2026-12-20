@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q346 · Parquet 格式的优势
 
-> 难度:★★★ | 标签:parquet, 存储
+> 难度：★★★ | 标签：parquet, 存储
 
-**问**:为什么数仓和分析场景偏爱 Parquet 而不是 CSV?列出关键技术优势。
+**问**：为什么数仓和分析场景偏爱 Parquet 而不是 CSV?列出关键技术优势。
 
-**答**:Parquet 是列式存储 + 自描述 schema 的二进制格式。优势:①列式读取,查几列只解压几列,配合谓词下推和 row group 统计信息可跳过无关数据块;②内置压缩(通常比 CSV 小 5-10 倍)与编码(RLE/dictionary);③保留类型信息(int64/datetime/decimal),不存在 CSV 的类型解析歧义;④生态通用,Spark/DuckDB/Polars/pandas 直接读写。工程建议:分析型中间数据一律 parquet,CSV 只留给对外交付;大表按分区键(如 date)写分区目录。
+**答**：Parquet 是列式存储 + 自描述 schema 的二进制格式。优势：①列式读取，查几列只解压几列，配合谓词下推和 row group 统计信息可跳过无关数据块；②内置压缩（通常比 CSV 小 5-10 倍）与编码(RLE/dictionary);③保留类型信息(int64/datetime/decimal),不存在 CSV 的类型解析歧义；④生态通用，Spark/DuckDB/Polars/pandas 直接读写。工程建议：分析型中间数据一律 parquet,CSV 只留给对外交付；大表按分区键（如 date）写分区目录。
 
 ```python
 # file: code/05_数据分析与工程化/q346_parquet_advantage.py
@@ -43,10 +43,10 @@ if __name__ == "__main__":
         os.remove("demo.csv")
 ```
 
-**追问**:
-- 谓词下推在 Parquet 里怎么生效?——row group 统计信息(min/max)让引擎跳过整块数据;按 date 分区 + 排序写入能放大这个收益。
-- 小文件问题怎么治理?——定时 compaction 合并,写入按分区攒批;小文件会让元数据与调度开销爆炸。
-- CSV 转 Parquet 要注意什么?——显式指定 schema(避免类型推断歧义)、处理空值表示、压缩选 snappy(均衡)或 zstd(更小)。
+**追问**：
+- 谓词下推在 Parquet 里怎么生效？row group 统计信息(min/max)让引擎跳过整块数据；按 date 分区 + 排序写入能放大这个收益。
+- 小文件问题怎么治理？定时 compaction 合并，写入按分区攒批；小文件会让元数据与调度开销爆炸。
+- CSV 转 Parquet 要注意什么？显式指定 schema(避免类型推断歧义)、处理空值表示、压缩选 snappy(均衡)或 zstd(更小)。
 
 ```mermaid
 flowchart LR
@@ -58,3 +58,14 @@ flowchart LR
 ```
 
 ---
+
+## 背诵要点
+
+- Parquet = 列式存储 + 自描述 schema 的二进制格式：列裁剪（查几列只解压几列）、谓词下推 + row group min/max 统计跳过无关数据块、内置压缩（比 CSV 小 5-10 倍，RLE/dictionary 编码）。
+- 保留类型信息（int64/datetime/decimal）无 CSV 类型解析歧义；生态通用（Spark/DuckDB/Polars/pandas 直接读写）。
+- 工程建议：分析型中间数据一律 parquet、CSV 只留给对外交付；大表按分区键（如 date）写分区目录放大 pruning 收益；小文件定时 compaction 治理。
+
+## 复盘追问
+
+- 谓词下推在 Parquet 里怎么生效？（row group 统计信息 min/max 让引擎跳过整块数据；按 date 分区 + 排序写入放大收益）
+- CSV 转 Parquet 要注意什么？（显式指定 schema 防类型推断歧义、处理空值表示、压缩选 snappy(均衡)或 zstd(更小)）

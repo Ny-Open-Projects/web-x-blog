@@ -16,9 +16,9 @@ type: 面试题
 
 **结论**：`__slots__` 会阻止 Python 为实例创建 `__dict__`，同时默认也不会创建 `__weakref__` 槽位。影响面有三处：(1) 默认 pickle 协议走 `__dict__`/`__reduce_ex__` 时拿不到实例状态，抛 `AttributeError` 或静默丢状态；(2) `weakref.ref(obj)` 抛 `TypeError: cannot create weak reference to ... object`；(3) 任何依赖 `vars(obj)`、`obj.__dict__` 的调试/序列化/ORM 代码全部失效。
 
-**取舍**：修复方式按需求分层——需要弱引用就加 `"__weakref__"` 槽；需要 pickle 就实现 `__getstate__`/`__setstate__` 或用 `copyreg` 注册；两者都要就在 slots 里显式声明。省内存的收益仍在（实例从"对象头+__dict__"变成紧凑槽位数组），但不能把 slots 当纯优化无脑加。
+**取舍**：修复方式按需求分层，需要弱引用就加 `"__weakref__"` 槽；需要 pickle 就实现 `__getstate__`/`__setstate__` 或用 `copyreg` 注册；两者都要就在 slots 里显式声明。省内存的收益仍在（实例从「对象头+__dict__」变成紧凑槽位数组），但不能把 slots 当纯优化无脑加。
 
-**实战**：事故的根因几乎都是"类定义者"和"使用者"不是同一批人：加 slots 的人只跑了单元测试，而 pickle 落盘和弱引用缓存在集成链路里。上线前用 `hasattr(cls, '__getstate__')` 与 `weakref.ref(cls())` 做契约测试；dataclass(slots=True)（3.10+）同样有这两个坑，且 3.11 前 dataclass slots=True 会重新创建类导致 `super()` 语义变化。
+**实战**：事故的根因几乎都是「类定义者」和「使用者」不是同一批人：加 slots 的人只跑了单元测试，而 pickle 落盘和弱引用缓存在集成链路里。上线前用 `hasattr(cls, '__getstate__')` 与 `weakref.ref(cls())` 做契约测试；dataclass(slots=True)（3.10+）同样有这两个坑，且 3.11 前 dataclass slots=True 会重新创建类导致 `super()` 语义变化。
 
 ```python
 import pickle, weakref
@@ -56,13 +56,13 @@ print("Fixed weakref ->", r().x)
 ```
 
 **追问 1**：为什么 slots 类在 `copyreg` 或 `__reduce__` 缺席时，protocol 2+ 有时又能 pickle 成功？
-答：protocol 2 引入的 `__reduce_ex__` 会尝试走 `copyreg.__newobj__` + `__getstate__` 路径；slots 类没有 `__getstate__` 时 Python 3.11+ 内置了一个基于 slots 的默认 `__getstate__`（返回 `(None, slots_dict)`），所以新版本能 pickle 但旧版本（3.10 及更早）会失败——这是跨版本兼容事故的高发点。
+答：protocol 2 引入的 `__reduce_ex__` 会尝试走 `copyreg.__newobj__` + `__getstate__` 路径；slots 类没有 `__getstate__` 时 Python 3.11+ 内置了一个基于 slots 的默认 `__getstate__`（返回 `(None, slots_dict)`），所以新版本能 pickle 但旧版本（3.10 及更早）会失败，这是跨版本兼容事故的高发点。
 
 **追问 2**：slots 继承链上父类没有 slots 会发生什么？
 答：父类没有 `__slots__` 时父实例仍带 `__dict__`，子类 slots 白加，内存不降反升（多了槽位+dict 两份）；多继承两个都有非空 slots 的类会抛 `TypeError: multiple bases have instance lay-out conflict`。
 
 **追问 3**：为什么 slots 类不能给实例动态加属性？
-答：属性访问走描述符协议，slots 成员在类上表现为 `member_descriptor`，类里没有对应的 `__dict__` 存放新名字，赋值触发 `AttributeError`——除非 slots 里显式放进 `__dict__`。
+答：属性访问走描述符协议，slots 成员在类上表现为 `member_descriptor`，类里没有对应的 `__dict__` 存放新名字，赋值触发 `AttributeError`，除非 slots 里显式放进 `__dict__`。
 
 ## 背诵要点
 
@@ -72,5 +72,5 @@ print("Fixed weakref ->", r().x)
 
 ## 复盘追问
 
-- 如果线上已落盘大量旧版本 pickle 数据，slots 升级后如何做数据迁移与灰度？(提示：copyreg 映射旧类路径 + 双读)
-- slots 省下的内存如何量化验证？实例数多大时收益才显著？(提示：sys.getsizeof + 逐字段对比)
+- 如果线上已落盘大量旧版本 pickle 数据，slots 升级后如何做数据迁移与灰度？（提示：copyreg 映射旧类路径 + 双读）
+- slots 省下的内存如何量化验证？实例数多大时收益才显著？（提示：sys.getsizeof + 逐字段对比）

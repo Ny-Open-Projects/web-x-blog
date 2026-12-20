@@ -1,7 +1,7 @@
 ---
-title: "[Q7216] read_csv 的 low_memory：同一列为什么一半是 int 一半是 str"
+title: [Q7216] read_csv 的 low_memory：同一列为什么一半是 int 一半是 str
 date: 2026-11-23
-categories: [Python数据分析工程化]
+categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -15,9 +15,9 @@ type: 面试题
 **问**：一个 800MB 的 CSV，`user_id` 列前 60 万行都是纯数字，后面混进了几个 `"N/A"`。用 `pd.read_csv` 读完，这一列变成 `object`，求和变成字符串拼接，排序结果是 `"10" < "9"`。代码没改过，为什么以前是 int？`low_memory=False` 就能解决吗？
 
 **答**：
-- **结论**：`read_csv` 默认 `low_memory=True`，按块读入并**逐块推断 dtype**，最后合并。前一块全是数字 → 推断 `int64`；后面的块出现 `"N/A"` → 推断 `object`；合并时为了兼容取 `object`，整列退化成字符串。`low_memory=False` 会**一次性读全量再推断**，能减少"块间不一致"，但**不能把脏值变成数字**——它只会让整列稳定地变成 object（或按 `na_values` 转成 NaN + float）。
+- **结论**：`read_csv` 默认 `low_memory=True`，按块读入并**逐块推断 dtype**，最后合并。前一块全是数字 → 推断 `int64`；后面的块出现 `"N/A"` → 推断 `object`；合并时为了兼容取 `object`，整列退化成字符串。`low_memory=False` 会**一次性读全量再推断**，能减少「块间不一致」，但**不能把脏值变成数字**：它只会让整列稳定地变成 object(或按 `na_values` 转成 NaN + float)。
 - **取舍**：`low_memory=False` 内存峰值高（整表 + 推断缓冲），大文件可能 OOM；`low_memory=True` 省内存但 dtype 可能漂移。正确做法是**显式声明 `dtype`**、用 `na_values` 指定缺失标记、`usecols` 只读需要的列；对超大文件用 `chunksize` 自己控制每块的类型与合并。
-- **实战**：① 关键列（ID、金额、时间）永远显式 `dtype={'user_id': 'Int64'}`，别依赖推断；② `na_values=['N/A', '', 'NULL', '-']` 把脏值统一成缺失，再决定填充/丢弃；③ 读完后断言 `df.dtypes` 与预期一致，作为数据入口门禁；④ 分块读时每块都套同一套 dtype 与转换函数，避免"块间 schema 漂移"。
+- **实战**：① 关键列（ID、金额、时间）永远显式 `dtype={'user_id': 'Int64'}`，别依赖推断；② `na_values=['N/A', '', 'NULL', '-']` 把脏值统一成缺失，再决定填充/丢弃；③ 读完后断言 `df.dtypes` 与预期一致，作为数据入口门禁；④ 分块读时每块都套同一套 dtype 与转换函数，避免「块间 schema 漂移」。
 
 ```python
 """模拟 read_csv 的分块 dtype 推断与合并规则。"""
@@ -83,3 +83,14 @@ if __name__ == "__main__":
 
 **追问二**：`dtype='Int64'` 和 `dtype='int64'` 有什么区别？
 → 解析：小写 `int64` 是 numpy 的定长整数，**不能表示缺失值**，遇到 NaN 会被强制升成 float；大写 `Int64` 是 pandas 的可空整数扩展类型，用 `pd.NA` 表示缺失，保留整数语义。ID 列有缺失时要用 `Int64`，否则会变成 `1.0` 这种浮点 ID。
+
+## 背诵要点
+
+- low_memory=True 分块逐块推断 dtype 再合并，数字块遇脏值块取 object 整列退化为字符串，求和变拼接、排序成字典序。
+- low_memory=False 一次读全量只让类型稳定变 object(或按 na_values 转 NaN+float)，不能把脏值变数字，且内存峰值高易 OOM。
+- 关键列显式 dtype、na_values 统一缺失标记、读完断言 dtypes 作数据入口门禁；含缺失的整数 ID 用可空 Int64。
+
+## 复盘追问
+
+- 分块读取时列 dtype 为什么会「块间漂移」，合并规则是怎样的？
+- ID 列含缺失时为何必须用可空整数，而不能用 numpy 定长整数？

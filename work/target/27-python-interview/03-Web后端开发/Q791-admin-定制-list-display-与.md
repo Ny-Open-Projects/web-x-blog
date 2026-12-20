@@ -1,18 +1,18 @@
 ---
-title: [Q791] admin 定制:list_display 与 action
+title: [Q791] admin 定制：list_display 与 action
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q791 · admin 定制:list_display 与 action
+### Q791 · admin 定制：list_display 与 action
 
-> 难度:★★☆☆ | 标签:Django, admin
+> 难度：★★☆☆ | 标签：Django, admin
 
-**问**:admin 列表要显示计算列、加搜索、批量操作,怎么定制?
+**问**：admin 列表要显示计算列、加搜索、批量操作，怎么定制？
 
-**答**:ModelAdmin 三件套:`list_display` 自定义列(模型方法或 ModelAdmin 方法,注意 list_select_related 防 N+1)、`search_fields`/`list_filter` 检索、`actions` 批量动作(标准签名 `(modeladmin, request, queryset)`,配 @admin.action 装饰器给描述与权限)。进阶:inlines 内联编辑关联对象、readonly_fields 保护关键字段、自定义 AdminSite 做多 admin 站点。admin 是内部工具,但**权限与审计同样不能少**,敏感数据的导出动作要走日志。
+**答**：ModelAdmin 三件套：`list_display` 自定义列（模型方法或 ModelAdmin 方法，注意 list_select_related 防 N+1）、`search_fields`/`list_filter` 检索、`actions` 批量动作(标准签名 `(modeladmin, request, queryset)`,配 @admin.action 装饰器给描述与权限)。进阶：inlines 内联编辑关联对象、readonly_fields 保护关键字段、自定义 AdminSite 做多 admin 站点。admin 是内部工具，但**权限与审计同样不能少**,敏感数据的导出动作要走日志。
 
 ```python
 # file: code/03_Web后端开发/q791_admin_custom.py
@@ -70,6 +70,19 @@ print("action 生效:", Book.objects.get().price == 0)
 print("列表列:", BookAdmin.list_display)
 ```
 
-**追问**:
-- list_display 自定义方法怎么加排序?——方法上设 admin.display(description=..., ordering="price") 指定可排序依据。
-- admin 里怎么防误操作?——关键动作用 confirm 表单、has_delete_permission 关掉删除、重要模型 readonly。
+**追问**：
+- list_display 自定义方法怎么加排序？方法上设 admin.display(description=..., ordering="price") 指定可排序依据。
+- admin 里怎么防误操作？关键动作用 confirm 表单、has_delete_permission 关掉删除、重要模型 readonly。
+
+## 背诵要点
+
+- `list_display`、`search_fields`/`list_filter`、`actions`（`(modeladmin, request, queryset)`，配 @admin.action）。
+- 进阶：inlines 内联编辑关联对象、readonly_fields 保护关键字段、自定义 AdminSite 做多 admin 站点；list_display 自定义方法用 admin.display(description=..., ordering="price") 加排序。
+- admin 是内部工具但**权限与审计同样不能少**,敏感数据导出动作要走日志；防误操作：关键动作用 confirm 表单、has_delete_permission 关掉删除、重要模型 readonly。
+
+## 复盘追问
+
+- list_display 自定义方法怎么加排序？
+  提示：方法上设 admin.display(description=..., ordering="price") 指定可排序依据。
+- admin 里怎么防误操作？
+  提示：关键动作用 confirm 表单、has_delete_permission 关掉删除、重要模型 readonly。

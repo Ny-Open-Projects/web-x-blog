@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q125 · QuerySet 惰性与 N+1 优化
 
-> 难度:★★★ | 标签:Django, ORM 性能
+> 难度：★★★ | 标签：Django, ORM 性能
 
-**问**:QuerySet 是懒加载的吗?如何解决模板中遍历外键导致的 N+1 问题?
+**问**：QuerySet 是懒加载的吗？如何解决模板中遍历外键导致的 N+1 问题？
 
-**答**:QuerySet 创建时不发 SQL,在迭代、切片、len()/list() 等"求值"时才查询,且结果有缓存(同一 queryset 二次迭代不再查库)。N+1 指循环访问外键字段时每行触发一次额外查询:`select_related('author')` 用 SQL JOIN 一次取回外键/一对一关联,`prefetch_related('tags')` 对多对多/反向关系分两条查询后在 Python 层拼装;`only/defer` 控制列加载,`exists/count` 替代无谓的全量取回。
+**答**：QuerySet 创建时不发 SQL,在迭代、切片、len()/list() 等「求值」时才查询，且结果有缓存（同一 queryset 二次迭代不再查库）。N+1 指循环访问外键字段时每行触发一次额外查询：`select_related('author')` 用 SQL JOIN 一次取回外键/一对一关联，`prefetch_related('tags')` 对多对多/反向关系分两条查询后在 Python 层拼装；`only/defer` 控制列加载，`exists/count` 替代无谓的全量取回。
 
 ```python
 # file: code/03_Web后端开发/q125_queryset_nplus1.py
@@ -90,7 +90,20 @@ print(good_select_related(), "SQL 条数:", QueryStats.count)    # 1 条
 print(good_prefetch_related(), "SQL 条数:", QueryStats.count)  # 2 条
 ```
 
-**追问**:
-- prefetch_related 的 Prefetch 对象有什么用?——自定义子查询与过滤:`Prefetch('tags', queryset=Tag.objects.filter(active=True))`,避免取回无用关联。
-- select_related 能接多深?——跨多级外键 `select_related('a__b__c')` 一次 JOIN 取回;JOIN 过多会让单查询变慢,按访问路径权衡。
-- 怎么在开发期发现 N+1?——`connection.queries` 计数、django-debug-toolbar、nplusone 检测库;测试断言查询次数是更硬的防线。
+**追问**：
+- prefetch_related 的 Prefetch 对象有什么用？自定义子查询与过滤：`Prefetch('tags', queryset=Tag.objects.filter(active=True))`,避免取回无用关联。
+- select_related 能接多深？跨多级外键 `select_related('a__b__c')` 一次 JOIN 取回；JOIN 过多会让单查询变慢，按访问路径权衡。
+- 怎么在开发期发现 N+1?`connection.queries` 计数、django-debug-toolbar、nplusone 检测库；测试断言查询次数是更硬的防线。
+
+## 背诵要点
+
+- QuerySet 创建时不发 SQL,迭代、切片、`len()/list()` 等求值时才查询，且结果有缓存（同一 queryset 二次迭代不再查库）。
+- N+1 治理：`select_related('author')` 用 SQL JOIN 一次取回外键/一对一(可跨多级 `a__b__c`),`prefetch_related('tags')` 对多对多/反向关系分两条查询后在 Python 层拼装（N=3 时 1+N=4 条 → 1 条或 2 条）。
+- 辅助手段：`only/defer` 控制列加载，`exists/count` 替代全量取回，`Prefetch('tags', queryset=...)` 自定义子查询过滤；开发期用 `connection.queries`/django-debug-toolbar/测试断言查询次数发现 N+1。
+
+## 复盘追问
+
+- prefetch 后再对关联做 filter 为什么会破坏优化？
+  提示：`b.tags.filter(...)` 产生新查询，应把过滤写进 Prefetch 的 queryset。
+- select_related JOIN 级数过多有什么代价？
+  提示：单查询变慢、笛卡尔膨胀风险；按实际访问路径权衡取几级。

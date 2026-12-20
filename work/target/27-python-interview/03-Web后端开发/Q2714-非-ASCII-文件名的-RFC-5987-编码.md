@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2714 · 非 ASCII 文件名的 RFC 5987 编码
 
-> 难度:★★★☆ | 标签:Content-Disposition, 编码, 下载
+> 难度：★★★☆ | 标签：Content-Disposition, 编码， 下载
 
-**问**:下载中文文件名的文件,浏览器显示乱码或下划线,Content-Disposition 该怎么写?
+**问**：下载中文文件名的文件，浏览器显示乱码或下划线，Content-Disposition 该怎么写？
 
-**答**:filename 头参数最早只支持 ASCII,非 ASCII 必须用 RFC 5987 的 filename* 扩展:`filename*=UTF-8''%E5%AD%A3%E5%BA%A6.pdf`,格式是 charset 后接两个单引号再接百分号编码,空格斜杠引号都不进 safe。兼容写法是两个都给:filename 填 ASCII 兜底名给老客户端,filename* 给现代浏览器,后者优先解析。三条安全纪律:CR/LF 出现在文件名里直接拒绝,防头注入;引号与反斜杠也走 filename* 路径,不塞进引号串;解析端优先 filename*、回退 filename,并按声明的 charset 解码。生成与解析要成对实现并做往返测试,只测生成不测解析的文件名功能一定在某个浏览器上翻车。
+**答**：filename 头参数最早只支持 ASCII,非 ASCII 必须用 RFC 5987 的 filename* 扩展：`filename*=UTF-8''%E5%AD%A3%E5%BA%A6.pdf`,格式是 charset 后接两个单引号再接百分号编码，空格斜杠引号都不进 safe。兼容写法是两个都给：filename 填 ASCII 兜底名给老客户端，filename* 给现代浏览器，后者优先解析。三条安全纪律：CR/LF 出现在文件名里直接拒绝，防头注入；引号与反斜杠也走 filename* 路径，不塞进引号串；解析端优先 filename*、回退 filename,并按声明的 charset 解码。生成与解析要成对实现并做往返测试，只测生成不测解析的文件名功能一定在某个浏览器上翻车。
 
 ```python
 # file: code/03_Web后端开发/q2714_rfc5987_filename.py
@@ -61,6 +61,17 @@ except ValueError as e:
     print("头注入拒绝:", e)
 ```
 
-**追问**:
-- 为什么不用 RFC 2047 的 =?UTF-8?= 形式?——那是邮件标题语法,浏览器对它在 Content-Disposition 里的支持混乱,5987 是唯一跨浏览器一致的方案。
-- filename* 与 filename 同时存在时以谁为准?——现代浏览器以 filename* 为准,fallback 只给不认识 5987 的老客户端,两者内容可以不同。
+**追问**：
+- 为什么不用 RFC 2047 的 =?UTF-8?= 形式？那是邮件标题语法，浏览器对它在 Content-Disposition 里的支持混乱，5987 是唯一跨浏览器一致的方案。
+- filename* 与 filename 同时存在时以谁为准？现代浏览器以 filename* 为准，fallback 只给不认识 5987 的老客户端，两者内容可以不同。
+
+## 背诵要点
+
+- 非 ASCII 文件名用 filename*=UTF-8''百分号编码，charset 后接两个单引号，空格斜杠引号都不进 safe。
+- 兼容写法两个都给：filename 填 ASCII 兜底名，filename* 给现代浏览器且后者优先；CR/LF 直接拒绝防头注入。
+- 解析端优先 filename* 回退 filename 并按声明 charset 解码；生成与解析要成对实现并做往返测试。
+
+## 复盘追问
+
+- 文件名含 CRLF 为什么必须在生成阶段拒绝，而不是留给浏览器过滤？
+- 只给 filename* 不给 ASCII 兜底名，不认识 5987 的老客户端会看到什么？

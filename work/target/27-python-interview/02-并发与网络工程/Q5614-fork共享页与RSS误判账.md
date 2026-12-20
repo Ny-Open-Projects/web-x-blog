@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q5614 · fork 共享页与 RSS 误判容量账
 
-> 难度:★★★★★ | 标签:容量规划, fork, 内存观测
+> 难度：★★★★★ | 标签：容量规划， fork, 内存观测
 
-**问**:pre-fork 模型下父进程 2GB，起 16 个 worker 后监控上 RSS 总和 32GB，告警内存翻倍；但 K8s Pod 的 OOM 却按 4GB limit 没触发。到底占了多少内存？RSS、PSS、USS 各在算什么，容量该按哪个估？
+**问**：pre-fork 模型下父进程 2GB，起 16 个 worker 后监控上 RSS 总和 32GB，告警内存翻倍；但 K8s Pod 的 OOM 却按 4GB limit 没触发。到底占了多少内存？RSS、PSS、USS 各在算什么，容量该按哪个估？
 
-**答**:结论：fork 的 COW（写时复制）让子进程与父进程**共享物理页**：RSS 是"每个进程看到的虚拟映射量"，共享页被**每个进程重复计入**，16 个 worker 的 RSS 求和把同一份 2GB 算了 17 遍——纯观测误判。内核真实消耗看 **PSS（按共享比例分摊）**：某页被 N 进程共享则各计 1/N，PSS 求和≈物理真实占用；**USS（独占内存）** 是子进程真实新增的部分。容量规划公式：`峰值物理内存 ≈ 父进程 RSS + Σ(每 worker 的 USS)`，而 COW 的动态性在于：Python 对象一被写入（refcount 变更也算写！）就触发页复制，**引用计数让几乎所有 Python 对象页随时间被逐页"写脏"**，`gc.freeze()`（把现存对象标记为不朽、跳过 refcount 写）能把导入后的常驻对象保住共享——这就是 pre-fork 服务"先 import、再 freeze、后 fork"套路（对照 Q413/Q5013 immortal objects）的原理。观测落地：macOS 用 `footprint`/vmmap，Linux 读 `/proc/[pid]/smaps_rollup` 的 Pss/Private_*。注意容器 OOM 按 cgroup 的**物理页**算，与 RSS 求和无关——所以"RSS 告警翻倍"多半是监控口径错误，先修观测再谈扩容。
+**答**：结论：fork 的 COW(写时复制)让子进程与父进程**共享物理页**：RSS 是「每个进程看到的虚拟映射量」，共享页被**每个进程重复计入**，16 个 worker 的 RSS 求和把同一份 2GB 算了 17 遍，纯观测误判。内核真实消耗看 **PSS(按共享比例分摊)**：某页被 N 进程共享则各计 1/N，PSS 求和≈物理真实占用；**USS(独占内存)** 是子进程真实新增的部分。容量规划公式：`峰值物理内存 ≈ 父进程 RSS + Σ(每 worker 的 USS)`，而 COW 的动态性在于：Python 对象一被写入（refcount 变更也算写！）就触发页复制，**引用计数让几乎所有 Python 对象页随时间被逐页「写脏」**，`gc.freeze()`（把现存对象标记为不朽、跳过 refcount 写）能把导入后的常驻对象保住共享，这就是 pre-fork 服务「先 import、再 freeze、后 fork」套路（对照 Q413/Q5013 immortal objects）的原理。观测落地：macOS 用 `footprint`/vmmap，Linux 读 `/proc/[pid]/smaps_rollup` 的 Pss/Private_*。注意容器 OOM 按 cgroup 的**物理页**算，与 RSS 求和无关，所以「RSS 告警翻倍」多半是监控口径错误，先修观测再谈扩容。
 
 ```python
 import os, sys, subprocess, textwrap
@@ -63,14 +63,13 @@ print("      gc.freeze()（导入后调用）可冻结这些对象保住共享�
 print("gc.freeze 存在:", hasattr(__import__("gc"), "freeze"))
 ```
 
-**追问一层**:为什么"引用计数也算写"？`gc.freeze()` 之后又 import 了新模块、新建了对象，共享率会怎么变？
-**追二层**:RSS/PSS/USS 三者在容器 limit、HPA 弹性、告警阈值三个场景各应该用哪个？为什么 `multiprocessing` 的 spawn 模式下 PSS≈RSS（共享消失，引 Q5535）？
+**追问一层**：为什么「引用计数也算写」？`gc.freeze()` 之后又 import 了新模块、新建了对象，共享率会怎么变？
+**追二层**：RSS/PSS/USS 三者在容器 limit、HPA 弹性、告警阈值三个场景各应该用哪个？为什么 `multiprocessing` 的 spawn 模式下 PSS≈RSS(共享消失，引 Q5535)？
 
-**背诵要点**
-- fork COW：RSS 每进程重复计入共享页，求和是观测误判；物理真实占用看 PSS（分摊）与 USS（独占）。
-- 容量公式 ≈ 父 RSS + Σ(每 worker USS)；Python refcount 是写操作，对象页会逐页被复制。
-- "先 import → gc.freeze() → 后 fork"保住共享；容器 OOM 按 cgroup 物理页计，与 RSS 求和无关。
-
-**复盘追问**
+## 背诵要点
+- fork COW：RSS 每进程重复计入共享页，求和是观测误判；物理真实占用看 PSS(分摊)与 USS(独占)。
+- 容量公式 ≈ 父 RSS + Σ（每 worker USS）；Python refcount 是写操作，对象页会逐页被复制。
+- 「先 import → gc.freeze() → 后 fork」保住共享；容器 OOM 按 cgroup 物理页计，与 RSS 求和无关。
+## 复盘追问
 - 监控已按 RSS 求和跑了两年才在容量评审翻车，观测口径怎么一次性修正？提示：采集端直接读 smaps_rollup Pss，或用 cgroup 级 memory.current。
-- gc.freeze 后内存共享率仍持续下降，怎么定位"谁在写脏页"？提示：/proc/pid/pagemap 差分或 psutil shared_memory 趋势，常见是模块级缓存在 fork 后被写。
+- gc.freeze 后内存共享率仍持续下降，怎么定位「谁在写脏页」？提示：/proc/pid/pagemap 差分或 psutil shared_memory 趋势，常见是模块级缓存在 fork 后被写。

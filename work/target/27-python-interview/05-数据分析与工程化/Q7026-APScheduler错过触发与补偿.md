@@ -6,18 +6,18 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q7026 · 定时任务的 misfire：服务重启错过整点任务，coalesce/max_instances 怎么配？
+### Q7026 · APScheduler 错过触发与补偿
 
-> 难度:★★★ | 标签:APScheduler, 定时任务, 可靠性
+> 难度：★★★ | 标签：APScheduler, 定时任务， 可靠性
 
-**问**：APScheduler 的 cron 任务每 5 分钟跑一次，应用滚动发布时任务偶发"整个窗口没跑"或"日志里连续跑了 4 次"。misfire_grace_time、coalesce、max_instances 这三个参数到底控制什么？怎么组合才可靠？
+**问**：APScheduler 的 cron 任务每 5 分钟跑一次，应用滚动发布时任务偶发「整个窗口没跑」或「日志里连续跑了 4 次」。misfire_grace_time、coalesce、max_instances 这三个参数到底控制什么？怎么组合才可靠？
 
-**答**：结论：三个参数对应三种异常。`misfire_grace_time` 控制"错过多久还算数"——调度器停摆/重启后，原定触发点已过，若在宽限期内会补跑一次，超期则放弃；`coalesce=True` 把"积压的多次错过的触发"合并成**一次**（防止重启后连环补跑）；`max_instances` 控制同一任务最大并发实例数（默认 1），跑得慢的下轮到达时跳过并记 warning。可靠组合：`misfire_grace_time=60~300 + coalesce=True + max_instances=1`，并把"任务开始时间"记进日志/指标做错过率监控。
+**答**：结论：三个参数对应三种异常。`misfire_grace_time` 控制「错过多久还算数」，调度器停摆/重启后，原定触发点已过，若在宽限期内会补跑一次，超期则放弃；`coalesce=True` 把「积压的多次错过的触发」合并成**一次**（防止重启后连环补跑）；`max_instances` 控制同一任务最大并发实例数（默认 1），跑得慢的下轮到达时跳过并记 warning。可靠组合：`misfire_grace_time=60~300 + coalesce=True + max_instances=1`，并把「任务开始时间」记进日志/指标做错过率监控。
 
 机理与实战：
-- 关键认知：APScheduler 是**进程内调度器**，不持久化跨进程状态（除非配 jobstore），多实例部署会每个实例都跑一份——分布式防重必须外置（DB 唯一约束/advisory lock/分布式锁抢任务），这是它和 Celery beat+worker 架构的本质差异。
-- 发布窗口的取消语义：滚动发布时任务进程被 SIGTERM，正在跑的 job 会怎样？APScheduler 默认等当前 job 跑完（不硬杀），配合优雅停机（先 shutdown scheduler 再关 app）避免任务被腰斩；被腰斩的任务靠"下一轮重跑 + 任务幂等"自愈，而不是靠 grace time。
-- misfire 的边界：grace time 只补"调度器活着但没赶上"的窗口，进程重启期间的错过是补不回来的（除非外置 jobstore 恢复）；所以 grace 不是可靠性方案，只是"容忍秒级调度延迟"的参数。真正的错过补偿要么靠幂等任务的下一轮天然覆盖，要么靠"上次成功时间戳"检查 + 主动补跑逻辑。
+- 关键认知：APScheduler 是**进程内调度器**，不持久化跨进程状态（除非配 jobstore），多实例部署会每个实例都跑一份，分布式防重必须外置（DB 唯一约束/advisory lock/分布式锁抢任务），这是它和 Celery beat+worker 架构的本质差异。
+- 发布窗口的取消语义：滚动发布时任务进程被 SIGTERM，正在跑的 job 会怎样？进程默认行为是直接退出、job 被腰斩；要等它跑完必须自己注册信号处理器，先 scheduler.shutdown(wait=True) 再关 app；被腰斩的任务靠「下一轮重跑 + 任务幂等」自愈，而不是靠 grace time。
+- misfire 的边界：grace time 只补「调度器活着但没赶上」的窗口，进程重启期间的错过是补不回来的（除非外置 jobstore 恢复）；所以 grace 不是可靠性方案，只是「容忍秒级调度延迟」的参数。真正的错过补偿要么靠幂等任务的下一轮天然覆盖，要么靠「上次成功时间戳」检查 + 主动补跑逻辑。
 
 ```python
 # 基线:Python 3.9+ / APScheduler 3.10+ ;缺库降级:纯标准库演示补偿判定逻辑
@@ -66,35 +66,27 @@ def demo_stdlib() -> None:
 
 
 if __name__ == "__main__":
+    demo_stdlib()                     # 错过补偿判定: 积压多次也只补一次(coalesce 思路)
     if HAS_APS:
         sched = make_scheduler()
-        sched.add_job(lambda: print("job fired"), "interval", minutes=5, id="sync_job")
-        sched.start()
-        print("scheduler started with coalesce/max_instances defaults")
-        sched.shutdown(wait=True)
-    else:
-        demo_stdlib()
+        sched.add_job(lambda: None, "interval", minutes=5, id="sync_job")
+        sched.start(paused=True)      # 暂停态启动: 任务完成初始化但不会真的触发
+        job = sched.get_job("sync_job")
+        print(f"APScheduler 任务参数: coalesce={job.coalesce}, max_instances={job.max_instances}, "
+              f"misfire_grace_time={job.misfire_grace_time}")
+        sched.shutdown(wait=False)
 ```
 
 **追问一**：为什么分布式部署下 max_instances=1 不够？
-答：它只管单进程内的并发；3 个实例各自跑各自调度器，同一任务会 3 份并发。跨实例防重必须用外部互斥（PostgreSQL advisory lock / DB 唯一约束的"任务执行记录"），APScheduler 参数完全管不到这一层。
+答：它只管单进程内的并发；3 个实例各自跑各自调度器，同一任务会 3 份并发。跨实例防重必须用外部互斥（PostgreSQL advisory lock / DB 唯一约束的「任务执行记录」），APScheduler 参数完全管不到这一层。
 
 **追问二**：misfire_grace_time 设很大（如 1 小时）行不行？
-答：不推荐。大 grace 的语义是"重启后连环补跑旧触发点"，配合 coalesce 虽只跑一次，但"补跑的是旧周期的任务"可能与"数据已经由人工/其他链路补齐"冲突。工程上 grace 2-5 分钟容忍调度抖动，超过一个周期的落后交给"上次成功时间戳"业务级补偿。
-
-**背诵要点**：
-- misfire_grace_time 容忍调度延迟，coalesce 合并积压触发，max_instances 限单进程并发。
-- APScheduler 是进程内调度器，跨实例防重必须外置（advisory lock/唯一约束）。
-- 真正的错过补偿靠"上次成功时间戳 + 幂等补跑"，grace 不是可靠性方案。
-
-**复盘追问**：
-- 优雅停机时 scheduler.shutdown 与 app teardown 的顺序怎么安排才能不腰斩任务？
-- 如何用"任务开始时间"指标统计错过率并设置告警阈值？
+答：不推荐。大 grace 的语义是「重启后连环补跑旧触发点」，配合 coalesce 虽只跑一次，但「补跑的是旧周期的任务」可能与「数据已经由人工/其他链路补齐」冲突。工程上 grace 2-5 分钟容忍调度抖动，超过一个周期的落后交给「上次成功时间戳」业务级补偿。
 
 ## 背诵要点
 - 三参数一句话：宽限补跑、积压合一、并发限一。
 - 多实例 = 多份调度，外置锁是必须项不是可选项。
-- grace > 1 周期的配置会引入"补跑旧周期"的业务冲突。
+- grace > 1 周期的配置会引入「补跑旧周期」的业务冲突。
 
 ## 复盘追问
 - jobstore 持久化（memory vs sqlalchemy）下重启恢复的触发语义差异？

@@ -1,5 +1,5 @@
 ---
-title: "[Q5094] xml.etree.iterparse 流式原理与全树 OOM 容量账"
+title: [Q5094] xml.etree.iterparse 流式原理与全树 OOM 容量账
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -13,9 +13,9 @@ type: 面试题
 **问**：导入一个 2GB 的 XML 数据文件，`ET.parse` 直接把容器打到 OOM。为什么 ElementTree 会吃这么多内存？`iterparse` 的流式原理是什么，为什么很多人用了 iterparse 还是 OOM？
 
 **答**：
-结论：ElementTree 的 C 实现会把整个文档物化成一棵持久树——每个 Element 是独立 Python 对象（dict 存属性、list 存子节点），2GB 文档树化后内存轻松翻 5-10 倍，且构建完成前无法释放。`iterparse` 的原理是**边解析边回调**：底层 expat 逐块喂字节，每次 `end` 事件把完成的 Element 交给 Python；但根节点仍持有所有子元素的引用——所以只迭代不清理，内存照样线性涨。正确姿势是在拿到每个顶层记录后 `root.clear()`（或 `elem.clear()` 并从 root 中 pop），把引用断掉让 GC 回收。
-取舍：iterparse+clear 得到恒定内存，代价是只能前向遍历、不能回溯父级（clear 后引用失效），且对"记录在深层嵌套"的文档要精确订阅正确 tag。
-实战：大 XML 导入的标准模板是 `for event, elem in ET.iterparse(f, events=("end",)): if elem.tag == RECORD: process; elem.clear()`，并在外层定期 `root.clear()` 兜底；容量指标是"峰值内存与文档大小解耦"。
+结论：ElementTree 的 C 实现会把整个文档物化成一棵持久树，每个 Element 是独立 Python 对象（dict 存属性、list 存子节点），2GB 文档树化后内存轻松翻 5-10 倍，且构建完成前无法释放。`iterparse` 的原理是**边解析边回调**：底层 expat 逐块喂字节，每次 `end` 事件把完成的 Element 交给 Python；但根节点仍持有所有子元素的引用，所以只迭代不清理，内存照样线性涨。正确姿势是在拿到每个顶层记录后 `root.clear()`（或 `elem.clear()` 并从 root 中 pop），把引用断掉让 GC 回收。
+取舍：iterparse+clear 得到恒定内存，代价是只能前向遍历、不能回溯父级（clear 后引用失效），且对「记录在深层嵌套」的文档要精确订阅正确 tag。
+实战：大 XML 导入的标准模板是 `for event, elem in ET.iterparse(f, events=("end",)): if elem.tag == RECORD: process; elem.clear()`，并在外层定期 `root.clear()` 兜底；容量指标是「峰值内存与文档大小解耦」。
 
 ```python
 import os, sys, tempfile
@@ -58,7 +58,7 @@ import itertools
 def tree_size(el):
     return sys.getsizeof(el.tag) + sys.getsizeof(el.attrib) + \
            sys.getsizeof(el) + sum(tree_size(c) for c in el)
-print(f"全树对象账估算 ≈ {tree_size(root)/1e3:.0f} KB（20k 记录，随文档线性涨）")
+print(f"全树对象账估算 ≈ {tree_size(root)/1e3:.0f} KB(20k 记录，随文档线性涨)")
 os.unlink(path)
 
 # 单条记录的树化开销：约 (dict+list+每 Element 对象) 数百字节起步
@@ -75,10 +75,10 @@ print("单 record 元素链 getsizeof ≈", sum(sys.getsizeof(x) for x in (rec, 
 - 追问 3 层：XXE/实体扩展炸弹在流式解析同样存在，expat 默认禁外部实体但内部 entity 放大仍需限制，导入端要加 `defusedxml`（第三方，3.x 全版本可用）。
 
 ## 背诵要点
-1. ET.parse 全树物化，内存约为文档 5-10 倍且构建期不可释放。
-2. iterparse 不等于流式省内存：root 仍持引用，必须处理完 clear + 摘除。
-3. 流式代价是单向遍历，深层嵌套要精确订阅 tag；防御 XXE 用 defusedxml。
+- ET.parse 全树物化，内存约为文档 5-10 倍且构建期不可释放。
+- iterparse 不等于流式省内存：root 仍持引用，必须处理完 clear + 摘除。
+- 流式代价是单向遍历，深层嵌套要精确订阅 tag；防御 XXE 用 defusedxml。
 
 ## 复盘追问
-1. 为什么大 XML 比同样内容的 JSON/JSONL 更容易 OOM？——XML 必须整文档平衡后才能确认结构，JSONL 天然逐行。
-2. 如果业务需要按 id 回溯已处理的记录怎么办？——把需要的字段抽成标量存外部结构（数据库/列数组），不要保留 Element 引用。
+- 为什么大 XML 比同样内容的 JSON/JSONL 更容易 OOM？XML 必须整文档平衡后才能确认结构，JSONL 天然逐行。
+- 如果业务需要按 id 回溯已处理的记录怎么办？把需要的字段抽成标量存外部结构（数据库/列数组），不要保留 Element 引用。

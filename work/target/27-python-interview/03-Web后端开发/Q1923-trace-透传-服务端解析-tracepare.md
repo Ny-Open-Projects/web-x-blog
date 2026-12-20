@@ -1,18 +1,18 @@
 ---
-title: [Q1923] trace 透传: 服务端解析 traceparent 与响应回传
+title: [Q1923] trace 透传： 服务端解析 traceparent 与响应回传
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1923 · trace 透传: 服务端解析 traceparent 与响应回传
+### Q1923 · trace 透传： 服务端解析 traceparent 与响应回传
 
-> 难度:★★★☆ | 标签:链路追踪, W3C
+> 难度：★★★☆ | 标签：链路追踪， W3C
 
-**问**:服务端收到 traceparent 头,标准处理流程是什么?非法头怎么办?
+**问**：服务端收到 traceparent 头，标准处理流程是什么？非法头怎么办？
 
-**答**:W3C Trace Context 的 traceparent 是 version-traceid-spanid-flags 四段十六进制。服务端入口三步:解析校验(版本 00、id 非全零、长度合规);合法则沿用上游 trace id、生成自己的 span id,采样标志继承上游;非法或缺失则重新生成 trace id,采样决策由入口服务作出。兜底链要留:没带 traceparent 但带了 X-Request-ID 时,至少把请求 id 串起来,两者都缺才全新生成——完全丢掉用户侧可关联信息是最差体验。下游透传:构造新的 traceparent(同 trace id、新 span id、采样位)加 X-Request-ID 一并发。响应回传是工程加分项:X-Request-ID 与 X-Trace-Id 写回响应头,用户报障贴一个 id 就能全链路定位。错误处理原则:解析失败不抛错,降级为新生成,追踪永远不能破坏业务。
+**答**：W3C Trace Context 的 traceparent 是 version-traceid-spanid-flags 四段十六进制。服务端入口三步：解析校验（版本 00、id 非全零、长度合规）;合法则沿用上游 trace id、生成自己的 span id,采样标志继承上游；非法或缺失则重新生成 trace id,采样决策由入口服务作出。兜底链要留：没带 traceparent 但带了 X-Request-ID 时，至少把请求 id 串起来，两者都缺才全新生成，完全丢掉用户侧可关联信息是最差体验。下游透传：构造新的 traceparent(同 trace id、新 span id、采样位)加 X-Request-ID 一并发。响应回传是工程加分项：X-Request-ID 与 X-Trace-Id 写回响应头，用户报障贴一个 id 就能全链路定位。错误处理原则：解析失败不抛错，降级为新生成，追踪永远不能破坏业务。
 
 ```python
 # file: code/03_Web后端开发/q1923_trace_server.py
@@ -84,9 +84,9 @@ assert good["sampled"] is True
 print("要点: 非法 traceparent 不抛错而是重新开始一段追踪, 响应回传 id 让用户报障能一键定位")
 ```
 
-**追问**:
-- sampled 位每跳都能改吗?——基于父采样位决策,不可随意翻转,才能保证同一 trace 全链路一致保留。
-- 请求 id 与 trace id 为什么要两个?——请求 id 面向用户报障(短、稳定),trace id 面向系统诊断(规范、可拼接)。
+**追问**：
+- sampled 位每跳都能改吗？基于父采样位决策，不可随意翻转，才能保证同一 trace 全链路一致保留。
+- 请求 id 与 trace id 为什么要两个？请求 id 面向用户报障（短、稳定）,trace id 面向系统诊断（规范、可拼接）。
 
 ```mermaid
 graph LR
@@ -97,3 +97,16 @@ graph LR
     D --> E
     E --> F[响应回传 trace id 供报障]
 ```
+
+## 背诵要点
+
+- W3C Trace Context 的 traceparent 是 version-traceid-spanid-flags 四段十六进制；服务端入口三步：解析校验（版本 00、id 非全零、长度合规）,合法则沿用上游 trace id 并生成自己的 span id,非法或缺失则重新生成、采样决策由入口服务作出
+- 兜底链要留：没带 traceparent 但带 X-Request-ID 时至少把请求 id 串起来，两者都缺才全新生成；下游透传构造新 traceparent(同 trace id、新 span id、采样位)加 X-Request-ID 一并发
+- 响应回传是工程加分项：X-Request-ID 与 X-Trace-Id 写回响应头，用户报障贴一个 id 就能全链路定位；解析失败不抛错降级为新生成，追踪永远不能破坏业务
+
+## 复盘追问
+
+- sampled 位每跳都能改吗？
+  提示： 基于父采样位决策，不可随意翻转，才能保证同一 trace 全链路一致保留
+- 请求 id 与 trace id 为什么要两个？
+  提示： 请求 id 面向用户报障（短、稳定）,trace id 面向系统诊断（规范、可拼接）

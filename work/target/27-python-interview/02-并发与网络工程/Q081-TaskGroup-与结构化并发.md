@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q081 · TaskGroup 与结构化并发
 
-> 难度:★★★★ | 标签:asyncio, TaskGroup, 结构化并发
+> 难度：★★★★ | 标签：asyncio, TaskGroup, 结构化并发
 
-**问**:什么是结构化并发?TaskGroup 相比 gather 好在哪?
+**问**：什么是结构化并发？TaskGroup 相比 gather 好在哪？
 
-**答**:结构化并发要求子任务的生命周期被限定在父作用域内:进入时创建、退出前全部结束,不遗留后台任务。Python 3.11 的 asyncio.TaskGroup 在一个子任务失败时会取消其余所有子任务,最后抛 ExceptionGroup 汇总错误,比 gather 的"部分失败即泄漏或需手动取消"更安全。异常分组用 `except*` 处理。注意 TaskGroup、ExceptionGroup、`except*` 都是 3.11 才引入的(且 `except*` 是语法级特性),demo 必须加版本守卫:低版本打印提示并跳过,用 gather 等价演示,3.11+ 专属代码放字符串按需编译,否则老解释器连语法检查都过不了。
+**答**：结构化并发要求子任务的生命周期被限定在父作用域内：进入时创建、退出前全部结束，不遗留后台任务。Python 3.11 的 asyncio.TaskGroup 在一个子任务失败时会取消其余所有子任务，最后抛 ExceptionGroup 汇总错误，比 gather 的「部分失败即泄漏或需手动取消」更安全。异常分组用 `except*` 处理。注意 TaskGroup、ExceptionGroup、`except*` 都是 3.11 才引入的(且 `except*` 是语法级特性),demo 必须加版本守卫：低版本打印提示并跳过，用 gather 等价演示，3.11+ 专属代码放字符串按需编译，否则老解释器连语法检查都过不了。
 
 ```python
 # file: code/02_并发与网络工程/q081_task_group.py
@@ -67,7 +67,18 @@ if __name__ == "__main__":
         asyncio.run(main_compat())
 ```
 
-**追问**:
-- gather 一个失败时其他任务会怎样?——默认被取消但异常只报第一个(return_exceptions=False);return_exceptions=True 则互相不影响,谁都不会被取消,需要自己善后。
-- except* 和 except 的区别?——except* 按 ExceptionGroup 内异常类型分组匹配,可同时命中多组;普通 except 只捕获第一个。
-- 低版本怎么兼容 TaskGroup?——3.11 起才有;兼容层要么退回 gather+手动取消,要么引入 anyio 的任务组,入口处做版本守卫。
+**追问**：
+- gather 一个失败时其他任务会怎样？默认被取消但异常只报第一个(return_exceptions=False);return_exceptions=True 则互相不影响，谁都不会被取消，需要自己善后。
+- except* 和 except 的区别？except* 按 ExceptionGroup 内异常类型分组匹配，可同时命中多组；普通 except 只捕获第一个。
+- 低版本怎么兼容 TaskGroup?3.11 起才有；兼容层要么退回 gather+手动取消，要么引入 anyio 的任务组，入口处做版本守卫。
+
+## 背诵要点
+
+- 结构化并发要求子任务生命周期限定在父作用域：进入时创建、退出前全部结束；3.11 `asyncio.TaskGroup` 一个子任务失败即取消其余所有，最后抛 ExceptionGroup 汇总。
+- TaskGroup/ExceptionGroup/`except*` 均为 3.11 引入，且 `except*` 是语法级特性，demo 必须加版本守卫：低版本用 gather 等价演示，3.11+ 代码放字符串按需编译。
+- `except*` 按 ExceptionGroup 内异常类型分组匹配，可同时命中多组；普通 except 只捕获第一个。
+
+## 复盘追问
+
+- gather 和 TaskGroup 在「一个失败」时的行为差异？（gather 默认取消其余但只报第一个异常；return_exceptions=True 则互不影响不取消；TaskGroup 取消全部并汇总 ExceptionGroup）
+- 低版本项目怎么用上任务组？（退回 gather+手动取消，或引入 anyio 任务组，入口处版本守卫）

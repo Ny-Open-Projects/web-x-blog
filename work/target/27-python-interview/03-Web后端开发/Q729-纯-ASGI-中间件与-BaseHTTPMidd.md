@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q729 · 纯 ASGI 中间件与 BaseHTTPMiddleware
 
-> 难度:★★★★ | 标签:FastAPI, 中间件, ASGI
+> 难度：★★★★ | 标签：FastAPI, 中间件， ASGI
 
-**问**:自定义中间件该继承 BaseHTTPMiddleware 还是写纯 ASGI 类?各自代价是什么?
+**问**：自定义中间件该继承 BaseHTTPMiddleware 还是写纯 ASGI 类？各自代价是什么？
 
-**答**:BaseHTTPMiddleware 写起来像 async 函数(`dispatch(request, call_next)`),直观但有历史包袱:它把下游包成独立 task,曾带来 contextvars 不下传、后台任务异常难传播、性能开销等问题(新版本已大幅缓解)。纯 ASGI 中间件直接操作 `scope/receive/send`,零包装、行为最透明,适合计时、改响应头、限流这类横切逻辑。原则:**能用纯 ASGI 就用纯 ASGI**,需要读改请求体或复杂分支才考虑 BaseHTTPMiddleware。
+**答**：BaseHTTPMiddleware 写起来像 async 函数(`dispatch(request, call_next)`),直观但有历史包袱：它把下游包成独立 task,曾带来 contextvars 不下传、后台任务异常难传播、性能开销等问题（新版本已大幅缓解）。纯 ASGI 中间件直接操作 `scope/receive/send`,零包装、行为最透明，适合计时、改响应头、限流这类横切逻辑。原则：**能用纯 ASGI 就用纯 ASGI**,需要读改请求体或复杂分支才考虑 BaseHTTPMiddleware。
 
 ```python
 # file: code/03_Web后端开发/q729_asgi_mw.py
@@ -57,6 +57,19 @@ r = client.get("/hi")
 print(r.json(), r.headers.get("x-process-ms") is not None)
 ```
 
-**追问**:
-- BaseHTTPMiddleware 的 contextvars 问题是什么?——下游在独立 task 里跑,任务内 set 的 contextvar 不回传到外层,日志过滤器可能拿不到请求级变量。
-- 纯 ASGI 中间件怎么传配置?——`add_middleware(Cls, key=value)`,构造函数以关键字参数接收。
+**追问**：
+- BaseHTTPMiddleware 的 contextvars 问题是什么？下游在独立 task 里跑，任务内 set 的 contextvar 不回传到外层，日志过滤器可能拿不到请求级变量。
+- 纯 ASGI 中间件怎么传配置？`add_middleware(Cls, key=value)`,构造函数以关键字参数接收。
+
+## 背诵要点
+
+- BaseHTTPMiddleware 写起来像 async 函数(`dispatch(request, call_next)`),直观但有历史包袱：下游包成独立 task,曾带来 contextvars 不下传、后台任务异常难传播、性能开销等问题（新版本已大幅缓解）。
+- 纯 ASGI 中间件直接操作 `scope/receive/send`,零包装、行为最透明，适合计时、改响应头、限流等横切逻辑；配置用 `add_middleware(Cls, key=value)` 构造函数关键字参数传入。
+- 原则：**能用纯 ASGI 就用纯 ASGI**,需要读改请求体或复杂分支才考虑 BaseHTTPMiddleware。
+
+## 复盘追问
+
+- BaseHTTPMiddleware 的 contextvars 问题是什么？
+  提示：下游在独立 task 里跑，任务内 set 的 contextvar 不回传外层，日志过滤器可能拿不到请求级变量。
+- 纯 ASGI 中间件怎么传配置？
+  提示：add_middleware(Cls, key=value),构造函数以关键字参数接收。

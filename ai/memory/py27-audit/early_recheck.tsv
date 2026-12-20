@@ -1,0 +1,72 @@
+s0a	Q025	无问题			
+s0a	Q2110	无问题			
+s0a	Q2359	无问题			
+s0a	Q2375	问题	中	mermaid 图与本卡无关：画的是「程序行为异常→查变量遮蔽/全局状态/表格化打印」的排查流程，而正文讲 property 与方法的取舍，图里没有任何 property/方法/成本/副作用/失败可能性的节点。	把图换成 property/方法判定流程：{有参数或有副作用或可能失败?}→是→方法；否→{廉价纯读?}→property；贵但幂等→cached_property(Q452)。
+s0a	Q2632	问题	低	代码 print("lru(2) 命中:", small_lru.cache_info()) 的标签写「命中」，但此时刚依次调用 1/2/3 填满缓存，输出是 CacheInfo(hits=0, misses=3, maxsize=2, currsize=2)，整段没有演示任何一次命中。	标签改为「lru(2) 填满后:」，并在其后补一行 small_lru(2) 再打印 cache_info()，让 hits=1 与上一行对比，然后接「1 已被淘汰」那行。
+s0a	Q2640	问题	低	代码注释写「演化:后来插入的中间类不破坏老 handler」，但 AppError→NotFound→UserNotFound 从定义起就是三层，没有「插入前/插入后」对照，只演示了孙子类被 except AppError 接住；正文强调的「在中间插入新父类」这一演化动作没被演示。	先只定义 AppError 与 UserNotFound(AppError) 并跑一次 handler；再「演化」插入 NotFound(AppError)、把 UserNotFound 改挂到 NotFound 下，重跑同一个 except AppError 的 handler，对比两次都接住。
+s0b	Q449	无问题			
+s0b	Q473	无问题			
+s0b	Q5039	问题	高	追问 2) 说「3.13 加 strict=True…并允许 n 为关键字参数」，实测 3.12.2 上 itertools.batched([1, 2, 3, 4], n=2) 已可运行并返回 [(1, 2), (3, 4)]，n 在 3.12 就能按关键字传，该条演进差异不成立（次要事实错）。另：成本实验里 blast 用 :.0f 格式，batch=10/100/500 都打印「单批故障半径=0k条」，三档无区分度。	删掉「并允许 n 为关键字参数」（或改为「n 在 3.12 起即可按关键字传」）；半径格式改为 :g 或直接打印 batch 本身。
+s0b	Q5060	问题	高	答末句「3.12 之后这个分派稳定不变，只是错误信息更精确（提示你该实现 __index__）」与事实不符：3.12.2 实跑 seq[OnlyInt()] 的报错是「list indices must be integers or slices, not OnlyInt」，没有任何「应实现 __index__」的提示，与本卡代码自己的输出矛盾（次要事实错）。	删掉「只是错误信息更精确（提示你该实现 __index__）」，改为「3.12 之后分派规则不变，报错仍是 TypeError，只能从类型名判断缺 __index__」。
+s0b	Q517	无问题			
+s1a	Q5184	问题	中	代码的子进程用 sys.stdout.write('中文输出')，而 env 只设了 LC_ALL=C/LANG=C/PYTHONUTF8=0/PYTHONCOERCECLOCALE=0：在没有 PYTHONIOENCODING=utf-8 的干净环境下，子进程自己先 UnicodeEncodeError（实测 rc=1、stdout 为空），「text=True 解码失败」分支走不到，只会打印空结果。当前能演示成功是因为 show.py（及本机 shell）注入了 PYTHONIOENCODING=utf-8，属隐式依赖，且与本卡「PYTHONIOENCODING 救不回来」的题眼相撞。	子进程改为 sys.stdout.buffer.write("中文输出".encode("utf-8"))（与 locale 无关地输出 UTF-8 字节）；或在 env.update 里显式写 "PYTHONIOENCODING": "utf-8" 并注明「这里只是让子进程能输出，父进程照样解码失败」。
+s1a	Q5191	无问题			
+s1a	Q5199	问题	高	①答「反序列化时 import 该模块并按 getattr 逐级取值，然后断言取到的对象与序列化时是同一个」说错了阶段：「not the same object」检查发生在序列化(dumps)阶段（save_global 按 module+qualname 回查），反序列化只做 import+getattr；实测 pickle.dumps() 当场就抛「Can't pickle <class '__main__.BoundX'>: it's not the same object as __main__.BoundX」。②代码五段分别命中 attribute lookup failed / 成功 / <locals> / reduce / import failed，没有一段触发标题强调的「not the same object」。③追问二把「fork 能跑、spawn 挂」归因于 is 判断：实测未绑定全局的动态类在 fork 与 spawn 下发送任务参数都报同样的 PicklingError，该检查在主进程 dumps 时发生、与启动方式无关。	①答改为「dumps 时就按 module+qualname 回查一次，必须找回同一个对象，否则抛 PicklingError；loads 时只 import+getattr」。②在 [2] 之后加一段：用 setattr(module, "Bound", type("Bound", (), {"__module__": __name__)) 把全局换成同名新类，再 pickle.dumps(原 Bound)，打印「it's not the same object」。③追问二改为：fork/spawn 下主进程 dumps 同样失败；差别在 spawn 会重新执行模块顶层 type() 造出新类对象，fork 继承父进程已有的类对象。
+s1a	Q5206	问题	中	代码 [7] 的 sys.getsizeof(a) > 0 恒为 True，与打印文案「每个实例都带 __dict__，比 slots 类重」无关，断言无意义，没有对比任何 slots 类。	定义一个 @dataclass(slots=True) 的同类配置对象，改为打印并断言 sys.getsizeof(a) + sys.getsizeof(a.__dict__) > sys.getsizeof(那个对象)（实例的 getsizeof 不含 __dict__，要单独相加）。
+s1a	Q5220	问题	中	答的「②输入上限：Content-Length、行数、反序列化深度前置拦截（Q5051/Q6152 一族）」中 Q5051 是「shutdown 阶段 del 与 atexit 事故」，与输入上限无关，引用指错（Q6152「413 请求体限制链路」正确）。另追问二举例「cgroup 给了 1G、CPython 分配器受 ulimit/碎片影响失败」：cgroup 限额不会让 malloc 返回 NULL，不产生 MemoryError，能触发它的是 RLIMIT_AS(ulimit -v)。	Q5051 改为 Q1654（请求体大小限制两层防线）或 Q6051（大请求体一次性读入内存 OOM 事故复盘）；追问二的例子改为「ulimit -v / resource.setrlimit(RLIMIT_AS) 卡住时分配器返回 NULL 才抛 MemoryError」。
+s1a	Q5228	无问题			
+s1a	Q5242	问题	高	①取舍 a)「validate 在内层则缓存命中的输入必已校验，顺序错了缓存会绕过校验」说反了：validate 在内层（cache 在外层）时调用先查缓存，命中就不经过 validate，这正是「缓存绕过校验」；与追问一的结论（正确顺序 @validate 外、@cache 内）直接矛盾。②同段「内层则总预算由 retry 控制」：retry 在内层时 timeout 在外层，总预算由 timeout 控制，与复盘追问提示「timeout 在外=总预算」不一致。	①改为「validate 在外层（cache 在内层）才保证进入缓存的输入必已校验；cache 在外层则命中时绕过校验」。②改为「retry 在内层则整个重试循环受外层 timeout 的总预算约束」。
+s1a	Q525	无问题			
+s1a	Q5264	问题	低	答「一旦写进 JSON 或数据库就会炸」与复盘追问「为什么 surrogateescape 的结果不能直接 json.dumps」不精确：json.dumps 默认 ensure_ascii=True，实测 json.dumps('a\udcffb') 正常返回转义串不报错；只有 ensure_ascii=False 后再按 UTF-8 编码/落盘才抛 UnicodeEncodeError。	两处都改为「json.dumps(ensure_ascii=False) 再 encode('utf-8') 或写入 UTF-8 文件时抛 UnicodeEncodeError；默认 ensure_ascii=True 只是不报错地转义，代理字符照样进了数据」。
+s1a	Q528	问题	高	代码用 exec("factor = 2; values = [factor * n for n in range(3)]", ns) 模拟类体，但 exec 的 globals=ns 让 factor 成了「模块全局」，推导式函数经 __globals__ 能看到它，不抛 NameError（实测 values=[0, 2, 4]）；except NameError 分支没走到，实跑输出缺少「comprehension skips class scope」这一行，标题强调的 NameError 没有被演示。	删掉两段 exec，直接在 try/except NameError 里写 class Table: factor = 2; values = [factor * n for n in range(3)]，捕获后打印「comprehension skips class scope」；再保留后面正常的 Table 类演示类体直接读与 cls 访问。
+s1a	Q536	无问题			
+s1a	Q544	问题	中	答与背诵要点说 list 无提示时「按 1.125 倍扩容摊还」，追问 2) 与复盘追问却说「从默认容量逐步翻倍扩容」，同一张卡对 list 增长率两个口径（CPython 是 n + n>>3 + 6，约 1.125 倍，不是翻倍）。	把追问 2) 和复盘追问里的「逐步翻倍」统一改为「按约 1.125 倍增长」。
+s1a	Q552	问题	中	settrace 开销倍数三处口径不一：答「慢 10-100 倍」、追问 2)「数量级 5-10 倍慢」、背诵要点「慢 5-100 倍」。另答里「pdb 单步、seq diag、AST 装饰器工具同源」中「seq diag」不知所指，AST 工具也不基于 settrace。	三处统一为一个区间（如「通常 5-10 倍，回调重时可达数十倍」）；「seq diag、AST 装饰器工具」改为「line_profiler、coverage.py 等行级工具」。
+s1a	Q560	无问题			
+s1a	Q053	无问题			
+s1a	Q061	无问题			
+s1a	Q069	问题	高	①追问与背诵要点「回调里抛异常会被 Future 吞掉、GC 时才打印」与 3.12 不符：实测 add_done_callback 回调抛 RuntimeError 时 concurrent.futures 立即用 LOGGER.exception 记录完整 traceback，不是等 GC；「GC 时才打印」是 asyncio Task 的 exception was never retrieved 行为。②答里「提供 result/get、done、cancel、add_done_callback 等接口」，concurrent.futures.Future 没有 get 方法（实测 hasattr 为 False）。	①改为「回调异常被捕获并立即经 logging 记录，不影响其它回调与结果，但容易被忽略，回调内要自己 try/except」；②「result/get」改为「result/exception」。
+s1a	Q077	问题	低	追问 2) 与背诵要点把 async with aclosing(...) 当作标准清理写法，但未标版本：contextlib.aclosing 是 3.10 才加入的（同题库 Q1862、Q2673 都注明了）。	在追问 2) 与背诵要点处补「（3.10+，3.9 直接 await gen.aclose()）」。
+s1a	Q085	无问题			
+s1a	Q1308	问题	高	追问 3)「lambda/闭包永远不会被 WeakMethod 回收（没有实例可解引用）」不成立：weakref.WeakMethod(lambda e: None) 直接抛 TypeError「argument should be a bound method, not function」，且本卡代码对非绑定方法走的是 weakref.ref(callback)；行内 lambda 没有外部强引用时注册后立刻死亡，回调一次都收不到（与「永远不会被回收」正相反）。	改为「WeakMethod 只接受绑定方法；普通函数/lambda 走 weakref.ref，写在 subscribe 调用里的行内 lambda 没有强引用会立刻死亡、收不到事件，要用模块级函数或由订阅者自己持有引用」。
+s1a	Q1316	问题	低	用 id(conn.sock) 前后相等断言连接复用不严谨：若连接被重建，旧 socket 对象释放后新对象可能复用同一地址，断言会假阳性。	第一次请求后保存 sock0 = conn.sock（持强引用），第二次后断言 conn.sock is sock0。
+s1a	Q1324	无问题			
+s1a	Q1332	问题	高	「事故二: 空闲连接被对端掐掉 -> 借出前健康检查换新」没有走到借出前健康检查分支：c2.alive = False 写在 with pool.borrow() as c2: 块内，归还时 _release 已 ping 失败并丢弃（走 release_fail 路径，连接从未进入 _idle），_acquire 里「ping 失败就地丢弃换新」分支执行次数为 0（实测 acquire_ping_fail=0、release_fail=1）；正文机制二未被演示，assert c3.id > c2.id 两条路径都能通过。	把 c2.alive = False 挪到 with 块结束后（连接已归还进 idle，再模拟空闲期被掐），第三次借出 c3 时才会走 _acquire 的 ping 失败分支；可加断言 pool.discarded == 2。
+s1a	Q1613	问题	低	追问 4) 末尾「（配置错误也无限重启，Q1613 原问）」引用的是本卡自己，无信息量。	删掉「Q1613 原问」，直接写「见原问」。
+s1a	Q1862	问题	低	追问 4)「finally 里做慢 IO(清理本身慢，且可能再被取消，Q1862 原问)」引用的是本卡自己。	删掉「Q1862 原问」。
+s1b	Q2127	无问题			
+s1b	Q2424	无问题			
+s1b	Q2673	无问题			
+s1b	Q2681	无问题			
+s1b	Q2914	无问题			
+s1b	Q381	问题	低	__enter__ 里先 open(self.lock_path, "w") 再 flock：第二个实例虽然拿不到锁，但 "w" 模式已把锁文件截断，持锁实例写入的 pid 被清空，锁文件失去诊断价值。	先用 open(self.lock_path, "a")（不截断）加锁，拿到锁后 f.seek(0); f.truncate() 再写 pid。
+s2a	Q5638	问题	中	代码注释称「默认行为复现（不真创建：只读内部推导）」，实际只是手抄了一遍公式 min(32, (os.cpu_count() or 1) + 4) 并打印，没有读取 ThreadPoolExecutor 的真实默认值，正文结论未被验证；import concurrent.futures.thread as tmod 导入后未使用。另 macOS/无 cgroup 环境下打印「cgroup 配额核数 = 12」其实是回退的 cpu_count，标签误导。	改为读 ThreadPoolExecutor(max_workers=None)._max_workers 与公式结果对比并断言相等，删掉未用的 tmod；container_cpu_quota 返回 (核数, 来源) 并在打印里标明「回退 cpu_count」。
+s2a	Q5674	无问题			
+s2a	Q5689	无问题			
+s2a	Q5696	无问题			
+s2a	Q591	无问题			
+s2a	Q599	无问题			
+s2a	Q639	无问题			
+s2a	Q671	无问题			
+s2a	Q703	无问题			
+s2a	Q086	无问题			
+s2b	Q102	问题	中	实跑 rc=0 但零输出：代码块只定义了 app 和三条路由，没有任何请求、打印或断言，正文强调的 401、dependencies=[...] 只校验不注入、依赖树注入等分支都没被验证。	末尾用 fastapi.testclient.TestClient（httpx 0.28.1 已装，会有 StarletteDeprecationWarning，不影响运行）请求并断言：带 token=abc 访问 /items 得 200 且 json 含 pager/user；token=bad 得 401；不带 token 得 422；带 token 访问 /admin 得 200。
+s2b	Q110	问题	中	实跑 rc=0 但零输出：代码块只定义了路由，分块读取、400 类型拒绝、413 超限、多文件四条分支都没被请求验证。	末尾用 TestClient 断言：text/plain 文件得 200 且 size 正确；application/octet-stream 得 400；超过 1MB 得 413；/uploads 传两个文件得 count=2。
+s2b	Q134	无问题			
+s2b	Q1374	无问题			
+s2b	Q1381	无问题			
+s2b	Q145	无问题			
+s2b	Q1639	无问题			
+s2b	Q1655	问题	低	排空循环写在 tt.join() 之后，此时全部请求（含 A 上那一条）都已完成、在途必为 0，「等 A 在途请求归零」的排空阶段等于空转，没有演示排空；且排空与「发送 SIGTERM」都在全部流量结束后才打印，看不出 B 持续接流时 A 在排空的时序。	把排空循环挪到 A.ready = False 之后、tt.join() 之前：循环打印 A.inflight_count 直到为 0（此时 traffic 线程正在处理 B 上的请求），再 tt.join()。
+s2b	Q1896	无问题			
+s2b	Q2161	问题	低	答里「这是端点语义的「 encapsulation」」中英混排且引号内多一个空格；追问 1)「对调用方建议幂等地返回 204,本题返回 404 是管理端口径」把两种口径并列却没说清本卡为何选 404，「管理端口径」与代码（普通端点对已删资源返回 404）对不上。	改为「这是端点语义的封装」；追问 1) 改为「严格 REST 可幂等返回 204；本卡选 404 是为了让调用方知道资源已不存在，与默认读路径返回 404 保持一致」。
+s2b	Q2177	问题	低	答「要么约定为新枚举值发布前给消费者一个适应窗口」语句不通（「约定为」后缺成分），背诵时无法成句。	改为「要么约定在发布新枚举值前给消费者一个适应窗口」。
+s2b	Q2434	无问题			
+s2b	Q2458	无问题			
+s3a	Q6130	无问题			
+s3a	Q6138	无问题			
+s3a	Q6162	无问题			
+s3a	Q6178	问题	低	代码打印的「峰值并发<=100」是常量 max_concurrent 而不是测量值，StreamTable 没有记录真实峰值（攻击循环里 open 后立即 reset，实际峰值恒为 1），正文「并发峰值始终 ≤100」没有被演示数据支撑。	在 open_stream 里加 self.peak = max(self.peak, self.active) 并打印 峰值并发={t.peak}，对比无限速与限速两种情况。
+s3a	Q6218	无问题			
+s3a	Q6266	无问题			
+s3a	Q6274	无问题			

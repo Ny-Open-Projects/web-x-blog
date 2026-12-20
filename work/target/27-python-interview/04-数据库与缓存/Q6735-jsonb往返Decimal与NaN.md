@@ -1,7 +1,7 @@
 ---
-title: "[Q6735] jsonb 往返：Decimal 变 float、NaN 写不进去、时间戳变字符串"
+title: [Q6735] jsonb 往返：Decimal 变 float、NaN 写不进去、时间戳变字符串
 date: 2026-11-24
-categories: [Python数据库缓存]
+categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -12,7 +12,7 @@ type: 面试题
 
 基线：Python 3.12；`json.dumps(default=..., allow_nan=False)`；psycopg 把 jsonb 解析成 dict。
 
-**问**：把订单快照 `json.dumps({"amount": Decimal("19.90"), "ts": datetime.now(), "rate": float("nan")})` 写进 PG 的 `jsonb` 列：不加 `default=` 直接 `TypeError`；加了 `default=str` 金额变成字符串 `"19.90"`、时间戳变成 `"2026-11-24 10:00:00.123456"`；不加 `default` 而只开 `allow_nan` 则写入报错 `invalid input syntax for type json`。jsonb 不是"存 JSON"吗，为什么类型全变了？
+**问**：把订单快照 `json.dumps({"amount": Decimal("19.90"), "ts": datetime.now(), "rate": float("nan")})` 写进 PG 的 `jsonb` 列：不加 `default=` 直接 `TypeError`；加了 `default=str` 金额变成字符串 `"19.90"`、时间戳变成 `"2026-11-24 10:00:00.123456"`；不加 `default` 而只开 `allow_nan` 则写入报错 `invalid input syntax for type json`。jsonb 不是「存 JSON」吗，为什么类型全变了？
 
 **答**：
 - **结论**：JSON 只有 string/number/bool/null/array/object 六种类型，**没有 Decimal、没有 datetime、没有 NaN**。`json.dumps` 遇到 Decimal/datetime 抛 `TypeError`（除非给了 `default`）；`NaN` 被默认的 `allow_nan=True` 写成裸字面量 `NaN`，而 PG 的 jsonb 解析器只接受严格 JSON → 语法错误。读回来时 JSON number 被 psycopg 解析成 Python `float`，`19.90` 的十进制语义丢失。
@@ -92,5 +92,14 @@ if __name__ == "__main__":
 **追问一**：`json` 列和 `jsonb` 列怎么选？
 → 解析：`json` 存原始文本、保留空白与重复 key、写入快但每次查询都要重新解析；`jsonb` 存解析后的二进制、去重 key、可建 GIN 索引、支持 `?`/`@>`/`jsonb_path_query`。要查询或索引选 `jsonb`，只做归档日志可以选 `json` 省转换开销。
 
-**追问二**：为什么 `default=str` 是"看起来能用"的坏解？
-→ 解析：它把 Decimal、datetime、UUID、甚至自定义对象都降级成字符串，读侧无法区分"本来就是字符串"和"被降级"，金额会静默变成字符串比较（`"9.9" > "19.9"` 为 True），时间格式也随 `str()` 实现漂移。要显式类型映射表，让未知类型直接失败。
+**追问二**：为什么 `default=str` 是「看起来能用」的坏解？
+→ 解析：它把 Decimal、datetime、UUID、甚至自定义对象都降级成字符串，读侧无法区分「本来就是字符串」和「被降级」，金额会静默变成字符串比较（`"9.9" > "19.9"` 为 True），时间格式也随 `str()` 实现漂移。要显式类型映射表，让未知类型直接失败。
+
+## 背诵要点
+- JSON 只有 string/number/bool/null/array/object 六种类型，无 Decimal、datetime、NaN
+- jsonb 可 GIN 索引、可 `@>` 查询，代价是类型系统退化；金额存字符串（读侧 Decimal(...)）或整数最小单位（1990 分）；时间 ISO8601 带时区字符串；缺失/NaN 用 null
+- 出站统一 `json.dumps(payload, default=encoder, allow_nan=False)`，encoder 只处理已知类型、未知继续抛错（fail-fast）；金额汇率用整数分/基点
+
+## 复盘追问
+- `json` 列和 `jsonb` 列怎么选？（提示：json 存原始文本、保留空白与重复 key、写入快但每次查询都要重新解析；jsonb 存解析后的二进制、去重 key、可建 GIN 索引支持 ?/@>/jsonb_path_query；要查询或索引选 jsonb，只做归档日志可以选 json）
+- 为什么 `default=str` 是「看起来能用」的坏解？（提示：它把 Decimal、datetime、UUID 都降级成字符串，读侧无法区分本来是字符串和被降级，金额会静默变成字符串比较（「9.9」 > 「19.9」 为 True），时间格式也随 str() 实现漂移；要显式类型映射表让未知类型直接失败）

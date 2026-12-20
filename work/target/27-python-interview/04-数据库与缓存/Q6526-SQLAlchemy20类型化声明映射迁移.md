@@ -1,5 +1,5 @@
 ---
-title: [Q6526] SQLAlchemy 2.0 类型化声明映射迁移
+title: [Q6526] SQLAlchemy 2.0 类型化声明映射：Mapped/MappedColumn 与 1.x 的差异及迁移要点
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q6526 · SQLAlchemy 2.0 类型化声明映射：Mapped/MappedColumn 与 1.x 的差异及迁移要点
 
-> 难度:★★★ | 标签:SQLAlchemy, 类型检查, 迁移
+> 难度：★★★ | 标签：SQLAlchemy, 类型检查， 迁移
 
 **问**：老项目全是 `Column(Integer)` 风格，mypy 里模型属性全是 Any。SQLAlchemy 2.0 的类型化声明映射解决了什么？迁移时最常踩的坑是什么？
 
-**答**：结论：2.0 的 `Mapped[...]` + `mapped_column()` 把列类型写进注解，静态检查器能推理出 `user.name` 是 `str` 而不是 Any，IDE 补全、重构安全性、relationship 的类型推断都受益。同时 2.0 强制 `DeclarativeBase` 基类，`query()` 时代 API 被 `select()` 统一，1.4 提供 future 模式作为过渡。迁移最大的坑不是语法而是**语义**：`Column` 默认 nullable、`Optional[int]` 的映射规则、以及老代码里"改属性不 commit 也能读旧值"的隐式行为差异。
+**答**：结论：2.0 的 `Mapped[...]` + `mapped_column()` 把列类型写进注解，静态检查器能推理出 `user.name` 是 `str` 而不是 Any，IDE 补全、重构安全性、relationship 的类型推断都受益。同时 2.0 强制 `DeclarativeBase` 基类，`query()` 时代 API 被 `select()` 统一，1.4 提供 future 模式作为过渡。迁移最大的坑不是语法而是**语义**：`Column` 默认 nullable、`Optional[int]` 的映射规则、以及老代码里「改属性不 commit 也能读旧值」的隐式行为差异。
 
 机理与实战：
 - 注解规则：`Mapped[int]` 映射 NOT NULL 列，`Mapped[Optional[int]]` 映射可空列；只写注解不给类型也能由 `mapped_column(Integer)` 推断，但**注解与列类型冲突时以注解为准**，这是最容易静默出错的点。
@@ -76,19 +76,10 @@ else:
 ```
 
 **追问一**：注解写 `str` 但 `mapped_column(String(50), nullable=True)` 冲突时谁赢？
-答：注解赢，SQLAlchemy 以 `Mapped[str]` 推断 NOT NULL 并可能告警；但反过来注解 `Optional[str]` 配默认非空列也会被注解修正。团队规范应写明"注解是唯一事实源"，列参数只放索引/约束等非类型信息。
+答：注解赢，SQLAlchemy 以 `Mapped[str]` 推断 NOT NULL 并可能告警；但反过来注解 `Optional[str]` 配默认非空列也会被注解修正。团队规范应写明「注解是唯一事实源」，列参数只放索引/约束等非类型信息。
 
 **追问二**：1.x 的 `Query` 时代代码不全量迁移行不行？
-答：可以长期共存——2.0 保留 `Query` 兼容层（`legacy_query_y`），新代码用 `select()`。风险点是两者混用时 session 行为差异（`autobegin`、`get` 返回 Optional 语义），建议按模块灰度切换并补类型检查作为护栏。
-
-**背诵要点**：
-- `Mapped[...]` 注解决定 nullability 与静态类型，注解优先于列参数。
-- relationship 双向显式 back_populates 才能全静态推断。
-- 迁移路径：1.4 future=True → Column 换 mapped_column → Query 换 select，逐模块灰度。
-
-**复盘追问**：
-- `Mapped[str | None]` 在 Python 3.9 上怎么写（没有 | 语法）？
-- 从 Query 迁到 select() 时哪些返回值语义最容易出回归？
+答：可以长期共存，2.0 保留 `Query` 兼容层（`legacy_query_y`），新代码用 `select()`。风险点是两者混用时 session 行为差异（`autobegin`、`get` 返回 Optional 语义），建议按模块灰度切换并补类型检查作为护栏。
 
 ## 背诵要点
 - 类型化映射让模型属性获得静态类型，注解是 nullability 事实源。

@@ -1,18 +1,18 @@
 ---
-title: [Q1595] URL 解析的边界:urlsplit 坑位清单
+title: [Q1595] URL 解析的边界：urlsplit 坑位清单
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1595 · URL 解析的边界:urlsplit 坑位清单
+### Q1595 · URL 解析的边界：urlsplit 坑位清单
 
-> 难度:★★☆☆ | 标签:urllib, URL 解析, 安全
+> 难度：★★☆☆ | 标签：urllib, URL 解析， 安全
 
-**问**:为什么说 urlsplit 只做字面拆解?列几个直接踩过的坑。
+**问**：为什么说 urlsplit 只做字面拆解？列几个直接踩过的坑。
 
-**答**:urlsplit 不做任何语义校正,坑都在拆完之后:port 是惰性属性,非法端口在访问时才抛 ValueError——存一步、炸一步;IPv6 主机带方括号,hostname 返回去括号的地址;urlparse 会把分号段拆成 params 而 urlsplit 不会,解析器混用就出分歧;省略端口时 port 返回 None,显式 443 则返回 443;反斜杠不是分隔符,反斜杠形式的主机名被整个塞进 path、netloc 为空,下游拿它当 host 就是漏洞;百分号编码的斜杠解码后变真斜杠,解码前后的路径是两个语义,先解码再路由就是路径穿越的入口。
+**答**：urlsplit 不做任何语义校正，坑都在拆完之后：port 是惰性属性，非法端口在访问时才抛 ValueError，存一步、炸一步；IPv6 主机带方括号，hostname 返回去括号的地址；urlparse 会把分号段拆成 params 而 urlsplit 不会，解析器混用就出分歧；省略端口时 port 返回 None,显式 443 则返回 443;反斜杠不是分隔符，反斜杠形式的主机名被整个塞进 path、netloc 为空，下游拿它当 host 就是漏洞；百分号编码的斜杠解码后变真斜杠，解码前后的路径是两个语义，先解码再路由就是路径穿越的入口。
 
 ```python
 # file: code/02_并发与网络工程/q1595_url_edges.py
@@ -101,7 +101,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**:1) 防御性做法是什么?——规范化后再判定:只接受 http 与 https 的 scheme、host 白名单、端口范围校验、拒绝反斜杠、先路由后解码。2) %2F(编码斜杠)为什么是路径穿越入口?——路由在「解码前」判定:/api/%2e%2e/etc 解码前是合法路径,解码后变 /api/../etc;正确顺序是「先按原始路径路由/校验,后解码」,或直接拒绝含编码斜杠的路径——顺序错了就是漏洞。3) 反斜杠与 urlsplit 的分歧怎么处理?——https:\\host 会被塞进 path(netloc 空),IE/老 Windows 客户端却把反斜杠当斜杠——解析器与浏览器语义不一致;防御:校验 scheme 白名单+netloc 非空+拒绝反斜杠,Q1595 原问的「规范化后再判定」。4) 生产陷阱?——port 属性「存一步炸一步」(构造时校验一次并显式 raise);urlparse 与 urlsplit 混用(分号 params 分歧);hostname 大小写与尾部点(README. vs readme)未归一化就查缓存;IPv6 的 [::1]:8080 解析时丢方括号处理不当。
+**追问**：1) 防御性做法是什么？规范化后再判定：只接受 http 与 https 的 scheme、host 白名单、端口范围校验、拒绝反斜杠、先路由后解码。2) %2F(编码斜杠)为什么是路径穿越入口？路由在「解码前」判定：/api/%2e%2e/etc 解码前是合法路径，解码后变 /api/../etc;正确顺序是「先按原始路径路由/校验，后解码」，或直接拒绝含编码斜杠的路径，顺序错了就是漏洞。3) 反斜杠与 urlsplit 的分歧怎么处理？https:\\host 会被塞进 path(netloc 空),IE/老 Windows 客户端却把反斜杠当斜杠，解析器与浏览器语义不一致；防御：校验 scheme 白名单+netloc 非空+拒绝反斜杠，Q1595 原问的「规范化后再判定」。4) 生产陷阱？port 属性「存一步炸一步」（构造时校验一次并显式 raise）;urlparse 与 urlsplit 混用（分号 params 分歧）;hostname 大小写与尾部点(README. vs readme)未归一化就查缓存；IPv6 的 [::1]:8080 解析时丢方括号处理不当。
 
 ```mermaid
 flowchart TD
@@ -113,3 +113,14 @@ flowchart TD
 ```
 
 ---
+
+## 背诵要点
+
+- urlsplit 只做字面拆解不做语义校正；port 是惰性属性（非法端口访问时才抛 ValueError,存一步炸一步）;IPv6 hostname 返回去括号地址；省略端口时 port 返回 None(显式 :443 才返回 443)。
+- 两个分歧源：urlparse 会把分号段拆成 params 而 urlsplit 不会（混用出分歧）;反斜杠不是分隔符，https:\\host 整个塞进 path、netloc 为空，下游当 host 用就是漏洞。
+- %2F(编码斜杠)解码前后是两个语义：正确顺序是「先按原始路径路由/校验，后解码」，反了就是路径穿越入口；防御性做法：scheme 白名单+host 白名单+端口范围校验+拒绝反斜杠。
+
+## 复盘追问
+
+- 防御性规范化的完整清单？（只接受 http/https、host 白名单、端口范围校验、拒绝反斜杠、先路由后解码；hostname 大小写与尾部点也要归一化）
+- port 惰性抛错怎么防？（构造时校验一次并显式 raise;urlparse 与 urlsplit 混用的分号 params 分歧要统一选型）

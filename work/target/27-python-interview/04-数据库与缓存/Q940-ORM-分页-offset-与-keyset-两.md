@@ -1,18 +1,18 @@
 ---
-title: [Q940] ORM 分页: offset 与 keyset 两套实现
+title: [Q940] ORM 分页： offset 与 keyset 两套实现
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q940 · ORM 分页: offset 与 keyset 两套实现
+### Q940 · ORM 分页： offset 与 keyset 两套实现
 
-> 难度:★★★☆ | 标签:SQLAlchemy, 分页
+> 难度：★★★☆ | 标签：SQLAlchemy, 分页
 
-**问**:ORM 里怎么实现分页?什么场景必须换游标分页?
+**问**：ORM 里怎么实现分页？什么场景必须换游标分页？
 
-**答**:offset 分页:`select(User).order_by(User.id).limit(size).offset(page * size)`,实现简单支持跳页,但深偏移性能差且数据变动时页会漂移。keyset 分页:记录本页最后一行的排序键,`where((sort_col, id) < (last_val, last_id))` + limit,恒定性能、结果稳定,配合 base64 编码的 cursor token 暴露给前端;复合排序时用行值比较或展开为 OR 条件。ORM 层封装成 paginate(query, cursor) 返回 (items, next_cursor),排序键必须含唯一列做 tie-breaker。管理后台的跳页需求保留 offset,面向 API 的无限滚动用 keyset。
+**答**：offset 分页：`select(User).order_by(User.id).limit(size).offset(page * size)`,实现简单支持跳页，但深偏移性能差且数据变动时页会漂移。keyset 分页：记录本页最后一行的排序键，`where((sort_col, id) < (last_val, last_id))` + limit,恒定性能、结果稳定，配合 base64 编码的 cursor token 暴露给前端；复合排序时用行值比较或展开为 OR 条件。ORM 层封装成 paginate(query, cursor) 返回 (items, next_cursor),排序键必须含唯一列做 tie-breaker。管理后台的跳页需求保留 offset,面向 API 的无限滚动用 keyset。
 
 ```python
 # file: code/04_数据库与缓存/q940_orm_pagination.py
@@ -66,9 +66,9 @@ if __name__ == "__main__":
         print("keyset 第2页:", [f.id for f in rows2])
 ```
 
-**追问**:
-- cursor token 里放什么?——排序键值 + 唯一 id,base64 只是编码不是加密,敏感数据要签名或加密防篡改。
-- offset 页中途插入数据会怎样?——页漂移(某条记录重复出现或漏掉),keyset 基于锚点不受影响,这正是它稳定的原因。
+**追问**：
+- cursor token 里放什么？排序键值 + 唯一 id,base64 只是编码不是加密，敏感数据要签名或加密防篡改。
+- offset 页中途插入数据会怎样？页漂移（某条记录重复出现或漏掉）,keyset 基于锚点不受影响，这正是它稳定的原因。
 
 ---
 
@@ -85,3 +85,14 @@ flowchart TD
     H --> J[序列化 DTO]
     I --> J
 ```
+
+## 背诵要点
+
+- offset 分页：limit/offset 实现简单支持跳页，但深偏移性能差且数据变动页漂移（记录重复或漏掉）。
+- keyset 分页：记录本页末行排序键，where((sort_col, id) < (last_val, last_id)) + limit，恒定性能结果稳定；cursor token 放排序键值 + 唯一 id，base64 只是编码不是加密，敏感数据要签名。
+- 排序键必须含唯一列做 tie-breaker；管理后台跳页留 offset，API 无限滚动用 keyset。
+
+## 复盘追问
+
+- cursor token 被篡改会怎样？（提示：可翻任意页/构造越权游标，需签名或加密）
+- keyset 分页判「有没有下一页」的技巧？（提示：limit n+1 多取一条）

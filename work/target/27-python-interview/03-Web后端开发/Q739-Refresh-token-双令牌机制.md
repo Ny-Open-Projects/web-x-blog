@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q739 · Refresh token 双令牌机制
 
-> 难度:★★★★ | 标签:FastAPI, JWT, 认证
+> 难度：★★★★ | 标签：FastAPI, JWT, 认证
 
-**问**:access token 过期太快体验差,太慢又不安全,refresh token 机制怎么设计?
+**问**：access token 过期太快体验差，太慢又不安全，refresh token 机制怎么设计？
 
-**答**:双令牌分工:**access token 短命**(5-15 分钟)随每个请求携带、无状态校验;**refresh token 长命**(天级)只在刷新端点出现,服务端存储(哈希后入库/Redis)以便吊销。三个关键设计:refresh **轮换**(一次一用,旧 token 第二次使用判定泄露,吊销整个家族)、**绑定上下文**(设备指纹/IP 变化要求重新登录)、access 无法主动失效所以敏感操作仍要查会话。签名校验用 `hmac.compare_digest` 这类恒时比较。
+**答**：双令牌分工：**access token 短命**（5-15 分钟）随每个请求携带、无状态校验；**refresh token 长命**（天级）只在刷新端点出现，服务端存储（哈希后入库/Redis）以便吊销。三个关键设计：refresh **轮换**（一次一用，旧 token 第二次使用判定泄露，吊销整个家族）、**绑定上下文**（设备指纹/IP 变化要求重新登录）、access 无法主动失效所以敏感操作仍要查会话。签名校验用 `hmac.compare_digest` 这类恒时比较。
 
 ```python
 # file: code/03_Web后端开发/q739_refresh_token.py
@@ -70,6 +70,19 @@ r = client.post("/refresh", params={"refresh_token": t["refresh"]}).json()
 print("换发的 access 类型:", verify(r["access"])["typ"])
 ```
 
-**追问**:
-- refresh token 被盗怎么办?——轮换机制下旧 token 再次使用即触发泄露判定,可吊销整个令牌家族并要求重新登录。
-- 为什么 access 不落库?——无状态省一次存储查询,代价是无法即时吊销,靠短过期和黑名单兜底。
+**追问**：
+- refresh token 被盗怎么办？轮换机制下旧 token 再次使用即触发泄露判定，可吊销整个令牌家族并要求重新登录。
+- 为什么 access 不落库？无状态省一次存储查询，代价是无法即时吊销，靠短过期和黑名单兜底。
+
+## 背诵要点
+
+- 双令牌分工：**access token 短命**（5-15 分钟）随请求携带、无状态校验；**refresh token 长命**（天级）只在刷新端点出现，服务端哈希后入库/Redis 存储以便吊销。
+- 三个关键设计：refresh **轮换**（一次一用，旧 token 第二次使用判定泄露、吊销整个家族）、**绑定上下文**（设备指纹/IP 变化要求重新登录）、access 无法主动失效所以敏感操作仍要查会话。
+- 签名校验用 `hmac.compare_digest` 这类恒时比较；access 不落库是为了无状态省查询，代价是难即时吊销，靠短过期和黑名单兜底。
+
+## 复盘追问
+
+- refresh token 被盗怎么办？
+  提示：轮换机制下旧 token 再次使用即触发泄露判定，吊销整个令牌家族并要求重新登录。
+- 为什么 access token 不落库？
+  提示：无状态省一次存储查询，代价是无法即时吊销，靠短过期和黑名单兜底。

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q175 · Redis Pipeline 与批量操作
 
-> 难度:★★★ | 标签:Redis, pipeline, 性能
+> 难度：★★★ | 标签：Redis, pipeline, 性能
 
-**问**:pipeline 解决什么问题?和事务、Lua 有什么区别?
+**问**：pipeline 解决什么问题？和事务、Lua 有什么区别？
 
-**答**:pipeline 把多条命令一次性发送,省去每条命令一个 RTT 的网络开销,吞吐可提升数倍到数十倍。注意:① pipeline 只攒包不保证原子性,中间可能穿插其他客户端命令;② 需要原子性用 MULTI/EXEC 或 Lua,pipeline 可与 MULTI 叠加;③ MGET/MSET 这类原生批量命令优先于 pipeline。
+**答**：pipeline 把多条命令一次性发送，省去每条命令一个 RTT 的网络开销，吞吐可提升数倍到数十倍。注意：① pipeline 只攒包不保证原子性，中间可能穿插其他客户端命令；② 需要原子性用 MULTI/EXEC 或 Lua,pipeline 可与 MULTI 叠加；③ MGET/MSET 这类原生批量命令优先于 pipeline。
 
 ```mermaid
 sequenceDiagram
@@ -49,8 +49,19 @@ else:
     print("计数器:", client.get("pipeline:runs"))
 ```
 
-**追问**:
-- pipeline 有大小限制吗?——受客户端缓冲区与 maxmemory 影响,一般每批几百到几千条,分批发送。
-- MULTI/EXEC 和 pipeline 的区别?——MULTI 保证命令原子连续执行但不回滚出错命令;pipeline 只优化网络,不保证原子。
+**追问**：
+- pipeline 有大小限制吗？受客户端缓冲区与 maxmemory 影响，一般每批几百到几千条，分批发送。
+- MULTI/EXEC 和 pipeline 的区别？MULTI 保证命令原子连续执行但不回滚出错命令；pipeline 只优化网络，不保证原子。
 
 ---
+
+## 背诵要点
+
+- pipeline 把多条命令一次性发送，N 条命令从 N 次 RTT 降为 1 次，吞吐提升数倍到数十倍；redis-py 里 transaction=False 表示纯攒包。
+- pipeline 只攒包不保证原子性，中间可穿插其他客户端命令；要原子用 MULTI/EXEC 或 Lua(可叠加)。
+- MGET/MSET 原生批量命令优先于 pipeline；每批几百到几千条分批发送，受客户端缓冲区与 maxmemory 影响。
+
+## 复盘追问
+
+- MULTI/EXEC 与 pipeline 的本质差别？（提示：MULTI 保证原子连续执行但不回滚出错命令，pipeline 只优化网络）
+- pipeline 攒多大合适，过大有什么风险？（提示：客户端缓冲区与响应内存占用，过大易超时或挤占内存，分批发送）

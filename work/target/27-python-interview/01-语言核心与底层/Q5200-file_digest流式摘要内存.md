@@ -1,5 +1,5 @@
 ---
-title: "[Q5200] hashlib.file_digest：大文件摘要不必 read() 全量进内存"
+title: [Q5200] hashlib.file_digest：大文件摘要不必 read() 全量进内存
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -15,9 +15,9 @@ type: 面试题
 **答**：
 结论：`f.read()` 不带参数会把整个文件读成 `bytes`，摘要函数再持有一份，峰值约为文件大小的 1.5～2 倍（读缓冲 + 摘要输入），2GB 文件足以触发 OOM。3.11 新增的 `hashlib.file_digest(fileobj, digest_name)` 内部用固定大小的缓冲循环 `readinto`，内存是常数级，且省掉 Python 层的循环开销。它与手写分块逻辑等价，但更快、更少出错（不需要自己处理短读、缓冲大小、`update` 顺序）。
 
-取舍：a) 一次性小文件（几 MB 以内）直接 `read()` 最简单；b) 大文件用 `file_digest`，代码最短、无额外依赖；c) 需要"边读边解析"（比如解压同时校验）时手写 `read(chunk)` + `update`，因为 `file_digest` 会把文件读到 EOF，不能与解析共享同一次读取；d) 需要校验"传输中的流"（socket/请求体）时也只能手写 `update`。前提条件：文件对象必须是**二进制模式**，且摘要从**当前位置**开始算到 EOF——如果之前读过一段，结果不是全文件摘要；`file_digest` 也不关闭文件，谁 open 谁 close。
+取舍：a) 一次性小文件（几 MB 以内）直接 `read()` 最简单；b) 大文件用 `file_digest`，代码最短、无额外依赖；c) 需要「边读边解析」（比如解压同时校验）时手写 `read(chunk)` + `update`，因为 `file_digest` 会把文件读到 EOF，不能与解析共享同一次读取；d) 需要校验「传输中的流」（socket/请求体）时也只能手写 `update`。前提条件：文件对象必须是**二进制模式**，且摘要从**当前位置**开始算到 EOF，如果之前读过一段，结果不是全文件摘要；`file_digest` 也不关闭文件，谁 open 谁 close。
 
-实战：事故形态是"夜间对账任务对 200 个 2GB 的备份包做 SHA256，串行跑时内存逐次上涨，最后被 OOM killer 杀掉，任务重跑又从头开始"。下面演示三种写法结果一致、`file_digest` 从当前位置起算，以及二进制/文本模式的差异。
+实战：事故形态是「夜间对账任务对 200 个 2GB 的备份包做 SHA256，串行跑时内存逐次上涨，最后被 OOM killer 杀掉，任务重跑又从头开始」。下面演示三种写法结果一致、`file_digest` 从当前位置起算，以及二进制/文本模式的差异。
 
 ```python
 import hashlib
@@ -59,9 +59,9 @@ finally:
     os.unlink(path)
 ```
 
-**追问一**：`file_digest` 支持哪些摘要名？—— 任何 `hashlib.new(name)` 支持的名字都行（`"sha256"`、`"blake2b"`、`"md5"`……），底层会先 `hashlib.new()` 再流式喂数据。在 FIPS 模式下 `md5` 会被禁用，需要 `usedforsecurity=False` 才能用于非安全用途——但 `file_digest` 的签名没有这个开关，FIPS 环境要手写 `hashlib.new("md5", usedforsecurity=False)` + 分块 `update`。
+**追问一**：`file_digest` 支持哪些摘要名？ 任何 `hashlib.new(name)` 支持的名字都行（`"sha256"`、`"blake2b"`、`"md5"`……），底层会先 `hashlib.new()` 再流式喂数据。在 FIPS 模式下 `md5` 会被禁用，需要 `usedforsecurity=False` 才能用于非安全用途，但 `file_digest` 的签名没有这个开关，FIPS 环境要手写 `hashlib.new("md5", usedforsecurity=False)` + 分块 `update`。
 
-**追问二**：为什么不用 `mmap` + `hashlib` 一次算？—— `mmap` 省掉用户态复制，但摘要仍然要顺序扫完整块内存，收益主要在"反复随机访问同一文件"；对"只读一遍算摘要"，页缓存已经让 `read` 足够快，`mmap` 反而多一层缺页与 SIGBUS 风险（文件被并发截断时）。大文件一次性摘要的最优解就是固定缓冲流式读，`file_digest` 把它做进了标准库。
+**追问二**：为什么不用 `mmap` + `hashlib` 一次算？ `mmap` 省掉用户态复制，但摘要仍然要顺序扫完整块内存，收益主要在「反复随机访问同一文件」；对「只读一遍算摘要」，页缓存已经让 `read` 足够快，`mmap` 反而多一层缺页与 SIGBUS 风险（文件被并发截断时）。大文件一次性摘要的最优解就是固定缓冲流式读，`file_digest` 把它做进了标准库。
 
 ## 背诵要点
 - `read()` 无参 = 整文件进内存，峰值可达文件大小 2 倍；大文件必须流式摘要。

@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q389 · argparse 命令行与输入校验
 
-> 难度:★★☆ | 标签:argparse, CLI, 输入校验
+> 难度：★★☆ | 标签：argparse, CLI, 输入校验
 
-**问**:写一个规范的命令行工具需要哪些要素?如何校验参数?
+**问**：写一个规范的命令行工具需要哪些要素？如何校验参数？
 
-**答**:argparse 四要素:①位置参数与可选参数(`--verbose`, `type=`);②`choices`/`type` 做第一道校验;③自定义 `type` 函数做语义校验(如端口范围、路径存在),抛 `argparse.ArgumentTypeError`;④子命令 `add_subparsers` 组织多命令工具。校验原则:边界处 fail-fast,错误信息指明正确用法;交互式输入用 `input()` + 循环重试,并在转换处捕获 ValueError。注意非交互环境(stdin 关闭/管道喂空)`input()` 会抛 EOFError——自动化跑 demo 时应先检测 stdin 是否可用,不可用直接取默认值,别让交互逻辑把脚本挂死。
+**答**：argparse 四要素：①位置参数与可选参数(`--verbose`, `type=`);②`choices`/`type` 做第一道校验；③自定义 `type` 函数做语义校验（如端口范围、路径存在）,抛 `argparse.ArgumentTypeError`;④子命令 `add_subparsers` 组织多命令工具。校验原则：边界处 fail-fast,错误信息指明正确用法；交互式输入用 `input()` + 循环重试，并在转换处捕获 ValueError。注意非交互环境（stdin 关闭/管道喂空）`input()` 会抛 EOFError，自动化跑 demo 时应先检测 stdin 是否可用，不可用直接取默认值，别让交互逻辑把脚本挂死。
 
 ```python
 # file: code/02_并发与网络工程/q389_argparse.py
@@ -76,6 +76,17 @@ if __name__ == "__main__":
     print("副本数 =", replicas)
 ```
 
-**追问**:
-- click/typer 和 argparse 怎么选?argparse 零依赖适合内置工具;click/typer 装饰器风格更省代码,适合多命令大型 CLI。
-- `parse_args` 失败时退出码是多少?打印 usage 并以 2 退出,脚本可以据此区分"参数错误"和其他失败。
+**追问**：
+- click/typer 和 argparse 怎么选？argparse 零依赖适合内置工具；click/typer 装饰器风格更省代码，适合多命令大型 CLI。
+- `parse_args` 失败时退出码是多少？打印 usage 并以 2 退出，脚本可以据此区分「参数错误」和其他失败。
+
+## 背诵要点
+
+- argparse 四要素：位置/可选参数、choices/type 第一道校验、自定义 type 函数做语义校验（抛 argparse.ArgumentTypeError）、add_subparsers 组织多命令工具。
+- 校验原则：边界处 fail-fast，错误信息指明正确用法；parse_args 失败打印 usage 并以退出码 2 退出。
+- 交互输入用 input() + 循环重试并捕获 ValueError；非交互环境（stdin 关闭）input() 抛 EOFError，应先检测 isatty，不可用直接取默认值，别让交互把脚本挂死。
+
+## 复盘追问
+
+- click/typer 和 argparse 怎么选？（argparse 零依赖适合内置工具；click/typer 装饰器风格更省代码，适合多命令大型 CLI）
+- 为什么自定义校验要抛 ArgumentTypeError 而不是 ValueError？（抛 ValueError/TypeError 同样会被 argparse 干净接住、退出码 2，但提示会被换成通用的 `invalid xxx value`；抛 ArgumentTypeError 才能保留你写的提示语）

@@ -1,7 +1,7 @@
 ---
-title: "[Q7731] 用 len(text) 估 token：中文差 1.6 倍，预算在最后一块爆掉"
+title: [Q7731] 用 len(text) 估 token：中文差 1.6 倍，预算在最后一块爆掉
 date: 2026-11-24
-categories: [PythonAgent与LLM]
+categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -15,9 +15,9 @@ type: 面试题
 **问**：为控成本用 `len(text)` 当 token 数（一个字符算一个 token），超过 8000 就裁剪。英文场景挺准，中文文档一上就翻车：估出来 7000，实际 12000，请求被拒 `maximum context length exceeded`；emoji 更离谱，一个字符算 1 token，实际要 3~4 个。为什么字符数不能当 token？
 
 **答**：
-- **结论**：token 是**子词/字节级**切分单位，与"字符数"没有固定比例。经验值：英文约 4 字符/token（`len/4` 才准）；中文一个汉字平均 1.5~2 token，所以"1 字符 = 1 token"仍**低估 1.5~2 倍**，而 `len/4` 会低估 5~6 倍；emoji、罕见字常被拆成 3~4 个字节级 token。`len()` 数的是 Unicode 码点，完全不知道 BPE 怎么合并。
-- **取舍**：精确计数要跑目标模型的 tokenizer（tiktoken / transformers），长文本几十毫秒 CPU，且换模型必须换 tokenizer；估算便宜但必须**按字符类别加权**（ASCII、CJK、emoji、其他各给系数）并留 20% 安全余量。生产上通常"估算做准入 + 真实 usage 做对账"。
-- **实战**：① 准入用**保守**估算（宁可多裁），出口用 `usage.prompt_tokens` 回填校准系数；② 按 Unicode 区段分类计数：ASCII、CJK（U+4E00–U+9FFF）、emoji（U+1F300+）、其他；③ 上下文预算里为输出预留 `max_tokens`；④ 监控"估算 vs 实际"的偏差分布，P95 偏差 > 20% 告警。
+- **结论**：token 是**子词/字节级**切分单位，与「字符数」没有固定比例。经验值：英文约 4 字符/token(`len/4` 才准)；中文一个汉字平均 1.5~2 token，所以「1 字符 = 1 token」仍**低估 1.5~2 倍**，而 `len/4` 会低估 5~6 倍；emoji、罕见字常被拆成 3~4 个字节级 token。`len()` 数的是 Unicode 码点，完全不知道 BPE 怎么合并。
+- **取舍**：精确计数要跑目标模型的 tokenizer(tiktoken / transformers)，长文本几十毫秒 CPU，且换模型必须换 tokenizer；估算便宜但必须**按字符类别加权**（ASCII、CJK、emoji、其他各给系数）并留 20% 安全余量。生产上通常「估算做准入 + 真实 usage 做对账」。
+- **实战**：① 准入用**保守**估算（宁可多裁），出口用 `usage.prompt_tokens` 回填校准系数；② 按 Unicode 区段分类计数：ASCII、CJK(U+4E00–U+9FFF)、emoji(U+1F300+)、其他；③ 上下文预算里为输出预留 `max_tokens`；④ 监控「估算 vs 实际」的偏差分布，P95 偏差 > 20% 告警。
 
 ```python
 """按字符类别加权估 token，并用真实 usage 校准系数。"""
@@ -90,3 +90,12 @@ if __name__ == "__main__":
 
 **追问二**：`max_tokens` 截断和上下文超限有什么区别？
 → 解析：上下文超限是**输入 + 输出**超过模型窗口，请求直接被拒（400）；`max_tokens` 是输出上限，达到后返回 `finish_reason="length"`，内容是**截断但不报错**。前者靠准确预算避免，后者必须检查 `finish_reason`，否则会把半截答案当完整结果落库。
+
+## 背诵要点
+- token 是子词/字节级单位，与字符数无固定比例：英文约 4 字符/token，中文一个汉字平均 1.5~2 token(`len()` 直接低估)，emoji/罕见字可拆 3~4 个 token。
+- 生产方案：估算做准入（按 Unicode 区段分类加权：ASCII 0.25、CJK 1.6、emoji 3.0 等系数 + 20% 余量），真实 `usage.prompt_tokens` 做出口对账校准。
+- 换模型必须重测系数，词表不同（Qwen/GLM 中文 1 字 1 token，Llama 系按字节切 2~3 token），P95 估算偏差 > 20% 告警。
+
+## 复盘追问
+- 同一段中文在 Qwen 和 Llama 系上 token 数为什么能差一倍？提示：中文词表覆盖度不同，系数必须按模型重测，不能跨模型套用。
+- 预算闸门里除了输入估算，还必须预留什么？提示：为输出预留 max_tokens，且输入+输出一起才构成上下文超限的判定。

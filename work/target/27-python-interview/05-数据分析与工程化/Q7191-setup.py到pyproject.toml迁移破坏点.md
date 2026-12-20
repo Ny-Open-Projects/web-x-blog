@@ -12,17 +12,17 @@ type: 面试题
 
 基线：Python 3.9+；setuptools 61+（原生 PEP 621）/ hatchling / uv；pip 23+。
 
-**问**：老项目还是 `setup.py` + `setup.cfg`，团队要迁到 PEP 621 的 `pyproject.toml`。除了把元数据搬过去，还有哪些"搬家搬一半就坏"的坑？动态版本号、数据文件、自定义构建步骤怎么办？
+**问**：老项目还是 `setup.py` + `setup.cfg`，团队要迁到 PEP 621 的 `pyproject.toml`。除了把元数据搬过去，还有哪些「搬家搬一半就坏」的坑？动态版本号、数据文件、自定义构建步骤怎么办？
 
 **答**：
-- **结论**：迁移破坏点集中在"元数据之外的构建逻辑"：
+- **结论**：迁移破坏点集中在「元数据之外的构建逻辑」：
   1. **动态版本**：`setup.py` 里读 `__version__`/git tag 的逻辑要换成构建后端的原生能力（setuptools 的 `[tool.setuptools.dynamic]` + attr，或 hatch 的 `[tool.hatch.version]`），直接删 setup.py 会让 CI 里的 `python setup.py sdist` 类脚本失效；
-  2. **打包范围变化**：`packages=find_packages()` → `[tool.setuptools.packages.find]`，命名空间包与 `package_data`（非 Python 文件）的迁移常被漏掉，装出来"缺配置文件"；
-  3. **构建依赖**：`pyproject.toml` 的 `[build-system] requires` 决定隔离构建环境，老的本地 hack（编译前生成代码的脚本）要么写成 build backend 钩子，要么进 `requires`；
+  2. **打包范围变化**：`packages=find_packages()` → `[tool.setuptools.packages.find]`，命名空间包与 `package_data`（非 Python 文件）的迁移常被漏掉，装出来「缺配置文件」；
+  3. **构建依赖**：`pyproject.toml` 的 `[build-system] requires` 决定隔离构建环境，老的本地 hack(编译前生成代码的脚本)要么写成 build backend 钩子，要么进 `requires`；
   4. **可编辑安装语义变化**：`pip install -e .` 在 setuptools 新版默认 PEP 660 模式，行为与老的 egg-link 有差异，个别 IDE/工具识别不了；
   5. **`python setup.py test/install` 已废弃**：CI 脚本全量换成 `python -m build` + `pip install`。
-- **取舍**：可以渐进——先加 `[build-system]` 声明隔离构建，元数据逐步从 setup.cfg 搬；保留 setup.py 做过渡 shim（`from setuptools import setup; setup()`）直到确认没有外部工具直接调用它。
-- **实战**：迁移验收清单——本地 `python -m build` 产出的 wheel/sdist 内容 diff（`unzip -l` 对比清单）；装到干净 venv 验证数据文件齐全；CI 构建/发布流程全路径跑通；uv/pip 安装与 editable 两模式都验证。
+- **取舍**：可以渐进，先加 `[build-system]` 声明隔离构建，元数据逐步从 setup.cfg 搬；保留 setup.py 做过渡 shim（`from setuptools import setup; setup()`）直到确认没有外部工具直接调用它。
+- **实战**：迁移验收清单，本地 `python -m build` 产出的 wheel/sdist 内容 diff(`unzip -l` 对比清单)；装到干净 venv 验证数据文件齐全；CI 构建/发布流程全路径跑通；uv/pip 安装与 editable 两模式都验证。
 
 ```python
 # 打包迁移自检：对比 wheel 内容清单，找"搬家后丢文件"（标准库可运行）。
@@ -63,13 +63,15 @@ where = ["src"]
 
 **追问**：
 - 一层：为什么 `[build-system] requires` 必须显式声明？→ 提示：PEP 517 隔离构建环境里没有你的老依赖，构建期 import 的东西（如代码生成器）要么进 requires 要么删掉。
-- 二层：`pip install -e .` PEP 660 模式和老 egg-link 有什么实际差异？→ 提示：新模式装的是"editable wheel"，靠 import hook；个别静态分析器和老版本 setuptools-run 脚本不认，需要 `_editable_mode=compat` 兜底。
+- 二层：`pip install -e .` PEP 660 模式和老 egg-link 有什么实际差异？→ 提示：新模式装的是「editable wheel」，靠 import hook；个别静态分析器和老版本 setuptools-run 脚本不认，需要 `_editable_mode=compat` 兜底。
 
-**背诵要点**：
-1. 破坏点五件套：动态版本机制、packages.find/package_data 范围、build-system requires、PEP 660 editable 语义、setup.py CLI 全废弃。
-2. 验收靠 wheel 内容 diff + 干净 venv 安装验证，不是"能 build"就行。
-3. 渐进迁移：先 [build-system] 隔离构建，保留 setup.py shim 过渡，CI 全部换 python -m build。
+## 背诵要点
 
-**复盘追问**：
-1. 迁移后线上服务为什么缺配置文件？提示：package_data/include-package-data 没配，wheel 里根本没有非 .py 文件。
-2. 如何防止"有人还在跑 python setup.py sdist"？提示：仓库 grep + CI 门禁，构建脚本统一入口到 python -m build。
+- setup.py 迁移五个破坏点：动态版本机制、packages.find/package_data 打包范围、build-system requires、PEP 660 editable 语义、setup.py CLI 全废弃。
+- 验收靠 wheel 内容 diff(unzip -l 对比清单)+干净 venv 安装验证，不是能 build 就行。
+- 渐进迁移：先加 [build-system] 隔离构建，保留 setup.py shim 过渡，CI 全部换成 python -m build。
+
+## 复盘追问
+
+- 迁移后线上服务为什么缺配置文件？（package_data/include-package-data 没配，wheel 里根本没有非 .py 文件）
+- 可编辑安装切到 PEP 660 后老工具不认怎么办？（用 _editable_mode=compat 兜底，或保留 shim 过渡）

@@ -1,7 +1,7 @@
 ---
-title: "[Q7231] rootdir 推断错位：pyproject 与 pytest.ini 并存，conftest 没加载"
+title: [Q7231] rootdir 推断错位：pyproject 与 pytest.ini 并存，conftest 没加载
 date: 2026-11-24
-categories: [Python数据分析工程化]
+categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -95,3 +95,14 @@ if __name__ == "__main__":
 
 **追问二**：conftest.py 的加载范围怎么确定？
 → 解析：pytest 会加载 rootdir 到测试文件路径上**所有祖先目录**的 conftest.py，但不会加载兄弟目录的；子目录 conftest 里的 fixture 对其下所有测试可见。rootdir 判错（例如子包自带 `pytest.ini` 截断了向上查找）会导致父级 conftest 整个被跳过。
+
+## 背诵要点
+
+- rootdir 从公共祖先逐级向上找第一个含 pytest 配置的目录；同目录按 pytest.ini > pyproject.toml 优先级只用一个，并存时 pyproject 段被忽略。
+- rootdir 决定 conftest 向上收集边界、--cov 相对基准与缓存路径；判错就丢 fixture 和插件参数。
+- 全仓只留一个配置源，CI 用 --rootdir/-c 钉死并 --trace-config 验证，子目录运行用 python -m pytest。
+
+## 复盘追问
+
+- 为什么在子目录跑 pytest 时，根目录 conftest 里的 fixture 找不到？
+- pyproject.toml 与 pytest.ini 并存时哪份生效，另一份为何被静默忽略？

@@ -1,5 +1,5 @@
 ---
-title: [Q7658] OpenAI SDK 0.x 到 1.x 迁移破坏点
+title: [Q7658] OpenAI Python SDK 0.x → 1.x 迁移破坏点
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -10,9 +10,9 @@ type: 面试题
 
 难度：P6 | 标签：OpenAI SDK、版本演进、迁移
 
-**问**：2023 年底 openai 0.28 → 1.0 是 Python 生态著名的大版本断裂。主要破坏点有哪些？迁移策略与"防下次断裂"的封装怎么做？
+**问**：2023 年底 openai 0.28 → 1.0 是 Python 生态著名的大版本断裂。主要破坏点有哪些？迁移策略与「防下次断裂」的封装怎么做？
 
-**答**：结论：0.x 是模块级函数（`openai.ChatCompletion.create`）+ 全局配置（`openai.api_key`），1.x 改为**客户端实例化**（`OpenAI(api_key=...)`）——每次调用显式携带配置，超时/重试/代理按 client 隔离。破坏点清单：① `ChatCompletion.create(...)` → `client.chat.completions.create(...)`，返回从 dict 变 pydantic 对象（`["choices"]` → `.choices`）；② 全局 `api_key/api_base` 设置移除，改构造参数或环境变量；③ 错误类型重组（`openai.error.Timeout` → `openai.APITimeoutError` 等）；④ 流式返回对象接口变化（chunk 属性访问）。迁移策略：封装一层适配（自己的 `LLMClient`），业务只认自家接口；用 0.x 的 `compat` 层过渡但目标是收敛调用点。
+**答**：结论：0.x 是模块级函数（`openai.ChatCompletion.create`）+ 全局配置（`openai.api_key`），1.x 改为**客户端实例化**（`OpenAI(api_key=...)`），每次调用显式携带配置，超时/重试/代理按 client 隔离。破坏点清单：① `ChatCompletion.create(...)` → `client.chat.completions.create(...)`，返回从 dict 变 pydantic 对象（`["choices"]` → `.choices`）；② 全局 `api_key/api_base` 设置移除，改构造参数或环境变量；③ 错误类型重组（`openai.error.Timeout` → `openai.APITimeoutError` 等）；④ 流式返回对象接口变化（chunk 属性访问）。迁移策略：封装一层适配（自己的 `LLMClient`），业务只认自家接口；用 0.x 的 `compat` 层过渡但目标是收敛调用点。
 
 实战要点：
 1. 迁移顺序：先收敛调用点数量（grep `openai.` 统计），逐文件替换并断言类型（1.x 返回 pydantic，`resp.choices[0].message.content`）。

@@ -1,18 +1,18 @@
 ---
-title: [Q677] gRPC 概念:HTTP/2 之上的 RPC 与 stub
+title: [Q677] gRPC 概念：HTTP/2 之上的 RPC 与 stub
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q677 · gRPC 概念:HTTP/2 之上的 RPC 与 stub
+### Q677 · gRPC 概念：HTTP/2 之上的 RPC 与 stub
 
-> 难度:★★★☆ | 标签:gRPC, RPC, HTTP2
+> 难度：★★★☆ | 标签：gRPC, RPC, HTTP2
 
-**问**:gRPC 的调用在协议层长什么样?它比 REST+JSON 快在哪?
+**问**：gRPC 的调用在协议层长什么样？它比 REST+JSON 快在哪？
 
-**答**:gRPC 把"调用本地函数"映射到网络:客户端 stub(由 .proto 生成的强类型代码)把方法名+消息体编码后发往服务器,格式是 HTTP/2 帧内嵌 LENGTH-PREFIXED 消息(5 字节前缀:1 字节压缩标志+4 字节长度+protobuf 消息),路径是 /package.Service/Method,元数据走 HTTP/2 headers,状态码走 trailers。快在三点:HTTP/2 多路复用(一连接并发多调用)、protobuf 二进制编码(体积/解析远小于 JSON)、以及四种流模式(unary/server-stream/client-stream/bidi)。生成 stub 的价值是接口即契约,跨语言类型安全。
+**答**：gRPC 把「调用本地函数」映射到网络：客户端 stub(由 .proto 生成的强类型代码)把方法名+消息体编码后发往服务器，格式是 HTTP/2 帧内嵌 LENGTH-PREFIXED 消息（5 字节前缀：1 字节压缩标志+4 字节长度+protobuf 消息）,路径是 /package.Service/Method,元数据走 HTTP/2 headers,状态码走 trailers。快在三点：HTTP/2 多路复用（一连接并发多调用）、protobuf 二进制编码（体积/解析远小于 JSON）、以及四种流模式(unary/server-stream/client-stream/bidi)。生成 stub 的价值是接口即契约，跨语言类型安全。
 
 ```python
 # file: code/02_并发与网络工程/q677_rpc_stub.py
@@ -129,6 +129,17 @@ if __name__ == "__main__":
     stop.set()
 ```
 
-**追问**:1) gRPC 的四种流模式分别适合什么?——unary 普通请求响应;server-stream 推送/大结果分页;client-stream 批量上传聚合;bidi 双向实时(聊天/协同),HTTP/2 的 stream 机制是它们统一的地基。2) trailers 是什么、状态码为什么走 trailer?——HTTP/2 响应可分首部+DATA+尾首部;gRPC 把 grpc-status/grpc-message 放 trailer,消息先流、状态后到,流式响应中途失败也能带状态送达;REST 没有这个通道。3) 四种流模式的背压与死锁?——server-stream 靠 HTTP/2 流控天然背压;client-stream 批量上传要分块+确认点;bidi 两端独立读写要防「互相等」(约定谁先关发送方向);流式消息处理不能阻塞读循环。4) 生产陷阱?——两端 max message size 不一致,大消息 RESOURCE_EXHAUSTED;keepalive 参数与服务端不一致被 GOAWAY;L4 负载均衡让长连接粘滞单实例,要客户端 LB(Q643)或 L7。
+**追问**：1) gRPC 的四种流模式分别适合什么？unary 普通请求响应；server-stream 推送/大结果分页；client-stream 批量上传聚合；bidi 双向实时（聊天/协同）,HTTP/2 的 stream 机制是它们统一的地基。2) trailers 是什么、状态码为什么走 trailer?HTTP/2 响应可分首部+DATA+尾首部；gRPC 把 grpc-status/grpc-message 放 trailer,消息先流、状态后到，流式响应中途失败也能带状态送达；REST 没有这个通道。3) 四种流模式的背压与死锁？server-stream 靠 HTTP/2 流控天然背压；client-stream 批量上传要分块+确认点；bidi 两端独立读写要防「互相等」（约定谁先关发送方向）;流式消息处理不能阻塞读循环。4) 生产陷阱？两端 max message size 不一致，大消息 RESOURCE_EXHAUSTED;keepalive 参数与服务端不一致被 GOAWAY;L4 负载均衡让长连接粘滞单实例，要客户端 LB(Q643)或 L7。
 
 ---
+
+## 背诵要点
+
+- gRPC：HTTP/2 帧内嵌 LENGTH-PREFIXED 消息（1 字节压缩标志+4 字节大端长度+protobuf），元数据 headers、状态码 trailers。
+- 快在三点：HTTP/2 多路复用（一连接并发多调用）、protobuf 二进制编码（体积/解析远小于 JSON）、四种流模式（unary/server-stream/client-stream/bidi）。
+- trailers 的价值：grpc-status/grpc-message 放尾部首部，消息先流、状态后到，流式响应中途失败也能带状态送达，REST 没有这个通道。
+
+## 复盘追问
+
+- 四种流模式分别适合什么？（unary 普通请求响应；server-stream 推送/大结果分页；client-stream 批量上传聚合；bidi 双向实时，HTTP/2 stream 是统一地基）
+- L4 负载均衡对 gRPC 有什么问题？（长连接粘滞单实例；要客户端 LB 或 L7）

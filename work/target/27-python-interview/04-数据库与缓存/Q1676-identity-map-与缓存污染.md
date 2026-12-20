@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q1676 · identity map 与缓存污染
 
-> 难度:★★★☆ | 标签:ORM, Session
+> 难度：★★★☆ | 标签：ORM, Session
 
-**问**:同一个 Session 里查两次同一条数据,第二次会发 SQL 吗?
+**问**：同一个 Session 里查两次同一条数据，第二次会发 SQL 吗？
 
-**答**:不会。SQLAlchemy 的 Session 内部维护 identity map:以表加主键为键缓存已加载对象,同主键的查询直接返回同一 Python 对象,这既省 SQL 也保证会话内"一份数据"的一致性。代价是它会过期:任何绕过 ORM 的写入(裸 SQL、其他进程、定时任务)不会通知 Session,Session 继续返回旧值,这就是缓存污染。修复手段是 expire/expire_all 让属性快照失效、下次访问重发 SELECT。根治办法是纪律性的 Session 生命周期:一个请求一个 Session,用完即关,长命 Session 既是污染源也是长事务源。
+**答**：不会。SQLAlchemy 的 Session 内部维护 identity map:以表加主键为键缓存已加载对象，同主键的查询直接返回同一 Python 对象，这既省 SQL 也保证会话内「一份数据」的一致性。代价是它会过期：任何绕过 ORM 的写入（裸 SQL、其他进程、定时任务）不会通知 Session,Session 继续返回旧值，这就是缓存污染。修复手段是 expire/expire_all 让属性快照失效、下次访问重发 SELECT。根治办法是纪律性的 Session 生命周期：一个请求一个 Session,用完即关，长命 Session 既是污染源也是长事务源。
 
 ```python
 # file: code/04_数据库与缓存/q1676_identity_map.py
@@ -83,8 +83,17 @@ if __name__ == "__main__":
         demo_pure()
 ```
 
-**追问**:
-- commit 之后对象为什么还能访问属性?——commit 默认 expire_on_commit=True,属性已失效,下次访问重发 SELECT;关掉它可换取出层访问但要自担脏读。
-- identity map 会无限增长吗?——会,长命 Session 不清理就是内存泄漏;用 session.prune() 或干脆短会话。
+**追问**：
+- commit 之后对象为什么还能访问属性？commit 默认 expire_on_commit=True,属性已失效，下次访问重发 SELECT;关掉它可换取出层访问但要自担脏读。
+- identity map 会无限增长吗？会，长命 Session 不清理就是内存泄漏；用 session.prune() 或干脆短会话。
 
 ---
+
+## 背诵要点
+- SQLAlchemy Session 内部维护 identity map：以表加主键为键缓存已加载对象，同主键查询直接返回同一 Python 对象，既省 SQL 也保证会话内「一份数据」一致性。
+- 缓存污染：任何绕过 ORM 的写入（裸 SQL、其他进程、定时任务）不会通知 Session，Session 继续返回旧值；修复是 expire/expire_all 让属性快照失效、下次访问重发 SELECT。
+- 根治是纪律性 Session 生命周期：一个请求一个 Session 用完即关；长命 Session 既是污染源也是长事务源，不清理还会内存泄漏（session.prune()）。
+
+## 复盘追问
+- commit 之后对象为什么还能访问属性？（提示：commit 默认 expire_on_commit=True，属性已失效、下次访问重发 SELECT；关掉它可换取出层访问但要自担脏读。）
+- identity map 会无限增长吗？（提示：会，长命 Session 不清理就是内存泄漏；用 session.prune() 或干脆短会话。）

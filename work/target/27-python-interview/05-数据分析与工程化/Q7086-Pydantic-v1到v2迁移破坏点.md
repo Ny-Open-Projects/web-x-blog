@@ -1,7 +1,7 @@
 ---
 title: [Q7086] Pydantic v1 到 v2 迁移破坏点盘点
 date: 2026-11-20
-categories: [Python数据分析与工程化]
+categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -14,8 +14,8 @@ type: 面试题
 
 **答**：
 - **结论**：v2 是核心重写（校验逻辑从 Python 移到 Rust），性能提升 5-50 倍，但破坏面广。高频破坏点：① `validator` → `field_validator`/`model_validator`，`each_item` 模式删除；② `.dict()`/`.json()` → `.model_dump()`/`.model_dump_json()`；③ 数值类型严格化：v1 默认宽松转换（str→int 可以），v2 智能模式在 str↔int 上更严格，宽松的 ETL 管道会开始抛 ValidationError；④ `ConstrainedInt` 等约束类 → `Annotated[int, Field(ge=0)]`；⑤ Config 类 → `model_config = ConfigDict(...)`；⑥ Optional 语义变化（v2 中必填字段不再允许显式传 None 除非显式 Optional）。
-- **取舍**：迁移路线三选一：直接升级（小代码库）；`bump-pydantic` 自动改写 + 人工复核（中型，推荐）；pydantic.v1 兼容层（1.x 模型继续可用，作为长期共存缓冲，但两套内存模型不能互相嵌套转换——这是最大陷阱）。兼容层是"止血"不是"终态"，要设截止日期。
-- **实战**：迁移顺序：先审计测试覆盖（校验行为的单测必须在，否则重构无安全网）→ 用官方 `bump-pydantic` 批量改写 → 逐模块跑回归，重点对比"同一份真实数据在 v1/v2 下的校验结果 diff"（宽松转换差异就藏在这里）→ 灰度上线。ETL 场景在 v2 下用 `mode='coerce'` 或 `TypeAdapter` 显式控制转换强度，避免静默口径变化。
+- **取舍**：迁移路线三选一：直接升级（小代码库）；`bump-pydantic` 自动改写 + 人工复核（中型，推荐）；pydantic.v1 兼容层（1.x 模型继续可用，作为长期共存缓冲，但两套内存模型不能互相嵌套转换，这是最大陷阱）。兼容层是「止血」不是「终态」，要设截止日期。
+- **实战**：迁移顺序：先审计测试覆盖（校验行为的单测必须在，否则重构无安全网）→ 用官方 `bump-pydantic` 批量改写 → 逐模块跑回归，重点对比「同一份真实数据在 v1/v2 下的校验结果 diff」（宽松转换差异就藏在这里）→ 灰度上线。ETL 场景在 v2 下用 `mode='coerce'` 或 `TypeAdapter` 显式控制转换强度，避免静默口径变化。
 
 ```python
 # 同一数据在 v1 宽松与 v2 智能模式下的校验差异对照（用标准库模拟规则）
@@ -56,7 +56,7 @@ if __name__ == "__main__":
 ```
 
 **追问 1**：为什么 bool 值传给 int 字段在 v2 下要特别小心？
-→ 一句话提示：Python 中 bool 是 int 子类，v1 的宽松转换会静默接受 `True→1`，v2 智能模式显式拒绝，ETL 里布尔脏数据会在升级后开始报错——这其实是修正，但要有数据修复预案。
+→ 一句话提示：Python 中 bool 是 int 子类，v1 的宽松转换会静默接受 `True→1`，v2 智能模式显式拒绝，ETL 里布尔脏数据会在升级后开始报错，这其实是修正，但要有数据修复预案。
 
 **追问 2**：pydantic.v1 兼容层嵌套使用的坑？
 → 一句话提示：v1 模型的 dict 传给 v2 模型字段时不会触发对方校验（两套核心互不相认），跨层边界必须显式 dump/validate，混用要立红线。

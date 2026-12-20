@@ -1,18 +1,18 @@
 ---
-title: [Q673] Memcached binary 协议:固定头解析
+title: [Q673] Memcached binary 协议：固定头解析
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q673 · Memcached binary 协议:固定头解析
+### Q673 · Memcached binary 协议：固定头解析
 
-> 难度:★★★☆ | 标签:binary 协议, struct, 对比
+> 难度：★★★☆ | 标签：binary 协议， struct, 对比
 
-**问**:Memcached 的二进制协议头是什么结构?文本协议和二进制协议各适合什么场景?
+**问**：Memcached 的二进制协议头是什么结构？文本协议和二进制协议各适合什么场景？
 
-**答**:binary 请求固定 24 字节头:magic(1)opcode(1)key length(2)extras length(1)data type(1)vbucket/状态(2)total body length(4)opaque(4)CAS(8),body 按 extras+key+value 顺序拼接。固定头让解析器只需一次 unpack 就能拿到全部路由信息,机器解析效率高、无歧义;文本协议则可读性无敌、telnet 可调、代理易实现。实践取向:人少流量小用文本(好排障),高吞吐多语言 SDK 用 binary(省解析 CPU);两者报文含义一一对应。
+**答**：binary 请求固定 24 字节头：magic(1)opcode(1)key length(2)extras length(1)data type(1)vbucket/状态(2)total body length(4)opaque(4)CAS(8),body 按 extras+key+value 顺序拼接。固定头让解析器只需一次 unpack 就能拿到全部路由信息，机器解析效率高、无歧义；文本协议则可读性无敌、telnet 可调、代理易实现。实践取向：人少流量小用文本（好排障）,高吞吐多语言 SDK 用 binary(省解析 CPU);两者报文含义一一对应。
 
 ```python
 # file: code/02_并发与网络工程/q673_memcached_binary.py
@@ -78,6 +78,17 @@ if __name__ == "__main__":
           len(b"set user:1 0 0 3\r\nada\r\n"), "字节")
 ```
 
-**追问**:1) opaque 字段的作用是什么?——请求方填的任意 32 位 id,响应原样带回,配合管线把乱序到达的响应配对回请求;没有它,二进制协议管线就必须严格按序读回复。2) 固定头与 TLV 的取舍?——24 字节定长头一次 unpack 拿全部路由信息,解析最快实现最简,但扩展靠 opcode/版本、无 TLV 灵活;自研协议的平衡点是「定长头+预留字段」(Q680)。3) opaque 与 CAS 各解决什么?——opaque 是请求-响应配对 id,管线乱序返回时靠它配对;CAS 是乐观锁版本号防覆盖——前者是传输问题后者是一致性问题,设计协议时分清两类机制。4) 生产陷阱?——total body length 算错(extras+key+value 三段漏加)整条流错位;管线不填 opaque,乱序响应配错请求;binary 端口与文本端口混开,排障时协议混淆。
+**追问**：1) opaque 字段的作用是什么？请求方填的任意 32 位 id,响应原样带回，配合管线把乱序到达的响应配对回请求；没有它，二进制协议管线就必须严格按序读回复。2) 固定头与 TLV 的取舍？24 字节定长头一次 unpack 拿全部路由信息，解析最快实现最简，但扩展靠 opcode/版本、无 TLV 灵活；自研协议的平衡点是「定长头+预留字段」(Q680)。3) opaque 与 CAS 各解决什么？opaque 是请求-响应配对 id,管线乱序返回时靠它配对；CAS 是乐观锁版本号防覆盖，前者是传输问题后者是一致性问题，设计协议时分清两类机制。4) 生产陷阱？total body length 算错（extras+key+value 三段漏加）整条流错位；管线不填 opaque,乱序响应配错请求；binary 端口与文本端口混开，排障时协议混淆。
 
 ---
+
+## 背诵要点
+
+- binary 24 字节头：magic(1) opcode(1) total_body_length(4) opaque(4) CAS(8)，body=extras+key+value，一次 unpack 取路由。
+- opaque 是请求方填的任意 32 位 id、响应原样带回：配合管线把乱序到达的响应配对回请求（管线基石）；CAS 是乐观锁版本号防覆盖，前者传输问题后者一致性问题，设计协议时分清。
+- 取向：人少流量小用文本协议（好排障 telnet 可调），高吞吐多语言 SDK 用 binary(省解析 CPU)；两者报文含义一一对应。
+
+## 复盘追问
+
+- total body length 算错会怎样？（extras+key+value 三段漏加时整条流错位；定长头协议无自描述纠错能力）
+- 定长头与 TLV 的取舍？（定长头解析最快实现最简但扩展靠 opcode/版本；自研协议的平衡点是「定长头+预留字段」）

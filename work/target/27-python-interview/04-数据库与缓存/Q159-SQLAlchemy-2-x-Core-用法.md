@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q159 · SQLAlchemy 2.x Core 用法
 
-> 难度:★★★ | 标签:SQLAlchemy, Core
+> 难度：★★★ | 标签：SQLAlchemy, Core
 
-**问**:SQLAlchemy 的 Core 和 ORM 有什么区别?什么时候选 Core?
+**问**：SQLAlchemy 的 Core 和 ORM 有什么区别？什么时候选 Core?
 
-**答**:Core 是"SQL 表达式语言",围绕 Table 对象构造 SQL,所见即所得、开销小、可控性强,适合批量处理、报表和性能敏感场景;ORM 在其上叠加对象关系映射与 Unit of Work,适合业务建模。2.x 统一了 API:用 `Engine` + `Connection` + `select()/insert()` 表达式,执行时通过 `connection.execute()`。
+**答**：Core 是「SQL 表达式语言」，围绕 Table 对象构造 SQL,所见即所得、开销小、可控性强，适合批量处理、报表和性能敏感场景；ORM 在其上叠加对象关系映射与 Unit of Work,适合业务建模。2.x 统一了 API:用 `Engine` + `Connection` + `select()/insert()` 表达式，执行时通过 `connection.execute()`。
 
 ```python
 # file: code/04_数据库与缓存/q159_sqlalchemy_core.py
@@ -50,8 +50,19 @@ if __name__ == "__main__":
             print(dict(row._mapping))
 ```
 
-**追问**:
-- `engine.begin()` 与 `engine.connect()` 区别?——begin 包含事务并在退出时提交,connect 不自动提交,需手动 conn.commit()(2.0 风格)。
-- Core 性能优于 ORM 的原因?——省去对象状态追踪与 Unit of Work 刷库,SQL 完全由你控制。
+**追问**：
+- `engine.begin()` 与 `engine.connect()` 区别？begin 包含事务并在退出时提交，connect 不自动提交，需手动 conn.commit()（2.0 风格）。
+- Core 性能优于 ORM 的原因？省去对象状态追踪与 Unit of Work 刷库，SQL 完全由你控制。
 
 ---
+
+## 背诵要点
+
+- Core 是 SQL 表达式语言：围绕 Table 对象构造 select()/insert()，所见即所得、开销小，适合批量处理、报表和性能敏感场景。
+- 2.x 统一 API：Engine + Connection + 表达式，connection.execute() 执行；engine.begin() 含事务退出自动提交，engine.connect() 需手动 conn.commit()。
+- Core 快于 ORM 的原因：省去对象状态追踪与 Unit of Work 刷库，SQL 完全可控。
+
+## 复盘追问
+
+- Core 与 ORM 可以混用吗，边界在哪？（提示：同一 Session/Connection 内可执行 Core 表达式，按性能敏感度划边界）
+- metadata.create_all 与 Alembic 各适合什么场景？（提示：create_all 只建不迁移适合测试/原型，生产用 Alembic 管版本）

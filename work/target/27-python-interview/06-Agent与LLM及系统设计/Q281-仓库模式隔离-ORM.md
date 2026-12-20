@@ -7,11 +7,11 @@ type: 面试题
 ---
 
 ### Q281 · 仓库模式隔离 ORM
-> 难度:★★★ | 标签:架构, ORM
+> 难度：★★★ | 标签：架构， ORM
 
-**问**:为什么要把 SQL/ORM 查询封装到 Repository 层?Service 层直接写 ORM 有什么问题?
+**问**：为什么要把 SQL/ORM 查询封装到 Repository 层？Service 层直接写 ORM 有什么问题？
 
-**答**:Repository 层负责把领域对象与存储细节隔离,Service 只面向领域语义调用 `user_repo.get_by_email`。好处:单测可用内存仓库替换、换存储引擎不动业务、查询逻辑集中可优化复用。代价是多一层抽象,简单 CRUD 项目不必上。
+**答**：Repository 层负责把领域对象与存储细节隔离，Service 只面向领域语义调用 `user_repo.get_by_email`。好处：单测可用内存仓库替换、换存储引擎不动业务、查询逻辑集中可优化复用。代价是多一层抽象，简单 CRUD 项目不必上。
 
 ```python
 # file: code/06_Agent与LLM及系统设计/q281_repository.py
@@ -74,8 +74,19 @@ if __name__ == "__main__":
     print(register(repo, "a@x.com"))  # None 已存在
 ```
 
-**追问**:
-- Repository 和 DAO 有何区别?——DAO 偏单表 CRUD,Repository 面向聚合根/领域语义,是 DDD 里的概念。
-- Repository 怎么和 SQLAlchemy 配合?——Repo 封装 session 操作返回领域对象,事务边界留在 Service/UoW;别把 session 泄漏给业务层。
-- 什么项目不必上 Repository?——简单 CRUD、ORM 即领域模型的小服务;多一层抽象只有成本没有收益。
-- 查询逻辑集中在 Repo 的好处?——N+1、深分页这类调优只改一处;散落在各 Service 的查询无法统一治理。
+**追问**：
+- Repository 和 DAO 有何区别？DAO 偏单表 CRUD,Repository 面向聚合根/领域语义，是 DDD 里的概念。
+- Repository 怎么和 SQLAlchemy 配合？Repo 封装 session 操作返回领域对象，事务边界留在 Service/UoW;别把 session 泄漏给业务层。
+- 什么项目不必上 Repository?简单 CRUD、ORM 即领域模型的小服务；多一层抽象只有成本没有收益。
+- 查询逻辑集中在 Repo 的好处？N+1、深分页这类调优只改一处；散落在各 Service 的查询无法统一治理。
+
+## 背诵要点
+
+- Repository 层把领域对象与存储细节隔离，Service 只面向领域语义调用(如 `user_repo.get_by_email`);与 DAO 的区别：DAO 偏单表 CRUD,Repository 面向聚合根/领域语义（DDD 概念）。
+- 好处：单测用内存仓库替换、换存储引擎不动业务、查询逻辑集中可优化复用（N+1/深分页调优只改一处）。
+- 代价是多一层抽象：简单 CRUD、ORM 即领域模型的小服务不必上，只有成本没有收益；session 别泄漏给业务层，事务边界留在 Service/UoW。
+
+## 复盘追问
+
+- Repository 与 DAO 的本质区别？提示：DAO 单表 CRUD,Repository 面向聚合根/领域语义。
+- 什么项目不必上 Repository?提示：简单 CRUD、ORM 即领域模型的小服务，多一层抽象只有成本。

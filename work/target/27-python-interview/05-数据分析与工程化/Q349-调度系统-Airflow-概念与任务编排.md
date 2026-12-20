@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q349 · 调度系统 Airflow 概念与任务编排
 
-> 难度:★★★ | 标签:Airflow, 调度
+> 难度：★★★ | 标签：Airflow, 调度
 
-**问**:Airflow 的核心概念有哪些?设计 DAG 时要注意什么?
+**问**：Airflow 的核心概念有哪些？设计 DAG 时要注意什么？
 
-**答**:核心概念:DAG(工作流)、Task(节点)、Operator(任务类型)、依赖关系(`>>`)、schedule 与数据间隔、execution_date/逻辑日期。设计要点:①任务粒度适中,一个 task 一个职责,失败可单独重跑;②依赖显式声明,避免用 sleep 凑时序;③任务保持幂等,重跑安全是调度的前提;④execution_date 是"数据日期"而非运行时间,回填 backfill 依赖这一点;⑤避免在 DAG 文件里做重计算,DAG 定义要秒级解析。这些原则同样适用于其他调度器(DolphinScheduler、Argo)。
+**答**：核心概念：DAG(工作流)、Task(节点)、Operator(任务类型)、依赖关系(`>>`)、schedule 与数据间隔、execution_date/逻辑日期。设计要点：①任务粒度适中，一个 task 一个职责，失败可单独重跑；②依赖显式声明，避免用 sleep 凑时序；③任务保持幂等，重跑安全是调度的前提；④execution_date 是「数据日期」而非运行时间，回填 backfill 依赖这一点；⑤避免在 DAG 文件里做重计算，DAG 定义要秒级解析。这些原则同样适用于其他调度器(DolphinScheduler、Argo)。
 
 ```python
 # file: code/05_数据分析与工程化/q349_scheduler_dag.py
@@ -62,9 +62,20 @@ if __name__ == "__main__":
     print(dag.run())
 ```
 
-**追问**:
-- execution_date 为什么容易理解错?——它是数据日期(区间左端)不是运行时间;每日任务在次日跑,execution_date 是前一天,回填逻辑全靠它。
-- 怎么避免用 sleep 凑时序?——显式声明依赖 `upstream >> downstream`;外部系统就绪用 sensor 而不是猜时间。
-- DAG 文件为什么要秒级解析?——调度器周期性解析所有 DAG 文件,文件里的重计算会拖垮调度循环;重活放 task 内。
+**追问**：
+- execution_date 为什么容易理解错？它是数据日期（区间左端）不是运行时间；每日任务在次日跑，execution_date 是前一天，回填逻辑全靠它。
+- 怎么避免用 sleep 凑时序？显式声明依赖 `upstream >> downstream`;外部系统就绪用 sensor 而不是猜时间。
+- DAG 文件为什么要秒级解析？调度器周期性解析所有 DAG 文件，文件里的重计算会拖垮调度循环；重活放 task 内。
 
 ---
+
+## 背诵要点
+
+- 核心概念：DAG(工作流)、Task(节点)、Operator(任务类型)、依赖 `>>`、schedule 与数据间隔、execution_date/逻辑日期。
+- 设计要点：任务粒度适中（一个 task 一个职责、失败可单独重跑）、依赖显式声明（外部就绪用 sensor 不用 sleep）、任务幂等（重跑安全是调度前提）、DAG 文件秒级解析（重活放 task 内）。
+- 易错点：execution_date 是「数据日期」（区间左端）而非运行时间，每日任务次日跑，execution_date 是前一天，回填 backfill 全靠它；原则同样适用于 DolphinScheduler/Argo。
+
+## 复盘追问
+
+- execution_date 为什么容易理解错？（它是数据日期（区间左端）不是运行时间；每日任务在次日跑、execution_date 是前一天，回填逻辑全靠它）
+- 怎么避免用 sleep 凑时序？（显式声明依赖 upstream >> downstream；外部系统就绪用 sensor 而不是猜时间）

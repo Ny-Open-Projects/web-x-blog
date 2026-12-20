@@ -1,18 +1,18 @@
 ---
-title: [Q1250] 分布式追踪:trace 上下文传播桩
+title: [Q1250] 分布式追踪：trace 上下文传播桩
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1250 · 分布式追踪:trace 上下文传播桩
+### Q1250 · 分布式追踪：trace 上下文传播桩
 
-> 难度:★★★☆ | 标签:可观测性, tracing
+> 难度：★★★☆ | 标签：可观测性， tracing
 
-**问**:一个请求穿过 5 个服务,怎么把日志串起来?trace 上下文怎么传播?
+**问**：一个请求穿过 5 个服务，怎么把日志串起来？trace 上下文怎么传播？
 
-**答**:分布式追踪模型:trace 是全链路唯一 id,span 是一次操作(带 trace_id、span_id、parent_span_id、时间、属性),span 组成树。传播:上游把 trace 上下文注入请求头(W3C traceparent 格式:version-traceid-spanid-flags),下游解析后创建子 span 继续传递;跨异步(MQ)把上下文塞消息头。采样在入口决策(全链路同采同丢,head-based 或 tail-based)。有了 trace_id,跨服务日志聚合与依赖拓扑(P95 按服务边聚合)才成为可能。
+**答**：分布式追踪模型：trace 是全链路唯一 id,span 是一次操作（带 trace_id、span_id、parent_span_id、时间、属性）,span 组成树。传播：上游把 trace 上下文注入请求头（W3C traceparent 格式：version-traceid-spanid-flags）,下游解析后创建子 span 继续传递；跨异步(MQ)把上下文塞消息头。采样在入口决策（全链路同采同丢，head-based 或 tail-based）。有了 trace_id,跨服务日志聚合与依赖拓扑（P95 按服务边聚合）才成为可能。
 
 ```python
 # file: code/06_Agent与LLM及系统设计/q1250_trace_context.py
@@ -93,9 +93,18 @@ if __name__ == "__main__":
     print("采样标志随上下文传播,全链路同采同丢")
 ```
 
-**追问**:
-- head 采样和 tail 采样怎么选?答:head 在入口定,省资源但可能丢掉出错的慢请求;tail 看完全链路再决定(保留错误与高延迟),信息全但缓冲成本高;生产常见 head 低比例 + tail 兜底错误全采。
-- 异步任务怎么接 trace?答:任务入队时把 traceparent 序列化进消息头,worker 取出后重建 span,父子关系指向"入队" span,链路跨进程不断。
+**追问**：
+- head 采样和 tail 采样怎么选？答：head 在入口定，省资源但可能丢掉出错的慢请求；tail 看完全链路再决定（保留错误与高延迟）,信息全但缓冲成本高；生产常见 head 低比例 + tail 兜底错误全采。
+- 异步任务怎么接 trace?答：任务入队时把 traceparent 序列化进消息头，worker 取出后重建 span,父子关系指向「入队」 span,链路跨进程不断。
+
+## 背诵要点
+- trace 是全链路唯一 id;span 是一次操作，带 trace_id、span_id、parent_span_id、时间、属性，span 组成树。
+- 传播：上游把上下文注入请求头(W3C traceparent:version-traceid-spanid-flags),下游解析后创建子 span 继续传；跨异步(MQ)塞消息头；采样在入口决策，全链路同采同丢。
+- 有了 trace_id 才能做跨服务日志聚合与依赖拓扑（P95 按服务边聚合）。
+
+## 复盘追问
+- head 采样与 tail 采样怎么组合？提示：head 低比例省资源但可能丢出错请求，tail 看完全链路保留错误与高延迟全采，生产常见两者结合。
+- 为什么采样标志要随上下文传播而不是每跳自决？提示：各跳独立采样会得到残缺链路，同采同丢才能还原完整 trace 树。
 
 ```mermaid
 flowchart LR

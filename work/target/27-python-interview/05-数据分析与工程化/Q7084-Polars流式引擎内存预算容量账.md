@@ -1,7 +1,7 @@
 ---
 title: [Q7084] Polars 流式引擎的内存预算容量账
 date: 2026-11-20
-categories: [Python数据分析与工程化]
+categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -13,7 +13,7 @@ type: 面试题
 **问**：pandas 处理 50GB 日志表会 OOM，团队想换 Polars。Polars 就不会 OOM 吗？做内存预算时要怎么算？
 
 **答**：
-- **结论**：Polars（基线 1.x）的 Rust 引擎按列存 chunk 处理，同样的 join/聚合比 pandas 省内存 3-10 倍，但它默认仍是"内存内"执行——50GB 表全量 load 后做无界 join 照样 OOM。真正的解法是流式/惰性执行：`scan_parquet` + `LazyFrame` + `streaming=True`（旧）或新版 streaming engine，让引擎按批流动数据、谓词下推（只读需要的列与行组），峰值内存取决于"批大小 × 并行度 × 状态大小"，而不是整表大小。
+- **结论**：Polars(基线 1.x)的 Rust 引擎按列存 chunk 处理，同样的 join/聚合比 pandas 省内存 3-10 倍，但它默认仍是「内存内」执行，50GB 表全量 load 后做无界 join 照样 OOM。真正的解法是流式/惰性执行：`scan_parquet` + `LazyFrame` + `streaming=True`（旧）或新版 streaming engine，让引擎按批流动数据、谓词下推（只读需要的列与行组），峰值内存取决于「批大小 × 并行度 × 状态大小」，而不是整表大小。
 - **取舍**：换 Polars 不是免费午餐：① API 与 pandas 不同，团队迁移有学习成本（expression 语法、无 SettingWithCopy 类问题）；② 生态兼容缺口（某些 sklearn 上下游工具链仍要 pandas 转换，转换本身是内存峰值点）；③ 流式引擎对某些操作（全局 sort、无界 join）仍需物化，预算要按这些算子单列。
 - **实战**：预算公式：`峰值内存 ≈ Σ(流式批内存) + 物化算子输入/输出 + 线程并行度放大`。工程守门：① 先 `scan_parquet(...).select_schema()`/`collect_schema()` 与谓词投影，只读必要列；② join 前对大表做 key 分桶；③ 容器内存限制按峰值 1.5 倍留 headroom，并用 `POLARS_MAX_THREADS` 控并行（每线程一个批的内存）。写个守门脚本在 CI 用 1% 采样数据估峰值，超出配额直接拒绝合并。
 
@@ -52,7 +52,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问 1**：为什么"谓词下推 + 列投影"对流式执行如此关键？
+**追问 1**：为什么「谓词下推 + 列投影」对流式执行如此关键？
 → 一句话提示：Parquet 行组级统计让引擎跳过整块数据、只读需要的列，I/O 与内存同时下降一个量级，是流式预算成立的前提。
 
 **追问 2**：全局 sort 在流式引擎下会怎样？
@@ -64,5 +64,5 @@ if __name__ == "__main__":
 - 物化算子（全局 sort/无界 join）单列预算，或分桶改造绕开。
 
 ## 复盘追问
-- 为什么 pandas→Polars 迁移时"中间转 pandas"环节容易重新 OOM？提示：to_pandas 是全量物化，峰值等于整表，应在边界处保持 Arrow/Polars 格式。
+- 为什么 pandas→Polars 迁移时「中间转 pandas」环节容易重新 OOM？提示：to_pandas 是全量物化，峰值等于整表，应在边界处保持 Arrow/Polars 格式。
 - 如何用 CI 防止以后任务悄悄超内存配额？提示：1% 采样估峰值 + 限额断言进单测，超配额拒绝合并。

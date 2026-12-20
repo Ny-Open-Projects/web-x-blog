@@ -1,5 +1,5 @@
 ---
-title: [Q7166] DuckDB演进与嵌入分析迁移
+title: [Q7166] DuckDB 版本演进：嵌入式分析引擎的迁移路线
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -13,11 +13,11 @@ type: 面试题
 
 **问**：团队用 pandas 做报表聚合，数据涨到几十 GB 后想迁 DuckDB。DuckDB 的 API 近年怎么演进？迁移方案怎么设计？它和 SQLite、polars 的分工是什么？
 
-**答**：**结论**：DuckDB 是嵌入式列式 OLAP 引擎（进程内、零运维、直接读 Parquet/CSV），演进主线是 **API 稳定化**：0.x 时代 `duckdb.query()`/`execute()` 混用、注册 pandas df 的方式多变；1.0 后明确 `con.sql()`/`con.execute()`、`duckdb.sql` 模块级入口与 `replacement scan`（直接把 df/polars 写进 SQL）成为稳定契约。迁移设计上：pandas → DuckDB 不是重写而是"把聚合下推"——`SELECT ... GROUP BY` 交给引擎，Python 只拿回小结果。
+**答**：**结论**：DuckDB 是嵌入式列式 OLAP 引擎（进程内、零运维、直接读 Parquet/CSV），演进主线是 **API 稳定化**：0.x 时代 `duckdb.query()`/`execute()` 混用、注册 pandas df 的方式多变；1.0 后明确 `con.sql()`/`con.execute()`、`duckdb.sql` 模块级入口与 `replacement scan`（直接把 df/polars 写进 SQL）成为稳定契约。迁移设计上：pandas → DuckDB 不是重写而是「把聚合下推」，`SELECT ... GROUP BY` 交给引擎，Python 只拿回小结果。
 
 **取舍**：三者的分工：SQLite = 行存 OLTP 嵌入（事务、单机应用状态），DuckDB = 列存 OLAP 嵌入（扫描聚合、直接查 Parquet），polars = 内存中的 DataFrame 引擎（无持久层）。报表几十 GB、聚合为主选 DuckDB；交互式变换链选 polars；两者还能互转（polars 的 `read_database` 走 DuckDB）。
 
-**实战**：迁移三步：① 把最重的 N 条聚合 SQL 下推到 DuckDB 直接扫 Parquet（不必导入库）；② 建库持久化中间结果（`COPY` 到 DuckDB 原生格式再聚合更快）；③ API 层写薄适配器隔离 `con.sql` 与版本差异，防止 0.x→1.x 式破坏再伤到业务代码。
+**实战**：迁移三步：① 把最重的 N 条聚合 SQL 下推到 DuckDB 直接扫 Parquet(不必导入库)；② 建库持久化中间结果（`COPY` 到 DuckDB 原生格式再聚合更快）；③ API 层写薄适配器隔离 `con.sql` 与版本差异，防止 0.x→1.x 式破坏再伤到业务代码。
 
 ```python
 # DuckDB 迁移的降级版演示：标准库 sqlite3 模拟"聚合下推"的账
@@ -73,13 +73,13 @@ print("真实迁移时: con = duckdb.connect(); con.sql('...') 同构替换")
 提示：df 注册是隐式的，重名/类型推断（pandas 的 object 列）会踩坑；生产上建议显式 `CREATE TABLE AS SELECT * FROM df` 物化一次，避免每次查询重复推断。
 
 **追问 3**：DuckDB 的库文件（单文件数据库）和 SQLite 的单文件语义差在哪？
-提示：SQLite 文件是事务型 OLTP 状态（行存 + MVCC），DuckDB 文件是列存快照 + WAL，针对分析优化；两者文件互不兼容，"都是单文件"只是表象。
+提示：SQLite 文件是事务型 OLTP 状态（行存 + MVCC），DuckDB 文件是列存快照 + WAL，针对分析优化；两者文件互不兼容，「都是单文件」只是表象。
 
 ## 背诵要点
-1. DuckDB = 进程内列存 OLAP，直接扫 Parquet；1.x 起 API 稳定（con.sql/execute + replacement scan）。
-2. 分工：SQLite 管 OLTP 状态、DuckDB 管聚合分析、polars 管内存 DataFrame 变换链。
-3. 迁移是"聚合下推"不是重写：SQL 下推 + 薄适配层隔离版本破坏。
+- DuckDB = 进程内列存 OLAP，直接扫 Parquet；1.x 起 API 稳定（con.sql/execute + replacement scan）。
+- 分工：SQLite 管 OLTP 状态、DuckDB 管聚合分析、polars 管内存 DataFrame 变换链。
+- 迁移是「聚合下推」不是重写：SQL 下推 + 薄适配层隔离版本破坏。
 
 ## 复盘追问
-1. 你现在最重的 pandas 聚合是哪条？下推到 SQL 引擎预计能省多少时间？依据是什么？
-2. 如果 DuckDB 2.x 发布了破坏性 API 变更，你的适配层如何做到业务零改动升级？
+- 你现在最重的 pandas 聚合是哪条？下推到 SQL 引擎预计能省多少时间？依据是什么？
+- 如果 DuckDB 2.x 发布了破坏性 API 变更，你的适配层如何做到业务零改动升级？

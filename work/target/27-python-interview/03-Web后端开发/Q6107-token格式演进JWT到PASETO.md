@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q6107 · token 格式演进：JWT 到 PASETO
 
-> 难度:★★★★☆ | 标签:版本演进, JWT, PASETO
+> 难度：★★★★☆ | 标签：版本演进， JWT, PASETO
 
-**问**:JWT 已经 ubiquity 了，为什么还有人推 PASETO？选型与迁移怎么考虑？
+**问**：JWT 已经 ubiquity 了，为什么还有人推 PASETO？选型与迁移怎么考虑？
 
-**答**:结论：JWT（RFC 7519）的痛点来自 JOSE 家族的"算法协商"设计——header 里声明算法，实现又支持一大堆，历史漏洞全是"alg 混淆"（none 算法、RS256→HS256 把公钥当 HMAC 密钥）与库实现坑（可引 Q6009/Q114 的验签面）。PASETO（RFC 8417? 实为规范 draft）的思路相反：**版本即协议**，`v4.local`/`v4.public` 明确写死唯一算法（对称 AEAD / Ed25519 签名），没有可选项就没有混淆面。取舍矩阵：继续 JWT 的理由是生态（认证中间件、网关、多方互操作）成熟；选 PASETO 的理由是自建体系内消灭算法协商与默认不安全模式（如 unsigned payload）。迁移务实路径：新 token 用 PASETO（或"收紧版 JWT"——白名单 alg、强制校验 aud/exp）、双读校验、旧 token 自然过期。基线：Python 生态 `pyjwt`（JWT）与 `pypaseto`/`py-paseto`（PASETO，基线 3.9+，缺库降级示意见代码）。
+**答**：结论：JWT(RFC 7519)的痛点来自 JOSE 家族的「算法协商」设计，header 里声明算法，实现又支持一大堆，历史漏洞全是「alg 混淆」（none 算法、RS256→HS256 把公钥当 HMAC 密钥）与库实现坑（可引 Q6009/Q114 的验签面）。PASETO(RFC 8417? 实为规范 draft)的思路相反：**版本即协议**，`v4.local`/`v4.public` 明确写死唯一算法（对称 AEAD / Ed25519 签名），没有可选项就没有混淆面。取舍矩阵：继续 JWT 的理由是生态（认证中间件、网关、多方互操作）成熟；选 PASETO 的理由是自建体系内消灭算法协商与默认不安全模式（如 unsigned payload）。迁移务实路径：新 token 用 PASETO（或「收紧版 JWT」，白名单 alg、强制校验 aud/exp）、双读校验、旧 token 自然过期。基线：Python 生态 `pyjwt`（JWT）与 `pypaseto`/`py-paseto`（PASETO，基线 3.9+，缺库降级示意见代码）。
 
 ```python
 import base64, json, hmac, hashlib, os
@@ -42,14 +42,16 @@ JWT_RULES = {"allowed_algs": {"RS256"}, "must_verify": ["exp", "aud"]}
 print("JWT 收紧规则:", JWT_RULES)
 ```
 
-**追问一层**:JWT 的 `none` 算法与 RS256→HS256 混淆攻击的具体成因？为什么 PASETO 结构上免疫？
-**追二层**:PASETO `local`（对称）与 `public`（非对称）的选型边界？多服务共享验证时用哪个？
+**追问一层**：JWT 的 `none` 算法与 RS256→HS256 混淆攻击的具体成因？为什么 PASETO 结构上免疫？
+**追二层**：PASETO `local`（对称）与 `public`（非对称）的选型边界？多服务共享验证时用哪个？
 
-**背诵要点**
-- JWT 的风险来自算法协商与宽松默认；PASETO 用版本锁定唯一算法。
-- 收紧 JWT 的底线：alg 白名单、强制 exp/aud、恒定时间验签比较。
-- 迁移走双读+自然过期，而不是全量重签。
+## 背诵要点
 
-**复盘追问**
-- 历史上因为"库默认不校验 exp"造成的越权事故如何系统性防？提示：验签中间件集中化 + 合同测试。
-- 内部服务互信需要非对称吗？提示：local（对称）够用且更快，public 用于跨信任域（Q6021）。
+- JWT 的痛点来自 JOSE 的算法协商，历史漏洞多是 alg 混淆与宽松默认。
+- PASETO 用版本即协议锁死唯一算法，没有可选项就没有算法混淆面。
+- 收紧 JWT 的底线是 alg 白名单、强制校验 exp/aud、恒定时间验签比较。
+
+## 复盘追问
+
+- 为何「让 token 自己声明用什么算法验签」是结构性缺陷？
+- 迁移为何走双读校验加旧 token 自然过期，而不是全量重签？

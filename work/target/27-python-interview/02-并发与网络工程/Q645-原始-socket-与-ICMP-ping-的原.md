@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q645 · 原始 socket 与 ICMP:ping 的原理
 
-> 难度:★★★★ | 标签:raw socket, ICMP, ping
+> 难度：★★★★ | 标签：raw socket, ICMP, ping
 
-**问**:ping 是怎么实现的?为什么普通用户不能直接发 ICMP?
+**问**：ping 是怎么实现的？为什么普通用户不能直接发 ICMP?
 
-**答**:ping 用 ICMP Echo Request(type 8)/Reply(type 0),报文含校验和、标识符、序号,RTT 由发送/接收时间差算出。构造 ICMP 需要 raw socket(SOCK_RAW + IPPROTO_ICMP),能读写 IP 头之上的原始包,权限太大(可伪造源地址),所以 Linux 默认只有 root 或 cap_net_raw 能建;普通用户走的 ping 是 setuid/capabilities 包装的。Python 演示:尝试建 raw socket,无权限则降级演示 ICMP 报文构造与校验和算法(校验和计算是可离线验证的核心知识)。校验和实现的注意点:按 16 位字累加前奇数长度报文必须先补零,否则最后一对字节直接越界;高位进位要折回低位。TCP 探活(Q699)是无权限环境的替代方案。
+**答**：ping 用 ICMP Echo Request(type 8)/Reply(type 0),报文含校验和、标识符、序号，RTT 由发送/接收时间差算出。构造 ICMP 需要 raw socket(SOCK_RAW + IPPROTO_ICMP),能读写 IP 头之上的原始包，权限太大（可伪造源地址）,所以 Linux 默认只有 root 或 cap_net_raw 能建；普通用户走的 ping 是 setuid/capabilities 包装的。Python 演示：尝试建 raw socket,无权限则降级演示 ICMP 报文构造与校验和算法（校验和计算是可离线验证的核心知识）。校验和实现的注意点：按 16 位字累加前奇数长度报文必须先补零，否则最后一对字节直接越界；高位进位要折回低位。TCP 探活(Q699)是无权限环境的替代方案。
 
 ```python
 # file: code/02_并发与网络工程/q645_raw_icmp.py
@@ -78,6 +78,17 @@ if __name__ == "__main__":
         print(f"raw socket 不可用 ({e!r}): 本环境不支持, 演示跳过")
 ```
 
-**追问**:1) traceroute 的原理是什么?——发送 TTL=1,2,3... 的探测包,每个路由器转发前 TTL 减 1,减到 0 回 ICMP Time Exceeded,依次暴露沿途每一跳地址;UDP 版靠高端口不可达回 ICMP Port Unreachable 判断到达终点。2) ICMP 校验和算法的完整步骤?——按 16 位字累加、奇数长度先补零、高位进位折回低位、最后取反存入校验和字段;这是面试手写题的标准答案,且离线可验证(demo 无权限时降级演示的就是它)。3) 无权限环境怎么探活?——TCP connect 探测服务端口(Q699)、UDP 发包+端口不可达推断、应用层 health check;raw socket 需要 root 或 cap_net_raw(setcap 的原理),容器里还要看 capabilities 是否被裁剪。4) 生产陷阱?——RTT 用 time.time 计算,NTP 跳变出负数(用 monotonic);并发 ping 的标识符/序号冲突,应答错配;大批量 ping 触发 ICMP 速率限制,静默丢包被误判宕机。
+**追问**：1) traceroute 的原理是什么？发送 TTL=1,2,3... 的探测包，每个路由器转发前 TTL 减 1,减到 0 回 ICMP Time Exceeded,依次暴露沿途每一跳地址；UDP 版靠高端口不可达回 ICMP Port Unreachable 判断到达终点。2) ICMP 校验和算法的完整步骤？按 16 位字累加、奇数长度先补零、高位进位折回低位、最后取反存入校验和字段；这是面试手写题的标准答案，且离线可验证（demo 无权限时降级演示的就是它）。3) 无权限环境怎么探活？TCP connect 探测服务端口(Q699)、UDP 发包+端口不可达推断、应用层 health check;raw socket 需要 root 或 cap_net_raw(setcap 的原理),容器里还要看 capabilities 是否被裁剪。4) 生产陷阱？RTT 用 time.time 计算，NTP 跳变出负数（用 monotonic）;并发 ping 的标识符/序号冲突，应答错配；大批量 ping 触发 ICMP 速率限制，静默丢包被误判宕机。
 
 ---
+
+## 背诵要点
+
+- ping 用 ICMP Echo Request(type 8)/Reply(type 0)，报文含校验和、标识符、序号，RTT 由发送/接收时间差算出；构造 ICMP 需要 raw socket(SOCK_RAW + IPPROTO_ICMP)，权限太大（可伪造源地址），Linux 默认仅 root 或 cap_net_raw 可建。
+- ICMP 校验和（RFC 1071）：按 16 位字累加、奇数长度报文先补零（否则最后一对字节越界）、高位进位折回低位、最后取反存入校验和字段；补上校验和后整包再算应为 0，可离线自检。
+- 无权限环境的探活替代：TCP connect 探测服务端口、UDP 发包+端口不可达推断、应用层 health check；traceroute 原理是发 TTL=1,2,3... 的探测包，路由器回 ICMP Time Exceeded 逐跳暴露地址。
+
+## 复盘追问
+
+- raw socket 在容器里还有额外什么限制？（capabilities 可能被裁剪，setcap 也是原理之一；普通用户走的系统 ping 是 setuid/capabilities 包装）
+- 并发 ping 有什么坑？（标识符/序号冲突导致应答错配；RTT 必须用 monotonic 防 NTP 跳变出负数；大批量 ping 触发 ICMP 速率限制被误判宕机）

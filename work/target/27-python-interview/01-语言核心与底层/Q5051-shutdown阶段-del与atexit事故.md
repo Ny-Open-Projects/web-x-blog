@@ -6,13 +6,13 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5051 · 解释器关闭阶段 `__del__` 与 atexit 的事故复盘
+### Q5051 · 解释器关闭阶段 __del__ 与 atexit 事故复盘
 
-> 难度:★★★★ | 标签:shutdown, atexit, __del__, weakref.finalize, 事故复盘
+> 难度：★★★★ | 标签：shutdown, atexit, __del__, weakref.finalize, 事故复盘
 
 **问**：一次退出挂死事故：服务收到 SIGTERM 后，日志里出现一堆 `Exception ignored in: <function Conn.__del__>`，有时还卡住不退出。解释器关闭阶段发生了什么？为什么 `__del__` 在关闭时不可靠？生产代码的资源清理应该怎么写？
 
-**答**：正常退出时 CPython 按顺序做三件事：主代码跑完/收到退出 → 调用 atexit 注册的钩子（LIFO，后注册先执行）→ 最后对残余对象做一次"清场"式回收，此时才触发没被回收对象的 `__del__`。事故根因是 `__del__` 依赖了模块级全局（连接池、logger、线程锁）：解释器关闭时模块全局正在被逐个置 `None`/清空，`__del__` 一执行就撞上 `AttributeError: 'NoneType'`，CPython 只能打印 `Exception ignored`；如果 `__del__` 还试图拿一把已被销毁的锁或 join 一个 daemon 线程，进程就挂死。三条铁律：a) **清理逻辑写进显式的生命周期钩子**（框架 lifespan/上下文管理器/finally），不要指望 `__del__`；b) 必须"兜底"清理时用 `weakref.finalize` 而不是 `__del__`——它持有独立的回调与参数，注册为 atexit 时不受模块全局清理影响，还能 `atexit=False` 禁掉关闭期行为；c) atexit 钩子要幂等且不阻塞（不 join 长任务），优雅停机的 drain 逻辑放在信号处理处而不是 atexit 里。另外：解释器关闭时 daemon 线程是被硬杀的，它们持有的队列（如 logging 的 QueueListener）来不及 flush，日志丢失就是这么来的。
+**答**：正常退出时 CPython 按顺序做三件事：主代码跑完/收到退出 → 调用 atexit 注册的钩子（LIFO，后注册先执行）→ 最后对残余对象做一次「清场」式回收，此时才触发没被回收对象的 `__del__`。事故根因是 `__del__` 依赖了模块级全局（连接池、logger、线程锁）：解释器关闭时模块全局正在被逐个置 `None`/清空，`__del__` 一执行就撞上 `AttributeError: 'NoneType'`，CPython 只能打印 `Exception ignored`；如果 `__del__` 还试图拿一把已被销毁的锁或 join 一个 daemon 线程，进程就挂死。三条铁律：a) **清理逻辑写进显式的生命周期钩子**（框架 lifespan/上下文管理器/finally），不要指望 `__del__`；b) 必须「兜底」清理时用 `weakref.finalize` 而不是 `__del__`，它持有独立的回调与参数，注册为 atexit 时不受模块全局清理影响，还能 `atexit=False` 禁掉关闭期行为；c) atexit 钩子要幂等且不阻塞（不 join 长任务），优雅停机的 drain 逻辑放在信号处理处而不是 atexit 里。另外：解释器关闭时 daemon 线程是被硬杀的，它们持有的队列（如 logging 的 QueueListener）来不及 flush，日志丢失就是这么来的。
 
 ```python
 # file: code/01_语言核心与底层/q5051_shutdown_del.py
@@ -46,7 +46,7 @@ print("finalize alive:", r.alive)
 # with ctx / lifespan -> finally: conn.close(); finalize 兜底防漏
 ```
 
-**追问**：1) atexit 注册两个钩子，执行顺序是什么？——LIFO（后注册先执行），与栈式清理语义一致；所以"后申请的资源先释放"天然成立，依赖关系要按注册顺序倒排。2) `os._exit(0)` 与 `sys.exit(0)` 的区别对清理的影响？——`sys.exit` 走正常退出流程（finally/atexit/finalize 都会跑），`os._exit` 直接内核级终止，什么都不跑；fork 出的子进程必须用 `os._exit` 避免重复执行父进程的清理钩子。3) 为什么关闭期 daemon 线程会丢日志？——daemon 线程随解释器硬杀，QueueListener 没机会 stop；解法是把 QueueListener.stop 注册进生命周期钩子，非 daemon 运行。
+**追问**：1) atexit 注册两个钩子，执行顺序是什么？LIFO(后注册先执行)，与栈式清理语义一致；所以「后申请的资源先释放」天然成立，依赖关系要按注册顺序倒排。2) `os._exit(0)` 与 `sys.exit(0)` 的区别对清理的影响？`sys.exit` 走正常退出流程（finally/atexit/finalize 都会跑），`os._exit` 直接内核级终止，什么都不跑；fork 出的子进程必须用 `os._exit` 避免重复执行父进程的清理钩子。3) 为什么关闭期 daemon 线程会丢日志？daemon 线程随解释器硬杀，QueueListener 没机会 stop；解法是把 QueueListener.stop 注册进生命周期钩子，非 daemon 运行。
 
 ## 背诵要点
 - 关闭顺序：atexit 钩子（LIFO）→ 解释器清场回收触发 `__del__`；清场期模块全局已置 None，`__del__` 引用全局必炸。

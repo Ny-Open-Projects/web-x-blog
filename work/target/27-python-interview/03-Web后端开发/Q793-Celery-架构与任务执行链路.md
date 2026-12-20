@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q793 · Celery 架构与任务执行链路
 
-> 难度:★★★☆ | 标签:Celery, 任务队列
+> 难度：★★★☆ | 标签：Celery, 任务队列
 
-**问**:画一下 Celery 的架构:一次 delay 调用之后发生了什么?
+**问**：画一下 Celery 的架构：一次 delay 调用之后发生了什么？
 
-**答**:链路:业务代码调用 `task.delay(args)` → 任务消息(函数名+参数序列化)投递到 **broker**(Redis/RabbitMQ)→ **worker** 进程消费消息、反序列化、执行函数 → 结果(可选)写入 **result backend** → 业务方用 AsyncResult 取结果。关键概念:任务按名字路由(不传代码),worker 并发模型 prefork/gevent/eventlet,消息 ack 与重投递决定"至少一次"语义——这正是任务必须**幂等**的根因。beat 是独立的定时投递器,与 worker 分离。
+**答**：链路：业务代码调用 `task.delay(args)` → 任务消息（函数名+参数序列化）投递到 **broker**(Redis/RabbitMQ)→ **worker** 进程消费消息、反序列化、执行函数 → 结果（可选）写入 **result backend** → 业务方用 AsyncResult 取结果。关键概念：任务按名字路由（不传代码）,worker 并发模型 prefork/gevent/eventlet,消息 ack 与重投递决定「至少一次」语义，这正是任务必须**幂等**的根因。beat 是独立的定时投递器，与 worker 分离。
 
 ```mermaid
 graph LR
@@ -61,6 +61,19 @@ for t in threads:
 print(results[tid])
 ```
 
-**追问**:
-- broker 挂了任务会怎样?——delay 抛连接错误,消息不落地;已投递的消息在 broker 持久化配置下可恢复,生产要开持久化与镜像。
-- 结果为什么可以不用 backend?——多数业务不关心返回值,靠副作用与状态表即可,省一套存储与过期管理。
+**追问**：
+- broker 挂了任务会怎样？delay 抛连接错误，消息不落地；已投递的消息在 broker 持久化配置下可恢复，生产要开持久化与镜像。
+- 结果为什么可以不用 backend?多数业务不关心返回值，靠副作用与状态表即可，省一套存储与过期管理。
+
+## 背诵要点
+
+- 链路：`task.delay(args)` → 任务消息（函数名+参数序列化）投递 **broker**(Redis/RabbitMQ)→ **worker** 进程消费、反序列化、执行 → 结果（可选）写 **result backend** → 业务方用 AsyncResult 取。
+- 任务按名字路由（不传代码）;worker 并发模型 prefork/gevent/eventlet;消息 ack 与重投递决定「至少一次」语义，这正是任务必须**幂等**的根因；beat 是独立的定时投递器，与 worker 分离。
+- broker 挂了 delay 抛连接错误、消息不落地，生产要开持久化与镜像；结果多数业务可不用 backend,靠副作用与状态表即可。
+
+## 复盘追问
+
+- broker 挂了任务会怎样？
+  提示：delay 抛连接错误，消息不落地；已投递消息在持久化配置下可恢复，生产要开持久化与镜像。
+- 结果为什么可以不用 backend?
+  提示：多数业务不关心返回值，靠副作用与状态表即可，省一套存储与过期管理。

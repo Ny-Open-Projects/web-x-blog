@@ -1,5 +1,5 @@
 ---
-title: "[Q5765] loop.sock_sendfile：零拷贝发送与 transport 占用 fd 的冲突"
+title: [Q5765] loop.sock_sendfile：零拷贝发送与 transport 占用 fd 的冲突
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -16,9 +16,9 @@ type: 面试题
 
 **答**：
 
-- **结论**：`loop.sock_sendfile(sock, file, offset=0, count=None, fallback=True)` 用内核 `sendfile` 把文件页直接送到 socket，省掉"读文件到用户缓冲 → 写 socket"的两次拷贝；它要求 `sock` 是**非阻塞、未被任何 transport 接管**的 socket，`file` 是带 `fileno()` 的普通文件（不能是 `BytesIO`），且不能是 SSL socket（内核无法在发送时加密）。一旦 socket 已被 `StreamReader/StreamWriter` 的 transport 注册到 selector，`loop.add_writer` 会检测到 fd 冲突并抛 `RuntimeError`——正确用法是裸 `socket.socket()` + `loop.sock_connect()`，或 `loop.sock_accept()` 拿到的原始连接。`offset/count` 是显式的发送区间；实测调用后文件位置会推进到 `offset + sent`（本例 `seek(5)`、`offset=10,count=5` 后 `tell()==15`），所以不要用调用前的文件位置推断发送起点，续传必须显式传 `offset`。
-- **取舍**：零拷贝在"大文件 + 明文 HTTP"下收益明显（CPU 降、内存带宽省），但和 TLS、用户态压缩、Range 之外的自定义加密都不兼容——一旦要 `ssl`，只能退回 `read/write` 循环（`fallback=True` 只在平台不支持 sendfile 时兜底，不会帮你处理 TLS）。另一个取舍是错误处理：`sock_sendfile` 返回实际发送字节数，可能小于 `count`（对端关闭、信号中断），调用方必须循环续发并处理 `BrokenPipeError`；不能假设一次调用就发完。小文件（<64KB）用 sendfile 的 syscall 开销可能不如直接 `write`，框架通常设阈值。
-- **实战**：下载网关最初把 `StreamWriter` 的 socket 直接传给 `sock_sendfile`，100% 失败；改成 `asyncio.start_server` 的 handler 里用 `writer.transport` 的 socket 也不行，因为 transport 仍持有 fd。最终方案：文件下载走独立的 `loop.create_server` 原始协议，`connection_made` 里拿 `transport.get_extra_info("socket")` 仍然不行——必须让 transport 不接管，改用 `loop.sock_accept` 自己管理连接。落地时用了更简单的路径：明文下载用 `socket.sendfile` 放到 `run_in_executor`，TLS 下载用 `read/write` + `fallback`；`sock_sendfile` 只留给内部明文大文件通道。Range 逻辑统一用 `offset=start, count=end-start+1`，并在发送后校验 `sent == count`，否则记 `short_send` 并断开。
+- **结论**：`loop.sock_sendfile(sock, file, offset=0, count=None, fallback=True)` 用内核 `sendfile` 把文件页直接送到 socket，省掉「读文件到用户缓冲 → 写 socket」的两次拷贝；它要求 `sock` 是**非阻塞、未被任何 transport 接管**的 socket，`file` 是带 `fileno()` 的普通文件（不能是 `BytesIO`），且不能是 SSL socket(内核无法在发送时加密)。一旦 socket 已被 `StreamReader/StreamWriter` 的 transport 注册到 selector，`loop.add_writer` 会检测到 fd 冲突并抛 `RuntimeError`，正确用法是裸 `socket.socket()` + `loop.sock_connect()`，或 `loop.sock_accept()` 拿到的原始连接。`offset/count` 是显式的发送区间；实测调用后文件位置会推进到 `offset + sent`（本例 `seek(5)`、`offset=10,count=5` 后 `tell()==15`），所以不要用调用前的文件位置推断发送起点，续传必须显式传 `offset`。
+- **取舍**：零拷贝在「大文件 + 明文 HTTP」下收益明显（CPU 降、内存带宽省），但和 TLS、用户态压缩、Range 之外的自定义加密都不兼容，一旦要 `ssl`，只能退回 `read/write` 循环（`fallback=True` 只在平台不支持 sendfile 时兜底，不会帮你处理 TLS）。另一个取舍是错误处理：`sock_sendfile` 返回实际发送字节数，可能小于 `count`（对端关闭、信号中断），调用方必须循环续发并处理 `BrokenPipeError`；不能假设一次调用就发完。小文件（<64KB）用 sendfile 的 syscall 开销可能不如直接 `write`，框架通常设阈值。
+- **实战**：下载网关最初把 `StreamWriter` 的 socket 直接传给 `sock_sendfile`，100% 失败；改成 `asyncio.start_server` 的 handler 里用 `writer.transport` 的 socket 也不行，因为 transport 仍持有 fd。最终方案：文件下载走独立的 `loop.create_server` 原始协议，`connection_made` 里拿 `transport.get_extra_info("socket")` 仍然不行，必须让 transport 不接管，改用 `loop.sock_accept` 自己管理连接。落地时用了更简单的路径：明文下载用 `socket.sendfile` 放到 `run_in_executor`，TLS 下载用 `read/write` + `fallback`；`sock_sendfile` 只留给内部明文大文件通道。Range 逻辑统一用 `offset=start, count=end-start+1`，并在发送后校验 `sent == count`，否则记 `short_send` 并断开。
 
 下面验证整文件发送、`offset/count` 的精确区间与 `tell()` 推进、transport 占用 fd 时的 `RuntimeError`。
 
@@ -104,9 +104,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：为什么 `sock_sendfile` 不能用于 SSL socket？—— `sendfile` 是内核把文件页直接挂到 socket 的发送队列，数据不经过用户态；TLS 需要在用户态对每个字节加密并加记录头，内核没有密钥，无法完成。对 SSL socket 调用会抛 `ValueError`（或依赖具体实现报错）。要加密传输，只能用 `read` + `SSLObject.write` 的循环，或者让反向代理终结 TLS，后端明文用 sendfile。
+**追问一**：为什么 `sock_sendfile` 不能用于 SSL socket？ `sendfile` 是内核把文件页直接挂到 socket 的发送队列，数据不经过用户态；TLS 需要在用户态对每个字节加密并加记录头，内核没有密钥，无法完成。对 SSL socket 调用会抛 `ValueError`（或依赖具体实现报错）。要加密传输，只能用 `read` + `SSLObject.write` 的循环，或者让反向代理终结 TLS，后端明文用 sendfile。
 
-**追问二**：`fallback=True` 到底 fallback 什么？—— 当平台没有 `sendfile`（如某些 Windows 配置）或文件类型不支持时，asyncio 会退化成"用 `run_in_executor` 读文件块 + `sock_sendall`"的异步循环，仍然是异步的、不会阻塞事件循环，但不是零拷贝。它**不会**在 TLS、transport 冲突、文件被截断这些场景兜底；这些是用法错误，应该显式报错。生产上如果要兼容多平台，保留 `fallback=True`，但监控里区分"native sendfile"和"fallback"两条路径的耗时。
+**追问二**：`fallback=True` 到底 fallback 什么？ 当平台没有 `sendfile`（如某些 Windows 配置）或文件类型不支持时，asyncio 会退化成「用 `run_in_executor` 读文件块 + `sock_sendall`」的异步循环，仍然是异步的、不会阻塞事件循环，但不是零拷贝。它**不会**在 TLS、transport 冲突、文件被截断这些场景兜底；这些是用法错误，应该显式报错。生产上如果要兼容多平台，保留 `fallback=True`，但监控里区分「native sendfile」和「fallback」两条路径的耗时。
 
 ## 背诵要点
 

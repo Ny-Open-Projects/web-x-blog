@@ -1,5 +1,5 @@
 ---
-title: [Q5538] asyncio.TimeoutError 与 TimeoutError 合并（3.11）的陷阱
+title: [Q5538] asyncio.TimeoutError 与 TimeoutError 合并（3.11）的 except 顺序陷阱
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q5538 · asyncio.TimeoutError 与 TimeoutError 合并（3.11）的 except 顺序陷阱
 
-> 难度:★★★★ | 标签:版本演进, TimeoutError, 异常处理, asyncio
+> 难度：★★★★ | 标签：版本演进， TimeoutError, 异常处理， asyncio
 
 **问**：3.11 把 `asyncio.TimeoutError` 和内置 `TimeoutError` 合并了，这改变什么？为什么 `except (socket.timeout, asyncio.TimeoutError, TimeoutError)` 这样的写法有历史兼容坑？超时后的清理路径有什么新要求？
 
-**答**：历史包袱：内置 `TimeoutError`（OSError 子类，EAGAIN 语义，socket.timeout 是它的别名）与 `asyncio.TimeoutError`（早期继承 Exception）本是两个类，`except TimeoutError` 抓不到 asyncio 的超时——于是代码里长出 `except (asyncio.TimeoutError, socket.timeout)` 的三连组合。3.11 统一：**`asyncio.TimeoutError = TimeoutError` 内置类的别名**（concurrent.futures.TimeoutError 也改继承自它，3.11+），`socket.timeout` 早已是内置 TimeoutError 别名。收益与陷阱并存：1) **陷阱一：OSError 遮蔽**——TimeoutError 是 OSError 子类，`except OSError` 写在前面会**吞掉 asyncio 超时**（3.11 前它俩不相干），升级后旧代码语义悄然改变；2) **陷阱二：超时后任务仍在跑**——`asyncio.wait_for`/`timeout`（Q5505）触发时内部任务被取消，但取消是协作式的，捕获 CancelledError 里"再 await 一点"的清理代码会拖长超时生效时间；3) 正确顺序：`except (TimeoutError, OSError)` 中 TimeoutError 在前（虽然 MRO 上超时也是 OSError，顺序影响可读性），并把"应用层超时"与"传输层 EAGAIN"分开归因（用 `task.cancelled()` 或异常来源区分）。迁移建议：删掉三连 except 直接写 `except TimeoutError`，但**审计所有 `except OSError` 分支**——这是本次合并最大的隐性行为变化。
+**答**：历史包袱：内置 `TimeoutError`（OSError 子类，EAGAIN 语义，socket.timeout 是它的别名）与 `asyncio.TimeoutError`（早期继承 Exception）本是两个类，`except TimeoutError` 抓不到 asyncio 的超时，于是代码里长出 `except (asyncio.TimeoutError, socket.timeout)` 的三连组合。3.11 统一：**`asyncio.TimeoutError = TimeoutError` 内置类的别名**（concurrent.futures.TimeoutError 也改继承自它，3.11+），`socket.timeout` 早已是内置 TimeoutError 别名。收益与陷阱并存：1) **陷阱一：OSError 遮蔽**：TimeoutError 是 OSError 子类，`except OSError` 写在前面会**吞掉 asyncio 超时**（3.11 前它俩不相干），升级后旧代码语义悄然改变；2) **陷阱二：超时后任务仍在跑**：`asyncio.wait_for`/`timeout`（Q5505）触发时内部任务被取消，但取消是协作式的，捕获 CancelledError 里「再 await 一点」的清理代码会拖长超时生效时间；3) 正确顺序：`except (TimeoutError, OSError)` 中 TimeoutError 在前（虽然 MRO 上超时也是 OSError，顺序影响可读性），并把「应用层超时」与「传输层 EAGAIN」分开归因（用 `task.cancelled()` 或异常来源区分）。迁移建议：删掉三连 except 直接写 `except TimeoutError`，但**审计所有 `except OSError` 分支**：这是本次合并最大的隐性行为变化。
 
 ```python
 # file: code/02_并发与网络工程/q5538_timeout_merge.py
@@ -81,7 +81,7 @@ asyncio.run(outer())
 print("python:", sys.version_info[:3])
 ```
 
-**追问**：1) 为什么合并进 OSError 家族？——内置 TimeoutError 本就是 OSError 子类（系统调用超时语义），asyncio 超时统一进来后"一个 except 抓两类"成为可能，但也带来遮蔽风险，这是设计取舍的两面。2) 怎么在 except 里区分"应用层超时"与"系统调用超时"？——应用层用 `asyncio.timeout`/`wait_for` 的调用点包裹判定（上下文管理器自己抛的就是应用层）；系统层看 errno（EAGAIN/ETIMEDOUT）与调用栈来源。3) `asyncio.timeout` 与 `wait_for` 在超时传播上的差异？——timeout 是上下文管理器，覆盖块内**所有** await 点的取消时机更可控（进入/退出精确），wait_for 只包一个 awaitable；嵌套预算见 Q5505。
+**追问**：1) 为什么合并进 OSError 家族？内置 TimeoutError 本就是 OSError 子类（系统调用超时语义），asyncio 超时统一进来后「一个 except 抓两类」成为可能，但也带来遮蔽风险，这是设计取舍的两面。2) 怎么在 except 里区分「应用层超时」与「系统调用超时」？应用层用 `asyncio.timeout`/`wait_for` 的调用点包裹判定（上下文管理器自己抛的就是应用层）；系统层看 errno(EAGAIN/ETIMEDOUT)与调用栈来源。3) `asyncio.timeout` 与 `wait_for` 在超时传播上的差异？timeout 是上下文管理器，覆盖块内**所有** await 点的取消时机更可控（进入/退出精确），wait_for 只包一个 awaitable；嵌套预算见 Q5505。
 
 ## 背诵要点
 - 3.11 起 `asyncio.TimeoutError is TimeoutError`，socket.timeout 是同一别名；futures.TimeoutError 变其子类。
@@ -90,4 +90,4 @@ print("python:", sys.version_info[:3])
 
 ## 复盘追问
 - 全库 grep `except OSError` 后发现 40 处，怎么排序审计优先级（调用链上有无 asyncio/网络）？
-- 3.10 环境还要兼容两年，你写"双语义安全"的 except 的方案是什么（版本判断还是显式元组）？
+- 3.10 环境还要兼容两年，你写「双语义安全」的 except 的方案是什么（版本判断还是显式元组）？

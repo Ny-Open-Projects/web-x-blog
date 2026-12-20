@@ -1,26 +1,26 @@
 ---
-title: [Q2145] backlog 实测:队列满时 connect 的行为
+title: [Q2145] backlog 实测：队列满时 connect 的行为
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q2145 · backlog 实测:队列满时 connect 的行为
+### Q2145 · backlog 实测：队列满时 connect 的行为
 
-> 难度:★★★★ | 标签:backlog, listen, 全连接队列
+> 难度：★★★★ | 标签：backlog, listen, 全连接队列
 
-**问**:listen(1) 之后不 accept,第 2、3、4 个客户端 connect 会怎样?
+**问**：listen(1) 之后不 accept,第 2、3、4 个客户端 connect 会怎样？
 
-**答**:macOS 实测:只有 1 个 connect 立即成功,其余全部应用层超时——队列满时内核选择丢弃 SYN 而不是回 RST,客户端在重传后退中耗到超时。
+**答**：macOS 实测：只有 1 个 connect 立即成功，其余全部应用层超时，队列满时内核选择丢弃 SYN 而不是回 RST,客户端在重传后退中耗到超时。
 
 - 全连接队列容量为 backlog+1(BSD/macOS),Linux 为 backlog;
 
-- 丢弃而非拒绝,让服务端有自愈机会,但客户端感知是"很慢"而非"失败";
+- 丢弃而非拒绝，让服务端有自愈机会，但客户端感知是「很慢」而非「失败」；
 
-- 服务端开始 accept 后,积压连接才逐个转正;
+- 服务端开始 accept 后，积压连接才逐个转正；
 
-- 排障含义: connect 超时可能不是网络不通,而是服务端不收货。
+- 排障含义： connect 超时可能不是网络不通，而是服务端不收货。
 
 ```python
 # file: code/02_并发与网络工程/q2145_backlog_overflow.py
@@ -95,7 +95,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**:1) SYN 队列和 accept 队列分别在哪一步?——半连接队列收 SYN 未确认,三次握手完成进入全连接队列等 accept,溢出行为由内核参数决定。2) 怎么确认线上是这种情况?——netstat 看 Recv-Q 贴着 backlog 上限,配 ss -lnt 的 Send-Q/Recv-Q,应用侧看 connect 超时率。3) 丢弃 SYN 而非回 RST 的设计意图?——让客户端 TCP 自动重传(1s/2s/4s...),给服务端自愈窗口;代价是客户端感知「慢」而不是「失败」——这正是「connect 超时」难归因的根源(Q665/Q618):队列满、网络断、防火墙丢全是同一症状。4) backlog+1 与平台差异怎么写可移植代码?——BSD/macOS 实际容量 backlog+1,Linux 为 backlog(且受 somaxconn 钳制,Q618);容量估算按 min(backlog, somaxconn),测试别依赖精确值;观测用 ss -lnt 的 Recv-Q/Send-Q。5) 生产陷阱?——listen(1) 上生产;connect 超时误判网络不通(其实是服务不收货);调大 backlog 不调 somaxconn(白调);SYN 重传的超时(127s 级)远大于应用层超时,「超时重试」在队列满时变成雪崩放大器(要限流重试)。
+**追问**：1) SYN 队列和 accept 队列分别在哪一步？半连接队列收 SYN 未确认，三次握手完成进入全连接队列等 accept,溢出行为由内核参数决定。2) 怎么确认线上是这种情况？netstat 看 Recv-Q 贴着 backlog 上限，配 ss -lnt 的 Send-Q/Recv-Q,应用侧看 connect 超时率。3) 丢弃 SYN 而非回 RST 的设计意图？让客户端 TCP 自动重传(1s/2s/4s...),给服务端自愈窗口；代价是客户端感知「慢」而不是「失败」，这正是「connect 超时」难归因的根源(Q665/Q618):队列满、网络断、防火墙丢全是同一症状。4) backlog+1 与平台差异怎么写可移植代码？BSD/macOS 实际容量 backlog+1,Linux 为 backlog(且受 somaxconn 钳制，Q618);容量估算按 min(backlog, somaxconn),测试别依赖精确值；观测用 ss -lnt 的 Recv-Q/Send-Q。5) 生产陷阱？listen(1) 上生产；connect 超时误判网络不通（其实是服务不收货）;调大 backlog 不调 somaxconn(白调);SYN 重传的超时（127s 级）远大于应用层超时，「超时重试」在队列满时变成雪崩放大器（要限流重试）。
 
 ```mermaid
 flowchart TD
@@ -108,3 +108,14 @@ flowchart TD
 ```
 
 ---
+
+## 背诵要点
+
+- macOS 实测 listen(1) 不 accept:只有 1 个 connect 立即成功，其余全部应用层超时，队列满时内核丢弃 SYN 而不是回 RST,客户端在重传后退中耗到超时；全连接队列容量 BSD/macOS 为 backlog+1,Linux 为 backlog(且受 somaxconn 钳制)。
+- 丢弃而非拒绝让服务端有自愈机会，但客户端感知是「很慢」而非「失败」，这正是 connect 超时难归因的根源：队列满、网络断、防火墙丢全是同一症状。
+- 服务端开始 accept 后积压连接才逐个转正；排障：netstat/ss -lnt 看 Recv-Q 贴着 backlog 上限，配应用侧 connect 超时率。
+
+## 复盘追问
+
+- SYN 队列和 accept 队列分别在哪一步？（半连接队列收 SYN 未确认，三次握手完成进全连接队列等 accept）
+- 调大 backlog 就够了吗？(还要调 somaxconn 否则白调；容量估算按 min(backlog, somaxconn))

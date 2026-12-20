@@ -1,23 +1,23 @@
 ---
-title: "[Q7734] Prompt 里的 JSON 示例被 format 吃掉：KeyError: '\"name\"'"
+title: [Q7734] Prompt 里的 JSON 示例被 format 吃掉：KeyError: '「name」'
 date: 2026-11-24
-categories: [PythonAgent与LLM]
+categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q7734 · Prompt 里的 JSON 示例被 format 吃掉：KeyError: '"name"'
+### Q7734 · Prompt 里的 JSON 示例被 format 吃掉：KeyError: '「name」'
 
 难度：P6 ｜ 标签：prompt 模板、str.format、string.Template、转义
 
 基线：Python 3.12；`str.format`、`string.Template.substitute`；渲染后 JSON 校验。
 
-**问**：prompt 模板用 `str.format()` 渲染，里面写了一段输出格式示例 `{"name": "...", "age": 0}`，渲染时直接 `KeyError: '"name"'`。有的模板更隐蔽：渲染"成功"了，但模型收到的示例变成残缺 JSON，输出也跟着坏。怎么既保留 JSON 示例又用模板变量？
+**问**：prompt 模板用 `str.format()` 渲染，里面写了一段输出格式示例 `{"name": "...", "age": 0}`，渲染时直接 `KeyError: '"name"'`。有的模板更隐蔽：渲染「成功」了，但模型收到的示例变成残缺 JSON，输出也跟着坏。怎么既保留 JSON 示例又用模板变量？
 
 **答**：
 - **结论**：`str.format()` 把 `{}` 当占位符，JSON 的花括号必须写成 `{{` / `}}` 转义。忘了转义就抛 `KeyError`（花括号里的内容被当字段名）或 `IndexError`（空 `{}`）。更危险的是**部分转义**：一半 `{{` 一半 `{`，渲染不报错但 JSON 已经坏了，模型照着坏示例输出。
 - **取舍**：三条路：① `.format()` + 严格转义，功能全但人肉易错；② `string.Template`（`$var`），JSON 安全，但 `safe_substitute` 遇到未定义变量会**静默保留变量名**；③ 模板引擎（Jinja2 `{{ }}` / `{% %}`），功能强但引入依赖与注入面（模板内容来自用户时要沙箱）。JSON 重的 prompt 首选 `string.Template` + `substitute`（未定义就报错）。
-- **实战**：① 渲染后对"示例段"做一次 `json.loads` 校验；② 用 `Template.substitute` 而不是 `safe_substitute`，让缺变量 fail-fast；③ 单测覆盖变量里含 `{}`、`$`、引号、换行的注入用例；④ 模板与变量分离存放（配置中心/文件），别在代码里拼字符串。
+- **实战**：① 渲染后对「示例段」做一次 `json.loads` 校验；② 用 `Template.substitute` 而不是 `safe_substitute`，让缺变量 fail-fast；③ 单测覆盖变量里含 `{}`、`$`、引号、换行的注入用例；④ 模板与变量分离存放（配置中心/文件），别在代码里拼字符串。
 
 ```python
 """format 的花括号冲突、Template 的安全替换、渲染后 JSON 校验。"""
@@ -88,7 +88,16 @@ if __name__ == "__main__":
 ```
 
 **追问一**：`safe_substitute` 为什么危险？
-→ 解析：未定义的占位符原样保留（`$missing` 留在 prompt 里），模型看到的是变量名不是值，而且**不报错**，问题会以"模型答非所问"的形式出现在线上。`substitute` 抛 `KeyError`，在渲染阶段就暴露，生产环境应该用它。
+→ 解析：未定义的占位符原样保留（`$missing` 留在 prompt 里），模型看到的是变量名不是值，而且**不报错**，问题会以「模型答非所问」的形式出现在线上。`substitute` 抛 `KeyError`，在渲染阶段就暴露，生产环境应该用它。
 
 **追问二**：f-string 生成的模板有什么问题？
-→ 解析：f-string 在**定义时**求值，变量必须已经存在，无法做成"模板 + 运行期填充"；`{{` / `}}` 的转义规则与 `.format` 完全一样，JSON 示例依旧要转义，人肉维护成本更高。
+→ 解析：f-string 在**定义时**求值，变量必须已经存在，无法做成「模板 + 运行期填充」；`{{` / `}}` 的转义规则与 `.format` 完全一样，JSON 示例依旧要转义，人肉维护成本更高。
+
+## 背诵要点
+- `str.format()` 把 `{}` 当占位符：JSON 花括号必须写成 `{{`/`}}` 转义，忘转义抛 KeyError/IndexError；更危险的是部分转义，渲染不报错但示例 JSON 已坏，模型照着坏示例输出。
+- 三种模板方案：`.format()`+严格转义（功能全但易错）、`string.Template`（`$var`，JSON 安全，用 `substitute` 缺变量 fail-fast，勿用 `safe_substitute` 静默保留）、Jinja2(功能强但有依赖与注入面)。
+- 防御底线：渲染后对示例段做 `json.loads` 校验；变量值含引号时用 `json.dumps` 生成示例而非字符串拼接。
+
+## 复盘追问
+- safe_substitute 的问题为什么表现为线上「答非所问」而不是报错？提示：未定义占位符静默保留在 prompt 里，模型看到变量名而非值，渲染阶段无任何异常。
+- 变量值里带双引号时，怎样保证示例 JSON 段不被破坏？提示：值走 json.dumps 编码后再嵌入，渲染后 json.loads 校验兜底。

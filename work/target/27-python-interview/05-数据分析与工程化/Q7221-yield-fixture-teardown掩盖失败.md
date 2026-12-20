@@ -1,7 +1,7 @@
 ---
-title: "[Q7221] yield fixture 的 teardown 抛错：真实失败被吞掉了"
+title: [Q7221] yield fixture 的 teardown 抛错：真实失败被吞掉了
 date: 2026-11-23
-categories: [Python数据分析工程化]
+categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
@@ -16,8 +16,8 @@ type: 面试题
 
 **答**：
 - **结论**：pytest 的 fixture 生命周期是 setup → yield → teardown。如果 body 已经失败、teardown 又抛异常，pytest 会把 teardown 错误作为**独立的 ERROR** 报告，原始 FAIL 信息仍在但常被日志尾部覆盖；更糟的是 teardown 异常会**中断后续 fixture 的清理**，造成资源泄漏与连锁失败。清理代码里的异常不应该改变测试结论。
-- **取舍**：teardown 必须"尽力而为 + 不抛"：能忽略的清理错误记日志，关键资源用 `contextlib.ExitStack` 统一关闭并收集异常；确实需要让清理失败可见时，用 `pytest.fail`/`warnings` 显式上报，而不是让原始异常穿透。另一种做法是把清理做成独立的 session fixture，失败只影响一次收尾。
-- **实战**：① teardown 用 `try/except Exception: log.exception(...)` 包住，确保不打断后续清理；② 多个资源按 **LIFO** 顺序关闭（ExitStack 自动保证）；③ 清理操作要幂等（`IF EXISTS`、忽略已关闭连接），避免"已经断了还 drop"；④ CI 里把 `ERROR` 与 `FAILED` 分开统计，别只看最后一行。
+- **取舍**：teardown 必须「尽力而为 + 不抛」：能忽略的清理错误记日志，关键资源用 `contextlib.ExitStack` 统一关闭并收集异常；确实需要让清理失败可见时，用 `pytest.fail`/`warnings` 显式上报，而不是让原始异常穿透。另一种做法是把清理做成独立的 session fixture，失败只影响一次收尾。
+- **实战**：① teardown 用 `try/except Exception: log.exception(...)` 包住，确保不打断后续清理；② 多个资源按 **LIFO** 顺序关闭（ExitStack 自动保证）；③ 清理操作要幂等（`IF EXISTS`、忽略已关闭连接），避免「已经断了还 drop」；④ CI 里把 `ERROR` 与 `FAILED` 分开统计，别只看最后一行。
 
 ```python
 """模拟 pytest fixture 生命周期：body 失败 + teardown 失败时的报告覆盖。"""
@@ -79,7 +79,18 @@ if __name__ == "__main__":
 ```
 
 **追问一**：为什么 pytest 把 teardown 失败叫 ERROR 而不是 FAILED？
-→ 解析：`FAILED` 表示"测试断言不成立"，是业务逻辑问题；`ERROR` 表示"测试无法正常执行/收尾"，是环境或 fixture 问题。两者语义不同，CI 门禁通常对 ERROR 更敏感（说明基础设施不可信）。teardown 抛错被归为 ERROR，正是提醒你"这次结果可能不可信"。
+→ 解析：`FAILED` 表示「测试断言不成立」，是业务逻辑问题；`ERROR` 表示「测试无法正常执行/收尾」，是环境或 fixture 问题。两者语义不同，CI 门禁通常对 ERROR 更敏感（说明基础设施不可信）。teardown 抛错被归为 ERROR，正是提醒你「这次结果可能不可信」。
 
 **追问二**：多个 yield fixture 的 teardown 顺序是什么？某个 teardown 抛错会影响其他吗？
-→ 解析：按**依赖的反序**（LIFO）执行：后 setup 的先 teardown。某个 teardown 抛异常，pytest 仍会继续执行其余 fixture 的 teardown（尽量收尾），但该异常会被记录为 ERROR，且可能让依赖它的资源处于半关闭状态。所以每个 teardown 都要独立 try/except，不能假设前一个成功。
+→ 解析：按**依赖的反序**（LIFO）执行：后 setup 的先 teardown。某个 teardown 抛异常，pytest 仍会继续执行其余 fixture 的 teardown(尽量收尾)，但该异常会被记录为 ERROR，且可能让依赖它的资源处于半关闭状态。所以每个 teardown 都要独立 try/except，不能假设前一个成功。
+
+## 背诵要点
+
+- fixture 生命周期 setup→yield→teardown；body 失败又 teardown 抛错时，pytest 报独立 ERROR，原始 FAIL 常被日志尾部覆盖，还会中断后续清理。
+- teardown 要尽力而为且不抛：try/except 记日志、ExitStack 按 LIFO 关闭、清理幂等（IF EXISTS、忽略已关连接）。
+- 确需让清理失败可见时用 pytest.fail/warnings 显式上报；CI 把 ERROR 与 FAILED 分开统计。
+
+## 复盘追问
+
+- teardown 里 drop 失败为什么会让真正的断言失败从日志里消失？
+- 如何写清理代码，才能既不掩盖失败、又不中断其他资源回收？

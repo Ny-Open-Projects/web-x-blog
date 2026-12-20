@@ -12,12 +12,12 @@ type: 面试题
 
 **问**：团队维护一个 3 年的 click 工具集（20+ 子命令），要迁到 typer。typer 的价值主张是什么？迁移中哪些 click 习惯写法会踩坑？
 
-**答**：结论：typer 是 click 之上的类型驱动封装——参数声明从装饰器参数搬到**函数签名类型注解**，收益有三：类型即文档（help 自动生成）、mypy 能检查到参数类型、Pydantic/枚举天然支持。它解决的是"click 里参数定义与类型校验分离"的维护税。迁移坑集中在三处：默认值可变对象、`Optional` 语义、上下文对象传递方式。
+**答**：结论：typer 是 click 之上的类型驱动封装，参数声明从装饰器参数搬到**函数签名类型注解**，收益有三：类型即文档（help 自动生成）、mypy 能检查到参数类型、Pydantic/枚举天然支持。它解决的是「click 里参数定义与类型校验分离」的维护税。迁移坑集中在三处：默认值可变对象、`Optional` 语义、上下文对象传递方式。
 
 实战要点：
 1. click 的 `@click.option("--count", type=int, default=1)` → typer 直接 `count: int = typer.Option(1)`；布尔开关从 `is_flag=True` 变 `bool` 类型。
 2. 坑 1：typer 用 `Optional[str] = typer.Option(None)` 表达可空参数；3.10+ 里写 `str | None`，注意 typer 版本要 ≥0.9 才完整支持新联合语法。
-3. 坑 2：click 的 `ctx.obj` 全局上下文，typer 推荐 `typer.Context` + `ctx.obj` 仍可用，但更推荐依赖注入式（回调赋值）——迁移时别把全局单例塞进 ctx，测试会互相污染。
+3. 坑 2：click 的 `ctx.obj` 全局上下文，typer 推荐 `typer.Context` + `ctx.obj` 仍可用，但更推荐依赖注入式（回调赋值），迁移时别把全局单例塞进 ctx，测试会互相污染。
 4. 降级基线：typer 0.9+（3.10 联合类型支持），click 8.x 为底层，无 typer 的环境回退到 click 原实现。
 
 ```python
@@ -49,7 +49,7 @@ print(f"count={args.count} force={args.force}")
 # 类型驱动的一致收益：签名即文档，mypy 可查，help 自动生成
 ```
 
-**追问 1**：为什么说"类型注解做参数声明"对大工具集的收益比单脚本大得多？
+**追问 1**：为什么说「类型注解做参数声明」对大工具集的收益比单脚本大得多？
 **提示**：20+ 子命令×5 参数=百个参数点，click 里散在装饰器里无法被 mypy 覆盖；typer 把它们收进签名，重构时可整体改名/类型检查。
 
 **追问 2**：typer 迁移后测试怎么写比 click 时代更省？
@@ -62,4 +62,4 @@ print(f"count={args.count} force={args.force}")
 
 ## 复盘追问
 - 迁移一次性投入怎么估：20 个子命令 × 平均 5 参数，回归测试怎么抽样？
-- 为什么 CLI 框架选型要看"类型检查器协同"而不是只看 API 优雅度？
+- 为什么 CLI 框架选型要看「类型检查器协同」而不是只看 API 优雅度？

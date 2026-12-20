@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q688 · ThreadingHTTPServer:标准库写生产可用的 HTTP 服务
 
-> 难度:★★☆ | 标签:http.server, 路由, 标准库
+> 难度：★★☆ | 标签：http.server, 路由， 标准库
 
-**问**:不用框架,标准库的 http.server 能做到什么程度?离生产还差什么?
+**问**：不用框架，标准库的 http.server 能做到什么程度？离生产还差什么？
 
-**答**:BaseHTTPRequestHandler 提供 do_GET/do_POST 钩子与 send_response/send_header/end_headers 的完整控制,配合 ThreadingHTTPServer 每连接一线程即可跑路由/JSON/健康检查;http.server 自带日志与 HEAD/GET 语义。离生产的差距:进程级并发(单机多 worker 靠外层,如 systemd/gunicorn 模式)、专业路由与中间件、HTTP/2、以及默认要关的 DNS 反查(protocol_version 要显式设 HTTP/1.1 才有 keep-alive)。适合内部工具、健康检查端点、mock 服务;重业务请上框架,但"标准库能写对"仍是面试底线。
+**答**：BaseHTTPRequestHandler 提供 do_GET/do_POST 钩子与 send_response/send_header/end_headers 的完整控制，配合 ThreadingHTTPServer 每连接一线程即可跑路由/JSON/健康检查；http.server 自带日志与 HEAD/GET 语义。离生产的差距：进程级并发（单机多 worker 靠外层，如 systemd/gunicorn 模式）、专业路由与中间件、HTTP/2、以及默认要关的 DNS 反查（protocol_version 要显式设 HTTP/1.1 才有 keep-alive）。适合内部工具、健康检查端点、mock 服务；重业务请上框架，但「标准库能写对」仍是面试底线。
 
 ```python
 # file: code/02_并发与网络工程/q688_http_server.py
@@ -103,7 +103,7 @@ if __name__ == "__main__":
     stop.set()
 ```
 
-**追问**:1) 为什么 BaseHTTPRequestHandler 默认是 HTTP/1.0 行为?——历史保守默认;protocol_version 不设为 1.1 时每个请求新连接且不带 Content-Length 语义,压测/复用都会失真,这是标准库 HTTP 服务的第一坑。2) protocol_version 设为 HTTP/1.1 之后要自己管什么?——响应必须显式带 Content-Length(或自行分块),否则 keep-alive 连接无法定界,客户端挂死等——「开了 keep-alive 就卡」的根因(Q627 同理)。3) 标准库方案离生产差哪几件?——进程级并发(外层多 worker)、专业路由/中间件、TLS(需外层反代)、优雅关闭、限流与日志治理;定位是内部工具/健康检查/mock 服务,重业务上框架但「标准库能写对」是底线。4) 生产陷阱?——默认 HTTP/1.0 行为(见原问)导致压测与连接复用全部失真;do_POST 不按 Content-Length 读 body,残留数据污染下一请求;异常未兜底返回 500,连接悬挂泄漏。
+**追问**：1) 为什么 BaseHTTPRequestHandler 默认是 HTTP/1.0 行为？历史保守默认；protocol_version 不设为 1.1 时每个请求新连接且不带 Content-Length 语义，压测/复用都会失真，这是标准库 HTTP 服务的第一坑。2) protocol_version 设为 HTTP/1.1 之后要自己管什么？响应必须显式带 Content-Length(或自行分块),否则 keep-alive 连接无法定界，客户端挂死等，「开了 keep-alive 就卡」的根因（Q627 同理）。3) 标准库方案离生产差哪几件？进程级并发（外层多 worker）、专业路由/中间件、TLS(需外层反代)、优雅关闭、限流与日志治理；定位是内部工具/健康检查/mock 服务，重业务上框架但「标准库能写对」是底线。4) 生产陷阱？默认 HTTP/1.0 行为（见原问）导致压测与连接复用全部失真；do_POST 不按 Content-Length 读 body,残留数据污染下一请求；异常未兜底返回 500,连接悬挂泄漏。
 
 ---
 
@@ -119,3 +119,14 @@ flowchart LR
 ```
 
 ---
+
+## 背诵要点
+
+- BaseHTTPRequestHandler 提供 do_GET/do_POST 钩子与 send_response/send_header/end_headers 完整控制，配 ThreadingHTTPServer 每连接一线程即可跑路由/JSON/健康检查。
+- 第一坑：protocol_version 必须显式设 「HTTP/1.1」 才有 keep-alive；开了 1.1 后响应必须显式带 Content-Length，否则连接无法定界、客户端挂死等（与 Q627 根因相同）。
+- 离生产的差距：进程级并发（外层多 worker）、专业路由/中间件、TLS(靠反代)、优雅关闭与限流治理；定位是内部工具/健康检查/mock 服务，重业务上框架。
+
+## 复盘追问
+
+- 为什么默认行为是 HTTP/1.0 会让你压测失真？（每请求新连接且无 Content-Length 语义，连接复用与压测数据全部失真）
+- do_POST 不按 Content-Length 读 body 会发生什么？（残留数据污染 keep-alive 上的下一个请求；另外异常未兜底返回 500 会导致连接悬挂泄漏）

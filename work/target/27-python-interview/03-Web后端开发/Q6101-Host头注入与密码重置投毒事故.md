@@ -6,13 +6,13 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q6101 · Host 头注入与密码重置投毒事故复盘
+### Q6101 · Host 头注入与密码重置投毒事故
 
-> 难度:★★★★☆ | 标签:事故复盘, Host 头, 安全
+> 难度：★★★★☆ | 标签：事故复盘， Host 头， 安全
 
-**问**:用户反馈收到的"密码重置邮件"链接指向钓鱼域名，怎么发生的？
+**问**：用户反馈收到的「密码重置邮件」链接指向钓鱼域名，怎么发生的？
 
-**答**:结论：服务端用请求的 `Host` 头拼绝对 URL（重置链接、sitemap、重定向），而 Host 是客户端可控输入——攻击者发一个 `Host: evil.com` 的请求，服务端生成的链接就指向 evil.com，这叫 Host 头投毒；配合缓存命中可把毒链接扩散给其他用户。根因是"把入站头当可信配置"。修复优先级：① 配置层显式注入公网 baseURL（环境变量/配置中心），链接生成绝不读 Host；② 框架层设 ALLOWED_HOSTS（Django）或 host 校验中间件，不在白名单直接 400；③ 反代层固定 `server_name` 并丢弃未知 Host。实战校验：`curl -H "Host: evil.com" https://site/reset` 应得到 400 或使用配置域名。取舍：允许 Host 换环境部署的灵活性 vs 安全，用白名单兼得。
+**答**：结论：服务端用请求的 `Host` 头拼绝对 URL(重置链接、sitemap、重定向)，而 Host 是客户端可控输入，攻击者发一个 `Host: evil.com` 的请求，服务端生成的链接就指向 evil.com，这叫 Host 头投毒；配合缓存命中可把毒链接扩散给其他用户。根因是「把入站头当可信配置」。修复优先级：① 配置层显式注入公网 baseURL(环境变量/配置中心)，链接生成绝不读 Host；② 框架层设 ALLOWED_HOSTS(Django)或 host 校验中间件，不在白名单直接 400；③ 反代层固定 `server_name` 并丢弃未知 Host。实战校验：`curl -H "Host: evil.com" https://site/reset` 应得到 400 或使用配置域名。取舍：允许 Host 换环境部署的灵活性 vs 安全，用白名单兼得。
 
 ```python
 from urllib.parse import urljoin
@@ -40,14 +40,16 @@ except ValueError as e:
 # X-Forwarded-Host 同样是入站输入，白名单逻辑一致（信任链见 Q2186）
 ```
 
-**追问一层**:为什么 Behind 反向代理时 `Host` 可能是内部地址？`Host` 与 `X-Forwarded-Host` 的取舍？
-**追二层**:缓存层（CDN）如何放大 Host 投毒？哪些响应头组合会造成"污染他人"？
+**追问一层**：为什么 Behind 反向代理时 `Host` 可能是内部地址？`Host` 与 `X-Forwarded-Host` 的取舍？
+**追二层**：缓存层（CDN）如何放大 Host 投毒？哪些响应头组合会造成「污染他人」？
 
-**背诵要点**
-- Host 是客户端输入，拼绝对 URL 前必须白名单或改用配置 baseURL。
-- 修复三层：配置注入、框架 ALLOWED_HOSTS、反代固定 server_name。
-- 复盘用 `curl -H "Host: evil.com"` 复测，X-Forwarded-Host 同罪同罚。
+## 背诵要点
 
-**复盘追问**
-- 密码重置链接投毒的实际危害链如何评估？提示：token 绑定一次 + 链接短时效。
-- 邮件模板之外，还有哪些"服务端拼 URL"的出口需要排查？提示：sitemap、redirect、OAuth 回调。
+- 用请求 Host 头拼绝对 URL 会让攻击者注入域名，生成指向钓鱼站点的重置链接。
+- 修复优先用配置注入 baseURL 彻底不读 Host，再叠框架白名单与反代固定 server_name。
+- 验证用 curl 带恶意 Host 应得 400 或配置域名；X-Forwarded-Host 同样不可信。
+
+## 复盘追问
+
+- 为何纵深防御要在配置、框架、反代三层都做校验，而不只靠一层？
+- 若缓存命中了被投毒的响应，危害会如何从单个请求扩散到其他用户？

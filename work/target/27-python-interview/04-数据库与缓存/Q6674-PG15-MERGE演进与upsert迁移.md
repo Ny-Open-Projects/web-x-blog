@@ -1,5 +1,5 @@
 ---
-title: [Q6674] PG15 MERGE 语句演进与 upsert 迁移
+title: [Q6674] PostgreSQL 15 MERGE 语句：与 ON CONFLICT 的分界
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -13,7 +13,7 @@ type: 面试题
 
 **问**：PG 15 引入标准 `MERGE` 语句。它和 9.5 就有的 `INSERT ... ON CONFLICT`（upsert）是什么关系？什么时候必须用 MERGE？迁移中要注意什么？
 
-**答**：**结论**：两者解决不同层次的问题。`ON CONFLICT` 只做"冲突时 upsert 单表"，语义窄但优化好、并发安全；`MERGE` 是标准 SQL 的"源表到目标表的条件合并"，支持 WHEN MATCHED / NOT MATCHED / 源侧过滤、UPDATE/DELETE/INSERT 三分支，还能基于 join 条件（不只唯一约束）决定行为。**凡是有"不匹配时删除/更新旧数据"或"匹配条件不是唯一键"的同步场景，ON CONFLICT 表达不了，就得 MERGE**。
+**答**：**结论**：两者解决不同层次的问题。`ON CONFLICT` 只做「冲突时 upsert 单表」，语义窄但优化好、并发安全；`MERGE` 是标准 SQL 的「源表到目标表的条件合并」，支持 WHEN MATCHED / NOT MATCHED / 源侧过滤、UPDATE/DELETE/INSERT 三分支，还能基于 join 条件（不只唯一约束）决定行为。**凡是有「不匹配时删除/更新旧数据」或「匹配条件不是唯一键」的同步场景，ON CONFLICT 表达不了，就得 MERGE**。
 
 **取舍**：MERGE 的坑：① 并发下两个 MERGE 同时匹配同一行可能抛唯一约束错误（PG15 的 MERGE 不自动串行化），高并发 upsert 仍推荐 ON CONFLICT；② MERGE 需要 CTE 或 RETURNING 才能统计各分支行数，审计逻辑要自己写。ON CONFLICT 的坑：`DO NOTHING` 会跳过所有冲突（要 `ON CONFLICT (col) DO NOTHING` 指定目标），且没有 NOT-MATCHED-删除语义。
 
@@ -68,7 +68,7 @@ print(cur.execute("SELECT price FROM target WHERE sku='a'").fetchone())
 ```
 
 **追问 1**：并发两个 MERGE 合并同一行会发生什么？
-提示：可能其中一个在写入时撞上唯一约束或行锁等待；MERGE 不提供 upsert 那样的"重试即成功"语义，高并发场景要加锁或退回 ON CONFLICT。
+提示：可能其中一个在写入时撞上唯一约束或行锁等待；MERGE 不提供 upsert 那样的「重试即成功」语义，高并发场景要加锁或退回 ON CONFLICT。
 
 **追问 2**：MERGE 里 WHEN MATCHED AND source.price < target.price 这种条件分支有什么用？
 提示：条件合并（只降价不涨价、只更新变化行），这是 ON CONFLICT 完全做不到的，也是同步任务里减少写放大的关键手段。
@@ -77,10 +77,10 @@ print(cur.execute("SELECT price FROM target WHERE sku='a'").fetchone())
 提示：MySQL 的语义是 insert-or-update 二分，没有 delete 分支；且 MySQL 会对所有唯一键冲突生效，PG 必须显式指定冲突目标 `(col)`，迁移时漏指定会直接报错。
 
 ## 背诵要点
-1. ON CONFLICT = 单行并发安全 upsert；MERGE = 源表条件合并，支持 UPDATE/INSERT/DELETE 三分支与非唯一键匹配。
-2. 高并发计数用 ON CONFLICT，每日同步/对账用 MERGE；PG15 MERGE 并发不自动串行化。
-3. ON CONFLICT 必须显式指定冲突目标，DO NOTHING 裸写会吞掉所有唯一键冲突。
+- ON CONFLICT = 单行并发安全 upsert；MERGE = 源表条件合并，支持 UPDATE/INSERT/DELETE 三分支与非唯一键匹配。
+- 高并发计数用 ON CONFLICT，每日同步/对账用 MERGE；PG15 MERGE 并发不自动串行化。
+- ON CONFLICT 必须显式指定冲突目标，DO NOTHING 裸写会吞掉所有唯一键冲突。
 
 ## 复盘追问
-1. 你的同步任务里有没有"源删除了目标也要删"的需求？现在是怎么实现的（硬删、软删标记还是对账修复）？
-2. 如果 MERGE 执行到一半报错，目标表是什么状态？你如何保证同步任务的原子性？
+- 你的同步任务里有没有「源删除了目标也要删」的需求？现在是怎么实现的（硬删、软删标记还是对账修复）？
+- 如果 MERGE 执行到一半报错，目标表是什么状态？你如何保证同步任务的原子性？

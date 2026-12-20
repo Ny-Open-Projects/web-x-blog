@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q5037 · copyreg 与 pickle 的长期持久化兼容契约
 
-> 难度:★★★★ | 标签:pickle, copyreg, 兼容性, 事故复盘
+> 难度：★★★★ | 标签：pickle, copyreg, 兼容性， 事故复盘
 
 **问**：用 pickle 做长期持久化（落盘/进缓存）为什么会在半年后爆炸？`copyreg`（`__reduce__`/`__getstate__`）如何建立兼容契约？类改名、字段增删分别怎么处理？
 
-**答**：pickle 存的是**对象图 + 按引用还原**：记录的是类的"模块路径+类名"，还原时在**当前代码里**找类再用当前 `__setstate__`/属性赋值填充。所以旧数据的敌人不是 pickle 格式，而是**你的类在演化**：类改名/移模块 → `AttributeError: Can't get attribute 'MyClass'`（最常见的半年后爆炸）；字段删除/改名 → 新 `__init__` 签名对不上旧状态；新增字段 → 旧数据缺 key。兼容契约三层：1) **协议版本钉死**（`pickle.dumps(x, protocol=5)`，load 时先读协议号）；2) **`__reduce__` 显式化**——不要靠默认"按构造函数重建"，改成"按稳定函数名 + 显式 state dict"还原，函数名成为兼容锚点；3) **`__setstate__` 做字段补默认/迁移**——旧数据进来先归一化。**copyreg.pickle(obj_type, reduce_fn)** 把这套契约注册成类型级规则，还支持 `copyreg.pickle` 的 dispatch 表与 extension registry（缩短类路径）。取舍：与 schema 化协议（protobuf）相比 pickle 契约靠纪律维持，**长期数据（>1 个发布周期）应上 schema 协议**；pickle 只适合"读方与写方同版本部署"的场景。
+**答**：pickle 存的是**对象图 + 按引用还原**：记录的是类的「模块路径+类名」，还原时在**当前代码里**找类再用当前 `__setstate__`/属性赋值填充。所以旧数据的敌人不是 pickle 格式，而是**你的类在演化**：类改名/移模块 → `AttributeError: Can't get attribute 'MyClass'`（最常见的半年后爆炸）；字段删除/改名 → 新 `__init__` 签名对不上旧状态；新增字段 → 旧数据缺 key。兼容契约三层：1) **协议版本钉死**（`pickle.dumps(x, protocol=5)`，load 时先读协议号）；2) **`__reduce__` 显式化**：不要靠默认「按构造函数重建」，改成「按稳定函数名 + 显式 state dict」还原，函数名成为兼容锚点；3) **`__setstate__` 做字段补默认/迁移**：旧数据进来先归一化。**copyreg.pickle(obj_type, reduce_fn)** 把这套契约注册成类型级规则，还支持 `copyreg.pickle` 的 dispatch 表与 extension registry(缩短类路径)。取舍：与 schema 化协议（protobuf）相比 pickle 契约靠纪律维持，**长期数据（>1 个发布周期）应上 schema 协议**；pickle 只适合「读方与写方同版本部署」的场景。
 
 ```python
 # file: code/01_语言核心与底层/q5037_copyreg_contract.py
@@ -72,13 +72,13 @@ except AttributeError as e:
     print("默认 pickle 的改名爆炸:", str(e)[:60], "...")
 ```
 
-**追问**：1) `copyreg.pickle()` 与自己写 `__reduce__` 的关系？——`copyreg` 注册类型级 reducer（等价于给不可改代码的第三方类型补契约），自己类直接定义 `__reduce__` 即可；两者都走 pickle 的 reduce 协议。2) 为什么协议号要显式钉死？——默认协议随 Python 版本抬升（3.8→5），旧版本读者解不了新协议；钉住 5 并在存储里带版本元数据是双向兼容的地基。3) pickle 长期持久化的替代？——protobuf/msgpack + 显式 schema 迁移，或干脆存 JSON + 版本号字段；pickle 留给"同版本一起发布"的临时态（如进程内缓存、任务参数）。
+**追问**：1) `copyreg.pickle()` 与自己写 `__reduce__` 的关系？`copyreg` 注册类型级 reducer(等价于给不可改代码的第三方类型补契约)，自己类直接定义 `__reduce__` 即可；两者都走 pickle 的 reduce 协议。2) 为什么协议号要显式钉死？默认协议随 Python 版本抬升（3.8→5），旧版本读者解不了新协议；钉住 5 并在存储里带版本元数据是双向兼容的地基。3) pickle 长期持久化的替代？protobuf/msgpack + 显式 schema 迁移，或干脆存 JSON + 版本号字段；pickle 留给「同版本一起发布」的临时态（如进程内缓存、任务参数）。
 
 ## 背诵要点
-- pickle 还原按"类路径 + 当前代码"，旧数据的敌人是类演化：改名→AttributeError，增删字段→签名错配。
+- pickle 还原按「类路径 + 当前代码」，旧数据的敌人是类演化：改名→AttributeError，增删字段→签名错配。
 - 契约三件套：协议号钉死、`__reduce__` 显式锚点（稳定函数名）、`__setstate__`/还原函数做迁移。
 - 长于一个发布周期的数据用 schema 协议；pickle 限同版本部署场景。
 
 ## 复盘追问
-- 半年后的今天 "Can't get attribute 'Order'" 爆了，你的应急读取顺序是什么（旧代码/兼容 stub/重写数据）？
-- 团队规范该在哪一层强制"pickle 不落长期存储"——code review、CI 扫描还是封装层？
+- 半年后的今天 「Can't get attribute 'Order'」 爆了，你的应急读取顺序是什么（旧代码/兼容 stub/重写数据）？
+- 团队规范该在哪一层强制「pickle 不落长期存储」，code review、CI 扫描还是封装层？

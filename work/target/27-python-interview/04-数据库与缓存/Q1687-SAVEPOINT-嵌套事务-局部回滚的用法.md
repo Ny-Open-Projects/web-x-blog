@@ -1,18 +1,18 @@
 ---
-title: [Q1687] SAVEPOINT 嵌套事务: 局部回滚的用法
+title: [Q1687] SAVEPOINT 嵌套事务： 局部回滚的用法
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1687 · SAVEPOINT 嵌套事务: 局部回滚的用法
+### Q1687 · SAVEPOINT 嵌套事务： 局部回滚的用法
 
-> 难度:★★★☆ | 标签:事务, SAVEPOINT
+> 难度：★★★☆ | 标签：事务， SAVEPOINT
 
-**问**:批量导入一万条,第 3000 条非法,想让前 2999 条保留怎么处理?
+**问**：批量导入一万条，第 3000 条非法，想让前 2999 条保留怎么处理？
 
-**答**:用 SAVEPOINT 做嵌套事务:外层事务里 SAVEPOINT sp 建保存点,一段操作失败时 ROLLBACK TO sp 只回滚这段,RELEASE 后外层继续,最后整体提交;SQLAlchemy 对应 session.begin_nested()。它解决的是"失败隔离粒度"问题:不做嵌套时,一批里一条坏数据就要全批重来或全部回滚;有了保存点,按行或按片隔离,坏片跳过、好片落库。注意两点:保存点不是免费的,每层都有命名与日志成本,别嵌太深;SQLite、MySQL、PG 都支持,但 PG 里保存点内的错误会把事务标记为 aborted,必须 ROLLBACK TO 后才能继续。
+**答**：用 SAVEPOINT 做嵌套事务：外层事务里 SAVEPOINT sp 建保存点，一段操作失败时 ROLLBACK TO sp 只回滚这段，RELEASE 后外层继续，最后整体提交；SQLAlchemy 对应 session.begin_nested()。它解决的是「失败隔离粒度」问题：不做嵌套时，一批里一条坏数据就要全批重来或全部回滚；有了保存点，按行或按片隔离，坏片跳过、好片落库。注意两点：保存点不是免费的，每层都有命名与日志成本，别嵌太深；SQLite、MySQL、PG 都支持，但 PG 里保存点内的错误会把事务标记为 aborted,必须 ROLLBACK TO 后才能继续。
 
 ```python
 # file: code/04_数据库与缓存/q1687_savepoint.py
@@ -76,8 +76,17 @@ if __name__ == "__main__":
         demo_pure()
 ```
 
-**追问**:
-- begin_nested 和 begin 的区别?——begin 开顶层事务,begın_nested 在当前事务里开保存点,必须有活事务才能嵌套。
-- 保存点对死锁检测有影响吗?——死锁仍在事务层回滚整个事务,保存点不能把死锁降级成局部失败,错误重试仍要走整个外层。
+**追问**：
+- begin_nested 和 begin 的区别？begin 开顶层事务，begın_nested 在当前事务里开保存点，必须有活事务才能嵌套。
+- 保存点对死锁检测有影响吗？死锁仍在事务层回滚整个事务，保存点不能把死锁降级成局部失败，错误重试仍要走整个外层。
 
 ---
+
+## 背诵要点
+- SAVEPOINT 嵌套事务：外层事务里 SAVEPOINT sp 建保存点，失败时 ROLLBACK TO sp 只回滚这段、RELEASE 后外层继续，最后整体提交；SQLAlchemy 对应 session.begin_nested()。
+- 解决「失败隔离粒度」问题：一批里一条坏数据不必全批重来，按行或按片隔离、坏片跳过好片落库。
+- 注意两点：保存点不是免费的，每层都有命名与日志成本别嵌太深；PG 里保存点内的错误会把事务标记为 aborted，必须 ROLLBACK TO 后才能继续；死锁仍在事务层回滚整个事务，保存点不能降级。
+
+## 复盘追问
+- begin_nested 和 begin 的区别？（提示：begin 开顶层事务，begin_nested 在当前事务里开保存点，必须有活事务才能嵌套。）
+- 保存点对死锁检测有影响吗？（提示：死锁仍在事务层回滚整个事务，保存点不能把死锁降级成局部失败，错误重试仍要走整个外层。）

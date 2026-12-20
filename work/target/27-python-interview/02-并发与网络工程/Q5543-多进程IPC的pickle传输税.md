@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q5543 · 多进程 IPC 的 pickle 传输税成本账
 
-> 难度:★★★☆ | 标签:multiprocessing, pickle, 成本工程, IPC
+> 难度：★★★☆ | 标签：multiprocessing, pickle, 成本工程， IPC
 
-**问**：多进程 worker 划分后吞吐不升反降。IPC 的"传输税"由哪几笔成本构成（序列化、拷贝、管道传输）？`multiprocessing.Pipe/Queue` 与 `shared_memory` 各自的适用边界怎么划？如何实测算清这笔账？
+**问**：多进程 worker 划分后吞吐不升反降。IPC 的「传输税」由哪几笔成本构成（序列化、拷贝、管道传输）？`multiprocessing.Pipe/Queue` 与 `shared_memory` 各自的适用边界怎么划？如何实测算清这笔账？
 
-**答**：传输税三笔：1) **序列化**：跨进程传对象必须 pickle（Q428/Q5009），`pickle.dumps` 成本随对象图复杂度线性涨（大 list of dict 量级 ~百 MB/s），这是大头；2) **拷贝**：Queue 走 feeder 线程 + 操作系统管道，数据从发送进程用户态→内核→接收进程用户态至少两三次拷贝；3) **同步**：Queue 的锁、feeder 唤醒在消息很小时占主导——**小消息的每条固定税**可能比内容本身还贵。适用边界：进程间只需传"结果/任务"且消息中等大小（KB-MB）、频率 < 万条/秒 → Queue/Pipe 够用；传大块数值数据（图像、矩阵、batch）且要多次访问 → `shared_memory` 零拷贝共享（Q5509），只传元信息；传小而频繁的控制消息 → 优先重新划分进程边界（按批聚合）而不是优化通道。成本账实测法：分别测 `pickle.dumps/loads` 单价、Pipe 往返单价（含 pickle）与 shared_memory 写读单价，除以消息大小得到每 MB 总成本，再乘业务消息速率即 IPC 税占吞吐比。常见复盘结论：把"每条一传"改成"攒批再传"，税直接降一个量级。
+**答**：传输税三笔：1) **序列化**：跨进程传对象必须 pickle(Q428/Q5009)，`pickle.dumps` 成本随对象图复杂度线性涨（大 list of dict 量级 ~百 MB/s），这是大头；2) **拷贝**：Queue 走 feeder 线程 + 操作系统管道，数据从发送进程用户态→内核→接收进程用户态至少两三次拷贝；3) **同步**：Queue 的锁、feeder 唤醒在消息很小时占主导，**小消息的每条固定税**可能比内容本身还贵。适用边界：进程间只需传「结果/任务」且消息中等大小（KB-MB）、频率 < 万条/秒 → Queue/Pipe 够用；传大块数值数据（图像、矩阵、batch）且要多次访问 → `shared_memory` 零拷贝共享（Q5509），只传元信息；传小而频繁的控制消息 → 优先重新划分进程边界（按批聚合）而不是优化通道。成本账实测法：分别测 `pickle.dumps/loads` 单价、Pipe 往返单价（含 pickle）与 shared_memory 写读单价，除以消息大小得到每 MB 总成本，再乘业务消息速率即 IPC 税占吞吐比。常见复盘结论：把「每条一传」改成「攒批再传」，税直接降一个量级。
 
 ```python
 # file: code/02_并发与网络工程/q5543_ipc_pickle_tax.py
@@ -69,7 +69,7 @@ if __name__ == "__main__":                      # macOS spawn 必须守卫
           f"(每条固定税均摊后差距即批收益)")
 ```
 
-**追问**：1) 为什么 `mp.Queue` 比 `Pipe` 慢还要走 feeder 线程？——Queue 需要在任意进程可安全并发投递（内部锁+buffer+feeder 线程异步 flush，Q5532 的退出挂死也源于此）；Pipe 是单/双工直连，低开销但并发写要自己加锁。2) `shared_memory` 传"引用"时元信息里必须带什么？——名字、shape、dtype（结构化约定）；跨机器不能用（这是与 redis/memcached 的边界），且生命周期要显式管理防孤儿块（Q5509）。3) 如何判断 IPC 税是否已经是瓶颈？——对比"CPU 忙在计算 vs 忙在 pickle"，py-spy 按 `pickle`/`send` 栈帧占比量化，超 20% 就该重划进程边界或攒批。
+**追问**：1) 为什么 `mp.Queue` 比 `Pipe` 慢还要走 feeder 线程？Queue 需要在任意进程可安全并发投递（内部锁+buffer+feeder 线程异步 flush，Q5532 的退出挂死也源于此）；Pipe 是单/双工直连，低开销但并发写要自己加锁。2) `shared_memory` 传「引用」时元信息里必须带什么？名字、shape、dtype(结构化约定)；跨机器不能用（这是与 redis/memcached 的边界），且生命周期要显式管理防孤儿块（Q5509）。3) 如何判断 IPC 税是否已经是瓶颈？对比「CPU 忙在计算 vs 忙在 pickle」，py-spy 按 `pickle`/`send` 栈帧占比量化，超 20% 就该重划进程边界或攒批。
 
 ## 背诵要点
 - IPC 税三笔：pickle 序列化（大头）+ 内核拷贝 + 每条消息固定同步开销（小消息最伤）。

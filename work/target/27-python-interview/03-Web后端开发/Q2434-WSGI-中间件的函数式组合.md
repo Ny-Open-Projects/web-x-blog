@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2434 · WSGI 中间件的函数式组合
 
-> 难度:★★★☆ | 标签:WSGI, 中间件, 函数式
+> 难度：★★★☆ | 标签：WSGI, 中间件， 函数式
 
-**问**:不依赖任何框架,怎么用纯函数把 WSGI 中间件组合成一个应用?组合顺序对应什么执行模型?
+**问**：不依赖任何框架，怎么用纯函数把 WSGI 中间件组合成一个应用？组合顺序对应什么执行模型？
 
-**答**:WSGI 应用的本质是 callable(environ, start_response) 返回可迭代体,中间件就是"吃一个应用、吐一个应用"的高阶函数,组合只是 reduce:wrap(app, m1, m2) 等价 m1(m2(app)),m1 最先看到请求、最后看到响应,这就是洋葱模型。每个中间件在调用内层前后插自己的逻辑:前置逻辑改 environ 或提前短路返回,后置逻辑包装 start_response 往响应头里补东西,比如注入 X-Request-Id 或 Server-Timing。测试时不需要起服务器,手工构造 environ 字典、用一个收集函数扮演 start_response,就能直接断言状态码与头。这套函数式组合正是 Flask before/after 与 FastAPI 中间件栈的底层形态。
+**答**：WSGI 应用的本质是 callable(environ, start_response) 返回可迭代体，中间件就是「吃一个应用、吐一个应用」的高阶函数，组合只是 reduce:wrap(app, m1, m2) 等价 m1(m2(app)),m1 最先看到请求、最后看到响应，这就是洋葱模型。每个中间件在调用内层前后插自己的逻辑：前置逻辑改 environ 或提前短路返回，后置逻辑包装 start_response 往响应头里补东西，比如注入 X-Request-Id 或 Server-Timing。测试时不需要起服务器，手工构造 environ 字典、用一个收集函数扮演 start_response,就能直接断言状态码与头。这套函数式组合正是 Flask before/after 与 FastAPI 中间件栈的底层形态。
 
 ```python
 # file: code/03_Web后端开发/q2434_wsgi_compose.py
@@ -91,6 +91,19 @@ print("要点: WSGI 应用就是 callable(environ, start_response) -> iterable, 
       "中间件是吃应用吐应用的高阶函数, 组合顺序即洋葱层次")
 ```
 
-**追问**:
-- 中间件想改响应体怎么办?——它返回的就是内层应用的可迭代体,包一层生成器逐段改写即可,但要小心 Content-Length 需要重算。
-- 短路发生在哪一层?——任何一层都可以不调用内层直接 start_response 返回,这就是认证层拒绝请求的实现位置。
+**追问**：
+- 中间件想改响应体怎么办？它返回的就是内层应用的可迭代体，包一层生成器逐段改写即可，但要小心 Content-Length 需要重算。
+- 短路发生在哪一层？任何一层都可以不调用内层直接 start_response 返回，这就是认证层拒绝请求的实现位置。
+
+## 背诵要点
+
+- WSGI 应用的本质是 callable(environ, start_response) 返回可迭代体；中间件就是「吃一个应用、吐一个应用」的高阶函数，组合只是 reduce:wrap(app, m1, m2) 等价 m1(m2(app)),m1 最先看到请求、最后看到响应，即洋葱模型
+- 每个中间件在调用内层前后插自己的逻辑：前置逻辑改 environ 或提前短路返回，后置逻辑包装 start_response 往响应头里补东西（如注入 X-Request-Id 或 Server-Timing）
+- 测试不需要起服务器：手工构造 environ 字典、用一个收集函数扮演 start_response,直接断言状态码与头；这套函数式组合正是 Flask before/after 与 FastAPI 中间件栈的底层形态
+
+## 复盘追问
+
+- 中间件想改响应体怎么办？
+  提示： 它返回的就是内层应用的可迭代体，包一层生成器逐段改写即可，但要小心 Content-Length 需要重算
+- 短路发生在哪一层？
+  提示： 任何一层都可以不调用内层直接 start_response 返回，这就是认证层拒绝请求的实现位置

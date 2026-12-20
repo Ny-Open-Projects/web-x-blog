@@ -6,19 +6,19 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q6538 · PG TOAST：JSONB/长文本大字段的行外存储与 SELECT * 代价
+### Q6538 · PostgreSQL TOAST：大字段行外存储与行宽治理
 
-> 难度:★★★★ | 标签:PostgreSQL, TOAST, 行宽治理
+> 难度：★★★★ | 标签：PostgreSQL, TOAST, 行宽治理
 
 **问**：主表里放了长文本/JSONB 大字段后查询整体变慢。TOAST 是什么机制？为什么很多查询明明没取大字段也会变慢？`SET STORAGE` 的 EXTENDED/EXTERNAL 怎么选？治理大字段的工程手段有哪些？
 
-**答**：结论：TOAST（The Oversized-Attribute Storage Technique）是 PG 的行溢出机制——行变宽超过页能装下的规模时，大字段先压缩、装不下再移到关联的 `pg_toast` 表，主行只留指针。代价主要在两处：**读行外字段多一次跳转+解压**；`SELECT *` 会让"本来不需要的大字段"也付出 TOAST 解压和网络传输，行外字段动辄几百 KB，列表页查询因此慢一个量级。
+**答**：结论：TOAST（The Oversized-Attribute Storage Technique）是 PG 的行溢出机制，行变宽超过页能装下的规模时，大字段先压缩、装不下再移到关联的 `pg_toast` 表，主行只留指针。代价主要在两处：**读行外字段多一次跳转+解压**；`SELECT *` 会让「本来不需要的大字段」也付出 TOAST 解压和网络传输，行外字段动辄几百 KB，列表页查询因此慢一个量级。
 
 机理与实战：
 - **决策链**：字段 > 约 2KB 先尝试压缩（EXTENDED 默认策略），行整体仍放不进页（约 8KB 上限）则该字段行外存储；`PLAIN` 不压缩不行外，`EXTERNAL` 压缩不行外需显式，`MAIN` 尽量留在主行。
-- **EXTENDED vs EXTERNAL**：EXTENDED 用压缩换 IO，读时多付解压 CPU；读密集、CPU 紧张、数据本身压缩率低（已压缩 JSON/图片）时 `SET STORAGE EXTERNAL` 反而更快——存储策略是可在线调整的。
-- **UPDATE 代价**：TOAST 字段非原位更新，大 JSONB 每次改一个键都可能重写整块；频繁更新的"热键"应列化（提为普通列+索引），冷数据留 JSONB。
-- **治理手段**：① 大字段拆 1:1 详情表，列表查询零 TOAST 代价；② JSONB 热字段列化；③ `SELECT` 显式列裁剪（ORM 层防 `SELECT *`）；④ 监控 `pg_toast` 表体积与 n_dead_tup（TOAST 有独立 vacuum，大字段频繁更新会膨胀）。
+- **EXTENDED vs EXTERNAL**：EXTENDED 用压缩换 IO，读时多付解压 CPU；读密集、CPU 紧张、数据本身压缩率低（已压缩 JSON/图片）时 `SET STORAGE EXTERNAL` 反而更快，存储策略是可在线调整的。
+- **UPDATE 代价**：TOAST 字段非原位更新，大 JSONB 每次改一个键都可能重写整块；频繁更新的「热键」应列化（提为普通列+索引），冷数据留 JSONB。
+- **治理手段**：① 大字段拆 1:1 详情表，列表查询零 TOAST 代价；② JSONB 热字段列化；③ `SELECT` 显式列裁剪（ORM 层防 `SELECT *`）；④ 监控 `pg_toast` 表体积与 n_dead_tup(TOAST 有独立 vacuum，大字段频繁更新会膨胀)。
 - **怎么观察**：EXPLAIN ANALYZE 看行的宽度感知、`pg_relation_size(reltoastrelid)` 看 TOAST 表是主表的几倍。
 
 ```python
@@ -105,11 +105,11 @@ if __name__ == "__main__":
     demo()
 ```
 
-**追问一**：为什么"没取大字段"的查询也可能被 TOAST 拖累？
-答：一是 seq scan / 索引扫描仍是按页拉取主行（TOAST 指针本身不重，但大字段多的表行更宽、页数更多，缓冲区命中率下降）；二是若查询涉及排序或 JOIN 大字段宽表，内存/临时文件按整行膨胀；三是 ORDER BY 里带上大字段列时必然解压。真正量级的坑还是 `SELECT *`——显式列裁剪是第一处置。
+**追问一**：为什么「没取大字段」的查询也可能被 TOAST 拖累？
+答：一是 seq scan / 索引扫描仍是按页拉取主行（TOAST 指针本身不重，但大字段多的表行更宽、页数更多，缓冲区命中率下降）；二是若查询涉及排序或 JOIN 大字段宽表，内存/临时文件按整行膨胀；三是 ORDER BY 里带上大字段列时必然解压。真正量级的坑还是 `SELECT *`，显式列裁剪是第一处置。
 
 **追问二**：JSONB 频繁更新其中的一个键，TOAST 层会发生什么？
-答：JSONB 是整值存储，改一个键 = 生成新整值，旧 TOAST 块成垃圾（EXTENDED 下还有解压-改-再压缩的 CPU）；TOAST 表随之膨胀。治理方向：把高频更新的键提升为普通列（可索引、原位更新），或把"写多"与"读多"的 JSONB 拆成两个字段/表。
+答：JSONB 是整值存储，改一个键 = 生成新整值，旧 TOAST 块成垃圾（EXTENDED 下还有解压-改-再压缩的 CPU）；TOAST 表随之膨胀。治理方向：把高频更新的键提升为普通列（可索引、原位更新），或把「写多」与「读多」的 JSONB 拆成两个字段/表。
 
 ## 背诵要点
 - TOAST 决策链：>约 2KB 先压缩、行超约 8KB 大字段行外（pg_toast 表 + 主行指针）；EXTENDED 压缩换 IO，EXTERNAL 免解压。
@@ -118,4 +118,4 @@ if __name__ == "__main__":
 
 ## 复盘追问
 - 一条列表接口 P95 从 20ms 恶化到 200ms，如何判断是 TOAST 引起？（提示：对比该接口 SQL 是否 SELECT *、EXPLAIN 里行宽、pg_toast 表与主表体积比、网络传输字节数）
-- 大 JSONB 字段的"热键列化"迁移怎么做才不停机？（提示：加列 → 双写（触发器或应用层）→ 回填 → 查询切换 → 删 JSONB 旧键，配合读旧值回写兜底）
+- 大 JSONB 字段的「热键列化」迁移怎么做才不停机？（提示：加列 → 双写（触发器或应用层）→ 回填 → 查询切换 → 删 JSONB 旧键，配合读旧值回写兜底）

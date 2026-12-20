@@ -1,18 +1,18 @@
 ---
-title: [Q042] 模块与包的组织,__init__.py 的作用
+title: [Q042] 模块与包的组织，__init__.py 的作用
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q042 · 模块与包的组织,__init__.py 的作用
+### Q042 · 模块与包的组织，__init__.py 的作用
 
-> 难度:★★☆ | 标签:模块, 包
+> 难度：★★☆ | 标签：模块， 包
 
-**问**:包和普通目录的区别?__init__.py 里适合放什么?
+**问**：包和普通目录的区别？__init__.py 里适合放什么？
 
-**答**:含 `__init__.py`(或命名空间包声明)的目录才是传统意义上的包,导入包时会先执行 `__init__.py`,适合:定义 `__all__` 控制星号导入、把子模块 API 上提到包级(`from .sub import func`)、执行包级初始化。`__main__.py` 使包可 `python -m pkg` 运行。`__all__` 只影响 `from pkg import *`,不影响显式导入。
+**答**：含 `__init__.py`（或命名空间包声明）的目录才是传统意义上的包，导入包时会先执行 `__init__.py`,适合：定义 `__all__` 控制星号导入、把子模块 API 上提到包级(`from .sub import func`)、执行包级初始化。`__main__.py` 使包可 `python -m pkg` 运行。`__all__` 只影响 `from pkg import *`,不影响显式导入。
 
 ```python
 # file: code/01_语言核心与底层/q042_package.py
@@ -39,4 +39,15 @@ if __name__ == "__main__":
     print(sorted(os.listdir(pkg)))
 ```
 
-**追问**:1) 没有 __init__.py 也能导入的目录叫什么?——命名空间包 namespace package,PEP 420 允许分散多目录合成一个包,适合大型单体拆分,但常规库仍建议显式 `__init__.py`。2) __init__.py 里做重活有什么代价?——拖慢所有 import、增加循环导入风险、引入导入期副作用;保持轻量,重初始化暴露成显式函数由入口调用。3) 相对导入什么时候报错?——脚本被直接执行时 `__package__` 为空,`from . import x` 报 attempted relative import with no known parent package;必须以 `python -m pkg` 方式运行。
+**追问**：1) 没有 __init__.py 也能导入的目录叫什么？命名空间包 namespace package,PEP 420 允许分散多目录合成一个包，适合大型单体拆分，但常规库仍建议显式 `__init__.py`。2) __init__.py 里做重活有什么代价？拖慢所有 import、增加循环导入风险、引入导入期副作用；保持轻量，重初始化暴露成显式函数由入口调用。3) 相对导入什么时候报错？脚本被直接执行时 `__package__` 为空，`from . import x` 报 attempted relative import with no known parent package;必须以 `python -m pkg` 方式运行。
+
+## 背诵要点
+
+- 含 `__init__.py` 的目录才是传统意义的包，导入包时先执行 `__init__.py`：定义 `__all__`、上提子模块 API(`from .sub import func`)、包级初始化。
+- `__all__` 只影响 `from pkg import *`、不影响显式导入；`__main__.py` 使包可 `python -m pkg` 运行。
+- 无 `__init__.py` 的目录是 PEP 420 命名空间包；`__init__.py` 保持轻量（重活拖慢 import、增循环导入风险），直接执行脚本时相对导入报 attempted relative import 错。
+
+## 复盘追问
+
+- 相对导入报错的根因是什么？（脚本直接执行时 `__package__` 为空，必须以 `python -m pkg` 方式运行）
+- `__init__.py` 里重初始化的正确替代？（暴露显式初始化函数由入口调用，导入期零副作用）

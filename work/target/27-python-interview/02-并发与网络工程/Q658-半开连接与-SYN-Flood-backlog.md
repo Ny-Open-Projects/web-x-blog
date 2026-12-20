@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q658 · 半开连接与 SYN Flood:backlog 之下的攻防
 
-> 难度:★★★★ | 标签:SYN Flood, syncookies, 防护
+> 难度：★★★★ | 标签：SYN Flood, syncookies, 防护
 
-**问**:SYN Flood 的原理是什么?内核和应用各有哪些防护手段?
+**问**：SYN Flood 的原理是什么？内核和应用各有哪些防护手段？
 
-**答**:SYN Flood 攻击者发大量 SYN 但不回最后 ACK,半连接队列被占满,正常用户 SYN 被丢,服务不可用。防护分层:内核层——syncookies(不存半连接状态,把状态编码进 SYN-ACK 的序号里,收到合法 ACK 再重建)、调大 backlog 与 synack 重试、降低 retry 次数;网络层——上游清洗/ACL 限源;应用层——连接级限流(Q656)挡变种的慢连接攻击。应用视角的观察信号:accept 速率正常但建连成功率骤降、半连接队列溢出计数(netstat -s 的 SYNs to LISTEN sockets dropped)增长。
+**答**：SYN Flood 攻击者发大量 SYN 但不回最后 ACK,半连接队列被占满，正常用户 SYN 被丢，服务不可用。防护分层：内核层，syncookies（不存半连接状态，把状态编码进 SYN-ACK 的序号里，收到合法 ACK 再重建）、调大 backlog 与 synack 重试、降低 retry 次数；网络层，上游清洗/ACL 限源；应用层，连接级限流(Q656)挡变种的慢连接攻击。应用视角的观察信号：accept 速率正常但建连成功率骤降、半连接队列溢出计数（netstat -s 的 SYNs to LISTEN sockets dropped）增长。
 
 ```python
 # file: code/02_并发与网络工程/q658_syn_backlog.py
@@ -76,7 +76,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**追问**:1) syncookies 有什么副作用?——它绕过了半连接队列也就丢了部分 TCP 选项协商(SACK 等),且无法响应窗口缩放,所以是"被攻击时保命"而不是常态配置,Linux 在队列溢出时自动启用。2) syncookies 的原理与代价?——把连接状态编码进 SYN-ACK 的序号(加密散列),不占半连接队列,收到合法 ACK 才重建;代价是丢部分选项协商(SACK、窗口缩放),所以是「被攻击时保命」而非常态,Linux 在队列溢出时自动启用。3) 怎么观测确认攻击?——netstat -s 的「SYNs to LISTEN sockets dropped」增长、ss -n state syn-recv 计数暴涨、来源分散(伪造)或异常集中;应用层信号:accept 正常但建连成功率骤降——先分清是 SYN flood 还是慢连接攻击。4) 生产陷阱?——盲目调大 backlog 反而放大半连接内存,攻击时更早 OOM;只调内核不做上游清洗,带宽先被打满;把 Slowloris(应用层慢连接)当 SYN flood 处理,方向完全错,要用连接级限流(Q656)。
+**追问**：1) syncookies 有什么副作用？它绕过了半连接队列也就丢了部分 TCP 选项协商（SACK 等）,且无法响应窗口缩放，所以是「被攻击时保命」而不是常态配置，Linux 在队列溢出时自动启用。2) syncookies 的原理与代价？把连接状态编码进 SYN-ACK 的序号（加密散列）,不占半连接队列，收到合法 ACK 才重建；代价是丢部分选项协商（SACK、窗口缩放）,所以是「被攻击时保命」而非常态，Linux 在队列溢出时自动启用。3) 怎么观测确认攻击？netstat -s 的「SYNs to LISTEN sockets dropped」增长、ss -n state syn-recv 计数暴涨、来源分散（伪造）或异常集中；应用层信号：accept 正常但建连成功率骤降，先分清是 SYN flood 还是慢连接攻击。4) 生产陷阱？盲目调大 backlog 反而放大半连接内存，攻击时更早 OOM;只调内核不做上游清洗，带宽先被打满；把 Slowloris(应用层慢连接)当 SYN flood 处理，方向完全错，要用连接级限流(Q656)。
 
 ---
 
@@ -95,3 +95,14 @@ flowchart TD
 ```
 
 ---
+
+## 背诵要点
+
+- SYN Flood 原理：攻击者发大量 SYN 不回最后 ACK，半连接队列占满，正常用户 SYN 被丢、服务不可用。
+- 内核防护：syncookies（把连接状态编码进 SYN-ACK 序号、不占半连接队列，收到合法 ACK 才重建；代价是丢 SACK/窗口缩放等选项协商，是「被攻击时保命」而非常态，Linux 在队列溢出时自动启用）+ 调大 backlog/synack 重试参数；网络层上游清洗/ACL；应用层连接级限流挡慢连接变种。
+- 观测信号：netstat -s 的 「SYNs to LISTEN sockets dropped」 增长、ss -n state syn-recv 计数暴涨；应用层是 accept 速率正常但建连成功率骤降。
+
+## 复盘追问
+
+- 盲目调大 backlog 有什么风险？（放大半连接内存占用，攻击时更早 OOM）
+- Slowloris 和 SYN Flood 怎么区分处理？（Slowloris 是应用层慢连接，方向完全不同，要用连接级限流/空闲超时踢除，调内核参数无效）

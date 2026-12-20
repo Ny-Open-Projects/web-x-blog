@@ -6,13 +6,13 @@ tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q6046 · 数据库连接池 sizing 与 worker 配比的容量账
+### Q6046 · 数据库连接池 sizing 与 worker 配比容量账
 
-> 难度:★★★★ | 标签:连接池, 容量规划, sizing, 多worker
+> 难度：★★★★ | 标签：连接池， 容量规划， sizing, 多worker
 
-**问**：池大小怎么定？公式 `workers × pool_size ≤ max_connections` 之外还有哪些约束？为什么"连接越多越快"在 DB 层通常不成立？多服务、多实例部署时这笔账怎么算才不会打爆数据库？
+**问**：池大小怎么定？公式 `workers × pool_size ≤ max_connections` 之外还有哪些约束？为什么「连接越多越快」在 DB 层通常不成立？多服务、多实例部署时这笔账怎么算才不会打爆数据库？
 
-**答**：sizing 的正确姿势是**从 DB 侧预算倒推**，不是从应用侧愿望正推：1) DB 预算：`max_connections × 70%` 留给运维/replication/其他服务，得出本服务可用的连接总数 C；2) 分配：C ÷（实例数 × worker 数）= 每 worker 池大小，还要给批处理/迁移任务预留独立小池；3) 每池至少要有 **overflow 缓冲**（SQLAlchemy 的 pool_size + max_overflow）应对突发，但 overflow 总和也要计入预算。"连接越多越快"不成立的原因：DB 单连接 = 单进程/线程内存与调度成本，活跃连接超过核数后上下文切换与锁竞争反而降吞吐（PostgreSQL 常见经验：活跃连接 ≈ 2-4 × 核数是甜点区）；池化连接的意义是**复用与排队**，不是并发放大。漏算项清单：a) CI/临时任务容器也算连接；b)优雅重启时新旧 worker 并存（连接瞬时翻倍）；c)读写分离的每个库独立池；d)事务外连接泄漏（没有 with/finally 归还）——这是"池越调越大"事故的真因，先查泄漏再扩池。监控锚点：池等待时间、DB active/idle 比、连接周转率；idle 过多说明池过大，等待过多说明池不足或查询太慢（先查慢，Q6041）。
+**答**：sizing 的正确姿势是**从 DB 侧预算倒推**，不是从应用侧愿望正推：1) DB 预算：`max_connections × 70%` 留给运维/replication/其他服务，得出本服务可用的连接总数 C；2) 分配：C ÷（实例数 × worker 数）= 每 worker 池大小，还要给批处理/迁移任务预留独立小池；3) 每池至少要有 **overflow 缓冲**（SQLAlchemy 的 pool_size + max_overflow）应对突发，但 overflow 总和也要计入预算。「连接越多越快」不成立的原因：DB 单连接 = 单进程/线程内存与调度成本，活跃连接超过核数后上下文切换与锁竞争反而降吞吐（PostgreSQL 常见经验：活跃连接 ≈ 2-4 × 核数是甜点区）；池化连接的意义是**复用与排队**，不是并发放大。漏算项清单：a) CI/临时任务容器也算连接；b)优雅重启时新旧 worker 并存（连接瞬时翻倍）；c)读写分离的每个库独立池；d)事务外连接泄漏（没有 with/finally 归还），这是「池越调越大」事故的真因，先查泄漏再扩池。监控锚点：池等待时间、DB active/idle 比、连接周转率；idle 过多说明池过大，等待过多说明池不足或查询太慢（先查慢，Q6041）。
 
 ```python
 # file: code/03-Web后端开发/q6046_pool_sizing.py
@@ -65,7 +65,7 @@ if __name__ == "__main__":
     print(f"泄漏率 {leak_rate:.1%} -> 每 1000 请求净消耗 {borrowed-returned} 条连接, 扩池治标不治本")
 ```
 
-**追问**：1) 为什么 PostgreSQL 用 pgbouncer 的 transaction pooling 后应用要小心什么？——连接不再绑定会话状态：prepared statements、session 级变量、advisory lock（会话级）都会失效或串号；SQLAlchemy 要关 `pool_pre_ping` 依赖与 prepared cache 或改 server-side prepare 策略。2) `pool_size` 与 asyncio 的关系？——async worker 单线程内并发请求 DB，池是协程排队点；pool_size=10 时第 11 个协程等待，此时"加大 pool"前先看是不是缺索引（等待时间分布定位，Q5518 的排队思想同理）。3) HPA 扩容到 20 副本时池账怎么自动适配？——sizing 放配置中心按"实例数动态计算"，或 DB 侧 proxy 层统一限流；静态 pool_size 在弹性扩容下必然失配。
+**追问**：1) 为什么 PostgreSQL 用 pgbouncer 的 transaction pooling 后应用要小心什么？连接不再绑定会话状态：prepared statements、session 级变量、advisory lock(会话级)都会失效或串号；SQLAlchemy 要关 `pool_pre_ping` 依赖与 prepared cache 或改 server-side prepare 策略。2) `pool_size` 与 asyncio 的关系？async worker 单线程内并发请求 DB，池是协程排队点；pool_size=10 时第 11 个协程等待，此时「加大 pool」前先看是不是缺索引（等待时间分布定位，Q5518 的排队思想同理）。3) HPA 扩容到 20 副本时池账怎么自动适配？sizing 放配置中心按「实例数动态计算」，或 DB 侧 proxy 层统一限流；静态 pool_size 在弹性扩容下必然失配。
 
 ## 背诵要点
 - sizing 从 DB 倒推：max_connections × 70% → 扣批处理预留 → ÷（实例 × worker）→ busy_ratio 折算 pool_size/overflow。
@@ -73,5 +73,5 @@ if __name__ == "__main__":
 - 漏算项：滚动发布新旧并存瞬时翻倍、CI/批任务、多库独立池、连接泄漏（先查泄漏再扩池）。
 
 ## 复盘追问
-- DBA 告警 max_connections 打满，但每个服务自算都"没超"，这笔乘法账怎么对齐？（提示：建立全服务连接预算表（实例×worker×pool 的登记制），变更接入评审）
+- DBA 告警 max_connections 打满，但每个服务自算都「没超」，这笔乘法账怎么对齐？（提示：建立全服务连接预算表（实例×worker×pool 的登记制），变更接入评审）
 - 一个服务 idle 连接占 80%，应该缩池还是说明设计有问题？（提示：idle 高可能是池过大或请求稀疏，结合周转率与等待指标判断，缩池释放 DB 预算给热点服务）
