@@ -1,5 +1,5 @@
 ---
-title: [Q7079] Python 3.12 到 3.13 升级破坏点清单
+title: "[Q7079] Python 3.12 到 3.13 升级破坏点清单"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

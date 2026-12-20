@@ -1,5 +1,5 @@
 ---
-title: [Q916] flush 与 autoflush: 何时真正发 SQL
+title: "[Q916] flush 与 autoflush: 何时真正发 SQL"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

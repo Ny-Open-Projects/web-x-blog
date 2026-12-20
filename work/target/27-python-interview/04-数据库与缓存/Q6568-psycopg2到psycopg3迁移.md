@@ -1,5 +1,5 @@
 ---
-title: [Q6568] psycopg2 到 psycopg3 迁移与 PG 版本升级配合
+title: "[Q6568] psycopg2 到 psycopg3 迁移与 PG 版本升级配合"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

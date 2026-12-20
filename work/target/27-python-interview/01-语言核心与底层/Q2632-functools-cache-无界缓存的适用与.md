@@ -1,5 +1,5 @@
 ---
-title: [Q2632] functools.cache:无界缓存的适用与风险
+title: "[Q2632] functools.cache:无界缓存的适用与风险"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

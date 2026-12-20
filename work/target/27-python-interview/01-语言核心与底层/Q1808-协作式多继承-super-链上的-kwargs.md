@@ -1,5 +1,5 @@
 ---
-title: [Q1808] 协作式多继承：super 链上的 kwargs 传递与耗尽
+title: "[Q1808] 协作式多继承：super 链上的 kwargs 传递与耗尽"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

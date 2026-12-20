@@ -1,5 +1,5 @@
 ---
-title: [Q813] 优雅重启与 SIGTERM 处理
+title: "[Q813] 优雅重启与 SIGTERM 处理"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q813 · 优雅重启与 SIGTERM 处理
 
-> 难度：★★★★ | 标签：发布， 信号
+> 难度：★★★★ | 标签：发布，信号
 
 **问**：滚动发布时怎么保证在途请求不被掐断？Gunicorn 的 HUP 和 USR2 有什么区别？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q010] GIL 对 CPU 密集与 IO 密集任务的不同影响
+title: "[Q010] GIL 对 CPU 密集与 IO 密集任务的不同影响"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

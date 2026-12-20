@@ -1,5 +1,5 @@
 ---
-title: [Q1627] 破坏性变更的 diff 分级
+title: "[Q1627] 破坏性变更的 diff 分级"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

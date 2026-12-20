@@ -1,5 +1,5 @@
 ---
-title: [Q5138] typing 注解的运行时成本与缓存
+title: "[Q5138] typing 注解的运行时成本与缓存"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5600] daemon 线程解释器退出硬切断事故复盘
+title: "[Q5600] daemon 线程解释器退出硬切断事故复盘"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

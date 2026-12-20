@@ -1,5 +1,5 @@
 ---
-title: [Q5691] run_coroutine_threadsafe 超时不会取消协程：cancel 只是协作式请求
+title: "[Q5691] run_coroutine_threadsafe 超时不会取消协程：cancel 只是协作式请求"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -84,7 +84,7 @@ loop.close()
 
 **追问一**：`cancel()` 返回 `True`/`False` 分别代表什么？ `True` 表示 future 当时是 `PENDING`，已置为 `CANCELLED` 并把取消传播给 Task；`False` 表示已经 `FINISHED`（结果已抄写），取消来得太晚。但 `True` 只说明「请求送达」，不说明「协程已停」，本卡第三段就是反例：Task 捕获了 `CancelledError` 后继续执行，最终仍然提交。判断业务是否落地要看数据库/幂等键，不看 future 状态。
 
-**追问二**：为什么协程会「吞掉」取消？ 常见三种：`try/except Exception` 虽然接不住 `CancelledError`（3.8 起它是 `BaseException`），但 `except BaseException` 或裸 `except:` 会接住；二是 `finally` 里写了长耗时的同步清理或再次 `await`（若期间又收到取消，清理本身会被打断，反而留下半成品）；三是 `asyncio.shield` 保护段让取消延迟到 shield 结束。规范做法是：捕获 `CancelledError` 只做最小清理并**立即重抛**，不要把「取消」当成业务异常处理。
+**追问二**：为什么协程会「吞掉」取消？常见三种：`try/except Exception` 虽然接不住 `CancelledError`（3.8 起它是 `BaseException`），但 `except BaseException` 或裸 `except:` 会接住；二是 `finally` 里写了长耗时的同步清理或再次 `await`（若期间又收到取消，清理本身会被打断，反而留下半成品）；三是 `asyncio.shield` 保护段让取消延迟到 shield 结束。规范做法是：捕获 `CancelledError` 只做最小清理并**立即重抛**，不要把「取消」当成业务异常处理。
 
 ## 背诵要点
 - `result(timeout=)` 只影响等待，不取消 Task；超时后必须显式 `cancel()`。

@@ -1,5 +1,5 @@
 ---
-title: [Q2091] 函数组合：compose 与 pipeline 的极简实现
+title: "[Q2091] 函数组合：compose 与 pipeline 的极简实现"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2091 · 函数组合：compose 与 pipeline 的极简实现
 
-> 难度：★★★☆☆ | 标签：函数组合， 管道， 高阶函数
+> 难度：★★★☆☆ | 标签：函数组合，管道，高阶函数
 
 **问**：怎么用几行标准库代码实现函数组合？compose 和 pipeline 方向为什么相反？
 

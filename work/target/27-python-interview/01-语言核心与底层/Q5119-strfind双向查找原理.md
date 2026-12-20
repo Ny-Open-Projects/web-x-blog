@@ -1,5 +1,5 @@
 ---
-title: [Q5119] str.find 双向子串查找原理
+title: "[Q5119] str.find 双向子串查找原理"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

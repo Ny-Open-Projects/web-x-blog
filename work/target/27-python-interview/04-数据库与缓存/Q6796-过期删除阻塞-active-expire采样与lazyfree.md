@@ -1,5 +1,5 @@
 ---
-title: [Q6796] 过期删除也会阻塞主线程：active expire 的采样账与 lazyfree-lazy-expire
+title: "[Q6796] 过期删除也会阻塞主线程：active expire 的采样账与 lazyfree-lazy-expire"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -72,9 +72,9 @@ print(f"[5] lazyfree 的代价: 约 {freed_mb:.0f}MB 内存滞留到后台释放
 assert freed_mb > 100
 ```
 
-**追问一**：`hz` 调大能不能让 TTL 更准、毛刺更少？ 方向对但代价明确。`hz` 从 10 提到 100，每轮采样仍是 20 个，检查速率提高 10 倍，单 key 平均等待从约 83 分钟降到约 8 分钟，TTL 语义更接近「准时」；但周期从 100ms 缩到 10ms，单周期时间预算变成 2.5ms，**大 key 同步释放的伤害反而被放大**（同样是 400ms，相对预算更离谱），且更高的 `hz` 本身增加 CPU 与延迟抖动。正确组合是：`hz` 适度（10～20）+ 开 lazyfree + 打散 TTL + 拆大 key，而不是靠调 `hz` 硬扛。
+**追问一**：`hz` 调大能不能让 TTL 更准、毛刺更少？方向对但代价明确。`hz` 从 10 提到 100，每轮采样仍是 20 个，检查速率提高 10 倍，单 key 平均等待从约 83 分钟降到约 8 分钟，TTL 语义更接近「准时」；但周期从 100ms 缩到 10ms，单周期时间预算变成 2.5ms，**大 key 同步释放的伤害反而被放大**（同样是 400ms，相对预算更离谱），且更高的 `hz` 本身增加 CPU 与延迟抖动。正确组合是：`hz` 适度（10～20）+ 开 lazyfree + 打散 TTL + 拆大 key，而不是靠调 `hz` 硬扛。
 
-**追问二**：开了 `lazyfree-lazy-expire` 就万事大吉了吗？还有什么会同步释放？ 不是。`lazyfree-lazy-expire` 只覆盖「过期删除」这一条路径；显式 `DEL` 仍然同步（要用 `UNLINK`），`lazyfree-lazy-eviction` 覆盖淘汰、`lazyfree-lazy-server-del` 覆盖 `RENAME`/覆盖写导致的旧值释放、`replica-lazy-flush` 覆盖全量同步前的 flush。任何一条没开，对应的路径都能复现同样的停顿。另外要注意 `lazyfree_pending_objects` 持续不降说明后台释放跟不上，最终会体现在内存水位和 `maxmemory` 淘汰上，那是另一个事故。
+**追问二**：开了 `lazyfree-lazy-expire` 就万事大吉了吗？还有什么会同步释放？不是。`lazyfree-lazy-expire` 只覆盖「过期删除」这一条路径；显式 `DEL` 仍然同步（要用 `UNLINK`），`lazyfree-lazy-eviction` 覆盖淘汰、`lazyfree-lazy-server-del` 覆盖 `RENAME`/覆盖写导致的旧值释放、`replica-lazy-flush` 覆盖全量同步前的 flush。任何一条没开，对应的路径都能复现同样的停顿。另外要注意 `lazyfree_pending_objects` 持续不降说明后台释放跟不上，最终会体现在内存水位和 `maxmemory` 淘汰上，那是另一个事故。
 
 ## 背诵要点
 

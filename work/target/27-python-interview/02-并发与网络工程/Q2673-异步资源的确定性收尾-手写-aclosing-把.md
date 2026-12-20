@@ -1,5 +1,5 @@
 ---
-title: [Q2673] 异步资源的确定性收尾：手写 aclosing,把 aclose 绑进 with 块
+title: "[Q2673] 异步资源的确定性收尾：手写 aclosing,把 aclose 绑进 with 块"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

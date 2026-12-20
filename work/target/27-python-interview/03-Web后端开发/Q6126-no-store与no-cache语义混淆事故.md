@@ -1,5 +1,5 @@
 ---
-title: [Q6126] Cache-Control 语义混淆：no-store 与 no-cache 导致敏感页被缓存
+title: "[Q6126] Cache-Control 语义混淆：no-store 与 no-cache 导致敏感页被缓存"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6126 · Cache-Control 语义混淆：no-store 与 no-cache 导致敏感页被缓存
 
-> 难度：★★★☆☆ | 标签：事故复盘， HTTP 缓存， 安全
+> 难度：★★★☆☆ | 标签：事故复盘， HTTP 缓存，安全
 
 **问**：「no-cache 就是不缓存」这句话害过多少人？`no-cache`、`no-store`、`private`、`max-age=0, must-revalidate` 四者的精确语义差在哪？一次「离职员工在共享代理上看到他人账单」的事故链怎么还原？正确组合与测试方法是什么？
 

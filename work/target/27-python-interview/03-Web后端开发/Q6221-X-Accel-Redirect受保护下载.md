@@ -1,5 +1,5 @@
 ---
-title: [Q6221] X-Accel-Redirect 受保护下载：应用鉴权与静态层分工
+title: "[Q6221] X-Accel-Redirect 受保护下载：应用鉴权与静态层分工"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -63,9 +63,9 @@ bad = authorize(path, f"{exp:08x}{'0' * 32}", secret)
 print("    篡改签名 ->", bad)
 ```
 
-**追问一**：签名的 HMAC 消息为什么用内部路径而不是文件 ID？过期时间戳放在 token 明文里安全吗？ 用内部路径做 HMAC 消息能把「签名」与「具体资源」绑定：签名只对这一个资源有效，拿去请求别的资源必然校验失败（防横向挪用）；如果只签名用户 ID，签名就能用于该用户的任意资源。过期时间戳明文没问题，它的作用是让校验端能**判断是否过期**，防篡改靠的是后面的 HMAC（HMAC 消息只含路径不含 exp 的话，篡改 exp 就能续期，所以更严格的实现把 exp 也纳入 HMAC 消息：`HMAC(path + exp)`，本例 token 前缀 exp 明文 + 签名，生产版本应把 exp 一起签名）。这体现签名设计的一般原则：**所有需要防篡改的字段都必须进入 HMAC 消息**。
+**追问一**：签名的 HMAC 消息为什么用内部路径而不是文件 ID？过期时间戳放在 token 明文里安全吗？用内部路径做 HMAC 消息能把「签名」与「具体资源」绑定：签名只对这一个资源有效，拿去请求别的资源必然校验失败（防横向挪用）；如果只签名用户 ID，签名就能用于该用户的任意资源。过期时间戳明文没问题，它的作用是让校验端能**判断是否过期**，防篡改靠的是后面的 HMAC（HMAC 消息只含路径不含 exp 的话，篡改 exp 就能续期，所以更严格的实现把 exp 也纳入 HMAC 消息：`HMAC(path + exp)`，本例 token 前缀 exp 明文 + 签名，生产版本应把 exp 一起签名）。这体现签名设计的一般原则：**所有需要防篡改的字段都必须进入 HMAC 消息**。
 
-**追问二**：X-Accel-Redirect 响应里应用设置的其他头（Content-Disposition、缓存控制）会传给客户端吗？Range 断点续传呢？ 应用响应的头会被 **Nginx 合并进最终下载响应**（除非用 `proxy_ignore_headers`/`X-Accel-Expires` 类指令调整），所以 Content-Disposition、Cache-Control、自定义头都能送达客户端；但 Content-Length 会由静态层按真实文件重算，应用不必也无法准确设置。Range 请求由 Nginx 静态层原生处理（应用根本看不到 Range 头，因为请求到达应用时只是鉴权），断点续传、ETag、If-Modified-Since 全部在内部 location 上生效，这正是「鉴权与传输解耦」的红利：应用的鉴权逻辑完全不用理解 HTTP 缓存语义。注意 Authorization 类敏感头别透传到静态层日志，内部 location 记访问日志时要做脱敏。
+**追问二**：X-Accel-Redirect 响应里应用设置的其他头（Content-Disposition、缓存控制）会传给客户端吗？Range 断点续传呢？应用响应的头会被 **Nginx 合并进最终下载响应**（除非用 `proxy_ignore_headers`/`X-Accel-Expires` 类指令调整），所以 Content-Disposition、Cache-Control、自定义头都能送达客户端；但 Content-Length 会由静态层按真实文件重算，应用不必也无法准确设置。Range 请求由 Nginx 静态层原生处理（应用根本看不到 Range 头，因为请求到达应用时只是鉴权），断点续传、ETag、If-Modified-Since 全部在内部 location 上生效，这正是「鉴权与传输解耦」的红利：应用的鉴权逻辑完全不用理解 HTTP 缓存语义。注意 Authorization 类敏感头别透传到静态层日志，内部 location 记访问日志时要做脱敏。
 
 ## 背诵要点
 - 应用直读文件 = 占 worker + 失去 sendfile 零拷贝；X-Accel-Redirect：应用毫秒级鉴权，Nginx 内部 location 伺服。

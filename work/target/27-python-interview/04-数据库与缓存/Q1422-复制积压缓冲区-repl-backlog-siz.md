@@ -1,5 +1,5 @@
 ---
-title: [Q1422] 复制积压缓冲区： repl-backlog-size 与全量重同步的临界点
+title: "[Q1422] 复制积压缓冲区： repl-backlog-size 与全量重同步的临界点"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

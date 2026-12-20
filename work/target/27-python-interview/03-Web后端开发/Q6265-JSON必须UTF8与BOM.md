@@ -1,5 +1,5 @@
 ---
-title: [Q6265] JSON 必须是 UTF-8：BOM、UTF-16 自动探测与 415 闸门
+title: "[Q6265] JSON 必须是 UTF-8：BOM、UTF-16 自动探测与 415 闸门"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -145,7 +145,7 @@ assert parse_json("application/vnd.api+json", b'{"data":[]}') == {"data": []}
 print("[10] application/*+json 放行")
 ```
 
-**追问一**：为什么不能直接依赖 `json.loads(bytes)` 的 BOM 探测？ 因为它的探测规则（BOM + NUL 分布）是「尽力猜」，同一段字节在不同实现（WAF、网关、其他语言）里可能被解成不同结果；安全边界上，「两个组件看到不同内容」就是绕过。网络入口应该只允许一种编码（UTF-8），把多编码兼容留给离线文件导入；如果必须支持 UTF-16，要在最外层统一转码，并让所有下游只看到 UTF-8。
+**追问一**：为什么不能直接依赖 `json.loads(bytes)` 的 BOM 探测？因为它的探测规则（BOM + NUL 分布）是「尽力猜」，同一段字节在不同实现（WAF、网关、其他语言）里可能被解成不同结果；安全边界上，「两个组件看到不同内容」就是绕过。网络入口应该只允许一种编码（UTF-8），把多编码兼容留给离线文件导入；如果必须支持 UTF-16，要在最外层统一转码，并让所有下游只看到 UTF-8。
 
 **追问二**：`Content-Type: application/json; charset=utf-8` 到底合不合法？ RFC 8259 没有为 `application/json` 定义 `charset` 参数，严格说带了也无意义；但现实中大量客户端会带，服务端应当**接受 utf-8/utf8(大小写不敏感)**，拒绝其他值。不要因为「规范没定义」就 415 掉 `charset=utf-8`，那会制造无谓的兼容问题；真正的闸门是「实际字节必须是 UTF-8」。
 

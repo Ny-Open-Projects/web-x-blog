@@ -1,5 +1,5 @@
 ---
-title: [Q5105] isinstance 长链与 dict 分派成本账
+title: "[Q5105] isinstance 长链与 dict 分派成本账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5105 · isinstance 长链与 dict 分派成本账
 
-> 难度：★★★☆☆ | 标签：成本工程， 分派， 热路径
+> 难度：★★★☆☆ | 标签：成本工程，分派，热路径
 
 **问**：热路径上一段 10 分支的 `isinstance` 类型判断链，怎么优化？收益量级多少？
 

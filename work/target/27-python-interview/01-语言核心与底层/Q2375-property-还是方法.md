@@ -1,5 +1,5 @@
 ---
-title: [Q2375] property 还是方法
+title: "[Q2375] property 还是方法"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2375 · property 还是方法
 
-> 难度：★★★☆☆ | 标签：property, API 设计， 语义
+> 难度：★★★☆☆ | 标签：property, API 设计，语义
 
 **问**：什么时候该用 @property,什么时候老老实实写方法？判断标准是什么？
 

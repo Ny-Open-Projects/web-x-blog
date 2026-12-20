@@ -1,5 +1,5 @@
 ---
-title: [Q6534] BRIN 时序表索引：块范围索引的选型与相关性前提
+title: "[Q6534] BRIN 时序表索引：块范围索引的选型与相关性前提"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

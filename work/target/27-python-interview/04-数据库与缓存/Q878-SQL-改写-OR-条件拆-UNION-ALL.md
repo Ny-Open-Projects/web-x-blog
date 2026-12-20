@@ -1,5 +1,5 @@
 ---
-title: [Q878] SQL 改写： OR 条件拆 UNION ALL
+title: "[Q878] SQL 改写： OR 条件拆 UNION ALL"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q878 · SQL 改写： OR 条件拆 UNION ALL
 
-> 难度：★★★☆ | 标签：改写， 索引
+> 难度：★★★☆ | 标签：改写，索引
 
 **问**：`WHERE a = 1 OR b = 2` 为什么常常全表扫描？怎么改？
 

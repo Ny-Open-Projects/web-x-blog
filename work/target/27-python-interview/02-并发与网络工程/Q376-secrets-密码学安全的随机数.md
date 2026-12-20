@@ -1,5 +1,5 @@
 ---
-title: [Q376] secrets:密码学安全的随机数
+title: "[Q376] secrets:密码学安全的随机数"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q376 · secrets:密码学安全的随机数
 
-> 难度：★★☆ | 标签：secrets, 安全， 随机数
+> 难度：★★☆ | 标签：secrets, 安全，随机数
 
 **问**：生成 token、密钥、验证码为什么禁止用 `random` 模块？
 

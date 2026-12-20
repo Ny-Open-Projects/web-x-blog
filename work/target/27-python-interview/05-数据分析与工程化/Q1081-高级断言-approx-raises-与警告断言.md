@@ -1,5 +1,5 @@
 ---
-title: [Q1081] 高级断言 approx、raises 与警告断言
+title: "[Q1081] 高级断言 approx、raises 与警告断言"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -52,8 +52,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:raises 里代码没抛异常会怎样？ 测试失败，这正是想要的，否则断言形同虚设。
-- 追问 2:approx 的 rel 和 abs 参数怎么选？ 数值跨度大用 rel,跨零点或接近 0 用 abs 混合给出下限。
+- 追问 1:raises 里代码没抛异常会怎样？测试失败，这正是想要的，否则断言形同虚设。
+- 追问 2:approx 的 rel 和 abs 参数怎么选？数值跨度大用 rel,跨零点或接近 0 用 abs 混合给出下限。
 
 ## 背诵要点
 

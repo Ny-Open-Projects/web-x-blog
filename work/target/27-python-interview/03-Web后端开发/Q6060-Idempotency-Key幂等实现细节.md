@@ -1,5 +1,5 @@
 ---
-title: [Q6060] Idempotency-Key 幂等键的实现细节
+title: "[Q6060] Idempotency-Key 幂等键的实现细节"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6060 · Idempotency-Key 幂等键的实现细节
 
-> 难度：★★★★ | 标签：幂等， Idempotency-Key, 分布式， 工程实践
+> 难度：★★★★ | 标签：幂等， Idempotency-Key, 分布式，工程实践
 
 **问**：支付接口要求幂等，第一版用「数据库唯一索引挡重复」挡住了请求却没返回原结果，客户端收到 409 后自己重试又造成二次下单。完整的 Idempotency-Key 机制该怎么实现？并发同 key 怎么处理？存储和过期怎么管？
 

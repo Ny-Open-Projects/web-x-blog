@@ -1,5 +1,5 @@
 ---
-title: [Q127] Django 中间件栈与自定义中间件
+title: "[Q127] Django 中间件栈与自定义中间件"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

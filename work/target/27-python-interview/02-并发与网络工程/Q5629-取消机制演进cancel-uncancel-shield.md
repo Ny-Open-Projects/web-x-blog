@@ -1,5 +1,5 @@
 ---
-title: [Q5629] 取消机制演进：cancel(msg)、uncancel 与取消计数（3.9→3.11→3.12）
+title: "[Q5629] 取消机制演进：cancel(msg)、uncancel 与取消计数（3.9→3.11→3.12）"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -83,5 +83,5 @@ print("规则: except CancelledError 只能做清理然后 raise; 框架类(Time
 - shield 保护内部协程不被取消、不保护等待者（立即抛取消/超时）；与 Q5516 取消风暴、Q5505 timeout 嵌套互为表里。
 
 ## 复盘追问
-- 升级 3.11 后出现 「Task was destroyed but it is pending」 变多，如何定位到「吞取消 + 手动 uncancel」的组合误用？
+- 升级 3.11 后出现 「Task was destroyed but it is pending」变多，如何定位到「吞取消 + 手动 uncancel」的组合误用？
 - 设计一个「取消后必须完成审计落库」的组件：用 TaskGroup 与 shield 两种方案各写一版并比较取消语义。

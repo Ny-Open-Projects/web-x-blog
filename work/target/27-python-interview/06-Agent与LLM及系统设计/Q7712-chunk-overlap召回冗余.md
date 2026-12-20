@@ -1,5 +1,5 @@
 ---
-title: [Q7712] chunk overlap 的召回冗余：同一段话挤掉三个名额
+title: "[Q7712] chunk overlap 的召回冗余：同一段话挤掉三个名额"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

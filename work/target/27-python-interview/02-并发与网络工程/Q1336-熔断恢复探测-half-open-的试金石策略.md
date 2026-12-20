@@ -1,5 +1,5 @@
 ---
-title: [Q1336] 熔断恢复探测：half-open 的试金石策略
+title: "[Q1336] 熔断恢复探测：half-open 的试金石策略"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

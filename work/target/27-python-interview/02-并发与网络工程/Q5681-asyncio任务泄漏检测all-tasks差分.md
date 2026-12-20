@@ -1,5 +1,5 @@
 ---
-title: [Q5681] asyncio 任务泄漏检测：all_tasks 差分与取消后的残留
+title: "[Q5681] asyncio 任务泄漏检测：all_tasks 差分与取消后的残留"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -50,9 +50,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：为什么不能靠 gc 判断任务泄漏？ 只要任务还在 await，loop 就持有它的回调与引用，gc 看不到「没人引用」；`asyncio.all_tasks` 正是为此维护的注册表。反过来，`asyncio.run` 退出时会取消所有残留任务并跑一轮 loop，所以「进程能退出」不代表「没有泄漏」，被取消任务里未处理的异常会被吞掉（`CancelledError` 不打印）。
+**追问一**：为什么不能靠 gc 判断任务泄漏？只要任务还在 await，loop 就持有它的回调与引用，gc 看不到「没人引用」；`asyncio.all_tasks` 正是为此维护的注册表。反过来，`asyncio.run` 退出时会取消所有残留任务并跑一轮 loop，所以「进程能退出」不代表「没有泄漏」，被取消任务里未处理的异常会被吞掉（`CancelledError` 不打印）。
 
-**追问二**：`all_tasks()` 在多个 loop 的场景下会不会串？ 不传 loop 时返回**当前运行 loop** 的任务；多 loop(多线程各自 `new_event_loop`)里必须显式传对应的 loop 才能看到该 loop 的任务。这也是为什么「每个线程一个 loop」的旧架构里，泄漏检测脚本经常误报无泄漏，它查的是错的 loop。
+**追问二**：`all_tasks()` 在多个 loop 的场景下会不会串？不传 loop 时返回**当前运行 loop** 的任务；多 loop(多线程各自 `new_event_loop`)里必须显式传对应的 loop 才能看到该 loop 的任务。这也是为什么「每个线程一个 loop」的旧架构里，泄漏检测脚本经常误报无泄漏，它查的是错的 loop。
 
 ## 背诵要点
 - `all_tasks()` 是当前 loop 未完成任务的快照，只排除已完成，包含 current_task 自身；线程池/子进程不在其中。

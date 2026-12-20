@@ -1,5 +1,5 @@
 ---
-title: [Q2365] finally 里的 break 与 continue
+title: "[Q2365] finally 里的 break 与 continue"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2365 · finally 里的 break 与 continue
 
-> 难度：★★★☆☆ | 标签：finally, 控制流， 陷阱
+> 难度：★★★☆☆ | 标签：finally, 控制流，陷阱
 
 **问**：finally 里写 return 或 break 会发生什么？为什么规范禁止这么写？
 

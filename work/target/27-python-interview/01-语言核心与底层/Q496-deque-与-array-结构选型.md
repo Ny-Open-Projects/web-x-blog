@@ -1,5 +1,5 @@
 ---
-title: [Q496] deque 与 array:结构选型
+title: "[Q496] deque 与 array:结构选型"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

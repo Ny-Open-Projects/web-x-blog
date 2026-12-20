@@ -1,5 +1,5 @@
 ---
-title: [Q2420] 优雅降级的响应缓存：stale-while-revalidate
+title: "[Q2420] 优雅降级的响应缓存：stale-while-revalidate"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2420 · 优雅降级的响应缓存：stale-while-revalidate
 
-> 难度：★★★★ | 标签：降级， 缓存， SWR
+> 难度：★★★★ | 标签：降级，缓存， SWR
 
 **问**：上游挂了，配置中心的消费者怎么继续活着？
 

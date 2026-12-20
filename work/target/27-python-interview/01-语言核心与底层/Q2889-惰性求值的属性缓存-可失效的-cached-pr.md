@@ -1,5 +1,5 @@
 ---
-title: [Q2889] 惰性求值的属性缓存：可失效的 cached_property
+title: "[Q2889] 惰性求值的属性缓存：可失效的 cached_property"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2889 · 惰性求值的属性缓存：可失效的 cached_property
 
-> 难度：★★★☆☆ | 标签：cached_property, 惰性求值， 缓存
+> 难度：★★★☆☆ | 标签：cached_property, 惰性求值，缓存
 
 **问**：一个属性算起来很贵，想第一次访问才算、之后走缓存，数据变了还要能重算，有几种实现？怎么失效？
 

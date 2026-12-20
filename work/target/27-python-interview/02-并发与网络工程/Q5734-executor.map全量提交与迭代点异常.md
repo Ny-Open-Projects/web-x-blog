@@ -1,5 +1,5 @@
 ---
-title: [Q5734] executor.map 的全量提交语义：立即入队、乱序结果与迭代点异常
+title: "[Q5734] executor.map 的全量提交语义：立即入队、乱序结果与迭代点异常"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -67,9 +67,9 @@ print("    for chunk in batches(items, 100): futures = [pool.submit(...) ...]")
 pool.shutdown(wait=True)
 ```
 
-**追问一**：`map` 为什么选择「立即全量物化」而不是惰性拉取？这个设计的历史与实现原因是什么？ 实现层面：CPython 的 `Executor.map` 是**普通函数不是生成器**：它在调用时就 `list(iterable)`、逐个 submit、收集 Future 列表，返回的是这组 Future 上的结果迭代器（`_ResultIterator`）。历史/语义原因：①结果必须**按输入序**返回，而「按序」要求所有 Future 在结果迭代器创建时就已经确定，惰性拉取会让「顺序」依赖提交进度，语义复杂化；②与内建 map 的直觉对齐：`map` 在 Py3 之前就是立即求值的（Py2 的 map 返回列表），Py3 内建 map 改为惰性迭代器，但 Executor.map 没跟着改，这是两代 API 语义漂移的著名案例（与 Pool.map 的 chunksize 漂移叠加，成为跨池迁移的经典坑）。工程启示：**API 名字相同不等于语义相同**，并发族 API(map/as_completed/wait)每个的求值时机都要单独核对文档与源码，不能凭内建函数直觉迁移。
+**追问一**：`map` 为什么选择「立即全量物化」而不是惰性拉取？这个设计的历史与实现原因是什么？实现层面：CPython 的 `Executor.map` 是**普通函数不是生成器**：它在调用时就 `list(iterable)`、逐个 submit、收集 Future 列表，返回的是这组 Future 上的结果迭代器（`_ResultIterator`）。历史/语义原因：①结果必须**按输入序**返回，而「按序」要求所有 Future 在结果迭代器创建时就已经确定，惰性拉取会让「顺序」依赖提交进度，语义复杂化；②与内建 map 的直觉对齐：`map` 在 Py3 之前就是立即求值的（Py2 的 map 返回列表），Py3 内建 map 改为惰性迭代器，但 Executor.map 没跟着改，这是两代 API 语义漂移的著名案例（与 Pool.map 的 chunksize 漂移叠加，成为跨池迁移的经典坑）。工程启示：**API 名字相同不等于语义相同**，并发族 API(map/as_completed/wait)每个的求值时机都要单独核对文档与源码，不能凭内建函数直觉迁移。
 
-**追问二**：要「海量输入 + 背压 + 异常不中断」的正确模板长什么样？分块大小怎么定？ 标准模板三段式：①**分块物化**：`for chunk in iter(lambda: list(itertools.islice(gen, N)), [])`，每批只物化 N 条，内存水位 = N 个 Future 而不是全量；②**批内 submit + 逐个收**：`futures = [pool.submit(fn, x) for x in chunk]`，然后 `for x, f in zip(chunk, futures): try: f.result() except Exception: 记录继续`，异常收集不中断（Q2661 家族）；③**批间限流**：批结束等待 `as_completed` 全部落定再进下一批，天然形成「提交速度 ≤ 消费速度」的背压，不需要额外信号量。分块大小 N 的定法：与池大小同量级（2-4 倍 max_workers），太小则批间空转多、太大则单批内存与异常放大面回涨；异常比例高时再收紧。若单任务粒度差异巨大，退到「信号量 + 无界生产」的逐条限流版本，把背压从「批粒度」下放到「任务粒度」。
+**追问二**：要「海量输入 + 背压 + 异常不中断」的正确模板长什么样？分块大小怎么定？标准模板三段式：①**分块物化**：`for chunk in iter(lambda: list(itertools.islice(gen, N)), [])`，每批只物化 N 条，内存水位 = N 个 Future 而不是全量；②**批内 submit + 逐个收**：`futures = [pool.submit(fn, x) for x in chunk]`，然后 `for x, f in zip(chunk, futures): try: f.result() except Exception: 记录继续`，异常收集不中断（Q2661 家族）；③**批间限流**：批结束等待 `as_completed` 全部落定再进下一批，天然形成「提交速度 ≤ 消费速度」的背压，不需要额外信号量。分块大小 N 的定法：与池大小同量级（2-4 倍 max_workers），太小则批间空转多、太大则单批内存与异常放大面回涨；异常比例高时再收紧。若单任务粒度差异巨大，退到「信号量 + 无界生产」的逐条限流版本，把背压从「批粒度」下放到「任务粒度」。
 
 ## 背诵要点
 - Executor.map 调用即全量物化提交（生成器也被吃光），队列为无界；结果按输入序 yield，异常在迭代点才抛。

@@ -1,5 +1,5 @@
 ---
-title: [Q1596] IDN 域名：punycode 与同形异义字
+title: "[Q1596] IDN 域名：punycode 与同形异义字"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -10,7 +10,7 @@ type: 面试题
 
 > 难度：★★☆☆ | 标签：IDN, punycode, 安全
 
-**问**：中文域名在 DNS 里是怎么存的？「аpple.com」（首字母是西里尔 а）和 「apple.com」 有什么区别？
+**问**：中文域名在 DNS 里是怎么存的？「аpple.com」（首字母是西里尔 а）和 「apple.com」有什么区别？
 
 **答**：DNS 只存 ASCII:非 ASCII 标签被 IDNA 编码成 xn-- 前缀的 punycode(ASCII 兼容编码),中文点 jp 在线上其实是 xn-- 开头的串，解析方再解码还原显示。风险在同形异义字(homograph):西里尔 а 与拉丁 a 视觉完全相同，punycode 却不同，钓鱼站注册看起来一样的域名，地址栏根本分辨不出。工程防线：多脚本混排检测（一个标签里同时出现两种文字系统即可疑）、用户输入的域名先转 ASCII 再校验、展示层还原 xn-- 时高亮非拉丁字符。
 

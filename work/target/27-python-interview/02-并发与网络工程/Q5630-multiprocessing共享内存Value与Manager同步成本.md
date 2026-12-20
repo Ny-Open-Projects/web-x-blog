@@ -1,5 +1,5 @@
 ---
-title: [Q5630] multiprocessing 共享内存同步成本账：Value vs Manager
+title: "[Q5630] multiprocessing 共享内存同步成本账：Value vs Manager"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5630 · multiprocessing 共享内存同步成本账：Value vs Manager
 
-> 难度：★★★★☆ | 标签：成本工程， 多进程， 共享内存
+> 难度：★★★★☆ | 标签：成本工程，多进程，共享内存
 
 **问**：多进程共享一个计数器，`multiprocessing.Value` 和 `Manager().dict()` 差多少？为什么 Manager 看似高级却慢百倍？共享内存 + 锁的每次 `+=` 到底做了什么？什么时候干脆该用 Redis？
 

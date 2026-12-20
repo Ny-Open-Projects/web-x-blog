@@ -1,5 +1,5 @@
 ---
-title: [Q267] MCP 协议是什么
+title: "[Q267] MCP 协议是什么"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

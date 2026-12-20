@@ -1,5 +1,5 @@
 ---
-title: [Q5705] mp.Pool 与 ProcessPoolExecutor：两代进程池的行为差
+title: "[Q5705] mp.Pool 与 ProcessPoolExecutor：两代进程池的行为差"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -58,7 +58,7 @@ if __name__ == "__main__":
     print("[2]", executor_version())
 ```
 
-**追问一**：`executor.map` 已经产出 4 个结果后抛异常，剩下没跑的任务还会继续执行吗？ 会。map 只是提交了全部任务并按序转发结果，迭代器中途抛异常不会自动取消在途/排队的任务；主循环抛出后 task 仍在 worker 里跑完。要真正止损得自己记录 Future 并 `executor.shutdown(cancel_futures=True)`，或者把 map 拆成 submit + 分批管理。这和 `asyncio.gather` 中途异常不取消兄弟任务是同一个模式：聚合器失败不等于成员任务取消。
+**追问一**：`executor.map` 已经产出 4 个结果后抛异常，剩下没跑的任务还会继续执行吗？会。map 只是提交了全部任务并按序转发结果，迭代器中途抛异常不会自动取消在途/排队的任务；主循环抛出后 task 仍在 worker 里跑完。要真正止损得自己记录 Future 并 `executor.shutdown(cancel_futures=True)`，或者把 map 拆成 submit + 分批管理。这和 `asyncio.gather` 中途异常不取消兄弟任务是同一个模式：聚合器失败不等于成员任务取消。
 
 **追问二**：`Pool.terminate()` 与 `Executor.shutdown(cancel_futures=True)` 的语义差在什么场景会咬人？ `terminate()` 是硬杀：worker 直接被 SIGTERM/关闭管道，正在执行的任务没有清理机会，适合「上游已确认失败，尽快止血」；Executor 没有 kill 档位，`shutdown(wait=True)` 会等在途任务自然结束，如果某个任务卡死（网络不设超时），整个 shutdown 就挂住。所以迁到 Executor 后必须给每个任务自己加超时（子进程内部超时或外部超时 + 强杀整池），「优雅关闭」依赖任务本身可中断。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5706] os.exec：进程替换发生时 fd 去留的裁决规则
+title: "[Q5706] os.exec：进程替换发生时 fd 去留的裁决规则"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q514] sorted 的稳定性与多级排序
+title: "[Q514] sorted 的稳定性与多级排序"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q514 · sorted 的稳定性与多级排序
 
-> 难度：★★☆☆ | 标签：排序， 算法
+> 难度：★★☆☆ | 标签：排序，算法
 
 **问**：Python 排序是稳定的，这在多级排序里怎么利用？负号 key 与 reverse 的差别？
 

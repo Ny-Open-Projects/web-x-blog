@@ -1,5 +1,5 @@
 ---
-title: [Q5212] __getattr__ 的递归守卫：self.name 自坑与协议误触发
+title: "[Q5212] __getattr__ 的递归守卫：self.name 自坑与协议误触发"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -68,9 +68,9 @@ except AttributeError as e:
     print("[5] 失败契约:", type(e).__name__, "—— hasattr/协议依赖它判 False")
 ```
 
-**追问一**：`copy.deepcopy` 和 `pickle` 为什么常被 `__getattr__` 误伤？ 协议探测靠「试着拿属性 + 捕获 AttributeError」：deepcopy 会探测 `__deepcopy__`/`__getstate__`/`__reduce_ex__`，pickle 会探测 `__getinitargs__`、`__setstate__` 等。如果 `__getattr__` 对这些名字**不抛 AttributeError 而是返回了别的值**，协议会以为钩子存在，把返回值当 callable/元组用，立刻炸出难懂的 TypeError；如果 `__getattr__` 自己抛了其他异常类型，探测路径直接中断。所以代理类的 `__getattr__` 必须**只对业务键放行、对一切双下划线开头或探测名快速抛 AttributeError**（黑名单前缀 `__` 是最省事的守卫）。
+**追问一**：`copy.deepcopy` 和 `pickle` 为什么常被 `__getattr__` 误伤？协议探测靠「试着拿属性 + 捕获 AttributeError」：deepcopy 会探测 `__deepcopy__`/`__getstate__`/`__reduce_ex__`，pickle 会探测 `__getinitargs__`、`__setstate__` 等。如果 `__getattr__` 对这些名字**不抛 AttributeError 而是返回了别的值**，协议会以为钩子存在，把返回值当 callable/元组用，立刻炸出难懂的 TypeError；如果 `__getattr__` 自己抛了其他异常类型，探测路径直接中断。所以代理类的 `__getattr__` 必须**只对业务键放行、对一切双下划线开头或探测名快速抛 AttributeError**（黑名单前缀 `__` 是最省事的守卫）。
 
-**追问二**：`__getattr__` 里 `self._data` 与 `object.__getattribute__(self, "_data")` 什么时候等价、什么时候不等价？ 当 `_data` 确实存在于实例 dict 且没有同名数据描述符时，两者等价；但半构造对象（`__init__` 异常中断）、`__slots__` 类、或 `_data` 本身还没赋值的场景里，`self._data` 会再次进 `__getattr__`，递归就发生在这里。`object.__getattribute__` 也一样会触发吗？会，它就是常规查找本身，找不到一样调用 `__getattr__`。真正的安全网是构造期保证 `_data` 一定先落地（`object.__setattr__`），`__getattr__` 里对拿不到 `_data` 的情况**直接抛 AttributeError**，而不是再访问别的属性。
+**追问二**：`__getattr__` 里 `self._data` 与 `object.__getattribute__(self, "_data")` 什么时候等价、什么时候不等价？当 `_data` 确实存在于实例 dict 且没有同名数据描述符时，两者等价；但半构造对象（`__init__` 异常中断）、`__slots__` 类、或 `_data` 本身还没赋值的场景里，`self._data` 会再次进 `__getattr__`，递归就发生在这里。`object.__getattribute__` 也一样会触发吗？会，它就是常规查找本身，找不到一样调用 `__getattr__`。真正的安全网是构造期保证 `_data` 一定先落地（`object.__setattr__`），`__getattr__` 里对拿不到 `_data` 的情况**直接抛 AttributeError**，而不是再访问别的属性。
 
 ## 背诵要点
 - `__getattr__` 只兜底常规查找失败；内部自访问必须走 `object.__getattribute__`/`__dict__`，否则递归。

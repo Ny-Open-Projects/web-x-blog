@@ -1,5 +1,5 @@
 ---
-title: [Q519] functools.partial 与参数固化
+title: "[Q519] functools.partial 与参数固化"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

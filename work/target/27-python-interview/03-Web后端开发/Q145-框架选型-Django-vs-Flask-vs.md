@@ -1,5 +1,5 @@
 ---
-title: [Q145] 框架选型：Django vs Flask vs FastAPI
+title: "[Q145] 框架选型：Django vs Flask vs FastAPI"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q145 · 框架选型：Django vs Flask vs FastAPI
 
-> 难度：★★☆ | 标签：架构， 选型
+> 难度：★★☆ | 标签：架构，选型
 
 **问**：三个主流框架如何选型？各自适用场景和组合生态是什么？
 

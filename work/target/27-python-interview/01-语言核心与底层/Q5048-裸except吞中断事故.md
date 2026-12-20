@@ -1,5 +1,5 @@
 ---
-title: [Q5048] 裸 except 吞 KeyboardInterrupt 事故复盘
+title: "[Q5048] 裸 except 吞 KeyboardInterrupt 事故复盘"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

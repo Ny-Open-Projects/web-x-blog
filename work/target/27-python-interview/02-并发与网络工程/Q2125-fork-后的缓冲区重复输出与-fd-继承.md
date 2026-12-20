@@ -1,5 +1,5 @@
 ---
-title: [Q2125] fork 后的缓冲区重复输出与 fd 继承
+title: "[Q2125] fork 后的缓冲区重复输出与 fd 继承"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

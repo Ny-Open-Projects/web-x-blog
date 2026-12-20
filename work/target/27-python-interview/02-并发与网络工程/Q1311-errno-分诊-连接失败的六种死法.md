@@ -1,5 +1,5 @@
 ---
-title: [Q1311] errno 分诊：连接失败的六种死法
+title: "[Q1311] errno 分诊：连接失败的六种死法"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

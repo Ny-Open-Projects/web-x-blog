@@ -1,5 +1,5 @@
 ---
-title: [Q5701] aiohttp 连接池：limit_per_host 与超时分层
+title: "[Q5701] aiohttp 连接池：limit_per_host 与超时分层"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -71,9 +71,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`limit_per_host` 的 key 包含哪些部分？ 是 `(scheme, host, port)`，不是裸 hostname。`https://api.a.com:443` 与 `http://api.a.com:80` 是两个池；同一域名换端口也会另算。想按「业务上游」聚合限流，连接池做不到，得在应用层用信号量/令牌桶按上游 ID 控制。
+**追问一**：`limit_per_host` 的 key 包含哪些部分？是 `(scheme, host, port)`，不是裸 hostname。`https://api.a.com:443` 与 `http://api.a.com:80` 是两个池；同一域名换端口也会另算。想按「业务上游」聚合限流，连接池做不到，得在应用层用信号量/令牌桶按上游 ID 控制。
 
-**追问二**：为什么调大连接池反而更慢/更容易 429？ 连接池只控制「同时打开多少连接」，不控制「上游能承受多少 QPS」。池越大，瞬时并发越高，上游限流/排队/超时越严重；正确顺序是先按上游容量定 `limit_per_host`，再用 `total` 控制本进程总量，最后用应用层限流做全局限速。连接池是资源上限，不是限流器。
+**追问二**：为什么调大连接池反而更慢/更容易 429？连接池只控制「同时打开多少连接」，不控制「上游能承受多少 QPS」。池越大，瞬时并发越高，上游限流/排队/超时越严重；正确顺序是先按上游容量定 `limit_per_host`，再用 `total` 控制本进程总量，最后用应用层限流做全局限速。连接池是资源上限，不是限流器。
 
 ## 背诵要点
 - `limit` 是 connector 总连接数，`limit_per_host` 按 `(scheme, host, port)` 限单上游；默认 `limit=100`、per_host=0。

@@ -1,5 +1,5 @@
 ---
-title: [Q6707] pg_stat_io 与 IO 归因容量账
+title: "[Q6707] pg_stat_io 与 IO 归因容量账"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

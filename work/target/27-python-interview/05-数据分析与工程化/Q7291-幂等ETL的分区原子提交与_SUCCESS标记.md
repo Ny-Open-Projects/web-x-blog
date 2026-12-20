@@ -1,5 +1,5 @@
 ---
-title: [Q7291] 幂等 ETL 的原子提交：分区覆盖、_SUCCESS 标记与 os.replace 的边界
+title: "[Q7291] 幂等 ETL 的原子提交：分区覆盖、_SUCCESS 标记与 os.replace 的边界"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

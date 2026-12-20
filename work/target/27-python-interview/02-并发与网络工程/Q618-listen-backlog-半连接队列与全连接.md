@@ -1,5 +1,5 @@
 ---
-title: [Q618] listen backlog:半连接队列与全连接队列
+title: "[Q618] listen backlog:半连接队列与全连接队列"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q618 · listen backlog:半连接队列与全连接队列
 
-> 难度：★★★★ | 标签：backlog, 三次握手， 容量
+> 难度：★★★★ | 标签：backlog, 三次握手，容量
 
 **问**：listen(128) 里的 128 是什么？突发流量下它怎么影响建连成功率？
 

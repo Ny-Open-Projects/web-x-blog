@@ -1,5 +1,5 @@
 ---
-title: [Q5597] 线程池 submit 每任务固定成本账与批量化
+title: "[Q5597] 线程池 submit 每任务固定成本账与批量化"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

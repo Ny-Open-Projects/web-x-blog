@@ -1,14 +1,14 @@
 ---
-title: [Q872] count 优化： 大表行数统计
+title: "[Q872] count 优化：大表行数统计"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q872 · count 优化： 大表行数统计
+### Q872 · count 优化：大表行数统计
 
-> 难度：★★★☆ | 标签：聚合， 优化
+> 难度：★★★☆ | 标签：聚合，优化
 
 **问**：MyISAM 不带 WHERE 的 count(*) 为什么快？InnoDB 下大表 count 慢怎么优化？
 

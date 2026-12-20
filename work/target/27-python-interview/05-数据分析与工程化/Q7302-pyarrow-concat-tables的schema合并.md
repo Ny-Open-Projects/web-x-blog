@@ -1,5 +1,5 @@
 ---
-title: [Q7302] pyarrow concat_tables 的 schema 合并：同名列为什么拼不起来
+title: "[Q7302] pyarrow concat_tables 的 schema 合并：同名列为什么拼不起来"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -92,9 +92,9 @@ assert merge_tables(tables, TARGET) == 150
 print("    → 实测 先定目标 schema 再安全提升; double->int64 必须断言无小数, 否则串数据")
 ```
 
-**追问一**：为什么 Arrow 不自动把 `int64` 提升成 `double` 再拼？ 自动提升会让「拼得上」变成默认，用户很难发现上游类型已经分叉；而且 `int64` 超过 2^53 后转 `double` 会丢精度，自动转换可能静默改值。Arrow 选择「显式失败」，把决策交给调用方，这是列式格式的保守设计。SQL 的隐式提升是另一种取舍，代价是更难排查的类型转换。
+**追问一**：为什么 Arrow 不自动把 `int64` 提升成 `double` 再拼？自动提升会让「拼得上」变成默认，用户很难发现上游类型已经分叉；而且 `int64` 超过 2^53 后转 `double` 会丢精度，自动转换可能静默改值。Arrow 选择「显式失败」，把决策交给调用方，这是列式格式的保守设计。SQL 的隐式提升是另一种取舍，代价是更难排查的类型转换。
 
-**追问二**：`promote_options="permissive"` 能替代显式 schema 吗？ 不能。它主要处理 `null`、字典编码等「表示差异」，不解决 `int64 vs double` 的语义选择；不同 pyarrow 版本的提升规则也可能变化。把它当「万能兼容开关」，会在升级时引入新的静默行为。可靠做法仍是目标 schema + 显式 cast + 行数/值域断言。
+**追问二**：`promote_options="permissive"` 能替代显式 schema 吗？不能。它主要处理 `null`、字典编码等「表示差异」，不解决 `int64 vs double` 的语义选择；不同 pyarrow 版本的提升规则也可能变化。把它当「万能兼容开关」，会在升级时引入新的静默行为。可靠做法仍是目标 schema + 显式 cast + 行数/值域断言。
 
 ## 背诵要点
 

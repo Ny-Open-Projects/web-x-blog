@@ -1,5 +1,5 @@
 ---
-title: [Q5209] array.array 的 typecode 与 byteswap：跨端序二进制不要裸写
+title: "[Q5209] array.array 的 typecode 与 byteswap：跨端序二进制不要裸写"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -41,7 +41,7 @@ print("[6] 跨机协议用 struct/int.to_bytes 固定宽度，不用 array 裸�
 
 **追问一**：`array('i')` 一定是 4 字节吗？ C 标准只保证 `int` 至少 2 字节，CPython 支持的平台上 `i` 基本都是 4 字节，但这不是语言级保证；`array` 文档给的是「minimum size」。要绝对固定宽度，用 `struct` 的 `i`/`q`（标准大小模式）或 `int.to_bytes`，并在代码里断言 `itemsize`。
 
-**追问二**：`memoryview(array)` 能零拷贝读写吗？ 可以，`memoryview(a)` 暴露连续缓冲区，支持切片、`cast()` 到其他格式；但 `cast` 不改变底层字节，只改解释方式，端序问题依旧存在。用 memoryview 做协议解析时要显式处理端序，且注意导出缓冲区期间不能 resize 原数组（会 `BufferError`）。
+**追问二**：`memoryview(array)` 能零拷贝读写吗？可以，`memoryview(a)` 暴露连续缓冲区，支持切片、`cast()` 到其他格式；但 `cast` 不改变底层字节，只改解释方式，端序问题依旧存在。用 memoryview 做协议解析时要显式处理端序，且注意导出缓冲区期间不能 resize 原数组（会 `BufferError`）。
 
 ## 背诵要点
 - `array` 的 `itemsize` 随 C 类型/平台变，`l/L` 在 Unix/Windows 宽度不同；字节序跟随本机。

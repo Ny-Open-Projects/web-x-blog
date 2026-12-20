@@ -1,5 +1,5 @@
 ---
-title: [Q6556] DNS TTL 与故障切换后的连接重建风暴
+title: "[Q6556] DNS TTL 与故障切换后的连接重建风暴"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

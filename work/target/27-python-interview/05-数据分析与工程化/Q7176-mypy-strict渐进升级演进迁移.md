@@ -1,5 +1,5 @@
 ---
-title: [Q7176] mypy strict 渐进升级的版本演进与迁移
+title: "[Q7176] mypy strict 渐进升级的版本演进与迁移"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5275] struct 的字节序与填充对齐：<、>、@ 与 pad 字节事故
+title: "[Q5275] struct 的字节序与填充对齐：<、>、@ 与 pad 字节事故"
 date: 2026-11-25
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

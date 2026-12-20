@@ -1,5 +1,5 @@
 ---
-title: [Q6760] 物理备份恢复的原理账：拷页 + redo 前滚到备份时点
+title: "[Q6760] 物理备份恢复的原理账：拷页 + redo 前滚到备份时点"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

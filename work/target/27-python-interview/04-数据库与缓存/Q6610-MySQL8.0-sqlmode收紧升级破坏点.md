@@ -1,5 +1,5 @@
 ---
-title: [Q6610] MySQL 8.0 sql_mode 收紧（ONLY_FULL_GROUP_BY）升级破坏点
+title: "[Q6610] MySQL 8.0 sql_mode 收紧（ONLY_FULL_GROUP_BY）升级破坏点"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

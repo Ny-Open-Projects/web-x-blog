@@ -1,5 +1,5 @@
 ---
-title: [Q592] wait_for 与 timeout 上下文：两代超时 API
+title: "[Q592] wait_for 与 timeout 上下文：两代超时 API"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

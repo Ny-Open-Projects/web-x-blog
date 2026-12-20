@@ -1,5 +1,5 @@
 ---
-title: [Q5204] filecmp 的 shallow 比较：同大小同 mtime 不等于同内容
+title: "[Q5204] filecmp 的 shallow 比较：同大小同 mtime 不等于同内容"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -42,9 +42,9 @@ with tempfile.TemporaryDirectory() as d:
     print("[4] dircmp 默认也走 shallow:", filecmp.dircmp(d, d).same_files)
 ```
 
-**追问一**：`filecmp` 的缓存 key 包含什么？ 它缓存 `(f1, f2, shallow)` 的结果，并用 stat 签名做失效判断（`_cache` 里存 `(sig, outcome)`）；如果文件被原地修改但 size/mtime 没变，缓存不会失效。长驻进程里做文件监控，要么每轮 `clear_cache()`，要么别用 `filecmp`，直接用 `hashlib`。
+**追问一**：`filecmp` 的缓存 key 包含什么？它缓存 `(f1, f2, shallow)` 的结果，并用 stat 签名做失效判断（`_cache` 里存 `(sig, outcome)`）；如果文件被原地修改但 size/mtime 没变，缓存不会失效。长驻进程里做文件监控，要么每轮 `clear_cache()`，要么别用 `filecmp`，直接用 `hashlib`。
 
-**追问二**：为什么不用 `os.path.getmtime` 自己比？ 可以，但你会在「mtime 精度、时区、NFS 属性缓存、`cp -p`」上重复踩坑；`filecmp` 至少把「类型 + 大小 + mtime」打包成签名，并处理了部分平台差异。要内容正确性，最终仍要哈希；`filecmp` 只适合「快速排除绝大多数未变文件」的第一层过滤。
+**追问二**：为什么不用 `os.path.getmtime` 自己比？可以，但你会在「mtime 精度、时区、NFS 属性缓存、`cp -p`」上重复踩坑；`filecmp` 至少把「类型 + 大小 + mtime」打包成签名，并处理了部分平台差异。要内容正确性，最终仍要哈希；`filecmp` 只适合「快速排除绝大多数未变文件」的第一层过滤。
 
 ## 背诵要点
 - `filecmp.cmp` 默认 shallow：只比类型/大小/mtime，不读内容；同签名不同内容会假阳性。

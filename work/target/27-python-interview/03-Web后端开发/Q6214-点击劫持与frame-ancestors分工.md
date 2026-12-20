@@ -1,5 +1,5 @@
 ---
-title: [Q6214] 点击劫持：X-Frame-Options 的弃用演进与 frame-ancestors 分工
+title: "[Q6214] 点击劫持：X-Frame-Options 的弃用演进与 frame-ancestors 分工"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

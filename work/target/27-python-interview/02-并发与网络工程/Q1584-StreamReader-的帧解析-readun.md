@@ -1,5 +1,5 @@
 ---
-title: [Q1584] StreamReader 的帧解析：readuntil 与 LimitOverrunError
+title: "[Q1584] StreamReader 的帧解析：readuntil 与 LimitOverrunError"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1584 · StreamReader 的帧解析：readuntil 与 LimitOverrunError
 
-> 难度：★★★☆ | 标签：StreamReader, 帧解析， 异常
+> 难度：★★★☆ | 标签：StreamReader, 帧解析，异常
 
 **问**：asyncio 的流上做帧解析，readuntil 碰到超长帧抛 LimitOverrunError 之后，流还能继续用吗？
 

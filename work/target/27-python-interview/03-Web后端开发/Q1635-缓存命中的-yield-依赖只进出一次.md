@@ -1,5 +1,5 @@
 ---
-title: [Q1635] 缓存命中的 yield 依赖只进出一次
+title: "[Q1635] 缓存命中的 yield 依赖只进出一次"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q410] GIL 切换机制与 sys.setswitchinterval
+title: "[Q410] GIL 切换机制与 sys.setswitchinterval"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q410 · GIL 切换机制与 sys.setswitchinterval
 
-> 难度：★★★★★ | 标签：GIL, 线程， 并发
+> 难度：★★★★★ | 标签：GIL, 线程，并发
 
 **问**：GIL 到底是怎么切换线程的？为什么 `while True: pass` 一个线程能「饿死」另一个？`sys.setswitchinterval(0.000001)` 把间隔调小，多线程一定更快吗？
 

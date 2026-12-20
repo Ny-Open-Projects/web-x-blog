@@ -1,5 +1,5 @@
 ---
-title: [Q7699] function calling 到 tools API 与 Responses 演进
+title: "[Q7699] function calling 到 tools API 与 Responses 演进"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

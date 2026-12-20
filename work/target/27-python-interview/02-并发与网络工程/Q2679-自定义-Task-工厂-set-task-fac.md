@@ -1,5 +1,5 @@
 ---
-title: [Q2679] 自定义 Task 工厂：set_task_factory 给每个任务挂档案
+title: "[Q2679] 自定义 Task 工厂：set_task_factory 给每个任务挂档案"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2679 · 自定义 Task 工厂：set_task_factory 给每个任务挂档案
 
-> 难度：★★★★ | 标签：task factory, 可观测性， 任务档案
+> 难度：★★★★ | 标签：task factory, 可观测性，任务档案
 
 **问**：想对所有 asyncio.Task 的创建做登记，有什么必经之路？
 

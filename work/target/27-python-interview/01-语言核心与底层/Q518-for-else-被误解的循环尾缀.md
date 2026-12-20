@@ -1,5 +1,5 @@
 ---
-title: [Q518] for-else:被误解的循环尾缀
+title: "[Q518] for-else:被误解的循环尾缀"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

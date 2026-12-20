@@ -1,5 +1,5 @@
 ---
-title: [Q7713] LLM 的 JSON 修复链与降级边界
+title: "[Q7713] LLM 的 JSON 修复链与降级边界"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

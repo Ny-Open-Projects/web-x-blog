@@ -1,5 +1,5 @@
 ---
-title: [Q5141] shell=True 命令注入事故与 shlex 演进
+title: "[Q5141] shell=True 命令注入事故与 shlex 演进"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q387] contextvars 实现请求级链路追踪
+title: "[Q387] contextvars 实现请求级链路追踪"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q387 · contextvars 实现请求级链路追踪
 
-> 难度：★★★ | 标签：contextvars, 链路追踪， 并发
+> 难度：★★★ | 标签：contextvars, 链路追踪，并发
 
 **问**：多线程/asyncio 服务里，怎么给每个请求一个 trace_id 并让全链路日志都带上？
 

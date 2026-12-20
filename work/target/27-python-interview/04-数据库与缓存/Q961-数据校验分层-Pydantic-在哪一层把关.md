@@ -1,5 +1,5 @@
 ---
-title: [Q961] 数据校验分层： Pydantic 在哪一层把关
+title: "[Q961] 数据校验分层： Pydantic 在哪一层把关"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

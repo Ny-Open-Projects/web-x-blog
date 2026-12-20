@@ -1,5 +1,5 @@
 ---
-title: [Q472] eval/exec 的风险与 ast.literal_eval
+title: "[Q472] eval/exec 的风险与 ast.literal_eval"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

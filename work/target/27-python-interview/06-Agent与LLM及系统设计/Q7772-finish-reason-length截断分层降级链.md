@@ -1,5 +1,5 @@
 ---
-title: [Q7772] 半截 JSON 崩了下游：finish_reason=length 的分层降级链
+title: "[Q7772] 半截 JSON 崩了下游：finish_reason=length 的分层降级链"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

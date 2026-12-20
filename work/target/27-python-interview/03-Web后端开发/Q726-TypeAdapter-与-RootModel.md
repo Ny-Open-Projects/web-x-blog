@@ -1,5 +1,5 @@
 ---
-title: [Q726] TypeAdapter 与 RootModel 非模型校验
+title: "[Q726] TypeAdapter 与 RootModel 非模型校验"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

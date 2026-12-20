@@ -1,5 +1,5 @@
 ---
-title: [Q5771] selectors 的后端差异与 data 槽：kqueue/epoll 之上的一层抹平
+title: "[Q5771] selectors 的后端差异与 data 槽：kqueue/epoll 之上的一层抹平"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q7289] 分块读 CSV 的内存峰值：chunksize、dtype 预声明与字符串驻留
+title: "[Q7289] 分块读 CSV 的内存峰值：chunksize、dtype 预声明与字符串驻留"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -100,9 +100,9 @@ assert chunk_mb < 100
 print("    → 实测 治理顺序: 先 dtype 预声明, 再改流式聚合, 最后才考虑调小 chunksize")
 ```
 
-**追问一**：为什么「每块都 `to_numeric`」仍然可能在 concat 时爆内存？ 因为 `concat` 要分配一个能容纳**所有块之和**的新数组，并且要把每块的数据复制进去；在复制完成前，旧块列表和新数组同时存在（2×）。如果各块的 dtype 不一致（某块有脏值被推断成 object），pandas 还会先做类型提升，额外复制。避免方式：要么根本不做全量 concat(流式聚合/分块落盘)，要么**先确定 schema**（`dtype=` 显式声明）保证各块同构，再用 `pd.concat(..., copy=False)`（能省一次复制，但不改变峰值量级）。
+**追问一**：为什么「每块都 `to_numeric`」仍然可能在 concat 时爆内存？因为 `concat` 要分配一个能容纳**所有块之和**的新数组，并且要把每块的数据复制进去；在复制完成前，旧块列表和新数组同时存在（2×）。如果各块的 dtype 不一致（某块有脏值被推断成 object），pandas 还会先做类型提升，额外复制。避免方式：要么根本不做全量 concat(流式聚合/分块落盘)，要么**先确定 schema**（`dtype=` 显式声明）保证各块同构，再用 `pd.concat(..., copy=False)`（能省一次复制，但不改变峰值量级）。
 
-**追问二**：`chunksize` 调小是不是就能解决 OOM？ 只能解决「单块太大」这一种，解决不了「累积」和「最终 concat」。如果代码是 `for chunk in read_csv(chunksize=...)` 且循环体里只更新聚合器，调小 chunksize 有意义（降低单块峰值与 GC 压力）；如果代码把 chunk 塞进 list，调小 chunksize 只会让 list 更长、对象更多，峰值几乎不变甚至更高。判断方法：看峰值出现在「循环进行中」还是「concat 那一刻」，前者调 chunksize，后者必须改累积策略。
+**追问二**：`chunksize` 调小是不是就能解决 OOM？只能解决「单块太大」这一种，解决不了「累积」和「最终 concat」。如果代码是 `for chunk in read_csv(chunksize=...)` 且循环体里只更新聚合器，调小 chunksize 有意义（降低单块峰值与 GC 压力）；如果代码把 chunk 塞进 list，调小 chunksize 只会让 list 更长、对象更多，峰值几乎不变甚至更高。判断方法：看峰值出现在「循环进行中」还是「concat 那一刻」，前者调 chunksize，后者必须改累积策略。
 
 ## 背诵要点
 

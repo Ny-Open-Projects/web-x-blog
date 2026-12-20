@@ -1,5 +1,5 @@
 ---
-title: [Q5573] StreamWriter drain 背压与写缓冲水位控制
+title: "[Q5573] StreamWriter drain 背压与写缓冲水位控制"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

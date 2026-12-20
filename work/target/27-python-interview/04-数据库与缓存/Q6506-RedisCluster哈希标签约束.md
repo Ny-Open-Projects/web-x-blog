@@ -1,5 +1,5 @@
 ---
-title: [Q6506] Redis Cluster hash tag 的批量与事务约束
+title: "[Q6506] Redis Cluster hash tag 的批量与事务约束"
 date: 2026-11-18
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

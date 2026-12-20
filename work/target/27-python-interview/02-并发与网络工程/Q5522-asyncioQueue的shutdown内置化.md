@@ -1,5 +1,5 @@
 ---
-title: [Q5522] asyncio.Queue.shutdown()：3.13 把关停协议内置化
+title: "[Q5522] asyncio.Queue.shutdown()：3.13 把关停协议内置化"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q7094] subprocess 管道缓冲死锁事故复盘
+title: "[Q7094] subprocess 管道缓冲死锁事故复盘"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

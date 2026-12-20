@@ -1,5 +1,5 @@
 ---
-title: [Q7097] 监控指标 cardinality(基数)爆炸容量账
+title: "[Q7097] 监控指标 cardinality(基数)爆炸容量账"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q615] 并发代码评审清单：AST 写一个并发 linter
+title: "[Q615] 并发代码评审清单：AST 写一个并发 linter"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

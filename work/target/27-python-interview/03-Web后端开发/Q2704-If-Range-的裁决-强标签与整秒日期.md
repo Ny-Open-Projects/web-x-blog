@@ -1,5 +1,5 @@
 ---
-title: [Q2704] If-Range 的裁决：强标签与整秒日期
+title: "[Q2704] If-Range 的裁决：强标签与整秒日期"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -78,6 +78,6 @@ print("日期精确命中 ->", status, note)
 ## 复盘追问
 
 - If-Range 命中后还要不要看 If-None-Match?
-  提示： 两者语义独立：If-Range 只裁决区间是否仍匹配，缓存协商由 If-None-Match 单独处理，可以并存。
+  提示：两者语义独立：If-Range 只裁决区间是否仍匹配，缓存协商由 If-None-Match 单独处理，可以并存。
 - If-Range 给了但请求没带 Range 头呢？
   提示： If-Range 被忽略，按普通 GET 处理，它只对 Range 请求有意义。

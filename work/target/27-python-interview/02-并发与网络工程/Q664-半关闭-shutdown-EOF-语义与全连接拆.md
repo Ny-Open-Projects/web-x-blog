@@ -1,5 +1,5 @@
 ---
-title: [Q664] 半关闭 shutdown:EOF 语义与全连接拆除的区别
+title: "[Q664] 半关闭 shutdown:EOF 语义与全连接拆除的区别"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1807] __init_subclass__ 的声明式 kwargs:配置上浮与约束校验
+title: "[Q1807] __init_subclass__ 的声明式 kwargs:配置上浮与约束校验"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

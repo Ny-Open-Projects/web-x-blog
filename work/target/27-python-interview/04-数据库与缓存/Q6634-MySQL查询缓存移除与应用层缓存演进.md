@@ -1,5 +1,5 @@
 ---
-title: [Q6634] MySQL 查询缓存移除的演进史与应用层缓存的替代设计
+title: "[Q6634] MySQL 查询缓存移除的演进史与应用层缓存的替代设计"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

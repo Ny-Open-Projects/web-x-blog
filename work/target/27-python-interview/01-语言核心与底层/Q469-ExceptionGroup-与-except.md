@@ -1,5 +1,5 @@
 ---
-title: [Q469] ExceptionGroup 与 except*
+title: "[Q469] ExceptionGroup 与 except*"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

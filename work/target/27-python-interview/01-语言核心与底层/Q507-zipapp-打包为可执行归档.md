@@ -1,5 +1,5 @@
 ---
-title: [Q507] zipapp:打包为可执行归档
+title: "[Q507] zipapp:打包为可执行归档"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,14 +1,14 @@
 ---
-title: [Q2209] 约束级联 ON DELETE 行为表： 五种动作一张表
+title: "[Q2209] 约束级联 ON DELETE 行为表：五种动作一张表"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q2209 · 约束级联 ON DELETE 行为表： 五种动作一张表
+### Q2209 · 约束级联 ON DELETE 行为表：五种动作一张表
 
-> 难度：★★★★ | 标签：SQL, 外键， 级联
+> 难度：★★★★ | 标签：SQL, 外键，级联
 
 **问**：把 ON DELETE 的五种动作各自的效果说清楚，NO ACTION 和 RESTRICT 有什么区别？
 
@@ -51,8 +51,8 @@ print("前提是 PRAGMA foreign_keys=ON, SQLite 默认关闭时全部动作形�
 ```
 
 **追问**：
-- 事务里先删子再删父，NO ACTION 能过吗？ 默认不能（逐条检查）,声明 DEFERRABLE INITIALLY DEFERRED 后提交时才检查，顺序无关。
-- 级联删除是同步的吗？ 是，在删除语句的事务内同步执行，大级联会放大锁持有时间与 binlog 体积，深层级联要预估行数。
+- 事务里先删子再删父，NO ACTION 能过吗？默认不能（逐条检查）,声明 DEFERRABLE INITIALLY DEFERRED 后提交时才检查，顺序无关。
+- 级联删除是同步的吗？是，在删除语句的事务内同步执行，大级联会放大锁持有时间与 binlog 体积，深层级联要预估行数。
 
 ```mermaid
 graph TD

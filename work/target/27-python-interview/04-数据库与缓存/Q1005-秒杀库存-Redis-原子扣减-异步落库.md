@@ -1,5 +1,5 @@
 ---
-title: [Q1005] 秒杀库存： Redis 原子扣减 + 异步落库
+title: "[Q1005] 秒杀库存： Redis 原子扣减 + 异步落库"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

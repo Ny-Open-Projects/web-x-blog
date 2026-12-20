@@ -1,5 +1,5 @@
 ---
-title: [Q6774] worker 配比拉满反而更慢：PG 并行查询与全局池的争抢账
+title: "[Q6774] worker 配比拉满反而更慢：PG 并行查询与全局池的争抢账"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6180] CSRF_TRUSTED_ORIGINS 方案错配导致全站 POST 403
+title: "[Q6180] CSRF_TRUSTED_ORIGINS 方案错配导致全站 POST 403"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

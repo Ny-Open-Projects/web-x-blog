@@ -1,5 +1,5 @@
 ---
-title: [Q5080] 闭包 cell 与 nonlocal 的实现原理
+title: "[Q5080] 闭包 cell 与 nonlocal 的实现原理"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5080 · 闭包 cell 与 nonlocal 的实现原理
 
-> 难度：★★★★ | 标签：原理深挖， 闭包， 字节码
+> 难度：★★★★ | 标签：原理深挖，闭包，字节码
 
 **问**：`LOAD_DEREF`/`STORE_DEREF` 与 cell 对象是什么关系？为什么闭包里写 `x += 1` 不加 nonlocal 会报 UnboundLocalError 而读没问题？late-binding 的 `lambda` 循环陷阱在 cell 层面如何解释、`default=` 与 `functools.partial` 两种修法在机制上差在哪？
 

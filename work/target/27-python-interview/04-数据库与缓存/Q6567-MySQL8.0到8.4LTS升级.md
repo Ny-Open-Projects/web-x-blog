@@ -1,5 +1,5 @@
 ---
-title: [Q6567] MySQL 8.0 到 8.4 LTS 升级破坏点清单
+title: "[Q6567] MySQL 8.0 到 8.4 LTS 升级破坏点清单"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

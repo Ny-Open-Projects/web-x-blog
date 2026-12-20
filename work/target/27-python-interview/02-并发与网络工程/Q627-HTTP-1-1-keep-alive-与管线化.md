@@ -1,5 +1,5 @@
 ---
-title: [Q627] HTTP/1.1 keep-alive 与管线化
+title: "[Q627] HTTP/1.1 keep-alive 与管线化"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q627 · HTTP/1.1 keep-alive 与管线化
 
-> 难度：★★★☆ | 标签：HTTP keep-alive, 管线化， 队头阻塞
+> 难度：★★★☆ | 标签：HTTP keep-alive, 管线化，队头阻塞
 
 **问**：HTTP/1.1 的 keep-alive 解决了什么？管线化为什么最终失败？
 

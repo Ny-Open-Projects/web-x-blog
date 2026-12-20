@@ -1,5 +1,5 @@
 ---
-title: [Q2382] notify 的配额与丢失通知
+title: "[Q2382] notify 的配额与丢失通知"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

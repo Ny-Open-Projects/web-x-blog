@@ -1,5 +1,5 @@
 ---
-title: [Q6254] SQLAlchemy 2.0 的 autobegin：一条 SELECT 也会开事务，session 复用如何留下悬挂外键
+title: "[Q6254] SQLAlchemy 2.0 的 autobegin：一条 SELECT 也会开事务，session 复用如何留下悬挂外键"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -104,7 +104,7 @@ print("→ 失败单元 rollback 后状态:", bad.state, "| log:", bad.log)
 assert bad.state == "idle" and bad.log[-1] == "ROLLBACK"
 ```
 
-**追问一**：为什么 2.0 要把 autobegin 设为默认，而不是要求显式 `begin()`？ 历史包袱与一致性：1.x 的 autocommit 模式下，SELECT 不开事务、DML 隐式提交，行为随驱动/方言变化，容易出现「以为在事务里其实没有」的半提交；2.0 统一成「所有 SQL 都在事务里」，语义可预测（读也有快照），并与 `Session.begin()` 上下文管理器兼容。代价是「只读也会开事务」，需要应用层负责结束；官方建议就是「session 生命周期短、用完 close」。理解这一点，就不会把「查询也 BEGIN」当成 bug。
+**追问一**：为什么 2.0 要把 autobegin 设为默认，而不是要求显式 `begin()`？历史包袱与一致性：1.x 的 autocommit 模式下，SELECT 不开事务、DML 隐式提交，行为随驱动/方言变化，容易出现「以为在事务里其实没有」的半提交；2.0 统一成「所有 SQL 都在事务里」，语义可预测（读也有快照），并与 `Session.begin()` 上下文管理器兼容。代价是「只读也会开事务」，需要应用层负责结束；官方建议就是「session 生命周期短、用完 close」。理解这一点，就不会把「查询也 BEGIN」当成 bug。
 
 **追问二**：`Session.close()` 和 `rollback()` 有什么区别？为什么异常后必须 rollback？ `close()` 会释放连接、清空身份映射，并且**如果还有活动事务会先 rollback**，所以「close 能收尾」是对的；但异常后 session 处于 `needs_rollback`（事务已被数据库标记失败），此时如果继续 `execute` 就会撞 `PendingRollbackError`。显式 `rollback()` 的价值是「立刻把状态清干净」，让后续补偿逻辑还能用这个 session；而 `close()` 之后再复用虽然会新建事务，但身份映射已清空，之前加载的对象变成 detached。工程模板：`except: rollback(); raise` + `finally: close()`。
 

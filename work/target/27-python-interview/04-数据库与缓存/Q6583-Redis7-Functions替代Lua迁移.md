@@ -1,5 +1,5 @@
 ---
-title: [Q6583] Redis 7 Functions 替代 Lua 脚本的迁移与取舍
+title: "[Q6583] Redis 7 Functions 替代 Lua 脚本的迁移与取舍"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

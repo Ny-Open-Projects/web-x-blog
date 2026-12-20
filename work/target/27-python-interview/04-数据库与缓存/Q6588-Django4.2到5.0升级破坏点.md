@@ -1,5 +1,5 @@
 ---
-title: [Q6588] Django 4.2 → 5.0 升级破坏点与迁移路线
+title: "[Q6588] Django 4.2 → 5.0 升级破坏点与迁移路线"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

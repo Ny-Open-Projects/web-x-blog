@@ -1,5 +1,5 @@
 ---
-title: [Q5176] locale 是进程全局状态：格式化与排序被并发污染
+title: "[Q5176] locale 是进程全局状态：格式化与排序被并发污染"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1711] 关联规则三指标：support、confidence、lift
+title: "[Q1711] 关联规则三指标：support、confidence、lift"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1711 · 关联规则三指标：support、confidence、lift
 
-> 难度：★★★☆ | 标签：关联规则， 支持度
+> 难度：★★★☆ | 标签：关联规则，支持度
 
 **问**：关联规则的 support、confidence、lift 各自衡量什么？为什么光看 confidence 会踩坑？
 
@@ -58,8 +58,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:规则几千条怎么筛选？ 先 min_support 砍量，再按 lift 和 confidence 排序，最后人工按业务可解释性复核出 Top-N。
-- 追问 2:lift 多高才算真关联？ 没有统一标准，经验上 1.2 以上可看，超过 3 要先怀疑数据泄漏或统计巧合，再看样本量。
+- 追问 1:规则几千条怎么筛选？先 min_support 砍量，再按 lift 和 confidence 排序，最后人工按业务可解释性复核出 Top-N。
+- 追问 2:lift 多高才算真关联？没有统一标准，经验上 1.2 以上可看，超过 3 要先怀疑数据泄漏或统计巧合，再看样本量。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5058] pathlib 3.12/3.13 新能力与 os.path 迁移演进
+title: "[Q5058] pathlib 3.12/3.13 新能力与 os.path 迁移演进"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

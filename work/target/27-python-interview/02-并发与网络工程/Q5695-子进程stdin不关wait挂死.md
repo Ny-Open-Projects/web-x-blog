@@ -1,5 +1,5 @@
 ---
-title: [Q5695] 子进程 stdin 不关，wait() 永远等不到 EOF
+title: "[Q5695] 子进程 stdin 不关，wait() 永远等不到 EOF"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -57,9 +57,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`stdin.close()` 之后还要 `await stdin.wait_closed()` 吗？ 建议加。`close()` 触发 flush 与关闭，`wait_closed()` 等底层管道真正关闭；在 asyncio 里 `StreamWriter.close()` 是「请求关闭」，`wait_closed()` 才是「关闭完成」。如果不 `await`，紧接着的 `proc.wait()` 通常也能工作（顺序由事件循环保证），但在「关完立刻复用 fd/删除临时文件」的场景里，没等关闭完成会踩到 `ResourceWarning` 或 `EBADF`。
+**追问一**：`stdin.close()` 之后还要 `await stdin.wait_closed()` 吗？建议加。`close()` 触发 flush 与关闭，`wait_closed()` 等底层管道真正关闭；在 asyncio 里 `StreamWriter.close()` 是「请求关闭」，`wait_closed()` 才是「关闭完成」。如果不 `await`，紧接着的 `proc.wait()` 通常也能工作（顺序由事件循环保证），但在「关完立刻复用 fd/删除临时文件」的场景里，没等关闭完成会踩到 `ResourceWarning` 或 `EBADF`。
 
-**追问二**：只关 stdin、不读 stdout，会不会也死锁？ 会。子进程输出超过管道缓冲（Linux 默认 64KiB）后写阻塞，父进程在 `wait()` 等退出，双方互等。这就是经典的三管道死锁。解法是并发消费 stdout/stderr（`communicate`、或 `asyncio.gather(proc.stdout.read(), proc.stderr.read(), proc.wait())`），而不是「先写后等」。
+**追问二**：只关 stdin、不读 stdout，会不会也死锁？会。子进程输出超过管道缓冲（Linux 默认 64KiB）后写阻塞，父进程在 `wait()` 等退出，双方互等。这就是经典的三管道死锁。解法是并发消费 stdout/stderr（`communicate`、或 `asyncio.gather(proc.stdout.read(), proc.stderr.read(), proc.wait())`），而不是「先写后等」。
 
 ## 背诵要点
 - 子进程退出靠 stdin EOF，`drain()` 只保证写缓冲下降，不产生 EOF。

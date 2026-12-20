@@ -1,5 +1,5 @@
 ---
-title: [Q480] 字典合并语义：| 与 update 与展开
+title: "[Q480] 字典合并语义：| 与 update 与展开"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

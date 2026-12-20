@@ -1,5 +1,5 @@
 ---
-title: [Q5523] gRPC keepalive 误配复盘：空闲连接为什么被掐断
+title: "[Q5523] gRPC keepalive 误配复盘：空闲连接为什么被掐断"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1575] threading.local vs contextvars:线程池复用下的选型
+title: "[Q1575] threading.local vs contextvars:线程池复用下的选型"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

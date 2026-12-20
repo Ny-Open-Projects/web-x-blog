@@ -1,5 +1,5 @@
 ---
-title: [Q7239] 三个 @patch 叠在一起：参数顺序是自下而上，写反了照样跑
+title: "[Q7239] 三个 @patch 叠在一起：参数顺序是自下而上，写反了照样跑"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

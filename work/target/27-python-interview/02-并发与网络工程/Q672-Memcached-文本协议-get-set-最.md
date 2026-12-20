@@ -1,5 +1,5 @@
 ---
-title: [Q672] Memcached 文本协议：get/set 最小客户端
+title: "[Q672] Memcached 文本协议：get/set 最小客户端"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q672 · Memcached 文本协议：get/set 最小客户端
 
-> 难度：★★☆ | 标签：Memcached, 文本协议， 缓存
+> 难度：★★☆ | 标签：Memcached, 文本协议，缓存
 
 **问**：Memcached 的 ASCII 协议长什么样？和 RESP 比，设计取向有什么不同？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6124] FastAPI 同步路由的默认线程池容量推导（40 的账）
+title: "[Q6124] FastAPI 同步路由的默认线程池容量推导（40 的账）"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

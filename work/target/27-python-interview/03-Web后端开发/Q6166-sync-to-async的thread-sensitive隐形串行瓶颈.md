@@ -1,5 +1,5 @@
 ---
-title: [Q6166] sync_to_async 的 thread_sensitive 隐形串行瓶颈
+title: "[Q6166] sync_to_async 的 thread_sensitive 隐形串行瓶颈"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

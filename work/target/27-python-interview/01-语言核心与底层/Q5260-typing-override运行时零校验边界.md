@@ -1,5 +1,5 @@
 ---
-title: [Q5260] typing.override 的运行时零校验：它只写一个标记，谁在真正守护契约
+title: "[Q5260] typing.override 的运行时零校验：它只写一个标记，谁在真正守护契约"
 date: 2026-11-25
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -97,7 +97,7 @@ assert check_overrides(Child) == ["hnadle"]
 assert check_overrides(Breaker) == []            # Sealed.run 存在, 只是违反 final
 ```
 
-**追问一**：为什么 PEP 698 不在运行时做 MRO 校验？ 三个原因：①**成本**：要在类创建时遍历所有基类、解析描述符/`__getattr__`/元类动态注入，import 期开销不可控，而绝大多数类根本不需要这层检查；②**语义不确定**：基类可能来自 C 扩展、可能通过 `__getattr__` 动态提供属性、可能是未解析的 `Protocol`，运行时「找不到」不等于「契约不存在」，误报会逼用户关掉检查；③**职责分离**：Python 的类型系统本来就是「静态检查器 + 运行时协议」两层，`override` 属于前者，让它保持零成本、零行为改变，才能被无痛加进任何代码库。代价就是本卡开头的事故：没有静态检查时它不提供任何保护。
+**追问一**：为什么 PEP 698 不在运行时做 MRO 校验？三个原因：①**成本**：要在类创建时遍历所有基类、解析描述符/`__getattr__`/元类动态注入，import 期开销不可控，而绝大多数类根本不需要这层检查；②**语义不确定**：基类可能来自 C 扩展、可能通过 `__getattr__` 动态提供属性、可能是未解析的 `Protocol`，运行时「找不到」不等于「契约不存在」，误报会逼用户关掉检查；③**职责分离**：Python 的类型系统本来就是「静态检查器 + 运行时协议」两层，`override` 属于前者，让它保持零成本、零行为改变，才能被无痛加进任何代码库。代价就是本卡开头的事故：没有静态检查时它不提供任何保护。
 
 **追问二**：`@override`、`@final`、`abc.abstractmethod` 三者的执行时机与强制力有什么不同？ `abc.abstractmethod` 是**运行时**：`ABCMeta` 在实例化时检查 `__abstractmethods__`，未实现就抛 TypeError；`@final` 是**静态 + 标记**：运行时只设 `__final__ = True`，不阻止子类覆盖，mypy/pyright 报错，部分框架（如 dataclass）会读这个标记；`@override` 是**纯静态**：运行时只设 `__override__ = True`，连「父类有没有」都不看。强度排序（运行时）：abstractmethod > final ≈ override(后两者为零)。所以「防止子类改坏」要靠 abstractmethod 或组合（模板方法把可变步骤做成抽象方法），「防止改错名」要靠 override + 类型检查，「禁止覆盖」要靠 final + 评审，三者不能互相替代。
 

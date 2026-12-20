@@ -1,5 +1,5 @@
 ---
-title: [Q2618] 描述符的类访问路径：owner 为类时 __get__ 拿到什么
+title: "[Q2618] 描述符的类访问路径：owner 为类时 __get__ 拿到什么"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

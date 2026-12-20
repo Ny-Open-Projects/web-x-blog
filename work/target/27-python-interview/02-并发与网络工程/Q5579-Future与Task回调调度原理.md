@@ -1,5 +1,5 @@
 ---
-title: [Q5579] Future 与 Task 的回调调度原理
+title: "[Q5579] Future 与 Task 的回调调度原理"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

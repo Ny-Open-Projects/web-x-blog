@@ -1,5 +1,5 @@
 ---
-title: [Q7740] 模型吐了重复键：json.loads 静默保留最后一个，金额被改大 10 倍
+title: "[Q7740] 模型吐了重复键：json.loads 静默保留最后一个，金额被改大 10 倍"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

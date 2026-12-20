@@ -1,5 +1,5 @@
 ---
-title: [Q5631] spawn 下任务函数不可 pickle 的事故复盘
+title: "[Q5631] spawn 下任务函数不可 pickle 的事故复盘"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

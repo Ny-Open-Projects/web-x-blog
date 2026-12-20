@@ -1,5 +1,5 @@
 ---
-title: [Q6003] Pydantic v2 model_config 性能矩阵
+title: "[Q6003] Pydantic v2 model_config 性能矩阵"
 date: 2026-11-18
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

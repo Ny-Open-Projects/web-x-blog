@@ -1,5 +1,5 @@
 ---
-title: [Q769] QuerySet 求值时机与结果缓存
+title: "[Q769] QuerySet 求值时机与结果缓存"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5762] asyncio.Server 的 start_serving=False：先 bind 不 listen 的预热窗口
+title: "[Q5762] asyncio.Server 的 start_serving=False：先 bind 不 listen 的预热窗口"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -76,7 +76,7 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`start_serving=False` 时端口真的被占住了吗？其他进程能 bind 吗？ 能占住。socket 已经 `bind`，只是没 `listen`；同一地址/端口再 `bind` 会因 `EADDRINUSE` 失败（除非双方都设了 `SO_REUSEPORT`）。这正是「预热窗口」能防止别人抢端口的原因，也是「预热失败不退进程」会阻塞发布的原因。要确认端口状态，用 `lsof -i :PORT` 或 `ss -ltn` 看是否有 LISTEN；窗口期可能只有 socket 没有 LISTEN 状态。
+**追问一**：`start_serving=False` 时端口真的被占住了吗？其他进程能 bind 吗？能占住。socket 已经 `bind`，只是没 `listen`；同一地址/端口再 `bind` 会因 `EADDRINUSE` 失败（除非双方都设了 `SO_REUSEPORT`）。这正是「预热窗口」能防止别人抢端口的原因，也是「预热失败不退进程」会阻塞发布的原因。要确认端口状态，用 `lsof -i :PORT` 或 `ss -ltn` 看是否有 LISTEN；窗口期可能只有 socket 没有 LISTEN 状态。
 
 **追问二**：`serve_forever()` 和 `start_serving()` 怎么配合？ `serve_forever()` 会先调用 `start_serving()`，然后挂起直到 `server.close()` 被调用；它返回的 Task 被取消时不会自动关服务器。常见写法是 `await server.start_serving()` 显式控制接客时机，再用 `await server.serve_forever()` 保持主协程存活；两者都调用也安全（`start_serving` 幂等），但不要在 `serve_forever` 之后才 `start_serving`，那时已经在接客了。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5570] 信号处理演进：signal.signal 与 loop.add_signal_handler
+title: "[Q5570] 信号处理演进：signal.signal 与 loop.add_signal_handler"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5570 · 信号处理演进：signal.signal 与 loop.add_signal_handler
 
-> 难度：★★★★ | 标签：版本演进， 信号， 优雅停机， asyncio
+> 难度：★★★★ | 标签：版本演进，信号，优雅停机， asyncio
 
 **问**：SIGTERM 到达时服务的「优雅停机」逻辑只跑了一半就断了。为什么 `signal.signal` 注册的处理函数在 asyncio 里跑在「主线程的任意字节码边界」？`loop.add_signal_handler` 的实现差异是什么？SIGTERM/SIGINT/SIGUSR1 的生产矩阵怎么配？
 

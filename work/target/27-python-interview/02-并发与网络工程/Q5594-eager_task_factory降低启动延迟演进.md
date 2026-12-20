@@ -1,5 +1,5 @@
 ---
-title: [Q5594] eager_task_factory 降低任务启动延迟（3.12）
+title: "[Q5594] eager_task_factory 降低任务启动延迟（3.12）"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

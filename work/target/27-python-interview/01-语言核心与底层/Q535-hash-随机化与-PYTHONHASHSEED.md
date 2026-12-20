@@ -1,5 +1,5 @@
 ---
-title: [Q535] hash 随机化与 PYTHONHASHSEED
+title: "[Q535] hash 随机化与 PYTHONHASHSEED"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6160] HTTP 方法幂等与缓存语义矩阵
+title: "[Q6160] HTTP 方法幂等与缓存语义矩阵"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

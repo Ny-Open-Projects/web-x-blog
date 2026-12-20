@@ -1,12 +1,12 @@
 ---
-title: [Q935] JSON 字段： 使用场景与索引方案
+title: "[Q935] JSON 字段：使用场景与索引方案"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q935 · JSON 字段： 使用场景与索引方案
+### Q935 · JSON 字段：使用场景与索引方案
 
 > 难度：★★★★ | 标签：JSON, 索引
 

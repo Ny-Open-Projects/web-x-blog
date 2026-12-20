@@ -1,5 +1,5 @@
 ---
-title: [Q143] 异步应用中的阻塞调用与 CPU 密集处理
+title: "[Q143] 异步应用中的阻塞调用与 CPU 密集处理"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

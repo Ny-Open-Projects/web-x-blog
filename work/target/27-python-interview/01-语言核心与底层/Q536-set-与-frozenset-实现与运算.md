@@ -1,5 +1,5 @@
 ---
-title: [Q536] set 与 frozenset:实现与运算
+title: "[Q536] set 与 frozenset:实现与运算"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q536 · set 与 frozenset:实现与运算
 
-> 难度：★★★☆ | 标签：集合， 哈希
+> 难度：★★★☆ | 标签：集合，哈希
 
 **问**：set 的成员测试为什么平均 O(1)?frozenset 什么时候必须用？
 

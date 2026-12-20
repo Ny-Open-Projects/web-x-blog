@@ -1,5 +1,5 @@
 ---
-title: [Q2121] threading.stack_size 与线程内存账
+title: "[Q2121] threading.stack_size 与线程内存账"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2121 · threading.stack_size 与线程内存账
 
-> 难度：★★☆ | 标签：stack_size, 线程栈， 容量估算
+> 难度：★★☆ | 标签：stack_size, 线程栈，容量估算
 
 **问**：一台 8GB 的机器能跑多少个 Python 线程？瓶颈是 CPU 核数吗？
 

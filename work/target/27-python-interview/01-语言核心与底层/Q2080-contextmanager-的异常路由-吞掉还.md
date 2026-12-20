@@ -1,5 +1,5 @@
 ---
-title: [Q2080] contextmanager 的异常路由：吞掉还是放行
+title: "[Q2080] contextmanager 的异常路由：吞掉还是放行"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2080 · contextmanager 的异常路由：吞掉还是放行
 
-> 难度：★★★★☆ | 标签：contextmanager, 异常路由， 清理
+> 难度：★★★★☆ | 标签：contextmanager, 异常路由，清理
 
 **问**：@contextmanager 的生成器里，with 体抛出的异常是从哪里进来的？怎么实现「吞掉某些异常」？
 

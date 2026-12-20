@@ -1,5 +1,5 @@
 ---
-title: [Q2722] 跨子域会话共享的 Domain 收敛
+title: "[Q2722] 跨子域会话共享的 Domain 收敛"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2722 · 跨子域会话共享的 Domain 收敛
 
-> 难度：★★★☆ | 标签：Cookie, 会话， 安全
+> 难度：★★★☆ | 标签：Cookie, 会话，安全
 
 **问**：多个子域应用要共享登录态，Cookie 的 Domain 怎么配才不引火烧身？
 

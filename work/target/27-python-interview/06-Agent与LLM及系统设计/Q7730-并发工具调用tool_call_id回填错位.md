@@ -1,9 +1,10 @@
 ---
-title: [Q7730] 并发工具调用回填错位：tool_call_id 对不上，模型答非所问
+title: "[Q7730] 并发工具调用回填错位：tool_call_id 对不上，模型答非所问"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q7730 · 并发工具调用回填错位：tool_call_id 对不上，模型答非所问

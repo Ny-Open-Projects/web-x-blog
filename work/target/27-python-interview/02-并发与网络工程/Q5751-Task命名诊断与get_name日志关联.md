@@ -1,5 +1,5 @@
 ---
-title: [Q5751] asyncio Task 命名诊断：name=、get_name 与故障定位的日志关联
+title: "[Q5751] asyncio Task 命名诊断：name=、get_name 与故障定位的日志关联"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -69,9 +69,9 @@ asyncio.run(main())
 print("[rule ] 长生命周期任务一律 name= 命名; done 回调读 get_name()+exception() 关联业务; 阶段演进用 set_name")
 ```
 
-**追问一**：Task 名与 contextvars 的 trace_id 在「诊断标签体系」里怎么分工？为什么 trace_id 不能塞进 Task 名？ 分工：Task 名回答「**这个任务是谁**」（创建时的静态身份，主键+类型+序号），trace_id 回答「**这条链路经过哪里**」（跨任务、跨线程池、跨服务的动态传播链）。trace_id 不能进 Task 名的三个原因：①**传播断裂**：任务内部再 create_task 子任务时，子任务名不会自动带父名（name= 是显式参数），trace 链断；而 contextvars 的 Context 是**创建时快照继承**（子任务自动携带，Q387），传播零成本；②**多链路混淆**：一个任务可能处理多个逻辑链路（聚合任务），名字是单值容器塞不下；③**生命周期错位**：改名阶段演进（[4]）与 trace 常量是两个维度的变化，混在一个字符串里日志聚合两头受损。落地标签体系：Task name 承载身份进日志字段 `task_name`，contextvars 承载 trace_id 进 `trace_id`，metrics 标签用 task name 前缀聚合（注意基数控制，前缀聚合而非全名聚合，订单号级别的标签会把 Prometheus 打爆，只对错误率这类低基数指标用全名）。create_task 封装层同时做三件事：强制 name、挂 done 回调、拷贝 context（create_task 默认继承当前 context，封装里显式 ensure_future 语义一致）。
+**追问一**：Task 名与 contextvars 的 trace_id 在「诊断标签体系」里怎么分工？为什么 trace_id 不能塞进 Task 名？分工：Task 名回答「**这个任务是谁**」（创建时的静态身份，主键+类型+序号），trace_id 回答「**这条链路经过哪里**」（跨任务、跨线程池、跨服务的动态传播链）。trace_id 不能进 Task 名的三个原因：①**传播断裂**：任务内部再 create_task 子任务时，子任务名不会自动带父名（name= 是显式参数），trace 链断；而 contextvars 的 Context 是**创建时快照继承**（子任务自动携带，Q387），传播零成本；②**多链路混淆**：一个任务可能处理多个逻辑链路（聚合任务），名字是单值容器塞不下；③**生命周期错位**：改名阶段演进（[4]）与 trace 常量是两个维度的变化，混在一个字符串里日志聚合两头受损。落地标签体系：Task name 承载身份进日志字段 `task_name`，contextvars 承载 trace_id 进 `trace_id`，metrics 标签用 task name 前缀聚合（注意基数控制，前缀聚合而非全名聚合，订单号级别的标签会把 Prometheus 打爆，只对错误率这类低基数指标用全名）。create_task 封装层同时做三件事：强制 name、挂 done 回调、拷贝 context（create_task 默认继承当前 context，封装里显式 ensure_future 语义一致）。
 
-**追问二**：怎么写一个「任务巡检器」，定期输出按名前缀聚合的任务画像（数量/最长运行/堆积告警）？实现要点与误报治理？ 骨架：①**采集**：`asyncio.all_tasks()` 返回当前仍在运行的任务集合（含当前巡检任务自己，要排除），每任务取 `get_name()`、`get_coro()` 的起始行、`get_stack()` 深度；②**聚合**：按 name 的类型前缀（约定取 `-` 前第一段或显式 type 字段）分组：count、max_age（任务创建时间怎么拿？Task 没有暴露创建时间戳，用自定义封装在创建时记录 `time.monotonic()` 存进 task 属性 `task.start_ts = ...`，或 Task 子类）；③**告警规则**：某前缀 count 超阈值（任务堆积）、max_age 超 SLA(任务卡死)、连续 N 轮出现「同一主键的任务」（同一订单被重复派发，命名唯一性纪律的副作用检测）；④**输出**：日志行（结构化 JSON）+ 可选暴露到 metrics。误报治理：巡检器自己要被排除（current_task 过滤）、done 但未回收的任务会短暂出现在 all_tasks(加状态过滤 `not t.done()`)、await 挂起在 sleep 的健康任务别误判卡死（卡死判定要「超 SLA 的运行时长」而不是「处于 SUSPENDED」，协程本来就是挂起态）。巡检器的安全红线：巡检只读不杀（发现堆积告警给人处理，自动 cancel 任务是另一套带灰度的运维动作，与 Q5603 的速率治理联动）。
+**追问二**：怎么写一个「任务巡检器」，定期输出按名前缀聚合的任务画像（数量/最长运行/堆积告警）？实现要点与误报治理？骨架：①**采集**：`asyncio.all_tasks()` 返回当前仍在运行的任务集合（含当前巡检任务自己，要排除），每任务取 `get_name()`、`get_coro()` 的起始行、`get_stack()` 深度；②**聚合**：按 name 的类型前缀（约定取 `-` 前第一段或显式 type 字段）分组：count、max_age（任务创建时间怎么拿？Task 没有暴露创建时间戳，用自定义封装在创建时记录 `time.monotonic()` 存进 task 属性 `task.start_ts = ...`，或 Task 子类）；③**告警规则**：某前缀 count 超阈值（任务堆积）、max_age 超 SLA(任务卡死)、连续 N 轮出现「同一主键的任务」（同一订单被重复派发，命名唯一性纪律的副作用检测）；④**输出**：日志行（结构化 JSON）+ 可选暴露到 metrics。误报治理：巡检器自己要被排除（current_task 过滤）、done 但未回收的任务会短暂出现在 all_tasks(加状态过滤 `not t.done()`)、await 挂起在 sleep 的健康任务别误判卡死（卡死判定要「超 SLA 的运行时长」而不是「处于 SUSPENDED」，协程本来就是挂起态）。巡检器的安全红线：巡检只读不杀（发现堆积告警给人处理，自动 cancel 任务是另一套带灰度的运维动作，与 Q5603 的速率治理联动）。
 
 ## 背诵要点
 - 默认名 Task-N 无业务含义；三件套：create_task(name=) 创建期命名、get_name()/current_task().get_name() 诊断读取、set_name() 阶段演进改名。

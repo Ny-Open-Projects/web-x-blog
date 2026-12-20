@@ -1,5 +1,5 @@
 ---
-title: [Q6724] index-only scan 为什么会偷偷回表：visibility map 的账
+title: "[Q6724] index-only scan 为什么会偷偷回表：visibility map 的账"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

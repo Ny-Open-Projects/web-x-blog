@@ -1,5 +1,5 @@
 ---
-title: [Q7211] factorize 编码跨批次漂移：模型特征错位
+title: "[Q7211] factorize 编码跨批次漂移：模型特征错位"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

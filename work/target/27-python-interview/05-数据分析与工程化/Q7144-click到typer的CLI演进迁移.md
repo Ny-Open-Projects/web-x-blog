@@ -1,5 +1,5 @@
 ---
-title: [Q7144] CLI 框架演进：click 到 typer 迁移
+title: "[Q7144] CLI 框架演进：click 到 typer 迁移"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

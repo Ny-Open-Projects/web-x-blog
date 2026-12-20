@@ -1,5 +1,5 @@
 ---
-title: [Q7728] 空字符串的 embedding：零向量让相似度变成 NaN
+title: "[Q7728] 空字符串的 embedding：零向量让相似度变成 NaN"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

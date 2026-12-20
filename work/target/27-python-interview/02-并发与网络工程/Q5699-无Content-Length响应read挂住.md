@@ -1,5 +1,5 @@
 ---
-title: [Q5699] 响应没有 Content-Length：read() 要等到连接关闭
+title: "[Q5699] 响应没有 Content-Length：read() 要等到连接关闭"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -66,9 +66,9 @@ print("[2] 服务端保持连接（无长度无 chunked）:", fetch(1.0))
 print("[3] keep-alive 下无边界 = 客户端只能等到超时")
 ```
 
-**追问一**：`Content-Length` 写错会怎样？ 写大了，客户端会一直等剩余的字节（超时或连接关闭才结束）；写小了，客户端读完 N 字节就把剩余数据当成**下一个响应**（响应走私/缓存投毒）。所以长度必须按 `bytes` 精确计算，不能按 `len(str)`（中文一个字 3 字节）。流式场景不要「先估算再改」，一旦头发出就不能改长度。
+**追问一**：`Content-Length` 写错会怎样？写大了，客户端会一直等剩余的字节（超时或连接关闭才结束）；写小了，客户端读完 N 字节就把剩余数据当成**下一个响应**（响应走私/缓存投毒）。所以长度必须按 `bytes` 精确计算，不能按 `len(str)`（中文一个字 3 字节）。流式场景不要「先估算再改」，一旦头发出就不能改长度。
 
-**追问二**：chunked 就一定安全吗？ 不是。chunked 的块长度是十六进制且允许扩展字段，解析器实现不一致会导致「请求/响应拆分」；代理同时看到 `Content-Length` 与 `Transfer-Encoding` 时如果选择不同，就会产生走私。规范要求 `Transfer-Encoding` 出现时忽略 `Content-Length`，并且发送端不应同时发两者。另外 HTTP/2 没有 chunked(用 DATA 帧 + END_STREAM)，所以把 HTTP/1.1 的边界假设搬到 HTTP/2 会得出错误结论。
+**追问二**：chunked 就一定安全吗？不是。chunked 的块长度是十六进制且允许扩展字段，解析器实现不一致会导致「请求/响应拆分」；代理同时看到 `Content-Length` 与 `Transfer-Encoding` 时如果选择不同，就会产生走私。规范要求 `Transfer-Encoding` 出现时忽略 `Content-Length`，并且发送端不应同时发两者。另外 HTTP/2 没有 chunked(用 DATA 帧 + END_STREAM)，所以把 HTTP/1.1 的边界假设搬到 HTTP/2 会得出错误结论。
 
 ## 背诵要点
 - HTTP/1.1 消息边界优先级：chunked > `Content-Length` > 连接关闭（keep-alive 下最后一种会让 `read()` 挂住）。

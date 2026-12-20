@@ -1,5 +1,5 @@
 ---
-title: [Q7194] coverage 并发多进程与 xdist 覆盖率丢失复盘
+title: "[Q7194] coverage 并发多进程与 xdist 覆盖率丢失复盘"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

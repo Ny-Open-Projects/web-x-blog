@@ -1,5 +1,5 @@
 ---
-title: [Q720] field_validator 的 mode 与校验信息
+title: "[Q720] field_validator 的 mode 与校验信息"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

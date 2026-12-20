@@ -1,5 +1,5 @@
 ---
-title: [Q2636] Path.is_relative_to 与 commonpath:路径包含判定
+title: "[Q2636] Path.is_relative_to 与 commonpath:路径包含判定"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

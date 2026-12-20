@@ -1,5 +1,5 @@
 ---
-title: [Q1047] reindex 时间对齐与 ffill
+title: "[Q1047] reindex 时间对齐与 ffill"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -37,8 +37,8 @@ else:
 ```
 
 **追问**：
-- 追问 1:ffill 的边界是什么？ 第一个值之前仍是 NaN,后向填充要 bfill,双向填充需明确业务含义。
-- 追问 2:reindex 报「不能填充非单调索引」怎么办？ 先 sort_index 再 reindex,method 参数要求原索引有序。
+- 追问 1:ffill 的边界是什么？第一个值之前仍是 NaN,后向填充要 bfill,双向填充需明确业务含义。
+- 追问 2:reindex 报「不能填充非单调索引」怎么办？先 sort_index 再 reindex,method 参数要求原索引有序。
 
 ```mermaid
 flowchart TD

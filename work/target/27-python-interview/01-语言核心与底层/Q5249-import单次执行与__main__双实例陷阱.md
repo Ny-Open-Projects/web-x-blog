@@ -1,5 +1,5 @@
 ---
-title: [Q5249] import 单次执行语义：sys.modules 缓存、__main__ 双实例与副作用顺序
+title: "[Q5249] import 单次执行语义：sys.modules 缓存、__main__ 双实例与副作用顺序"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -71,7 +71,7 @@ else:
     print(f"    [exec] 本文件模块体以 __name__={__name__} 再执行, EXEC_STAMP={EXEC_STAMP} 是全新实例")
 ```
 
-**追问一**：为什么「同名不同路径导入两次」在包结构重构时高发？如何系统性排查与预防？ 机制：`sys.modules` 的 key 是**导入时使用的完整模块名**。项目里 `utils/http.py` 既被 `from utils.http import client`（注册为 `utils.http`）引用，又有脚本 `sys.path` 指向 `utils/` 目录后 `import http`（注册为 `http`），同一文件两个 key、两个模块对象、两份模块级状态。重构高发原因：目录层级变动（包前缀增减）、`sys.path` 手工注入、打包工具把顶层目录也放进路径。排查手段：①探针断言，关键模块顶部 `assert globals().get("_LOADED") is None` 或用注册表长度断言，单元测试里跑一次全模块 import 扫描比对注册表计数；②`sys.modules` 快照对比：同文件路径出现多个 key 即违规（按 `module.__file__` 归并检查）；③lint 层禁止 `sys.path.append` 的散落使用（统一到入口/打包配置）。预防性架构：**一个文件只允许一个导入路径**（包结构自洽 + 不手改 path），入口薄壳化，全局可变状态集中到单一模块并由唯一名字可达，这三条同时消灭双实例与 `__main__` 翻倍。
+**追问一**：为什么「同名不同路径导入两次」在包结构重构时高发？如何系统性排查与预防？机制：`sys.modules` 的 key 是**导入时使用的完整模块名**。项目里 `utils/http.py` 既被 `from utils.http import client`（注册为 `utils.http`）引用，又有脚本 `sys.path` 指向 `utils/` 目录后 `import http`（注册为 `http`），同一文件两个 key、两个模块对象、两份模块级状态。重构高发原因：目录层级变动（包前缀增减）、`sys.path` 手工注入、打包工具把顶层目录也放进路径。排查手段：①探针断言，关键模块顶部 `assert globals().get("_LOADED") is None` 或用注册表长度断言，单元测试里跑一次全模块 import 扫描比对注册表计数；②`sys.modules` 快照对比：同文件路径出现多个 key 即违规（按 `module.__file__` 归并检查）；③lint 层禁止 `sys.path.append` 的散落使用（统一到入口/打包配置）。预防性架构：**一个文件只允许一个导入路径**（包结构自洽 + 不手改 path），入口薄壳化，全局可变状态集中到单一模块并由唯一名字可达，这三条同时消灭双实例与 `__main__` 翻倍。
 
 **追问二**：`importlib.reload` 的「旧名字残留」具体指什么？为什么生产环境用 reload 做热更新是危险操作？ reload 在**原模块对象的同一命名空间**里重新执行模块体：执行到的赋值会更新/重建对应名字，但模块体没写的旧名字**原样留在命名空间里**：比如旧版模块有 `legacy_hook`、新版代码删掉了它，reload 后 `mod.legacy_hook` 仍然存在且指向旧对象；同样，模块级缓存 dict reload 后被重置为空（模块体重新初始化），而**其他模块持有的旧对象引用不受影响**（它们连着的是对象不是名字），于是出现「一半调用方用新代码、一半引用旧对象」的混合态。生产热更新的真实风险：①无原子性，reload 过程中并发请求看到半新半旧；②模块间依赖不级联，reload(mod) 不会 reload 依赖它的模块（要自建依赖图逆序 reload，复杂且易漏）；③资源泄漏，旧版类实例、线程、连接池仍被引用活着。正解：配置级热更新用「构建新配置对象 + 原子替换引用」（Q1603），代码级更新走进程重启 + 排空（Q2905），reload 只属于开发期 REPL/调试场景。
 

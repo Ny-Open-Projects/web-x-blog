@@ -1,5 +1,5 @@
 ---
-title: [Q577] C 扩展与释放 GIL:ctypes 实验
+title: "[Q577] C 扩展与释放 GIL:ctypes 实验"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

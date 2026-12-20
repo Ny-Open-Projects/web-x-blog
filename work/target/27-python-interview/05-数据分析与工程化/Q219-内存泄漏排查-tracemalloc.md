@@ -1,5 +1,5 @@
 ---
-title: [Q219] 内存泄漏排查：tracemalloc
+title: "[Q219] 内存泄漏排查：tracemalloc"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

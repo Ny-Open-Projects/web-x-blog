@@ -1,5 +1,5 @@
 ---
-title: [Q593] 背压 backpressure:有界队列的限速本质
+title: "[Q593] 背压 backpressure:有界队列的限速本质"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

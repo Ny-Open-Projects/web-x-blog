@@ -1,5 +1,5 @@
 ---
-title: [Q7629] 构建期与运行时 Pydantic 版本不一致导致结构化输出校验全挂的事故复盘
+title: "[Q7629] 构建期与运行时 Pydantic 版本不一致导致结构化输出校验全挂的事故复盘"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

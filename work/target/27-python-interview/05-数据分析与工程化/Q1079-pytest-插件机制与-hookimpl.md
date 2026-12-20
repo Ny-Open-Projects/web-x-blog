@@ -1,5 +1,5 @@
 ---
-title: [Q1079] pytest 插件机制与 hookimpl
+title: "[Q1079] pytest 插件机制与 hookimpl"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -60,8 +60,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:两个插件都实现同一钩子，顺序谁定？ 注册顺序加 hookimpl 的 tryfirst/trylast 调整，`hookwrapper` 还能包裹原实现。
-- 追问 2:conftest.py 本质上是什么？ 一个按目录自动注册的本地插件，pytest 收集时沿目录向上查找并依次装载。
+- 追问 1:两个插件都实现同一钩子，顺序谁定？注册顺序加 hookimpl 的 tryfirst/trylast 调整，`hookwrapper` 还能包裹原实现。
+- 追问 2:conftest.py 本质上是什么？一个按目录自动注册的本地插件，pytest 收集时沿目录向上查找并依次装载。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7580] Prompt 前缀缓存失效成本暴涨事故复盘
+title: "[Q7580] Prompt 前缀缓存失效成本暴涨事故复盘"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

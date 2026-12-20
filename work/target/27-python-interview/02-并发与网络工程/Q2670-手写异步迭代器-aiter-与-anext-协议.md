@@ -1,5 +1,5 @@
 ---
-title: [Q2670] 手写异步迭代器：__aiter__ 与 __anext__ 协议
+title: "[Q2670] 手写异步迭代器：__aiter__ 与 __anext__ 协议"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2670 · 手写异步迭代器：__aiter__ 与 __anext__ 协议
 
-> 难度：★★ | 标签：异步迭代器， 协议， async for
+> 难度：★★ | 标签：异步迭代器，协议， async for
 
 **问**：async for 背后的协议是什么？和异步生成器什么关系？
 

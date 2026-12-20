@@ -1,5 +1,5 @@
 ---
-title: [Q1359] Session ID 的生成强度与比较方式
+title: "[Q1359] Session ID 的生成强度与比较方式"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1359 · Session ID 的生成强度与比较方式
 
-> 难度：★★ | 标签：会话安全， 密码学
+> 难度：★★ | 标签：会话安全，密码学
 
 **问**：Session ID 用 `random` 生成行不行？比较两个 SID 用 `==` 有什么问题？
 

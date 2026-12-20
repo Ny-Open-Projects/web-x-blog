@@ -1,5 +1,5 @@
 ---
-title: [Q597] 阻塞库混入协程：run_in_executor 的正确姿势
+title: "[Q597] 阻塞库混入协程：run_in_executor 的正确姿势"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q597 · 阻塞库混入协程：run_in_executor 的正确姿势
 
-> 难度：★★★☆ | 标签：run_in_executor, 阻塞， 混合栈
+> 难度：★★★☆ | 标签：run_in_executor, 阻塞，混合栈
 
 **问**：手头只有一个同步 SDK(阻塞 50ms),在 async 服务里直接调用会怎样？怎么改造成本最低？
 

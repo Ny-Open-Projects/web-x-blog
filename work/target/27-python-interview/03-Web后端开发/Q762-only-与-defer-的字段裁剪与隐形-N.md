@@ -1,5 +1,5 @@
 ---
-title: [Q762] only 与 defer 的字段裁剪与隐形 N+1
+title: "[Q762] only 与 defer 的字段裁剪与隐形 N+1"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

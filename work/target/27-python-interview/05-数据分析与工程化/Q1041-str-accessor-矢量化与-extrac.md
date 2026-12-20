@@ -1,5 +1,5 @@
 ---
-title: [Q1041] str accessor 矢量化与 extract 正则
+title: "[Q1041] str accessor 矢量化与 extract 正则"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -40,7 +40,7 @@ else:
 
 **追问**：
 - 追问 1:str.extract 想返回一列而不是 DataFrame? `expand=False`,只有一个捕获组时返回 Series。
-- 追问 2:str 方法比 Python 循环一定快吗？ 矢量化省了索引对齐成本通常更快，但复杂正则可能退化为逐行执行，瓶颈在 regex 本身。
+- 追问 2:str 方法比 Python 循环一定快吗？矢量化省了索引对齐成本通常更快，但复杂正则可能退化为逐行执行，瓶颈在 regex 本身。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5566] sys.setswitchinterval 与 GIL 切换间隔的竞态窗口
+title: "[Q5566] sys.setswitchinterval 与 GIL 切换间隔的竞态窗口"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

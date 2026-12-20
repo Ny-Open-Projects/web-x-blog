@@ -1,5 +1,5 @@
 ---
-title: [Q6718] COUNT(*) 的代价与近似计数
+title: "[Q6718] COUNT(*) 的代价与近似计数"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

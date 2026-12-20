@@ -1,5 +1,5 @@
 ---
-title: [Q6121] X-Forwarded-For 解析原理与信任边界
+title: "[Q6121] X-Forwarded-For 解析原理与信任边界"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6121 · X-Forwarded-For 解析原理与信任边界
 
-> 难度：★★★★☆ | 标签：原理深挖， 安全， 反向代理
+> 难度：★★★★☆ | 标签：原理深挖，安全，反向代理
 
 **问**：`X-Forwarded-For` 为什么「客户端可以随便写」？取第一个 IP 和最后一个 IP 分别错在哪？「信任代理跳数」该怎么数？`X-Real-IP` 与标准 `Forwarded` 头（RFC 7239）解决了什么？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6209] get_user_model：字符串引用与注册表时序
+title: "[Q6209] get_user_model：字符串引用与注册表时序"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -59,9 +59,9 @@ print("[2] ready 后 get_user_model():", get_user_model())
 print("[3] 字符串引用的意义: 配置层只存 'users.Member'，解析延迟到 apps.ready，避免模块级循环导入")
 ```
 
-**追问一**：为什么模型定义里不能用 `get_user_model()` 作为外键目标？ 模型类体在 **registry 构建期**执行，此时 apps.ready=False，`get_user_model()` 直接抛异常；即使侥幸通过，直接引用具体类也会把模型关系焊死在某个实现上，破坏 AUTH_USER_MODEL 的可替换性。字符串形态 `ForeignKey(settings.AUTH_USER_MODEL, ...)` 让 Django 在模型加载/迁移阶段做延迟绑定，同时保持可替换契约。同类规则适用于 `OneToOneField`（如 Profile 关联用户）与迁移文件中的引用。
+**追问一**：为什么模型定义里不能用 `get_user_model()` 作为外键目标？模型类体在 **registry 构建期**执行，此时 apps.ready=False，`get_user_model()` 直接抛异常；即使侥幸通过，直接引用具体类也会把模型关系焊死在某个实现上，破坏 AUTH_USER_MODEL 的可替换性。字符串形态 `ForeignKey(settings.AUTH_USER_MODEL, ...)` 让 Django 在模型加载/迁移阶段做延迟绑定，同时保持可替换契约。同类规则适用于 `OneToOneField`（如 Profile 关联用户）与迁移文件中的引用。
 
-**追问二**：`get_user_model()` 能不能在模块级缓存？测试里会发生什么？ 能编译通过但会埋雷：模块 import 发生在 registry 就绪之后时，缓存的是当时的模型类；测试若用 `override_settings(AUTH_USER_MODEL=...)` 换测试用户模型，模块级缓存仍指向生产模型，外键校验、权限判断全部指向错误表，测试可能出现「通过但生产路径错」或直接迁移报错。正确姿势：每次调用 `get_user_model()`（它内部是字典查找，开销极低），或缓存进 request/task 生命周期。这也是「延迟解析 + 不缓存解析结果」在 Django 配置体系里的通用纪律。
+**追问二**：`get_user_model()` 能不能在模块级缓存？测试里会发生什么？能编译通过但会埋雷：模块 import 发生在 registry 就绪之后时，缓存的是当时的模型类；测试若用 `override_settings(AUTH_USER_MODEL=...)` 换测试用户模型，模块级缓存仍指向生产模型，外键校验、权限判断全部指向错误表，测试可能出现「通过但生产路径错」或直接迁移报错。正确姿势：每次调用 `get_user_model()`（它内部是字典查找，开销极低），或缓存进 request/task 生命周期。这也是「延迟解析 + 不缓存解析结果」在 Django 配置体系里的通用纪律。
 
 ## 背诵要点
 - AUTH_USER_MODEL 字符串引用把解析延迟到 registry 就绪；`get_user_model()` 在 django.setup 完成前调用必抛 AppRegistryNotReady。

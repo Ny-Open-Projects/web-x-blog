@@ -1,5 +1,5 @@
 ---
-title: [Q5056] memoryview 零拷贝与 bytes/bytearray 拼接的成本工程
+title: "[Q5056] memoryview 零拷贝与 bytes/bytearray 拼接的成本工程"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5056 · memoryview 零拷贝与 bytes/bytearray 拼接的成本工程
 
-> 难度：★★★★ | 标签：memoryview, bytearray, bytes, 拷贝， 成本工程
+> 难度：★★★★ | 标签：memoryview, bytearray, bytes, 拷贝，成本工程
 
 **问**：二进制协议解析模块把收到的包逐个 `data = data + chunk` 拼接，吞吐上不去。bytes 拼接的真实成本是什么？bytearray、join、memoryview 各适合什么场景？「零拷贝」省的到底是哪一次拷贝？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q806] 大表上的 Django 迁移策略
+title: "[Q806] 大表上的 Django 迁移策略"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q806 · 大表上的 Django 迁移策略
 
-> 难度：★★★★ | 标签：Django, 迁移， 在线 DDL
+> 难度：★★★★ | 标签：Django, 迁移，在线 DDL
 
 **问**：给亿级订单表加一列，Django migrate 直接跑会发生什么？正确流程是什么？
 

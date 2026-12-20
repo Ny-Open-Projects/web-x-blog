@@ -1,5 +1,5 @@
 ---
-title: [Q6173] root_path 缺失导致子路径代理下重定向与 OpenAPI 错位
+title: "[Q6173] root_path 缺失导致子路径代理下重定向与 OpenAPI 错位"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

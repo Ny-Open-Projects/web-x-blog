@@ -1,5 +1,5 @@
 ---
-title: [Q1549] pairwise 与滑动窗口：相邻差分的实现与版本兼容
+title: "[Q1549] pairwise 与滑动窗口：相邻差分的实现与版本兼容"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1549 · pairwise 与滑动窗口：相邻差分的实现与版本兼容
 
-> 难度：★★★★☆ | 标签：itertools, 滑动窗口， 版本兼容
+> 难度：★★★★☆ | 标签：itertools, 滑动窗口，版本兼容
 
 **问**：3.9 还没有 itertools.pairwise,怎么优雅实现相邻对与滑动窗口？窗口生成有哪些工程用法？
 

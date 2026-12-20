@@ -1,12 +1,12 @@
 ---
-title: [Q1684] 脏检查与 flush 时机： 属性快照
+title: "[Q1684] 脏检查与 flush 时机：属性快照"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1684 · 脏检查与 flush 时机： 属性快照
+### Q1684 · 脏检查与 flush 时机：属性快照
 
 > 难度：★★★★ | 标签：ORM, Session
 

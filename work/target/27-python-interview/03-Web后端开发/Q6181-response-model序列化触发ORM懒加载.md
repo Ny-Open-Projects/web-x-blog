@@ -1,5 +1,5 @@
 ---
-title: [Q6181] response_model 是白名单，但序列化会触发 ORM 懒加载
+title: "[Q6181] response_model 是白名单，但序列化会触发 ORM 懒加载"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -74,7 +74,7 @@ print("[4] response_model 是出口白名单，未声明字段丢弃:",
       {k: v for k, v in dropped.items() if k in ("id", "author")})
 ```
 
-**追问一**：为什么 `jsonable_encoder` 或「先 `model_dump` 再过滤」也救不了？ 它们同样要访问属性，只是把查询挪到另一个函数里。真正的解法是让**加载策略**和**序列化模型**对齐：模型里出现的每个关系，查询里都要有对应的 eager load。做不到就说明模型声明得比查询能力强，模型该收窄。
+**追问一**：为什么 `jsonable_encoder` 或「先 `model_dump` 再过滤」也救不了？它们同样要访问属性，只是把查询挪到另一个函数里。真正的解法是让**加载策略**和**序列化模型**对齐：模型里出现的每个关系，查询里都要有对应的 eager load。做不到就说明模型声明得比查询能力强，模型该收窄。
 
 **追问二**：一对多用 `joinedload` 会有什么副作用？ join 会把父行按子行数放大，10 个父 × 100 个子 = 1000 行传输与去重成本，还可能因为 `LIMIT` 与 join 组合而截断错误的行。一对多优先 `selectinload`（先查父、再 `IN` 查子）；一对一/多对一才用 join。
 

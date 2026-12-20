@@ -1,5 +1,5 @@
 ---
-title: [Q7221] yield fixture 的 teardown 抛错：真实失败被吞掉了
+title: "[Q7221] yield fixture 的 teardown 抛错：真实失败被吞掉了"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

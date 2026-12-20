@@ -1,5 +1,5 @@
 ---
-title: [Q1294] except as 的隐式 del:名称在块外消失
+title: "[Q1294] except as 的隐式 del:名称在块外消失"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1294 · except as 的隐式 del:名称在块外消失
 
-> 难度：★★☆☆☆ | 标签：异常， 作用域， 疑难杂症
+> 难度：★★☆☆☆ | 标签：异常，作用域，疑难杂症
 
 **问**：`except ValueError as e:` 结束后 e 还能用吗？为什么 Python 要故意删掉它？
 

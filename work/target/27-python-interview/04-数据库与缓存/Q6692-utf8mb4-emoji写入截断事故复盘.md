@@ -1,5 +1,5 @@
 ---
-title: [Q6692] utf8 与 utf8mb4：emoji 写入被截断事故复盘
+title: "[Q6692] utf8 与 utf8mb4：emoji 写入被截断事故复盘"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -12,7 +12,7 @@ type: 面试题
 
 基线：MySQL 5.7/8.0（5.7 默认 latin1/utf8，8.0 默认 utf8mb4）；PyMySQL / SQLAlchemy 2.0。
 
-**问**：用户昵称里带 emoji，写入后变成 `?` 或被截断，甚至触发 `Incorrect string value` 报错。为什么 MySQL 的 「utf8」 存不了 emoji？上线前的校验为什么没拦住？这类问题怎么一次性根治？
+**问**：用户昵称里带 emoji，写入后变成 `?` 或被截断，甚至触发 `Incorrect string value` 报错。为什么 MySQL 的 「utf8」存不了 emoji？上线前的校验为什么没拦住？这类问题怎么一次性根治？
 
 **答**：
 - **结论**：MySQL 的 `utf8` 是历史遗留的**残缺实现**，最长只支持 3 字节，而 emoji 是 4 字节 UTF-8 序列。要存 emoji/生僻字/部分 CJK 扩展必须用 `utf8mb4`。截断 vs 报错误决于 `sql_mode`：严格模式（8.0 默认）报错，宽松模式静默截断成 `?`，后者更危险，因为坏数据已经入库。

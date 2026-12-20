@@ -1,5 +1,5 @@
 ---
-title: [Q5172] __mro_entries__ 与非类型基类的真实替换
+title: "[Q5172] __mro_entries__ 与非类型基类的真实替换"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

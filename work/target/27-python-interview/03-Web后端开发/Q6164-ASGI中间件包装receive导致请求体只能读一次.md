@@ -1,5 +1,5 @@
 ---
-title: [Q6164] ASGI 中间件包装 receive 导致请求体只能读一次
+title: "[Q6164] ASGI 中间件包装 receive 导致请求体只能读一次"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

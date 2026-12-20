@@ -1,5 +1,5 @@
 ---
-title: [Q598] 跨线程投递协程：run_coroutine_threadsafe
+title: "[Q598] 跨线程投递协程：run_coroutine_threadsafe"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q598 · 跨线程投递协程：run_coroutine_threadsafe
 
-> 难度：★★★★ | 标签：asyncio, 线程混用， 线程安全
+> 难度：★★★★ | 标签：asyncio, 线程混用，线程安全
 
 **问**：一个普通线程拿到了计算结果，怎么安全地交给 asyncio 侧处理并拿到返回值？
 

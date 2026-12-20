@@ -1,5 +1,5 @@
 ---
-title: [Q5725] UDP connect 的对端过滤语义：固定对端与错误回传
+title: "[Q5725] UDP connect 的对端过滤语义：固定对端与错误回传"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -67,9 +67,9 @@ for s in (srv1, srv2, cli):
 print("[4] 结论: connect = 声明唯一对端, 换来内核过滤 + 错误回传; 服务端(收多源)不要 connect")
 ```
 
-**追问一**：connect 的过滤能防住真正的 UDP 源地址伪造攻击吗？ 防住的是**本机/同一地址空间的低级伪造**（内核按五元组核对来源），防不住**网络层的完全伪造**：攻击者能伪造五元组全部四个字段（源 IP:端口 + 目的 IP:端口都在允许范围内）时，内核无从分辨，UDP 没有序号和 ACK，无法像 TCP 那样靠握手随机数抬高伪造门槛。所以 UDP 协议的防伪造靠**应用层凭证**：DNS 的随机 16 位事务 ID(增加盲注难度)、DNSSEC 签名、QUIC 的 connection ID + AEAD 加密。connect 是「零成本的第一道闸」，不是安全边界本身。
+**追问一**：connect 的过滤能防住真正的 UDP 源地址伪造攻击吗？防住的是**本机/同一地址空间的低级伪造**（内核按五元组核对来源），防不住**网络层的完全伪造**：攻击者能伪造五元组全部四个字段（源 IP:端口 + 目的 IP:端口都在允许范围内）时，内核无从分辨，UDP 没有序号和 ACK，无法像 TCP 那样靠握手随机数抬高伪造门槛。所以 UDP 协议的防伪造靠**应用层凭证**：DNS 的随机 16 位事务 ID(增加盲注难度)、DNSSEC 签名、QUIC 的 connection ID + AEAD 加密。connect 是「零成本的第一道闸」，不是安全边界本身。
 
-**追问二**：为什么未 connect 的 UDP socket 收不到 ICMP 端口不可达？ 在 BSD/macOS 上是关联性缺失：内核收到 ICMP 错误时，要靠**完整五元组**把错误映射回某个 socket；未 connect 的 socket 没有固定对端，内核无法确定「这个 ICMP 是发给哪个未来 recvfrom 的」，错误被丢弃，应用表现为 `recvfrom` 永久阻塞（无超时就是挂死，Q5642 的无 timeout 同族）。connect 建立了五元组绑定后，映射成为可能，错误才有机会在下一个 recv 上以 ECONNREFUSED 浮出。Linux 不同：udp(7) 写明未 connect 的 socket 同样会收到致命错误（RFC 1122 的要求），这个现象有平台差异；别依赖「未 connect 就一定收不到」，UDP 探活一律 connect + 设超时。这也解释了为什么 UDP 探活代码必须 connect + 设超时双保险：ICMP 可能被网络设备吞掉（对端 NAT 后），超时才是最终兜底。
+**追问二**：为什么未 connect 的 UDP socket 收不到 ICMP 端口不可达？在 BSD/macOS 上是关联性缺失：内核收到 ICMP 错误时，要靠**完整五元组**把错误映射回某个 socket；未 connect 的 socket 没有固定对端，内核无法确定「这个 ICMP 是发给哪个未来 recvfrom 的」，错误被丢弃，应用表现为 `recvfrom` 永久阻塞（无超时就是挂死，Q5642 的无 timeout 同族）。connect 建立了五元组绑定后，映射成为可能，错误才有机会在下一个 recv 上以 ECONNREFUSED 浮出。Linux 不同：udp(7) 写明未 connect 的 socket 同样会收到致命错误（RFC 1122 的要求），这个现象有平台差异；别依赖「未 connect 就一定收不到」，UDP 探活一律 connect + 设超时。这也解释了为什么 UDP 探活代码必须 connect + 设超时双保险：ICMP 可能被网络设备吞掉（对端 NAT 后），超时才是最终兜底。
 
 ## 背诵要点
 - UDP connect 不发包，只在内核记五元组：send 免地址、入站按五元组过滤、ICMP 错误可回传 ECONNREFUSED。

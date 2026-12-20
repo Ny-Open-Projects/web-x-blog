@@ -1,5 +1,5 @@
 ---
-title: [Q7710] 流式 tool_calls 的 arguments 增量拼接
+title: "[Q7710] 流式 tool_calls 的 arguments 增量拼接"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

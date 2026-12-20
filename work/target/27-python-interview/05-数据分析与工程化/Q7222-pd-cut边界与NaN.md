@@ -1,5 +1,5 @@
 ---
-title: [Q7222] pd.cut 的左开右闭：边界值和 NaN 去哪了
+title: "[Q7222] pd.cut 的左开右闭：边界值和 NaN 去哪了"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

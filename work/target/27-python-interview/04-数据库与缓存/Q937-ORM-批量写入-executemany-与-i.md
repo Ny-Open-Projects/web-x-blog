@@ -1,5 +1,5 @@
 ---
-title: [Q937] ORM 批量写入： executemany 与 insert().values 批量
+title: "[Q937] ORM 批量写入： executemany 与 insert().values 批量"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q7666] Agent 全链路 trace 留存与采样率成本账
+title: "[Q7666] Agent 全链路 trace 留存与采样率成本账"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5142] open 的 newline 参数与跨平台换行事故
+title: "[Q5142] open 的 newline 参数与跨平台换行事故"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

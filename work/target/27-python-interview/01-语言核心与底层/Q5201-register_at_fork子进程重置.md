@@ -1,5 +1,5 @@
 ---
-title: [Q5201] os.register_at_fork：fork 之后子进程必须重置什么
+title: "[Q5201] os.register_at_fork：fork 之后子进程必须重置什么"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -62,7 +62,7 @@ print("[parent] events:", events, "connections:", POOL.connections)
 print("[note] fork 只复制调用线程；其他线程持有的锁在子进程里可能永久锁死")
 ```
 
-**追问一**：为什么 `after_in_child` 里不能随便打日志？ 日志 handler 可能持有锁，而 fork 时锁的状态被复制；如果锁被「消失的线程」持有，子进程里 `logging.info` 会永久阻塞。回调里应该只做最小状态重置（把引用置空、把标志位复位），真正的重建延迟到第一次使用。`os.register_at_fork` 的回调本身也在「fork 后、exec 前」的脆弱窗口，不应做 IO。
+**追问一**：为什么 `after_in_child` 里不能随便打日志？日志 handler 可能持有锁，而 fork 时锁的状态被复制；如果锁被「消失的线程」持有，子进程里 `logging.info` 会永久阻塞。回调里应该只做最小状态重置（把引用置空、把标志位复位），真正的重建延迟到第一次使用。`os.register_at_fork` 的回调本身也在「fork 后、exec 前」的脆弱窗口，不应做 IO。
 
 **追问二**：`multiprocessing` 的 `spawn`/`forkserver` 能完全避免吗？ `spawn` 不 fork 当前进程，子进程重新 import 模块、重新初始化，天然没有锁继承问题，但启动慢、要求可 pickle；`forkserver` 由一个干净的单线程服务进程 fork，避免多线程 fork 的锁问题，是 Linux 上较稳的折中。代价是全局状态不共享、启动开销增加。新项目优先 `spawn`/`forkserver`，老项目用 `register_at_fork` 兜底。
 

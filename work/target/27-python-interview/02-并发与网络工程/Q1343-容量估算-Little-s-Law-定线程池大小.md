@@ -1,5 +1,5 @@
 ---
-title: [Q1343] 容量估算：Little's Law 定线程池大小
+title: "[Q1343] 容量估算：Little's Law 定线程池大小"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1343 · 容量估算：Little's Law 定线程池大小
 
-> 难度：★★★☆ | 标签：Little's Law, 容量规划， 线程池
+> 难度：★★★☆ | 标签：Little's Law, 容量规划，线程池
 
 **问**：QPS 100、平均耗时 10ms,线程池开多大？拍脑袋 100 行吗？公式是什么？
 

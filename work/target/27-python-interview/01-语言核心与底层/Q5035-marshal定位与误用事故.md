@@ -1,5 +1,5 @@
 ---
-title: [Q5035] marshal 的定位与误用事故：pyc 专用不是通用序列化
+title: "[Q5035] marshal 的定位与误用事故：pyc 专用不是通用序列化"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5035 · marshal 的定位与误用事故：pyc 专用不是通用序列化
 
-> 难度：★★★ | 标签：marshal, pyc, 序列化， 版本演进
+> 难度：★★★ | 标签：marshal, pyc, 序列化，版本演进
 
 **问**：标准库里的 `marshal` 是干什么的？它和 pickle、json 的边界在哪？为什么有人拿 marshal 做序列化后在升级 Python 时数据全废？
 

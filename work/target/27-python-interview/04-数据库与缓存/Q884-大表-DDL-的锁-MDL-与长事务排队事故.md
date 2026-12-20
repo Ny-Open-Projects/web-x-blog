@@ -1,5 +1,5 @@
 ---
-title: [Q884] 大表 DDL 的锁： MDL 与长事务排队事故
+title: "[Q884] 大表 DDL 的锁： MDL 与长事务排队事故"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

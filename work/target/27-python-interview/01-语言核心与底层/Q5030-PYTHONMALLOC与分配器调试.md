@@ -1,5 +1,5 @@
 ---
-title: [Q5030] PYTHONMALLOC 与 pymalloc：分配器调试的开关
+title: "[Q5030] PYTHONMALLOC 与 pymalloc：分配器调试的开关"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

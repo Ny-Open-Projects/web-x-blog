@@ -1,9 +1,10 @@
 ---
-title: [Q135] Django 模板与静态文件管理
+title: "[Q135] Django 模板与静态文件管理"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q135 · Django 模板与静态文件管理

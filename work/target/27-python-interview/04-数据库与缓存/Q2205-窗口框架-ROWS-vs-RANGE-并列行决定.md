@@ -1,5 +1,5 @@
 ---
-title: [Q2205] 窗口框架 ROWS vs RANGE: 并列行决定累计值
+title: "[Q2205] 窗口框架 ROWS vs RANGE: 并列行决定累计值"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -49,7 +49,7 @@ for day, rep, ra, rg in c.execute(sql2):
 
 **追问**：
 - 同一天内的累计想逐笔递增怎么办？ ORDER BY day, id 加二级排序列消掉并列，ROWS 与 RANGE 就一致了，这是最常用的兜底手法。
-- RANGE 的默认框架是什么？ 不写框架时默认 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW,所以「以为在逐行累计、其实并列行被合并」是高频事故。
+- RANGE 的默认框架是什么？不写框架时默认 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW,所以「以为在逐行累计、其实并列行被合并」是高频事故。
 
 ---
 

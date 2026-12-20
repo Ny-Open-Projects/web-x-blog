@@ -1,5 +1,5 @@
 ---
-title: [Q679] 序列化选型：JSON / msgpack / cbor / protobuf
+title: "[Q679] 序列化选型：JSON / msgpack / cbor / protobuf"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q679 · 序列化选型：JSON / msgpack / cbor / protobuf
 
-> 难度：★★★☆ | 标签：序列化， 选型， 性能
+> 难度：★★★☆ | 标签：序列化，选型，性能
 
 **问**：给内部服务间通信选序列化格式，你的决策树是什么？
 

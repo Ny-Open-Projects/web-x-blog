@@ -1,5 +1,5 @@
 ---
-title: [Q506] tracemalloc:内存分配追踪
+title: "[Q506] tracemalloc:内存分配追踪"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q506 · tracemalloc:内存分配追踪
 
-> 难度：★★★★ | 标签：内存， 调试
+> 难度：★★★★ | 标签：内存，调试
 
 **问**：RSS 涨了但对象不多，tracemalloc 能看到什么？快照对比怎么定位泄漏点？
 

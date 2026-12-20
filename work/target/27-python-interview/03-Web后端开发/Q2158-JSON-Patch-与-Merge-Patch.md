@@ -1,5 +1,5 @@
 ---
-title: [Q2158] JSON Patch 与 Merge Patch 的选型对比
+title: "[Q2158] JSON Patch 与 Merge Patch 的选型对比"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -100,6 +100,6 @@ print("要点: Merge Patch 表达我要的样子, JSON Patch 表达请执行这�
 ## 复盘追问
 
 - JSON Patch 的 test 失败该返回什么状态码？
-  提示： 整个补丁被拒绝，422 或 409 均可，关键是文档里写死并与前端约定
+  提示：整个补丁被拒绝，422 或 409 均可，关键是文档里写死并与前端约定
 - 两者能同时支持吗？
-  提示： 可以，按请求的 Content-Type 分发，注意各自独立的校验与错误语义
+  提示：可以，按请求的 Content-Type 分发，注意各自独立的校验与错误语义

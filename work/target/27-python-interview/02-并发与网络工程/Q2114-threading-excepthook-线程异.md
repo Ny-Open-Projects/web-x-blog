@@ -1,5 +1,5 @@
 ---
-title: [Q2114] threading.excepthook:线程异常的默认打印与钩子
+title: "[Q2114] threading.excepthook:线程异常的默认打印与钩子"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2114 · threading.excepthook:线程异常的默认打印与钩子
 
-> 难度：★★★ | 标签：excepthook, 线程异常， 崩溃埋点
+> 难度：★★★ | 标签：excepthook, 线程异常，崩溃埋点
 
 **问**：线程里抛了异常，主线程没 join 到任何报错，这个异常去哪了？怎么把它接住？
 

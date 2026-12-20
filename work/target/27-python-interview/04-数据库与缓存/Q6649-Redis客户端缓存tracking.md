@@ -1,5 +1,5 @@
 ---
-title: [Q6649] Redis 客户端缓存与 CLIENT TRACKING
+title: "[Q6649] Redis 客户端缓存与 CLIENT TRACKING"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

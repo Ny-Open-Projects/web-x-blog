@@ -1,5 +1,5 @@
 ---
-title: [Q575] 进程池 initializer:每进程一次的初始化资源
+title: "[Q575] 进程池 initializer:每进程一次的初始化资源"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

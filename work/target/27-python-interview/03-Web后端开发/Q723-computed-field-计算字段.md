@@ -1,5 +1,5 @@
 ---
-title: [Q723] computed_field 计算字段
+title: "[Q723] computed_field 计算字段"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5604] shared_memory 环形缓冲容量推导
+title: "[Q5604] shared_memory 环形缓冲容量推导"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5604 · shared_memory 环形缓冲容量推导
 
-> 难度：★★★★☆ | 标签：容量规划， 共享内存， 多进程
+> 难度：★★★★☆ | 标签：容量规划，共享内存，多进程
 
 **问**：多进程流水线想用 `multiprocessing.shared_memory` 搭一个零拷贝环形缓冲，容量与水位怎么定？和 Pipe/Queue 比账差在哪？
 

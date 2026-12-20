@@ -1,5 +1,5 @@
 ---
-title: [Q1813] classmethod/staticmethod 的描述符本质：绑定时机
+title: "[Q1813] classmethod/staticmethod 的描述符本质：绑定时机"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1813 · classmethod/staticmethod 的描述符本质：绑定时机
 
-> 难度：★★★★☆ | 标签：描述符， 绑定， 方法
+> 难度：★★★★☆ | 标签：描述符，绑定，方法
 
 **问**：普通函数、classmethod、staticmethod 挂在类体里，属性访问时分别发生了什么？
 

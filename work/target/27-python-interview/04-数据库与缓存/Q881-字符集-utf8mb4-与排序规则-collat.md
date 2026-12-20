@@ -1,5 +1,5 @@
 ---
-title: [Q881] 字符集 utf8mb4 与排序规则 collation 的坑
+title: "[Q881] 字符集 utf8mb4 与排序规则 collation 的坑"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q881 · 字符集 utf8mb4 与排序规则 collation 的坑
 
-> 难度：★★★☆ | 标签：字符集， 排序规则
+> 难度：★★★☆ | 标签：字符集，排序规则
 
 **问**：为什么 MySQL 的 utf8 不是真 UTF-8?排序规则 collation 会带来哪些意外？
 

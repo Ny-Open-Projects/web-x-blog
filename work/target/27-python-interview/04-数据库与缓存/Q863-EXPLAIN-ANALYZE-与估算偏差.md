@@ -1,5 +1,5 @@
 ---
-title: [Q863] EXPLAIN ANALYZE 与估算偏差
+title: "[Q863] EXPLAIN ANALYZE 与估算偏差"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q863 · EXPLAIN ANALYZE 与估算偏差
 
-> 难度：★★★☆ | 标签：执行计划， 统计信息
+> 难度：★★★☆ | 标签：执行计划，统计信息
 
 **问**：EXPLAIN 的 rows 估算和实际执行差很远会发生什么？怎么发现和修正？
 

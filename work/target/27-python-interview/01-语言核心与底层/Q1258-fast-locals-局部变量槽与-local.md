@@ -1,5 +1,5 @@
 ---
-title: [Q1258] fast locals:局部变量槽与 locals() 的物化成本
+title: "[Q1258] fast locals:局部变量槽与 locals() 的物化成本"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1258 · fast locals:局部变量槽与 locals() 的物化成本
 
-> 难度：★★★☆☆ | 标签：字节码， 性能， 作用域
+> 难度：★★★☆☆ | 标签：字节码，性能，作用域
 
 **问**：为什么函数里 `x = 1; x + 1` 比 `y['x'] = 1` 快得多？`locals()` 返回的是什么，改它有用吗？
 

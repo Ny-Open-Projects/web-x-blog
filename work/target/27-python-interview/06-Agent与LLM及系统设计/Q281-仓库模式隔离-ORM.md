@@ -1,5 +1,5 @@
 ---
-title: [Q281] 仓库模式隔离 ORM
+title: "[Q281] 仓库模式隔离 ORM"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

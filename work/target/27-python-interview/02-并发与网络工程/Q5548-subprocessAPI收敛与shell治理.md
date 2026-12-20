@@ -1,5 +1,5 @@
 ---
-title: [Q5548] subprocess API 收敛演进与 shell=True 治理
+title: "[Q5548] subprocess API 收敛演进与 shell=True 治理"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

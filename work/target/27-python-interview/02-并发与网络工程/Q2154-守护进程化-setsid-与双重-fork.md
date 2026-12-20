@@ -1,5 +1,5 @@
 ---
-title: [Q2154] 守护进程化：setsid 与双重 fork
+title: "[Q2154] 守护进程化：setsid 与双重 fork"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

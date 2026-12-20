@@ -1,5 +1,5 @@
 ---
-title: [Q5008] PEP 696 TypeVar 默认值与泛型协议实战
+title: "[Q5008] PEP 696 TypeVar 默认值与泛型协议实战"
 date: 2026-11-18
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6739] 抖一下就全量同步：repl-backlog 太小与 fork 抖动
+title: "[Q6739] 抖一下就全量同步：repl-backlog 太小与 fork 抖动"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

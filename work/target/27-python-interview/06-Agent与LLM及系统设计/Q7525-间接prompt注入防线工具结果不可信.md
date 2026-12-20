@@ -1,5 +1,5 @@
 ---
-title: [Q7525] 间接 Prompt 注入防线：工具结果不可信原则
+title: "[Q7525] 间接 Prompt 注入防线：工具结果不可信原则"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

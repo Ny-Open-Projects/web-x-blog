@@ -1,5 +1,5 @@
 ---
-title: [Q7110] Python 3.13 JIT 与自由线程（free-threading）对数据栈的影响
+title: "[Q7110] Python 3.13 JIT 与自由线程（free-threading）对数据栈的影响"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

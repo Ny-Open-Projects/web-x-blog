@@ -1,5 +1,5 @@
 ---
-title: [Q2213] EXCEPT 与 INTERSECT: 隐式 DISTINCT 的语义边界
+title: "[Q2213] EXCEPT 与 INTERSECT: 隐式 DISTINCT 的语义边界"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -43,7 +43,7 @@ print("EXCEPT 自动去重, 要保留重复次数必须按计数手工模拟")
 ```
 
 **追问**：
-- EXCEPT 的性能特征？ 通常物化两侧去重后做合并，代价接近两次 DISTINCT;数据量大且只要判断存在性时 NOT EXISTS 加索引更便宜。
+- EXCEPT 的性能特征？通常物化两侧去重后做合并，代价接近两次 DISTINCT;数据量大且只要判断存在性时 NOT EXISTS 加索引更便宜。
 - 为什么 EXCEPT 不怕 NULL? 集合运算把 NULL 当成员做等值比较，而 NOT IN 的三值逻辑会让全表条件落空，这是两者最关键的行为差。
 
 ---

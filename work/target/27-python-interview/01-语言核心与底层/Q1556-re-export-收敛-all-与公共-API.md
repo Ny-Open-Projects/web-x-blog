@@ -1,5 +1,5 @@
 ---
-title: [Q1556] re-export 收敛：__all__ 与公共 API 门面
+title: "[Q1556] re-export 收敛：__all__ 与公共 API 门面"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1372] 缓存新鲜度的计算：解析 Cache-Control
+title: "[Q1372] 缓存新鲜度的计算：解析 Cache-Control"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1372 · 缓存新鲜度的计算：解析 Cache-Control
 
-> 难度：★★★ | 标签：HTTP 缓存， 中间件
+> 难度：★★★ | 标签：HTTP 缓存，中间件
 
 **问**：自己写一个 HTTP 缓存层，怎么根据响应头和 age 判断「这条缓存还能不能直接用」？
 

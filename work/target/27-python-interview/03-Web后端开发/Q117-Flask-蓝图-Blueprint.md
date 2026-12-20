@@ -1,5 +1,5 @@
 ---
-title: [Q117] Flask 蓝图 Blueprint
+title: "[Q117] Flask 蓝图 Blueprint"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

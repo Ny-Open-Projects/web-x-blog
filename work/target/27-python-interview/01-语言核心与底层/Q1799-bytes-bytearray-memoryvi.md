@@ -1,5 +1,5 @@
 ---
-title: [Q1799] bytes/bytearray/memoryview 三态转换与只读边界
+title: "[Q1799] bytes/bytearray/memoryview 三态转换与只读边界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1799 · bytes/bytearray/memoryview 三态转换与只读边界
 
-> 难度：★★★☆☆ | 标签：缓冲区协议， 二进制， 内存
+> 难度：★★★☆☆ | 标签：缓冲区协议，二进制，内存
 
 **问**：bytes、bytearray、memoryview 之间的转换哪些拷贝、哪些不拷贝？写与 resize 的边界在哪？
 

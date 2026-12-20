@@ -1,5 +1,5 @@
 ---
-title: [Q176] 热 key 问题
+title: "[Q176] 热 key 问题"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q176 · 热 key 问题
 
-> 难度：★★★★ | 标签：Redis, 热点， 架构
+> 难度：★★★★ | 标签：Redis, 热点，架构
 
 **问**：什么是热 key?发现和处理手段有哪些？
 

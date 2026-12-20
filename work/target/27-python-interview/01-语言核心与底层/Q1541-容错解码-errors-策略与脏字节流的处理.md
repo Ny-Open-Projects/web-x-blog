@@ -1,5 +1,5 @@
 ---
-title: [Q1541] 容错解码：errors 策略与脏字节流的处理
+title: "[Q1541] 容错解码：errors 策略与脏字节流的处理"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

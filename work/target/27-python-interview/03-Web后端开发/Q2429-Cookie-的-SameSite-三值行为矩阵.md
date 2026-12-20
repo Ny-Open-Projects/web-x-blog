@@ -1,5 +1,5 @@
 ---
-title: [Q2429] Cookie 的 SameSite 三值行为矩阵
+title: "[Q2429] Cookie 的 SameSite 三值行为矩阵"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -78,6 +78,6 @@ print("要点: None 必须配 Secure 否则现代浏览器直接拒收; "
 ## 复盘追问
 
 - Strict 会不会把外链进站的用户登出？
-  提示： 会，外链跳转属于跨站顶层导航，Strict 不带 Cookie,通常配合一个中转页或落地页重登
+  提示：会，外链跳转属于跨站顶层导航，Strict 不带 Cookie,通常配合一个中转页或落地页重登
 - SameSite 能完全替代 CSRF Token 吗？
-  提示： 不能，Lax 挡不住同站子域发起的请求与 GET 型副作用，敏感操作仍要 Token 或校验 Origin
+  提示：不能，Lax 挡不住同站子域发起的请求与 GET 型副作用，敏感操作仍要 Token 或校验 Origin

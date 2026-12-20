@@ -1,5 +1,5 @@
 ---
-title: [Q1192] HyDE:假设文档检索的概念与桩
+title: "[Q1192] HyDE:假设文档检索的概念与桩"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

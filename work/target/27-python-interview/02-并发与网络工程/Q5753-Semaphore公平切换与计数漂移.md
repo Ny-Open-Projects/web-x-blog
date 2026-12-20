@@ -1,5 +1,5 @@
 ---
-title: [Q5753] asyncio.Semaphore 的公平切换与计数漂移：handoff、取消补偿与多调 release
+title: "[Q5753] asyncio.Semaphore 的公平切换与计数漂移：handoff、取消补偿与多调 release"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -102,9 +102,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：为什么 `locked()` 要把「有等待者」也算作锁定？这不违反「信号量只看计数」的直觉吗？ 这是为了**防止插队**。如果 `locked()` 只看 `_value`，那么 `release()` 把值加一之后、队首还没恢复的窗口里，新来的 `acquire` 会看到 `_value > 0` 直接拿走，队首继续睡，高并发下先到的请求可能永远抢不过新请求（饥饿）。把「有活跃等待者」纳入 `locked()`，新来的必须先排队，`release()` 的 handoff 才有意义。代价是「队首卡住会阻塞所有人」，所以等待者拿到配额后的临界区要短，不要在持锁期间做长 IO；如果业务允许「后来者优先」，就不该用 Semaphore，应该用显式的优先级队列。
+**追问一**：为什么 `locked()` 要把「有等待者」也算作锁定？这不违反「信号量只看计数」的直觉吗？这是为了**防止插队**。如果 `locked()` 只看 `_value`，那么 `release()` 把值加一之后、队首还没恢复的窗口里，新来的 `acquire` 会看到 `_value > 0` 直接拿走，队首继续睡，高并发下先到的请求可能永远抢不过新请求（饥饿）。把「有活跃等待者」纳入 `locked()`，新来的必须先排队，`release()` 的 handoff 才有意义。代价是「队首卡住会阻塞所有人」，所以等待者拿到配额后的临界区要短，不要在持锁期间做长 IO；如果业务允许「后来者优先」，就不该用 Semaphore，应该用显式的优先级队列。
 
-**追问二**：`BoundedSemaphore` 能完全防住计数漂移吗？还有哪些「看起来配对了」的泄漏路径？ 它只能防「release 次数超过初始值」这一种。仍会漂移/泄漏的路径：①**重复初始化**：同一个信号量被两个组件各自 `release` 一次、`acquire` 一次，净值为零但语义已经错位；②**跨事件循环复用**：3.10+ 的 Semaphore 绑定 loop，跨 loop 使用会报错或行为未定义；③**在 `__aexit__` 之外手动 release**：`async with` 已经释放，异常分支再补一刀，直接触发 BoundedSemaphore 的 ValueError(这是好事，能定位)；④**取消发生在 `async with` 的 `__aenter__` 与进入临界区之间**：`__aexit__` 仍会执行，不会泄漏。结论：BoundedSemaphore 是「最后一道断言」，真正的纪律是「一个 acquire 对应一个 release，全部用上下文管理器表达」，不要在业务分支里散落 release。
+**追问二**：`BoundedSemaphore` 能完全防住计数漂移吗？还有哪些「看起来配对了」的泄漏路径？它只能防「release 次数超过初始值」这一种。仍会漂移/泄漏的路径：①**重复初始化**：同一个信号量被两个组件各自 `release` 一次、`acquire` 一次，净值为零但语义已经错位；②**跨事件循环复用**：3.10+ 的 Semaphore 绑定 loop，跨 loop 使用会报错或行为未定义；③**在 `__aexit__` 之外手动 release**：`async with` 已经释放，异常分支再补一刀，直接触发 BoundedSemaphore 的 ValueError(这是好事，能定位)；④**取消发生在 `async with` 的 `__aenter__` 与进入临界区之间**：`__aexit__` 仍会执行，不会泄漏。结论：BoundedSemaphore 是「最后一道断言」，真正的纪律是「一个 acquire 对应一个 release，全部用上下文管理器表达」，不要在业务分支里散落 release。
 
 ## 背诵要点
 

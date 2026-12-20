@@ -1,5 +1,5 @@
 ---
-title: [Q1103] 多进程日志不丢 QueueHandler
+title: "[Q1103] 多进程日志不丢 QueueHandler"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -49,7 +49,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:listener 挂了会怎样？ 队列塞满后子进程 put 阻塞，拖死业务，所以 listener 要独立线程并监控队列水位。
+- 追问 1:listener 挂了会怎样？队列塞满后子进程 put 阻塞，拖死业务，所以 listener 要独立线程并监控队列水位。
 - 追问 2:为什么容器里倾向 stdout 直写？ 12-factor 原则，日志是事件流，采集器 sidecar 聚合，进程内不再管文件轮转。
 
 ## 背诵要点

@@ -1,5 +1,5 @@
 ---
-title: [Q6147] 长会话 ORM identity map 的内存账与边界
+title: "[Q6147] 长会话 ORM identity map 的内存账与边界"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

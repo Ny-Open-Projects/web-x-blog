@@ -1,5 +1,5 @@
 ---
-title: [Q330] ndarray vs list
+title: "[Q330] ndarray vs list"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

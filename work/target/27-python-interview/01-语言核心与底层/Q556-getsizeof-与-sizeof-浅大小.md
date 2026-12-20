@@ -1,5 +1,5 @@
 ---
-title: [Q556] getsizeof 与 __sizeof__:浅大小
+title: "[Q556] getsizeof 与 __sizeof__:浅大小"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q556 · getsizeof 与 __sizeof__:浅大小
 
-> 难度：★★★☆ | 标签：内存， 内省
+> 难度：★★★☆ | 标签：内存，内省
 
 **问**：sys.getsizeof([1,2,3]) 返回的是整个列表的内存吗？为什么容器嵌套时它「骗人」？
 

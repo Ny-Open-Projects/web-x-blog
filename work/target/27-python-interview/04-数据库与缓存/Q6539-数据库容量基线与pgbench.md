@@ -1,5 +1,5 @@
 ---
-title: [Q6539] 数据库容量基线：pgbench 拐点曲线与业务容量换算
+title: "[Q6539] 数据库容量基线：pgbench 拐点曲线与业务容量换算"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

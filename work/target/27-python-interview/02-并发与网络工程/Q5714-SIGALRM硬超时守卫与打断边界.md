@@ -1,5 +1,5 @@
 ---
-title: [Q5714] SIGALRM 硬超时守卫：setitimer、可打断点与线程边界
+title: "[Q5714] SIGALRM 硬超时守卫：setitimer、可打断点与线程边界"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

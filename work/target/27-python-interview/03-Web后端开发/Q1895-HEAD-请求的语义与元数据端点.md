@@ -1,5 +1,5 @@
 ---
-title: [Q1895] HEAD 请求的语义与元数据端点
+title: "[Q1895] HEAD 请求的语义与元数据端点"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -82,6 +82,6 @@ graph LR
 ## 复盘追问
 
 - HEAD 的响应也会被缓存吗？
-  提示： 会，与 GET 同键存头，命中后直接回头，但要确保 Vary 与缓存策略一致
+  提示：会，与 GET 同键存头，命中后直接回头，但要确保 Vary 与缓存策略一致
 - 方法不存在时返回什么？
   提示： 405 并带 Allow: GET, HEAD;HEAD 只与 GET 绑定，其它方法的元数据查询没有标准形态

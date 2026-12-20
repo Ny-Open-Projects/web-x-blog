@@ -1,5 +1,5 @@
 ---
-title: [Q6529] 数据库连接 TLS 与 sslmode 治理
+title: "[Q6529] 数据库连接 TLS 与 sslmode 治理"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

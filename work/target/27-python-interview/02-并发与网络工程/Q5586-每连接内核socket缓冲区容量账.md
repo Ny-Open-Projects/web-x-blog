@@ -1,5 +1,5 @@
 ---
-title: [Q5586] 每连接内核 socket 缓冲区的容量账
+title: "[Q5586] 每连接内核 socket 缓冲区的容量账"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -15,7 +15,7 @@ type: 面试题
 **答**：
 - **结论**：每条 TCP 连接的内核开销不止用户可见的两块缓冲区：`sk_buff` 结构、路由/协议元数据、以及 **socket 对象 + 两个缓冲区**。`SO_SNDBUF/SO_RCVBUF` 只是「应用设定的上限」，内核实际按需分配 sk_buff 链，空闲连接只占几 KB(socket 元数据约 3-8KB)，**慢客户端把发送缓冲灌满时**，发送侧涨到 sndbuf 上限（默认由 `tcp_wmem` 动态调，上限常 4MB 级），这就是「平时没事、流量一挤就爆」的形态。读侧同理：`tcp_rmem` 默认上限在 Linux 上可达 6MB 级。20 万连接 × 单连接 100KB 实际缓冲 = 20GB 内核内存，先于应用 RSS 爆掉。
 - **取舍**：容量账要分两态算：空闲态（元数据 × 连接数）+ 忙碌峰值态（sndbuf/rcvbuf 上限 × 活跃连接数）。控制手段：应用层显式 `setsockopt(SO_SNDBUF/SO_RCVBUF)`（注意内核会翻倍留 bookkeeping，且设置后关闭 auto-tuning）；但更工程化的做法是**应用层背压**：asyncio 的 drain/写水位（Q5573）控制「往内核塞多少」，让内核缓冲保持浅水位，而不是把 sndbuf 调小硬扛。
-- **实战**：复盘指标：`ss -m` 查每连接实际内存、`ss -s` 看总量、内核 `TCP: out of memory` 类日志；macOS 与 Linux 的默认值差异大（kern.ipc 相关 sysctl），跨平台容量账不能直接照抄。估算口径：「活跃连接峰值比例 × 缓冲上限 + 总连接 × 元数据」 再乘 1.5 安全系数。
+- **实战**：复盘指标：`ss -m` 查每连接实际内存、`ss -s` 看总量、内核 `TCP: out of memory` 类日志；macOS 与 Linux 的默认值差异大（kern.ipc 相关 sysctl），跨平台容量账不能直接照抄。估算口径：「活跃连接峰值比例 × 缓冲上限 + 总连接 × 元数据」再乘 1.5 安全系数。
 
 ```python
 """观测与推导：socket 缓冲区默认值与每连接内存账（标准库，macOS/Linux 通用）"""

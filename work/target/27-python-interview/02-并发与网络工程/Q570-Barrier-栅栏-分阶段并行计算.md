@@ -1,5 +1,5 @@
 ---
-title: [Q570] Barrier 栅栏：分阶段并行计算
+title: "[Q570] Barrier 栅栏：分阶段并行计算"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q570 · Barrier 栅栏：分阶段并行计算
 
-> 难度：★★☆ | 标签：Barrier, 同步， 并行
+> 难度：★★☆ | 标签：Barrier, 同步，并行
 
 **问**：Barrier 和 Event/Condition 有什么区别？什么场景必须用栅栏？
 

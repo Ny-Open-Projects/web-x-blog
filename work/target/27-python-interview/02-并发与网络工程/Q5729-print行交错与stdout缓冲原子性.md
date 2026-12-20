@@ -1,5 +1,5 @@
 ---
-title: [Q5729] print 行交错：write 原子性与 stdout 缓冲边界
+title: "[Q5729] print 行交错：write 原子性与 stdout 缓冲边界"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -66,7 +66,7 @@ print("[4] print 到管道时是块缓冲, 进程被杀时未 flush 的行会丢
 
 **追问一**：为什么说「GIL 下单次 write 原子」不是语言契约？跨实现要注意什么？ GIL 的存在和切换时机是 **CPython 的实现细节**：CPython 里单条字节码序列内的 C 层 write 调用不会中途切换（切换发生在字节码边界/eval breaker），所以「拼好一次 write」在 CPython 上实测安全。但语言规范从未承诺 print 的原子性；PyPy 用 STM/其他 GC 策略、自由线程（PEP 703 之后的 no-GIL 构建）都在改变切换模型，no-GIL 下「单次 write 不被打断」更没有保证，两条 write 路径在 io 层内部（如 TextIOWrapper → BufferedWriter 的多层调用）本身就可能被切换。跨实现/未来兼容的写法：对共享流 write 前持 `threading.Lock`，或用 logging。把「实测没坏」当成「设计安全」是这类事故的标准成因。
 
-**追问二**：多进程写同一个日志文件，为什么单行 4KB 内是安全的？这个保证的边界在哪？ 这是 POSIX 对**write(2) 系统调用**的原子性保证：对管道，≤PIPE_BUF(Linux/macOS 4096)的 write 不会与其他进程的 write 交错（大于则可能任意穿插）；对普通文件，POSIX 保证 write 的原子性（偏移更新与写入一体），O_APPEND 模式下每次 write 追加到当前文件尾、内容连续。边界：①保证的粒度是**单次系统调用**：Python 的 TextIOWrapper 编码后可能把一行拆成多次底层 write(大行、编码边界)，所以「行」要 ≤4096 字节且最好以二进制/append 模式直接 write；②NFS 等网络文件系统上原子性不可靠；③这个保证只防「内容穿插」，不防「顺序颠倒」（哪个进程的行先出现由调度决定，时间戳乱序是正常的）。
+**追问二**：多进程写同一个日志文件，为什么单行 4KB 内是安全的？这个保证的边界在哪？这是 POSIX 对**write(2) 系统调用**的原子性保证：对管道，≤PIPE_BUF(Linux/macOS 4096)的 write 不会与其他进程的 write 交错（大于则可能任意穿插）；对普通文件，POSIX 保证 write 的原子性（偏移更新与写入一体），O_APPEND 模式下每次 write 追加到当前文件尾、内容连续。边界：①保证的粒度是**单次系统调用**：Python 的 TextIOWrapper 编码后可能把一行拆成多次底层 write(大行、编码边界)，所以「行」要 ≤4096 字节且最好以二进制/append 模式直接 write；②NFS 等网络文件系统上原子性不可靠；③这个保证只防「内容穿插」，不防「顺序颠倒」（哪个进程的行先出现由调度决定，时间戳乱序是正常的）。
 
 ## 背诵要点
 - 「print 原子」仅指单次 write：整行拼好一次输出 = CPython 下安全；print 多参数/分段 write 之间 GIL 可切换 → 行交错。

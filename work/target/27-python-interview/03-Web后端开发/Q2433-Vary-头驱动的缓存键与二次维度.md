@@ -1,5 +1,5 @@
 ---
-title: [Q2433] Vary 头驱动的缓存键与二次维度
+title: "[Q2433] Vary 头驱动的缓存键与二次维度"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -79,4 +79,4 @@ print("要点: Vary 决定缓存键的二次维度, 少写一个头就会串味,
 - Vary 与 304 条件请求如何配合？
   提示： 304 必须回填 Vary,否则客户端不知道这份 200 副本该按哪些头区分
 - 缓存键里要不要包含 Cookie?
-  提示： 包含会撕裂命中率，通常只包含会话级差异真正影响内容的少数头，并配合 Cache-Control: private
+  提示：包含会撕裂命中率，通常只包含会话级差异真正影响内容的少数头，并配合 Cache-Control: private

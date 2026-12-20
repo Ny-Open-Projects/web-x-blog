@@ -1,5 +1,5 @@
 ---
-title: [Q805] 数据库连接管理与 CONN_MAX_AGE
+title: "[Q805] 数据库连接管理与 CONN_MAX_AGE"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

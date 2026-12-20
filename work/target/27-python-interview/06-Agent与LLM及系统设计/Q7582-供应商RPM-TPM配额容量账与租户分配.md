@@ -1,5 +1,5 @@
 ---
-title: [Q7582] 供应商 RPM/TPM 配额容量账与租户分配
+title: "[Q7582] 供应商 RPM/TPM 配额容量账与租户分配"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

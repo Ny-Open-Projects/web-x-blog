@@ -1,5 +1,5 @@
 ---
-title: [Q6735] jsonb 往返：Decimal 变 float、NaN 写不进去、时间戳变字符串
+title: "[Q6735] jsonb 往返：Decimal 变 float、NaN 写不进去、时间戳变字符串"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -102,4 +102,4 @@ if __name__ == "__main__":
 
 ## 复盘追问
 - `json` 列和 `jsonb` 列怎么选？（提示：json 存原始文本、保留空白与重复 key、写入快但每次查询都要重新解析；jsonb 存解析后的二进制、去重 key、可建 GIN 索引支持 ?/@>/jsonb_path_query；要查询或索引选 jsonb，只做归档日志可以选 json）
-- 为什么 `default=str` 是「看起来能用」的坏解？（提示：它把 Decimal、datetime、UUID 都降级成字符串，读侧无法区分本来是字符串和被降级，金额会静默变成字符串比较（「9.9」 > 「19.9」 为 True），时间格式也随 str() 实现漂移；要显式类型映射表让未知类型直接失败）
+- 为什么 `default=str` 是「看起来能用」的坏解？（提示：它把 Decimal、datetime、UUID 都降级成字符串，读侧无法区分本来是字符串和被降级，金额会静默变成字符串比较（「9.9」 > 「19.9」为 True），时间格式也随 str() 实现漂移；要显式类型映射表让未知类型直接失败）

@@ -1,5 +1,5 @@
 ---
-title: [Q5100] csv.field_size_limit 默认 128KB 截断事故复盘
+title: "[Q5100] csv.field_size_limit 默认 128KB 截断事故复盘"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -13,7 +13,7 @@ type: 面试题
 **问**：数据导入服务平时只收小 CSV，某天上游开始带大 JSON 列，导入任务集体报 `_csv.Error: field larger than field limit (131072)`。根因是什么？field_size_limit 该怎么设？还有哪些 csv 模块的隐藏边界？
 
 **答**：
-结论：csv 模块为防内存滥用设了单字段上限，默认 131072 字节（128KB），由 `csv.field_size_limit()` 控制；超限字段让 reader 抛 `_csv.Error`，而不是截断，报错文案里的 「field limit」 就是当前上限。这是 C 级硬限制，`open(...)` 的 buffering 和行读取都救不了。修复动作：读取前 `csv.field_size_limit(new_limit)` 调大（3.x 全版本可用，注意它接受 int，超过 C long 上限会 OverflowError，某些平台要 `sys.maxsize` 特判）；同时评估业务：单字段 128KB+ 通常是「把 JSON/文件塞进 CSV 列」的反模式，应该改行式 JSONL。
+结论：csv 模块为防内存滥用设了单字段上限，默认 131072 字节（128KB），由 `csv.field_size_limit()` 控制；超限字段让 reader 抛 `_csv.Error`，而不是截断，报错文案里的 「field limit」就是当前上限。这是 C 级硬限制，`open(...)` 的 buffering 和行读取都救不了。修复动作：读取前 `csv.field_size_limit(new_limit)` 调大（3.x 全版本可用，注意它接受 int，超过 C long 上限会 OverflowError，某些平台要 `sys.maxsize` 特判）；同时评估业务：单字段 128KB+ 通常是「把 JSON/文件塞进 CSV 列」的反模式，应该改行式 JSONL。
 取舍：调大 limit 是内存敞口（一行可吃数百 MB），要配合「上游 schema 承诺 + 单行内存上限监控」；更好的根治是换 JSONL/NDJSON 格式并限制行大小。
 实战：导入服务用 `csv.field_size_limit(min(asked, cap))` 的受控上调 + 按 `field_size_limit()` 打日志，把「当前上限」纳入配置审计；另两个隐藏边界：quotechar 嵌套与 `quoting=csv.QUOTE_NONNUMERIC`、`\r\n` 与 universal newlines 的交互（要用 `newline=""` 打开）。
 

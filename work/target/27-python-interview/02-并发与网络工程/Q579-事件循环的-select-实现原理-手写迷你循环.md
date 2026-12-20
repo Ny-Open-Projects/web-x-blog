@@ -1,5 +1,5 @@
 ---
-title: [Q579] 事件循环的 select 实现原理：手写迷你循环
+title: "[Q579] 事件循环的 select 实现原理：手写迷你循环"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

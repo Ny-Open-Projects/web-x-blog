@@ -1,5 +1,5 @@
 ---
-title: [Q6186] get_or_create 的并发窗口：唯一约束才是权威判据
+title: "[Q6186] get_or_create 的并发窗口：唯一约束才是权威判据"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -114,7 +114,7 @@ if __name__ == "__main__":
 
 **追问一**：为什么在 `atomic()` 里直接 `except IntegrityError` 会引出 「transaction aborted」？ PostgreSQL 里任何语句报错都会把整个事务置为失败态，后续语句一律被拒，直到 ROLLBACK 或回滚到 savepoint。Django 的嵌套 `atomic()` 就是 savepoint，所以正确写法是 `with transaction.atomic():` 内层包住 INSERT，冲突时内层回滚到 savepoint、外层事务继续可用。
 
-**追问二**：`update_or_create` 也有同样问题吗？ 有，而且更糟：并发时两个事务都能拿到「行存在」，然后各自 UPDATE，后写的覆盖先写的（丢更新），接口层面看不出错误。要么 `select_for_update()` 锁行，要么用乐观锁（版本号 `WHERE version = ?`）检测冲突并重试。唯一约束只能防「重复插入」，防不了「覆盖更新」。
+**追问二**：`update_or_create` 也有同样问题吗？有，而且更糟：并发时两个事务都能拿到「行存在」，然后各自 UPDATE，后写的覆盖先写的（丢更新），接口层面看不出错误。要么 `select_for_update()` 锁行，要么用乐观锁（版本号 `WHERE version = ?`）检测冲突并重试。唯一约束只能防「重复插入」，防不了「覆盖更新」。
 
 ## 背诵要点
 - `get_or_create` 是 check-then-act，并发下必撞唯一约束；唯一约束是权威判据，必须「捕获 → 回滚 → 重查」。

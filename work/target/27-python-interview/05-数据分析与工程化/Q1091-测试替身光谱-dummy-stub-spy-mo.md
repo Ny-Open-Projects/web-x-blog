@@ -1,5 +1,5 @@
 ---
-title: [Q1091] 测试替身光谱：dummy、stub、spy、mock
+title: "[Q1091] 测试替身光谱：dummy、stub、spy、mock"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -46,7 +46,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:什么信号说明 mock 用过度了？ 断言全是 called_with,改一次内部实现红一片测试，行为没变测试却坏。
+- 追问 1:什么信号说明 mock 用过度了？断言全是 called_with,改一次内部实现红一片测试，行为没变测试却坏。
 - 追问 2:fake 和 stub 的区别？ fake 是轻量可用实现（内存数据库、假仓库）,有真实行为逻辑，适合状态机类依赖。
 
 ## 背诵要点

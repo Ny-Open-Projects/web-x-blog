@@ -1,5 +1,5 @@
 ---
-title: [Q5589] 并发 API 的代际演进：Thread → Executor → TaskGroup
+title: "[Q5589] 并发 API 的代际演进：Thread → Executor → TaskGroup"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

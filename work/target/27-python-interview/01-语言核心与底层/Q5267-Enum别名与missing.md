@@ -1,5 +1,5 @@
 ---
-title: [Q5267] Enum 的别名与 _missing_：值查找、名称查找和迭代的三套语义
+title: "[Q5267] Enum 的别名与 _missing_：值查找、名称查找和迭代的三套语义"
 date: 2026-11-25
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -93,9 +93,9 @@ assert list(Perm(0)) == [], "空 Flag 合法且迭代为空"
 assert (Perm.READ | Perm.WRITE).value == 3
 ```
 
-**追问一**：既有别名又有 `_missing_`，查找顺序是什么？ 值查找先查 `_value2member_map_`（含别名指向的规范成员），命中就直接返回；未命中才调 `_missing_`。名称查找 `Status["X"]` 走 `__members__`，**不会**调 `_missing_`；属性访问 `Status.X` 也不走 `_missing_`。所以 `_missing_` 只能兜住「值」这一条路径，想兼容旧名称应该保留别名或显式转换函数。
+**追问一**：既有别名又有 `_missing_`，查找顺序是什么？值查找先查 `_value2member_map_`（含别名指向的规范成员），命中就直接返回；未命中才调 `_missing_`。名称查找 `Status["X"]` 走 `__members__`，**不会**调 `_missing_`；属性访问 `Status.X` 也不走 `_missing_`。所以 `_missing_` 只能兜住「值」这一条路径，想兼容旧名称应该保留别名或显式转换函数。
 
-**追问二**：为什么 `Flag` 的 `in` 和普通 `Enum` 的 `in` 语义不同？ 普通 `Enum` 的成员是单例，`x in Color` 在 3.12 里按成员身份判断（早期版本对非成员会抛 `TypeError`）；`Flag` 重载了 `__contains__`，判断的是**位包含**：`Perm.READ in (Perm.READ | Perm.WRITE)` 为真。这也意味着 `Perm(0)` 是合法的「无权限」值，迭代为空，不能拿它当「非法值」；要表达「未知」应该用 `None` 或单独的 `UNKNOWN` 成员。
+**追问二**：为什么 `Flag` 的 `in` 和普通 `Enum` 的 `in` 语义不同？普通 `Enum` 的成员是单例，`x in Color` 在 3.12 里按成员身份判断（早期版本对非成员会抛 `TypeError`）；`Flag` 重载了 `__contains__`，判断的是**位包含**：`Perm.READ in (Perm.READ | Perm.WRITE)` 为真。这也意味着 `Perm(0)` 是合法的「无权限」值，迭代为空，不能拿它当「非法值」；要表达「未知」应该用 `None` 或单独的 `UNKNOWN` 成员。
 
 ## 背诵要点
 

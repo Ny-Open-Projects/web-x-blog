@@ -1,5 +1,5 @@
 ---
-title: [Q7044] CI Runner 并发容量账：排队时间与 runner 数的推算
+title: "[Q7044] CI Runner 并发容量账：排队时间与 runner 数的推算"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

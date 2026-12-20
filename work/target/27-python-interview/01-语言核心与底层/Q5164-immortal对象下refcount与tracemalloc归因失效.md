@@ -1,5 +1,5 @@
 ---
-title: [Q5164] immortal 对象下 refcount 与 tracemalloc 归因失效
+title: "[Q5164] immortal 对象下 refcount 与 tracemalloc 归因失效"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -55,7 +55,7 @@ print("live Node count:", len(nodes))
 
 **追问一**：immortal 对象是怎么做到「引用计数不写」还不被误回收的？GC 与 `Py_DECREF`/`Py_INCREF` 在操作前检查 immortal 标志位（refcount 高位哨兵），命中就直接跳过计数增减；因为它永不归零，所以永不进回收流程，本质是「用永生换掉计数维护的写放大」。在多核高频访问共享常量（如字典键比较、异常类型）时，省掉的是对同一缓存行的原子写竞争，收益远大于失去精确 refcount 的代价。
 
-**追问二**：既然 tracemalloc 看不到 immortal，那 「共享对象被意外长期持有导致内存涨」 到底该怎么定位？转成**容器视角**：用 `gc.get_objects()` 按类型统计数量、对可疑容器用 `objgraph`/`pympler` 统计 retained size(题外工具)，或在业务侧给缓存加显式 `len()` 与 TTL 指标。核心思路是 immortal 对象本身不占「新增内存」（它们早就在那了），真正增长的是引用它们的容器，所以归因对象应是容器而非被引用值。
+**追问二**：既然 tracemalloc 看不到 immortal，那 「共享对象被意外长期持有导致内存涨」到底该怎么定位？转成**容器视角**：用 `gc.get_objects()` 按类型统计数量、对可疑容器用 `objgraph`/`pympler` 统计 retained size(题外工具)，或在业务侧给缓存加显式 `len()` 与 TTL 指标。核心思路是 immortal 对象本身不占「新增内存」（它们早就在那了），真正增长的是引用它们的容器，所以归因对象应是容器而非被引用值。
 
 ## 背诵要点
 - PEP 683 immortal：refcount 钉死 `2**32-1`，读写 refcount 直接跳过，换多线程吞吐。

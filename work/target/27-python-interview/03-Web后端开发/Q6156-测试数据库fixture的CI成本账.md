@@ -1,5 +1,5 @@
 ---
-title: [Q6156] 测试数据库 fixture 的 CI 成本账
+title: "[Q6156] 测试数据库 fixture 的 CI 成本账"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

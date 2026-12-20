@@ -1,5 +1,5 @@
 ---
-title: [Q1078] 自定义 marker 注册与过滤
+title: "[Q1078] 自定义 marker 注册与过滤"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -55,7 +55,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:未注册 marker 的后果只是警告吗？ 还包括 IDE/文档不可见、拼写错误静默失效，所以 CI 里建议 `--strict-markers` 把警告变错误。
+- 追问 1:未注册 marker 的后果只是警告吗？还包括 IDE/文档不可见、拼写错误静默失效，所以 CI 里建议 `--strict-markers` 把警告变错误。
 - 追问 2:addini 之外怎么给 marker 附加元数据？ `pytest_configure` 里 `config.addinivalue_line("markers", "slow: desc")`,或直接在 ini 声明。
 
 ## 背诵要点

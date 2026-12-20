@@ -1,5 +1,5 @@
 ---
-title: [Q5661] eager_task_factory 的同步副作用与取消时序坑
+title: "[Q5661] eager_task_factory 的同步副作用与取消时序坑"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

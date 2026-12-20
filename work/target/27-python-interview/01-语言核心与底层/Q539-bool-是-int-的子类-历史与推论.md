@@ -1,5 +1,5 @@
 ---
-title: [Q539] bool 是 int 的子类：历史与推论
+title: "[Q539] bool 是 int 的子类：历史与推论"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1872] connect/bind/recv 错误实验台：三种 errno 各有各的病因
+title: "[Q1872] connect/bind/recv 错误实验台：三种 errno 各有各的病因"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

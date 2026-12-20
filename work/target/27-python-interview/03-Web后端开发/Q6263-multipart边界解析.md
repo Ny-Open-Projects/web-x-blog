@@ -1,5 +1,5 @@
 ---
-title: [Q6263] multipart/form-data 的边界解析：CRLF 归属与文件名清洗
+title: "[Q6263] multipart/form-data 的边界解析：CRLF 归属与文件名清洗"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -127,7 +127,7 @@ print("[6] 结论: 行首 delimiter + 校验后缀 + 去尾部 CRLF + basename �
 
 **追问一**：为什么 `Content-Disposition` 里的 `name` 也不能直接信？ `name` 决定这个 part 对应哪个表单字段，攻击者可以伪造一个 `name="role"` 的 part 覆盖服务端字段，或者用重复 `name` 制造歧义（有的框架取第一个、有的取最后一个）。服务端应该按白名单接受字段名、拒绝重复、对未知字段直接丢弃；`filename` 同理，不能用来拼路径，也不能用来决定 `Content-Type` 的信任级别。
 
-**追问二**：流式解析怎么处理「boundary 跨读缓冲」？ 需要一个滑动窗口：保留 `len(delimiter)+4` 字节的尾部，在新数据到达时拼接后再找 delimiter；找到后只消费到 delimiter 之前，剩余字节留到下一轮。难点是「内容里的 boundary 前缀」要等后续字节到了才能判断是不是真分隔符，不能一看到 `\r\n--X` 就切。工程上更稳的是用成熟库（如 `python-multipart`），但也要设 `max_part_size`、`max_file_size`、`max_fields`，否则解析器本身就是 DoS 面。
+**追问二**：流式解析怎么处理「boundary 跨读缓冲」？需要一个滑动窗口：保留 `len(delimiter)+4` 字节的尾部，在新数据到达时拼接后再找 delimiter；找到后只消费到 delimiter 之前，剩余字节留到下一轮。难点是「内容里的 boundary 前缀」要等后续字节到了才能判断是不是真分隔符，不能一看到 `\r\n--X` 就切。工程上更稳的是用成熟库（如 `python-multipart`），但也要设 `max_part_size`、`max_file_size`、`max_fields`，否则解析器本身就是 DoS 面。
 
 ## 背诵要点
 

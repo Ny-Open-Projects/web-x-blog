@@ -1,5 +1,5 @@
 ---
-title: [Q5079] compile/exec 动态代码的成本与缓存
+title: "[Q5079] compile/exec 动态代码的成本与缓存"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5079 · compile/exec 动态代码的成本与缓存
 
-> 难度：★★★☆ | 标签：成本工程， 动态执行， compile
+> 难度：★★★☆ | 标签：成本工程，动态执行， compile
 
 **问**：规则引擎/模板系统用 `eval`/`exec` 按请求编译表达式，为什么 P99 会出现周期性毛刺？`compile()` 的产物怎么复用、编译缓存怎么自建？`eval` 与 `exec` 的沙箱边界是什么、为什么「限制 builtins」挡不住逃逸？
 

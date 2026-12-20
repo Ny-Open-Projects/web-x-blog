@@ -1,5 +1,5 @@
 ---
-title: [Q6075] Pydantic v2 嵌套模型校验的成本与按需校验策略
+title: "[Q6075] Pydantic v2 嵌套模型校验的成本与按需校验策略"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

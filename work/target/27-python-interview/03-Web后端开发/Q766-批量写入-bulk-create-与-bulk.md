@@ -1,5 +1,5 @@
 ---
-title: [Q766] 批量写入 bulk_create 与 bulk_update
+title: "[Q766] 批量写入 bulk_create 与 bulk_update"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

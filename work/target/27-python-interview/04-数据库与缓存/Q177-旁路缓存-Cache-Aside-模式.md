@@ -1,5 +1,5 @@
 ---
-title: [Q177] 旁路缓存 Cache Aside 模式
+title: "[Q177] 旁路缓存 Cache Aside 模式"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q177 · 旁路缓存 Cache Aside 模式
 
-> 难度：★★★★ | 标签：缓存， 一致性
+> 难度：★★★★ | 标签：缓存，一致性
 
 **问**：描述 Cache Aside 的读写流程，为什么是「更新 DB 后删缓存」而不是更新缓存？
 

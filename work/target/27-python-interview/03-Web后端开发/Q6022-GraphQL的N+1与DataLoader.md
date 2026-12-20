@@ -1,5 +1,5 @@
 ---
-title: [Q6022] GraphQL 的 N+1 与 DataLoader 批量拉取
+title: "[Q6022] GraphQL 的 N+1 与 DataLoader 批量拉取"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

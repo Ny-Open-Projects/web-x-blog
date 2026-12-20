@@ -1,5 +1,5 @@
 ---
-title: [Q682] CRC 校验：原理与 zlib.crc32
+title: "[Q682] CRC 校验：原理与 zlib.crc32"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q682 · CRC 校验：原理与 zlib.crc32
 
-> 难度：★★★☆ | 标签：CRC, 校验和， 可靠性
+> 难度：★★★☆ | 标签：CRC, 校验和，可靠性
 
 **问**：CRC 比 simple checksum 强在哪？CRC32 能检测出所有错误吗？
 

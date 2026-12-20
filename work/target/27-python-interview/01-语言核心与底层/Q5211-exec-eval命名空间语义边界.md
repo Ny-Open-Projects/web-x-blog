@@ -1,5 +1,5 @@
 ---
-title: [Q5211] exec/eval 的命名空间边界：globals 必须是真 dict，函数内 locals 不可达
+title: "[Q5211] exec/eval 的命名空间边界：globals 必须是真 dict，函数内 locals 不可达"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -52,9 +52,9 @@ except SyntaxError as e:
     print("[5] eval 拒绝语句:", type(e).__name__)
 ```
 
-**追问一**：为什么函数内 `locals()` 返回的是快照，exec 写进去的名字却「消失」？ 函数帧的局部变量存在于固定的槽位数组（`co_varnames`），CPython 出于性能不会实时同步到 dict；`locals()` 调用时把槽位**复制**成一份 dict 快照，之后你对这份快照的任何写入都不会回写槽位。所以 `exec("q = 1", globals(), locals())` 之后 `q` 只活在快照里，下一行 `q` 仍然 NameError。这也是 3.13 PEP 667 之前 Python 的著名语义暗坑（帧内省面见 Q5038）。
+**追问一**：为什么函数内 `locals()` 返回的是快照，exec 写进去的名字却「消失」？函数帧的局部变量存在于固定的槽位数组（`co_varnames`），CPython 出于性能不会实时同步到 dict；`locals()` 调用时把槽位**复制**成一份 dict 快照，之后你对这份快照的任何写入都不会回写槽位。所以 `exec("q = 1", globals(), locals())` 之后 `q` 只活在快照里，下一行 `q` 仍然 NameError。这也是 3.13 PEP 667 之前 Python 的著名语义暗坑（帧内省面见 Q5038）。
 
-**追问二**：`exec(code, g)` 与 `exec(code)` 的 `__builtins__` 注入有什么差别？ 不传 globals 时 exec 用**当前调用方的真 globals**，`__builtins__` 已在其中，动态代码可以直接用 `open`/`__import__` 等内建；显式传入自制 dict 时，解释器会自动补一个 `__builtins__` 键（默认完整内建模块），想收窄就得自己放一个「阉割版」模块或映射进去。注意这只是粗粒度收口，不是安全边界，内建里仍有 `getattr`/`__import__` 足以逃逸，真正的隔离只能靠子进程/受限环境，语义上分清「命名空间控制」与「沙箱」两层。
+**追问二**：`exec(code, g)` 与 `exec(code)` 的 `__builtins__` 注入有什么差别？不传 globals 时 exec 用**当前调用方的真 globals**，`__builtins__` 已在其中，动态代码可以直接用 `open`/`__import__` 等内建；显式传入自制 dict 时，解释器会自动补一个 `__builtins__` 键（默认完整内建模块），想收窄就得自己放一个「阉割版」模块或映射进去。注意这只是粗粒度收口，不是安全边界，内建里仍有 `getattr`/`__import__` 足以逃逸，真正的隔离只能靠子进程/受限环境，语义上分清「命名空间控制」与「沙箱」两层。
 
 ## 背诵要点
 - 动态代码只见 globals+locals 两个空间，函数内 locals 是快照副本，局部槽位永远不可达 → 显式装箱传参。

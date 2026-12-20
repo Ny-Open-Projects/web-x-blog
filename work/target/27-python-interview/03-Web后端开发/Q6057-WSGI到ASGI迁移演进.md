@@ -1,5 +1,5 @@
 ---
-title: [Q6057] WSGI 到 ASGI 的迁移演进
+title: "[Q6057] WSGI 到 ASGI 的迁移演进"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6057 · WSGI 到 ASGI 的迁移演进
 
-> 难度：★★★★ | 标签：WSGI, ASGI, lifespan, 异步， 版本演进
+> 难度：★★★★ | 标签：WSGI, ASGI, lifespan, 异步，版本演进
 
 **问**：老 Flask 服务要加 WebSocket 和长轮询，团队在讨论「直接上 FastAPI」还是「Flask 包一层」。WSGI 和 ASGI 的本质差异是什么？同一个应用的最小两种实现长什么样？迁移的真实成本在哪？
 

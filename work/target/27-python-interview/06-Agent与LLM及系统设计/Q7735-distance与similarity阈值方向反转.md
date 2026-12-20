@@ -1,5 +1,5 @@
 ---
-title: [Q7735] 阈值写在反方向：cosine distance 越小越像，你却筛 > 0.8
+title: "[Q7735] 阈值写在反方向：cosine distance 越小越像，你却筛 > 0.8"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

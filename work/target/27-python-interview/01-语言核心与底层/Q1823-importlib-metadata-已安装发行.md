@@ -1,5 +1,5 @@
 ---
-title: [Q1823] importlib.metadata:已安装发行版的版本与元数据探测
+title: "[Q1823] importlib.metadata:已安装发行版的版本与元数据探测"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1823 · importlib.metadata:已安装发行版的版本与元数据探测
 
-> 难度：★★☆☆☆ | 标签：importlib.metadata, 打包， 内省
+> 难度：★★☆☆☆ | 标签：importlib.metadata, 打包，内省
 
 **问**：不靠 pip 子进程，运行期怎么查某个发行版的版本与元数据？
 

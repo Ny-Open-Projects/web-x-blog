@@ -1,5 +1,5 @@
 ---
-title: [Q1006] Redis 容器化注意点
+title: "[Q1006] Redis 容器化注意点"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1006 · Redis 容器化注意点
 
-> 难度：★★★☆ | 标签：容器化， 运维
+> 难度：★★★☆ | 标签：容器化，运维
 
 **问**：Redis 跑在 Kubernetes/容器里，哪些系统与编排层面的坑必须处理？
 

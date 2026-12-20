@@ -1,5 +1,5 @@
 ---
-title: [Q6514] Redis 实现延迟队列：ZSET+轮询 vs Stream
+title: "[Q6514] Redis 实现延迟队列：ZSET+轮询 vs Stream"
 date: 2026-11-19
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6514 · Redis 实现延迟队列：ZSET+轮询 vs Stream
 
-> 难度：★★★ | 标签：Redis, 延迟队列， 订单超时
+> 难度：★★★ | 标签：Redis, 延迟队列，订单超时
 
 **问**：「订单 15 分钟未支付自动取消」用什么实现，ZSET 轮询方案怎么写、为什么必须配 Lua？`BRPOPLPUSH`/Stream 的消费确认怎么做？延迟队列的 at-least-once 语义在哪一环兜底？
 

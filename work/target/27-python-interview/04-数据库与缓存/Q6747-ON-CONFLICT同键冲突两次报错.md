@@ -1,5 +1,5 @@
 ---
-title: [Q6747] 批量 upsert 同一键出现两次：cannot affect row a second time
+title: "[Q6747] 批量 upsert 同一键出现两次：cannot affect row a second time"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

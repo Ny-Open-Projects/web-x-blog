@@ -1,5 +1,5 @@
 ---
-title: [Q1544] round 的银行家舍入：half-even 与财务口径
+title: "[Q1544] round 的银行家舍入：half-even 与财务口径"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1544 · round 的银行家舍入：half-even 与财务口径
 
-> 难度：★★★☆☆ | 标签：round, 舍入， 浮点数
+> 难度：★★★☆☆ | 标签：round, 舍入，浮点数
 
 **问**：round(2.5) 为什么是 2 不是 3?float 的 round(x, 2) 为什么可能出现 2.675 → 2.67?
 

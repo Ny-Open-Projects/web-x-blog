@@ -1,5 +1,5 @@
 ---
-title: [Q5146] 字符串循环拼接的 O(n²) 与 join 成本账
+title: "[Q5146] 字符串循环拼接的 O(n²) 与 join 成本账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

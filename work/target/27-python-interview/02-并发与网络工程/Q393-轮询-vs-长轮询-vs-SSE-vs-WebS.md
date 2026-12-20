@@ -1,5 +1,5 @@
 ---
-title: [Q393] 轮询 vs 长轮询 vs SSE vs WebSocket
+title: "[Q393] 轮询 vs 长轮询 vs SSE vs WebSocket"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

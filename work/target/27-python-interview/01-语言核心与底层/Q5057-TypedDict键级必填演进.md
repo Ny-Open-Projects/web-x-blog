@@ -1,5 +1,5 @@
 ---
-title: [Q5057] TypedDict 的 Required/NotRequired/Unpack 语义演进
+title: "[Q5057] TypedDict 的 Required/NotRequired/Unpack 语义演进"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

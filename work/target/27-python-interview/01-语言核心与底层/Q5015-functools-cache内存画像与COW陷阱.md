@@ -1,5 +1,5 @@
 ---
-title: [Q5015] functools.cache vs lru_cache：内存画像与可变参数陷阱
+title: "[Q5015] functools.cache vs lru_cache：内存画像与可变参数陷阱"
 date: 2026-11-19
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5015 · functools.cache vs lru_cache：内存画像与可变参数陷阱
 
-> 难度：★★☆ | 标签：缓存， 内存治理
+> 难度：★★☆ | 标签：缓存，内存治理
 
 **问**：`functools.cache` 和 `lru_cache(maxsize=None)` 有什么区别？为什么说它们缓存**参数元组**而不缓存「逻辑参数」，`lru_cache` 装饰的方法里 `self` 会造成什么事故？怎么给缓存画像和设限？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7668] Agent 记忆库膨胀检索退化复盘：越存越「记不住」
+title: "[Q7668] Agent 记忆库膨胀检索退化复盘：越存越「记不住」"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

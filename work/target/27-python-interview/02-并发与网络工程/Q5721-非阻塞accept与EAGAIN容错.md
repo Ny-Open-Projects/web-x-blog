@@ -1,5 +1,5 @@
 ---
-title: [Q5721] 非阻塞 accept 与 EAGAIN：事件与竞态的容错边界
+title: "[Q5721] 非阻塞 accept 与 EAGAIN：事件与竞态的容错边界"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -60,7 +60,7 @@ print("[4] 注意: accept 出的连接不继承监听 socket 的超时/阻塞属
 
 **追问一**：客户端在三次握手完成后立刻发 RST，服务端 accept 会怎样？ BSD/macOS 内核会把该 pending 连接从完成队列**移除**，且标准 accept 是阻塞的会继续等下一个连接；但**非阻塞**路径上，select 已上报的事件与队列被清空之间没有同步，accept 直接拿 EAGAIN。Linux 的行为不同：accept 会返回一个已死连接（后续 read 得 ECONNRESET）。这是「事件≠取件」竞态的内核层来源，也是 POSIX 未定案的知名分歧。结论一致：accept 的 EAGAIN 必须容错，且 accept 到的连接首帧读取要处理 ConnectionResetError(Q1311 的 errno 分诊)。
 
-**追问二**：一次 select 就绪后要 accept 几次？ 看**触发模式与设计目标**：ET(边缘触发)模式下事件只通知一次，必须 `while True: accept()` 循环取空，否则剩余 pending 连接要等下一个新事件才被发现，高并发短连接场景会显著延迟接客；LT(水平触发)模式下一轮不取空，下轮 select 会继续上报，取一次也正确，只是多一轮轮询开销。单 worker 高吞吐服务器（Q654 的 C10K 思路）通常取空 + 非阻塞容错；worker 数多时取空循环与 REUSEPORT 分发叠加，注意循环上限（如每轮最多 accept N 条）防止某个 worker 被突发长队占死（Q2914 的最大连接保护同理）。
+**追问二**：一次 select 就绪后要 accept 几次？看**触发模式与设计目标**：ET(边缘触发)模式下事件只通知一次，必须 `while True: accept()` 循环取空，否则剩余 pending 连接要等下一个新事件才被发现，高并发短连接场景会显著延迟接客；LT(水平触发)模式下一轮不取空，下轮 select 会继续上报，取一次也正确，只是多一轮轮询开销。单 worker 高吞吐服务器（Q654 的 C10K 思路）通常取空 + 非阻塞容错；worker 数多时取空循环与 REUSEPORT 分发叠加，注意循环上限（如每轮最多 accept N 条）防止某个 worker 被突发长队占死（Q2914 的最大连接保护同理）。
 
 ## 背诵要点
 - 非阻塞 accept 无连接 → EAGAIN/EWOULDBLOCK → Python 的 BlockingIOError；容错后继续轮询，不当错误处理。

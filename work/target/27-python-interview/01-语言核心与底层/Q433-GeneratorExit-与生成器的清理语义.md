@@ -1,5 +1,5 @@
 ---
-title: [Q433] GeneratorExit 与生成器的清理语义
+title: "[Q433] GeneratorExit 与生成器的清理语义"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q433 · GeneratorExit 与生成器的清理语义
 
-> 难度：★★★☆ | 标签：生成器， 异常， 资源管理
+> 难度：★★★☆ | 标签：生成器，异常，资源管理
 
 **问**：GeneratorExit 为什么继承 BaseException 而不是 Exception?生成器的清理代码应该怎么写才可靠？
 

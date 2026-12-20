@@ -1,5 +1,5 @@
 ---
-title: [Q7020] 依赖供应链安全：SBOM 与审计闸门
+title: "[Q7020] 依赖供应链安全：SBOM 与审计闸门"
 date: 2026-11-19
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

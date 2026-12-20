@@ -1,5 +1,5 @@
 ---
-title: [Q6813] JSONB 更新操作符：jsonb_set、||、json_patch 的语义边界
+title: "[Q6813] JSONB 更新操作符：jsonb_set、||、json_patch 的语义边界"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -90,7 +90,7 @@ print("    → 实测 JSONB 读改写必须单语句(json_set 表达式); || 浅
 
 **追问一**：JSONB 更新的 GIN 索引与写放大有什么关系？ jsonb 上建 GIN 索引（`jsonb_path_ops` 或默认）后，**任何** jsonb 更新在存储层都是「新文档整体重写」（PG 的 jsonb 是 TOAST 大对象，改一个字节也要重写整个文档），GIN 里被该文档包含的每个键值对都要更新索引项。热点配置行的更新频率 × 文档大小 = 写放大，监控上表现为 WAL 量暴涨。缓解：高频小字段从 JSONB 提升为独立列（生成列可兼顾索引），低频大文档才留 JSONB；GIN 只索引真正用于检索的键（`jsonb_path_ops` 更省）。
 
-**追问二**：`jsonb_set` 只能改一个路径，要一次改多个路径怎么办？嵌套调用有什么坑？ 多路径用嵌套：`jsonb_set(jsonb_set(doc, '$.a', 1), '$.b', 2)`，从内向外逐层生效。坑有二：一是嵌套两层以上可读性崩塌，改用 `jsonb_strip_nulls(json_patch(doc, '{"a":1,"b":2}'))` 更清晰；二是两个路径修改同一子树时嵌套顺序影响结果（外层 set 会覆盖内层对同一子树的修改），团队规范建议「一个 UPDATE 只表达一次合并意图」，复杂多路径拆成显式的 json_patch 文档。另外 PG 15+ 可用 MERGE 语句表达「读改写」意图，语义比嵌套 set 更直白。
+**追问二**：`jsonb_set` 只能改一个路径，要一次改多个路径怎么办？嵌套调用有什么坑？多路径用嵌套：`jsonb_set(jsonb_set(doc, '$.a', 1), '$.b', 2)`，从内向外逐层生效。坑有二：一是嵌套两层以上可读性崩塌，改用 `jsonb_strip_nulls(json_patch(doc, '{"a":1,"b":2}'))` 更清晰；二是两个路径修改同一子树时嵌套顺序影响结果（外层 set 会覆盖内层对同一子树的修改），团队规范建议「一个 UPDATE 只表达一次合并意图」，复杂多路径拆成显式的 json_patch 文档。另外 PG 15+ 可用 MERGE 语句表达「读改写」意图，语义比嵌套 set 更直白。
 
 ## 背诵要点
 

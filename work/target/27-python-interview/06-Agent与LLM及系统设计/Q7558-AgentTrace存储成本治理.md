@@ -1,5 +1,5 @@
 ---
-title: [Q7558] Agent trace 的存储成本治理：采样与分级保留
+title: "[Q7558] Agent trace 的存储成本治理：采样与分级保留"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

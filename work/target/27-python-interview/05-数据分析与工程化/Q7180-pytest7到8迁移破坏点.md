@@ -1,5 +1,5 @@
 ---
-title: [Q7180] pytest 7 → 8 迁移：弃用清单、收集行为变化与升级剧本
+title: "[Q7180] pytest 7 → 8 迁移：弃用清单、收集行为变化与升级剧本"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

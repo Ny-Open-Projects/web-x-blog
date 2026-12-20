@@ -1,5 +1,5 @@
 ---
-title: [Q7779] judge 打 95 分业务却在跌：LLM-as-judge 的校准与人工标注一致性
+title: "[Q7779] judge 打 95 分业务却在跌：LLM-as-judge 的校准与人工标注一致性"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

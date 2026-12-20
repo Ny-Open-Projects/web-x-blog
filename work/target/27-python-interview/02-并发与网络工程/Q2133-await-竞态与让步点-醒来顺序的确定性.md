@@ -1,5 +1,5 @@
 ---
-title: [Q2133] await 竞态与让步点：醒来顺序的确定性
+title: "[Q2133] await 竞态与让步点：醒来顺序的确定性"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

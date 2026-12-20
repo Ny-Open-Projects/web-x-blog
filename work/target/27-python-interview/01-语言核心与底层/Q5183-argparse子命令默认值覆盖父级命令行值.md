@@ -1,5 +1,5 @@
 ---
-title: [Q5183] argparse 子命令默认值覆盖父级已解析的命令行值
+title: "[Q5183] argparse 子命令默认值覆盖父级已解析的命令行值"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -43,7 +43,7 @@ print("父级 default=SUPPRESS:", build(with_suppress=True).parse_args(["run"]))
 
 **追问一**：为什么 `--level` 写在子命令后面就生效？ argparser 是按位置切分 token 的：遇到子命令名就把后面的 token 交给子 parser。写在后面的 `--level error` 由子 parser 解析，直接写进 namespace，不再有「覆盖默认值」的冲突。所以「同一个选项两种位置都支持」要么两级都定义、接受父级值被覆盖的顺序，要么在入口处把位置规范化。
 
-**追问二**：`run.set_defaults(func=handler)` 为什么不受这个问题影响？ 它设置的是一个父级根本没定义过的 dest(`func`)，没有同名覆盖。一旦父级也定义了 `func`，同样会互相覆盖，且行为依赖解析路径，这也是很多 CLI 把 `func` 挂在子命令、把全局配置挂在父级的理由：按「谁拥有这个 dest」分工。
+**追问二**：`run.set_defaults(func=handler)` 为什么不受这个问题影响？它设置的是一个父级根本没定义过的 dest(`func`)，没有同名覆盖。一旦父级也定义了 `func`，同样会互相覆盖，且行为依赖解析路径，这也是很多 CLI 把 `func` 挂在子命令、把全局配置挂在父级的理由：按「谁拥有这个 dest」分工。
 
 ## 背诵要点
 - 子 parser 在**新 namespace** 里解析后整体回写，默认值会覆盖父级已解析的同名值（含命令行显式值）。

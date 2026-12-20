@@ -1,5 +1,5 @@
 ---
-title: [Q1013] CAP 与 BASE: 缓存体系里的体现
+title: "[Q1013] CAP 与 BASE: 缓存体系里的体现"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

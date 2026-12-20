@@ -1,5 +1,5 @@
 ---
-title: [Q808] 查询诊断：CaptureQueriesContext 与 N+1 断言
+title: "[Q808] 查询诊断：CaptureQueriesContext 与 N+1 断言"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q808 · 查询诊断：CaptureQueriesContext 与 N+1 断言
 
-> 难度：★★★☆ | 标签：Django, 测试， 性能
+> 难度：★★★☆ | 标签：Django, 测试，性能
 
 **问**：怎么在测试里防住 N+1 回归？
 

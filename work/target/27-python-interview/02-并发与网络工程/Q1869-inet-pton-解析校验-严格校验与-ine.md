@@ -1,5 +1,5 @@
 ---
-title: [Q1869] inet_pton 解析校验：严格校验与 inet_aton 的宽容陷阱
+title: "[Q1869] inet_pton 解析校验：严格校验与 inet_aton 的宽容陷阱"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1869 · inet_pton 解析校验：严格校验与 inet_aton 的宽容陷阱
 
-> 难度：★☆ | 标签：inet_pton, 输入校验， 安全
+> 难度：★☆ | 标签：inet_pton, 输入校验，安全
 
 **问**：校验用户输入的 IP 地址，为什么必须用 inet_pton 而不是 inet_aton?
 

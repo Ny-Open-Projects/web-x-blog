@@ -1,5 +1,5 @@
 ---
-title: [Q415] 启动优化：惰性导入、__pycache__ 与 pyc 失效
+title: "[Q415] 启动优化：惰性导入、__pycache__ 与 pyc 失效"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

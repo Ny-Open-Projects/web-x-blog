@@ -1,5 +1,5 @@
 ---
-title: [Q7286] uint 回绕与浮点转整边界：越界为什么是静默的
+title: "[Q7286] uint 回绕与浮点转整边界：越界为什么是静默的"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -76,9 +76,9 @@ assert s != 1.0
 print("    → 实测 边界不是'异常', 是'合法但错误'的值; 只能靠域校验与往返断言拦")
 ```
 
-**追问一**：既然 `int(float('nan'))` 会报错，为什么 `np.array([np.nan]).astype(int)` 不报？ 因为 Python 的 `int()` 走的是带检查的对象协议（`__int__`/`__index__`），而 numpy 的 `astype` 走的是 C 层批量转换，只发 `RuntimeWarning: invalid value encountered in cast`，结果由平台决定（常见是 `INT64_MIN`）。这是「批量性能」与「逐元素检查」的取舍：numpy 不能在热路径上为每个元素做异常检查。要安全转换就先 `np.isnan(x).any()` 检查、或用可空整数类型（`Int64`）、或转成 float 后再判域，别把 `astype` 当校验器。
+**追问一**：既然 `int(float('nan'))` 会报错，为什么 `np.array([np.nan]).astype(int)` 不报？因为 Python 的 `int()` 走的是带检查的对象协议（`__int__`/`__index__`），而 numpy 的 `astype` 走的是 C 层批量转换，只发 `RuntimeWarning: invalid value encountered in cast`，结果由平台决定（常见是 `INT64_MIN`）。这是「批量性能」与「逐元素检查」的取舍：numpy 不能在热路径上为每个元素做异常检查。要安全转换就先 `np.isnan(x).any()` 检查、或用可空整数类型（`Int64`）、或转成 float 后再判域，别把 `astype` 当校验器。
 
-**追问二**：`uint8` 的 `-1` 到底存的是什么？为什么有人说「numpy 2.0 之后报错了」？ 存的是位模式 `0b11111111`，按无符号解释就是 255，按有符号解释是 -1，取决于 dtype 的读法；这也是为什么「改了 dtype 没改数据」会得到完全不同的值。numpy 1.x 的 `np.uint8(-1)` 会给 `DeprecationWarning` 并回绕，`np.array([-1]).astype(np.uint8)` 仍静默回绕；numpy 2.0 收紧了**标量构造**的越界（`np.uint8(-1)` 抛 `OverflowError`），但**数组 astype** 为了兼容仍然走 C 转换。所以「升级 numpy 就安全了」是误解：批量路径还是静默的，必须自己校验。
+**追问二**：`uint8` 的 `-1` 到底存的是什么？为什么有人说「numpy 2.0 之后报错了」？存的是位模式 `0b11111111`，按无符号解释就是 255，按有符号解释是 -1，取决于 dtype 的读法；这也是为什么「改了 dtype 没改数据」会得到完全不同的值。numpy 1.x 的 `np.uint8(-1)` 会给 `DeprecationWarning` 并回绕，`np.array([-1]).astype(np.uint8)` 仍静默回绕；numpy 2.0 收紧了**标量构造**的越界（`np.uint8(-1)` 抛 `OverflowError`），但**数组 astype** 为了兼容仍然走 C 转换。所以「升级 numpy 就安全了」是误解：批量路径还是静默的，必须自己校验。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6765] 三亿行归档 DELETE 跑不动：分区交换 EXCHANGE PARTITION 的秒级搬家
+title: "[Q6765] 三亿行归档 DELETE 跑不动：分区交换 EXCHANGE PARTITION 的秒级搬家"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

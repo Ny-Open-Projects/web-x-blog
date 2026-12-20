@@ -1,5 +1,5 @@
 ---
-title: [Q5186] csv 的 newline 契约：引号内换行被折叠与 BOM 污染表头
+title: "[Q5186] csv 的 newline 契约：引号内换行被折叠与 BOM 污染表头"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -59,7 +59,7 @@ csv.writer(buf).writerow(["a", "b\r\nc"])
 print("写出字节:", buf.getvalue().encode("utf-8"))
 ```
 
-**追问一**：`io.StringIO` 也要 `newline=""` 吗？ 要。否则写出时同样会被换行转换，测试里用 StringIO 复现线上格式问题时这一步最容易漏（本例若不传 `newline=""`，引号内的 `\r\n` 会变成 `\n`，与线上文件不一致，测试就失真了）。
+**追问一**：`io.StringIO` 也要 `newline=""` 吗？要。否则写出时同样会被换行转换，测试里用 StringIO 复现线上格式问题时这一步最容易漏（本例若不传 `newline=""`，引号内的 `\r\n` 会变成 `\n`，与线上文件不一致，测试就失真了）。
 
 **追问二**：为什么 Windows 上不加 `newline=""` 写出的文件会变成 `\r\r\n`？ csv 自己写 `\r\n`，文本层 `newline=None` 又把其中的 `\n` 翻译成 `os.linesep`（`\r\n`），叠加成 `\r\r\n`，Excel 打开会多出空行。`newline=""` 让文本层不做翻译，csv 写什么就是什么，跨平台字节一致。
 

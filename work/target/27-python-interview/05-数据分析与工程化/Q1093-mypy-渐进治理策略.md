@@ -1,5 +1,5 @@
 ---
-title: [Q1093] mypy 渐进治理策略
+title: "[Q1093] mypy 渐进治理策略"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -39,8 +39,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:mypy 和运行时校验(pydantic)冲突吗？ 不冲突，mypy 管静态结构，pydantic 管运行时边界（外部输入）,边界处用 `cast`/构造器桥接。
-- 追问 2:`type: ignore` 怎么治理？ 必须带错误码与原因(`type: ignore[attr-defined]`),CI 统计新增 ignore 数，只许减不许增。
+- 追问 1:mypy 和运行时校验(pydantic)冲突吗？不冲突，mypy 管静态结构，pydantic 管运行时边界（外部输入）,边界处用 `cast`/构造器桥接。
+- 追问 2:`type: ignore` 怎么治理？必须带错误码与原因(`type: ignore[attr-defined]`),CI 统计新增 ignore 数，只许减不许增。
 
 ## 背诵要点
 

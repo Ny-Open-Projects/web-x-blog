@@ -1,5 +1,5 @@
 ---
-title: [Q7224] 默认 quicksort 不稳定：并列行的顺序每次跑批都不一样
+title: "[Q7224] 默认 quicksort 不稳定：并列行的顺序每次跑批都不一样"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

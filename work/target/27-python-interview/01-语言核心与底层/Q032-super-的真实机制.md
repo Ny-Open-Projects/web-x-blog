@@ -1,5 +1,5 @@
 ---
-title: [Q032] super 的真实机制
+title: "[Q032] super 的真实机制"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

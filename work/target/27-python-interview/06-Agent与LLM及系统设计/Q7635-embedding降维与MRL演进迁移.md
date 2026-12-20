@@ -1,5 +1,5 @@
 ---
-title: [Q7635] embedding dimensions 参数与 Matryoshka(MRL)表示的演进迁移
+title: "[Q7635] embedding dimensions 参数与 Matryoshka(MRL)表示的演进迁移"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5037] copyreg 与 pickle 的长期持久化兼容契约
+title: "[Q5037] copyreg 与 pickle 的长期持久化兼容契约"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5037 · copyreg 与 pickle 的长期持久化兼容契约
 
-> 难度：★★★★ | 标签：pickle, copyreg, 兼容性， 事故复盘
+> 难度：★★★★ | 标签：pickle, copyreg, 兼容性，事故复盘
 
 **问**：用 pickle 做长期持久化（落盘/进缓存）为什么会在半年后爆炸？`copyreg`（`__reduce__`/`__getstate__`）如何建立兼容契约？类改名、字段增删分别怎么处理？
 
@@ -80,5 +80,5 @@ except AttributeError as e:
 - 长于一个发布周期的数据用 schema 协议；pickle 限同版本部署场景。
 
 ## 复盘追问
-- 半年后的今天 「Can't get attribute 'Order'」 爆了，你的应急读取顺序是什么（旧代码/兼容 stub/重写数据）？
+- 半年后的今天 「Can't get attribute 'Order'」爆了，你的应急读取顺序是什么（旧代码/兼容 stub/重写数据）？
 - 团队规范该在哪一层强制「pickle 不落长期存储」，code review、CI 扫描还是封装层？

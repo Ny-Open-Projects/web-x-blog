@@ -1,5 +1,5 @@
 ---
-title: [Q1829] secrets:令牌与安全随机的正确来源
+title: "[Q1829] secrets:令牌与安全随机的正确来源"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1829 · secrets:令牌与安全随机的正确来源
 
-> 难度：★★★☆☆ | 标签：secrets, 安全随机， 令牌
+> 难度：★★★☆☆ | 标签：secrets, 安全随机，令牌
 
 **问**：生成 API token、找回密码链接、短信验证码，随机源该怎么选？
 

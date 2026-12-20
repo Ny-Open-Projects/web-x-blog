@@ -1,5 +1,5 @@
 ---
-title: [Q1002] SCAN 与 KEYS: 遍历的正确方式
+title: "[Q1002] SCAN 与 KEYS: 遍历的正确方式"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

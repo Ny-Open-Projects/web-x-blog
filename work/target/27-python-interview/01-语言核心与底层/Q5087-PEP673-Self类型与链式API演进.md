@@ -1,5 +1,5 @@
 ---
-title: [Q5087] PEP 673 Self 类型：链式 API 与子类化的版本演进
+title: "[Q5087] PEP 673 Self 类型：链式 API 与子类化的版本演进"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

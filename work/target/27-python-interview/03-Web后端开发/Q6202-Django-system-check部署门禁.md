@@ -1,5 +1,5 @@
 ---
-title: [Q6202] Django system check：--deploy 门禁比人工清单可靠
+title: "[Q6202] Django system check：--deploy 门禁比人工清单可靠"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -71,7 +71,7 @@ print("[3] check --deploy --fail-level WARNING: 阻断", len(blocking), "个 -> 
 assert len(blocking) == 2
 ```
 
-**追问一**：为什么 DEBUG=True 这类问题不在普通启动时报错，而要放到 --deploy？ 开发环境的合理配置就是生产环境的致命配置：本地调试需要 DEBUG、console 邮件后端、LocMem 缓存；如果启动期就报错，所有开发者都会用 `--skip-checks` 绕过，检查体系整体失效。所以框架把「仅在部署有意义」的检查用 `deploy=True` 分组，由部署模式显式激活。这是「同一套代码，两种运行语境」的分组设计，等价于测试环境和生产环境的策略差。
+**追问一**：为什么 DEBUG=True 这类问题不在普通启动时报错，而要放到 --deploy？开发环境的合理配置就是生产环境的致命配置：本地调试需要 DEBUG、console 邮件后端、LocMem 缓存；如果启动期就报错，所有开发者都会用 `--skip-checks` 绕过，检查体系整体失效。所以框架把「仅在部署有意义」的检查用 `deploy=True` 分组，由部署模式显式激活。这是「同一套代码，两种运行语境」的分组设计，等价于测试环境和生产环境的策略差。
 
 **追问二**：system check 和健康检查端点（/healthz）分工是什么？ check 是**静态配置审计**：不连外部依赖、幂等、秒级完成，回答「这次部署的配置有没有错误」，适合 CI 门禁与启动期；健康检查是**运行时探活**：真的连数据库/缓存探测，回答「这个实例现在能不能接流量」，适合 K8s 探针与负载均衡摘除。常见误用是把数据库探活写进 system check 导致 CI 依赖测试库，或把配置审计写进健康检查导致每次探针都跑全量检查。一句话：check 面向「部署对不对」，healthz 面向「实例活不活」。
 

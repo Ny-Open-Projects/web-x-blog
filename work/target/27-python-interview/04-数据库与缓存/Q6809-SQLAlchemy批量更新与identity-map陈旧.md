@@ -1,5 +1,5 @@
 ---
-title: [Q6809] SQLAlchemy 批量更新后 identity map 里还是旧对象
+title: "[Q6809] SQLAlchemy 批量更新后 identity map 里还是旧对象"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -81,9 +81,9 @@ assert s_commit.get(1)["balance"] == 100
 print("    → 实测 False 不碰缓存; fetch 只过期不原地改; 提交策略决定跨事务是否还旧")
 ```
 
-**追问一**：为什么 `synchronize_session=False` 不是「默认更快的等价选项」？ 它等价于「我保证批量更新后不在这个 Session 里读受影响对象」。一旦读了，就是缓存与数据库分叉，而且不会报错，是最难排查的一类 bug。把它当性能优化随手加，等于用正确性换几毫秒。只有批量任务「更新完就结束」时才安全。
+**追问一**：为什么 `synchronize_session=False` 不是「默认更快的等价选项」？它等价于「我保证批量更新后不在这个 Session 里读受影响对象」。一旦读了，就是缓存与数据库分叉，而且不会报错，是最难排查的一类 bug。把它当性能优化随手加，等于用正确性换几毫秒。只有批量任务「更新完就结束」时才安全。
 
-**追问二**：`session.expire_all()` 之后，为什么有时读到的还是旧值？ 可能处在 `REPEATABLE READ` 事务里，过期只会重新 `SELECT`，但事务快照仍是旧的；也可能 `expire_on_commit=False` 且没有真正重新查询。`expire` 解决的是「ORM 缓存」，不解决「数据库隔离级别快照」。两者要分开看。
+**追问二**：`session.expire_all()` 之后，为什么有时读到的还是旧值？可能处在 `REPEATABLE READ` 事务里，过期只会重新 `SELECT`，但事务快照仍是旧的；也可能 `expire_on_commit=False` 且没有真正重新查询。`expire` 解决的是「ORM 缓存」，不解决「数据库隔离级别快照」。两者要分开看。
 
 ## 背诵要点
 

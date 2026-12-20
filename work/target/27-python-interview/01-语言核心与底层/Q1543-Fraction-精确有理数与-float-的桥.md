@@ -1,5 +1,5 @@
 ---
-title: [Q1543] Fraction:精确有理数与 float 的桥
+title: "[Q1543] Fraction:精确有理数与 float 的桥"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1543 · Fraction:精确有理数与 float 的桥
 
-> 难度：★★★☆☆ | 标签：fraction, 精度， 有理数
+> 难度：★★★☆☆ | 标签：fraction, 精度，有理数
 
 **问**：需要精确的比例运算（概率、配比、利息分摊）,Fraction 比 Decimal 强在哪？float 和 Fraction 之间怎么转换不丢真？
 

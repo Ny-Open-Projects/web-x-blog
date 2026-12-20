@@ -1,5 +1,5 @@
 ---
-title: [Q7200] 浮点异常静默错误与 errstate 治理
+title: "[Q7200] 浮点异常静默错误与 errstate 治理"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

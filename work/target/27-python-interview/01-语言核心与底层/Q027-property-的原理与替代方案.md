@@ -1,5 +1,5 @@
 ---
-title: [Q027] property 的原理与替代方案
+title: "[Q027] property 的原理与替代方案"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

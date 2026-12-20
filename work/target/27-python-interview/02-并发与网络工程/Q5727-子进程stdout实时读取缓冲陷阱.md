@@ -1,5 +1,5 @@
 ---
-title: [Q5727] 子进程 stdout 实时读取：块缓冲陷阱与 flush 契约
+title: "[Q5727] 子进程 stdout 实时读取：块缓冲陷阱与 flush 契约"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -53,9 +53,9 @@ print("[3] 契约: '实时可见'要子进程 print(flush=True) 或 python -u; �
 print("[4] readline 循环可用, 但 read() 一次性读会等到 EOF; 双流都要读时用 communicate 防死锁")
 ```
 
-**追问一**：为什么 Python 的 stdout 在终端是行缓冲、接管道就成了块缓冲？ 这是 **C 标准库的 isatty 约定**的继承：stdio 层对 tty 默认行缓冲、对文件/管道默认全缓冲，Python 的 io 层沿用了这个行为（`sys.stdout.line_buffering` 在 isatty 时为 True）。动机是性能：终端渲染昂贵，行缓冲优先交互性；管道/文件追求吞吐，攒大批量写。这个约定横跨几乎所有语言（C、Go 的 fmt 不缓冲是例外、Java 的 System.out），所以「日志进管道就变顿」是跨语言通病，修法（unbuffered 标志）也跨语言通用。Python 3.9+ 的 `reconfigure(line_buffering=True)` 让子进程可以在运行时自己改。
+**追问一**：为什么 Python 的 stdout 在终端是行缓冲、接管道就成了块缓冲？这是 **C 标准库的 isatty 约定**的继承：stdio 层对 tty 默认行缓冲、对文件/管道默认全缓冲，Python 的 io 层沿用了这个行为（`sys.stdout.line_buffering` 在 isatty 时为 True）。动机是性能：终端渲染昂贵，行缓冲优先交互性；管道/文件追求吞吐，攒大批量写。这个约定横跨几乎所有语言（C、Go 的 fmt 不缓冲是例外、Java 的 System.out），所以「日志进管道就变顿」是跨语言通病，修法（unbuffered 标志）也跨语言通用。Python 3.9+ 的 `reconfigure(line_buffering=True)` 让子进程可以在运行时自己改。
 
-**追问二**：stdout 和 stderr 都接 PIPE，各开一个线程读会不会死锁？什么时候才是真死锁？ 各线程独立读各自流，**不会**死锁，死锁发生在**单线程顺序读**的场景：单线程先 `read()` stdout 到 EOF 再读 stderr，而子进程往 stderr 写的量超过 OS 管道缓冲（64KB）时，stderr 写满阻塞子进程，子进程不再产 stdout，父进程等 stdout，经典的环形等待。`communicate()` 内部就是多线程/selector 同时排空双流，所以文档强调「用 PIPE 时要 communicate」。另外注意 shell 管道下的 2>&1 合流是另一条路（合流后单流读即可），但会把 stderr 混进 stdout 的时间线里，解析时要靠前缀区分而不是靠流分离。
+**追问二**：stdout 和 stderr 都接 PIPE，各开一个线程读会不会死锁？什么时候才是真死锁？各线程独立读各自流，**不会**死锁，死锁发生在**单线程顺序读**的场景：单线程先 `read()` stdout 到 EOF 再读 stderr，而子进程往 stderr 写的量超过 OS 管道缓冲（64KB）时，stderr 写满阻塞子进程，子进程不再产 stdout，父进程等 stdout，经典的环形等待。`communicate()` 内部就是多线程/selector 同时排空双流，所以文档强调「用 PIPE 时要 communicate」。另外注意 shell 管道下的 2>&1 合流是另一条路（合流后单流读即可），但会把 stderr 混进 stdout 的时间线里，解析时要靠前缀区分而不是靠流分离。
 
 ## 背诵要点
 - stdout 接管道 = 块缓冲（isatty 约定）：print 攒 8KB 或进程退出才 flush，实时日志变「攒一坨」。

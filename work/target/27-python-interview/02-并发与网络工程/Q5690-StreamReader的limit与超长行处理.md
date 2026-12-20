@@ -1,5 +1,5 @@
 ---
-title: [Q5690] StreamReader 的 limit 与超长行：LimitOverrunError 处理
+title: "[Q5690] StreamReader 的 limit 与超长行：LimitOverrunError 处理"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -47,7 +47,7 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`LimitOverrunError` 之后数据会被丢掉吗？ 不会。异常带 `consumed`，告诉你「最多搜到第 N 字节还没找到分隔符」，数据仍在缓冲里，可以 `await reader.read(n)` 取走已到达的部分再继续。`readline()` 把它包成 ValueError 后这层信息就丢了，所以生产代码处理「可能超长」的协议时应该直接用 `readuntil`，把超限当成正常控制流。
+**追问一**：`LimitOverrunError` 之后数据会被丢掉吗？不会。异常带 `consumed`，告诉你「最多搜到第 N 字节还没找到分隔符」，数据仍在缓冲里，可以 `await reader.read(n)` 取走已到达的部分再继续。`readline()` 把它包成 ValueError 后这层信息就丢了，所以生产代码处理「可能超长」的协议时应该直接用 `readuntil`，把超限当成正常控制流。
 
 **追问二**：把 limit 调到 10MB 有什么风险？ limit 是**每个连接**的缓冲上限，内存风险 = 并发连接数 × limit。1 万个连接 × 1MB 就是 10GB 的潜在占用（实际按需增长，但攻击者可以同时喂满）。合理做法是按协议最大帧长设置（比如 64KiB 或 256KiB），再在应用层对「单条消息大小」做二次校验并拒绝超限，而不是靠调大 limit 掩盖协议问题。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q890] EXISTS / IN / JOIN: 半连接语义与 NULL 陷阱
+title: "[Q890] EXISTS / IN / JOIN: 半连接语义与 NULL 陷阱"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

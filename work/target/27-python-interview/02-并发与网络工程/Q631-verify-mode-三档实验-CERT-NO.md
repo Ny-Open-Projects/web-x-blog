@@ -1,5 +1,5 @@
 ---
-title: [Q631] verify_mode 三档实验：CERT_NONE / OPTIONAL / REQUIRED
+title: "[Q631] verify_mode 三档实验：CERT_NONE / OPTIONAL / REQUIRED"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

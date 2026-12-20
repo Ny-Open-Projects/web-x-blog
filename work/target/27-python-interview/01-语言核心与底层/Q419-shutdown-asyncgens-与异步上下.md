@@ -1,5 +1,5 @@
 ---
-title: [Q419] shutdown_asyncgens 与异步上下文的收尾
+title: "[Q419] shutdown_asyncgens 与异步上下文的收尾"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

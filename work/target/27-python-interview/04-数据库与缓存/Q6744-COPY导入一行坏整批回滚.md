@@ -1,5 +1,5 @@
 ---
-title: [Q6744] COPY 导入一行格式错，两百万行整批回滚：坏行到底在第几行
+title: "[Q6744] COPY 导入一行格式错，两百万行整批回滚：坏行到底在第几行"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

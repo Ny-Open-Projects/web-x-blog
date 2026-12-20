@@ -1,5 +1,5 @@
 ---
-title: [Q5685] shutdown(wait=False) 不等于停掉：池线程与 atexit 的退出等待
+title: "[Q5685] shutdown(wait=False) 不等于停掉：池线程与 atexit 的退出等待"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -59,7 +59,7 @@ print("    解释器退出时会 join 非 daemon 的池线程（_python_exit）"
 
 **追问一**：为什么 3.9 要把池线程从 daemon 改成非 daemon？ daemon 线程在解释器退出时会被直接掐死，正在写的文件/正在提交的事务被截断，产生「半个请求」的脏数据。改成 join 是拿「退出变慢」换「退出前把活干完」，这也意味着**停机时长由最慢的任务决定**，所以必须有超时兜底。
 
-**追问二**：`shutdown` 之后还能 submit 吗？ 不能，会抛 `RuntimeError: cannot schedule new futures after shutdown`；但已经在跑的 future 仍然可以 `result()`。所以「关入口」要在业务层做（置标志、拒绝新请求），执行器的 shutdown 只是资源释放，不负责限流，顺序反了会出现「新请求进来直接 500」。
+**追问二**：`shutdown` 之后还能 submit 吗？不能，会抛 `RuntimeError: cannot schedule new futures after shutdown`；但已经在跑的 future 仍然可以 `result()`。所以「关入口」要在业务层做（置标志、拒绝新请求），执行器的 shutdown 只是资源释放，不负责限流，顺序反了会出现「新请求进来直接 500」。
 
 ## 背诵要点
 - 3.9+ 池 worker 非 daemon + atexit join：`wait=False` 不阻止退出等待，退出耗时 = 最慢任务。

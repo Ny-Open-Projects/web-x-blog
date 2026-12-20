@@ -1,5 +1,5 @@
 ---
-title: [Q6503] MVCC 膨胀：autovacuum 调参实例与 dead tuple 监控
+title: "[Q6503] MVCC 膨胀：autovacuum 调参实例与 dead tuple 监控"
 date: 2026-11-18
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

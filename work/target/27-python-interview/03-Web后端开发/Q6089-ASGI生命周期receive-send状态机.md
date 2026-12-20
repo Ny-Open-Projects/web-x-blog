@@ -1,5 +1,5 @@
 ---
-title: [Q6089] ASGI 请求生命周期的 receive/send 状态机原理
+title: "[Q6089] ASGI 请求生命周期的 receive/send 状态机原理"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -94,5 +94,5 @@ print("提前 413 的机制：start 后服务器停止读请求体（Q6051 大�
 - 同一协议覆盖 http/ws/lifespan 三形态，服务器可替换；TestClient 与真实服务器的 disconnect/lifespan 时序有差，消息序 bug 用真服务器复现。
 
 ## 复盘追问
-- 线上偶发 「Response content longer than Content-Length」 类 uvicorn 报错，按消息序怎么排查？
+- 线上偶发 「Response content longer than Content-Length」类 uvicorn 报错，按消息序怎么排查？
 - 要实现「请求体超 100MB 且已收 1MB 就断开」，用裸 ASGI 还是框架中间件？各自的坑？

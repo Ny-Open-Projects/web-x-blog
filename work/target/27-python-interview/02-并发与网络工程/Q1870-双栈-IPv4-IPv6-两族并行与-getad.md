@@ -1,5 +1,5 @@
 ---
-title: [Q1870] 双栈 IPv4/IPv6:两族并行与 getaddrinfo 选路
+title: "[Q1870] 双栈 IPv4/IPv6:两族并行与 getaddrinfo 选路"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

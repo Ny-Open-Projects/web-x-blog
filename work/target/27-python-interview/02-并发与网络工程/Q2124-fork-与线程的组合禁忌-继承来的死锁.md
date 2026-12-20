@@ -1,5 +1,5 @@
 ---
-title: [Q2124] fork 与线程的组合禁忌：继承来的死锁
+title: "[Q2124] fork 与线程的组合禁忌：继承来的死锁"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

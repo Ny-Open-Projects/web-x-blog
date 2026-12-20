@@ -1,5 +1,5 @@
 ---
-title: [Q6719] 唯一索引里的 NULL：唯一约束并不总是唯一
+title: "[Q6719] 唯一索引里的 NULL：唯一约束并不总是唯一"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

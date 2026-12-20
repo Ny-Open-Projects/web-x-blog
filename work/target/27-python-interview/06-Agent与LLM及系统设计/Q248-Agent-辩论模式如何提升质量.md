@@ -1,5 +1,5 @@
 ---
-title: [Q248] Agent 辩论模式如何提升质量
+title: "[Q248] Agent 辩论模式如何提升质量"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

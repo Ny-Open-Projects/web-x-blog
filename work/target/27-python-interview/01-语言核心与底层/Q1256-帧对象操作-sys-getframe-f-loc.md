@@ -1,5 +1,5 @@
 ---
-title: [Q1256] 帧对象操作：sys._getframe、f_locals 与 frame.clear
+title: "[Q1256] 帧对象操作：sys._getframe、f_locals 与 frame.clear"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1256 · 帧对象操作：sys._getframe、f_locals 与 frame.clear
 
-> 难度：★★★★☆ | 标签：帧对象， 内省， CPython
+> 难度：★★★★☆ | 标签：帧对象，内省， CPython
 
 **问**：如何在运行时拿到调用者的帧？帧对象上有哪些可用信息？frame.clear() 是干什么的？
 

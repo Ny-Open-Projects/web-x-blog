@@ -1,5 +1,5 @@
 ---
-title: [Q477] collections.abc 与虚拟子类注册
+title: "[Q477] collections.abc 与虚拟子类注册"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

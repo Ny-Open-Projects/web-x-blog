@@ -1,5 +1,5 @@
 ---
-title: [Q192] mock 与 patch 的工作原理
+title: "[Q192] mock 与 patch 的工作原理"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

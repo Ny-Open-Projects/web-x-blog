@@ -1,5 +1,5 @@
 ---
-title: [Q7522] Agent 工具调用链 trace 与失败归因
+title: "[Q7522] Agent 工具调用链 trace 与失败归因"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

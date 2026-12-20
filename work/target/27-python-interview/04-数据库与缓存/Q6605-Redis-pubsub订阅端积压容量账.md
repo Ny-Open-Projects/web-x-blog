@@ -1,5 +1,5 @@
 ---
-title: [Q6605] Redis pub/sub 订阅端积压与缓冲区容量账
+title: "[Q6605] Redis pub/sub 订阅端积压与缓冲区容量账"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5078] PEP 479：生成器内 StopIteration 语义演进
+title: "[Q5078] PEP 479：生成器内 StopIteration 语义演进"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5078 · PEP 479：生成器内 StopIteration 语义演进
 
-> 难度：★★★☆ | 标签：版本演进， 生成器， PEP479
+> 难度：★★★☆ | 标签：版本演进，生成器， PEP479
 
 **问**：老代码里生成器函数体内部 `raise StopIteration` 来「结束迭代」，升级 Python 3.7+ 后直接变 RuntimeError，为什么？PEP 479 的动机、`from __future__ import generator_stop` 的迁移期角色、以及它对 async 生成器/`yield from` 链的影响是什么？
 

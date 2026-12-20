@@ -1,5 +1,5 @@
 ---
-title: [Q2620] 3.9 的内置泛型：list[int] 的运行时形态与陷阱
+title: "[Q2620] 3.9 的内置泛型：list[int] 的运行时形态与陷阱"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

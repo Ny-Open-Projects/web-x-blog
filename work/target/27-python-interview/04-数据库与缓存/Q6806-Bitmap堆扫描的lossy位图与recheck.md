@@ -1,5 +1,5 @@
 ---
-title: [Q6806] Bitmap Heap Scan 的 lossy 位图：为什么会多出 10 倍 recheck
+title: "[Q6806] Bitmap Heap Scan 的 lossy 位图：为什么会多出 10 倍 recheck"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -65,9 +65,9 @@ assert amplification(100, 50) == 2
 print("    → 实测 命中越稀疏, lossy 的 recheck 放大越狠; 调 work_mem 或减页数是正解")
 ```
 
-**追问一**：`work_mem` 调大后，为什么有时反而更慢？ 位图精确了，但内存分配、位图构造和并发下降都可能增加；更常见的是 `work_mem` 是**每个节点**的上限，一条复杂查询有多个排序/哈希节点，实际占用是倍数关系，系统开始 swap 后整体变慢。正确做法是会话级 `SET LOCAL work_mem` 只给这条查询，并监控 `pg_stat_statements` 的 `temp_blks_written` 确认没有落盘。
+**追问一**：`work_mem` 调大后，为什么有时反而更慢？位图精确了，但内存分配、位图构造和并发下降都可能增加；更常见的是 `work_mem` 是**每个节点**的上限，一条复杂查询有多个排序/哈希节点，实际占用是倍数关系，系统开始 swap 后整体变慢。正确做法是会话级 `SET LOCAL work_mem` 只给这条查询，并监控 `pg_stat_statements` 的 `temp_blks_written` 确认没有落盘。
 
-**追问二**：为什么 Bitmap Heap Scan 要先做位图，不直接按索引顺序回表？ 位图把「按索引顺序的随机回表」变成「按页号顺序的批量回表」，同一页只读一次，减少随机 IO；同时能对多个索引的位图做 AND/OR 合并。代价就是位图内存与 lossy 降级。它是 IO 与内存的交换，不是无条件更优。
+**追问二**：为什么 Bitmap Heap Scan 要先做位图，不直接按索引顺序回表？位图把「按索引顺序的随机回表」变成「按页号顺序的批量回表」，同一页只读一次，减少随机 IO；同时能对多个索引的位图做 AND/OR 合并。代价就是位图内存与 lossy 降级。它是 IO 与内存的交换，不是无条件更优。
 
 ## 背诵要点
 

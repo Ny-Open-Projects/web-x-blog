@@ -1,5 +1,5 @@
 ---
-title: [Q075] 超时与取消 CancelledError
+title: "[Q075] 超时与取消 CancelledError"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q075 · 超时与取消 CancelledError
 
-> 难度：★★★★ | 标签：asyncio, 超时， 取消， CancelledError
+> 难度：★★★★ | 标签：asyncio, 超时，取消， CancelledError
 
 **问**：asyncio 如何给操作加超时？取消时 CancelledError 该如何处理？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2234] 忘加 WHERE 的危险 UPDATE: 客户端闸门加行数断言
+title: "[Q2234] 忘加 WHERE 的危险 UPDATE: 客户端闸门加行数断言"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2234 · 忘加 WHERE 的危险 UPDATE: 客户端闸门加行数断言
 
-> 难度：★★☆☆ | 标签：安全， 数据保护
+> 难度：★★☆☆ | 标签：安全，数据保护
 
 **问**：怎么从工程上防止「UPDATE 忘了 WHERE」这种事故，只靠 review 够吗？
 
@@ -57,8 +57,8 @@ print("闸门最便宜, sql_safe_updates 与账号权限是服务端兜底, revi
 ```
 
 **追问**：
-- 预检 count 和执行 rowcount 为什么要二选一？ 两者之间数据会变，预检只做提示，强断言必须落在事务内的 rowcount 上才原子。
-- ORM 项目怎么统一收口？ 禁用裸 execute 入口，封装 session.execute 写操作统一走闸门，CI 用 AST 扫描脚本里的无 WHERE DML。
+- 预检 count 和执行 rowcount 为什么要二选一？两者之间数据会变，预检只做提示，强断言必须落在事务内的 rowcount 上才原子。
+- ORM 项目怎么统一收口？禁用裸 execute 入口，封装 session.execute 写操作统一走闸门，CI 用 AST 扫描脚本里的无 WHERE DML。
 
 ---
 

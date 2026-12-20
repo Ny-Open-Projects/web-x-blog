@@ -1,5 +1,5 @@
 ---
-title: [Q269] LLM 应用成本怎么控制
+title: "[Q269] LLM 应用成本怎么控制"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

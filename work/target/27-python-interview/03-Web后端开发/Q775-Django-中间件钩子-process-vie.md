@@ -1,5 +1,5 @@
 ---
-title: [Q775] Django 中间件钩子：process_view 与 process_exception
+title: "[Q775] Django 中间件钩子：process_view 与 process_exception"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

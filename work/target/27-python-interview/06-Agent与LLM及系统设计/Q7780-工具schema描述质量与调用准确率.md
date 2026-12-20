@@ -1,5 +1,5 @@
 ---
-title: [Q7780] 一样的工具不同的人调：工具 schema 描述质量与调用准确率
+title: "[Q7780] 一样的工具不同的人调：工具 schema 描述质量与调用准确率"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

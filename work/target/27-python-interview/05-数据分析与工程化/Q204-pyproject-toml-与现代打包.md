@@ -1,5 +1,5 @@
 ---
-title: [Q204] pyproject.toml 与现代打包
+title: "[Q204] pyproject.toml 与现代打包"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

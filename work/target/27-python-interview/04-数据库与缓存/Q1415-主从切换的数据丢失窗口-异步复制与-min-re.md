@@ -1,12 +1,12 @@
 ---
-title: [Q1415] 主从切换的数据丢失窗口： 异步复制与 min-replicas 保护
+title: "[Q1415] 主从切换的数据丢失窗口：异步复制与 min-replicas 保护"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1415 · 主从切换的数据丢失窗口： 异步复制与 min-replicas 保护
+### Q1415 · 主从切换的数据丢失窗口：异步复制与 min-replicas 保护
 
 > 难度：★★★★ | 标签：Redis, 复制
 

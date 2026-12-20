@@ -1,5 +1,5 @@
 ---
-title: [Q617] TCP keepalive 与应用层心跳
+title: "[Q617] TCP keepalive 与应用层心跳"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q617 · TCP keepalive 与应用层心跳
 
-> 难度：★★★☆ | 标签：keepalive, 心跳， 存活检测
+> 难度：★★★☆ | 标签：keepalive, 心跳，存活检测
 
 **问**：TCP 自带 keepalive,为什么应用还要自己做心跳？
 

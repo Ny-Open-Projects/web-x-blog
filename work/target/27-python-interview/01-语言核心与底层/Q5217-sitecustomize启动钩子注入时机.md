@@ -1,5 +1,5 @@
 ---
-title: [Q5217] sitecustomize 与 usercustomize：解释器启动钩子的注入时机
+title: "[Q5217] sitecustomize 与 usercustomize：解释器启动钩子的注入时机"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -45,7 +45,7 @@ print("[6] 顺序: site 初始化 -> sitecustomize -> usercustomize -> 你的 __
 
 **追问一**：sitecustomize 导入失败为什么进程还能起来？ site 模块对 sitecustomize 的导入用 try/except 包裹：任何异常只打印到 stderr（`ImportError: No module named sitecustomize` 或执行期 traceback），不影响解释器继续。设计意图是钩子属于「尽力而为」，但工程上这是双刃剑：静默失败意味着探针可能根本没装上而无人知晓，健壮的 sitecustomize 要在内部把自身健康状态暴露出来（如写入一个 marker 环境变量或日志一行），并在启动后由业务侧自检。
 
-**追问二**：sitecustomize、PYTHONSTARTUP、PYTHONPATH、sys.meta_path 四种注入机制怎么选？ 时间线从早到晚：PYTHONPATH(影响模块查找，跑在一切 import 前)、sys.meta_path 钩子（导入器级拦截，可管「import 什么」）、sitecustomize(site 之后、你的代码之前，可执行任意启动逻辑)、PYTHONSTARTUP(**仅交互式 REPL**，脚本完全忽略)。管路径用 PYTHONPATH，管导入行为用 meta_path，管「每个进程启动都执行代码」用 sitecustomize(全局)或入口 import(应用级)，管交互体验用 PYTHONSTARTUP。把「执行代码」的诉求塞进「路径」或「导入器」机制里是最常见的架构错位。
+**追问二**：sitecustomize、PYTHONSTARTUP、PYTHONPATH、sys.meta_path 四种注入机制怎么选？时间线从早到晚：PYTHONPATH(影响模块查找，跑在一切 import 前)、sys.meta_path 钩子（导入器级拦截，可管「import 什么」）、sitecustomize(site 之后、你的代码之前，可执行任意启动逻辑)、PYTHONSTARTUP(**仅交互式 REPL**，脚本完全忽略)。管路径用 PYTHONPATH，管导入行为用 meta_path，管「每个进程启动都执行代码」用 sitecustomize(全局)或入口 import(应用级)，管交互体验用 PYTHONSTARTUP。把「执行代码」的诉求塞进「路径」或「导入器」机制里是最常见的架构错位。
 
 ## 背诵要点
 - 启动尾段顺序：site(建 path)→ sitecustomize → usercustomize；`-S` 全跳、`-s`/PYTHONNOUSERSITE 只跳用户层。

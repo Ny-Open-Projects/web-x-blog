@@ -1,5 +1,5 @@
 ---
-title: [Q025] contextlib 的几种写法
+title: "[Q025] contextlib 的几种写法"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q025 · contextlib 的几种写法
 
-> 难度：★★☆ | 标签：上下文管理器， 标准库
+> 难度：★★☆ | 标签：上下文管理器，标准库
 
 **问**：如何用 contextlib 快速实现上下文管理器？ExitStack 什么时候用？
 

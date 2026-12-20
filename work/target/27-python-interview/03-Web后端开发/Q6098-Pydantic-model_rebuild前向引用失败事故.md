@@ -1,5 +1,5 @@
 ---
-title: [Q6098] Pydantic model_rebuild 前向引用失败启动事故
+title: "[Q6098] Pydantic model_rebuild 前向引用失败启动事故"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

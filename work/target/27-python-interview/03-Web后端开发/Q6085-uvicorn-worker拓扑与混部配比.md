@@ -1,5 +1,5 @@
 ---
-title: [Q6085] uvicorn worker 拓扑与 async/sync 混部的容量配比
+title: "[Q6085] uvicorn worker 拓扑与 async/sync 混部的容量配比"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

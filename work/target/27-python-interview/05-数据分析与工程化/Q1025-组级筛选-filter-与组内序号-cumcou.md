@@ -1,5 +1,5 @@
 ---
-title: [Q1025] 组级筛选 filter 与组内序号 cumcount
+title: "[Q1025] 组级筛选 filter 与组内序号 cumcount"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -46,7 +46,7 @@ else:
 ```
 
 **追问**：
-- 追问 1:filter 的谓词里能做复杂判断吗？ 能，函数拿到完整子表，可以算多列组合指标，但要保持返回单个布尔值。
+- 追问 1:filter 的谓词里能做复杂判断吗？能，函数拿到完整子表，可以算多列组合指标，但要保持返回单个布尔值。
 - 追问 2:cumcount 与 `ngroup()` 的区别？ cumcount 是组内行号，ngroup 是组本身的序号，两者配合能唯一标识「第几组的第几行」。
 
 ```mermaid

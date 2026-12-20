@@ -1,5 +1,5 @@
 ---
-title: [Q2089] doctest:把文档示例变成测试
+title: "[Q2089] doctest:把文档示例变成测试"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q2089 · doctest:把文档示例变成测试
 
-> 难度：★★★☆☆ | 标签：doctest, 文档， 测试
+> 难度：★★★☆☆ | 标签：doctest, 文档，测试
 
 **问**：docstring 里的 >>> 示例怎么能自动验证？doctest 有哪些匹配规则要知道？
 
-**答**：doctest 把 docstring 中的 >>> 行当输入、后续行当期望输出，doctest.testmod() 扫描模块全部 docstring 逐条重放比对，demo 里三个用例（普通返回、空白归一、异常）零依赖跑完。三条匹配规则：期望输出必须与 repr 逐字一致，包括引号与空格；异常用 Traceback (most recent call last): 头 + 省略的栈体 + 最后一行「类型： 消息」逐字匹配，栈可以缩成 ...;输出顺序敏感，dict 虽有序但别依赖复杂容器打印。适用边界：纯函数的输入输出示例最适合 doctest,有副作用、随机性或环境依赖的场景交给单元测试，两者互补而非替代。
+**答**：doctest 把 docstring 中的 >>> 行当输入、后续行当期望输出，doctest.testmod() 扫描模块全部 docstring 逐条重放比对，demo 里三个用例（普通返回、空白归一、异常）零依赖跑完。三条匹配规则：期望输出必须与 repr 逐字一致，包括引号与空格；异常用 Traceback (most recent call last): 头 + 省略的栈体 + 最后一行「类型：消息」逐字匹配，栈可以缩成 ...;输出顺序敏感，dict 虽有序但别依赖复杂容器打印。适用边界：纯函数的输入输出示例最适合 doctest,有副作用、随机性或环境依赖的场景交给单元测试，两者互补而非替代。
 
 ```python
 # file: code/01_语言核心与底层/q2089_doctest_basics.py
@@ -48,7 +48,7 @@ if __name__ == "__main__":
 
 ## 背诵要点
 - doctest 把 docstring 中的 >>> 行当输入、后续行当期望输出，doctest.testmod() 扫描模块全部 docstring 逐条重放比对，文档示例与测试合一，改文档即改测试。
-- 三条匹配规则：期望输出必须与 repr 逐字一致（包括引号与空格）；异常用 Traceback (most recent call last): 头 + 省略的栈体（...）+ 最后一行「类型： 消息」逐字匹配；输出顺序敏感，dict 虽有序但别依赖复杂容器打印（哈希序不稳要 sorted）。
+- 三条匹配规则：期望输出必须与 repr 逐字一致（包括引号与空格）；异常用 Traceback (most recent call last): 头 + 省略的栈体（...）+ 最后一行「类型：消息」逐字匹配；输出顺序敏感，dict 虽有序但别依赖复杂容器打印（哈希序不稳要 sorted）。
 - 适用边界：纯函数的输入输出示例最适合 doctest(「展示契约」)，有副作用、随机性或环境依赖的场景交给单元测试（「行为回归」），两者互补而非替代；ELLIPSIS 标志可放宽输出。
 
 ## 复盘追问

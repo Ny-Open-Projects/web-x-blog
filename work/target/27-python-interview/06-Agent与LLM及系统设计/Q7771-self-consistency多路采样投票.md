@@ -1,5 +1,5 @@
 ---
-title: [Q7771] 单次回答忽对忽错：self-consistency 多路采样投票的收益边界
+title: "[Q7771] 单次回答忽对忽错：self-consistency 多路采样投票的收益边界"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

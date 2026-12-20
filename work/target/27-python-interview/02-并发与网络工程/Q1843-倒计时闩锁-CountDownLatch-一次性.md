@@ -1,5 +1,5 @@
 ---
-title: [Q1843] 倒计时闩锁 CountDownLatch:一次性计数汇聚点
+title: "[Q1843] 倒计时闩锁 CountDownLatch:一次性计数汇聚点"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1843 · 倒计时闩锁 CountDownLatch:一次性计数汇聚点
 
-> 难度：★★☆ | 标签：Latch, 同步， 优雅启动
+> 难度：★★☆ | 标签：Latch, 同步，优雅启动
 
 **问**：Java 里遍地都是 CountDownLatch,Python 没有，它和 Event 差在哪？怎么自己实现一个？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7747] 1200 字的 chunk 只嵌入前 512 token，后半段等于没入库
+title: "[Q7747] 1200 字的 chunk 只嵌入前 512 token，后半段等于没入库"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

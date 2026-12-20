@@ -1,5 +1,5 @@
 ---
-title: [Q2408] 半包聚合的 read_exact
+title: "[Q2408] 半包聚合的 read_exact"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

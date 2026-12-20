@@ -1,5 +1,5 @@
 ---
-title: [Q1297] 可变对象作 dict key:hash 与内容漂移
+title: "[Q1297] 可变对象作 dict key:hash 与内容漂移"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

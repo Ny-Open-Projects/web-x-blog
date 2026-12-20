@@ -1,5 +1,5 @@
 ---
-title: [Q6204] Pydantic v2 model_copy：浅拷贝的引用共享暗雷
+title: "[Q6204] Pydantic v2 model_copy：浅拷贝的引用共享暗雷"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -52,7 +52,7 @@ print("[3] 身份一致性: shallow.tags is a.tags =", shallow.tags is a.tags)
 print("[4] 取舍: 浅拷贝快（不复制嵌套对象），跨请求复用必须 deep=True 或重建")
 ```
 
-**追问一**：`model_copy(update={...})` 为什么不做校验？这是特性还是风险？ 特性与风险一体：v2 的设计意图是「已验证实例派生变体」跳过重复校验的开销（校验是 Pydantic 最贵的环节），update 只是替换 `__dict__` 里的值。风险在于 update 的值完全不受约束：类型错了、嵌套脏了都不报错，错误延迟到序列化或下游使用时爆。所以规则是：update 只放标量与不可变值；任何「从用户输入构造」的对象必须走 `Model(**data)` 完整校验，copy/update 只用于服务端可信数据的派生。
+**追问一**：`model_copy(update={...})` 为什么不做校验？这是特性还是风险？特性与风险一体：v2 的设计意图是「已验证实例派生变体」跳过重复校验的开销（校验是 Pydantic 最贵的环节），update 只是替换 `__dict__` 里的值。风险在于 update 的值完全不受约束：类型错了、嵌套脏了都不报错，错误延迟到序列化或下游使用时爆。所以规则是：update 只放标量与不可变值；任何「从用户输入构造」的对象必须走 `Model(**data)` 完整校验，copy/update 只用于服务端可信数据的派生。
 
 **追问二**：和 `copy.deepcopy` 相比，`model_copy(deep=True)` 有没有额外语义？什么时候反而该手写构造？ `deep=True` 本质就是对字段值做 `copy.deepcopy`，没有额外魔法；区别在成本结构：deepcopy 对复杂嵌套（大列表、深子模型）是线性昂贵的，且 deepcopy 不重建校验器状态。当「变体」与模板差异大（改了类型、删了字段、来自外部数据）时，deepcopy 只是复制脏结构，正确做法是 `Model(**template.model_dump())` 重新走校验，dump+重建 比 deepcopy 多花校验时间但换来结构正确。判断标准：派生对象的字段值是否全部可信且合法，是 → copy，否 → 重建。
 

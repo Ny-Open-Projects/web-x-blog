@@ -1,5 +1,5 @@
 ---
-title: [Q7736] 工具参数被双层编码：arguments 里是一段「字符串里的 JSON」
+title: "[Q7736] 工具参数被双层编码：arguments 里是一段「字符串里的 JSON」"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

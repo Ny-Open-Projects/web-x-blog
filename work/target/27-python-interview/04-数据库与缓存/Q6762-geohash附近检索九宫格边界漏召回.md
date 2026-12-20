@@ -1,5 +1,5 @@
 ---
-title: [Q6762] 附近的人怎么查：geohash 前缀召回与边界漏召回的账
+title: "[Q6762] 附近的人怎么查：geohash 前缀召回与边界漏召回的账"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

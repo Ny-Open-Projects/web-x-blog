@@ -1,5 +1,5 @@
 ---
-title: [Q1866] TCP_NODELAY 延迟实测方法论：回环上的真相
+title: "[Q1866] TCP_NODELAY 延迟实测方法论：回环上的真相"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

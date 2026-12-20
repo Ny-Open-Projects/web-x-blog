@@ -1,5 +1,5 @@
 ---
-title: [Q5716] permessage-deflate：WebSocket 压缩扩展的协商与上下文成本
+title: "[Q5716] permessage-deflate：WebSocket 压缩扩展的协商与上下文成本"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -61,7 +61,7 @@ print("[3] 随机数据压缩后:", len(r1), "B vs 原始", len(rnd), "B -> 该�
 
 **追问一**：为什么压缩帧要用 `wbits=-15`（负值）？ permessage-deflate 使用 **raw deflate**（RFC 1951）：不带 zlib 头（RFC 1950 的 2 字节头 + adler32 校验尾）。`zlib.compressobj(wbits=15)` 产出带 zlib 包装的流，而 WebSocket 扩展自己管帧边界、不需要再套一层流头，所以必须用 `wbits=-15`（负数=raw）。配套细节：消息结尾用 `Z_SYNC_FLUSH` 而不是 `Z_FINISH`，finish 会终结压缩流破坏跨消息上下文，sync flush 保持字典与状态、只把数据推干净。用错 wbits/flush 是自研 WS 服务端「解压失败/字典错位」的头号根因。
 
-**追问二**：服务端上下文内存怎么算，怎么压账？ 每连接两个 zlib 状态：压缩器 + 解压器，窗口 15 时各占用约 256KB 级（window + hash 表），窗口 10 时显著缩小（2^10=1KB 窗口，hash 表随之缩）。5 万连接 × 512KB ≈ 25GB，这就是大连接数服务必须降窗口或 `no_context_takeover` 的原因（no_context_takeover 每消息重建，CPU 换内存）。容量公式：上下文内存 ≈ 连接数 × （2 × 窗口相关常数），把它和每连接内核缓冲（Q5586）一起计入「每连接常驻成本」，再决定是否值得开压缩。
+**追问二**：服务端上下文内存怎么算，怎么压账？每连接两个 zlib 状态：压缩器 + 解压器，窗口 15 时各占用约 256KB 级（window + hash 表），窗口 10 时显著缩小（2^10=1KB 窗口，hash 表随之缩）。5 万连接 × 512KB ≈ 25GB，这就是大连接数服务必须降窗口或 `no_context_takeover` 的原因（no_context_takeover 每消息重建，CPU 换内存）。容量公式：上下文内存 ≈ 连接数 × （2 × 窗口相关常数），把它和每连接内核缓冲（Q5586）一起计入「每连接常驻成本」，再决定是否值得开压缩。
 
 ## 背诵要点
 - permessage-deflate(RFC 7692)：握手协商窗口位与上下文接管，压缩上下文跨消息共享，热词/JSON 键名持续受益。

@@ -1,5 +1,5 @@
 ---
-title: [Q5732] thread_name_prefix 与线程命名诊断：让线程转储可归因
+title: "[Q5732] thread_name_prefix 与线程命名诊断：让线程转储可归因"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -77,9 +77,9 @@ asyncio.run(demo_task_name())
 print("[6] 命名纪律: 前缀分层(io-/db-/timer-) + 实例标识 + 名进 runbook 不乱改; 任务级信息走日志上下文")
 ```
 
-**追问一**：线程名与日志的 trace-id/contextvars(Q1281/Q5561)是什么关系？能不能只用 contextvars 不用线程名？ 两者是**不同层的归因**：trace-id 归因「哪一次请求/哪一笔业务」，线程名归因「哪个执行载体」，前者回答业务问题，后者回答基础设施问题（「哪条线程在偷懒/死锁/刷屏」）。只用 contextvars 的盲区：①卡死场景没有日志可查，只剩线程转储，转储里只有线程名没有上下文变量；②后台线程、GC 回调、C 扩展线程没有业务上下文可挂；③多日志源对账（应用日志与线程 dump、与内核状态）时，线程名是这些异构视图的公共键。正确组合是：日志里两者都打（threadName + trace_id），转储归因靠线程名，业务追查靠 trace-id，它们是拼图的两块，不是替代关系。
+**追问一**：线程名与日志的 trace-id/contextvars(Q1281/Q5561)是什么关系？能不能只用 contextvars 不用线程名？两者是**不同层的归因**：trace-id 归因「哪一次请求/哪一笔业务」，线程名归因「哪个执行载体」，前者回答业务问题，后者回答基础设施问题（「哪条线程在偷懒/死锁/刷屏」）。只用 contextvars 的盲区：①卡死场景没有日志可查，只剩线程转储，转储里只有线程名没有上下文变量；②后台线程、GC 回调、C 扩展线程没有业务上下文可挂；③多日志源对账（应用日志与线程 dump、与内核状态）时，线程名是这些异构视图的公共键。正确组合是：日志里两者都打（threadName + trace_id），转储归因靠线程名，业务追查靠 trace-id，它们是拼图的两块，不是替代关系。
 
-**追问二**：`Thread-N` 的默认名从哪来？为什么不能靠「线程 id」归因？ 默认名来自 `threading._counter`：每个 Thread 对象创建时自增编号拼成 「Thread-N」（CPython 实现，N 从 1 起，跨进程重置）。不能靠 id 归因的原因：①`threading.get_ident()`（OS tid）在**线程死后会被复用**，日志里存了 ident 对不了账；② ident 不稳定跨平台（macOS 是 pthread 自增小整数，Linux 是系统 tid），且 Python 层 id 与 `ps`/`top` 里看到的 LWP/LWPID 还有一层换算，运维工具链对不上。所以归因体系的公共键只能选**名字**（人写人读、生命周期与线程对象同寿）或「名字+进程标识」。延伸：`py-spy dump` 打印 OS 层 tid + Python 线程名，`faulthandler` 在 3.12 上只打线程地址、不打名字，两套对照时先确认工具读的是哪一层，这也是 runbook 里要写清的细节。
+**追问二**：`Thread-N` 的默认名从哪来？为什么不能靠「线程 id」归因？默认名来自 `threading._counter`：每个 Thread 对象创建时自增编号拼成 「Thread-N」（CPython 实现，N 从 1 起，跨进程重置）。不能靠 id 归因的原因：①`threading.get_ident()`（OS tid）在**线程死后会被复用**，日志里存了 ident 对不了账；② ident 不稳定跨平台（macOS 是 pthread 自增小整数，Linux 是系统 tid），且 Python 层 id 与 `ps`/`top` 里看到的 LWP/LWPID 还有一层换算，运维工具链对不上。所以归因体系的公共键只能选**名字**（人写人读、生命周期与线程对象同寿）或「名字+进程标识」。延伸：`py-spy dump` 打印 OS 层 tid + Python 线程名，`faulthandler` 在 3.12 上只打线程地址、不打名字，两套对照时先确认工具读的是哪一层，这也是 runbook 里要写清的细节。
 
 ## 背诵要点
 - thread_name_prefix 命名池线程、Thread(name=) 命名裸线程、日志 %(threadName)s 联动，名字是转储归因的第一索引。

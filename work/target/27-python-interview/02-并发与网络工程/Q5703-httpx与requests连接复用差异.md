@@ -1,5 +1,5 @@
 ---
-title: [Q5703] httpx 与 requests：连接复用和 TLS 握手的账不一样
+title: "[Q5703] httpx 与 requests：连接复用和 TLS 握手的账不一样"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -59,9 +59,9 @@ print("[3] httpx 调到 30s，握手次数:", run(Pool(keepalive=30.0), gaps))
 print("[4] 复用省掉的是 TCP+TLS 握手，不是请求本身的 RTT")
 ```
 
-**追问一**：为什么 `requests` 复用了连接还会偶发 `ConnectionResetError`？ 服务端或中间设备（LB/NAT）有 idle timeout，空闲连接被单方面关闭，客户端池里仍认为是活的，下次写入才收到 RST。`requests` 默认没有重试，需要 `HTTPAdapter(max_retries=Retry(...))`；`httpx` 有 `keepalive_expiry` 主动淘汰，但过期时间必须小于链路的 idle timeout，否则同样踩。生产上把 keepalive 设为「小于最短板 idle timeout」，并加幂等重试。
+**追问一**：为什么 `requests` 复用了连接还会偶发 `ConnectionResetError`？服务端或中间设备（LB/NAT）有 idle timeout，空闲连接被单方面关闭，客户端池里仍认为是活的，下次写入才收到 RST。`requests` 默认没有重试，需要 `HTTPAdapter(max_retries=Retry(...))`；`httpx` 有 `keepalive_expiry` 主动淘汰，但过期时间必须小于链路的 idle timeout，否则同样踩。生产上把 keepalive 设为「小于最短板 idle timeout」，并加幂等重试。
 
-**追问二**：HTTP/2 多路复用能否替代连接池？ 不能完全替代。HTTP/2 在**一个连接**上并发多个 stream，减少了连接数，但仍受 `max_concurrent_streams`、TCP 队头阻塞、单连接带宽限制；而且每个请求仍要经过池的 stream 配额。对高并发，连接池 + HTTP/2 多流要一起调；对低延迟小请求，单连接多流收益明显，但对大响应/丢包场景，多连接反而更稳。
+**追问二**：HTTP/2 多路复用能否替代连接池？不能完全替代。HTTP/2 在**一个连接**上并发多个 stream，减少了连接数，但仍受 `max_concurrent_streams`、TCP 队头阻塞、单连接带宽限制；而且每个请求仍要经过池的 stream 配额。对高并发，连接池 + HTTP/2 多流要一起调；对低延迟小请求，单连接多流收益明显，但对大响应/丢包场景，多连接反而更稳。
 
 ## 背诵要点
 - requests(urllib3)不主动过期空闲连接；httpx 默认 `keepalive_expiry=5s`，低频流量下会反复握手。

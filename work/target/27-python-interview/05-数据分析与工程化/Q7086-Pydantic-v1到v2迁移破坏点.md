@@ -1,5 +1,5 @@
 ---
-title: [Q7086] Pydantic v1 到 v2 迁移破坏点盘点
+title: "[Q7086] Pydantic v1 到 v2 迁移破坏点盘点"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

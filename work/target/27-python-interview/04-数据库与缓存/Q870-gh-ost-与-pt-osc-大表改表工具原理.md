@@ -1,5 +1,5 @@
 ---
-title: [Q870] gh-ost 与 pt-osc: 大表改表工具原理
+title: "[Q870] gh-ost 与 pt-osc: 大表改表工具原理"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

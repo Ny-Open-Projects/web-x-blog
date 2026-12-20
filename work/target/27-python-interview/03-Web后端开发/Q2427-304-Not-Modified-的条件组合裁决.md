@@ -1,5 +1,5 @@
 ---
-title: [Q2427] 304 Not Modified 的条件组合裁决
+title: "[Q2427] 304 Not Modified 的条件组合裁决"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2427 · 304 Not Modified 的条件组合裁决
 
-> 难度：★★★☆ | 标签：HTTP, 条件请求， 缓存
+> 难度：★★★☆ | 标签：HTTP, 条件请求，缓存
 
 **问**：If-None-Match、If-Modified-Since、If-Match 同时出现时，304 与 412 到底怎么裁决？
 

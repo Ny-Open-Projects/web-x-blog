@@ -1,5 +1,5 @@
 ---
-title: [Q552] sys.settrace:调试器与覆盖率的原理
+title: "[Q552] sys.settrace:调试器与覆盖率的原理"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

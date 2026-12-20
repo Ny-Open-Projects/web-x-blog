@@ -1,5 +1,5 @@
 ---
-title: [Q1831] ipaddress:地址解析、网段判断与主机遍历
+title: "[Q1831] ipaddress:地址解析、网段判断与主机遍历"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1831 · ipaddress:地址解析、网段判断与主机遍历
 
-> 难度：★★★☆☆ | 标签：ipaddress, 网络， 运维
+> 难度：★★★☆☆ | 标签：ipaddress, 网络，运维
 
 **问**：运维脚本里判断「这个 IP 在不在白名单网段」最稳的写法是什么？
 

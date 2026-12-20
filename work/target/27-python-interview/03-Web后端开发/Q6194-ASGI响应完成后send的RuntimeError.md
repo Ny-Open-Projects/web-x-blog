@@ -1,5 +1,5 @@
 ---
-title: [Q6194] ASGI 响应结束后的 send：后台任务把连接写崩
+title: "[Q6194] ASGI 响应结束后的 send：后台任务把连接写崩"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -96,9 +96,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`more_body` 漏写为什么不会立刻报错？ 因为它默认 `False`，服务端看到「最后一块」就把响应标记完成，连接进入 keep-alive 或关闭；后续 `send` 才触发错误。也就是说**错误点在下一次写**，而不是漏写的那次，日志栈指向「无辜」的后续调用，排查时容易被误导。写流式代码时把 `more_body=True` 当成显式契约，每块都写，别依赖默认值。
+**追问一**：`more_body` 漏写为什么不会立刻报错？因为它默认 `False`，服务端看到「最后一块」就把响应标记完成，连接进入 keep-alive 或关闭；后续 `send` 才触发错误。也就是说**错误点在下一次写**，而不是漏写的那次，日志栈指向「无辜」的后续调用，排查时容易被误导。写流式代码时把 `more_body=True` 当成显式契约，每块都写，别依赖默认值。
 
-**追问二**：客户端提前断开时 `send` 会怎样？ 取决于服务器实现：Uvicorn 在连接关闭后 `send` 可能抛 `RuntimeError`/`ConnectionResetError`，也可能静默丢弃；Starlette 会取消响应任务，生成器在 `yield` 处收到 `CancelledError`（实测 Starlette 1.6.0 + uvicorn 0.52.4）；所以生成器要接住取消做清理，生产循环里再配合 `await request.is_disconnected()` 或捕获发送异常来主动退出。否则一个已经没人看的 SSE 流会继续查库、继续算，把 worker 拖死。
+**追问二**：客户端提前断开时 `send` 会怎样？取决于服务器实现：Uvicorn 在连接关闭后 `send` 可能抛 `RuntimeError`/`ConnectionResetError`，也可能静默丢弃；Starlette 会取消响应任务，生成器在 `yield` 处收到 `CancelledError`（实测 Starlette 1.6.0 + uvicorn 0.52.4）；所以生成器要接住取消做清理，生产循环里再配合 `await request.is_disconnected()` 或捕获发送异常来主动退出。否则一个已经没人看的 SSE 流会继续查库、继续算，把 worker 拖死。
 
 ## 背诵要点
 - ASGI 响应是单向状态机：start 一次、body 若干，最后一条必须 `more_body=False`（默认就是 False）。

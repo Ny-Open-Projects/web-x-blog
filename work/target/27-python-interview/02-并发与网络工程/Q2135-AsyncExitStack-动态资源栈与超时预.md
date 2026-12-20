@@ -1,5 +1,5 @@
 ---
-title: [Q2135] AsyncExitStack:动态资源栈与超时预算继承
+title: "[Q2135] AsyncExitStack:动态资源栈与超时预算继承"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2135 · AsyncExitStack:动态资源栈与超时预算继承
 
-> 难度：★★★★ | 标签：AsyncExitStack, 超时预算， 资源管理
+> 难度：★★★★ | 标签：AsyncExitStack, 超时预算，资源管理
 
 **问**：资源数量运行期才知道，或者要把一摞清理动作整体交给下游，怎么办？嵌套超时又怎么不失控？
 
@@ -93,7 +93,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-**追问**：1) 为什么用 wait_for 而不是 asyncio.timeout?3.9 还没有 timeout 上下文(3.11+),wait_for 是当时的标准件，预算思想一致。2) 多个内层都申请 2 秒会怎样？各自被剩余预算钳制，先来者先耗，后来者拿到的 remaining 更小甚至为 0,预算天然防超卖。3) 超时预算继承的钳制公式与边界？内层超时=min(申请值， 外层剩余预算);remaining=deadline-monotonic(),deadline 沿调用链传递(Q1338);剩余≤0 直接失败（不发起）;「谁也活不过总预算」是递归定义，AsyncExitStack 让多资源共享同一个 deadline。4) pop_all 的移交语义怎么用？建好资源栈后整体交给主循环，清理责任随栈移交；移交后原代码 aclose 不再清这些资源（所有权转移）;与「finally 清理」的组合：先 pop_all 再 finally,避免双重关闭。5) 生产陷阱？内层申请超预算被砍时资源清理次序错（LIFO 保证，别手动逆序）;monotonic 换成 time.time(改表跳变);stack 在异常路径没 aclose(泄漏);把同步资源混进异步栈（回调注册用 callback 而不是 exit）;嵌套 stack 的预算不继承（各自为政，Q1338 的加法灾难）。
+**追问**：1) 为什么用 wait_for 而不是 asyncio.timeout?3.9 还没有 timeout 上下文(3.11+),wait_for 是当时的标准件，预算思想一致。2) 多个内层都申请 2 秒会怎样？各自被剩余预算钳制，先来者先耗，后来者拿到的 remaining 更小甚至为 0,预算天然防超卖。3) 超时预算继承的钳制公式与边界？内层超时=min(申请值，外层剩余预算);remaining=deadline-monotonic(),deadline 沿调用链传递(Q1338);剩余≤0 直接失败（不发起）;「谁也活不过总预算」是递归定义，AsyncExitStack 让多资源共享同一个 deadline。4) pop_all 的移交语义怎么用？建好资源栈后整体交给主循环，清理责任随栈移交；移交后原代码 aclose 不再清这些资源（所有权转移）;与「finally 清理」的组合：先 pop_all 再 finally,避免双重关闭。5) 生产陷阱？内层申请超预算被砍时资源清理次序错（LIFO 保证，别手动逆序）;monotonic 换成 time.time(改表跳变);stack 在异常路径没 aclose(泄漏);把同步资源混进异步栈（回调注册用 callback 而不是 exit）;嵌套 stack 的预算不继承（各自为政，Q1338 的加法灾难）。
 
 ---
 

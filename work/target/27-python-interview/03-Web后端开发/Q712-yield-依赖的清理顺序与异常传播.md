@@ -1,5 +1,5 @@
 ---
-title: [Q712] yield 依赖的清理顺序与异常传播
+title: "[Q712] yield 依赖的清理顺序与异常传播"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q712 · yield 依赖的清理顺序与异常传播
 
-> 难度：★★★☆ | 标签：FastAPI, 依赖注入， 资源管理
+> 难度：★★★☆ | 标签：FastAPI, 依赖注入，资源管理
 
 **问**：多个 yield 依赖的清理代码按什么顺序执行？handler 抛异常时，依赖里的 yield 能感知到吗？
 

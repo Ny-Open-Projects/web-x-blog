@@ -1,5 +1,5 @@
 ---
-title: [Q201] ruff 与 black:为什么代码规范工具换代了
+title: "[Q201] ruff 与 black:为什么代码规范工具换代了"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1272] 回调协议：__call__ 的 Protocol
+title: "[Q1272] 回调协议：__call__ 的 Protocol"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

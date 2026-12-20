@@ -1,5 +1,5 @@
 ---
-title: [Q5717] 并发 append 的原子性：O_APPEND 单写指针与交错写事故
+title: "[Q5717] 并发 append 的原子性：O_APPEND 单写指针与交错写事故"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -63,9 +63,9 @@ ok = all(ln[:1] in "AB" and len(ln) == 5 for ln in content)
 print("[2] O_APPEND 单次 write: 总行数 =", len(content), "全部整行 =", ok)
 ```
 
-**追问一**：O_APPEND 的原子性到底由谁保证，什么时候会失效？ 由内核在 write 路径上的文件位置推进实现：带 O_APPEND 时，每次 write 的「取文件大小 + 写入 + 更新大小」在 inode 锁内完成（Linux 本地文件系统如 ext4/xfs）。失效场景：①NFS，append 语义需要客户端/服务端协商，老协议无原子 append，交错重现；②某些分布式文件系统与 FUSE 实现的一致性模型弱于本地；③**应用层自己 seek**：lseek 后带 O_APPEND 写仍强制末尾，但用 `pwrite` 就绕过了 O_APPEND 语义。另外原子性只覆盖「不交错」，不保证「顺序」，并发 write 的先后取决于调度，日志顺序要靠行内时间戳。
+**追问一**：O_APPEND 的原子性到底由谁保证，什么时候会失效？由内核在 write 路径上的文件位置推进实现：带 O_APPEND 时，每次 write 的「取文件大小 + 写入 + 更新大小」在 inode 锁内完成（Linux 本地文件系统如 ext4/xfs）。失效场景：①NFS，append 语义需要客户端/服务端协商，老协议无原子 append，交错重现；②某些分布式文件系统与 FUSE 实现的一致性模型弱于本地；③**应用层自己 seek**：lseek 后带 O_APPEND 写仍强制末尾，但用 `pwrite` 就绕过了 O_APPEND 语义。另外原子性只覆盖「不交错」，不保证「顺序」，并发 write 的先后取决于调度，日志顺序要靠行内时间戳。
 
-**追问二**：为什么多进程写命名管道的原子上限是 PIPE_BUF 而不是文件大小？ 管道的写端与读端之间是内核环形缓冲，POSIX 规定「**小于等于 PIPE_BUF(Linux 4096 字节)的 write 到 FIFO/管道是原子的**」，超过这个值的 write 允许与其它写者的数据交错（写入过程可能被分多次填缓冲）。多个进程往 syslog 风格管道发日志，单条记录必须 ≤ PIPE_BUF；文件系统没有这个等价常量，本地实现的原子边界实际上是「inode 级锁内的整次 write」，远大于 4KB，但不能跨文件系统假设。跨平台/跨介质部署的日志方案，按最弱介质（NFS）设计才安全。
+**追问二**：为什么多进程写命名管道的原子上限是 PIPE_BUF 而不是文件大小？管道的写端与读端之间是内核环形缓冲，POSIX 规定「**小于等于 PIPE_BUF(Linux 4096 字节)的 write 到 FIFO/管道是原子的**」，超过这个值的 write 允许与其它写者的数据交错（写入过程可能被分多次填缓冲）。多个进程往 syslog 风格管道发日志，单条记录必须 ≤ PIPE_BUF；文件系统没有这个等价常量，本地实现的原子边界实际上是「inode 级锁内的整次 write」，远大于 4KB，但不能跨文件系统假设。跨平台/跨介质部署的日志方案，按最弱介质（NFS）设计才安全。
 
 ## 背诵要点
 - O_APPEND 的原子单位是「单次 write 系统调用」；Python 缓冲 IO 把逻辑行拆成多次 write，并发交错由此而来。

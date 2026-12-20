@@ -1,5 +1,5 @@
 ---
-title: [Q573] multiprocessing.Manager 与代理对象的陷阱
+title: "[Q573] multiprocessing.Manager 与代理对象的陷阱"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

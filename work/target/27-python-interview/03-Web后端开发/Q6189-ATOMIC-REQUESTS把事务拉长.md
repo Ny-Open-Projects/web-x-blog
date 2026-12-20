@@ -1,5 +1,5 @@
 ---
-title: [Q6189] ATOMIC_REQUESTS 把事务拉长：外部调用拖垮数据库
+title: "[Q6189] ATOMIC_REQUESTS 把事务拉长：外部调用拖垮数据库"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -67,7 +67,7 @@ run("外部调用移到事务外", False)
 print("[3] ATOMIC_REQUESTS 让整个视图都在事务里：视图内的 HTTP 调用会拉长持锁时间")
 ```
 
-**追问一**：把外部调用挪到 `transaction.on_commit` 里就安全了吗？ 更安全（提交后执行、锁已释放），但要接受两点：a) 回调失败**不会回滚**已提交的数据，必须自己重试/补偿；b) 测试里默认不执行（`TestCase` 把用例包在事务里，on_commit 永远等不到真正的提交），要用 `captureOnCommitCallbacks` 或 `TransactionTestCase`。所以「on_commit + 幂等 + 重试」才构成完整方案。
+**追问一**：把外部调用挪到 `transaction.on_commit` 里就安全了吗？更安全（提交后执行、锁已释放），但要接受两点：a) 回调失败**不会回滚**已提交的数据，必须自己重试/补偿；b) 测试里默认不执行（`TestCase` 把用例包在事务里，on_commit 永远等不到真正的提交），要用 `captureOnCommitCallbacks` 或 `TransactionTestCase`。所以「on_commit + 幂等 + 重试」才构成完整方案。
 
 **追问二**：长事务除了锁等待还有什么隐性成本？ a) PG 的 MVCC 旧版本无法被 vacuum 回收（表膨胀、IO 放大）；b) 复制延迟（长事务提交后一大坨 WAL 一起过去）；c) 连接被长期占用（池耗尽）；d) 死锁概率上升（持锁时间长、加锁顺序交叉）。监控上应该把「事务持有时长」作为一等指标，而不是只看 QPS 和慢查询。
 

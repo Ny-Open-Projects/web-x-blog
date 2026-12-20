@@ -1,5 +1,5 @@
 ---
-title: [Q5040] StrEnum(3.11)与枚举序列化的版本演进
+title: "[Q5040] StrEnum(3.11)与枚举序列化的版本演进"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5040 · StrEnum(3.11)与枚举序列化的版本演进
 
-> 难度：★★★ | 标签：enum, StrEnum, 版本演进， 序列化
+> 难度：★★★ | 标签：enum, StrEnum, 版本演进，序列化
 
 **问**：`enum.StrEnum`（3.11）解决了什么老问题？它和 `class Color(str, Enum)` 的自创混入有什么语义差异？枚举做 API 序列化时有哪些坑？
 

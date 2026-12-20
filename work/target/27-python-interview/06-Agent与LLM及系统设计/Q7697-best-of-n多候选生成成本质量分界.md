@@ -1,5 +1,5 @@
 ---
-title: [Q7697] best-of-n 多候选生成的成本与质量分界
+title: "[Q7697] best-of-n 多候选生成的成本与质量分界"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

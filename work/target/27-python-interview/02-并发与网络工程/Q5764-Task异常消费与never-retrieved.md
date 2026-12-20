@@ -1,5 +1,5 @@
 ---
-title: [Q5764] Future/Task 的异常谁消费：never retrieved 与回调异常归因
+title: "[Q5764] Future/Task 的异常谁消费：never retrieved 与回调异常归因"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -100,9 +100,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`gather(return_exceptions=True)` 会消费异常吗？ 会。它把每个子任务的异常作为结果收集起来，等价于对每个子任务调用了 `exception()`，所以不会触发 `never retrieved`；但这也意味着异常被「降级」成返回值，调用方必须自己检查哪个结果是异常，否则同样会静默。`gather()` 默认（`return_exceptions=False`）在第一个异常时向父任务抛出，但**其他子任务不会被取消**，它们后续的异常仍可能进入 `never retrieved`，除非你显式取消并等待。
+**追问一**：`gather(return_exceptions=True)` 会消费异常吗？会。它把每个子任务的异常作为结果收集起来，等价于对每个子任务调用了 `exception()`，所以不会触发 `never retrieved`；但这也意味着异常被「降级」成返回值，调用方必须自己检查哪个结果是异常，否则同样会静默。`gather()` 默认（`return_exceptions=False`）在第一个异常时向父任务抛出，但**其他子任务不会被取消**，它们后续的异常仍可能进入 `never retrieved`，除非你显式取消并等待。
 
-**追问二**：为什么事件循环只持任务的弱引用？ 这是为了避免「任务永远不被回收」：如果 loop 强引用所有 task，任何忘记 `await` 的任务都会泄漏到进程结束。弱引用带来的是「必须自己保活」的责任：fire-and-forget 要把 task 放进集合/字典，并在 done callback 里移除；否则任务可能在执行中途被 GC，出现 `Task was destroyed but it is pending!`。这也是 `asyncio.create_task` 文档反复强调「保存引用」的原因。
+**追问二**：为什么事件循环只持任务的弱引用？这是为了避免「任务永远不被回收」：如果 loop 强引用所有 task，任何忘记 `await` 的任务都会泄漏到进程结束。弱引用带来的是「必须自己保活」的责任：fire-and-forget 要把 task 放进集合/字典，并在 done callback 里移除；否则任务可能在执行中途被 GC，出现 `Task was destroyed but it is pending!`。这也是 `asyncio.create_task` 文档反复强调「保存引用」的原因。
 
 ## 背诵要点
 

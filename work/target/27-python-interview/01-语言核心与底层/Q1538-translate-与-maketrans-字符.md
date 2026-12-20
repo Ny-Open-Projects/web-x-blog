@@ -1,5 +1,5 @@
 ---
-title: [Q1538] translate 与 maketrans:字符级批量映射的最快路径
+title: "[Q1538] translate 与 maketrans:字符级批量映射的最快路径"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

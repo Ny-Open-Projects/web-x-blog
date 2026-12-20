@@ -1,5 +1,5 @@
 ---
-title: [Q6777] 备份一跑命中率崩了：缓冲池 young/old 子链与扫描页污染
+title: "[Q6777] 备份一跑命中率崩了：缓冲池 young/old 子链与扫描页污染"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

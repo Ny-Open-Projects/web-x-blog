@@ -1,5 +1,5 @@
 ---
-title: [Q5123] 大规模 ID 集合的位图容量账：bytearray vs set
+title: "[Q5123] 大规模 ID 集合的位图容量账：bytearray vs set"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5123 · 大规模 ID 集合的位图容量账：bytearray vs set
 
-> 难度：★★★☆☆ | 标签：容量规划， 位图， bytearray
+> 难度：★★★☆☆ | 标签：容量规划，位图， bytearray
 
 **问**：要判断「1 亿个用户 ID(0 ≤ id < 1e8)里哪些出现过」，面试者都答 set，但内存撑不住。用 `bytearray` 做位图要多少内存？set 撑到多大？什么条件下位图不划算？
 

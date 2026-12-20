@@ -1,5 +1,5 @@
 ---
-title: [Q7654] 工具定义 token 占用与按需装载容量账
+title: "[Q7654] 工具定义 token 占用与按需装载容量账"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

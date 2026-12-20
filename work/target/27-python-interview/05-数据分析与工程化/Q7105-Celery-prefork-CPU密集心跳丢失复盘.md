@@ -1,5 +1,5 @@
 ---
-title: [Q7105] Celery prefork CPU 密集任务阻塞心跳导致任务丢失事故复盘
+title: "[Q7105] Celery prefork CPU 密集任务阻塞心跳导致任务丢失事故复盘"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

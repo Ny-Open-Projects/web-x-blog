@@ -1,12 +1,12 @@
 ---
-title: [Q915] expunge / detach 与 commit 顺序： 对象出层的正确姿势
+title: "[Q915] expunge / detach 与 commit 顺序：对象出层的正确姿势"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q915 · expunge / detach 与 commit 顺序： 对象出层的正确姿势
+### Q915 · expunge / detach 与 commit 顺序：对象出层的正确姿势
 
 > 难度：★★★★ | 标签：SQLAlchemy, Session
 

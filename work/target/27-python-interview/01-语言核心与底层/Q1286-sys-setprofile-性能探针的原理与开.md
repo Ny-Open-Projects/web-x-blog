@@ -1,5 +1,5 @@
 ---
-title: [Q1286] sys.setprofile:性能探针的原理与开销
+title: "[Q1286] sys.setprofile:性能探针的原理与开销"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1286 · sys.setprofile:性能探针的原理与开销
 
-> 难度：★★★☆☆ | 标签：sys.setprofile, 性能， 内省
+> 难度：★★★☆☆ | 标签：sys.setprofile, 性能，内省
 
 **问**：cProfile 是怎么实现的？为什么 profile 函数只收 call/return 事件而不给每行？自己写探针要注意什么？
 

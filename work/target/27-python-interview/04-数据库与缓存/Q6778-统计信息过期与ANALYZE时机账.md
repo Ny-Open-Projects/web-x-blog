@@ -1,5 +1,5 @@
 ---
-title: [Q6778] 计划突然回退没人改过代码：统计信息过期与 ANALYZE 时机账
+title: "[Q6778] 计划突然回退没人改过代码：统计信息过期与 ANALYZE 时机账"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

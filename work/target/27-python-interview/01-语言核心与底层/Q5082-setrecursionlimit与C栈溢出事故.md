@@ -1,5 +1,5 @@
 ---
-title: [Q5082] setrecursionlimit 调高引发 C 栈溢出的崩溃事故复盘
+title: "[Q5082] setrecursionlimit 调高引发 C 栈溢出的崩溃事故复盘"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

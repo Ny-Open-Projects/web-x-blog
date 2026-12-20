@@ -1,5 +1,5 @@
 ---
-title: [Q7789] badcase 二十轮对话没法复现：最小复现归约与 prompt 反例缩小
+title: "[Q7789] badcase 二十轮对话没法复现：最小复现归约与 prompt 反例缩小"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

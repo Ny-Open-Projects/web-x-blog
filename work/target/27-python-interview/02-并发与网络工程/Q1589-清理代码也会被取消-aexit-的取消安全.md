@@ -1,5 +1,5 @@
 ---
-title: [Q1589] 清理代码也会被取消：__aexit__ 的取消安全
+title: "[Q1589] 清理代码也会被取消：__aexit__ 的取消安全"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1589 · 清理代码也会被取消：__aexit__ 的取消安全
 
-> 难度：★★★★ | 标签：asyncio, 取消， 清理
+> 难度：★★★★ | 标签：asyncio, 取消，清理
 
 **问**：任务在 async with 里被取消时，清理代码(flush、commit)还保证执行吗？清理本身又被打断呢？
 

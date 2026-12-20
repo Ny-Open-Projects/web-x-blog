@@ -1,5 +1,5 @@
 ---
-title: [Q7661] HNSW 索引构建内存容量账：1000 万向量要多少内存
+title: "[Q7661] HNSW 索引构建内存容量账：1000 万向量要多少内存"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

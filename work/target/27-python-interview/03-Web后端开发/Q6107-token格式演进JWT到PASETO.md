@@ -1,5 +1,5 @@
 ---
-title: [Q6107] token 格式演进：JWT 到 PASETO
+title: "[Q6107] token 格式演进：JWT 到 PASETO"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

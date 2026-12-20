@@ -1,12 +1,12 @@
 ---
-title: [Q1687] SAVEPOINT 嵌套事务： 局部回滚的用法
+title: "[Q1687] SAVEPOINT 嵌套事务：局部回滚的用法"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1687 · SAVEPOINT 嵌套事务： 局部回滚的用法
+### Q1687 · SAVEPOINT 嵌套事务：局部回滚的用法
 
 > 难度：★★★☆ | 标签：事务， SAVEPOINT
 

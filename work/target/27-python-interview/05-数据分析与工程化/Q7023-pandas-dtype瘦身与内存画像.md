@@ -1,5 +1,5 @@
 ---
-title: [Q7023] pandas dtype 瘦身：同一份数据如何省 70% 内存？
+title: "[Q7023] pandas dtype 瘦身：同一份数据如何省 70% 内存？"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

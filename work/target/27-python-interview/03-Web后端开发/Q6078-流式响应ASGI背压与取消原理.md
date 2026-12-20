@@ -1,5 +1,5 @@
 ---
-title: [Q6078] StreamingResponse 的 ASGI 背压与取消原理
+title: "[Q6078] StreamingResponse 的 ASGI 背压与取消原理"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

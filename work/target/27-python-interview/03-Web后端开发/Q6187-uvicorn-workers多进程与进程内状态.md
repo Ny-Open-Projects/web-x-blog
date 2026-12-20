@@ -1,5 +1,5 @@
 ---
-title: [Q6187] uvicorn --workers 多进程：进程内状态各一份
+title: "[Q6187] uvicorn --workers 多进程：进程内状态各一份"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -61,7 +61,7 @@ if __name__ == "__main__":
 
 **追问一**：为什么不是多线程而是多进程？ CPython 有 GIL，纯 Python 字节码同一时刻只有一个线程在跑；同步 ORM/大量字符串处理这类 CPU 活靠线程无法并行。uvicorn 的 worker 是进程，所以「共享状态」这件事从「加锁」变成了「外置」。
 
-**追问二**：内存真的翻 N 倍吗？ 不是简单 ×N，但也不乐观：代码段和只读数据在 fork 后 COW 共享，堆上的缓存、连接、请求上下文、GC arena 各一份。实测经验是「单进程工作集 × N + 共享只读部分」，容器 memory limit 要按 N 倍留余量，否则 OOMKilled 会随流量出现。用 `--workers` 前先量一下单进程 RSS 峰值。
+**追问二**：内存真的翻 N 倍吗？不是简单 ×N，但也不乐观：代码段和只读数据在 fork 后 COW 共享，堆上的缓存、连接、请求上下文、GC arena 各一份。实测经验是「单进程工作集 × N + 共享只读部分」，容器 memory limit 要按 N 倍留余量，否则 OOMKilled 会随流量出现。用 `--workers` 前先量一下单进程 RSS 峰值。
 
 ## 背诵要点
 - `--workers N` = N 个独立进程：定时任务 N 次、限流 N 倍、WS 广播只覆盖本进程、缓存被 N 份瓜分。

@@ -1,5 +1,5 @@
 ---
-title: [Q2714] 非 ASCII 文件名的 RFC 5987 编码
+title: "[Q2714] 非 ASCII 文件名的 RFC 5987 编码"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2714 · 非 ASCII 文件名的 RFC 5987 编码
 
-> 难度：★★★☆ | 标签：Content-Disposition, 编码， 下载
+> 难度：★★★☆ | 标签：Content-Disposition, 编码，下载
 
 **问**：下载中文文件名的文件，浏览器显示乱码或下划线，Content-Disposition 该怎么写？
 

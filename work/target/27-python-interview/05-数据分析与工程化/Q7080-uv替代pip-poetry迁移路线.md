@@ -1,5 +1,5 @@
 ---
-title: [Q7080] uv 替代 pip/poetry 的迁移路线
+title: "[Q7080] uv 替代 pip/poetry 的迁移路线"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

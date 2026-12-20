@@ -1,5 +1,5 @@
 ---
-title: [Q5106] fromisoformat 与 strptime 解析成本账
+title: "[Q5106] fromisoformat 与 strptime 解析成本账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5106 · fromisoformat 与 strptime 解析成本账
 
-> 难度：★★★☆☆ | 标签：datetime, 成本工程， 热路径
+> 难度：★★★☆☆ | 标签：datetime, 成本工程，热路径
 
 **问**：批量日志解析每秒几十万条时间戳，`datetime.strptime` 成了 CPU 热点，怎么办？
 

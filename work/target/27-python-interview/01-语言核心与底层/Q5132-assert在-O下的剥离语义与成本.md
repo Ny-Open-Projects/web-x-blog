@@ -1,5 +1,5 @@
 ---
-title: [Q5132] assert 在 -O 下的剥离语义与成本
+title: "[Q5132] assert 在 -O 下的剥离语义与成本"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

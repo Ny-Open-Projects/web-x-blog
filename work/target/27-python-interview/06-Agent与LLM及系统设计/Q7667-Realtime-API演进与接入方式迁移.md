@@ -1,5 +1,5 @@
 ---
-title: [Q7667] Realtime API 演进与接入方式迁移：WebSocket 到 WebRTC
+title: "[Q7667] Realtime API 演进与接入方式迁移：WebSocket 到 WebRTC"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

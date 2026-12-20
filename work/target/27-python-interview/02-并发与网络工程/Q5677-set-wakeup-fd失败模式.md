@@ -1,5 +1,5 @@
 ---
-title: [Q5677] signal.set_wakeup_fd 的失败模式与 asyncio 冲突
+title: "[Q5677] signal.set_wakeup_fd 的失败模式与 asyncio 冲突"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

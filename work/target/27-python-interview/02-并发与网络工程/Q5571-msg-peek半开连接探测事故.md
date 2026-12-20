@@ -1,5 +1,5 @@
 ---
-title: [Q5571] MSG_PEEK 探测半开连接的事故复盘
+title: "[Q5571] MSG_PEEK 探测半开连接的事故复盘"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：长连接网关要清理「客户端已断但服务端不知道」的半开连接，有同学在应用层用 `recv(MSG_PEEK)` 探测，结果出现「连接被误关」和「探测线程把 loop 卡死」两种事故。MSG_PEEK 的正确用法是什么？为什么它和异步框架组合容易出事？与 TCP keepalive、应用层心跳的分工是什么（保活矩阵见既有 Q5512）？
 
-**答**：结论：`recv(sock, MSG_PEEK)` 是「偷看不移除」，读出缓冲区数据但不消费，用来判断连接状态：返回空串（EOF）= 对端正常关闭；`BlockingIOError/EWOULDBLOCK` = 无数据但连接可能还活着；超时/`ECONNRESET` = 网络侧故障。事故一（误关）：探测代码把 「PEEK 返回 EWOULDBLOCK」 当成「死连接」去关，**无数据是常态**（客户端就是没发消息），只有结合「超过 N 秒无任何字节且 PEEK 超时」才算死；另一个误关源是在**阻塞 socket** 上 PEEK：默认阻塞语义下会一直等，探测线程配了短超时（SO_RCVTIMEO）但该 socket 同时被业务线程读，超时打断了正在到达的合法数据。事故二（卡 loop）：直接在 asyncio 里 `loop.run_in_executor` 外裸调阻塞 PEEK，或对**非阻塞 socket 用阻塞式 PEEK**：正确姿势是把探测 fd 也挂进 selector（`selectors.DefaultSelector` 单独线程），或 asyncio 里用 `loop.add_reader` + 带超时的等待。取舍：MSG_PEEK 探测是「诊断手段」不是「保活手段」，规模化清理靠 TCP keepalive(内核代劳、空闲探测)+ 应用层心跳（穿透中间设备 NAT 表、检测应用假死）双保险，PEEK 只在「怀疑死连接但心跳没回复」时做最终确认。
+**答**：结论：`recv(sock, MSG_PEEK)` 是「偷看不移除」，读出缓冲区数据但不消费，用来判断连接状态：返回空串（EOF）= 对端正常关闭；`BlockingIOError/EWOULDBLOCK` = 无数据但连接可能还活着；超时/`ECONNRESET` = 网络侧故障。事故一（误关）：探测代码把 「PEEK 返回 EWOULDBLOCK」当成「死连接」去关，**无数据是常态**（客户端就是没发消息），只有结合「超过 N 秒无任何字节且 PEEK 超时」才算死；另一个误关源是在**阻塞 socket** 上 PEEK：默认阻塞语义下会一直等，探测线程配了短超时（SO_RCVTIMEO）但该 socket 同时被业务线程读，超时打断了正在到达的合法数据。事故二（卡 loop）：直接在 asyncio 里 `loop.run_in_executor` 外裸调阻塞 PEEK，或对**非阻塞 socket 用阻塞式 PEEK**：正确姿势是把探测 fd 也挂进 selector（`selectors.DefaultSelector` 单独线程），或 asyncio 里用 `loop.add_reader` + 带超时的等待。取舍：MSG_PEEK 探测是「诊断手段」不是「保活手段」，规模化清理靠 TCP keepalive(内核代劳、空闲探测)+ 应用层心跳（穿透中间设备 NAT 表、检测应用假死）双保险，PEEK 只在「怀疑死连接但心跳没回复」时做最终确认。
 
 ```python
 # file: code/02_并发与网络工程/q5571_msg_peek.py

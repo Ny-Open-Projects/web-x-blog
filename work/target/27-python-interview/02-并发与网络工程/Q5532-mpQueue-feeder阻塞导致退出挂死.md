@@ -1,5 +1,5 @@
 ---
-title: [Q5532] mp.Queue feeder 阻塞：进程退出挂死事故复盘
+title: "[Q5532] mp.Queue feeder 阻塞：进程退出挂死事故复盘"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

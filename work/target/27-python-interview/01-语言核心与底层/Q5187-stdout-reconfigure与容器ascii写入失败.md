@@ -1,5 +1,5 @@
 ---
-title: [Q5187] sys.stdout.reconfigure 与容器里的 ascii 写入失败
+title: "[Q5187] sys.stdout.reconfigure 与容器里的 ascii 写入失败"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -51,7 +51,7 @@ except UnicodeEncodeError as e:
 
 **追问一**：为什么有些环境「明明没配 locale 也不炸」？ 3.7+ 的 PEP 538 会把 C/POSIX locale coercion 成 C.UTF-8，PEP 540 在 `LC_CTYPE` 为 C 时直接开 UTF-8 模式，所以很多基础镜像「碰巧」是 utf-8。一旦镜像精简掉 C.UTF-8、或显式设了 `PYTHONUTF8=0`/`PYTHONCOERCECLOCALE=0`，就退回 ascii。排查时打印 `sys.flags.utf8_mode` 与 `locale.getpreferredencoding(False)` 比猜快。
 
-**追问二**：`logging.FileHandler` 也有同样的问题吗？ 有。`FileHandler` 默认用 `locale.getpreferredencoding(False)` 打开文件，容器里就是 ascii；中文日志会在 emit 时抛 `UnicodeEncodeError`，而 logging 默认把 handler 异常打到 stderr 后继续，表现为「日志莫名少了几行」。修法是创建 handler 时显式 `encoding="utf-8"`，或统一走 `logging.basicConfig(encoding="utf-8")`（3.9+）。
+**追问二**：`logging.FileHandler` 也有同样的问题吗？有。`FileHandler` 默认用 `locale.getpreferredencoding(False)` 打开文件，容器里就是 ascii；中文日志会在 emit 时抛 `UnicodeEncodeError`，而 logging 默认把 handler 异常打到 stderr 后继续，表现为「日志莫名少了几行」。修法是创建 handler 时显式 `encoding="utf-8"`，或统一走 `logging.basicConfig(encoding="utf-8")`（3.9+）。
 
 ## 背诵要点
 - `sys.stdout.encoding` 由启动时的 locale/PEP 538/540 决定；容器 C locale 下是 ascii，写非 ASCII 在 flush 时抛错。

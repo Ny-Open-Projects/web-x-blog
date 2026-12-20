@@ -1,5 +1,5 @@
 ---
-title: [Q632] HTTP 客户端流式下载与进度
+title: "[Q632] HTTP 客户端流式下载与进度"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q632 · HTTP 客户端流式下载与进度
 
-> 难度：★★☆ | 标签：流式下载， 进度， chunk
+> 难度：★★☆ | 标签：流式下载，进度， chunk
 
 **问**：下载 1GB 文件时为什么不能 requests.get().content 一把读完？流式下载怎么写？
 

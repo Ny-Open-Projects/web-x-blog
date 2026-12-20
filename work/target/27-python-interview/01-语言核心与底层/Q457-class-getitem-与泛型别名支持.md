@@ -1,5 +1,5 @@
 ---
-title: [Q457] __class_getitem__ 与泛型别名支持
+title: "[Q457] __class_getitem__ 与泛型别名支持"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

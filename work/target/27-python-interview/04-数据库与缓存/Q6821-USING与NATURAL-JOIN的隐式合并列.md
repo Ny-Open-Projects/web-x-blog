@@ -1,5 +1,5 @@
 ---
-title: [Q6821] USING 与 NATURAL JOIN 的隐式合并列：键集失控与列序陷阱
+title: "[Q6821] USING 与 NATURAL JOIN 的隐式合并列：键集失控与列序陷阱"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -67,7 +67,7 @@ print("    → 实测 USING 合并列只出现一次且留在左表位置; NATUR
 
 **追问一**：USING 之后为什么不能写 `d.dept_id`，内部发生了什么？ USING 在语义上定义了一个「合并列」，它在输出里只实例化一次，类型取左表；SQL 引擎层面该列不再归属任何单表的作用域，所以 `d.dept_id` 是未定义引用。等价改写是 `JOIN depts d ON u.dept_id = d.dept_id` 再 `SELECT u.dept_id`。另一个细节：USING 列上做 WHERE 过滤（`WHERE dept_id = 10`）是合法的，因为合并列在输出作用域可见，但 ORDER BY 里引用合并列时部分引擎按输出列解析、部分按原表列解析，跨方言迁移要重测。
 
-**追问二**：NATURAL JOIN 有正确使用场景吗，为何 PostgreSQL 文档还保留它？ 理论场景是「两侧列名严格同义同名的规范 schema」（如统一的 id/user_id 命名规约下快速 join），PG 保留它是 SQL 标准完整性。但工程现实是 schema 演进不受 JOIN 语句控制：任何人加一列同名的列就改变所有 NATURAL JOIN 的键集，且这种改变**静默**（多数场景不报错只改变结果）。这与 Q2746 位标志列查询、Q2201 排序规则不匹配同属「隐式规则让位于显式声明」的家族：可以读懂，但不该写进生产。
+**追问二**：NATURAL JOIN 有正确使用场景吗，为何 PostgreSQL 文档还保留它？理论场景是「两侧列名严格同义同名的规范 schema」（如统一的 id/user_id 命名规约下快速 join），PG 保留它是 SQL 标准完整性。但工程现实是 schema 演进不受 JOIN 语句控制：任何人加一列同名的列就改变所有 NATURAL JOIN 的键集，且这种改变**静默**（多数场景不报错只改变结果）。这与 Q2746 位标志列查询、Q2201 排序规则不匹配同属「隐式规则让位于显式声明」的家族：可以读懂，但不该写进生产。
 
 ## 背诵要点
 

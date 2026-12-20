@@ -1,5 +1,5 @@
 ---
-title: [Q6759] 清空 8000 万行的大表：TRUNCATE、DELETE、DROP+RENAME 怎么选
+title: "[Q6759] 清空 8000 万行的大表：TRUNCATE、DELETE、DROP+RENAME 怎么选"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

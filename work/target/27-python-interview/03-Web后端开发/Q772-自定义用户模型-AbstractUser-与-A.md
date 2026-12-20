@@ -1,5 +1,5 @@
 ---
-title: [Q772] 自定义用户模型：AbstractUser 与 AbstractBaseUser
+title: "[Q772] 自定义用户模型：AbstractUser 与 AbstractBaseUser"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

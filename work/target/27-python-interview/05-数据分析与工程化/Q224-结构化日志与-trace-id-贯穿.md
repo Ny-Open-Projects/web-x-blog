@@ -1,5 +1,5 @@
 ---
-title: [Q224] 结构化日志与 trace id 贯穿
+title: "[Q224] 结构化日志与 trace id 贯穿"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

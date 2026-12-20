@@ -1,5 +1,5 @@
 ---
-title: [Q2885] 字典合并的版本兼容写法：管道、解包与 update
+title: "[Q2885] 字典合并的版本兼容写法：管道、解包与 update"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1203] 多 Agent 结果聚合：投票与加权
+title: "[Q1203] 多 Agent 结果聚合：投票与加权"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

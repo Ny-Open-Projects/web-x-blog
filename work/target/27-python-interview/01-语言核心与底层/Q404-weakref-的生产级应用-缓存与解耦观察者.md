@@ -1,5 +1,5 @@
 ---
-title: [Q404] weakref 的生产级应用：缓存与解耦观察者
+title: "[Q404] weakref 的生产级应用：缓存与解耦观察者"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

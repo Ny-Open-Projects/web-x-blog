@@ -1,5 +1,5 @@
 ---
-title: [Q5623] ThreadingMixIn 每连接一线程模型的容量账
+title: "[Q5623] ThreadingMixIn 每连接一线程模型的容量账"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q250] 多 Agent 系统的消息传递与共享状态
+title: "[Q250] 多 Agent 系统的消息传递与共享状态"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6025] 容器 CPU limit 与 CFS throttling：Python 服务的延迟毛刺
+title: "[Q6025] 容器 CPU limit 与 CFS throttling：Python 服务的延迟毛刺"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

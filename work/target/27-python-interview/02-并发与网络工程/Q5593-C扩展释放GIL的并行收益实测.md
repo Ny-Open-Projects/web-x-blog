@@ -1,5 +1,5 @@
 ---
-title: [Q5593] C 扩展释放 GIL 的并行收益实测
+title: "[Q5593] C 扩展释放 GIL 的并行收益实测"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

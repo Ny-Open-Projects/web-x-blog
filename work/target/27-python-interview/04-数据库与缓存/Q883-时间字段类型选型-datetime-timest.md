@@ -1,5 +1,5 @@
 ---
-title: [Q883] 时间字段类型选型： datetime / timestamp / bigint
+title: "[Q883] 时间字段类型选型： datetime / timestamp / bigint"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q883 · 时间字段类型选型： datetime / timestamp / bigint
 
-> 难度：★★★☆ | 标签：数据类型， 时区
+> 难度：★★★☆ | 标签：数据类型，时区
 
 **问**：MySQL 里存时间用 datetime 还是 timestamp?存 epoch bigint 呢？
 

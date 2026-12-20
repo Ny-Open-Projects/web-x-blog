@@ -1,5 +1,5 @@
 ---
-title: [Q5198] heapq 里塞字典：优先级相同的瞬间 TypeError
+title: "[Q5198] heapq 里塞字典：优先级相同的瞬间 TypeError"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

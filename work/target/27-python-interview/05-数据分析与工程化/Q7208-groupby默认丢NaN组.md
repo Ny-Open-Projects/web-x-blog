@@ -1,5 +1,5 @@
 ---
-title: [Q7208] groupby 默认丢掉 NaN 组：合计少了一截
+title: "[Q7208] groupby 默认丢掉 NaN 组：合计少了一截"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

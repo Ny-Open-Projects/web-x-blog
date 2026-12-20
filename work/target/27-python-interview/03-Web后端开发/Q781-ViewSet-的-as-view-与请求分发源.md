@@ -1,5 +1,5 @@
 ---
-title: [Q781] ViewSet 的 as_view 与请求分发源码式理解
+title: "[Q781] ViewSet 的 as_view 与请求分发源码式理解"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

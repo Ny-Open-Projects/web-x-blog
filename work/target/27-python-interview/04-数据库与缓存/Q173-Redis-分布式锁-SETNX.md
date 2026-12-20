@@ -1,5 +1,5 @@
 ---
-title: [Q173] Redis 分布式锁 SETNX
+title: "[Q173] Redis 分布式锁 SETNX"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

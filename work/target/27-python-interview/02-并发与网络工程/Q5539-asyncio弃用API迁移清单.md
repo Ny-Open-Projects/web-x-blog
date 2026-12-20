@@ -1,5 +1,5 @@
 ---
-title: [Q5539] asyncio 弃用 API 迁移清单：从 loop 参数到显式生命周期
+title: "[Q5539] asyncio 弃用 API 迁移清单：从 loop 参数到显式生命周期"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

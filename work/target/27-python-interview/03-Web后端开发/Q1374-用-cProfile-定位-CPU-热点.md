@@ -1,5 +1,5 @@
 ---
-title: [Q1374] 用 cProfile 定位 CPU 热点
+title: "[Q1374] 用 cProfile 定位 CPU 热点"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1374 · 用 cProfile 定位 CPU 热点
 
-> 难度：★★★ | 标签：性能， 剖析
+> 难度：★★★ | 标签：性能，剖析
 
 **问**：确认是 CPU 阶段慢之后，怎么找到具体函数？
 

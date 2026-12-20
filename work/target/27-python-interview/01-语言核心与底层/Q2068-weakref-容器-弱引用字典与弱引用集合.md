@@ -1,5 +1,5 @@
 ---
-title: [Q2068] weakref 容器：弱引用字典与弱引用集合
+title: "[Q2068] weakref 容器：弱引用字典与弱引用集合"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2068 · weakref 容器：弱引用字典与弱引用集合
 
-> 难度：★★★★☆ | 标签：weakref, 缓存， 生命周期
+> 难度：★★★★☆ | 标签：weakref, 缓存，生命周期
 
 **问**：WeakValueDictionary、WeakKeyDictionary、WeakSet 各适合什么场景？和普通容器差在哪？
 

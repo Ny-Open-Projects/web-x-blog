@@ -1,5 +1,5 @@
 ---
-title: [Q5636] queue.Queue 单条交接的成本与批量交接
+title: "[Q5636] queue.Queue 单条交接的成本与批量交接"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

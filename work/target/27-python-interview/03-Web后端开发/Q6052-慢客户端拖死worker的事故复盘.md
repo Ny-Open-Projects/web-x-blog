@@ -1,5 +1,5 @@
 ---
-title: [Q6052] 慢客户端（slowloris）拖死 worker 的事故复盘
+title: "[Q6052] 慢客户端（slowloris）拖死 worker 的事故复盘"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6052 · 慢客户端（slowloris）拖死 worker 的事故复盘
 
-> 难度：★★★★ | 标签：slowloris, 超时， socket timeout, 反代， 事故复盘
+> 难度：★★★★ | 标签：slowloris, 超时， socket timeout, 反代，事故复盘
 
 **问**：服务被爬虫拖垮：请求头发一半就停，worker 全卡在「等剩下的字节」，新请求全部排队超时。半请求为什么能拖死线程池？socket 默认无超时的坑在哪？防线怎么分层布？
 

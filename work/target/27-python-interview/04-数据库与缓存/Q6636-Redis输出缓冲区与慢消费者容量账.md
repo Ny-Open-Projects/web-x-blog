@@ -1,5 +1,5 @@
 ---
-title: [Q6636] Redis 客户端输出缓冲区（client-output-buffer-limit）与慢消费者容量账
+title: "[Q6636] Redis 客户端输出缓冲区（client-output-buffer-limit）与慢消费者容量账"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

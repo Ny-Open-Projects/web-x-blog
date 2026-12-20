@@ -1,5 +1,5 @@
 ---
-title: [Q6183] SessionMiddleware 的签名 cookie：轮换密钥即全员登出
+title: "[Q6183] SessionMiddleware 的签名 cookie：轮换密钥即全员登出"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -81,9 +81,9 @@ print("[6] cookie 是签名不是加密，payload 直接可读:",
       json.loads(b64d(c.split('.')[0])))
 ```
 
-**追问一**：密钥轮换怎么做才不踢人？ 校验时依次尝试 `[新密钥, 旧密钥]`，签发一律用新密钥；等旧 cookie 的最大 TTL 过去再移除旧密钥。这要求自己实现中间件（Starlette 的 `SessionMiddleware` 只接受一个 `secret_key`），或者在网关层做双 cookie 迁移。另一种是「版本化密钥」：cookie 里带 `kid`，服务端按 kid 选密钥，轮换就是加新 kid、保留旧 kid 一段时间。
+**追问一**：密钥轮换怎么做才不踢人？校验时依次尝试 `[新密钥, 旧密钥]`，签发一律用新密钥；等旧 cookie 的最大 TTL 过去再移除旧密钥。这要求自己实现中间件（Starlette 的 `SessionMiddleware` 只接受一个 `secret_key`），或者在网关层做双 cookie 迁移。另一种是「版本化密钥」：cookie 里带 `kid`，服务端按 kid 选密钥，轮换就是加新 kid、保留旧 kid 一段时间。
 
-**追问二**：为什么 payload 明文可读还不算漏洞？ 机密性靠「不放敏感数据」保证，完整性靠 HMAC。真正的风险是两类：a) 把手机号、身份证、内部角色放进去 → 等于公开；b) 把「权限」放进去 → 权限变更在 TTL 内不生效（越权窗口）。所以 cookie session 只该放 `uid` + 过期时间这类「即使泄露也不敏感、且不需要即时失效」的字段。
+**追问二**：为什么 payload 明文可读还不算漏洞？机密性靠「不放敏感数据」保证，完整性靠 HMAC。真正的风险是两类：a) 把手机号、身份证、内部角色放进去 → 等于公开；b) 把「权限」放进去 → 权限变更在 TTL 内不生效（越权窗口）。所以 cookie session 只该放 `uid` + 过期时间这类「即使泄露也不敏感、且不需要即时失效」的字段。
 
 ## 背诵要点
 - 签名 cookie = base64(明文 payload) + HMAC；服务端无状态，校验只依赖密钥。

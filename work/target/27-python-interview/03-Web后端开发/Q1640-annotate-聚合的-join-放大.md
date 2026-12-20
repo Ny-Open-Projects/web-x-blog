@@ -1,5 +1,5 @@
 ---
-title: [Q1640] annotate 聚合的 join 放大
+title: "[Q1640] annotate 聚合的 join 放大"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

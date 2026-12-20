@@ -1,5 +1,5 @@
 ---
-title: [Q5042] dict 扩容与 rehash 的容量账
+title: "[Q5042] dict 扩容与 rehash 的容量账"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

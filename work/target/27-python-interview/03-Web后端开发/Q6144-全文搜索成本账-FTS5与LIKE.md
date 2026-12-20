@@ -1,5 +1,5 @@
 ---
-title: [Q6144] 搜索接口成本账：LIKE、FTS5 与外部引擎
+title: "[Q6144] 搜索接口成本账：LIKE、FTS5 与外部引擎"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

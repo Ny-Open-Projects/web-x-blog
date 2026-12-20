@@ -1,5 +1,5 @@
 ---
-title: [Q5199] type() 动态建类后 pickle 报 not the same object
+title: "[Q5199] type() 动态建类后 pickle 报 not the same object"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -91,7 +91,7 @@ except (pickle.PicklingError, ModuleNotFoundError) as e:
 
 **追问一**：为什么 `copy.deepcopy` 不会报这个错？ `deepcopy` 对有 `__deepcopy__`/`__reduce_ex__` 的对象走内存重建，对普通对象复制 `__dict__`，不需要「按名字找回来」。pickle 的核心约束是**跨进程序列化必须能重建引用**，所以它需要稳定的导入路径；`deepcopy` 只在同一进程内复制值，没这个要求。这也是「本地 deepcopy 正常、多进程一跑就炸」的根因。
 
-**追问二**：`spawn` 与 `fork` 下动态类的表现为什么不同？ 两者都不影响 dumps 阶段的身份检查：未绑定全局的动态类，父进程在 fork、spawn 下投递任务参数都会报同样的 `PicklingError`，因为检查发生在父进程 dumps 时。差别在子进程那一端：`fork` 直接复制父进程内存，类对象就是同一个；`spawn` 起全新解释器，重新 import 主模块，模块顶层的 `type()` 会再执行一次生成**新对象**，子进程里反序列化拿到的是这个新类（和父进程的类 `is` 不相等，但子进程内部自洽）。若这个类被放在 `if __name__ == "__main__"` 之外，还会在子进程 import 时产生副作用（重复建表、重复注册）。所以动态类要有稳定的导入路径，这不是 pickle 的 bug。
+**追问二**：`spawn` 与 `fork` 下动态类的表现为什么不同？两者都不影响 dumps 阶段的身份检查：未绑定全局的动态类，父进程在 fork、spawn 下投递任务参数都会报同样的 `PicklingError`，因为检查发生在父进程 dumps 时。差别在子进程那一端：`fork` 直接复制父进程内存，类对象就是同一个；`spawn` 起全新解释器，重新 import 主模块，模块顶层的 `type()` 会再执行一次生成**新对象**，子进程里反序列化拿到的是这个新类（和父进程的类 `is` 不相等，但子进程内部自洽）。若这个类被放在 `if __name__ == "__main__"` 之外，还会在子进程 import 时产生副作用（重复建表、重复注册）。所以动态类要有稳定的导入路径，这不是 pickle 的 bug。
 
 ## 背诵要点
 - pickle 序列化类只记 `module + qualname`；dumps 时按路径回查并要求 `is` 同一对象，loads 只做 import/getattr。

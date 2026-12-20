@@ -1,5 +1,5 @@
 ---
-title: [Q242] Plan-and-Execute 与 ReAct 的区别
+title: "[Q242] Plan-and-Execute 与 ReAct 的区别"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

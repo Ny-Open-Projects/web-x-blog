@@ -1,5 +1,5 @@
 ---
-title: [Q817] 静态文件指纹与 CDN 缓存策略
+title: "[Q817] 静态文件指纹与 CDN 缓存策略"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

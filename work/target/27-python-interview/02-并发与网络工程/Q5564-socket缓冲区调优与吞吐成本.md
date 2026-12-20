@@ -1,5 +1,5 @@
 ---
-title: [Q5564] SO_RCVBUF/SO_SNDBUF 缓冲区调优与吞吐成本
+title: "[Q5564] SO_RCVBUF/SO_SNDBUF 缓冲区调优与吞吐成本"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

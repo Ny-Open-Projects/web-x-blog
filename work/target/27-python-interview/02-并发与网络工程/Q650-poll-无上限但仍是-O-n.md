@@ -1,5 +1,5 @@
 ---
-title: [Q650] poll:无上限但仍是 O(n)
+title: "[Q650] poll:无上限但仍是 O(n)"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q650 · poll:无上限但仍是 O(n)
 
-> 难度：★★☆ | 标签：poll, 多路复用， 对比
+> 难度：★★☆ | 标签：poll, 多路复用，对比
 
 **问**：poll 相比 select 改进了什么？API 上有什么不同？
 

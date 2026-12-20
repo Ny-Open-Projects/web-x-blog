@@ -1,5 +1,5 @@
 ---
-title: [Q2650] setUp/tearDown 的时序契约：资源生命周期与 addCleanup
+title: "[Q2650] setUp/tearDown 的时序契约：资源生命周期与 addCleanup"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

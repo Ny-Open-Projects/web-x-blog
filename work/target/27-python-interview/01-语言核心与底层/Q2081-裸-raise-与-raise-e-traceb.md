@@ -1,5 +1,5 @@
 ---
-title: [Q2081] 裸 raise 与 raise e:traceback 保真
+title: "[Q2081] 裸 raise 与 raise e:traceback 保真"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

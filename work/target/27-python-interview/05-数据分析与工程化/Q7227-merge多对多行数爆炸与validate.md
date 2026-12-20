@@ -1,5 +1,5 @@
 ---
-title: [Q7227] merge 之后 1 万行变 12 万：多对多笛卡尔积与 validate
+title: "[Q7227] merge 之后 1 万行变 12 万：多对多笛卡尔积与 validate"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

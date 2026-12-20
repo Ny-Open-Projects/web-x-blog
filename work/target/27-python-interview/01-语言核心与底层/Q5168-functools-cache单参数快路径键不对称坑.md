@@ -1,5 +1,5 @@
 ---
-title: [Q5168] functools.cache 单参数快路径的键不对称坑
+title: "[Q5168] functools.cache 单参数快路径的键不对称坑"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

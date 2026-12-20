@@ -1,5 +1,5 @@
 ---
-title: [Q7229] 库在 import 时调 basicConfig：应用的日志配置被悄悄改掉
+title: "[Q7229] 库在 import 时调 basicConfig：应用的日志配置被悄悄改掉"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

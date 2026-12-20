@@ -1,5 +1,5 @@
 ---
-title: [Q6799] PgBouncer 事务池下的 prepared statement 冲突：42P05 与 26000 是同一枚硬币
+title: "[Q6799] PgBouncer 事务池下的 prepared statement 冲突：42P05 与 26000 是同一枚硬币"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -104,9 +104,9 @@ assert evicted == 2
 print("    → 实测 代理侧缓存有界, 语句种类超过上限会退化, 需按语句基数设值")
 ```
 
-**追问一**：为什么不能在应用里简单加一句 `DEALLOCATE ALL` 了事？ 三个原因。① `DEALLOCATE ALL` 清的是**整条 server 连接**的语句名字空间，事务池下这条连接不属于你，可能正被别的客户端的事务使用，你清掉的是别人的语句（并发下直接制造对方的 26000）；② 它必须在事务里执行，事务池的连接归还时机不受你控制，「归还前清」这个钩子在客户端根本不存在；③ 就算清了，下一次执行仍要重新 Parse + 规划，等于用①（关 prepare）的成本换了一个更脆弱的实现。正确做法是把这件事交给代理（`max_prepared_statements`）或驱动（关闭自动 prepare），不要在应用层手工管理会话状态。
+**追问一**：为什么不能在应用里简单加一句 `DEALLOCATE ALL` 了事？三个原因。① `DEALLOCATE ALL` 清的是**整条 server 连接**的语句名字空间，事务池下这条连接不属于你，可能正被别的客户端的事务使用，你清掉的是别人的语句（并发下直接制造对方的 26000）；② 它必须在事务里执行，事务池的连接归还时机不受你控制，「归还前清」这个钩子在客户端根本不存在；③ 就算清了，下一次执行仍要重新 Parse + 规划，等于用①（关 prepare）的成本换了一个更脆弱的实现。正确做法是把这件事交给代理（`max_prepared_statements`）或驱动（关闭自动 prepare），不要在应用层手工管理会话状态。
 
-**追问二**：`max_prepared_statements` 设得越大越好吗？和 `pool_size` 一起看会得到什么？ 它是**每条 server 连接**缓存的上限，总内存约 `pool_size × max_prepared_statements × 语句元数据`；设太大浪费内存，设太小则在语句种类多时频繁淘汰重编（实测里 5 条语句、上限 3 就淘汰 2 次），退化成「半关 prepare」。估算方法是先统计应用的**唯一 SQL 形态数**（去掉参数后的语句指纹），让上限略大于它；如果指纹数远超上限，说明这个应用本来就不该依赖命名 prepare，直接 `prepare_threshold=None` 更干净。另外它只在 PgBouncer 1.21+ 且 `pool_mode=transaction` 下有意义，`session` 模式不需要。
+**追问二**：`max_prepared_statements` 设得越大越好吗？和 `pool_size` 一起看会得到什么？它是**每条 server 连接**缓存的上限，总内存约 `pool_size × max_prepared_statements × 语句元数据`；设太大浪费内存，设太小则在语句种类多时频繁淘汰重编（实测里 5 条语句、上限 3 就淘汰 2 次），退化成「半关 prepare」。估算方法是先统计应用的**唯一 SQL 形态数**（去掉参数后的语句指纹），让上限略大于它；如果指纹数远超上限，说明这个应用本来就不该依赖命名 prepare，直接 `prepare_threshold=None` 更干净。另外它只在 PgBouncer 1.21+ 且 `pool_mode=transaction` 下有意义，`session` 模式不需要。
 
 ## 背诵要点
 

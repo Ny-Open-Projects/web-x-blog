@@ -1,5 +1,5 @@
 ---
-title: [Q2547] CLI 的 --json 输出约定
+title: "[Q2547] CLI 的 --json 输出约定"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -63,8 +63,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:错误怎么输出？ 出错时 stdout 保持干净，错误结构化打到 stderr 并配非零退出码，JSON 模式可输出 {「error」： {「code」： ..., 「message」： ...}} 到 stderr。
-- 追问 2:大结果集怎么避免 JSON 撑爆内存？ 支持 NDJSON 逐行流式输出，配合 --limit 分页，消费者流式解析不必全量载入。
+- 追问 1:错误怎么输出？出错时 stdout 保持干净，错误结构化打到 stderr 并配非零退出码，JSON 模式可输出 {「error」： {「code」： ..., 「message」： ...}} 到 stderr。
+- 追问 2:大结果集怎么避免 JSON 撑爆内存？支持 NDJSON 逐行流式输出，配合 --limit 分页，消费者流式解析不必全量载入。
 
 ## 背诵要点
 

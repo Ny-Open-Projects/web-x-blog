@@ -1,5 +1,5 @@
 ---
-title: [Q076] asyncio 的 Lock / Semaphore / Queue
+title: "[Q076] asyncio 的 Lock / Semaphore / Queue"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

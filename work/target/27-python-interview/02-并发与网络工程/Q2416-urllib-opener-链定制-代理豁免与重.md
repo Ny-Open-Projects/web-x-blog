@@ -1,5 +1,5 @@
 ---
-title: [Q2416] urllib opener 链定制：代理豁免与重定向闸门
+title: "[Q2416] urllib opener 链定制：代理豁免与重定向闸门"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

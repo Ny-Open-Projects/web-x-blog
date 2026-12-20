@@ -1,5 +1,5 @@
 ---
-title: [Q039] walrus 运算符 := 的适用场景
+title: "[Q039] walrus 运算符 := 的适用场景"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

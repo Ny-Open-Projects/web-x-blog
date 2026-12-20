@@ -1,5 +1,5 @@
 ---
-title: [Q761] select_related 与 prefetch_related 深水区
+title: "[Q761] select_related 与 prefetch_related 深水区"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q445] 参数校验装饰器：手写 validator
+title: "[Q445] 参数校验装饰器：手写 validator"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q445 · 参数校验装饰器：手写 validator
 
-> 难度：★★★★ | 标签：装饰器， 校验
+> 难度：★★★★ | 标签：装饰器，校验
 
 **问**：不依赖 pydantic,如何用装饰器 + inspect 实现声明式的参数校验？
 

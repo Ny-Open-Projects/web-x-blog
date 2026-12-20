@@ -1,5 +1,5 @@
 ---
-title: [Q5215] 异步推导式：隐式作用域、await 的位置与背压缺失
+title: "[Q5215] 异步推导式：隐式作用域、await 的位置与背压缺失"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -57,9 +57,9 @@ except SyntaxError as e:
     print("[5] 裸 await 生成器表达式不合法:", e.msg)
 ```
 
-**追问一**：为什么同步生成器表达式可以有，异步生成器表达式没有？ 生成器表达式的惰性语义依赖「每次 `next()` 执行到下一个 yield」；异步版本需要「每次 `__anext__()` 执行到下一个 await/yield」，但 PEP 530 当年只把异步语义做进了**推导式**（立即求值的列表/字典/集合形式），惰性的异步迭代器要自己写 `async def` + `yield` 的异步生成器函数。所以语言层面是「急切的异步推导式 + 手写惰性异步生成器」两条路，没有中间形态。要惰性又要表达式风格，得自己封装 async generator。
+**追问一**：为什么同步生成器表达式可以有，异步生成器表达式没有？生成器表达式的惰性语义依赖「每次 `next()` 执行到下一个 yield」；异步版本需要「每次 `__anext__()` 执行到下一个 await/yield」，但 PEP 530 当年只把异步语义做进了**推导式**（立即求值的列表/字典/集合形式），惰性的异步迭代器要自己写 `async def` + `yield` 的异步生成器函数。所以语言层面是「急切的异步推导式 + 手写惰性异步生成器」两条路，没有中间形态。要惰性又要表达式风格，得自己封装 async generator。
 
-**追问二**：异步推导式里 await 逐个串行，怎么改造成有界并发？ 两步：先 `tasks = [asyncio.create_task(f(x)) async for x in agen()]` 不行，还是逐个 create(create 本身不阻塞，OK 可以快速铺开)，但要**限流**：配合信号量包装每个协程（`async with sem: await f(x)`），再 `asyncio.gather(*tasks)` 收集；或者用 TaskGroup(3.11+)统一取消传播。注意内存账：任务对象本身占内存，无界铺开等于另一个 OOM 面，有界并发 = 信号量或分块（每批 N 个、await 完再取下一批）。串行推导式 → 并发有界化是标准改造路径。
+**追问二**：异步推导式里 await 逐个串行，怎么改造成有界并发？两步：先 `tasks = [asyncio.create_task(f(x)) async for x in agen()]` 不行，还是逐个 create(create 本身不阻塞，OK 可以快速铺开)，但要**限流**：配合信号量包装每个协程（`async with sem: await f(x)`），再 `asyncio.gather(*tasks)` 收集；或者用 TaskGroup(3.11+)统一取消传播。注意内存账：任务对象本身占内存，无界铺开等于另一个 OOM 面，有界并发 = 信号量或分块（每批 N 个、await 完再取下一批）。串行推导式 → 并发有界化是标准改造路径。
 
 ## 背诵要点
 - 异步推导式是隐式 async 函数：仅限协程内；await 可在表达式位与 async for 位，裸 await 生成器表达式非法。

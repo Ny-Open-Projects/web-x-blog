@@ -1,5 +1,5 @@
 ---
-title: [Q6705] Redis 异步删除（lazyfree）与大 key 阻塞复盘
+title: "[Q6705] Redis 异步删除（lazyfree）与大 key 阻塞复盘"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

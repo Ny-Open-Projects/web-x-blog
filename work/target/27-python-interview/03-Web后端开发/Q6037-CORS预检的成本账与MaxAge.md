@@ -1,5 +1,5 @@
 ---
-title: [Q6037] CORS 预检的成本账与 Access-Control-Max-Age
+title: "[Q6037] CORS 预检的成本账与 Access-Control-Max-Age"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

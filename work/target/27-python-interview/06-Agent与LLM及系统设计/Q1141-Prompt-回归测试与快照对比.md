@@ -1,5 +1,5 @@
 ---
-title: [Q1141] Prompt 回归测试与快照对比
+title: "[Q1141] Prompt 回归测试与快照对比"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1141 · Prompt 回归测试与快照对比
 
-> 难度：★★★★ | 标签：prompt 管理， 测试
+> 难度：★★★★ | 标签：prompt 管理，测试
 
 **问**：改了 prompt 怎么知道没把别的场景改坏？
 

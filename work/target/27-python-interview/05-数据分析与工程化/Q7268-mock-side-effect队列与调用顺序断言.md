@@ -1,5 +1,5 @@
 ---
-title: [Q7268] 用例过了流程还是错的：mock 的 side_effect 队列与调用顺序断言
+title: "[Q7268] 用例过了流程还是错的：mock 的 side_effect 队列与调用顺序断言"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

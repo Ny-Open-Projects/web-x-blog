@@ -1,5 +1,5 @@
 ---
-title: [Q6175] WebSocket 跨站劫持与 Origin 校验缺失
+title: "[Q6175] WebSocket 跨站劫持与 Origin 校验缺失"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

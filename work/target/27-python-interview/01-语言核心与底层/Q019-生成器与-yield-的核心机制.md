@@ -1,5 +1,5 @@
 ---
-title: [Q019] 生成器与 yield 的核心机制
+title: "[Q019] 生成器与 yield 的核心机制"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

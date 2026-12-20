@@ -1,5 +1,5 @@
 ---
-title: [Q5538] asyncio.TimeoutError 与 TimeoutError 合并（3.11）的 except 顺序陷阱
+title: "[Q5538] asyncio.TimeoutError 与 TimeoutError 合并（3.11）的 except 顺序陷阱"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

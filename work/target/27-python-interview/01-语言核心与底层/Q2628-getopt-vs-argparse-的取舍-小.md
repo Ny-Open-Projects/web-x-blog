@@ -1,5 +1,5 @@
 ---
-title: [Q2628] getopt vs argparse 的取舍：小脚本与正式 CLI 的分界
+title: "[Q2628] getopt vs argparse 的取舍：小脚本与正式 CLI 的分界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

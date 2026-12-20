@@ -1,5 +1,5 @@
 ---
-title: [Q6004] Pydantic v2 自定义序列化器的成本边界
+title: "[Q6004] Pydantic v2 自定义序列化器的成本边界"
 date: 2026-11-18
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

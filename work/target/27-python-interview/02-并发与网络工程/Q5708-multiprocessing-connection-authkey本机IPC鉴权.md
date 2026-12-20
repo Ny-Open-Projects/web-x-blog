@@ -1,5 +1,5 @@
 ---
-title: [Q5708] multiprocessing.connection：authkey 握手与本机 IPC 鉴权
+title: "[Q5708] multiprocessing.connection：authkey 握手与本机 IPC 鉴权"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -53,7 +53,7 @@ if __name__ == "__main__":
     p.join()
 ```
 
-**追问一**：authkey 握手防得住「同机恶意进程看到消息格式后重放指令」吗？ 防得住首次伪造连接（没有 key 过不了 HMAC 挑战），但防不住 key 泄漏：恶意进程若拿到 authkey（比如父进程 spawn 子进程时默认继承 `mp.current_process().authkey`，而 key 从未轮换），握手就形同虚设。加固方向：按 worker 生命周期轮换 key、把认证升级为 TLS 双向证书（mTLS）、控制面消息加时间戳 + 序号 + 业务侧幂等，让重放即使过了握手也没有效果。鉴权解决「能不能连」，业务协议解决「连上之后说了算不算」。
+**追问一**：authkey 握手防得住「同机恶意进程看到消息格式后重放指令」吗？防得住首次伪造连接（没有 key 过不了 HMAC 挑战），但防不住 key 泄漏：恶意进程若拿到 authkey（比如父进程 spawn 子进程时默认继承 `mp.current_process().authkey`，而 key 从未轮换），握手就形同虚设。加固方向：按 worker 生命周期轮换 key、把认证升级为 TLS 双向证书（mTLS）、控制面消息加时间戳 + 序号 + 业务侧幂等，让重放即使过了握手也没有效果。鉴权解决「能不能连」，业务协议解决「连上之后说了算不算」。
 
 **追问二**：`Listener/Client`、`mp.Queue`、`Pipe` 三者怎么选？ `Pipe`（`Connection` 对象）是 Listener 握手后的产物，只适合两个进程间一条通道；`mp.Queue` 是多生产者多消费者的消息队列，feeder 线程异步投递，适合任务分发但消息无认证、无选择性接收；`Listener/Client` 是「一对多服务端 + 认证 + 双向请求应答 + 多路复用」，天然适合管理面。判据：要不要认证 → Listener/Client；是不是任务队列 → Queue；是不是单通道 → Pipe。管理面用 Listener/Client，数据面用 Queue/shared_memory，别用一个原语硬扛两类需求。
 

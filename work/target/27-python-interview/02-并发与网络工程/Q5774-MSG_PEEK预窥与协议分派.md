@@ -1,5 +1,5 @@
 ---
-title: [Q5774] MSG_PEEK 预窥缓冲：不消费的协议分派与 MSG_DONTWAIT 的空缓冲语义
+title: "[Q5774] MSG_PEEK 预窥缓冲：不消费的协议分派与 MSG_DONTWAIT 的空缓冲语义"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -86,7 +86,7 @@ print("[9] 结论: peek 只读不消费; 样本不足返回 need-more; 分派结
 
 **追问一**：为什么「recv 后塞回去」的方案注定烂掉？ socket 没有撤销读取的 API，「塞回去」只能应用层自建暂存缓冲，于是读取路径出现两个事实源（内核缓冲 + 应用暂存），所有后续读取都要先合并两者；TCP 分段、半包、乱序到达会让暂存逻辑复杂度指数上升。MSG_PEEK 把「只读探测」留在内核缓冲这一份事实里，链路干净。
 
-**追问二**：`MSG_DONTWAIT` 和 `setblocking(False)` 有什么区别？什么时候选哪个？ 前者是单次调用生效的标志，socket 整体阻塞属性不变，适合「大多数调用想阻塞、个别探测不阻塞」的路径；后者是 socket 级状态，之后所有调用都非阻塞，适合事件循环场景（配合 select）。注意 Windows 的 winsock 没有 MSG_DONTWAIT，跨平台服务统一用非阻塞 + 多路复用，不要依赖该标志。
+**追问二**：`MSG_DONTWAIT` 和 `setblocking(False)` 有什么区别？什么时候选哪个？前者是单次调用生效的标志，socket 整体阻塞属性不变，适合「大多数调用想阻塞、个别探测不阻塞」的路径；后者是 socket 级状态，之后所有调用都非阻塞，适合事件循环场景（配合 select）。注意 Windows 的 winsock 没有 MSG_DONTWAIT，跨平台服务统一用非阻塞 + 多路复用，不要依赖该标志。
 
 ## 背诵要点
 

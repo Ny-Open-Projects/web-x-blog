@@ -1,5 +1,5 @@
 ---
-title: [Q5174] sys.stderr 被替换后日志仍写旧流
+title: "[Q5174] sys.stderr 被替换后日志仍写旧流"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

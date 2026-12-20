@@ -1,5 +1,5 @@
 ---
-title: [Q1634] 依赖缓存的键与 use_cache 陷阱
+title: "[Q1634] 依赖缓存的键与 use_cache 陷阱"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

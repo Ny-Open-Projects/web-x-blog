@@ -1,5 +1,5 @@
 ---
-title: [Q6826] sqlite3 executescript 的隐式提交：回滚失效与 DDL 隔离
+title: "[Q6826] sqlite3 executescript 的隐式提交：回滚失效与 DDL 隔离"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -72,7 +72,7 @@ print("    → 实测 executescript 执行前隐式 commit 当前事务, 业务�
 
 **追问一**：为什么 sqlite3 模块要这么设计，隐式提交的边界在哪？ executescript 的输入是「一段脚本」而非「一条语句」：脚本可能包含自己的 BEGIN/COMMIT/ROLLBACK，引擎无法预知脚本的事务意图，也无法把外层事务状态与脚本内语句安全合并（脚本中途 ROLLBACK 会把外层业务变更一起卷走）。所以 sqlite3 选择最安全的边界：**脚本开始前把外层事务收干净，脚本的事务语义完全由脚本自身决定**。边界可以精确表述：隐式提交发生在「脚本第一条语句执行前」，若连接无挂起事务则无副作用。3.12 的 `Connection.autocommit = LEGACY_TRANSACTION_CONTROL`（默认）保持此行为，设为 False 后语义更接近 PEP 249 标准自动提交，但 executescript 的「先收尾」边界仍在，不要指望开关能救混用。
 
-**追问二**：连接池场景下怎么系统性防这类事故？ 四道闸：① 借出前 reset：归还连接时检查 `in_transaction`，为 True 就 rollback 并告警（Q6592 的状态复位，防半截事务流到下一位）；② 业务层封装：统一数据访问层的 execute 通道，executescript 只允许出现在 schema 管理模块（代码扫描按模块白名单放行）；③ 生命周期分离：DDL 走启动期迁移通道（Q6823），请求路径根本没有 executescript 的调用点；④ 观测兜底：监控 `in_transaction` 时长与 executescript 调用频次，请求路径出现即告警。这四道的共同哲学是把「隐式行为」变成「显式生命周期」，与 Q6645 autocommit 隐式事务事故同一家族。
+**追问二**：连接池场景下怎么系统性防这类事故？四道闸：① 借出前 reset：归还连接时检查 `in_transaction`，为 True 就 rollback 并告警（Q6592 的状态复位，防半截事务流到下一位）；② 业务层封装：统一数据访问层的 execute 通道，executescript 只允许出现在 schema 管理模块（代码扫描按模块白名单放行）；③ 生命周期分离：DDL 走启动期迁移通道（Q6823），请求路径根本没有 executescript 的调用点；④ 观测兜底：监控 `in_transaction` 时长与 executescript 调用频次，请求路径出现即告警。这四道的共同哲学是把「隐式行为」变成「显式生命周期」，与 Q6645 autocommit 隐式事务事故同一家族。
 
 ## 背诵要点
 

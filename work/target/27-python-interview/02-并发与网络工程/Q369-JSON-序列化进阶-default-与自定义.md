@@ -1,5 +1,5 @@
 ---
-title: [Q369] JSON 序列化进阶：default 与自定义 Encoder
+title: "[Q369] JSON 序列化进阶：default 与自定义 Encoder"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

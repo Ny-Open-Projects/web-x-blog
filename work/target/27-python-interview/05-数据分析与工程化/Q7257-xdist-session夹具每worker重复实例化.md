@@ -1,5 +1,5 @@
 ---
-title: [Q7257] session 夹具被建了四次：pytest-xdist 下 session 作用域的重复实例化
+title: "[Q7257] session 夹具被建了四次：pytest-xdist 下 session 作用域的重复实例化"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

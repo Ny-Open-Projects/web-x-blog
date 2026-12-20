@@ -1,5 +1,5 @@
 ---
-title: [Q5120] range 惰性算术序列原理
+title: "[Q5120] range 惰性算术序列原理"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

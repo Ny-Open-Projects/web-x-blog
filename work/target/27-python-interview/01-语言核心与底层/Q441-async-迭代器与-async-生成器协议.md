@@ -1,5 +1,5 @@
 ---
-title: [Q441] async 迭代器与 async 生成器协议
+title: "[Q441] async 迭代器与 async 生成器协议"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q441 · async 迭代器与 async 生成器协议
 
-> 难度：★★★★ | 标签：异步， 迭代器
+> 难度：★★★★ | 标签：异步，迭代器
 
 **问**：async for 背后的协议是什么？async def 里出现 yield 后，这个函数变成了什么？
 

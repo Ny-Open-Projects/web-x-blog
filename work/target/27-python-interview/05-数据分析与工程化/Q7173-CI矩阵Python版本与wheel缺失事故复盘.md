@@ -1,5 +1,5 @@
 ---
-title: [Q7173] CI 里 Python 3.13 一升级就红：wheel 缺失构建失败复盘
+title: "[Q7173] CI 里 Python 3.13 一升级就红：wheel 缺失构建失败复盘"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

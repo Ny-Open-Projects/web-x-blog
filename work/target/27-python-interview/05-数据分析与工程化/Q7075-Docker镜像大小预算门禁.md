@@ -1,5 +1,5 @@
 ---
-title: [Q7075] Docker 镜像大小预算与瘦身门禁
+title: "[Q7075] Docker 镜像大小预算与瘦身门禁"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

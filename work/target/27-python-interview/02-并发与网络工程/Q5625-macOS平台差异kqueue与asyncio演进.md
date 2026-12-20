@@ -1,5 +1,5 @@
 ---
-title: [Q5625] macOS 平台差异演进：kqueue、devpoll 移除与 asyncio 支持矩阵
+title: "[Q5625] macOS 平台差异演进：kqueue、devpoll 移除与 asyncio 支持矩阵"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：同样的 asyncio 服务在 Linux 容器里 P99 20ms，开发机的 macOS 上偶发行为差异（select 上限、fork 行为、epoll/kqueue 语义）。Python 的多路复用支持这些年怎么演进？macOS 与 Linux 的差异点清单有哪些？
 
-**答**：结论：`selectors` 抽象层按平台自动选最优实现，Linux 用 epoll、macOS/BSD 用 kqueue、Solaris 曾用 devpoll(已随平台淡出)、Windows 用 IOCP 之外还靠 select 兜底；3.10 起 `selectors.DevpollSelector` 移除，实现矩阵收敛为 **Kqueue / Epoll / Poll / Devpoll(后删) / Iocp / Select**。macOS 特有差异清单：a) **kqueue vs epoll 语义差**：kqueue 对 「EOF 事件」 的投递方式、注册 FIFO/信号/文件事件的能力与 epoll 不同，但 `selectors` 层已归一为 `EVENT_READ/WRITE`，正常业务无感；只有自己摸 kqueue API 或依赖事件顺序时会踩差异；b) **select() 的 FD_SETSIZE 上限 1024**：小工具用 `select.select` 直接写循环，fd 超 1024 就崩，asyncio 走 kqueue 无此限；c) **默认 start method 是 spawn**（macOS + Python 3.8+），fork 在 macOS 上与系统库（Objective-C runtime、常见于 GUI/某些 C 库）不兼容，3.12 起 fork 多进程里碰这些库直接告警，3.14 默认改 forkserver(见 Q5535)；d) **半开连接与 keepalive 的内核参数**（`net.inet.tcp`）与 Linux `/proc/sys/net` 完全不同名不同值。实战：**开发机 ≠ 生产**，压测与容量账必须在 Linux 环境复核；CI 至少一条 macOS 任务跑语义测试（不做性能结论）。
+**答**：结论：`selectors` 抽象层按平台自动选最优实现，Linux 用 epoll、macOS/BSD 用 kqueue、Solaris 曾用 devpoll(已随平台淡出)、Windows 用 IOCP 之外还靠 select 兜底；3.10 起 `selectors.DevpollSelector` 移除，实现矩阵收敛为 **Kqueue / Epoll / Poll / Devpoll(后删) / Iocp / Select**。macOS 特有差异清单：a) **kqueue vs epoll 语义差**：kqueue 对 「EOF 事件」的投递方式、注册 FIFO/信号/文件事件的能力与 epoll 不同，但 `selectors` 层已归一为 `EVENT_READ/WRITE`，正常业务无感；只有自己摸 kqueue API 或依赖事件顺序时会踩差异；b) **select() 的 FD_SETSIZE 上限 1024**：小工具用 `select.select` 直接写循环，fd 超 1024 就崩，asyncio 走 kqueue 无此限；c) **默认 start method 是 spawn**（macOS + Python 3.8+），fork 在 macOS 上与系统库（Objective-C runtime、常见于 GUI/某些 C 库）不兼容，3.12 起 fork 多进程里碰这些库直接告警，3.14 默认改 forkserver(见 Q5535)；d) **半开连接与 keepalive 的内核参数**（`net.inet.tcp`）与 Linux `/proc/sys/net` 完全不同名不同值。实战：**开发机 ≠ 生产**，压测与容量账必须在 Linux 环境复核；CI 至少一条 macOS 任务跑语义测试（不做性能结论）。
 
 ```python
 import selectors, platform, sys

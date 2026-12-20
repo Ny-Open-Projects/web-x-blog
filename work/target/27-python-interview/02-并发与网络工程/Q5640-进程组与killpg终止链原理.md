@@ -1,5 +1,5 @@
 ---
-title: [Q5640] 进程组与 killpg：进程树终止的信号原理
+title: "[Q5640] 进程组与 killpg：进程树终止的信号原理"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

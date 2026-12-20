@@ -1,5 +1,5 @@
 ---
-title: [Q5271] Counter 的算术运算：负计数丢弃、most_common 的并列 tie-break
+title: "[Q5271] Counter 的算术运算：负计数丢弃、most_common 的并列 tie-break"
 date: 2026-11-25
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -76,7 +76,7 @@ print("[10] 结论: 算术运算丢非正计数; 跨服务排序必须自带 tie
 
 **追问一**：`most_common(None)` 和 `most_common(10)` 的性能路径有什么区别？ `n is None` 时退化为 `sorted(self.items(), key=itemgetter(1), reverse=True)`，全量排序 O(n log n)；给 n 时用 `heapq.nlargest(n, ...)`，O(n log k)。所以「只要 TopK」时一定传 n，别拿全量列表再切片。另外 `most_common` 每次调用都重新排序，循环里反复取 Top1 应自己维护最大值或缓存结果。
 
-**追问二**：`Counter` 相等比较会比较负计数吗？两个 Counter 怎么才算相等？ 会。`Counter.__eq__`（3.10+ 显式定义）把**缺失元素按 0 计**后比较，负计数照常参与：`Counter({"x": -2}) == Counter({"x": -2})` 为真，`Counter({"x": -2}) == Counter()` 为假，而 `Counter({"x": 0}) == Counter()` 为真（零计数与缺失等价，3.10 起的行为）。也就是「算术结果」与「审计数据」是两套视图：算术运算后的 Counter 丢掉了非正条目，相等判定却计入负值，对账代码里不要拿运算结果反推原始数据。
+**追问二**：`Counter` 相等比较会比较负计数吗？两个 Counter 怎么才算相等？会。`Counter.__eq__`（3.10+ 显式定义）把**缺失元素按 0 计**后比较，负计数照常参与：`Counter({"x": -2}) == Counter({"x": -2})` 为真，`Counter({"x": -2}) == Counter()` 为假，而 `Counter({"x": 0}) == Counter()` 为真（零计数与缺失等价，3.10 起的行为）。也就是「算术结果」与「审计数据」是两套视图：算术运算后的 Counter 丢掉了非正条目，相等判定却计入负值，对账代码里不要拿运算结果反推原始数据。
 
 ## 背诵要点
 

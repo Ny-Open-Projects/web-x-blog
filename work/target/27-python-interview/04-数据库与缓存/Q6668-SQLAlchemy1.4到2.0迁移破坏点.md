@@ -1,5 +1,5 @@
 ---
-title: [Q6668] SQLAlchemy 1.4 到 2.0 迁移破坏点清单
+title: "[Q6668] SQLAlchemy 1.4 到 2.0 迁移破坏点清单"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

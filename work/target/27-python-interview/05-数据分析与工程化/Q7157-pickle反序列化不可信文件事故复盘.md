@@ -1,5 +1,5 @@
 ---
-title: [Q7157] pickle 反序列化不可信文件事故复盘：一个缓存文件打穿内网
+title: "[Q7157] pickle 反序列化不可信文件事故复盘：一个缓存文件打穿内网"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

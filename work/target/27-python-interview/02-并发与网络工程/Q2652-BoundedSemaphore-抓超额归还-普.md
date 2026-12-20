@@ -1,5 +1,5 @@
 ---
-title: [Q2652] BoundedSemaphore 抓超额归还：普通 Semaphore 的计数会漂
+title: "[Q2652] BoundedSemaphore 抓超额归还：普通 Semaphore 的计数会漂"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2652 · BoundedSemaphore 抓超额归还：普通 Semaphore 的计数会漂
 
-> 难度：★★ | 标签：BoundedSemaphore, 信号量， 防线
+> 难度：★★ | 标签：BoundedSemaphore, 信号量，防线
 
 **问**：Semaphore 用作资源池时，如果某处代码多调了一次 release,会发生什么？
 

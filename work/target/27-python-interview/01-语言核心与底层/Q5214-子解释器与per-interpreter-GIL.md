@@ -1,5 +1,5 @@
 ---
-title: [Q5214] 子解释器与 per-interpreter GIL：隔离了什么，共享了什么
+title: "[Q5214] 子解释器与 per-interpreter GIL：隔离了什么，共享了什么"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -57,7 +57,7 @@ print("[2] 同解释器线程共享模块状态:", state["n"], "——线程模�
 print("[3] 进程级资源(如 stdout fd)在同进程任何解释器中都是同一个")
 ```
 
-**追问一**：PEP 684 的 per-interpreter GIL 为什么要求 C 扩展做适配？ 扩展若在内部用 C 级静态全局（缓存表、单例句柄），两个解释器同时执行它的代码就变成**真并发**访问同一份内存，以前有全局 GIL 兜底，现在每个解释器各自的 GIL 管不到别人。所以扩展必须声明 `Py_mod_multiple_interpreters`（支持）或用 `PyType_FromSpec`/ immortal 化等手段把全局态改造为解释器局部；未适配的扩展在子解释器里 import 直接被拒。这就是「子解释器并行不是免费的线程池」的根本原因。
+**追问一**：PEP 684 的 per-interpreter GIL 为什么要求 C 扩展做适配？扩展若在内部用 C 级静态全局（缓存表、单例句柄），两个解释器同时执行它的代码就变成**真并发**访问同一份内存，以前有全局 GIL 兜底，现在每个解释器各自的 GIL 管不到别人。所以扩展必须声明 `Py_mod_multiple_interpreters`（支持）或用 `PyType_FromSpec`/ immortal 化等手段把全局态改造为解释器局部；未适配的扩展在子解释器里 import 直接被拒。这就是「子解释器并行不是免费的线程池」的根本原因。
 
 **追问二**：mod_wsgi 的 WSGIDaemonProcess 与子解释器方案怎么权衡？ mod_wsgi 的 application group `%{GLOBAL}` 是全进程单解释器（所有应用同模块表，一个应用的猴子补丁污染所有人），`(application)` 是每应用一个子解释器（隔离模块表，但 C 扩展全局态与进程资源仍共享），daemon process 是真进程隔离（最强，成本是内存与启动）。选择取决于隔离需求层级：Python 层状态隔离用子解释器够，任何 C 扩展或系统资源层面的互不信任必须上多进程。
 

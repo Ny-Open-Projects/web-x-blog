@@ -1,5 +1,5 @@
 ---
-title: [Q105] lifespan 与应用启动/关闭钩子
+title: "[Q105] lifespan 与应用启动/关闭钩子"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

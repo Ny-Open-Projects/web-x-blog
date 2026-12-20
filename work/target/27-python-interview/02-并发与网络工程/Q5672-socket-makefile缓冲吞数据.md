@@ -1,5 +1,5 @@
 ---
-title: [Q5672] socket.makefile 缓冲吞数据：两套读接口混用
+title: "[Q5672] socket.makefile 缓冲吞数据：两套读接口混用"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

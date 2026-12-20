@@ -1,5 +1,5 @@
 ---
-title: [Q5611] SO_REUSEADDR 语义差异重启事故
+title: "[Q5611] SO_REUSEADDR 语义差异重启事故"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

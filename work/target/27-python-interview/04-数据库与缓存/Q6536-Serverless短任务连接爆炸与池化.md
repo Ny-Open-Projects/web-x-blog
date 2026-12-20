@@ -1,5 +1,5 @@
 ---
-title: [Q6536] Serverless 短任务连接爆炸：500 个实例 × 连接池 5 = 事故
+title: "[Q6536] Serverless 短任务连接爆炸：500 个实例 × 连接池 5 = 事故"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,9 +1,10 @@
 ---
-title: [Q121] Jinja2 模板引擎与继承
+title: "[Q121] Jinja2 模板引擎与继承"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q121 · Jinja2 模板引擎与继承

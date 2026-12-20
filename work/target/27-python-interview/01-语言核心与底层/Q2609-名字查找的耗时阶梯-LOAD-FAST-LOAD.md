@@ -1,5 +1,5 @@
 ---
-title: [Q2609] 名字查找的耗时阶梯：LOAD_FAST、LOAD_DEREF、LOAD_GLOBAL 与内建
+title: "[Q2609] 名字查找的耗时阶梯：LOAD_FAST、LOAD_DEREF、LOAD_GLOBAL 与内建"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2609 · 名字查找的耗时阶梯：LOAD_FAST、LOAD_DEREF、LOAD_GLOBAL 与内建
 
-> 难度：★★★★☆ | 标签：名字查找， 性能实测， 字节码
+> 难度：★★★★☆ | 标签：名字查找，性能实测，字节码
 
 **问**：局部变量、闭包变量、全局变量、内建函数，访问速度差多少？为什么？
 

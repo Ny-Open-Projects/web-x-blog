@@ -1,5 +1,5 @@
 ---
-title: [Q1925] 指标基数治理： label 设计与爆炸预防
+title: "[Q1925] 指标基数治理： label 设计与爆炸预防"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -78,6 +78,6 @@ print("要点: label 每加一个维度都是乘法, 指标只留可枚举维度
 ## 复盘追问
 
 - histogram 的 bucket 算基数吗？
-  提示： 算，bucket 数乘 label 组合，延迟指标要控制 bucket 数量与 label 精简
+  提示：算，bucket 数乘 label 组合，延迟指标要控制 bucket 数量与 label 精简
 - 基数上限定多少？
-  提示： 按监控集群容量算单指标配额，常规服务单指标几千系列，超一万必须有充分理由
+  提示：按监控集群容量算单指标配额，常规服务单指标几千系列，超一万必须有充分理由

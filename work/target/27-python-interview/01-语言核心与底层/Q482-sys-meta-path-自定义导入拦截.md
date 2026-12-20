@@ -1,5 +1,5 @@
 ---
-title: [Q482] sys.meta_path:自定义导入拦截
+title: "[Q482] sys.meta_path:自定义导入拦截"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

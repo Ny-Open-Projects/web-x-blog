@@ -1,5 +1,5 @@
 ---
-title: [Q2345] 数值混合比较：float、Decimal 与 Fraction 同场
+title: "[Q2345] 数值混合比较：float、Decimal 与 Fraction 同场"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

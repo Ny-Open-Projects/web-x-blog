@@ -1,5 +1,5 @@
 ---
-title: [Q7225] drop_duplicates 把 NaN 当成相等，list 列直接 unhashable
+title: "[Q7225] drop_duplicates 把 NaN 当成相等，list 列直接 unhashable"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

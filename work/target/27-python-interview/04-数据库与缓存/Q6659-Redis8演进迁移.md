@@ -1,5 +1,5 @@
 ---
-title: [Q6659] Redis 8 演进与新数据结构迁移
+title: "[Q6659] Redis 8 演进与新数据结构迁移"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

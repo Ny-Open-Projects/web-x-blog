@@ -1,5 +1,5 @@
 ---
-title: [Q317] melt / pivot 宽表与长表转换
+title: "[Q317] melt / pivot 宽表与长表转换"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

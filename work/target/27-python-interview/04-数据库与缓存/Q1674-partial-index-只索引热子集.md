@@ -1,5 +1,5 @@
 ---
-title: [Q1674] partial index: 只索引热子集
+title: "[Q1674] partial index: 只索引热子集"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1674 · partial index: 只索引热子集
 
-> 难度：★★★☆ | 标签：SQL 调优， 索引
+> 难度：★★★☆ | 标签：SQL 调优，索引
 
 **问**：98% 的行都是 done 状态，任务表只有 pending 值得建索引吗？
 

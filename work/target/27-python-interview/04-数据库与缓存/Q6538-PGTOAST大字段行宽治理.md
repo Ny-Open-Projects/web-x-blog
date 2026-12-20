@@ -1,5 +1,5 @@
 ---
-title: [Q6538] PostgreSQL TOAST：大字段行外存储与行宽治理
+title: "[Q6538] PostgreSQL TOAST：大字段行外存储与行宽治理"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

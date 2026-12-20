@@ -1,5 +1,5 @@
 ---
-title: [Q6088] FastAPI 依赖注入的解析成本与依赖缓存机制
+title: "[Q6088] FastAPI 依赖注入的解析成本与依赖缓存机制"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

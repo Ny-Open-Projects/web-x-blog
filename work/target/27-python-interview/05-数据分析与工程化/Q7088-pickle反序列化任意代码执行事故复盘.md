@@ -1,5 +1,5 @@
 ---
-title: [Q7088] pickle 反序列化加载模型的任意代码执行事故复盘
+title: "[Q7088] pickle 反序列化加载模型的任意代码执行事故复盘"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

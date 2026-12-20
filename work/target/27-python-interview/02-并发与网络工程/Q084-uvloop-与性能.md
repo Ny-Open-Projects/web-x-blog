@@ -1,5 +1,5 @@
 ---
-title: [Q084] uvloop 与性能
+title: "[Q084] uvloop 与性能"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q084 · uvloop 与性能
 
-> 难度：★★☆ | 标签：uvloop, 事件循环， 性能
+> 难度：★★☆ | 标签：uvloop, 事件循环，性能
 
 **问**：uvloop 是什么？为什么快？有什么限制？
 

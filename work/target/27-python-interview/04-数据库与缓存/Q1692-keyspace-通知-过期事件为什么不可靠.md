@@ -1,12 +1,12 @@
 ---
-title: [Q1692] keyspace 通知： 过期事件为什么不可靠
+title: "[Q1692] keyspace 通知：过期事件为什么不可靠"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1692 · keyspace 通知： 过期事件为什么不可靠
+### Q1692 · keyspace 通知：过期事件为什么不可靠
 
 > 难度：★★☆☆ | 标签：Redis, 事件
 

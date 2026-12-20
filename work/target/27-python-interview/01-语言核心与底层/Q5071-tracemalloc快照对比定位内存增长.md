@@ -1,5 +1,5 @@
 ---
-title: [Q5071] tracemalloc 快照对比定位内存增长事故
+title: "[Q5071] tracemalloc 快照对比定位内存增长事故"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5071 · tracemalloc 快照对比定位内存增长事故
 
-> 难度：★★★☆ | 标签：事故复盘， 内存， tracemalloc
+> 难度：★★★☆ | 标签：事故复盘，内存， tracemalloc
 
 **问**：服务灰度新版本后 RSS 每天涨 200MB，`gc` 没有可见的对象环增长，怎么用 tracemalloc 的快照对比把泄漏点定位到代码行？快照对比的正确姿势和常见误判有哪些？
 

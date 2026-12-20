@@ -1,5 +1,5 @@
 ---
-title: [Q7095] 配置层演进：os.environ 手工解析到 pydantic-settings 迁移破坏点
+title: "[Q7095] 配置层演进：os.environ 手工解析到 pydantic-settings 迁移破坏点"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

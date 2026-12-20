@@ -1,5 +1,5 @@
 ---
-title: [Q6188] gunicorn preload_app 与 fork 继承连接：协议错位事故
+title: "[Q6188] gunicorn preload_app 与 fork 继承连接：协议错位事故"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -49,9 +49,9 @@ writer.close()
 reader.close()
 ```
 
-**追问一**：为什么不能靠「用完就关」避免？ 连接池里的**空闲**连接在 fork 时同样是打开的 fd，只要被继承就共享同一条 TCP 连接。哪怕业务代码每次都「取-用-还」，池里那几条空闲连接已经同时属于父子进程了。唯一的办法是 fork 之后主动断开（关闭 fd 并让池丢弃引用），或者 preload 阶段根本不建池。
+**追问一**：为什么不能靠「用完就关」避免？连接池里的**空闲**连接在 fork 时同样是打开的 fd，只要被继承就共享同一条 TCP 连接。哪怕业务代码每次都「取-用-还」，池里那几条空闲连接已经同时属于父子进程了。唯一的办法是 fork 之后主动断开（关闭 fd 并让池丢弃引用），或者 preload 阶段根本不建池。
 
-**追问二**：`uvicorn --workers` 有这个问题吗？ 取决于启动方式：`uvicorn --workers` 在 Unix 上用 spawn(子进程重新 import)，不继承 fd，问题小；`gunicorn -k uvicorn.workers.UvicornWorker` 默认 fork，仍然中招。判断标准不是「用哪个服务器」，而是「worker 是 fork 出来的还是 exec/spawn 出来的」。
+**追问二**：`uvicorn --workers` 有这个问题吗？取决于启动方式：`uvicorn --workers` 在 Unix 上用 spawn(子进程重新 import)，不继承 fd，问题小；`gunicorn -k uvicorn.workers.UvicornWorker` 默认 fork，仍然中招。判断标准不是「用哪个服务器」，而是「worker 是 fork 出来的还是 exec/spawn 出来的」。
 
 ## 背诵要点
 - `preload_app` 在 master 里建连接后 fork：fd 被继承 → 多进程共享同一条 TCP/TLS 连接 → 协议错位。

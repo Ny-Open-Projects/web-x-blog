@@ -1,5 +1,5 @@
 ---
-title: [A181] 内部工具 SSO 统一认证：一次登录到处通行
+title: "[A181] 内部工具 SSO 统一认证：一次登录到处通行"
 date: 2026-11-20
 categories: [Python算法笔试]
 tags: [Python面试, 笔试题, 27]

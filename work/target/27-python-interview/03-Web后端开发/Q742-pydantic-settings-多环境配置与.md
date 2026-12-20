@@ -1,5 +1,5 @@
 ---
-title: [Q742] pydantic-settings 多环境配置与优先级
+title: "[Q742] pydantic-settings 多环境配置与优先级"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

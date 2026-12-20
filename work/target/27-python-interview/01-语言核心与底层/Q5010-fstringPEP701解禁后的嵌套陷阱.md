@@ -1,5 +1,5 @@
 ---
-title: [Q5010] 3.12 f-string PEP 701 语法解禁后的嵌套陷阱
+title: "[Q5010] 3.12 f-string PEP 701 语法解禁后的嵌套陷阱"
 date: 2026-11-18
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1550] product 与 combinations:组合扫描与规模防御
+title: "[Q1550] product 与 combinations:组合扫描与规模防御"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1550 · product 与 combinations:组合扫描与规模防御
 
-> 难度：★★★☆☆ | 标签：itertools, 组合， 配置扫描
+> 难度：★★★☆☆ | 标签：itertools, 组合，配置扫描
 
 **问**：三类组合迭代器的语义边界？配置矩阵扫描用哪个？combinations 遇到重复输入会怎样？
 

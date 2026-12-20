@@ -1,5 +1,5 @@
 ---
-title: [Q6722] work_mem 不够：排序落盘为什么让查询慢十倍
+title: "[Q6722] work_mem 不够：排序落盘为什么让查询慢十倍"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

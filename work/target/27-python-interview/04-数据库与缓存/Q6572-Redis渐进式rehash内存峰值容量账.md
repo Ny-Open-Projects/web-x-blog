@@ -1,5 +1,5 @@
 ---
-title: [Q6572] Redis 渐进式 rehash 的内存峰值容量账
+title: "[Q6572] Redis 渐进式 rehash 的内存峰值容量账"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

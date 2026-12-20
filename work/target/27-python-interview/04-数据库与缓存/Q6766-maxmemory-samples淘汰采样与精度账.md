@@ -1,5 +1,5 @@
 ---
-title: [Q6766] 淘汰不是真 LRU：maxmemory-samples 采样近似与淘汰精度的账
+title: "[Q6766] 淘汰不是真 LRU：maxmemory-samples 采样近似与淘汰精度的账"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

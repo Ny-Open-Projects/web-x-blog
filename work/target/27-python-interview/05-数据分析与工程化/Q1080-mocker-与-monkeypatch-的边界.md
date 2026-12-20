@@ -1,5 +1,5 @@
 ---
-title: [Q1080] mocker 与 monkeypatch 的边界
+title: "[Q1080] mocker 与 monkeypatch 的边界"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -62,8 +62,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:patch 位置坑在 mocker 下也存在吗？ 存在，mocker.patch(「模块.名字」) 同样要 patch 使用处而非定义处，原理一致。
-- 追问 2:monkeypatch 改了模块级常量影响别的测试吗？ 不会，fixture 结束自动还原；但多线程共享状态下要小心竞态。
+- 追问 1:patch 位置坑在 mocker 下也存在吗？存在，mocker.patch(「模块.名字」) 同样要 patch 使用处而非定义处，原理一致。
+- 追问 2:monkeypatch 改了模块级常量影响别的测试吗？不会，fixture 结束自动还原；但多线程共享状态下要小心竞态。
 
 ## 背诵要点
 

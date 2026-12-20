@@ -1,5 +1,5 @@
 ---
-title: [Q2346] casefold 与 lower:大小写折叠的边界
+title: "[Q2346] casefold 与 lower:大小写折叠的边界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2346 · casefold 与 lower:大小写折叠的边界
 
-> 难度：★★☆☆☆ | 标签：casefold, 大小写， 国际化
+> 难度：★★☆☆☆ | 标签：casefold, 大小写，国际化
 
 **问**：做大小写无关的匹配，为什么推荐 casefold 而不是 lower?
 

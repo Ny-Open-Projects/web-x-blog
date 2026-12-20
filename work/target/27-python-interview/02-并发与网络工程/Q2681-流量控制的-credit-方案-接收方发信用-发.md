@@ -1,5 +1,5 @@
 ---
-title: [Q2681] 流量控制的 credit 方案：接收方发信用，发送方凭票发货
+title: "[Q2681] 流量控制的 credit 方案：接收方发信用，发送方凭票发货"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

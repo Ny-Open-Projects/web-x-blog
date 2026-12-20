@@ -1,5 +1,5 @@
 ---
-title: [Q6725] random_page_cost=4 在 SSD 上为什么会选错计划
+title: "[Q6725] random_page_cost=4 在 SSD 上为什么会选错计划"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

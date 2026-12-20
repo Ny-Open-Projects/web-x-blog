@@ -1,5 +1,5 @@
 ---
-title: [Q5002] 3.13/3.14 free-threading 下 dict/list 线程安全语义边界
+title: "[Q5002] 3.13/3.14 free-threading 下 dict/list 线程安全语义边界"
 date: 2026-11-18
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

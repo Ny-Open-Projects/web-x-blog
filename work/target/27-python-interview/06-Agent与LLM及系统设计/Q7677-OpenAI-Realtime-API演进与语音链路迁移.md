@@ -1,5 +1,5 @@
 ---
-title: [Q7677] OpenAI Realtime API 演进：语音 Agent 链路的迁移
+title: "[Q7677] OpenAI Realtime API 演进：语音 Agent 链路的迁移"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

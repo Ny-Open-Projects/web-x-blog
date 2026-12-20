@@ -1,5 +1,5 @@
 ---
-title: [Q237] Function calling 的完整流程
+title: "[Q237] Function calling 的完整流程"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

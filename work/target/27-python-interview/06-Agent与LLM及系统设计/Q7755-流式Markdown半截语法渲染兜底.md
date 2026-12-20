@@ -1,5 +1,5 @@
 ---
-title: [Q7755] 流到一半的表格：流式 Markdown 半截语法的前端渲染兜底
+title: "[Q7755] 流到一半的表格：流式 Markdown 半截语法的前端渲染兜底"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

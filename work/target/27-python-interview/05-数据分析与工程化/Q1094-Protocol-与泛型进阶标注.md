@@ -1,5 +1,5 @@
 ---
-title: [Q1094] Protocol 与泛型进阶标注
+title: "[Q1094] Protocol 与泛型进阶标注"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -48,7 +48,7 @@ if __name__ == "__main__":
 
 **追问**：
 - 追问 1:Protocol 和 ABC 怎么选？ ABC 表达「显式契约 + 共享实现」，Protocol 表达「结构匹配」，跨层级解耦场景 Protocol 更轻。
-- 追问 2:runtime_checkable 检查什么？ 只检查方法名存在，不检查签名，签名正确性仍靠 mypy 静态保证。
+- 追问 2:runtime_checkable 检查什么？只检查方法名存在，不检查签名，签名正确性仍靠 mypy 静态保证。
 
 ## 背诵要点
 

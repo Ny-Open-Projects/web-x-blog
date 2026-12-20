@@ -1,5 +1,5 @@
 ---
-title: [Q2601] Gossip 推与拉的收敛实测：轮数逼近 log2 n
+title: "[Q2601] Gossip 推与拉的收敛实测：轮数逼近 log2 n"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

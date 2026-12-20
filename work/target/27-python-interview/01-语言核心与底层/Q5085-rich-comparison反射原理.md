@@ -1,5 +1,5 @@
 ---
-title: [Q5085] rich comparison 的反射机制与 NotImplemented 的分派原理
+title: "[Q5085] rich comparison 的反射机制与 NotImplemented 的分派原理"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

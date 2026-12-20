@@ -1,5 +1,5 @@
 ---
-title: [Q7315] unittest.mock 打桩：隔离外部依赖的三招与调用契约断言
+title: "[Q7315] unittest.mock 打桩：隔离外部依赖的三招与调用契约断言"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

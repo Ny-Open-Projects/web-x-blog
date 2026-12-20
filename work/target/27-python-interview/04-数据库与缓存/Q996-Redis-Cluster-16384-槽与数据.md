@@ -1,5 +1,5 @@
 ---
-title: [Q996] Redis Cluster: 16384 槽与数据分片
+title: "[Q996] Redis Cluster: 16384 槽与数据分片"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -51,7 +51,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- MOVED 与 ASK 的区别？MOVED 是「槽已永久归他人， 更新你的槽位图」；ASK 是「槽正在迁移， 本次去新节点问， 但别更新缓存」。
+- MOVED 与 ASK 的区别？MOVED 是「槽已永久归他人，更新你的槽位图」；ASK 是「槽正在迁移，本次去新节点问，但别更新缓存」。
 - Cluster 模式下还支持 MULTI 吗？支持，但只能操作同槽键；跨槽事务放弃，业务改 hash tag 或拆流程。
 
 ---

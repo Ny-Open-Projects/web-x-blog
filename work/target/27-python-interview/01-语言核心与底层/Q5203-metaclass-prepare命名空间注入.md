@@ -1,5 +1,5 @@
 ---
-title: [Q5203] metaclass __prepare__：在类体执行前接管命名空间
+title: "[Q5203] metaclass __prepare__：在类体执行前接管命名空间"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -68,7 +68,7 @@ print("[3] 重复定义:", User.duplicates)
 print("[4] 实例正常:", User().greet())
 ```
 
-**追问一**：`__prepare__` 能拿到父类的命名空间吗？ 不能。它只收到 `name`、`bases` 和类关键字参数，父类已经造好了，你要继承字段得自己沿 MRO 合并。这也是声明式框架要在 `__new__` 里做「父类字段 + 本类字段」合并的原因；`__prepare__` 只负责本层类体的收集。
+**追问一**：`__prepare__` 能拿到父类的命名空间吗？不能。它只收到 `name`、`bases` 和类关键字参数，父类已经造好了，你要继承字段得自己沿 MRO 合并。这也是声明式框架要在 `__new__` 里做「父类字段 + 本类字段」合并的原因；`__prepare__` 只负责本层类体的收集。
 
 **追问二**：为什么 `Enum` 要用自定义 mapping？ `enum.EnumMeta.__prepare__` 返回 `_EnumDict`，在类体执行时就能识别「某个名字是否已经定义为成员」，从而在 `class Color: RED = 1; RED = 2` 这种重复定义上立刻报错，并且能区分成员、方法、`_ignore_`、`__dunder__`。如果等到 `__new__` 再看 dict，重复键早被覆盖，信息已经丢了，这就是「必须在写入时拦截」的典型场景。
 

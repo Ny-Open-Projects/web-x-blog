@@ -1,5 +1,5 @@
 ---
-title: [Q2426] Transfer-Encoding 与 Content-Length 的冲突裁决
+title: "[Q2426] Transfer-Encoding 与 Content-Length 的冲突裁决"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2426 · Transfer-Encoding 与 Content-Length 的冲突裁决
 
-> 难度：★★★★ | 标签：HTTP, 报文分帧， 请求走私
+> 难度：★★★★ | 标签：HTTP, 报文分帧，请求走私
 
 **问**：同一个请求里同时出现 Transfer-Encoding: chunked 和 Content-Length,服务端、代理、客户端各自应该怎么处理？为什么这件事值得单独记？
 

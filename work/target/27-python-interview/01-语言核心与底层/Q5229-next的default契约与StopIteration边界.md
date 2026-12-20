@@ -1,5 +1,5 @@
 ---
-title: [Q5229] next(iterator, default) 的契约：只吞 StopIteration，不吞业务异常
+title: "[Q5229] next(iterator, default) 的契约：只吞 StopIteration，不吞业务异常"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -58,7 +58,7 @@ print("    空结果首条 =", first, "-> 空表/有表分支可以平滑写")
 
 **追问一**：为什么 PEP 479 要把生成器内的 StopIteration 转成 RuntimeError？ 3.7 之前，生成器体内任何 StopIteration(包括底层迭代器耗尽漏出来的)都会被解释器当作「生成器该结束了」，导致循环体悄悄提前终止，一个深层 bug 的现象是「结果无故变短」。PEP 479 把语义钉死：生成器的结束只能由「函数体自然返回」触发，体内冒出的 StopIteration 一律 RuntimeError 显式炸出来。这与两参 next 的契约呼应：StopIteration 是**迭代协议内部语言**，业务代码不得伪造或消费它。
 
-**追问二**：`next(it, default)` 与 `iter(callable, sentinel)`（Q023）怎么配合？ 两者是同一协议的两端：`iter(callable, sentinel)` 把「调用到返回哨兵为止」包装成迭代器（哨兵本身不产出），`next(it, default)` 把「耗尽」翻译成默认值。典型组合：`next(iter(partial.recv_chunk, b''), None)` 这类「读到 EOF 给默认」的写法。注意哨兵必须是**可比较相等且数据里不会出现的值**（如独立对象 object()），否则会把正常数据误判为结束，与 default 侧「区分空与 None」的哨兵思想（Q1282）是同一个镜像。
+**追问二**：`next(it, default)` 与 `iter(callable, sentinel)`（Q023）怎么配合？两者是同一协议的两端：`iter(callable, sentinel)` 把「调用到返回哨兵为止」包装成迭代器（哨兵本身不产出），`next(it, default)` 把「耗尽」翻译成默认值。典型组合：`next(iter(partial.recv_chunk, b''), None)` 这类「读到 EOF 给默认」的写法。注意哨兵必须是**可比较相等且数据里不会出现的值**（如独立对象 object()），否则会把正常数据误判为结束，与 default 侧「区分空与 None」的哨兵思想（Q1282）是同一个镜像。
 
 ## 背诵要点
 - next(it, default) 只在 __next__ 抛 StopIteration 时给 default；业务异常原样穿透；耗尽是永久态，重试需重建迭代器。

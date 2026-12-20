@@ -1,5 +1,5 @@
 ---
-title: [Q6710] REPLICA IDENTITY 缺失导致逻辑复制变更丢失
+title: "[Q6710] REPLICA IDENTITY 缺失导致逻辑复制变更丢失"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

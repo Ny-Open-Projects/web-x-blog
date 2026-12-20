@@ -1,5 +1,5 @@
 ---
-title: [Q1082] request.getfixturevalue 动态夹具
+title: "[Q1082] request.getfixturevalue 动态夹具"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -49,8 +49,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:getfixturevalue 和函数参数注入的区别？ 前者是运行时按名字解析，后者是收集期静态解析，前者灵活但依赖不可见。
-- 追问 2:同名 fixture 在不同 scope 会取到哪个？ 就近原则，内层 conftest 覆盖外层，getfixturevalue 遵循同一覆盖规则。
+- 追问 1:getfixturevalue 和函数参数注入的区别？前者是运行时按名字解析，后者是收集期静态解析，前者灵活但依赖不可见。
+- 追问 2:同名 fixture 在不同 scope 会取到哪个？就近原则，内层 conftest 覆盖外层，getfixturevalue 遵循同一覆盖规则。
 
 ```mermaid
 flowchart TD

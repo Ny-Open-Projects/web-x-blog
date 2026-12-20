@@ -1,5 +1,5 @@
 ---
-title: [Q5627] threading.Barrier 破损态（broken）引发的连锁超时事故
+title: "[Q5627] threading.Barrier 破损态（broken）引发的连锁超时事故"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5627 · threading.Barrier 破损态（broken）引发的连锁超时事故
 
-> 难度：★★★★☆ | 标签：事故复盘， 同步原语， threading
+> 难度：★★★★☆ | 标签：事故复盘，同步原语， threading
 
 **问**：一批「并行预热的线程」用 `Barrier(4, timeout=5)` 同步，偶发整批立刻抛 `BrokenBarrierError`，而且**后续重建的 barrier 也会立刻失败**：为什么一个超时会污染后面的轮次？Barrier 的 broken 状态如何传播与恢复？
 

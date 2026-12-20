@@ -1,5 +1,5 @@
 ---
-title: [Q007] Python 的垃圾回收机制
+title: "[Q007] Python 的垃圾回收机制"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

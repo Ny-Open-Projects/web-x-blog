@@ -1,5 +1,5 @@
 ---
-title: [Q647] 端口扫描原理：connect 扫描与 SYN 扫描概念
+title: "[Q647] 端口扫描原理：connect 扫描与 SYN 扫描概念"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

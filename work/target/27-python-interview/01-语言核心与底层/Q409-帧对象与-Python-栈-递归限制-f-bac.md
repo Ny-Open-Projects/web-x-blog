@@ -1,5 +1,5 @@
 ---
-title: [Q409] 帧对象与 Python 栈：递归限制、f_back 与回溯
+title: "[Q409] 帧对象与 Python 栈：递归限制、f_back 与回溯"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q409 · 帧对象与 Python 栈：递归限制、f_back 与回溯
 
-> 难度：★★★★☆ | 标签：帧对象， 调用栈， inspect
+> 难度：★★★★☆ | 标签：帧对象，调用栈， inspect
 
 **问**：Python 的调用栈和 C 栈是什么关系？`sys.setrecursionlimit` 调大为什么可能直接段错误？`RecursionError` 的默认 1000 是怎么来的，3.12 有什么变化？
 

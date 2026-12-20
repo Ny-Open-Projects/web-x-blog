@@ -1,5 +1,5 @@
 ---
-title: [Q1027] rolling 时间偏移窗口与 min_periods
+title: "[Q1027] rolling 时间偏移窗口与 min_periods"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -38,8 +38,8 @@ else:
 ```
 
 **追问**：
-- 追问 1:rolling("7D") 能算过去 7 个工作日吗？ 不能，自然日窗口包含周末，工作日口径要先按 bdate_range 重采样或过滤。
-- 追问 2:窗口里想用加权平均呢？ 用 `rolling(...).apply(自定义函数, raw=True)`,性能不如内置均值，注意冷启动 NaN。
+- 追问 1:rolling("7D") 能算过去 7 个工作日吗？不能，自然日窗口包含周末，工作日口径要先按 bdate_range 重采样或过滤。
+- 追问 2:窗口里想用加权平均呢？用 `rolling(...).apply(自定义函数, raw=True)`,性能不如内置均值，注意冷启动 NaN。
 
 ## 背诵要点
 

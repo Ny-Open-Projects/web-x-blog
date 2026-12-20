@@ -1,12 +1,12 @@
 ---
-title: [Q2204] UNION 与 UNION ALL 分页： 去重把 LIMIT 的便宜吃掉了
+title: "[Q2204] UNION 与 UNION ALL 分页：去重把 LIMIT 的便宜吃掉了"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q2204 · UNION 与 UNION ALL 分页： 去重把 LIMIT 的便宜吃掉了
+### Q2204 · UNION 与 UNION ALL 分页：去重把 LIMIT 的便宜吃掉了
 
 > 难度：★★★☆ | 标签：SQL, UNION, 分页
 
@@ -42,8 +42,8 @@ print("计划可见: UNION 带 USE TEMP B-TREE FOR UNION, 先全量去重; UNION
 ```
 
 **追问**：
-- 两边数据完全不相交时 UNION 会快吗？ 优化器一般不知道不相交，仍按去重处理；明确不相交就写 UNION ALL,语义与性能双赢。
-- 想去重又想快怎么办？ 先各自 DISTINCT 再 UNION ALL,去重范围缩小到每个子集，代价低于全量 UNION 的临时 B 树。
+- 两边数据完全不相交时 UNION 会快吗？优化器一般不知道不相交，仍按去重处理；明确不相交就写 UNION ALL,语义与性能双赢。
+- 想去重又想快怎么办？先各自 DISTINCT 再 UNION ALL,去重范围缩小到每个子集，代价低于全量 UNION 的临时 B 树。
 
 ```mermaid
 graph TD

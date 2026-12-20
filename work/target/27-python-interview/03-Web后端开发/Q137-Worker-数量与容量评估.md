@@ -1,5 +1,5 @@
 ---
-title: [Q137] Worker 数量与容量评估
+title: "[Q137] Worker 数量与容量评估"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q137 · Worker 数量与容量评估
 
-> 难度：★★★ | 标签：部署， 容量
+> 难度：★★★ | 标签：部署，容量
 
 **问**：生产环境 worker 和线程数如何估算？内存与 CPU 如何权衡？
 

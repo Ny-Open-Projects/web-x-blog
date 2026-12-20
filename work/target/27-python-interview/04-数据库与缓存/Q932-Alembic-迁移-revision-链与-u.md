@@ -1,5 +1,5 @@
 ---
-title: [Q932] Alembic 迁移： revision 链与 upgrade/downgrade
+title: "[Q932] Alembic 迁移： revision 链与 upgrade/downgrade"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

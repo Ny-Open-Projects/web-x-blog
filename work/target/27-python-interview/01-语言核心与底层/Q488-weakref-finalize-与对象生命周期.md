@@ -1,5 +1,5 @@
 ---
-title: [Q488] weakref.finalize 与对象生命周期钩子
+title: "[Q488] weakref.finalize 与对象生命周期钩子"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

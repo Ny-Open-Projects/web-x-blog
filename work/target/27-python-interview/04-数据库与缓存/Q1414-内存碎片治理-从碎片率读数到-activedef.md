@@ -1,12 +1,12 @@
 ---
-title: [Q1414] 内存碎片治理： 从碎片率读数到 activedefrag 动作
+title: "[Q1414] 内存碎片治理：从碎片率读数到 activedefrag 动作"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1414 · 内存碎片治理： 从碎片率读数到 activedefrag 动作
+### Q1414 · 内存碎片治理：从碎片率读数到 activedefrag 动作
 
 > 难度：★★★☆ | 标签：Redis, 内存管理
 

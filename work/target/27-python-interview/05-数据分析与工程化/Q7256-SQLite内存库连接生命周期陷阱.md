@@ -1,5 +1,5 @@
 ---
-title: [Q7256] 测试内存库第二个连接查不到表：SQLite :memory: 的连接生命周期
+title: "[Q7256] 测试内存库第二个连接查不到表：SQLite :memory: 的连接生命周期"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q7726] 批量 upsert 部分失败：200 响应里藏着 3 条错误
+title: "[Q7726] 批量 upsert 部分失败：200 响应里藏着 3 条错误"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1040] 有序分类 CategoricalDtype 与业务排序
+title: "[Q1040] 有序分类 CategoricalDtype 与业务排序"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -38,7 +38,7 @@ else:
 
 **追问**：
 - 追问 1:已有 category 想调整顺序呢？ `cat.reorder_categories(["低", "中", "高"])`,或 set_categories 重建。
-- 追问 2:无序 category 做比较会怎样？ 直接抛 TypeError,这就是 ordered=False 的保护，提醒你别漏定义顺序。
+- 追问 2:无序 category 做比较会怎样？直接抛 TypeError,这就是 ordered=False 的保护，提醒你别漏定义顺序。
 
 ## 背诵要点
 

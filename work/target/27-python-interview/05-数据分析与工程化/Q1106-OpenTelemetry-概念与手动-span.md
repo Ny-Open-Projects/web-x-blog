@@ -1,5 +1,5 @@
 ---
-title: [Q1106] OpenTelemetry 概念与手动 span
+title: "[Q1106] OpenTelemetry 概念与手动 span"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

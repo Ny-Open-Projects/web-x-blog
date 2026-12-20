@@ -1,5 +1,5 @@
 ---
-title: [Q994] 分库分表中间件： proxy 与 client 两种模式
+title: "[Q994] 分库分表中间件： proxy 与 client 两种模式"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q994 · 分库分表中间件： proxy 与 client 两种模式
 
-> 难度：★★★★ | 标签：分库分表， 中间件
+> 难度：★★★★ | 标签：分库分表，中间件
 
 **问**：ShardingSphere 的 JDBC 与 Proxy 两种模式怎么选？中间件要解决哪些问题？
 

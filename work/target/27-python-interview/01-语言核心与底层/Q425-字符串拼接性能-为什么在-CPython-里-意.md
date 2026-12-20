@@ -1,5 +1,5 @@
 ---
-title: [Q425] 字符串拼接性能：+= 为什么在 CPython 里「意外地快」?
+title: "[Q425] 字符串拼接性能：+= 为什么在 CPython 里「意外地快」?"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

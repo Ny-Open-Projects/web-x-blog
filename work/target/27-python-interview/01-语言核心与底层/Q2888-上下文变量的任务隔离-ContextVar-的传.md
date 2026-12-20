@@ -1,5 +1,5 @@
 ---
-title: [Q2888] 上下文变量的任务隔离：ContextVar 的传播边界
+title: "[Q2888] 上下文变量的任务隔离：ContextVar 的传播边界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

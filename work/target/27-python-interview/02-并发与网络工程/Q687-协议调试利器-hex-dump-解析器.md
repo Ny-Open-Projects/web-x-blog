@@ -1,5 +1,5 @@
 ---
-title: [Q687] 协议调试利器：hex dump 解析器
+title: "[Q687] 协议调试利器：hex dump 解析器"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q687 · 协议调试利器：hex dump 解析器
 
-> 难度：★★☆ | 标签：hexdump, 调试， 二进制
+> 难度：★★☆ | 标签：hexdump, 调试，二进制
 
 **问**：线上只抓到一串十六进制，怎么快速判断帧结构对不对？
 

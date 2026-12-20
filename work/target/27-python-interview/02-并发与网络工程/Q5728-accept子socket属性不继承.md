@@ -1,5 +1,5 @@
 ---
-title: [Q5728] accept 出的子 socket：阻塞属性不继承与显式设置
+title: "[Q5728] accept 出的子 socket：阻塞属性不继承与显式设置"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -56,7 +56,7 @@ print("    getdefaulttimeout() =", socket.getdefaulttimeout())
 c1.close(); c2.close(); conn.close(); conn2.close(); srv.close()
 ```
 
-**追问一**：为什么语言层面会这样设计？监听 socket 的非阻塞不是「这个服务的属性」吗？ 因为 accept 在 POSIX 语义里只是「从完成队列取出一条已建立的连接」，返回的**新文件描述符**是内核为连接单独创建的，其 O_NONBLOCK 标志独立于监听 fd（POSIX 明确不要求继承；Linux 内核在实践中也不继承 O_NONBLOCK，但很多新手被「BSD 某些版本继承」的传说误导）。Python 的 socket 模块对 timeout 的实现依赖 fd 的非阻塞标志 + 超时循环，监听 fd 上设置的是它自己的标志，自然传不到新 fd。把「阻塞属性」设计为 per-fd 而不是 per-socket-family，让同一监听 socket 上可以混合「超时 accept + 阻塞 conn / 非阻塞 conn」的策略，是更细粒度的控制权，代价就是把显式设置的义务交给应用。
+**追问一**：为什么语言层面会这样设计？监听 socket 的非阻塞不是「这个服务的属性」吗？因为 accept 在 POSIX 语义里只是「从完成队列取出一条已建立的连接」，返回的**新文件描述符**是内核为连接单独创建的，其 O_NONBLOCK 标志独立于监听 fd（POSIX 明确不要求继承；Linux 内核在实践中也不继承 O_NONBLOCK，但很多新手被「BSD 某些版本继承」的传说误导）。Python 的 socket 模块对 timeout 的实现依赖 fd 的非阻塞标志 + 超时循环，监听 fd 上设置的是它自己的标志，自然传不到新 fd。把「阻塞属性」设计为 per-fd 而不是 per-socket-family，让同一监听 socket 上可以混合「超时 accept + 阻塞 conn / 非阻塞 conn」的策略，是更细粒度的控制权，代价就是把显式设置的义务交给应用。
 
 **追问二**：`settimeout(0)`、`setblocking(False)`、`settimeout(None)` 三者什么关系？混用会怎样？ `settimeout(0.0)` 与 `setblocking(False)` 等价（都进入非阻塞模式）；`settimeout(None)` 与 `setblocking(True)` 等价（回到阻塞）。注意 `settimeout(0)` 和 `settimeout(None)` **不是**一回事：前者是「立即失败」，后者是「永远等待」。混用陷阱：先 settimeout(5) 再 setblocking(False)，非阻塞覆盖超时模式；先 setblocking(False) 再 settimeout(5)，又切回超时模式，后调者生效。语义上 Python 把 socket 分为三种模式：blocking(None)、non-blocking(0)、timeout(>0)，timeout 模式内部靠「非阻塞 fd + select 重试」实现，所以 timeout 模式下如果信号处理器抛异常，可能出现 `InterruptedError` 之外的半途状态（PEP 475 之后系统调用自动重试，超时会顺延），测得的状态永远以 `gettimeout()/getblocking()` 为准。
 

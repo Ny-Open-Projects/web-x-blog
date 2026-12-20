@@ -1,5 +1,5 @@
 ---
-title: [Q470] assert 的陷阱：-O 模式下消失
+title: "[Q470] assert 的陷阱：-O 模式下消失"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -36,7 +36,7 @@ if __name__ == "__main__":
 
 ## 背诵要点
 
-- assert 依赖 `__debug__`：`python -O` 启动时编译期直接剥离 assert(连消息表达式一起)，字节码里根本不存在，「assert amount > 0」 的校验在优化模式静默失效。
+- assert 依赖 `__debug__`：`python -O` 启动时编译期直接剥离 assert(连消息表达式一起)，字节码里根本不存在，「assert amount > 0」的校验在优化模式静默失效。
 - 分工原则：assert 表达「此处不变式必须为真」（内部自检、测试断言）；对外部输入与业务规则一律 raise 或显式校验层。
 - -OO 连 docstring 一起剥（影响 doctest 与反射工具）；消息表达式里的副作用（计数器、logging）在 -O 下静默消失。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2398] as_completed 的异常传递
+title: "[Q2398] as_completed 的异常传递"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2398 · as_completed 的异常传递
 
-> 难度：★★☆ | 标签：as_completed, 异常传递， 任务批
+> 难度：★★☆ | 标签：as_completed, 异常传递，任务批
 
 **问**：一批任务里有两个会抛异常，as_completed 怎么把异常交给调用方？
 

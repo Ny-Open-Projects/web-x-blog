@@ -1,5 +1,5 @@
 ---
-title: [Q6787] 两千万个小键撑爆内存：Redis 每键开销与分桶聚合治理
+title: "[Q6787] 两千万个小键撑爆内存：Redis 每键开销与分桶聚合治理"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

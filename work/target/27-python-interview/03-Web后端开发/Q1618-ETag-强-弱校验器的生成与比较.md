@@ -1,5 +1,5 @@
 ---
-title: [Q1618] ETag 强/弱校验器的生成与比较
+title: "[Q1618] ETag 强/弱校验器的生成与比较"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

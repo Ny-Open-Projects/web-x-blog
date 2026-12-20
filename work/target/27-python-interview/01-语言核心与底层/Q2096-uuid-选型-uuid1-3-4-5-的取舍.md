@@ -1,5 +1,5 @@
 ---
-title: [Q2096] uuid 选型：uuid1/3/4/5 的取舍
+title: "[Q2096] uuid 选型：uuid1/3/4/5 的取舍"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2096 · uuid 选型：uuid1/3/4/5 的取舍
 
-> 难度：★★★☆☆ | 标签：uuid, ID 设计， 标准库
+> 难度：★★★☆☆ | 标签：uuid, ID 设计，标准库
 
 **问**：uuid1、uuid4、uuid5 各适合什么场景？怎么给业务表选主键 ID?
 

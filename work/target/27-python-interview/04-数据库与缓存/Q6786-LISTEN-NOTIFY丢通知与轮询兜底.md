@@ -1,5 +1,5 @@
 ---
-title: [Q6786] 通知收着收着就断了：PG LISTEN/NOTIFY 的丢通知与轮询兜底
+title: "[Q6786] 通知收着收着就断了：PG LISTEN/NOTIFY 的丢通知与轮询兜底"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

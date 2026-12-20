@@ -1,5 +1,5 @@
 ---
-title: [Q567] 共享内存的原子性：Value 与 get_lock
+title: "[Q567] 共享内存的原子性：Value 与 get_lock"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

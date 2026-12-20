@@ -1,5 +1,5 @@
 ---
-title: [Q5112] re.sub 反向引用注入事故
+title: "[Q5112] re.sub 反向引用注入事故"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5112 · re.sub 反向引用注入事故
 
-> 难度：★★★★☆ | 标签：事故复盘， 正则， 安全
+> 难度：★★★★☆ | 标签：事故复盘，正则，安全
 
 **问**：模板渲染函数里写 `re.sub(pattern, user_input, text)`，用户把「替换文本」填了 `\g<0>`，结果输出里出现了整段被匹配的内容甚至报 `invalid group reference`。这是怎么回事？怎么安全地让用户输入作为字面替换文本？
 

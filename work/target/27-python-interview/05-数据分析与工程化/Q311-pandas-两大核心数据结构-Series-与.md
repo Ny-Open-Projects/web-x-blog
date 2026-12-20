@@ -1,5 +1,5 @@
 ---
-title: [Q311] pandas 两大核心数据结构 Series 与 DataFrame
+title: "[Q311] pandas 两大核心数据结构 Series 与 DataFrame"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

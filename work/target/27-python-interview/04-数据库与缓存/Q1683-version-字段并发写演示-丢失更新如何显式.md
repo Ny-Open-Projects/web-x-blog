@@ -1,12 +1,12 @@
 ---
-title: [Q1683] version 字段并发写演示： 丢失更新如何显式化
+title: "[Q1683] version 字段并发写演示：丢失更新如何显式化"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1683 · version 字段并发写演示： 丢失更新如何显式化
+### Q1683 · version 字段并发写演示：丢失更新如何显式化
 
 > 难度：★★★☆ | 标签：ORM, 乐观锁
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5070] dataclass 演进：kw_only/slots/frozen 的版本迁移
+title: "[Q5070] dataclass 演进：kw_only/slots/frozen 的版本迁移"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

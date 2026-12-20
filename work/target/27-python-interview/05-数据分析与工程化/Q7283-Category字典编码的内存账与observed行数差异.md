@@ -1,5 +1,5 @@
 ---
-title: [Q7283] pandas Category 的字典编码：内存账与 observed 的静默行数差异
+title: "[Q7283] pandas Category 的字典编码：内存账与 observed 的静默行数差异"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -83,7 +83,7 @@ print("    → 实测 observed 是语义开关, 不是性能开关; 要补零就
 
 **追问一**：为什么两列都是 category 时，`concat` 之后常常退化成 object？ Category 的相等性要求 **categories 集合与顺序完全一致**。两个分区各自编码时，A 分区见过 `["北京","上海"]`、B 分区见过 `["上海","广州"]`，`codes` 的整数含义不同，直接拼会错位；pandas 的安全做法是退化成 object（或取并集后重编码，取决于版本与 `union_categoricals`）。工程做法是**先定义全局 categories 再分块转换**（`pd.CategoricalDtype(categories=GLOBAL, ordered=True)`），或拼完用 `union_categoricals` 显式合并。否则你会看到「分块处理时内存很低，concat 那一刻内存翻倍」。
 
-**追问二**：`observed=False` 既然会给未观测组合补行，为什么还会有人依赖它？ 因为它保证了**维度矩阵的完整性**：报表要展示「每个城市 × 每个状态」的格子，即使某格为 0 也要出现，否则前端表格会缺列、环比计算会错位。问题不在 `False` 本身，而在「默认值悄悄变了」且下游没有断言。正确姿势是把维度完整性显式化：用 `MultiIndex.from_product` 构造完整索引再 `reindex(fill_value=0)`，这样无论 `observed` 取什么值、数据里有没有组合，输出行数都是确定的；同时把期望行数写成测试断言，默认值变化时第一时间炸出来。
+**追问二**：`observed=False` 既然会给未观测组合补行，为什么还会有人依赖它？因为它保证了**维度矩阵的完整性**：报表要展示「每个城市 × 每个状态」的格子，即使某格为 0 也要出现，否则前端表格会缺列、环比计算会错位。问题不在 `False` 本身，而在「默认值悄悄变了」且下游没有断言。正确姿势是把维度完整性显式化：用 `MultiIndex.from_product` 构造完整索引再 `reindex(fill_value=0)`，这样无论 `observed` 取什么值、数据里有没有组合，输出行数都是确定的；同时把期望行数写成测试断言，默认值变化时第一时间炸出来。
 
 ## 背诵要点
 

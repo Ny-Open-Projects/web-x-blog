@@ -1,5 +1,5 @@
 ---
-title: [Q5181] __init__.py 循环导入：模块级 __getattr__ 延迟求值
+title: "[Q5181] __init__.py 循环导入：模块级 __getattr__ 延迟求值"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -71,9 +71,9 @@ print("访问后已加载子模块:", sorted(m for m in sys.modules if m.startsw
 print("A.peer is B:", goodpkg.A.peer is goodpkg.B)
 ```
 
-**追问一**：`__init__.py` 加了 `__getattr__`，a.py 顶层的 `from .b import B` 还会炸吗？ 会。因为 a.py 在执行第一行时，b.py 顶层又去 `from .a import A`，此刻 a 的模块对象在 `sys.modules` 里但类 `A` 还没定义，属性取不到。`__getattr__` 只能解决「包对外暴露」的那一层，环里必须有一侧把导入下沉到函数体（或 `if TYPE_CHECKING:` 里只给类型检查用）。判断哪一侧下沉的标准：谁是被依赖的「底层」，就让上层保持顶层导入、底层改成延迟导入。
+**追问一**：`__init__.py` 加了 `__getattr__`，a.py 顶层的 `from .b import B` 还会炸吗？会。因为 a.py 在执行第一行时，b.py 顶层又去 `from .a import A`，此刻 a 的模块对象在 `sys.modules` 里但类 `A` 还没定义，属性取不到。`__getattr__` 只能解决「包对外暴露」的那一层，环里必须有一侧把导入下沉到函数体（或 `if TYPE_CHECKING:` 里只给类型检查用）。判断哪一侧下沉的标准：谁是被依赖的「底层」，就让上层保持顶层导入、底层改成延迟导入。
 
-**追问二**：为什么把 `from .a import A` 改成 `from . import a` 然后 `a.A` 就「好了」？ 因为它把「取属性」的时间点从 import 时推到了使用点，等价于手工延迟求值。这不是修复，只是把炸点搬走了：如果 `a.A` 在模块体里被当作类属性默认值使用，依旧会在 a 执行期间访问到未完成的对象。真正的判据是「这个符号是在模块体里就要用，还是只在函数/方法体里用」。
+**追问二**：为什么把 `from .a import A` 改成 `from . import a` 然后 `a.A` 就「好了」？因为它把「取属性」的时间点从 import 时推到了使用点，等价于手工延迟求值。这不是修复，只是把炸点搬走了：如果 `a.A` 在模块体里被当作类属性默认值使用，依旧会在 a 执行期间访问到未完成的对象。真正的判据是「这个符号是在模块体里就要用，还是只在函数/方法体里用」。
 
 ## 背诵要点
 - `from X import Y` = 取模块属性；循环时模块对象已存在但属性未绑定 → `cannot import name ... partially initialized module`。

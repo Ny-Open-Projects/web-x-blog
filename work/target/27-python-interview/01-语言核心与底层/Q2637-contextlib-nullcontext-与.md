@@ -1,5 +1,5 @@
 ---
-title: [Q2637] contextlib.nullcontext 与 closing:占位与收尾的两个小工具
+title: "[Q2637] contextlib.nullcontext 与 closing:占位与收尾的两个小工具"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2637 · contextlib.nullcontext 与 closing:占位与收尾的两个小工具
 
-> 难度：★★☆☆☆ | 标签：contextlib, 资源管理， 设计模式
+> 难度：★★☆☆☆ | 标签：contextlib, 资源管理，设计模式
 
 **问**：一个函数有时有上下文有时没有，怎么避免两套 with 分支？
 

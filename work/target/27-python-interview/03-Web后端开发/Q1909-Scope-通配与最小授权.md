@@ -1,5 +1,5 @@
 ---
-title: [Q1909] Scope 通配与最小授权
+title: "[Q1909] Scope 通配与最小授权"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

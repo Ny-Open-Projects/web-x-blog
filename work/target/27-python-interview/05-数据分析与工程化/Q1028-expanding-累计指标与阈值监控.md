@@ -1,5 +1,5 @@
 ---
-title: [Q1028] expanding 累计指标与阈值监控
+title: "[Q1028] expanding 累计指标与阈值监控"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -43,7 +43,7 @@ else:
 ```
 
 **追问**：
-- 追问 1:累计指标想按月重置怎么写？ 先 `groupby(年月)` 再 expanding,或在分组键里加入账期。
+- 追问 1:累计指标想按月重置怎么写？先 `groupby(年月)` 再 expanding,或在分组键里加入账期。
 - 追问 2:expanding 和 cumsum 的区别？ cumsum 只有求和；expanding 是窗口对象，能套任意聚合函数。
 
 ## 背诵要点

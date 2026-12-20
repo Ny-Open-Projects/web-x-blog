@@ -1,5 +1,5 @@
 ---
-title: [Q1011] Redis 与 Memcached 怎么选
+title: "[Q1011] Redis 与 Memcached 怎么选"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1011 · Redis 与 Memcached 怎么选
 
-> 难度：★★★☆ | 标签：选型， 缓存
+> 难度：★★★☆ | 标签：选型，缓存
 
 **问**：同样是内存 KV,Redis 与 Memcached 的核心差异是什么？
 

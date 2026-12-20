@@ -1,5 +1,5 @@
 ---
-title: [Q613] 支持优先级的任务队列：PriorityQueue 防比较坑
+title: "[Q613] 支持优先级的任务队列：PriorityQueue 防比较坑"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q613 · 支持优先级的任务队列：PriorityQueue 防比较坑
 
-> 难度：★★☆ | 标签：优先级队列， 线程池， heapq
+> 难度：★★☆ | 标签：优先级队列，线程池， heapq
 
 **问**：线程池想让「VIP 任务插队」，PriorityQueue 直接放函数为什么不行？
 

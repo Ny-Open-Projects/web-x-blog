@@ -1,5 +1,5 @@
 ---
-title: [Q5171] __init_subclass__ 忘记 super 与泛型基类注册时序
+title: "[Q5171] __init_subclass__ 忘记 super 与泛型基类注册时序"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

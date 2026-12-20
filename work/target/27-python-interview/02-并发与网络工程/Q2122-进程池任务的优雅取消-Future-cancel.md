@@ -1,5 +1,5 @@
 ---
-title: [Q2122] 进程池任务的优雅取消：Future.cancel 的生效窗口
+title: "[Q2122] 进程池任务的优雅取消：Future.cancel 的生效窗口"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1830] dataclasses.replace:冻结对象的派生修改
+title: "[Q1830] dataclasses.replace:冻结对象的派生修改"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

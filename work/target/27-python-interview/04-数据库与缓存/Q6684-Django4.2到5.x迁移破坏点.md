@@ -1,5 +1,5 @@
 ---
-title: [Q6684] Django 4.2 LTS 到 5.x 迁移破坏点
+title: "[Q6684] Django 4.2 LTS 到 5.x 迁移破坏点"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

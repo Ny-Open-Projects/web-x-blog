@@ -1,5 +1,5 @@
 ---
-title: [Q6581] GTID 复制中断事故复盘
+title: "[Q6581] GTID 复制中断事故复盘"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

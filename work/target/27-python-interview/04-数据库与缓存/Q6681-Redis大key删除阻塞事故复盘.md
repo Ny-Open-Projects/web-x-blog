@@ -1,5 +1,5 @@
 ---
-title: [Q6681] Redis 大 key 删除阻塞主线程事故复盘
+title: "[Q6681] Redis 大 key 删除阻塞主线程事故复盘"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

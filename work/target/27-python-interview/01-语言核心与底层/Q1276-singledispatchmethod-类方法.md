@@ -1,5 +1,5 @@
 ---
-title: [Q1276] singledispatchmethod:类方法的类型分派
+title: "[Q1276] singledispatchmethod:类方法的类型分派"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

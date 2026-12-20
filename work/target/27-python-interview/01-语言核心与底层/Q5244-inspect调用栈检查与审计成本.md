@@ -1,5 +1,5 @@
 ---
-title: [Q5244] inspect 调用栈检查：currentframe、getouterframes 与审计成本
+title: "[Q5244] inspect 调用栈检查：currentframe、getouterframes 与审计成本"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -96,7 +96,7 @@ print("[rule ] 热路径只取 f_code 三元组; 完整栈留错误路径; 拿�
 
 **追问一**：`sys._getframe(depth)` 的 depth 语义是什么？装饰器堆叠后审计函数怎么拿到「真正的业务调用者」而不是 wrapper？ depth 是「从当前帧往上跳几层」：`_getframe(0)` 是当前函数自己的帧，`_getframe(1)` 是直接调用者。装饰器堆叠时每层 wrapper 都是一帧，审计函数若被三层装饰器包住，真实业务调用者要用 `while frame.f_back and frame.f_back.f_code.co_filename == __file__:` 这类**按条件上溯**（跳过本模块内所有 wrapper 帧）而不是硬编码 depth，硬编码在装饰器数量变化时静默错位。更稳的形态：装饰器自己负责把业务调用点记录进闭包（def 时拿不到，但 wrapper 里 `sys._getframe(1)` 拿到的就是真实调用者），审计逻辑下沉到各 wrapper 而不是集中在最内层。另一个边界：C 扩展/内置函数调用**不产生 Python 帧**，f_back 链里会出现「跳跃」，审计报告要容忍这种断层并标注「native boundary」。
 
-**追问二**：`inspect.getouterframes` 为什么慢？linecache 缓存在这里扮演什么角色，什么情况下反而失效？ 慢在三处：①每层帧构造 FrameInfo 对象（元组 unpack + 若干字符串拼接）；②**读源码行**：`context=n` 要用 linecache 从磁盘读函数所在文件的相关行做上下文展示；③属性访问触发 f_lineno 的「指令偏移→行号」反查。linecache 把整文件按行缓存在内存（`linecache.cache`），同一文件反复审计时第二次起免磁盘，所以基准测试里它看起来比真实生产快；失效场景：文件被轮转/重建（日志代码热替换、容器内挂载变化）导致缓存 key 的 mtime/size 校验失败，linecache 会重新读盘，且 **checkcache 不被自动调用时可能给出陈旧行文**；还有超大源文件被长期驻留在 linecache.cache 里构成内存占用。工程结论：getouterframes 是「人看的调试工具」，机器消费的审计/监控一律走 code 三元组或显式上下文传递，把读源码、拼可读栈这种贵动作留给异常路径。
+**追问二**：`inspect.getouterframes` 为什么慢？linecache 缓存在这里扮演什么角色，什么情况下反而失效？慢在三处：①每层帧构造 FrameInfo 对象（元组 unpack + 若干字符串拼接）；②**读源码行**：`context=n` 要用 linecache 从磁盘读函数所在文件的相关行做上下文展示；③属性访问触发 f_lineno 的「指令偏移→行号」反查。linecache 把整文件按行缓存在内存（`linecache.cache`），同一文件反复审计时第二次起免磁盘，所以基准测试里它看起来比真实生产快；失效场景：文件被轮转/重建（日志代码热替换、容器内挂载变化）导致缓存 key 的 mtime/size 校验失败，linecache 会重新读盘，且 **checkcache 不被自动调用时可能给出陈旧行文**；还有超大源文件被长期驻留在 linecache.cache 里构成内存占用。工程结论：getouterframes 是「人看的调试工具」，机器消费的审计/监控一律走 code 三元组或显式上下文传递，把读源码、拼可读栈这种贵动作留给异常路径。
 
 ## 背诵要点
 - 三档成本：sys._getframe(depth) 最快（CPython 私有）、inspect.currentframe 兼容层、getouterframes 每层构造 FrameInfo 且读源码行（linecache）最贵。

@@ -1,5 +1,5 @@
 ---
-title: [Q1839] dict.get vs try/except:键缺失路径实测
+title: "[Q1839] dict.get vs try/except:键缺失路径实测"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1839 · dict.get vs try/except:键缺失路径实测
 
-> 难度：★★★☆☆ | 标签：EAFP, 微优化， 实测
+> 难度：★★★☆☆ | 标签：EAFP, 微优化，实测
 
 **问**：「键可能不存在」的读取，.get 带默认值还是 try d[key] except KeyError?实测差多少？
 

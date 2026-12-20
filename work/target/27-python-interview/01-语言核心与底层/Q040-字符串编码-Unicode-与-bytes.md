@@ -1,5 +1,5 @@
 ---
-title: [Q040] 字符串编码：Unicode 与 bytes
+title: "[Q040] 字符串编码：Unicode 与 bytes"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q040 · 字符串编码：Unicode 与 bytes
 
-> 难度：★★☆ | 标签：字符串， 编码
+> 难度：★★☆ | 标签：字符串，编码
 
 **问**：Python 3 的 str 和 bytes 什么关系？UnicodeEncodeError 和 UnicodeDecodeError 分别在哪发生？
 

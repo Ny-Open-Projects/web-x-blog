@@ -1,5 +1,5 @@
 ---
-title: [Q7120] conda 数据科学环境到 uv 的迁移破坏点
+title: "[Q7120] conda 数据科学环境到 uv 的迁移破坏点"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

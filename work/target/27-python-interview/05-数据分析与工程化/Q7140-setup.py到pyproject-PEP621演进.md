@@ -1,5 +1,5 @@
 ---
-title: [Q7140] setup.py 到 pyproject.toml(PEP 621)的打包演进与迁移
+title: "[Q7140] setup.py 到 pyproject.toml(PEP 621)的打包演进与迁移"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5250] marshal 与 pickle 的分工：pyc 内部格式、类型白名单与兼容边界
+title: "[Q5250] marshal 与 pickle 的分工：pyc 内部格式、类型白名单与兼容边界"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -79,7 +79,7 @@ print("[rule ] marshal=编译产物缓存+版本戳自校验; pickle=可信环�
 
 **追问一**：pyc 的 magic number 与 PEP 552 的 hash 校验是怎么回事？为什么「同版本解释器但源码未变」也可能 pyc 失效重编译？ pyc 文件头四字节是 **magic number**（随 Python 版本/实现变化，3.10 起每个版本还会因字节码语义微调而变），加载器先比对 magic 不匹配即丢弃，这是 marshal 「不承诺跨版本」的闸门落点；PEP 552(3.7+)引入两种校验模式：**timestamp 模式**（默认，头里存源码 mtime+size，mtime 变化即失效）与 **hash-based 模式**（头存源码内容哈希，分 checked/unchecked：checked 每次加载验证哈希，mtime 不可靠的场景如构建产物分发，unchecked 只信任 pyc 不再校验）。「源码未变也重编译」的常见触发：①**mtime 精度/时钟问题**：构建系统拷贝文件把 mtime 扰动，timestamp 模式误判失效（切 hash-based checked 模式解决）；②**不同解释器构建产物**：venv 混用、Docker 层缓存里残留旧版本 pyc，magic 不匹配；③unchecked hash 模式下源码变了但没重新生成 pyc，**旧字节码被照常使用**：这是 unchecked 模式的固有风险，CI 里必须保证生成步骤与部署原子绑定。
 
-**追问二**：marshal 能处理递归（自引用 list）吗？它内部有引用标记，与 pickle memo 的「引用共享契约」差异怎么评估？ 递归支持：marshal 对**递归容器**（`lst.append(lst)`）有特判，能往返；实测 3.12 里**共享引用**（两个键指向同一个非循环对象）在单次 dumps 内也保真（`d["a"] is d["b"]` 为 True），内部用 FLAG_REF 标记复用已序列化对象。但契约强度是本质差异：**pickle 的 memo 写在协议文档里**（版本协议保证共享/循环还原），marshal 的引用标记是「当前实现的行为」，marshal 文档自我定位是「内部格式、不承诺稳定」，升级 Python 后依赖它的身份语义可能静默改变。评估口径：①**体积**：两者共享保真后差异主要来自协议开销，marshal 通常更小更快（无备忘录协议协商）；②**语义**：依赖「同一对象只出现一份」（身份去重、原地修改可见性）的代码，marshal 场景要靠**单版本环境 + 升级时回归测试**兜住，pickle 场景协议兜底；③**工程决策**：marshal 只用于「编译产物」这类天然树形、无身份语义依赖的对象图；对象图复杂的持久化回 pickle，不可信环境回 JSON/MessagePack。三个工具三种契约：marshal 保「结构值」（实现级）、pickle 保「对象图」（协议级）、JSON 保「数据互操作」，错配即事故。
+**追问二**：marshal 能处理递归（自引用 list）吗？它内部有引用标记，与 pickle memo 的「引用共享契约」差异怎么评估？递归支持：marshal 对**递归容器**（`lst.append(lst)`）有特判，能往返；实测 3.12 里**共享引用**（两个键指向同一个非循环对象）在单次 dumps 内也保真（`d["a"] is d["b"]` 为 True），内部用 FLAG_REF 标记复用已序列化对象。但契约强度是本质差异：**pickle 的 memo 写在协议文档里**（版本协议保证共享/循环还原），marshal 的引用标记是「当前实现的行为」，marshal 文档自我定位是「内部格式、不承诺稳定」，升级 Python 后依赖它的身份语义可能静默改变。评估口径：①**体积**：两者共享保真后差异主要来自协议开销，marshal 通常更小更快（无备忘录协议协商）；②**语义**：依赖「同一对象只出现一份」（身份去重、原地修改可见性）的代码，marshal 场景要靠**单版本环境 + 升级时回归测试**兜住，pickle 场景协议兜底；③**工程决策**：marshal 只用于「编译产物」这类天然树形、无身份语义依赖的对象图；对象图复杂的持久化回 pickle，不可信环境回 JSON/MessagePack。三个工具三种契约：marshal 保「结构值」（实现级）、pickle 保「对象图」（协议级）、JSON 保「数据互操作」，错配即事故。
 
 ## 背诵要点
 - marshal=解释器内部编译产物序列化器（pyc 的 code 对象），类型白名单窄（拒自定义类实例）、能存 code 对象（pickle 不行）、不承诺跨版本（pyc 靠 magic number 闸门）。

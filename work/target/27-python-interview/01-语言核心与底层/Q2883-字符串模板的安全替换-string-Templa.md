@@ -1,5 +1,5 @@
 ---
-title: [Q2883] 字符串模板的安全替换：string.Template 与 safe_substitute
+title: "[Q2883] 字符串模板的安全替换：string.Template 与 safe_substitute"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2883 · 字符串模板的安全替换：string.Template 与 safe_substitute
 
-> 难度：★★☆☆☆ | 标签：string.Template, 模板， 安全
+> 难度：★★☆☆☆ | 标签：string.Template, 模板，安全
 
 **问**：要让用户编辑一段带占位符的模板文本再渲染，用 str.format 安全吗？标准库有什么更合适的选择？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q086] WSGI 是什么，接口规范长什么样
+title: "[Q086] WSGI 是什么，接口规范长什么样"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

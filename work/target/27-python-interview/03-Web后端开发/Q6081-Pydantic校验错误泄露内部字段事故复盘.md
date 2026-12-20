@@ -1,5 +1,5 @@
 ---
-title: [Q6081] Pydantic 校验错误泄露内部字段的事故复盘
+title: "[Q6081] Pydantic 校验错误泄露内部字段的事故复盘"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

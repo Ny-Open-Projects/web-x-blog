@@ -1,5 +1,5 @@
 ---
-title: [Q7717] few-shot 示例选择：固定示例与动态检索的偏差
+title: "[Q7717] few-shot 示例选择：固定示例与动态检索的偏差"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

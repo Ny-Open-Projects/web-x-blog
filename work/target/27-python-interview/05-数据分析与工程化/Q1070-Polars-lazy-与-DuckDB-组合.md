@@ -1,5 +1,5 @@
 ---
-title: [Q1070] Polars lazy 与 DuckDB 组合
+title: "[Q1070] Polars lazy 与 DuckDB 组合"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -56,8 +56,8 @@ print("引擎:", used, "- lazy 计划把过滤与投影下推到数据源,避免
 ```
 
 **追问**：
-- 追问 1:lazy 计划什么时候真正执行？ 调用 `collect()` 时；之前只是构建计划，可先 `explain()` 查看下推效果。
-- 追问 2:DuckDB 查 Parquet 为什么快？ 列存按需读列，行组统计让谓词直接剪枝，无反序列化开销。
+- 追问 1:lazy 计划什么时候真正执行？调用 `collect()` 时；之前只是构建计划，可先 `explain()` 查看下推效果。
+- 追问 2:DuckDB 查 Parquet 为什么快？列存按需读列，行组统计让谓词直接剪枝，无反序列化开销。
 
 ## 背诵要点
 

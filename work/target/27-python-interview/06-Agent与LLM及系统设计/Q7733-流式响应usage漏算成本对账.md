@@ -1,5 +1,5 @@
 ---
-title: [Q7733] 流式响应没有 usage：成本报表少算了 40%
+title: "[Q7733] 流式响应没有 usage：成本报表少算了 40%"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

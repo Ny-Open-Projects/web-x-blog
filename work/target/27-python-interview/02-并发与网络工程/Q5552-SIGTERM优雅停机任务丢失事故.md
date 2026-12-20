@@ -1,5 +1,5 @@
 ---
-title: [Q5552] SIGTERM 优雅停机导致任务丢失的事故复盘
+title: "[Q5552] SIGTERM 优雅停机导致任务丢失的事故复盘"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q583] 异步生成器底层：asend / athrow / aclose
+title: "[Q583] 异步生成器底层：asend / athrow / aclose"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q583 · 异步生成器底层：asend / athrow / aclose
 
-> 难度：★★★☆ | 标签：异步生成器， 协议， async for
+> 难度：★★★☆ | 标签：异步生成器，协议， async for
 
 **问**：async for 在底层是怎么驱动异步生成器的？手动控制它有哪些原语？
 

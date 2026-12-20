@@ -1,5 +1,5 @@
 ---
-title: [Q1594] chunked 与 Content-Length 歧义：走私风险
+title: "[Q1594] chunked 与 Content-Length 歧义：走私风险"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1594 · chunked 与 Content-Length 歧义：走私风险
 
-> 难度：★★★★ | 标签：HTTP, 请求走私， 解析器
+> 难度：★★★★ | 标签：HTTP, 请求走私，解析器
 
 **问**：一个请求同时带 Content-Length 和 Transfer-Encoding: chunked 会发生什么？为什么这是安全漏洞？
 

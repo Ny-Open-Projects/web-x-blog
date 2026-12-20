@@ -1,5 +1,5 @@
 ---
-title: [Q1665] 字符串聚合： group_concat 的分隔符 顺序 与 去重
+title: "[Q1665] 字符串聚合： group_concat 的分隔符 顺序 与 去重"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

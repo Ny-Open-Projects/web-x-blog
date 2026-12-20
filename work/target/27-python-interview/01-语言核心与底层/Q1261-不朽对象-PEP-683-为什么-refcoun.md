@@ -1,5 +1,5 @@
 ---
-title: [Q1261] 不朽对象 PEP 683:为什么 refcount 观测失真了
+title: "[Q1261] 不朽对象 PEP 683:为什么 refcount 观测失真了"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

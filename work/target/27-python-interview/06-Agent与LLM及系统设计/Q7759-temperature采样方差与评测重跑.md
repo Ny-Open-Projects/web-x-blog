@@ -1,5 +1,5 @@
 ---
-title: [Q7759] 同一评测跑了三遍分数 82%/85%/79%：temperature 采样与评测的方差治理
+title: "[Q7759] 同一评测跑了三遍分数 82%/85%/79%：temperature 采样与评测的方差治理"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,12 +1,12 @@
 ---
-title: [Q1392] GROUP BY 补遗： 什么时候会建内部临时表
+title: "[Q1392] GROUP BY 补遗：什么时候会建内部临时表"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1392 · GROUP BY 补遗： 什么时候会建内部临时表
+### Q1392 · GROUP BY 补遗：什么时候会建内部临时表
 
 > 难度：★★★☆ | 标签：SQL 调优， GROUP BY
 

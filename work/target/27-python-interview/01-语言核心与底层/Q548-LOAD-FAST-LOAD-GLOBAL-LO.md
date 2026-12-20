@@ -1,5 +1,5 @@
 ---
-title: [Q548] LOAD_FAST/LOAD_GLOBAL/LOAD_DEREF:名字查找的字节码
+title: "[Q548] LOAD_FAST/LOAD_GLOBAL/LOAD_DEREF:名字查找的字节码"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q548 · LOAD_FAST/LOAD_GLOBAL/LOAD_DEREF:名字查找的字节码
 
-> 难度：★★★★ | 标签：字节码， 作用域
+> 难度：★★★★ | 标签：字节码，作用域
 
 **问**：同样是读变量，为什么字节码有三种 LOAD?3.11 的自适应指令又做了什么？
 

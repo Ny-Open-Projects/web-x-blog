@@ -1,5 +1,5 @@
 ---
-title: [Q5026] isdigit 三兄弟：字符串校验与 int() 的对齐问题
+title: "[Q5026] isdigit 三兄弟：字符串校验与 int() 的对齐问题"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -37,7 +37,7 @@ print("纪律: 要解析就 isdecimal() 前置 + int() try/except 兜底,别用 
 ## 背诵要点
 - 范围递增：isdecimal(Nd)⊂ isdigit(+digit 字符如 ²)⊂ isnumeric(+Nl/分数/CJK 数字)。
 - `int()` 的解析面 == isdecimal：全角/阿拉伯-印度数字能转（123），上标/分数/罗马数字不能。
-- 校验与解析必须同面：「能转整数」用 isdecimal() + try/except；「-1」 不属于任何数字类要显式处理符号。
+- 校验与解析必须同面：「能转整数」用 isdecimal() + try/except；「-1」不属于任何数字类要显式处理符号。
 
 ## 复盘追问
 - 一个国际化表单出现了「阿拉伯数字也能下单」的投诉，是校验漏了还是解析错了？（提示：两层都对，int() 本就接受 Nd；要限制 ASCII 用正则 [0-9] 白名单，先想清楚产品语义再定校验面）

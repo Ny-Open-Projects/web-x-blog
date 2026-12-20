@@ -1,5 +1,5 @@
 ---
-title: [Q2099] statistics:均值、中位数与分位数的选型
+title: "[Q2099] statistics:均值、中位数与分位数的选型"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2099 · statistics:均值、中位数与分位数的选型
 
-> 难度：★★☆☆☆ | 标签：statistics, 统计， 数据分析
+> 难度：★★☆☆☆ | 标签：statistics, 统计，数据分析
 
 **问**：mean 和 median 差在哪？描述一组建材数据该选哪几个统计量？
 

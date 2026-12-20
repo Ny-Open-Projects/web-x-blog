@@ -1,5 +1,5 @@
 ---
-title: [Q6091] FastAPI lifespan 启动失败半初始化事故复盘
+title: "[Q6091] FastAPI lifespan 启动失败半初始化事故复盘"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

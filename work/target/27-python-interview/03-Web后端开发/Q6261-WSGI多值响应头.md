@@ -1,5 +1,5 @@
 ---
-title: [Q6261] WSGI 响应头的多值语义：Set-Cookie 被 dict 吞掉的那一条
+title: "[Q6261] WSGI 响应头的多值语义：Set-Cookie 被 dict 吞掉的那一条"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -86,7 +86,7 @@ assert len(headers.get_all("Set-Cookie")) == 3
 print("[5] 结论: 透传用 list/Headers, 不要 dict(headers)")
 ```
 
-**追问一**：`Set-Cookie` 能不能像 `Vary` 一样用逗号合并成一条？ 不能。`Expires` 属性的日期本身包含逗号（`Wed, 21 Oct 2026 07:28:00 GMT`），合并后解析器无法区分「下一个 Cookie」和「日期里的逗号」；RFC 6265 明确要求每个 Cookie 一条 `Set-Cookie`。`Vary`、`Cache-Control` 这类头可以按规范合并，但也不要由中间件随意合并，最好保留原样，让客户端/缓存自己处理。
+**追问一**：`Set-Cookie` 能不能像 `Vary` 一样用逗号合并成一条？不能。`Expires` 属性的日期本身包含逗号（`Wed, 21 Oct 2026 07:28:00 GMT`），合并后解析器无法区分「下一个 Cookie」和「日期里的逗号」；RFC 6265 明确要求每个 Cookie 一条 `Set-Cookie`。`Vary`、`Cache-Control` 这类头可以按规范合并，但也不要由中间件随意合并，最好保留原样，让客户端/缓存自己处理。
 
 **追问二**：WSGI 头的值为什么必须是 latin-1 的 `str`，不能直接放中文？ PEP 3333 为了兼容 Python 2 时代的字节语义，规定 value 是「可 latin-1 编码的 str」；服务器最终按 latin-1 转回字节写出。中文文件名、非 ASCII 的 `Location` 参数必须用百分号编码或 RFC 5987 的 `filename*=UTF-8''...`。直接放中文会在服务器编码阶段抛 `UnicodeEncodeError`，或者被截断成乱码；ASGI 没有这个限制（headers 是 bytes），但同样要遵守 HTTP 的字节语义。
 

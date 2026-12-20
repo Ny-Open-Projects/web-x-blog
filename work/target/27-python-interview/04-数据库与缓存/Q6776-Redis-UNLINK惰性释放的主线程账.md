@@ -1,5 +1,5 @@
 ---
-title: [Q6776] 删个大 Key 卡住全场：UNLINK 与惰性释放的主线程账
+title: "[Q6776] 删个大 Key 卡住全场：UNLINK 与惰性释放的主线程账"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

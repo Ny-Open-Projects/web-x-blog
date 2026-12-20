@@ -1,5 +1,5 @@
 ---
-title: [Q5053] gc 分代阈值调优与 gc.freeze 的容量规划
+title: "[Q5053] gc 分代阈值调优与 gc.freeze 的容量规划"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

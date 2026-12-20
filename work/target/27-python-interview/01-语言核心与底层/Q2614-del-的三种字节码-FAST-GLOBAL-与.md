@@ -1,5 +1,5 @@
 ---
-title: [Q2614] del 的三种字节码：FAST、GLOBAL 与 DEREF 的删除语义
+title: "[Q2614] del 的三种字节码：FAST、GLOBAL 与 DEREF 的删除语义"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2614 · del 的三种字节码：FAST、GLOBAL 与 DEREF 的删除语义
 
-> 难度：★★★☆☆ | 标签：del, 字节码， 作用域
+> 难度：★★★☆☆ | 标签：del, 字节码，作用域
 
 **问**：`del x` 删的是对象还是名字？不同作用域里的 del 在字节码上有什么区别？
 

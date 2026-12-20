@@ -1,5 +1,5 @@
 ---
-title: [Q7781] 流式 JSON 断在半截：partial JSON 的增量解析与截断修复
+title: "[Q7781] 流式 JSON 断在半截：partial JSON 的增量解析与截断修复"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

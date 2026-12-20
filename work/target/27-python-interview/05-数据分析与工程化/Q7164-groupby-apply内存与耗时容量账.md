@@ -1,5 +1,5 @@
 ---
-title: [Q7164] groupby-apply 的内存与耗时容量账：什么时候会爆
+title: "[Q7164] groupby-apply 的内存与耗时容量账：什么时候会爆"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

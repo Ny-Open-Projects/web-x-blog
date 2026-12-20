@@ -1,5 +1,5 @@
 ---
-title: [Q380] 原子写文件：为什么先写临时文件再 rename
+title: "[Q380] 原子写文件：为什么先写临时文件再 rename"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

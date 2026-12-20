@@ -1,5 +1,5 @@
 ---
-title: [Q7002] pandas Copy-on-Write 默认化后的链式赋值坑
+title: "[Q7002] pandas Copy-on-Write 默认化后的链式赋值坑"
 date: 2026-11-18
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

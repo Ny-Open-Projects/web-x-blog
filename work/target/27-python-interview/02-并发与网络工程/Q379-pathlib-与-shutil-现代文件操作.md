@@ -1,5 +1,5 @@
 ---
-title: [Q379] pathlib 与 shutil:现代文件操作
+title: "[Q379] pathlib 与 shutil:现代文件操作"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

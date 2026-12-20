@@ -1,5 +1,5 @@
 ---
-title: [Q6223] X-Content-Type-Options: nosniff 与 MIME 嗅探防线
+title: "[Q6223] X-Content-Type-Options: nosniff 与 MIME 嗅探防线"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -65,9 +65,9 @@ guess = mimetypes.guess_type("a.bin")[0]
 print("[5] Python 侧对照: mimetypes.guess_type('a.bin') =", guess, "(服务端给不出 CT 时才会被嗅探)")
 ```
 
-**追问一**：为什么 nosniff 选择只强拦 script/style，而不拦 HTML 和图片？这个不对称设计的原因是什么？ 两个原因：①**误配分布**：JS/CSS 的类型误配率高但修复成本低（服务器配置问题），强拦能倒逼修复且影响面可控；HTML/图片的「嗅探修正」承载了太多真实存量站点的兼容（老站 HTML 响应头五花八门），全拦会击穿海量站点，浏览器不敢做；②**风险不对称**：script/style 是「被引用执行」的资源，类型错误直接等于代码执行，风险最高必须卡死；HTML 的执行发生在 iframe/导航上下文，其安全由 X-Frame-Options/CSP frame-ancestors、沙箱域名这些更细的机制管，nosniff 单独兜不住。所以现代浏览器的路线是：nosniff 卡死最高危的两类 + 用 CORB/ORB(跨源读阻断)在**跨源**场景对 HTML/JSON 等做更广的嗅探阻断，nosniff 是同源基线，CORB/ORB 补跨源盲区。
+**追问一**：为什么 nosniff 选择只强拦 script/style，而不拦 HTML 和图片？这个不对称设计的原因是什么？两个原因：①**误配分布**：JS/CSS 的类型误配率高但修复成本低（服务器配置问题），强拦能倒逼修复且影响面可控；HTML/图片的「嗅探修正」承载了太多真实存量站点的兼容（老站 HTML 响应头五花八门），全拦会击穿海量站点，浏览器不敢做；②**风险不对称**：script/style 是「被引用执行」的资源，类型错误直接等于代码执行，风险最高必须卡死；HTML 的执行发生在 iframe/导航上下文，其安全由 X-Frame-Options/CSP frame-ancestors、沙箱域名这些更细的机制管，nosniff 单独兜不住。所以现代浏览器的路线是：nosniff 卡死最高危的两类 + 用 CORB/ORB(跨源读阻断)在**跨源**场景对 HTML/JSON 等做更广的嗅探阻断，nosniff 是同源基线，CORB/ORB 补跨源盲区。
 
-**追问二**：服务端用 Python 怎么保证 Content-Type 不配错？mimetypes 的局限在哪？ 框架层：静态文件服务（Django/Flask 的静态视图、aiohttp 的 static route）按扩展名查 `mimetypes.guess_type`，局限是它**只看扩展名**：`.bin`、`.dat`、无扩展名文件给出 None 或 octet-stream，压缩文件（.svgz）可能配错编码参数，所以上传文件的正确姿势是**服务端按内容校验 magic bytes**（如 `imghdr` 已废弃后用 file-style 判定或第三方库）再决定类型，而不是信客户端声明的文件名。另两个工程细节：①所有模板渲染响应显式 `content_type="text/html; charset=utf-8"`（charset 缺失时浏览器还要猜编码，又是老坑）；②接口响应统一中间件强制 `application/json`，防止调试代码 `return Response(text)` 把 JSON 裸成 text/html。nosniff 上线前先全站回归 Content-Type 清单，它会把所有历史误配一次性变成线上故障。
+**追问二**：服务端用 Python 怎么保证 Content-Type 不配错？mimetypes 的局限在哪？框架层：静态文件服务（Django/Flask 的静态视图、aiohttp 的 static route）按扩展名查 `mimetypes.guess_type`，局限是它**只看扩展名**：`.bin`、`.dat`、无扩展名文件给出 None 或 octet-stream，压缩文件（.svgz）可能配错编码参数，所以上传文件的正确姿势是**服务端按内容校验 magic bytes**（如 `imghdr` 已废弃后用 file-style 判定或第三方库）再决定类型，而不是信客户端声明的文件名。另两个工程细节：①所有模板渲染响应显式 `content_type="text/html; charset=utf-8"`（charset 缺失时浏览器还要猜编码，又是老坑）；②接口响应统一中间件强制 `application/json`，防止调试代码 `return Response(text)` 把 JSON 裸成 text/html。nosniff 上线前先全站回归 Content-Type 清单，它会把所有历史误配一次性变成线上故障。
 
 ## 背诵要点
 - 嗅探 = 浏览器不信 Content-Type 猜真实类型（历史兼容行为），双向风险：攻击内容被嗅探成可执行类型。

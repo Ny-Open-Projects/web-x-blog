@@ -1,5 +1,5 @@
 ---
-title: [Q782] Router 源码式理解：SimpleRouter 生成了什么
+title: "[Q782] Router 源码式理解：SimpleRouter 生成了什么"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

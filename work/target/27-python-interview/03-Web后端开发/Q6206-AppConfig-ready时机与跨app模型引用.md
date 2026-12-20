@@ -1,5 +1,5 @@
 ---
-title: [Q6206] AppConfig.ready：时机、半初始化与跨 app 模型引用
+title: "[Q6206] AppConfig.ready：时机、半初始化与跨 app 模型引用"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -63,9 +63,9 @@ print("[3] ready 后解析成功:", reg.get_model("billing.Account"))
 print("[4] 规则: ready 里只做信号注册/配置检查，跨 app 模型引用一律字符串+延迟解析")
 ```
 
-**追问一**：ready 是串行还是并行？执行顺序对什么敏感？ 串行，按 INSTALLED_APPS 声明顺序。敏感点：a) ready 里读「全局单例/配置」时，前面 app 的 ready 已经生效（如第三方 app 注册了默认配置）；b) 信号的注册顺序决定 `send` 时的回调顺序（同 sender 按注册先后执行），依赖回调顺序的业务本身就是脆弱设计；c) 调 INSTALLED_APPS 顺序是常见的事故源，ready 之间通过 import 产生的隐式依赖在调序时爆炸，这正是「ready 里禁止跨 app import」的原因。
+**追问一**：ready 是串行还是并行？执行顺序对什么敏感？串行，按 INSTALLED_APPS 声明顺序。敏感点：a) ready 里读「全局单例/配置」时，前面 app 的 ready 已经生效（如第三方 app 注册了默认配置）；b) 信号的注册顺序决定 `send` 时的回调顺序（同 sender 按注册先后执行），依赖回调顺序的业务本身就是脆弱设计；c) 调 INSTALLED_APPS 顺序是常见的事故源，ready 之间通过 import 产生的隐式依赖在调序时爆炸，这正是「ready 里禁止跨 app import」的原因。
 
-**追问二**：`AppRegistryNotReady` 在哪些具体位置最容易踩到？ 按踩坑频率：①settings.py 顶层 import models(启动最前端)；②urls.py 模块级 `get_model`/import models（settings 加载完但 registry 未填充完，部分场景 urls 先于 apps 导入）；③第三方包在 import 副作用里访问 registry；④ celery/管理脚本绕过 `django.setup()` 直接 import models；⑤测试文件顶层 import 模型且未走 pytest-django/django.setup 流程。统一防法：凡「模块级」代码只放配置常量与函数定义，一切模型解析延迟到函数调用时。
+**追问二**：`AppRegistryNotReady` 在哪些具体位置最容易踩到？按踩坑频率：①settings.py 顶层 import models(启动最前端)；②urls.py 模块级 `get_model`/import models（settings 加载完但 registry 未填充完，部分场景 urls 先于 apps 导入）；③第三方包在 import 副作用里访问 registry；④ celery/管理脚本绕过 `django.setup()` 直接 import models；⑤测试文件顶层 import 模型且未走 pytest-django/django.setup 流程。统一防法：凡「模块级」代码只放配置常量与函数定义，一切模型解析延迟到函数调用时。
 
 ## 背诵要点
 - 启动顺序：先建全部 model registry → apps.ready=True → 按 INSTALLED_APPS 顺序串行调各 app ready()。

@@ -1,5 +1,5 @@
 ---
-title: [Q801] i18n:gettext 翻译工程
+title: "[Q801] i18n:gettext 翻译工程"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

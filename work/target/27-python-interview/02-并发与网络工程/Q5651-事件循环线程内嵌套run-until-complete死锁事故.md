@@ -1,5 +1,5 @@
 ---
-title: [Q5651] 事件循环线程内嵌套 run_until_complete 死锁事故
+title: "[Q5651] 事件循环线程内嵌套 run_until_complete 死锁事故"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

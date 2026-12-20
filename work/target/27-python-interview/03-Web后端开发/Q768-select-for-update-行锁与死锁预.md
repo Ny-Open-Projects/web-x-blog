@@ -1,5 +1,5 @@
 ---
-title: [Q768] select_for_update 行锁与死锁预防
+title: "[Q768] select_for_update 行锁与死锁预防"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

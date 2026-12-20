@@ -1,5 +1,5 @@
 ---
-title: [Q6788] 报表里的备注字段被腰斩了：GROUP_CONCAT 截断事故
+title: "[Q6788] 报表里的备注字段被腰斩了：GROUP_CONCAT 截断事故"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

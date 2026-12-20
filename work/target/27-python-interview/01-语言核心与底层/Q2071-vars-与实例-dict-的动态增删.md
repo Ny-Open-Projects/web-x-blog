@@ -1,5 +1,5 @@
 ---
-title: [Q2071] vars 与实例 __dict__ 的动态增删
+title: "[Q2071] vars 与实例 __dict__ 的动态增删"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

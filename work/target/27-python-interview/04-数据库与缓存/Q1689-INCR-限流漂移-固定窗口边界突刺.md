@@ -1,12 +1,12 @@
 ---
-title: [Q1689] INCR 限流漂移： 固定窗口边界突刺
+title: "[Q1689] INCR 限流漂移：固定窗口边界突刺"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1689 · INCR 限流漂移： 固定窗口边界突刺
+### Q1689 · INCR 限流漂移：固定窗口边界突刺
 
 > 难度：★★☆☆ | 标签：Redis, 限流
 

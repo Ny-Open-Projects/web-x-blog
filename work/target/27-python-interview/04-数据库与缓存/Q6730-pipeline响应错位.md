@@ -1,5 +1,5 @@
 ---
-title: [Q6730] pipeline 响应错位：EXEC 的嵌套数组与错误占位
+title: "[Q6730] pipeline 响应错位：EXEC 的嵌套数组与错误占位"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

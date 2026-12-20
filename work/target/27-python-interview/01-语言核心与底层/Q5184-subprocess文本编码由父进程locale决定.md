@@ -1,5 +1,5 @@
 ---
-title: [Q5184] subprocess text=True 的编码由父进程 locale 决定
+title: "[Q5184] subprocess text=True 的编码由父进程 locale 决定"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -55,9 +55,9 @@ print("内层 stderr:", (r.stderr or "").strip()[:300] or "无")
 print("外层 locale:", locale.getpreferredencoding(False), "| UTF-8 mode:", sys.flags.utf8_mode)
 ```
 
-**追问一**：`text=True` 和 `encoding="utf-8"` 能一起写吗？ 可以，encoding 优先；但 `text=False` 时给 encoding 会隐式开启文本模式，容易让人误判「我拿的是 bytes」。建议只写 `encoding=`（外加 `errors=`），让意图唯一。另外 `errors="surrogateescape"` 能让解码永不失败，代价是字符串里出现 lone surrogate，后续 `print` 或 `json.dumps` 到别处又会炸。
+**追问一**：`text=True` 和 `encoding="utf-8"` 能一起写吗？可以，encoding 优先；但 `text=False` 时给 encoding 会隐式开启文本模式，容易让人误判「我拿的是 bytes」。建议只写 `encoding=`（外加 `errors=`），让意图唯一。另外 `errors="surrogateescape"` 能让解码永不失败，代价是字符串里出现 lone surrogate，后续 `print` 或 `json.dumps` 到别处又会炸。
 
-**追问二**：为什么给子进程设 `PYTHONIOENCODING=utf-8` 也不解决问题？ 那个变量只影响子进程自己 stdout/stderr 的编码；父进程 `subprocess` 建解码器时读的是自己的 `locale.getpreferredencoding(False)`，两边完全独立。同理，给子进程设 `LC_ALL=C.UTF-8` 也只是让子进程输出更符合预期，父进程在 ascii locale 下解码 UTF-8 仍然会失败。
+**追问二**：为什么给子进程设 `PYTHONIOENCODING=utf-8` 也不解决问题？那个变量只影响子进程自己 stdout/stderr 的编码；父进程 `subprocess` 建解码器时读的是自己的 `locale.getpreferredencoding(False)`，两边完全独立。同理，给子进程设 `LC_ALL=C.UTF-8` 也只是让子进程输出更符合预期，父进程在 ascii locale 下解码 UTF-8 仍然会失败。
 
 ## 背诵要点
 - `text=True` 无 encoding 时用 `locale.getpreferredencoding(False)`，该值取自**父进程** locale；C locale + 关 UTF-8 模式 = US-ASCII。

@@ -1,5 +1,5 @@
 ---
-title: [Q7240] 切到 dictConfig 后日志全没了：disable_existing_loggers 默认是 True
+title: "[Q7240] 切到 dictConfig 后日志全没了：disable_existing_loggers 默认是 True"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

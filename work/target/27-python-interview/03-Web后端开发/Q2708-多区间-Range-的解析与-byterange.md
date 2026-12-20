@@ -1,5 +1,5 @@
 ---
-title: [Q2708] 多区间 Range 的解析与 byteranges 响应
+title: "[Q2708] 多区间 Range 的解析与 byteranges 响应"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -105,6 +105,6 @@ print("multipart 首段正文与源字节一致, 边界与 Content-Range 齐全"
 ## 复盘追问
 
 - 多区间响应的 ETag 怎么处理？
-  提示： 与单区间一致用同一个强 ETag,区间划分不影响资源版本，If-Range 校验逻辑不变。
+  提示：与单区间一致用同一个强 ETag,区间划分不影响资源版本，If-Range 校验逻辑不变。
 - 区间数量要不要设上限？
-  提示： 要，区间数乘以平均收益不抵 multipart 开销时直接给全量或 416,几十段以上基本是滥用。
+  提示：要，区间数乘以平均收益不抵 multipart 开销时直接给全量或 416,几十段以上基本是滥用。

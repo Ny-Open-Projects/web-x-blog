@@ -1,5 +1,5 @@
 ---
-title: [Q319] 向量化思想：如何避免 Python 循环
+title: "[Q319] 向量化思想：如何避免 Python 循环"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

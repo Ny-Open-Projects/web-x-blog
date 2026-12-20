@@ -1,5 +1,5 @@
 ---
-title: [Q2074] __slots__ 与弱引用：__weakref__ 槽
+title: "[Q2074] __slots__ 与弱引用：__weakref__ 槽"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -49,7 +49,7 @@ if __name__ == "__main__":
     print("普通类不受影响:实例天生带着隐式的 __weakref__ 结构")
 ```
 
-**追问**：1) 多继承时 __weakref__ 声明在哪？整个继承链只允许一个基类的 slots 含它，重复声明直接 TypeError;slots 与 key 共享实例字典谁更省？slots 通常更省且访问等速，但失去动态属性能力，见 Q008 与 Q1262。2) __weakref__ 槽的必要性？slots 类默认没有弱引用槽，对象进 WeakKeyDictionary/weakref.ref 直接 TypeError;显式加 「__weakref__」 槽恢复支持。3) 布局约束？slots 成员按 MRO 排进固定槽位，继承链最多一个非空 slots 基类(Q559);混入类一律 slots=()。4) 生产陷阱？slots 对象进弱引用容器报错的经典案例；漏声明 __weakref__ 导致缓存库失效；动态属性需求没想清就上 slots。
+**追问**：1) 多继承时 __weakref__ 声明在哪？整个继承链只允许一个基类的 slots 含它，重复声明直接 TypeError;slots 与 key 共享实例字典谁更省？slots 通常更省且访问等速，但失去动态属性能力，见 Q008 与 Q1262。2) __weakref__ 槽的必要性？slots 类默认没有弱引用槽，对象进 WeakKeyDictionary/weakref.ref 直接 TypeError;显式加 「__weakref__」槽恢复支持。3) 布局约束？slots 成员按 MRO 排进固定槽位，继承链最多一个非空 slots 基类(Q559);混入类一律 slots=()。4) 生产陷阱？slots 对象进弱引用容器报错的经典案例；漏声明 __weakref__ 导致缓存库失效；动态属性需求没想清就上 slots。
 
 ## 背诵要点
 - 不是 bug，是 slots 布局的直接推论：普通实例除 __dict__ 还隐式挂着 __weakref__ 头，弱引用机制靠它找到对象；改用 __slots__ 后属性表被固定槽位取代，没有声明 __weakref__ 槽就没有弱引用挂载点，weakref.ref 当场抛 TypeError。

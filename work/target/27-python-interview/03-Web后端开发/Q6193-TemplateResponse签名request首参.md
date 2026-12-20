@@ -1,5 +1,5 @@
 ---
-title: [Q6193] Starlette 0.29 的 TemplateResponse 签名：request 变成必填首参
+title: "[Q6193] Starlette 0.29 的 TemplateResponse 签名：request 变成必填首参"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -78,9 +78,9 @@ def render(name, context=None, **kwargs):
 print("[7] 包装层兼容旧代码:", render("index.html", {"user": "u"}).name)
 ```
 
-**追问一**：为什么不在新版本里做一个「检测第一个参数是不是字符串」的兼容分支？ 那样会让签名在两个语义间摇摆：`request` 可能是任意对象，字符串也可能是某个自定义 request 类型；一旦猜错，错误被推迟得更深。库作者选择「破坏式明确」：升级即报错，让调用方一次性改对。对使用者来说，**关键字参数**是唯一能让这种破坏式变更「无感」的写法。
+**追问一**：为什么不在新版本里做一个「检测第一个参数是不是字符串」的兼容分支？那样会让签名在两个语义间摇摆：`request` 可能是任意对象，字符串也可能是某个自定义 request 类型；一旦猜错，错误被推迟得更深。库作者选择「破坏式明确」：升级即报错，让调用方一次性改对。对使用者来说，**关键字参数**是唯一能让这种破坏式变更「无感」的写法。
 
-**追问二**：还有哪些 Starlette/FastAPI 升级是「位置参数错位」型破坏？ 典型是 `RedirectResponse(url, status_code=307)` 这类签名基本稳定，但 `TemplateResponse`、`BackgroundTasks` 注入、以及 `Request`/`WebSocket` 的构造方式都变过；FastAPI 的 `Depends` 从默认值迁到 `Annotated` 也属于「看起来能跑、类型检查才发现」的变更。防御手段是：CI 里锁小版本 + 渲染冒烟测试 + `mypy`/`pyright` 抓签名不匹配，三者缺一都会让问题漏到线上。
+**追问二**：还有哪些 Starlette/FastAPI 升级是「位置参数错位」型破坏？典型是 `RedirectResponse(url, status_code=307)` 这类签名基本稳定，但 `TemplateResponse`、`BackgroundTasks` 注入、以及 `Request`/`WebSocket` 的构造方式都变过；FastAPI 的 `Depends` 从默认值迁到 `Annotated` 也属于「看起来能跑、类型检查才发现」的变更。防御手段是：CI 里锁小版本 + 渲染冒烟测试 + `mypy`/`pyright` 抓签名不匹配，三者缺一都会让问题漏到线上。
 
 ## 背诵要点
 - Starlette 0.29 起 `TemplateResponse(request, name, context)`，`request` 是必填首参。

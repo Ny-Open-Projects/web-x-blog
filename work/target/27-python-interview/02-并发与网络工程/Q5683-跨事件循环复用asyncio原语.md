@@ -1,5 +1,5 @@
 ---
-title: [Q5683] 跨事件循环复用 asyncio 原语：is bound to a different event loop
+title: "[Q5683] 跨事件循环复用 asyncio 原语：is bound to a different event loop"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -53,9 +53,9 @@ asyncio.run(probe("[2] 跨 loop Event.wait", ev.wait))
 asyncio.run(probe("[3] 跨 loop Queue.get ", q.get))
 ```
 
-**追问一**：为什么 `asyncio.Lock` 有时跨 loop 不报错？ 绑定是**惰性**的：无竞争时 `acquire()` 只是把标志位置 1，不需要建 Future，也就不校验 loop；一旦真的需要排队才绑定并校验。所以「开发环境不报、压测才炸」是常态。这也解释了为什么这类 bug 在低并发下很难复现。
+**追问一**：为什么 `asyncio.Lock` 有时跨 loop 不报错？绑定是**惰性**的：无竞争时 `acquire()` 只是把标志位置 1，不需要建 Future，也就不校验 loop；一旦真的需要排队才绑定并校验。所以「开发环境不报、压测才炸」是常态。这也解释了为什么这类 bug 在低并发下很难复现。
 
-**追问二**：为什么要 `await` 一个别的 loop 的 Task 时抛的是 `CancelledError` 而不是 RuntimeError？ 原 loop 关闭时会把未完成的 Task 取消，你再 await 它拿到的就是取消结果。这说明「能 await」不等于「还能用」，而且会掩盖真正的问题（任务根本没执行完）。判断资源归属要看它内部持有的 loop/Future，而不是看能不能调用。
+**追问二**：为什么要 `await` 一个别的 loop 的 Task 时抛的是 `CancelledError` 而不是 RuntimeError？原 loop 关闭时会把未完成的 Task 取消，你再 await 它拿到的就是取消结果。这说明「能 await」不等于「还能用」，而且会掩盖真正的问题（任务根本没执行完）。判断资源归属要看它内部持有的 loop/Future，而不是看能不能调用。
 
 ## 背诵要点
 - asyncio 原语首次需要挂起时绑定 loop，之后跨 loop 操作直接 RuntimeError；`asyncio.run` 每次新 loop、用完即关。

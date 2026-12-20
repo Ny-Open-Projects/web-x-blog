@@ -1,5 +1,5 @@
 ---
-title: [Q5066] deque 与 list 双端操作的容量成本账
+title: "[Q5066] deque 与 list 双端操作的容量成本账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

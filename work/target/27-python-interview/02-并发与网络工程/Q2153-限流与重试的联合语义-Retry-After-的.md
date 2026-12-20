@@ -1,5 +1,5 @@
 ---
-title: [Q2153] 限流与重试的联合语义：Retry-After 的握手
+title: "[Q2153] 限流与重试的联合语义：Retry-After 的握手"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2153 · 限流与重试的联合语义：Retry-After 的握手
 
-> 难度：★★★★ | 标签：限流， 重试， Retry-After, 令牌桶
+> 难度：★★★★ | 标签：限流，重试， Retry-After, 令牌桶
 
 **问**：服务端限流和客户端重试，各自独立设计会有什么问题？正确的联合语义是什么？
 

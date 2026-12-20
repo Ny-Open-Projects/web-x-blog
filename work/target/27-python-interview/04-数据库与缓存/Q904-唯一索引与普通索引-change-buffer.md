@@ -1,5 +1,5 @@
 ---
-title: [Q904] 唯一索引与普通索引： change buffer 的取舍
+title: "[Q904] 唯一索引与普通索引： change buffer 的取舍"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

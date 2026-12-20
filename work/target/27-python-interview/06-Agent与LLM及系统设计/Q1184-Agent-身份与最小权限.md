@@ -1,5 +1,5 @@
 ---
-title: [Q1184] Agent 身份与最小权限
+title: "[Q1184] Agent 身份与最小权限"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

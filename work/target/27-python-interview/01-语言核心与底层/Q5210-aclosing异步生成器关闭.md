@@ -1,5 +1,5 @@
 ---
-title: [Q5210] contextlib.aclosing：break 出来的异步生成器不会自己关
+title: "[Q5210] contextlib.aclosing：break 出来的异步生成器不会自己关"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

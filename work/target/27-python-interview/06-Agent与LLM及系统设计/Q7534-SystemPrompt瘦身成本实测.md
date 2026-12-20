@@ -1,5 +1,5 @@
 ---
-title: [Q7534] System Prompt 瘦身：每 token 的行为价值与缓存结构
+title: "[Q7534] System Prompt 瘦身：每 token 的行为价值与缓存结构"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

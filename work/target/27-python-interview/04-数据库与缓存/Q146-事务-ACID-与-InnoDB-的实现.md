@@ -1,5 +1,5 @@
 ---
-title: [Q146] 事务 ACID 与 InnoDB 的实现
+title: "[Q146] 事务 ACID 与 InnoDB 的实现"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

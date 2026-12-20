@@ -1,5 +1,5 @@
 ---
-title: [Q945] Django ORM 与 SQLAlchemy 怎么选
+title: "[Q945] Django ORM 与 SQLAlchemy 怎么选"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5606] 每请求新建 SSLContext 成本账
+title: "[Q5606] 每请求新建 SSLContext 成本账"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -10,7 +10,7 @@ type: 面试题
 
 > 难度：★★★★☆ | 标签：成本工程， TLS, 连接复用
 
-**问**：TLS 连接慢，除了握手还有什么隐性成本？「每个请求 new 一个 SSLContext」 错在哪？
+**问**：TLS 连接慢，除了握手还有什么隐性成本？「每个请求 new 一个 SSLContext」错在哪？
 
 **答**：结论：TLS 一次外呼的成本由四段组成，DNS、TCP 握手（1 RTT）、TLS 握手（1.3 是 1-RTT，1.2 是 2-RTT）、会话本身。其中 SSLContext 构造是隐性税：`ssl.create_default_context()` 每次都要加载系统信任库（数百个证书解析）、装配 cipher 套件，单次几 ms 起，且在多线程下叠加锁竞争。正确姿势：**进程级单例 Context + 连接池**，把 Context 构造与 TCP/TLS 握手都摊销掉；对同一对端高频调用再叠加 TLS session 复用（Q5534）把握手降到 0/1-RTT。容量换算：若每请求多付 5ms Context+握手，单 worker 500 QPS 时 CPU 全在重复劳动上。取舍：单例 Context 需注意证书轮换，用 SIGHUP/定时重载新 Context 替换引用，而不是重建连接池。
 

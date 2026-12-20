@@ -1,5 +1,5 @@
 ---
-title: [Q141] 幂等接口设计：Idempotency-Key
+title: "[Q141] 幂等接口设计：Idempotency-Key"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q141 · 幂等接口设计：Idempotency-Key
 
-> 难度：★★★ | 标签：幂等性， 分布式
+> 难度：★★★ | 标签：幂等性，分布式
 
 **问**：支付下单这类非幂等 POST 如何保证网络重试不重复扣款？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q1669] 聚合与 NULL: COUNT 口径与 AVG/SUM 偏差
+title: "[Q1669] 聚合与 NULL: COUNT 口径与 AVG/SUM 偏差"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

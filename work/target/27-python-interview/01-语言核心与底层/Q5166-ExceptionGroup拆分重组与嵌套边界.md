@@ -1,5 +1,5 @@
 ---
-title: [Q5166] ExceptionGroup 拆分重组与嵌套边界
+title: "[Q5166] ExceptionGroup 拆分重组与嵌套边界"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -68,7 +68,7 @@ except* RuntimeError as e:
 **追问二**：`except*` 里 `raise RuntimeError` 为什么不会打断其它 `except*` 子句？设计上所有 `except*` 子句都会先各自执行完（handlers 是「广播式」的），期间抛出的异常被暂存；等全部子句结束后统一合并成新组抛出。这样保证「对每一类异常的处理不会被另一类的处理中断」，适合批处理分类清理；代价是控制流不直观，不能指望「在第一个 except* 里 raise 就短路后面」。
 
 ## 背诵要点
-- `subgroup(pred)` 递归筛选并保留嵌套/ message；`split(pred)` 一次得 （匹配， 剩余）；`derive(excs)` 借头部平铺重建、不保留嵌套。
+- `subgroup(pred)` 递归筛选并保留嵌套/ message；`split(pred)` 一次得 （匹配，剩余）；`derive(excs)` 借头部平铺重建、不保留嵌套。
 - `except*` 递归匹配深层叶子，但每类子句只执行一次；子句内再抛异常会合并成新组在所有子句后抛出。
 - 部分失败回滚：split 拆出可处理部分 → 处理 → derive/原样抛剩余；别用 `except Exception` 吞整个组。
 

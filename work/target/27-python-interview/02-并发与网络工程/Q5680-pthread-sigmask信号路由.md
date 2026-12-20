@@ -1,5 +1,5 @@
 ---
-title: [Q5680] pthread_sigmask 与信号路由：专用线程收信号
+title: "[Q5680] pthread_sigmask 与信号路由：专用线程收信号"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

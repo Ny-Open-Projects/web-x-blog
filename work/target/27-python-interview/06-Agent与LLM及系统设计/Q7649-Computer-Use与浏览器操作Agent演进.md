@@ -1,5 +1,5 @@
 ---
-title: [Q7649] Computer-Use 与浏览器操作 Agent 的演进与安全设计
+title: "[Q7649] Computer-Use 与浏览器操作 Agent 的演进与安全设计"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

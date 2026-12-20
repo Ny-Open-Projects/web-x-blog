@@ -1,5 +1,5 @@
 ---
-title: [Q5709] SIGCHLD 收尸抢走子进程：Popen 为什么把失败报成 0
+title: "[Q5709] SIGCHLD 收尸抢走子进程：Popen 为什么把失败报成 0"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -41,7 +41,7 @@ print("[3] Popen.returncode 被写成:", p.returncode)
 print("[4] 失败被伪装成成功:", real_code == 7 and p.returncode == 0)
 ```
 
-**追问一**：为什么 CPython 不直接抛 `ChildProcessError`？ 早期实现里 `Popen` 需要容忍「子进程被外部 SIGCHLD 处理器收走」的部署方式，抛异常会让大量守护进程崩溃；于是选择把 `returncode` 设为 0(`_deadstate` 为 None 时)。这是一个「兼容优先」的取舍，代价是静默错误。3.x 各版本行为基本一致，别指望升级 Python 修复。
+**追问一**：为什么 CPython 不直接抛 `ChildProcessError`？早期实现里 `Popen` 需要容忍「子进程被外部 SIGCHLD 处理器收走」的部署方式，抛异常会让大量守护进程崩溃；于是选择把 `returncode` 设为 0(`_deadstate` 为 None 时)。这是一个「兼容优先」的取舍，代价是静默错误。3.x 各版本行为基本一致，别指望升级 Python 修复。
 
 **追问二**：怎么安全地「看一眼退出状态但不抢走」？ Linux/macOS 支持 `os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT)`，它返回 `siginfo` 但不摘除僵尸，之后 `Popen.wait()` 仍能拿到真实状态；不是所有平台都支持 `WNOWAIT`，要做兼容判断。更稳的做法是根本不让第二个回收者存在：SIGCHLD 处理器只做 `self-pipe` 唤醒，真正 `waitpid` 集中在事件循环/Popen 一处。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7049] Python 3.11 到 3.12 升级兼容清单：distutils 移除与 GC 变更
+title: "[Q7049] Python 3.11 到 3.12 升级兼容清单：distutils 移除与 GC 变更"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

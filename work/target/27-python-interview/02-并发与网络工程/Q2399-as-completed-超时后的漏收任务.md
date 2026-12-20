@@ -1,5 +1,5 @@
 ---
-title: [Q2399] as_completed 超时后的漏收任务
+title: "[Q2399] as_completed 超时后的漏收任务"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2399 · as_completed 超时后的漏收任务
 
-> 难度：★★★ | 标签：as_completed, 超时， 任务取消
+> 难度：★★★ | 标签：as_completed, 超时，任务取消
 
 **问**：as_completed(fs, timeout=0.25) 超时之后，没跑完的任务去哪了？
 

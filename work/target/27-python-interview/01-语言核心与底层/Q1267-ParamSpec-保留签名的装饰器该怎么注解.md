@@ -1,5 +1,5 @@
 ---
-title: [Q1267] ParamSpec:保留签名的装饰器该怎么注解
+title: "[Q1267] ParamSpec:保留签名的装饰器该怎么注解"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

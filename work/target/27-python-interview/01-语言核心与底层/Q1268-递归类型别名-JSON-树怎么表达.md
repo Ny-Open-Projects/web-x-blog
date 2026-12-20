@@ -1,5 +1,5 @@
 ---
-title: [Q1268] 递归类型别名：JSON 树怎么表达
+title: "[Q1268] 递归类型别名：JSON 树怎么表达"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

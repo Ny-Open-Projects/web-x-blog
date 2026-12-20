@@ -1,5 +1,5 @@
 ---
-title: [Q2338] in 的回退链：__contains__、__iter__ 与 __getitem__
+title: "[Q2338] in 的回退链：__contains__、__iter__ 与 __getitem__"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

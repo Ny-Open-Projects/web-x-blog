@@ -1,5 +1,5 @@
 ---
-title: [Q1827] bisect.insort:对象列表的有序维护与版本差异
+title: "[Q1827] bisect.insort:对象列表的有序维护与版本差异"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

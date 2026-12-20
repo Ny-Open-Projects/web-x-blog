@@ -1,5 +1,5 @@
 ---
-title: [Q646] tcpdump 输出解析：SYN/SYN-ACK 时间线
+title: "[Q646] tcpdump 输出解析：SYN/SYN-ACK 时间线"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q646 · tcpdump 输出解析：SYN/SYN-ACK 时间线
 
-> 难度：★★★☆ | 标签：tcpdump, 抓包分析， 排障
+> 难度：★★★☆ | 标签：tcpdump, 抓包分析，排障
 
 **问**：拿到一段 tcpdump 输出，怎么快速判断建连慢/重传问题？
 
-**答**：三步：先按五元组过滤出目标连接；再看握手时序，SYN→SYN-ACK→ACK 的间隔（SYN-ACK 慢说明服务端 backlog 满/过载，SYN 重复出现说明丢包或被防火墙静默丢）;最后看数据阶段的重传（TCPDump 里同一 seq 的包重复出现）。把日志解析成 (时间， 方向， 标志， seq) 事件表后，这些问题都变成几行代码的统计。真实排障中，`tcpdump -i any port 8080 -nn -S`（-S 显示绝对 seq）是标准采集姿势。
+**答**：三步：先按五元组过滤出目标连接；再看握手时序，SYN→SYN-ACK→ACK 的间隔（SYN-ACK 慢说明服务端 backlog 满/过载，SYN 重复出现说明丢包或被防火墙静默丢）;最后看数据阶段的重传（TCPDump 里同一 seq 的包重复出现）。把日志解析成 (时间，方向，标志， seq) 事件表后，这些问题都变成几行代码的统计。真实排障中，`tcpdump -i any port 8080 -nn -S`（-S 显示绝对 seq）是标准采集姿势。
 
 ```python
 # file: code/02_并发与网络工程/q646_tcpdump_parse.py

@@ -1,5 +1,5 @@
 ---
-title: [Q1809] 自定义 ABC:__subclasshook__ 结构判定与 register 承诺注册
+title: "[Q1809] 自定义 ABC:__subclasshook__ 结构判定与 register 承诺注册"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1809 · 自定义 ABC:__subclasshook__ 结构判定与 register 承诺注册
 
-> 难度：★★★★☆ | 标签：ABC, 虚拟子类， 协议
+> 难度：★★★★☆ | 标签：ABC, 虚拟子类，协议
 
 **问**：Q477 讲了 collections.abc 的虚拟子类，自己写 ABC 时，__subclasshook__ 与 register 该怎么分工？
 

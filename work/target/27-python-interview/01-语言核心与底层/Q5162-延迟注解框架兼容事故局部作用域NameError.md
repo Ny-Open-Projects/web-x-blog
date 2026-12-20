@@ -1,5 +1,5 @@
 ---
-title: [Q5162] 延迟注解的框架兼容事故：局部作用域 NameError
+title: "[Q5162] 延迟注解的框架兼容事故：局部作用域 NameError"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

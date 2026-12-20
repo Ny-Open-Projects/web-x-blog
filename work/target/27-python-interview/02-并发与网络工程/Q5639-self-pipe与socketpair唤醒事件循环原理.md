@@ -1,5 +1,5 @@
 ---
-title: [Q5639] self-pipe 与 socketpair 唤醒事件循环的原理
+title: "[Q5639] self-pipe 与 socketpair 唤醒事件循环的原理"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

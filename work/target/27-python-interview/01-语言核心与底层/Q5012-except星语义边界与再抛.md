@@ -1,5 +1,5 @@
 ---
-title: [Q5012] except* 语义边界：嵌套、再抛与未匹配子组去向
+title: "[Q5012] except* 语义边界：嵌套、再抛与未匹配子组去向"
 date: 2026-11-18
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

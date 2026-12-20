@@ -1,5 +1,5 @@
 ---
-title: [Q5718] ResourceWarning：依赖 GC 关闭资源的隐患与确定性关闭
+title: "[Q5718] ResourceWarning：依赖 GC 关闭资源的隐患与确定性关闭"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -54,9 +54,9 @@ with warnings.catch_warnings(record=True) as caught2:
           len([w for w in caught2 if issubclass(w.category, ResourceWarning)]))
 ```
 
-**追问一**：为什么「CPython 引用计数会立即关闭」这句话在实践里不可靠？ 引用计数立即回收只在**无环**时成立，而真实代码里环无处不在：对象自引用、容器互相持有、异常的 `__traceback__` 持有全部帧（帧里又引用本地变量持有的资源）、日志 handler/回调注册表引用连接对象。一旦进环，关闭时机交给分代 GC(分配/释放触发的代阈值，Q402)，高峰期可能积压数万对象才跑一次 collection，fd 在这窗口里持续增长。另一个反直觉点：引用计数回收发生在**任意时刻**（包括持锁的代码中间），`__del__` 里做复杂清理本身就是坑（Q5051/Q546）。所以工程结论是：GC 是内存的安全网，但**永远不是资源关闭的调度器**。
+**追问一**：为什么「CPython 引用计数会立即关闭」这句话在实践里不可靠？引用计数立即回收只在**无环**时成立，而真实代码里环无处不在：对象自引用、容器互相持有、异常的 `__traceback__` 持有全部帧（帧里又引用本地变量持有的资源）、日志 handler/回调注册表引用连接对象。一旦进环，关闭时机交给分代 GC(分配/释放触发的代阈值，Q402)，高峰期可能积压数万对象才跑一次 collection，fd 在这窗口里持续增长。另一个反直觉点：引用计数回收发生在**任意时刻**（包括持锁的代码中间），`__del__` 里做复杂清理本身就是坑（Q5051/Q546）。所以工程结论是：GC 是内存的安全网，但**永远不是资源关闭的调度器**。
 
-**追问二**：asyncio 的 socket 为什么连「GC 兜底」都更晚？ 异步栈里 `transport.close()` 是异步动作：要 flush 写缓冲、发 FIN、等回调，真正的 fd 关闭发生在事件循环的后续迭代。asyncio 的 StreamReader/Writer/transport 若被 GC 回收，`__del__` 只能安排「在 loop 线程里调度关闭」（还要看 loop 是否还活着），连接可能已经堆积而日志只出现 `Task was destroyed but it is pending!` 之类的间接症状。所以异步代码的关闭纪律更严：`writer.close()` + `await writer.wait_closed()` 必须写在 finally 里，task 生命周期结束前完成；探测 fd 计数（`/proc/self/fd` 或 `resource.getrlimit` 对比）作为回归指标进 CI。
+**追问二**：asyncio 的 socket 为什么连「GC 兜底」都更晚？异步栈里 `transport.close()` 是异步动作：要 flush 写缓冲、发 FIN、等回调，真正的 fd 关闭发生在事件循环的后续迭代。asyncio 的 StreamReader/Writer/transport 若被 GC 回收，`__del__` 只能安排「在 loop 线程里调度关闭」（还要看 loop 是否还活着），连接可能已经堆积而日志只出现 `Task was destroyed but it is pending!` 之类的间接症状。所以异步代码的关闭纪律更严：`writer.close()` + `await writer.wait_closed()` 必须写在 finally 里，task 生命周期结束前完成；探测 fd 计数（`/proc/self/fd` 或 `resource.getrlimit` 对比）作为回归指标进 CI。
 
 ## 背诵要点
 - ResourceWarning = 资源对象被 GC 回收时未显式关闭；默认被压掉，-W resource / simplefilter 打开，CI 可升级为 error。

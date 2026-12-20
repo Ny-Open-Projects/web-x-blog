@@ -1,5 +1,5 @@
 ---
-title: [Q7031] CUPED 方差缩减：实验前数据当协变量
+title: "[Q7031] CUPED 方差缩减：实验前数据当协变量"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

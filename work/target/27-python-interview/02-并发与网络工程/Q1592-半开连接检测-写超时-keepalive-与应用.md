@@ -1,5 +1,5 @@
 ---
-title: [Q1592] 半开连接检测：写超时、keepalive 与应用层探活
+title: "[Q1592] 半开连接检测：写超时、keepalive 与应用层探活"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

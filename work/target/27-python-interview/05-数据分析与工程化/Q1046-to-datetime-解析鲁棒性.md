@@ -1,5 +1,5 @@
 ---
-title: [Q1046] to_datetime 解析鲁棒性
+title: "[Q1046] to_datetime 解析鲁棒性"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -48,7 +48,7 @@ else:
 
 **追问**：
 - 追问 1:coerce 会把哪些值变 NaT? 无法按推断格式解析的字符串、越界日期，以及空串；空串常需 fillna 处理。
-- 追问 2:为什么不建议 format="mixed" 一把梭？ 它按元素猜测，慢且可能猜错歧义格式，优先按格式分组解析。
+- 追问 2:为什么不建议 format="mixed" 一把梭？它按元素猜测，慢且可能猜错歧义格式，优先按格式分组解析。
 
 ## 背诵要点
 

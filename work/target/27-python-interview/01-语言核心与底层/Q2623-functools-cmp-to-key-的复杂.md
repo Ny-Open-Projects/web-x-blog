@@ -1,5 +1,5 @@
 ---
-title: [Q2623] functools.cmp_to_key 的复杂排序：比较器思维的正确出口
+title: "[Q2623] functools.cmp_to_key 的复杂排序：比较器思维的正确出口"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

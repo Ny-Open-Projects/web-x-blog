@@ -1,9 +1,10 @@
 ---
-title: [Q7566] 网关侧 SSE 与 WebSocket 协议转换
+title: "[Q7566] 网关侧 SSE 与 WebSocket 协议转换"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q7566 · 网关侧 SSE 与 WebSocket 协议转换

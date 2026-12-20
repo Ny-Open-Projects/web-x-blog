@@ -1,5 +1,5 @@
 ---
-title: [Q5094] xml.etree.iterparse 流式原理与全树 OOM 容量账
+title: "[Q5094] xml.etree.iterparse 流式原理与全树 OOM 容量账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

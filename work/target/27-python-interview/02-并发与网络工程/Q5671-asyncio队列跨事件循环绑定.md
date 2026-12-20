@@ -1,5 +1,5 @@
 ---
-title: [Q5671] asyncio 队列跨事件循环复用：第一次正常，第二次报错
+title: "[Q5671] asyncio 队列跨事件循环复用：第一次正常，第二次报错"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

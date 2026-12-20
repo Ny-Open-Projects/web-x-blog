@@ -1,5 +1,5 @@
 ---
-title: [Q7215] autospec 对 async 方法生成的是 AsyncMock 吗
+title: "[Q7215] autospec 对 async 方法生成的是 AsyncMock 吗"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -69,7 +69,7 @@ if __name__ == "__main__":
 ```
 
 **追问一**：为什么 `AsyncMock` 的 `return_value` 不能设成一个协程？
-→ 解析：`AsyncMock` 在 `await` 时会先调用自身、再返回 `return_value`，它已经负责「产生可 await 的结果」。如果你把 `return_value` 设成协程对象，`await` 得到的是协程本身，调用方再 `await` 就会报 「coroutine is not awaitable」 或得到错误类型。正确做法是直接设普通值，或用 `side_effect` 提供异步函数。
+→ 解析：`AsyncMock` 在 `await` 时会先调用自身、再返回 `return_value`，它已经负责「产生可 await 的结果」。如果你把 `return_value` 设成协程对象，`await` 得到的是协程本身，调用方再 `await` 就会报 「coroutine is not awaitable」或得到错误类型。正确做法是直接设普通值，或用 `side_effect` 提供异步函数。
 
 **追问二**：`autospec` 和 `spec_set` 有什么区别，什么时候会失效？
 → 解析：`spec` 只校验「读属性」的集合与签名，仍允许**写**不存在的属性；`spec_set` 连写也禁止，更严格。`autospec` 是「生成带 spec 的 mock」的工厂。失效场景：对象用 `__getattr__` 动态生成属性、C 扩展对象无 `__signature__`、`functools.partial`/装饰器丢失签名，这时 autospec 会拒绝或退化，需要手动 `spec=` 或改造成可测的显式接口。

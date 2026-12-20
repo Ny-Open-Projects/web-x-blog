@@ -1,5 +1,5 @@
 ---
-title: [Q5154] float repr 最短往返原理与序列化稳定性
+title: "[Q5154] float repr 最短往返原理与序列化稳定性"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

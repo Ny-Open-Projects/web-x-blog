@@ -1,5 +1,5 @@
 ---
-title: [Q5667] HTTP/2 流控窗口耗尽的跨 stream 阻塞
+title: "[Q5667] HTTP/2 流控窗口耗尽的跨 stream 阻塞"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

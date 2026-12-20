@@ -1,5 +1,5 @@
 ---
-title: [Q5041] 重写 __eq__ 忘 __hash__：去重失效事故复盘
+title: "[Q5041] 重写 __eq__ 忘 __hash__：去重失效事故复盘"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

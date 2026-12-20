@@ -1,5 +1,5 @@
 ---
-title: [Q478] OrderedDict 与 LRU 实现
+title: "[Q478] OrderedDict 与 LRU 实现"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

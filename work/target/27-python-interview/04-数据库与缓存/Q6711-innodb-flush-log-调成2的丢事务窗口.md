@@ -1,5 +1,5 @@
 ---
-title: [Q6711] innodb_flush_log_at_trx_commit 调成 2 的丢事务窗口
+title: "[Q6711] innodb_flush_log_at_trx_commit 调成 2 的丢事务窗口"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

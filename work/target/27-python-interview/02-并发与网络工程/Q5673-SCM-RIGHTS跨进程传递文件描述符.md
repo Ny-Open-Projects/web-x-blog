@@ -1,5 +1,5 @@
 ---
-title: [Q5673] SCM_RIGHTS 跨进程传递文件描述符的所有权
+title: "[Q5673] SCM_RIGHTS 跨进程传递文件描述符的所有权"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

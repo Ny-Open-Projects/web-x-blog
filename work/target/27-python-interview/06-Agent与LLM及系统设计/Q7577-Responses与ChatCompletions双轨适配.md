@@ -1,5 +1,5 @@
 ---
-title: [Q7577] Responses API 与 Chat Completions 双轨适配
+title: "[Q7577] Responses API 与 Chat Completions 双轨适配"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

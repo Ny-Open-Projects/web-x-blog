@@ -1,5 +1,5 @@
 ---
-title: [Q1033] merge indicator 数据对账
+title: "[Q1033] merge indicator 数据对账"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -36,7 +36,7 @@ else:
 ```
 
 **追问**：
-- 追问 1:全量 outer 对账太大怎么办？ 先在键级别做集合差再对差集明细展开，或抽样后人工核对。
+- 追问 1:全量 outer 对账太大怎么办？先在键级别做集合差再对差集明细展开，或抽样后人工核对。
 - 追问 2:indicator 能自定义列名吗？ `indicator="src"` 会把结果列命名为 src,避免与已有 `_merge` 冲突。
 
 ## 背诵要点

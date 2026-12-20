@@ -1,5 +1,5 @@
 ---
-title: [Q7721] 流式输出把 emoji 切成两半：UTF-8 跨 chunk 解码
+title: "[Q7721] 流式输出把 emoji 切成两半：UTF-8 跨 chunk 解码"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -12,7 +12,7 @@ type: 面试题
 
 基线：Python 3.12；`codecs.getincrementaldecoder('utf-8')`；SSE / httpx stream。
 
-**问**：流式输出中文和 emoji 时，线上偶发 `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 0: unexpected end of data`，日志里还出现 「�」 乱码。同一段文本短的时候完全正常，只有长回复、移动端弱网时炸。文本是按字符流传输的，为什么按 chunk 解码会坏？
+**问**：流式输出中文和 emoji 时，线上偶发 `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf0 in position 0: unexpected end of data`，日志里还出现 「�」乱码。同一段文本短的时候完全正常，只有长回复、移动端弱网时炸。文本是按字符流传输的，为什么按 chunk 解码会坏？
 
 **答**：
 - **结论**：HTTP chunk / SSE 的边界是**字节边界**，不是字符边界。UTF-8 的一个字符占 1-4 字节，emoji(如 😀)是 4 字节；网络层完全可能在**第 2 个字节处切断**。对每个 chunk 独立 `decode('utf-8')`，遇到不完整的多字节序列就抛 `UnicodeDecodeError`；用 `errors='ignore'` 则会静默丢字符，变成乱码/缺字。正确做法是**增量解码器**：把上一次未完成的字节缓存到下一次，凑齐一个完整字符再输出。

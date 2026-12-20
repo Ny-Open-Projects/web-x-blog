@@ -1,5 +1,5 @@
 ---
-title: [Q5118] TypeIs 与类型收窄演进
+title: "[Q5118] TypeIs 与类型收窄演进"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

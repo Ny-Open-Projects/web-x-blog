@@ -1,5 +1,5 @@
 ---
-title: [Q7226] 一个 NaN 让整列均值变 NaN：nanmean 也不是万能
+title: "[Q7226] 一个 NaN 让整列均值变 NaN：nanmean 也不是万能"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q7018] Python 性能兜底路线：C 扩展 / Cython / Rust 混合
+title: "[Q7018] Python 性能兜底路线：C 扩展 / Cython / Rust 混合"
 date: 2026-11-19
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7018 · Python 性能兜底路线：C 扩展 / Cython / Rust 混合
 
-> 难度：★★★ | 标签：性能优化， 混合语言
+> 难度：★★★ | 标签：性能优化，混合语言
 
 **问**：纯 Python 优化到极限还是慢（热点循环占 80% 时间），加速顺序应该是什么（算法 → 库 → 绑定层）？Cython 的 `cdef` 与类型标注各带来多少收益，C 扩展崩了为什么整个进程挂（GIL 与异常传播），Rust 扩展（PyO3/maturin）相对 C/Cython 的工程优势在哪？
 

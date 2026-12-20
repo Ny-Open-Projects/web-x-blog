@@ -1,5 +1,5 @@
 ---
-title: [Q1639] values_list 的 named 与链式覆盖
+title: "[Q1639] values_list 的 named 与链式覆盖"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

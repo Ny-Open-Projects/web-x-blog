@@ -1,5 +1,5 @@
 ---
-title: [Q1264] str 的内部布局：kind 与 compact,拼接如何升宽
+title: "[Q1264] str 的内部布局：kind 与 compact,拼接如何升宽"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

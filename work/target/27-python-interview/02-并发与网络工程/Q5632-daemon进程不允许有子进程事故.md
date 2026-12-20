@@ -1,5 +1,5 @@
 ---
-title: [Q5632] daemon 进程不允许有子进程的事故复盘
+title: "[Q5632] daemon 进程不允许有子进程的事故复盘"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

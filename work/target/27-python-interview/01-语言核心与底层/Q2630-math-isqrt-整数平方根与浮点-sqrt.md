@@ -1,5 +1,5 @@
 ---
-title: [Q2630] math.isqrt:整数平方根与浮点 sqrt 的精度陷阱
+title: "[Q2630] math.isqrt:整数平方根与浮点 sqrt 的精度陷阱"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1557] 可选依赖能力检测：try import 的模块设计
+title: "[Q1557] 可选依赖能力检测：try import 的模块设计"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1557 · 可选依赖能力检测：try import 的模块设计
 
-> 难度：★★★☆☆ | 标签：import, 依赖管理， 模块设计
+> 难度：★★★☆☆ | 标签：import, 依赖管理，模块设计
 
 **问**：库同时支持「有 uvloop 用 uvloop,没有就用默认 asyncio」，模块层怎么组织？import 失败的异常时机怎么设计？
 

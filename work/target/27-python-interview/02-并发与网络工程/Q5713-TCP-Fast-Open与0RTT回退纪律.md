@@ -1,5 +1,5 @@
 ---
-title: [Q5713] TCP Fast Open：TFO cookie、0-RTT 数据与回退纪律
+title: "[Q5713] TCP Fast Open：TFO cookie、0-RTT 数据与回退纪律"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -44,9 +44,9 @@ print("[3] 平台能力: Linux=TCP_FASTOPEN_CONNECT; macOS=connectx; Windows=不
 print("[4] TFO 只放幂等请求: POST/交易类请求在协议层禁用 TFO 通道")
 ```
 
-**追问一**：TFO 的 0-RTT 与 TLS 1.3 的 0-RTT 有什么本质区别？ 两层不同维度：TFO 的 0-RTT 是**传输层**省 RTT(TCP 握手携带明文数据，无加密语义)，TLS 1.3 的 0-RTT 是**握手层**省 RTT(PSK 恢复会话并携带加密早期数据)。二者可以叠加但重放语义不同：TFO 的重放发生在内核 accept 层（同一 cookie 两次 SYN 都可能被接受，应用看到两个连接），TLS 0-RTT 的重放是应用数据级（Q5511 的 anti-replay 窗口）。生产上如果两者都开，幂等保障要在应用层统一兜底，不能指望任何一层的「内置保护」。
+**追问一**：TFO 的 0-RTT 与 TLS 1.3 的 0-RTT 有什么本质区别？两层不同维度：TFO 的 0-RTT 是**传输层**省 RTT(TCP 握手携带明文数据，无加密语义)，TLS 1.3 的 0-RTT 是**握手层**省 RTT(PSK 恢复会话并携带加密早期数据)。二者可以叠加但重放语义不同：TFO 的重放发生在内核 accept 层（同一 cookie 两次 SYN 都可能被接受，应用看到两个连接），TLS 0-RTT 的重放是应用数据级（Q5511 的 anti-replay 窗口）。生产上如果两者都开，幂等保障要在应用层统一兜底，不能指望任何一层的「内置保护」。
 
-**追问二**：为什么 TFO 需要 backlog 参数且和普通 listen 不同？ 服务端 `TCP_FASTOPEN` 的 backlog 指的是**未完成 TFO 握手的请求队列长度**：SYN 带数据的连接在 cookie 校验后进入半开队列等待应用 accept，攻击者可以无限 SYN 带数据占用这个队列（比 SYN flood 更狠，还带 payload 占内存）。所以 Linux 给它独立的上限与限速（net.ipv4.tcp_fastopen 的位开关：1=客户端、2=服务端、3=两者），生产开启时同时要盯 syncookies 与队列监控，容量账见 Q618 的 backlog 语义。
+**追问二**：为什么 TFO 需要 backlog 参数且和普通 listen 不同？服务端 `TCP_FASTOPEN` 的 backlog 指的是**未完成 TFO 握手的请求队列长度**：SYN 带数据的连接在 cookie 校验后进入半开队列等待应用 accept，攻击者可以无限 SYN 带数据占用这个队列（比 SYN flood 更狠，还带 payload 占内存）。所以 Linux 给它独立的上限与限速（net.ipv4.tcp_fastopen 的位开关：1=客户端、2=服务端、3=两者），生产开启时同时要盯 syncookies 与队列监控，容量账见 Q618 的 backlog 语义。
 
 ## 背诵要点
 - TFO = 首连接发 cookie，后续 SYN 携带数据 0-RTT；省 1 RTT，短连接高 RTT 场景收益最大。

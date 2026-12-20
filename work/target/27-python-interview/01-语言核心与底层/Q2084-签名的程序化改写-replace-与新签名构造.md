@@ -1,5 +1,5 @@
 ---
-title: [Q2084] 签名的程序化改写：replace 与新签名构造
+title: "[Q2084] 签名的程序化改写：replace 与新签名构造"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

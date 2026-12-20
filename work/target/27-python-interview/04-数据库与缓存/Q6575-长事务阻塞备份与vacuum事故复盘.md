@@ -1,5 +1,5 @@
 ---
-title: [Q6575] 长事务阻塞备份与 vacuum 的事故复盘
+title: "[Q6575] 长事务阻塞备份与 vacuum 的事故复盘"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

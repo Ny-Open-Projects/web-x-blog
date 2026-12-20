@@ -1,5 +1,5 @@
 ---
-title: [Q7636] 多模态输入从 base64 内嵌到 Files API 的演进与迁移
+title: "[Q7636] 多模态输入从 base64 内嵌到 Files API 的演进与迁移"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

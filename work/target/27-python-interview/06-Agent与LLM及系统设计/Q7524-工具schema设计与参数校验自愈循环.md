@@ -1,5 +1,5 @@
 ---
-title: [Q7524] 工具 schema 设计与参数校验自愈循环
+title: "[Q7524] 工具 schema 设计与参数校验自愈循环"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

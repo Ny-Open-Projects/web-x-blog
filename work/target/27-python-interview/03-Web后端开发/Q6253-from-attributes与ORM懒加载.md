@@ -1,5 +1,5 @@
 ---
-title: [Q6253] Pydantic v2 的 from_attributes：校验即访问，惰性属性如何把 IO 带进序列化
+title: "[Q6253] Pydantic v2 的 from_attributes：校验即访问，惰性属性如何把 IO 带进序列化"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -104,9 +104,9 @@ print("→ 同一个惰性属性访问两次的查询数:", len(session4.queries
 assert len(session4.queries) == 1                    # 只发一次, 之后走实例缓存
 ```
 
-**追问一**：为什么「只返回 id 和 name」仍然会触发关联查询？Pydantic 不能按需取字段吗？ 因为校验的输入是**响应模型的字段列表**，不是「调用方最终用到的字段」：只要 `UserOut` 声明了 `profile`，`model_validate` 就会 `getattr(user, "profile")`，不管你后面是否把结果丢掉。Pydantic v2 没有「惰性校验」（它要在构造时完成类型转换/校验），所以避免 IO 的唯一办法是**缩小模型的字段集**（DTO）或**预加载**。另一个常见误区是 `response_model` 与手动 `model_validate` 叠加：路由里已经构造了 `UserOut`，FastAPI 又用它做一次 `response_model` 校验，第二次通常走已加载的缓存，但如果模型里嵌套了新的 ORM 对象，仍会触发新的访问。
+**追问一**：为什么「只返回 id 和 name」仍然会触发关联查询？Pydantic 不能按需取字段吗？因为校验的输入是**响应模型的字段列表**，不是「调用方最终用到的字段」：只要 `UserOut` 声明了 `profile`，`model_validate` 就会 `getattr(user, "profile")`，不管你后面是否把结果丢掉。Pydantic v2 没有「惰性校验」（它要在构造时完成类型转换/校验），所以避免 IO 的唯一办法是**缩小模型的字段集**（DTO）或**预加载**。另一个常见误区是 `response_model` 与手动 `model_validate` 叠加：路由里已经构造了 `UserOut`，FastAPI 又用它做一次 `response_model` 校验，第二次通常走已加载的缓存，但如果模型里嵌套了新的 ORM 对象，仍会触发新的访问。
 
-**追问二**：`model_construct` 能替代 `model_validate` 做性能优化吗？什么时候会出事？ 它跳过校验、跳过 `from_attributes` 的逐字段读取、跳过 alias/默认值/类型转换，直接把传入的 `__dict__` 塞进模型，所以快、也不会触发惰性 IO；代价是「脏数据静默通过」：字段缺失不会报错、字符串 `"123"` 不会转成 int、嵌套模型不会递归校验。适合「数据刚由内部代码构造、类型已确定」的路径（如从缓存反序列化后的可信数据、单元测试的 fixture）；不适合「来自 ORM/外部输入」的边界。用它之前问一句：如果这个字段类型错了，我希望现在炸还是上线后炸？边界处选前者，内部热路径才选后者。
+**追问二**：`model_construct` 能替代 `model_validate` 做性能优化吗？什么时候会出事？它跳过校验、跳过 `from_attributes` 的逐字段读取、跳过 alias/默认值/类型转换，直接把传入的 `__dict__` 塞进模型，所以快、也不会触发惰性 IO；代价是「脏数据静默通过」：字段缺失不会报错、字符串 `"123"` 不会转成 int、嵌套模型不会递归校验。适合「数据刚由内部代码构造、类型已确定」的路径（如从缓存反序列化后的可信数据、单元测试的 fixture）；不适合「来自 ORM/外部输入」的边界。用它之前问一句：如果这个字段类型错了，我希望现在炸还是上线后炸？边界处选前者，内部热路径才选后者。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2508] 索引重建的时机与窗口： REINDEX 与 VACUUM
+title: "[Q2508] 索引重建的时机与窗口： REINDEX 与 VACUUM"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2508 · 索引重建的时机与窗口： REINDEX 与 VACUUM
 
-> 难度：★★★☆ | 标签：索引， 运维
+> 难度：★★★☆ | 标签：索引，运维
 
 **问**：什么时候需要重建索引？REINDEX 和 VACUUM 是一回事吗？
 
@@ -56,8 +56,8 @@ print("      生产库的 REINDEX/VACUUM 都要低峰窗口+主从拆解: 它们
 ```
 
 **追问**：
-- MySQL 里对应什么？ 索引碎片看 information_schema 与 pt 工具，重建走 ALTER TABLE ... FORCE 或 gh-ost 换表，窗口纪律相同。
-- 怎么量化「该不该重建」？ 监控索引大小/行数比值与页利用率，阈值触发 + 低峰窗口，别凭感觉定期全重建。
+- MySQL 里对应什么？索引碎片看 information_schema 与 pt 工具，重建走 ALTER TABLE ... FORCE 或 gh-ost 换表，窗口纪律相同。
+- 怎么量化「该不该重建」？监控索引大小/行数比值与页利用率，阈值触发 + 低峰窗口，别凭感觉定期全重建。
 
 ---
 

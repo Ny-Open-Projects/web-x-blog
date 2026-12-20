@@ -1,5 +1,5 @@
 ---
-title: [Q665] 超时排查：connect 超时与 read 超时的不同病因
+title: "[Q665] 超时排查：connect 超时与 read 超时的不同病因"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q665 · 超时排查：connect 超时与 read 超时的不同病因
 
-> 难度：★★★☆ | 标签：超时， 排障， connect
+> 难度：★★★☆ | 标签：超时，排障， connect
 
 **问**：同样是「超时」，connect 超时和 read 超时的病因清单一样吗？
 

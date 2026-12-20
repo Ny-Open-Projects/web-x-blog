@@ -1,12 +1,12 @@
 ---
-title: [Q1400] LIMIT 的提前终止： 为什么 LIMIT 5 快很多
+title: "[Q1400] LIMIT 的提前终止：为什么 LIMIT 5 快很多"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1400 · LIMIT 的提前终止： 为什么 LIMIT 5 快很多
+### Q1400 · LIMIT 的提前终止：为什么 LIMIT 5 快很多
 
 > 难度：★★★☆ | 标签：SQL 调优， LIMIT
 
@@ -54,7 +54,7 @@ print("top5:", [round(x, 4) for x in top5])
 ## 背诵要点
 - LIMIT 5 快的机制叠加：top-N 优先队列把排序成本从 n·log(n) 降到 n·log(k)，且 ORDER BY 列有索引时扫 5 行即可提前终止，扫描量与表大小无关。
 - 提前终止失效条件：排序方向与索引方向不一致（8.0 支持倒序索引扫描）、排序键带表达式或函数、多表 JOIN 后排序。
-- 「ORDER BY id LIMIT n」 的主键查询几乎免费；深翻页 LIMIT 1000000,20 仍要扫掉前 100 万行，应改游标条件 WHERE id > last_id LIMIT 20。
+- 「ORDER BY id LIMIT n」的主键查询几乎免费；深翻页 LIMIT 1000000,20 仍要扫掉前 100 万行，应改游标条件 WHERE id > last_id LIMIT 20。
 
 ## 复盘追问
 - 为什么 ORDER BY 列加了索引 EXPLAIN 里还有 filesort？（提示：SELECT 不在索引里的列回表后重排，或排序方向与索引相反，补覆盖索引或倒序索引。）

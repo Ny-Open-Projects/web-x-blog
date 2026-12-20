@@ -1,5 +1,5 @@
 ---
-title: [Q7219] broadcast_to 返回的视图为什么一写就报错
+title: "[Q7219] broadcast_to 返回的视图为什么一写就报错"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

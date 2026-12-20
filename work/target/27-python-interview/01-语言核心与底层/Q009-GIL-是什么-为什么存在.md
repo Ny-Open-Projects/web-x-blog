@@ -1,5 +1,5 @@
 ---
-title: [Q009] GIL 是什么，为什么存在
+title: "[Q009] GIL 是什么，为什么存在"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

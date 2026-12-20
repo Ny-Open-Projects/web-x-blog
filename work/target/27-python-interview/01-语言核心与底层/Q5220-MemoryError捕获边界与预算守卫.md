@@ -1,5 +1,5 @@
 ---
-title: [Q5220] MemoryError 的捕获边界：预算守卫与优雅降级
+title: "[Q5220] MemoryError 的捕获边界：预算守卫与优雅降级"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -55,9 +55,9 @@ tracemalloc.stop()
 print("[3] except MemoryError 内只做释放引用等零分配动作, 然后结束工作单元")
 ```
 
-**追问一**：为什么「捕获 MemoryError 后写日志」常常连日志都写不出来？ 异常发生时进程内存已到临界态：日志格式化要分配字符串、handler 可能排队缓冲、网络 handler 更要 socket 缓冲，每一步都可能在分配器尚不可靠的状态下二次失败，触发新的 MemoryError 甚至解释器崩溃。健壮的 OOM 兜底要**预分配**：启动时生成一条固定错误消息与一小块缓冲，异常路径只引用不新建；更工程化的做法是根本不指望进程内兜底，靠外部（supervisor/k8s）的重启与告警。这也是「MemoryError 捕获=伪安全」的核心论据。
+**追问一**：为什么「捕获 MemoryError 后写日志」常常连日志都写不出来？异常发生时进程内存已到临界态：日志格式化要分配字符串、handler 可能排队缓冲、网络 handler 更要 socket 缓冲，每一步都可能在分配器尚不可靠的状态下二次失败，触发新的 MemoryError 甚至解释器崩溃。健壮的 OOM 兜底要**预分配**：启动时生成一条固定错误消息与一小块缓冲，异常路径只引用不新建；更工程化的做法是根本不指望进程内兜底，靠外部（supervisor/k8s）的重启与告警。这也是「MemoryError 捕获=伪安全」的核心论据。
 
-**追问二**：cgroup OOMKilled 和 Python MemoryError 的关系是什么？ 两层防线各管一段：cgroup limit 触发的是内核 OOM killer 对进程发 SIGKILL，Python **没有机会**执行任何代码（不像 SIGTERM 还有信号处理窗口），所以「内存超限」在容器里最常见表现为进程无声消失 + 退出码 137。Python 层 MemoryError 只在「分配失败但进程没到内核红线」时出现，比如用 `ulimit -v`（`RLIMIT_AS`）卡住地址空间后，分配器拿不到内存、CPython 才抛 MemoryError；cgroup 限额本身不会让分配失败，它走的是 OOM killer。工程含义：内存治理必须两层都做，应用层预算守卫挡「可预见的胖请求」，容器层 limit + OOM 告警挡「未知泄漏」，且重启策略假设进程可能无预兆死亡。
+**追问二**：cgroup OOMKilled 和 Python MemoryError 的关系是什么？两层防线各管一段：cgroup limit 触发的是内核 OOM killer 对进程发 SIGKILL，Python **没有机会**执行任何代码（不像 SIGTERM 还有信号处理窗口），所以「内存超限」在容器里最常见表现为进程无声消失 + 退出码 137。Python 层 MemoryError 只在「分配失败但进程没到内核红线」时出现，比如用 `ulimit -v`（`RLIMIT_AS`）卡住地址空间后，分配器拿不到内存、CPython 才抛 MemoryError；cgroup 限额本身不会让分配失败，它走的是 OOM killer。工程含义：内存治理必须两层都做，应用层预算守卫挡「可预见的胖请求」，容器层 limit + OOM 告警挡「未知泄漏」，且重启策略假设进程可能无预兆死亡。
 
 ## 背诵要点
 - MemoryError 只覆盖 Python 对象层分配失败；except 块内只做零分配动作，「捕获后继续服务」是伪安全。

@@ -1,5 +1,5 @@
 ---
-title: [Q7729] 工具结果里的 NaN：Python 能序列化，前端解析不了
+title: "[Q7729] 工具结果里的 NaN：Python 能序列化，前端解析不了"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

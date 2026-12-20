@@ -1,5 +1,5 @@
 ---
-title: [Q5503] TaskGroup 异常聚合的 ExceptionGroup 拆包与部分失败回滚
+title: "[Q5503] TaskGroup 异常聚合的 ExceptionGroup 拆包与部分失败回滚"
 date: 2026-11-18
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

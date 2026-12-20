@@ -1,5 +1,5 @@
 ---
-title: [Q167] RDB 与 AOF 持久化
+title: "[Q167] RDB 与 AOF 持久化"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

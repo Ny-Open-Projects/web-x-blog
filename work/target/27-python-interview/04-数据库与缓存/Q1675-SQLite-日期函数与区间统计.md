@@ -1,5 +1,5 @@
 ---
-title: [Q1675] SQLite 日期函数与区间统计
+title: "[Q1675] SQLite 日期函数与区间统计"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

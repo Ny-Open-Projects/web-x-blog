@@ -1,5 +1,5 @@
 ---
-title: [Q411] PEP 703 free-threading:去掉 GIL 之后靠什么保证安全?
+title: "[Q411] PEP 703 free-threading:去掉 GIL 之后靠什么保证安全?"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5596] threading.Timer 泄漏与进程退出阻塞事故
+title: "[Q5596] threading.Timer 泄漏与进程退出阻塞事故"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q046] threading 基础：创建与启动线程
+title: "[Q046] threading 基础：创建与启动线程"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

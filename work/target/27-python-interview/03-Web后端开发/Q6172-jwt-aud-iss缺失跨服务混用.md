@@ -1,5 +1,5 @@
 ---
-title: [Q6172] JWT 只验签不校验 aud/iss 的跨服务混用
+title: "[Q6172] JWT 只验签不校验 aud/iss 的跨服务混用"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

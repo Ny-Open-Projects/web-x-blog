@@ -1,5 +1,5 @@
 ---
-title: [Q887] ORDER BY 与 filesort: 排序从哪来
+title: "[Q887] ORDER BY 与 filesort: 排序从哪来"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q887 · ORDER BY 与 filesort: 排序从哪来
 
-> 难度：★★★★ | 标签：排序， 优化
+> 难度：★★★★ | 标签：排序，优化
 
 **问**：什么是 filesort?为什么建了索引还排序？LIMIT 对排序有什么影响？
 

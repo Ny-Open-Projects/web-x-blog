@@ -1,5 +1,5 @@
 ---
-title: [Q226] pytest 插件与钩子函数
+title: "[Q226] pytest 插件与钩子函数"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

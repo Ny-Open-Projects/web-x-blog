@@ -1,5 +1,5 @@
 ---
-title: [Q1263] 列表 over-allocation:append 的均摊与增长曲线
+title: "[Q1263] 列表 over-allocation:append 的均摊与增长曲线"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1263 · 列表 over-allocation:append 的均摊与增长曲线
 
-> 难度：★★★☆☆ | 标签：list, 内存， 性能
+> 难度：★★★☆☆ | 标签：list, 内存，性能
 
 **问**：list.append 号称均摊 O(1),「均摊」具体是怎么来的？为什么 `list(range(n))` 比 `for + append` 省内存？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q1560] exit code 约定：退出码协议与脚本收尾
+title: "[Q1560] exit code 约定：退出码协议与脚本收尾"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

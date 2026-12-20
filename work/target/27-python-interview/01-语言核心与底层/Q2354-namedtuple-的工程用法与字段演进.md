@@ -1,5 +1,5 @@
 ---
-title: [Q2354] namedtuple 的工程用法与字段演进
+title: "[Q2354] namedtuple 的工程用法与字段演进"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2354 · namedtuple 的工程用法与字段演进
 
-> 难度：★★★☆☆ | 标签：namedtuple, 不可变， 数据对象
+> 难度：★★★☆☆ | 标签：namedtuple, 不可变，数据对象
 
 **问**：namedtuple 相比 tuple 和 dataclass 的定位是什么？字段要增加时怎么不破坏老代码？
 

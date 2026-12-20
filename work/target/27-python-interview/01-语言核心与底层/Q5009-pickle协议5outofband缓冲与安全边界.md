@@ -1,5 +1,5 @@
 ---
-title: [Q5009] pickle 协议 5 out-of-band 缓冲：零拷贝语义与安全边界
+title: "[Q5009] pickle 协议 5 out-of-band 缓冲：零拷贝语义与安全边界"
 date: 2026-11-18
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

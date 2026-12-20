@@ -1,5 +1,5 @@
 ---
-title: [Q6589] MySQL 驱动更换迁移（mysqlclient / PyMySQL / asyncmy）
+title: "[Q6589] MySQL 驱动更换迁移（mysqlclient / PyMySQL / asyncmy）"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

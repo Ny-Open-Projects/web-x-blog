@@ -1,5 +1,5 @@
 ---
-title: [Q2185] CSRF 双提交 cookie 的实现
+title: "[Q2185] CSRF 双提交 cookie 的实现"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -69,6 +69,6 @@ print("要点: 双提交把自动带 cookie 变成脚本主动回显; 加签名�
 ## 复盘追问
 
 - token 要每次请求轮换吗？
-  提示： 不必，会话级 token 足够，登录后必须轮换一次防会话固定
+  提示：不必，会话级 token 足够，登录后必须轮换一次防会话固定
 - API 用 JWT 还有 CSRF 风险吗？
   提示： token 放 Authorization 头（而非 cookie）时无此风险；放 cookie 的 JWT 仍需 CSRF 防护

@@ -1,5 +1,5 @@
 ---
-title: [Q148] MVCC 多版本并发控制原理
+title: "[Q148] MVCC 多版本并发控制原理"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

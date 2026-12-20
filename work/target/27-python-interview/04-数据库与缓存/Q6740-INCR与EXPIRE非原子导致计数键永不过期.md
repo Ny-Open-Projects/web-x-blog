@@ -1,5 +1,5 @@
 ---
-title: [Q6740] 计数器永不过期：INCR 之后进程挂了，EXPIRE 没执行
+title: "[Q6740] 计数器永不过期：INCR 之后进程挂了，EXPIRE 没执行"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

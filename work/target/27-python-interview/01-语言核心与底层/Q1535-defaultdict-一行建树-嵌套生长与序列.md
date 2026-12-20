@@ -1,5 +1,5 @@
 ---
-title: [Q1535] defaultdict 一行建树：嵌套生长与序列化清洗
+title: "[Q1535] defaultdict 一行建树：嵌套生长与序列化清洗"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

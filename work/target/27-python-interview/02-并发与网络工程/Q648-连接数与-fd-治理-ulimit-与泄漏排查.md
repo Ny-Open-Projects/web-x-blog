@@ -1,5 +1,5 @@
 ---
-title: [Q648] 连接数与 fd 治理：ulimit 与泄漏排查
+title: "[Q648] 连接数与 fd 治理：ulimit 与泄漏排查"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q126] Django 信号机制
+title: "[Q126] Django 信号机制"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

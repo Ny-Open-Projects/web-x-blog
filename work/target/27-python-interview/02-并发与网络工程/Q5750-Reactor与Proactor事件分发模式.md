@@ -1,5 +1,5 @@
 ---
-title: [Q5750] Reactor 与 Proactor：事件分发模式差异与 Python 落点
+title: "[Q5750] Reactor 与 Proactor：事件分发模式差异与 Python 落点"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -76,7 +76,7 @@ print("[rule ] 就绪通知里混进阻塞 IO = 全循环卡死; 反模式探针
 
 **追问一**：io_uring 为什么被归为 Proactor 而不是「更快的 epoll」？它的提交/完成队列模型与 Reactor 的状态翻转模型差在哪？ io_uring 的接口是**双环形队列**：提交队列（SQ）里应用写入「操作描述符」（read 这个 fd 到这块 buffer / write 这块 buffer 到那个 fd），内核异步执行，结果出现在完成队列（CQ），应用是**委托者**，不是「等就绪后自己动手」：即使 fd 尚未就绪，read 请求也可以先提交排队（内核挂起，就绪后自动执行），完成时回调，这是标准的 Proactor(完成通知)。与 epoll 的本质差异：epoll 只回答「现在谁能非阻塞地操作」，操作本身与应用同步；io_uring 连「操作」一起接管，应用线程在提交与收获之间可以完全空闲（配合 SQPOLL 模式连系统调用都省）。对 Python 的现实意义（Q5658）：asyncio 的 API/缓冲区管理/取消语义都是 Reactor 假设（fd 就绪后同步 recv/send），接 io_uring 需要框架层重写「投递-收获」的缓冲区生命周期（内核持有缓冲区期间的借用检查）与取消模型，所以 Python 的 io_uring 绑定（uvloop 尚未引入）进展慢，当前生产仍是 epoll/kqueue 的 Reactor 世界，io_uring 是「理解方向」而非「落地方案」。面试口径：能说清两派的分派差异 + Python 现状 = P6；能解释缓冲区借用与取消语义的改造成本 = P7。
 
-**追问二**：asyncio 在 Windows 默认用 ProactorEventLoop，这给跨平台代码埋了哪些「行为差异」地雷？怎么写平台无关的 asyncio 代码？ 地雷清单：①**能力差异**：Proactor 循环不支持 add_reader/add_writer（fd 级注册，Windows 的 selector 子系统对管道支持差），依赖底层注册的库（某些驱动/socket 库）在 Windows 直接报 NotImplementedError；②**管道语义**：Proactor 支持命名管道而 Selector 循环不支持，子进程重定向行为不同；③**取消与超时精度**：IOCP 完成模型里已投递操作的取消是「尽力而为」，timeout 到达时操作可能已在内核途中，与 POSIX 的「就绪前可撤」语义不同，测试取消路径要在两端跑；④**ssl 性能**：Proactor 的 SSL(发送缓冲管理)历史上与 Selector 有差异版本，uvloop 类 POSIX 优化不可用。平台无关写法：①只用高层 API（async/await、TaskGroup、async with），不碰 loop.add_reader 这类后端敏感接口；②平台差异用能力探测显式分支（`asyncio.get_event_loop()` 类型判断），不在行为差异上「赌」；③跨平台 CI 双跑（Windows job 补位），取消/关闭路径是重点用例；④生产部署按平台选后端（Linux+uvloop 为默认，Windows 只做开发机），把「跨平台一致」限定在 API 层而不是性能层。原则：**两派后端的差异不会被 API 完全抹平**：平台无关的边界画在「async/await 高层抽象」，性能与底层语义本来就是平台资产。
+**追问二**：asyncio 在 Windows 默认用 ProactorEventLoop，这给跨平台代码埋了哪些「行为差异」地雷？怎么写平台无关的 asyncio 代码？地雷清单：①**能力差异**：Proactor 循环不支持 add_reader/add_writer（fd 级注册，Windows 的 selector 子系统对管道支持差），依赖底层注册的库（某些驱动/socket 库）在 Windows 直接报 NotImplementedError；②**管道语义**：Proactor 支持命名管道而 Selector 循环不支持，子进程重定向行为不同；③**取消与超时精度**：IOCP 完成模型里已投递操作的取消是「尽力而为」，timeout 到达时操作可能已在内核途中，与 POSIX 的「就绪前可撤」语义不同，测试取消路径要在两端跑；④**ssl 性能**：Proactor 的 SSL(发送缓冲管理)历史上与 Selector 有差异版本，uvloop 类 POSIX 优化不可用。平台无关写法：①只用高层 API（async/await、TaskGroup、async with），不碰 loop.add_reader 这类后端敏感接口；②平台差异用能力探测显式分支（`asyncio.get_event_loop()` 类型判断），不在行为差异上「赌」；③跨平台 CI 双跑（Windows job 补位），取消/关闭路径是重点用例；④生产部署按平台选后端（Linux+uvloop 为默认，Windows 只做开发机），把「跨平台一致」限定在 API 层而不是性能层。原则：**两派后端的差异不会被 API 完全抹平**：平台无关的边界画在「async/await 高层抽象」，性能与底层语义本来就是平台资产。
 
 ## 背诵要点
 - Reactor=就绪通知（「fd 可读了你来读」，epoll/kqueue/select，回调自己做非阻塞 IO+EAGAIN 容错）；Proactor=完成通知（「投递的读完成了来收货」，IOCP/io_uring，内核代劳搬运）。

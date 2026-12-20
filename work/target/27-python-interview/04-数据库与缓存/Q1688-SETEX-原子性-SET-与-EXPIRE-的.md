@@ -1,5 +1,5 @@
 ---
-title: [Q1688] SETEX 原子性： SET 与 EXPIRE 的中间窗口
+title: "[Q1688] SETEX 原子性： SET 与 EXPIRE 的中间窗口"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

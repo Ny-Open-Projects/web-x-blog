@@ -1,5 +1,5 @@
 ---
-title: [Q1873] socket.sendfile 零拷贝传输：与手工 sendall 循环对照
+title: "[Q1873] socket.sendfile 零拷贝传输：与手工 sendall 循环对照"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1873 · socket.sendfile 零拷贝传输：与手工 sendall 循环对照
 
-> 难度：★★★ | 标签：sendfile, 零拷贝， 性能
+> 难度：★★★ | 标签：sendfile, 零拷贝，性能
 
 **问**：发大文件为什么推荐 socket.sendfile 而不是 read 后 sendall?
 

@@ -1,5 +1,5 @@
 ---
-title: [Q1039] category 的内存收益与转化陷阱
+title: "[Q1039] category 的内存收益与转化陷阱"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -39,7 +39,7 @@ else:
 
 **追问**：
 - 追问 1:怎么判断一列值不值得转 category? `nunique / len` 占比低（经验上百分之几以下）且是字符串时收益大。
-- 追问 2:category 与 groupby 的 observed 参数什么关系？ 不加 observed 会按类别全集分组输出空组，聚合结果行数虚高。
+- 追问 2:category 与 groupby 的 observed 参数什么关系？不加 observed 会按类别全集分组输出空组，聚合结果行数虚高。
 
 ## 背诵要点
 

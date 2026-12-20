@@ -1,5 +1,5 @@
 ---
-title: [Q969] Lua 脚本编写要点： KEYS/ARGV 与集群约束
+title: "[Q969] Lua 脚本编写要点： KEYS/ARGV 与集群约束"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

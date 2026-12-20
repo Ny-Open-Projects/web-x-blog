@@ -1,5 +1,5 @@
 ---
-title: [Q7663] LlamaIndex 0.10 打包重构迁移：monorepo 拆包与集成层重建
+title: "[Q7663] LlamaIndex 0.10 打包重构迁移：monorepo 拆包与集成层重建"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

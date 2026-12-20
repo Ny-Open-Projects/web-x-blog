@@ -1,5 +1,5 @@
 ---
-title: [Q6782] 存个日期把 2038 年写崩了：MySQL TIMESTAMP 的上限与时区行为事故
+title: "[Q6782] 存个日期把 2038 年写崩了：MySQL TIMESTAMP 的上限与时区行为事故"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

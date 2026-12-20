@@ -1,5 +1,5 @@
 ---
-title: [Q6728] buffer pool 分实例：为什么实例越多不一定越快
+title: "[Q6728] buffer pool 分实例：为什么实例越多不一定越快"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

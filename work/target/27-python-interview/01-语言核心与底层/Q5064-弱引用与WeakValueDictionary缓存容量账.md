@@ -1,5 +1,5 @@
 ---
-title: [Q5064] 弱引用与 WeakValueDictionary 缓存的容量账
+title: "[Q5064] 弱引用与 WeakValueDictionary 缓存的容量账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5064 · 弱引用与 WeakValueDictionary 缓存的容量账
 
-> 难度：★★★★ | 标签：容量规划， weakref, 缓存， 生命周期
+> 难度：★★★★ | 标签：容量规划， weakref, 缓存，生命周期
 
 **问**：用全局 dict 做对象缓存，对象明明没人用了 RSS 却不降。为什么 dict 持有强引用会导致「永不回收」？`weakref.WeakValueDictionary` 怎么解决？它能缓存所有对象吗？容量上限又该怎么控？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6818] sqlite3 类型适配器与 row_factory：DB 层的类型契约
+title: "[Q6818] sqlite3 类型适配器与 row_factory：DB 层的类型契约"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -86,7 +86,7 @@ assert isinstance(raw, str)
 print("    → 实测 类型契约三件套: adapter(写) + converter+detect_types(读) + Row(按名访问); 不声明就全是文本")
 ```
 
-**追问一**：Python 3.12 为什么废弃了 datetime 的默认适配器？这对存量代码意味着什么？ 旧版 sqlite3 内置的 date/datetime 默认适配器用 `str()` 序列化，精度与时区语义都不受控（naive/aware 混存），Python 3.12 起 DeprecationWarning，要求显式 `register_adapter` 自己的格式（ISO 8601 + 明确时区策略）。存量代码的迁移要点：全库扫描 datetime 的存取路径，统一序列化格式（ISO 8601 微秒、UTC 存储），注册自定义 adapter/converter，并在 CI 里加 DeprecationWarning-as-error 防止新代码继续依赖默认行为。这件事的深层教训是：**隐式类型魔法被标准化收回时，自己声明契约的团队不受影响**。
+**追问一**：Python 3.12 为什么废弃了 datetime 的默认适配器？这对存量代码意味着什么？旧版 sqlite3 内置的 date/datetime 默认适配器用 `str()` 序列化，精度与时区语义都不受控（naive/aware 混存），Python 3.12 起 DeprecationWarning，要求显式 `register_adapter` 自己的格式（ISO 8601 + 明确时区策略）。存量代码的迁移要点：全库扫描 datetime 的存取路径，统一序列化格式（ISO 8601 微秒、UTC 存储），注册自定义 adapter/converter，并在 CI 里加 DeprecationWarning-as-error 防止新代码继续依赖默认行为。这件事的深层教训是：**隐式类型魔法被标准化收回时，自己声明契约的团队不受影响**。
 
 **追问二**：detect_types 有两种取值（PARSE_DECLTYPES / PARSE_COLNAMES），有什么区别？ PARSE_DECLTYPES 按建表语句的列类型（`balance MONEY`）匹配 converter，适合「类型是列的固有属性」的场景；PARSE_COLNAMES 按 SQL 别名（`SELECT x AS "m [money]"`）匹配，适合同一列在不同查询里想要不同类型（或表结构不可改、只能查询侧声明）。可以按位或叠加。工程上建议只用 DECLTYPES：类型跟列走、声明一次处处生效；COLNAMES 把类型信息散进 SQL 字符串，等于把契约又放回了业务代码，与「契约进连接层」的原则相悖。
 

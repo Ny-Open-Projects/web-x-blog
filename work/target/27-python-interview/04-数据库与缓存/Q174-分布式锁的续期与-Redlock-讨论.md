@@ -1,5 +1,5 @@
 ---
-title: [Q174] 分布式锁的续期与 Redlock 讨论
+title: "[Q174] 分布式锁的续期与 Redlock 讨论"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

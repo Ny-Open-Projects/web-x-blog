@@ -1,5 +1,5 @@
 ---
-title: [Q5177] dictConfig 默认禁用既有 logger 的静默事故
+title: "[Q5177] dictConfig 默认禁用既有 logger 的静默事故"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

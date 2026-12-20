@@ -1,5 +1,5 @@
 ---
-title: [Q6732] 参数化里的百分号：LIKE 模糊查询为什么变成 ValueError
+title: "[Q6732] 参数化里的百分号：LIKE 模糊查询为什么变成 ValueError"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

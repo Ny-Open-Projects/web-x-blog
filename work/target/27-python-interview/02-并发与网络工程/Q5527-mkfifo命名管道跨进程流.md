@@ -1,5 +1,5 @@
 ---
-title: [Q5527] mkfifo 命名管道：无亲缘进程间的流管道
+title: "[Q5527] mkfifo 命名管道：无亲缘进程间的流管道"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

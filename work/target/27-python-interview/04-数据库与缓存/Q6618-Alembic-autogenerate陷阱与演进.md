@@ -1,5 +1,5 @@
 ---
-title: [Q6618] Alembic autogenerate 的陷阱与演进
+title: "[Q6618] Alembic autogenerate 的陷阱与演进"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

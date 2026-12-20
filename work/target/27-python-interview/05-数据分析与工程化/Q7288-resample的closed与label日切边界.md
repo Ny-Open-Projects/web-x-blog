@@ -1,5 +1,5 @@
 ---
-title: [Q7288] resample 的 closed 与 label：日切边界为什么重复或漏计
+title: "[Q7288] resample 的 closed 与 label：日切边界为什么重复或漏计"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

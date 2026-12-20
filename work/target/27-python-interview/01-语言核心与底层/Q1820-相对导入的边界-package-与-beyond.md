@@ -1,5 +1,5 @@
 ---
-title: [Q1820] 相对导入的边界：__package__ 与 beyond top-level 解剖
+title: "[Q1820] 相对导入的边界：__package__ 与 beyond top-level 解剖"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

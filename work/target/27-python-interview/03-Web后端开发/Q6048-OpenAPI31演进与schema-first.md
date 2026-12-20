@@ -1,5 +1,5 @@
 ---
-title: [Q6048] OpenAPI 3.0→3.1 演进与 schema-first 工作流
+title: "[Q6048] OpenAPI 3.0→3.1 演进与 schema-first 工作流"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

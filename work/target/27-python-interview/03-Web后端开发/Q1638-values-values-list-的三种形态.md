@@ -1,5 +1,5 @@
 ---
-title: [Q1638] values/values_list 的三种形态
+title: "[Q1638] values/values_list 的三种形态"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

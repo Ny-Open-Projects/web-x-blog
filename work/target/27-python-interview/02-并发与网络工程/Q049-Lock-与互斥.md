@@ -1,5 +1,5 @@
 ---
-title: [Q049] Lock 与互斥
+title: "[Q049] Lock 与互斥"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

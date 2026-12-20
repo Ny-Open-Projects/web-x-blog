@@ -1,12 +1,12 @@
 ---
-title: [Q985] Stream pending 与死信： 可靠投递的最后一公里
+title: "[Q985] Stream pending 与死信：可靠投递的最后一公里"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q985 · Stream pending 与死信： 可靠投递的最后一公里
+### Q985 · Stream pending 与死信：可靠投递的最后一公里
 
 > 难度：★★★★ | 标签：Stream, 可靠性
 

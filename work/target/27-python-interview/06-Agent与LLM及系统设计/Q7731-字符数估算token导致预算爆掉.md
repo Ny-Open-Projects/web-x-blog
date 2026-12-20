@@ -1,5 +1,5 @@
 ---
-title: [Q7731] 用 len(text) 估 token：中文差 1.6 倍，预算在最后一块爆掉
+title: "[Q7731] 用 len(text) 估 token：中文差 1.6 倍，预算在最后一块爆掉"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

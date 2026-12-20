@@ -1,5 +1,5 @@
 ---
-title: [Q396] 日志轮转：RotatingFileHandler 与 TimedRotating
+title: "[Q396] 日志轮转：RotatingFileHandler 与 TimedRotating"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q396 · 日志轮转：RotatingFileHandler 与 TimedRotating
 
-> 难度：★★☆ | 标签：logging, 日志轮转， 运维
+> 难度：★★☆ | 标签：logging, 日志轮转，运维
 
 **问**：单文件日志无限增长会出什么问题？标准库怎么轮转？
 

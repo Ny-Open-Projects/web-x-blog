@@ -1,5 +1,5 @@
 ---
-title: [Q7216] read_csv 的 low_memory：同一列为什么一半是 int 一半是 str
+title: "[Q7216] read_csv 的 low_memory：同一列为什么一半是 int 一半是 str"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

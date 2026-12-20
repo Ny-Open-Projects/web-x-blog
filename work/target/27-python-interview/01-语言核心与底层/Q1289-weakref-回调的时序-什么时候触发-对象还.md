@@ -1,5 +1,5 @@
 ---
-title: [Q1289] weakref 回调的时序：什么时候触发、对象还算活着吗
+title: "[Q1289] weakref 回调的时序：什么时候触发、对象还算活着吗"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1289 · weakref 回调的时序：什么时候触发、对象还算活着吗
 
-> 难度：★★★★☆ | 标签：weakref, 终结， 时序
+> 难度：★★★★☆ | 标签：weakref, 终结，时序
 
 **问**：`weakref.ref(obj, callback)` 的回调什么时候跑？跑的时候 obj 还能访问吗？回调里抛异常会怎样？
 

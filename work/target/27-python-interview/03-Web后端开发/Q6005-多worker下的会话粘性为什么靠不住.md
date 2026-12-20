@@ -1,5 +1,5 @@
 ---
-title: [Q6005] SSE/WebSocket 多 worker 下的会话粘性为什么靠不住
+title: "[Q6005] SSE/WebSocket 多 worker 下的会话粘性为什么靠不住"
 date: 2026-11-18
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

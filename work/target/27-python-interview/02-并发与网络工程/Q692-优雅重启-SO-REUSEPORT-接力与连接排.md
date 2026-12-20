@@ -1,5 +1,5 @@
 ---
-title: [Q692] 优雅重启：SO_REUSEPORT 接力与连接排水
+title: "[Q692] 优雅重启：SO_REUSEPORT 接力与连接排水"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q692 · 优雅重启：SO_REUSEPORT 接力与连接排水
 
-> 难度：★★★★ | 标签：SO_REUSEPORT, 优雅重启， 零停机
+> 难度：★★★★ | 标签：SO_REUSEPORT, 优雅重启，零停机
 
 **问**：发新版怎么做到「不拒绝任何请求」？SO_REUSEPORT 方案的全流程是什么？
 

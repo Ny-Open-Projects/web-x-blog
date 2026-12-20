@@ -1,5 +1,5 @@
 ---
-title: [Q6103] fetchall 结果集内存账与流式游标
+title: "[Q6103] fetchall 结果集内存账与流式游标"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6103 · fetchall 结果集内存账与流式游标
 
-> 难度：★★★★☆ | 标签：容量规划， 游标， ORM
+> 难度：★★★★☆ | 标签：容量规划，游标， ORM
 
 **问**：导出 500 万行报表把 Web worker 内存打爆了，账怎么算？流式游标是银弹吗？
 

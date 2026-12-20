@@ -1,5 +1,5 @@
 ---
-title: [Q6125] RFC 9457 Problem Details：错误响应的演进
+title: "[Q6125] RFC 9457 Problem Details：错误响应的演进"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6125 · RFC 9457 Problem Details：错误响应的演进
 
-> 难度：★★★☆☆ | 标签：版本演进， 错误设计， API 规范
+> 难度：★★★☆☆ | 标签：版本演进，错误设计， API 规范
 
 **问**：「每个服务一套错误 JSON 结构」的痛点是什么？RFC 7807→9457 定义了哪些标准字段、解决了什么？`type` URI 该怎么设计、扩展字段放哪？Python 服务怎么落一套统一 problem+json？
 

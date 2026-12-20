@@ -1,5 +1,5 @@
 ---
-title: [Q6208] 前后端分离：SessionAuthentication 的隐式 CSRF 与 JWT 的取舍
+title: "[Q6208] 前后端分离：SessionAuthentication 的隐式 CSRF 与 JWT 的取舍"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -69,9 +69,9 @@ print("[4] Cookie 认证 GET 不校验 CSRF:",
 print("[5] JWT 放 Cookie 就等于回到 Session，必须加 CSRF")
 ```
 
-**追问一**：`SameSite=Lax` 能替代 CSRF token 吗？ 不能完全替代。`Lax` 会阻止大多数跨站 POST 携带 Cookie，但：a) 老浏览器不支持；b) 同站不同子域、开放重定向、GET 型副作用仍可能被利用；c) `SameSite=None` 的场景（跨域 SPA）直接失效。CSRF token 是「服务端可验证的一次性/随机值」，和 SameSite 是互补而非替代；高安全场景两者都要。
+**追问一**：`SameSite=Lax` 能替代 CSRF token 吗？不能完全替代。`Lax` 会阻止大多数跨站 POST 携带 Cookie，但：a) 老浏览器不支持；b) 同站不同子域、开放重定向、GET 型副作用仍可能被利用；c) `SameSite=None` 的场景（跨域 SPA）直接失效。CSRF token 是「服务端可验证的一次性/随机值」，和 SameSite 是互补而非替代；高安全场景两者都要。
 
-**追问二**：为什么 `Authorization` 头能躲过 CSRF？ 浏览器发起跨站请求时，HTML 表单/图片/脚本只能设置有限的头，不能自定义 `Authorization`；要带这个头必须用 `fetch`/XHR，并触发 CORS 预检，服务端不授权就发不出去。所以攻击者无法让受害者浏览器「自动」带上 Bearer token。代价是 token 存在 JS 可读的地方，XSS 一旦发生就失守，CSRF 和 XSS 是两个方向的风险，不能互相替代。
+**追问二**：为什么 `Authorization` 头能躲过 CSRF？浏览器发起跨站请求时，HTML 表单/图片/脚本只能设置有限的头，不能自定义 `Authorization`；要带这个头必须用 `fetch`/XHR，并触发 CORS 预检，服务端不授权就发不出去。所以攻击者无法让受害者浏览器「自动」带上 Bearer token。代价是 token 存在 JS 可读的地方，XSS 一旦发生就失守，CSRF 和 XSS 是两个方向的风险，不能互相替代。
 
 ## 背诵要点
 - CSRF 的本质是「浏览器自动带凭证」；Cookie 认证必须校验 CSRF，Header Bearer JWT 不需要。

@@ -1,5 +1,5 @@
 ---
-title: [Q065] 进程间通信：Pipe
+title: "[Q065] 进程间通信：Pipe"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

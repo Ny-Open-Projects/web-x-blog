@@ -1,5 +1,5 @@
 ---
-title: [Q7624] OpenAI Assistants API 弃用与 Responses API 迁移路线
+title: "[Q7624] OpenAI Assistants API 弃用与 Responses API 迁移路线"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

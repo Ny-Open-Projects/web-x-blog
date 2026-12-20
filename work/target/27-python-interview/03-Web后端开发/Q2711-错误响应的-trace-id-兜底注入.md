@@ -1,5 +1,5 @@
 ---
-title: [Q2711] 错误响应的 trace-id 兜底注入
+title: "[Q2711] 错误响应的 trace-id 兜底注入"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2711 · 错误响应的 trace-id 兜底注入
 
-> 难度：★★★☆ | 标签：可观测性， 错误处理， contextvars
+> 难度：★★★☆ | 标签：可观测性，错误处理， contextvars
 
 **问**：用户报障只发一张截图，怎么保证任何错误响应都能让他报出一个可查的编号？
 

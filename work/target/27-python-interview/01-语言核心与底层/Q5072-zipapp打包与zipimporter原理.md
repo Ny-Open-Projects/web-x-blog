@@ -1,5 +1,5 @@
 ---
-title: [Q5072] zipapp 打包与 zipimporter 的导入原理
+title: "[Q5072] zipapp 打包与 zipimporter 的导入原理"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5072 · zipapp 打包与 zipimporter 的导入原理
 
-> 难度：★★★☆ | 标签：原理深挖， 打包， zipimport, PEP441
+> 难度：★★★☆ | 标签：原理深挖，打包， zipimport, PEP441
 
 **问**：`python -m zipapp` 把一个目录打成一个 `.pyz` 就能直接跑，背后的导入机制是什么？zipapp 与冻结导入（frozen modules）、PEX/shiv 这类自解压方案的区别？什么场景下 zipimport 会成为性能瓶颈？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2157] JSON Merge Patch 的手写实现
+title: "[Q2157] JSON Merge Patch 的手写实现"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -65,6 +65,6 @@ print("要点: 对象递归合并、null 即删除、数组与标量整体替换
 ## 复盘追问
 
 - Merge Patch 怎么表达「把 tags 数组追加一个元素」？
-  提示： 表达不了，只能整体提交新数组，高并发下会丢并发写，这时要换 JSON Patch 或子资源端点
+  提示：表达不了，只能整体提交新数组，高并发下会丢并发写，这时要换 JSON Patch 或子资源端点
 - 为什么 null 不能表示「置空」？
   提示： RFC 7386 规定 null 只用于删除成员，想保留键并置 null 只能换哨兵值或改用 JSON Patch

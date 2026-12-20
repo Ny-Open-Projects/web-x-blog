@@ -1,5 +1,5 @@
 ---
-title: [Q258] Embedding 与相似度计算
+title: "[Q258] Embedding 与相似度计算"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

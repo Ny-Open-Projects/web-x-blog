@@ -1,5 +1,5 @@
 ---
-title: [Q974] 订阅 binlog 同步缓存： canal 模式
+title: "[Q974] 订阅 binlog 同步缓存： canal 模式"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

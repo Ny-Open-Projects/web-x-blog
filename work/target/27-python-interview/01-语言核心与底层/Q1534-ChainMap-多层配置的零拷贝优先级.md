@@ -1,5 +1,5 @@
 ---
-title: [Q1534] ChainMap:多层配置的零拷贝优先级
+title: "[Q1534] ChainMap:多层配置的零拷贝优先级"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

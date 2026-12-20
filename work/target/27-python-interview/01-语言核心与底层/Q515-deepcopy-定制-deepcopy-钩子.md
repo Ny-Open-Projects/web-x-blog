@@ -1,5 +1,5 @@
 ---
-title: [Q515] deepcopy 定制：__deepcopy__ 钩子
+title: "[Q515] deepcopy 定制：__deepcopy__ 钩子"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -50,7 +50,7 @@ if __name__ == "__main__":
 ## 背诵要点
 
 - `copy.deepcopy` 优先调用 `__deepcopy__(self, memo)` 钩子，否则走 `__reduce_ex__` 重建、再走通用反射；定制动机：跳过不可拷贝资源（连接、锁）、按业务语义定深浅边界、加速大对象。
-- memo 是 「id → 已拷贝对象」 登记表，职责有二：防循环引用、保持共享（两处引用同一对象拷贝后仍是同一个），DAG 语义。
+- memo 是 「id → 已拷贝对象」登记表，职责有二：防循环引用、保持共享（两处引用同一对象拷贝后仍是同一个），DAG 语义。
 - 自己的实现必须先 `memo[id(self)] = new` 再用 `copy.deepcopy(x, memo)` 传递 memo，否则环形结构栈溢出、共享对象被分裂成多份；优先级 `__deepcopy__ > __reduce_ex__ > 通用反射`。
 
 ## 复盘追问

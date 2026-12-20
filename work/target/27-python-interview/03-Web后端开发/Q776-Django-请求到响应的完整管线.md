@@ -1,5 +1,5 @@
 ---
-title: [Q776] Django 请求到响应的完整管线
+title: "[Q776] Django 请求到响应的完整管线"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

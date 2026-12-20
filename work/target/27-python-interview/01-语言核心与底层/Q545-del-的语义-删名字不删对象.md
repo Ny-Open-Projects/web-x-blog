@@ -1,5 +1,5 @@
 ---
-title: [Q545] del 的语义：删名字不删对象
+title: "[Q545] del 的语义：删名字不删对象"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

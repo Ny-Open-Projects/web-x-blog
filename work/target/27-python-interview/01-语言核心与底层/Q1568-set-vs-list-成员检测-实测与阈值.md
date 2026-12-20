@@ -1,5 +1,5 @@
 ---
-title: [Q1568] set vs list 成员检测：实测与阈值
+title: "[Q1568] set vs list 成员检测：实测与阈值"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -47,7 +47,7 @@ if __name__ == "__main__":
 ## 背诵要点
 - 成员检测复杂度：set/dict 平均 O(1)（哈希定位），list/tuple O(n) 线性扫描；实测 n 上千时 list 的 miss 慢 set 两三个数量级，n 小于 10 左右 list 反而更快，「小集合硬转 set」是负优化。
 - 工程纪律：set 构造是 O(n) 必须摊销，建一次查多次才赚，热循环里反复 set(data) 现造现查是最常见反模式；常量集合提为模块级 frozenset；dict.keys() 视图成员检测也是 O(1) 且支持集合运算。
-- 三种「in」不可互相推论：str 的 in 是子串搜索（近似 O(nm)），与容器成员检测是两套算法，「at」 in 「cat」 会误命中。
+- 三种「in」不可互相推论：str 的 in 是子串搜索（近似 O(nm)），与容器成员检测是两套算法，「at」 in 「cat」会误命中。
 
 ## 复盘追问
 - 循环体内反复建 set 为什么是反模式？（构造 O(n) 应提到循环外建一次；否则构造成本每轮都付）

@@ -1,5 +1,5 @@
 ---
-title: [Q5088] 异常隐式链 __context__ 误导排障的事故复盘
+title: "[Q5088] 异常隐式链 __context__ 误导排障的事故复盘"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

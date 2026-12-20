@@ -1,5 +1,5 @@
 ---
-title: [Q849] 优雅停机与 SIGTERM 的应用侧行为
+title: "[Q849] 优雅停机与 SIGTERM 的应用侧行为"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q849 · 优雅停机与 SIGTERM 的应用侧行为
 
-> 难度：★★★☆ | 标签：停机， 信号
+> 难度：★★★☆ | 标签：停机，信号
 
 **问**：容器收到 SIGTERM 后，uvicorn/Gunicorn 分别做什么？应用代码要配合什么？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7316] Python 3.12 内置 sum 的补偿求和升级与 fsum 的剩余分工
+title: "[Q7316] Python 3.12 内置 sum 的补偿求和升级与 fsum 的剩余分工"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

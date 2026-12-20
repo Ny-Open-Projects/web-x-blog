@@ -1,5 +1,5 @@
 ---
-title: [Q7274] 排行榜并列名次全乱了：numpy lexsort 的多键排序与稳定序
+title: "[Q7274] 排行榜并列名次全乱了：numpy lexsort 的多键排序与稳定序"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

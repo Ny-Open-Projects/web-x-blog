@@ -1,5 +1,5 @@
 ---
-title: [Q966] Redis 对象编码： ziplist / listpack / skiplist
+title: "[Q966] Redis 对象编码： ziplist / listpack / skiplist"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

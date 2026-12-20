@@ -1,5 +1,5 @@
 ---
-title: [Q491] Unicode 规范化：NFC/NFD 与相等性
+title: "[Q491] Unicode 规范化：NFC/NFD 与相等性"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

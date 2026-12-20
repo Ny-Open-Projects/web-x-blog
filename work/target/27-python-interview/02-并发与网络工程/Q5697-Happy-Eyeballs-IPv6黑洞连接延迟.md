@@ -1,5 +1,5 @@
 ---
-title: [Q5697] Happy Eyeballs：IPv6 黑洞让连接建立慢 5 秒
+title: "[Q5697] Happy Eyeballs：IPv6 黑洞让连接建立慢 5 秒"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -57,7 +57,7 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`happy_eyeballs_delay=None` 与不传有区别吗？ 没有，`None` 就是关闭（默认），走「串行尝试所有地址」。传 `0` 也不是「立刻并行」的魔法值，语义上要求正数延迟；实现里 `0` 会被当作「立即启动下一个」，可能变成对 DNS 结果的全量并发，反而放大握手风暴。工程上 `0.25` 是 RFC 8305 推荐的起点。
+**追问一**：`happy_eyeballs_delay=None` 与不传有区别吗？没有，`None` 就是关闭（默认），走「串行尝试所有地址」。传 `0` 也不是「立刻并行」的魔法值，语义上要求正数延迟；实现里 `0` 会被当作「立即启动下一个」，可能变成对 DNS 结果的全量并发，反而放大握手风暴。工程上 `0.25` 是 RFC 8305 推荐的起点。
 
 **追问二**：为什么 `curl` 快、Python 慢？ `curl` 默认启用 Happy Eyeballs（`--happy-eyeballs-timeout-ms` 默认 200ms），而 `asyncio.open_connection` 默认关闭，Go 的 `net.Dialer` 也是默认开启（300ms）。这不是 Python 「性能差」，而是默认策略不同：标准库选择保守（不额外建连），把选择权交给应用。跨语言对比连接延迟时，先确认双方的 Eyeballs 配置，否则会得出错误结论。
 

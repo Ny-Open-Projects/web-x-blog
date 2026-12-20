@@ -1,5 +1,5 @@
 ---
-title: [Q492] 编码实战：BOM 与 utf-8-sig
+title: "[Q492] 编码实战：BOM 与 utf-8-sig"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

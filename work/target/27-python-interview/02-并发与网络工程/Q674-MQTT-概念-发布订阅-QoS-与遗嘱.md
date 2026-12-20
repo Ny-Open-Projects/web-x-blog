@@ -1,5 +1,5 @@
 ---
-title: [Q674] MQTT 概念：发布订阅、QoS 与遗嘱
+title: "[Q674] MQTT 概念：发布订阅、QoS 与遗嘱"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q534] NaN 的传染性：比较与容器行为
+title: "[Q534] NaN 的传染性：比较与容器行为"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

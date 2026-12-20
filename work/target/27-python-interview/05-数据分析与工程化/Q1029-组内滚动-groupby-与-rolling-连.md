@@ -1,5 +1,5 @@
 ---
-title: [Q1029] 组内滚动 groupby 与 rolling 连用
+title: "[Q1029] 组内滚动 groupby 与 rolling 连用"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -44,8 +44,8 @@ else:
 ```
 
 **追问**：
-- 追问 1:transform 里能直接写 `s.rolling(7).mean()` 吗？ 能，lambda 拿到的是每组独立 Series,滚动在组内完成。
-- 追问 2:组内时间窗呢？ 需要把时间设为索引后 `groupby(键).resample("7D")`,或组内 rolling("7D") 要求每组都是 DatetimeIndex,一般先 set_index 再分组。
+- 追问 1:transform 里能直接写 `s.rolling(7).mean()` 吗？能，lambda 拿到的是每组独立 Series,滚动在组内完成。
+- 追问 2:组内时间窗呢？需要把时间设为索引后 `groupby(键).resample("7D")`,或组内 rolling("7D") 要求每组都是 DatetimeIndex,一般先 set_index 再分组。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2405] 跨线程唤醒事件循环：call_soon_threadsafe
+title: "[Q2405] 跨线程唤醒事件循环：call_soon_threadsafe"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

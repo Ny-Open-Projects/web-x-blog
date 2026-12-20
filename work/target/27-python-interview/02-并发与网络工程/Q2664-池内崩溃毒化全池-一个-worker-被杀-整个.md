@@ -1,5 +1,5 @@
 ---
-title: [Q2664] 池内崩溃毒化全池：一个 worker 被杀，整个池进入残局
+title: "[Q2664] 池内崩溃毒化全池：一个 worker 被杀，整个池进入残局"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

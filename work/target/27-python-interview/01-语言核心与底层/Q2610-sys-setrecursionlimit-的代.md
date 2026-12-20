@@ -1,5 +1,5 @@
 ---
-title: [Q2610] sys.setrecursionlimit 的代价：C 栈、线程栈与段错误
+title: "[Q2610] sys.setrecursionlimit 的代价：C 栈、线程栈与段错误"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2610 · sys.setrecursionlimit 的代价：C 栈、线程栈与段错误
 
-> 难度：★★★★☆ | 标签：递归， 递归限制， 线程栈
+> 难度：★★★★☆ | 标签：递归，递归限制，线程栈
 
 **问**：递归太深报 RecursionError,调高 `sys.setrecursionlimit` 不就行了？它有什么代价？
 

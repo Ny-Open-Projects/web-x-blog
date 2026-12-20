@@ -1,5 +1,5 @@
 ---
-title: [Q5213] traceback 对象操纵：tb_next 裁剪、__traceback__ 改写与脱敏格式化
+title: "[Q5213] traceback 对象操纵：tb_next 裁剪、__traceback__ 改写与脱敏格式化"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -68,7 +68,7 @@ for line in exc.format():
 
 **追问一**：`raise e`、`raise e.with_traceback(tb)`、裸 `raise` 三者在 tb 链上分别发生什么？ `raise e` 在 except 块外重新抛出，`e.__traceback__` 会**追加**当前抛出点为新链头（链越来越长，这正是重复 raise 导致回溯膨胀的原因）；`with_traceback(tb)` 显式指定链，抛出后仍可能再追加当前帧；裸 `raise` 传播的是**同一个异常对象与同一条 tb 链**，不追加帧（语义见 Q2081）。所以「裁剪后重抛」要用 `with_traceback` + `from None` 抑制 context 链，否则旧的完整回溯还挂在 `__context__` 上，脱敏白做。
 
-**追问二**：为什么格式化脱敏要走 StackSummary 而不是对 format 字符串做正则替换？ 字符串替换是最后一道没有结构信息的防线：源码行里路径、IP、token 混在同一行文本，正则误杀/漏杀都不可控；StackSummary 保留了结构化字段（`filename`/`name`/`line`/`locals`），可以按帧名白名单裁帧、按文件路径分级、按行内容策略替换，还能把 `locals` 整层剔除（locals 里最常见的敏感泄漏点是函数局部变量）。工程上固定三层：结构化过滤（帧级）→ 行级替换（规则表）→ 兜底正则（最后防线），每层都可单测。
+**追问二**：为什么格式化脱敏要走 StackSummary 而不是对 format 字符串做正则替换？字符串替换是最后一道没有结构信息的防线：源码行里路径、IP、token 混在同一行文本，正则误杀/漏杀都不可控；StackSummary 保留了结构化字段（`filename`/`name`/`line`/`locals`），可以按帧名白名单裁帧、按文件路径分级、按行内容策略替换，还能把 `locals` 整层剔除（locals 里最常见的敏感泄漏点是函数局部变量）。工程上固定三层：结构化过滤（帧级）→ 行级替换（规则表）→ 兜底正则（最后防线），每层都可单测。
 
 ## 背诵要点
 - `__traceback__` 是单向链表：链头是最外层（捕获处），`tb_frame`/`tb_lineno`/`tb_next` 三件套，`tb_next` 向内指向 raise 点，可写可裁。

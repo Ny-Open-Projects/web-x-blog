@@ -1,5 +1,5 @@
 ---
-title: [Q5189] lru_cache 装饰实例方法：self 进键导致对象永不释放
+title: "[Q5189] lru_cache 装饰实例方法：self 进键导致对象永不释放"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -72,9 +72,9 @@ print("[3] cache_clear 后条目:", User.profile.cache_info().currsize)
 print("[4] 命中率统计是全局的:", User.profile.cache_info())
 ```
 
-**追问一**：为什么 `@cached_property` 没有这个问题？ 它把结果写进实例自己的 `__dict__`（或 `__slots__` 指定的槽），生命周期与实例完全一致，不做任何全局注册，也不会因为缓存而阻止回收。代价是「失效」要靠 `del obj.__dict__["name"]` 或重新赋值，没有统一的 `cache_clear()`。
+**追问一**：为什么 `@cached_property` 没有这个问题？它把结果写进实例自己的 `__dict__`（或 `__slots__` 指定的槽），生命周期与实例完全一致，不做任何全局注册，也不会因为缓存而阻止回收。代价是「失效」要靠 `del obj.__dict__["name"]` 或重新赋值，没有统一的 `cache_clear()`。
 
-**追问二**：多线程下 lru_cache 会重复计算吗？ 命中/未命中的字典操作是加锁的，但锁不覆盖你的函数体：两个线程同时未命中同一个 key 时，函数会被执行两次，只是最后写入一条。要「只算一次」得自己在外面加 single-flight 锁（按 key 的 `threading.Lock`）或用 `functools.cache` + 幂等函数。
+**追问二**：多线程下 lru_cache 会重复计算吗？命中/未命中的字典操作是加锁的，但锁不覆盖你的函数体：两个线程同时未命中同一个 key 时，函数会被执行两次，只是最后写入一条。要「只算一次」得自己在外面加 single-flight 锁（按 key 的 `threading.Lock`）或用 `functools.cache` + 幂等函数。
 
 ## 背诵要点
 - 方法级 `@lru_cache` 的键含 `self`（强引用），条目未清就永不回收；缓存挂在类上，`cache_clear()`/`cache_info()` 是全局的。

@@ -1,5 +1,5 @@
 ---
-title: [Q5225] raise 的类型约束与异常基类设计
+title: "[Q5225] raise 的类型约束与异常基类设计"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -75,9 +75,9 @@ except KeyboardInterrupt:
     print("    KeyboardInterrupt 必须显式捕获, 交给优雅停机逻辑")
 ```
 
-**追问一**：为什么 `KeyboardInterrupt`/`SystemExit` 继承 BaseException 而不是 Exception？ 因为它们是**控制流**不是错误：Ctrl-C 和 `sys.exit()` 必须能穿透所有业务层的 `except Exception` 兜底直达解释器/框架顶层，否则「任何一层随手 except Exception」都会让优雅停机失效、进程杀不掉。这是刻意的设计约束：兜底块只接「错误」，不接「停机意图」。要接停机信号时显式 `except KeyboardInterrupt` 并转交优雅停机流程（Q2149/Q849）。反过来，如果业务异常继承 BaseException，同样会穿透框架的兜底与日志，这正是「自定义异常必须继承 Exception」的根因。
+**追问一**：为什么 `KeyboardInterrupt`/`SystemExit` 继承 BaseException 而不是 Exception？因为它们是**控制流**不是错误：Ctrl-C 和 `sys.exit()` 必须能穿透所有业务层的 `except Exception` 兜底直达解释器/框架顶层，否则「任何一层随手 except Exception」都会让优雅停机失效、进程杀不掉。这是刻意的设计约束：兜底块只接「错误」，不接「停机意图」。要接停机信号时显式 `except KeyboardInterrupt` 并转交优雅停机流程（Q2149/Q849）。反过来，如果业务异常继承 BaseException，同样会穿透框架的兜底与日志，这正是「自定义异常必须继承 Exception」的根因。
 
-**追问二**：`raise SomeError`（抛类）与 `raise SomeError("msg")`（抛实例）该统一成哪种？ 团队约定统一**抛实例**。抛类依赖「零参可实例化」的隐式前提，一旦基类构造器加了必选参数（比如消息），所有历史代码里的裸 `raise SomeError` 全部在 raise 点改抛 TypeError，而且这个 TypeError 遮蔽了真实异常路径。基类设计时把 message 设为可缺省可以兼容旧代码，但这是「被迫兼容」不是「设计意图」。lint 规则（如 `raise` 后必须是实例）能在 CI 层挡住这类漂移。
+**追问二**：`raise SomeError`（抛类）与 `raise SomeError("msg")`（抛实例）该统一成哪种？团队约定统一**抛实例**。抛类依赖「零参可实例化」的隐式前提，一旦基类构造器加了必选参数（比如消息），所有历史代码里的裸 `raise SomeError` 全部在 raise 点改抛 TypeError，而且这个 TypeError 遮蔽了真实异常路径。基类设计时把 message 设为可缺省可以兼容旧代码，但这是「被迫兼容」不是「设计意图」。lint 规则（如 `raise` 后必须是实例）能在 CI 层挡住这类漂移。
 
 ## 背诵要点
 - raise 只接受 BaseException 子类（类=零参实例化再抛），其余 TypeError 且会遮蔽真实异常。

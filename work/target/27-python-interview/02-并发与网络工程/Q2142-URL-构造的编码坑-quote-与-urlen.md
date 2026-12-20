@@ -1,5 +1,5 @@
 ---
-title: [Q2142] URL 构造的编码坑：quote 与 urlencode 的边界
+title: "[Q2142] URL 构造的编码坑：quote 与 urlencode 的边界"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

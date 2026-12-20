@@ -1,5 +1,5 @@
 ---
-title: [Q5115] hashlib 摘要算法吞吐成本账
+title: "[Q5115] hashlib 摘要算法吞吐成本账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

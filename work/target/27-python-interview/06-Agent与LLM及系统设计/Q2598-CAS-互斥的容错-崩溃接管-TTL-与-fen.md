@@ -1,5 +1,5 @@
 ---
-title: [Q2598] CAS 互斥的容错：崩溃接管 TTL 与 fencing 挡旧主
+title: "[Q2598] CAS 互斥的容错：崩溃接管 TTL 与 fencing 挡旧主"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2598 · CAS 互斥的容错：崩溃接管 TTL 与 fencing 挡旧主
 
-> 难度：★★★☆ | 标签：分布式， 锁， 容错
+> 难度：★★★☆ | 标签：分布式，锁，容错
 
 **问**：持有者拿到锁就崩溃了，锁怎么解？它醒来后又写了一条数据怎么办？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2654] Condition.wait_for 超时等待：醒来必查谓词，超时也要拿证据
+title: "[Q2654] Condition.wait_for 超时等待：醒来必查谓词，超时也要拿证据"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2654 · Condition.wait_for 超时等待：醒来必查谓词，超时也要拿证据
 
-> 难度：★★ | 标签：Condition, 超时等待， 谓词
+> 难度：★★ | 标签：Condition, 超时等待，谓词
 
 **问**：Condition.wait() 挂起等条件，条件一直不来怎么办？超时之后能直接当条件不成立吗？
 

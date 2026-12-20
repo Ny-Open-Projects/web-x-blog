@@ -1,5 +1,5 @@
 ---
-title: [Q1012] pub/sub 与 stream 的选择
+title: "[Q1012] pub/sub 与 stream 的选择"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

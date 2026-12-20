@@ -1,5 +1,5 @@
 ---
-title: [Q2362] walrus 的循环用法：边读边判
+title: "[Q2362] walrus 的循环用法：边读边判"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

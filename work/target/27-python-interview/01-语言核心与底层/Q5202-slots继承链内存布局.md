@@ -1,5 +1,5 @@
 ---
-title: [Q5202] __slots__ 的继承陷阱：子类不加 slots 等于白省
+title: "[Q5202] __slots__ 的继承陷阱：子类不加 slots 等于白省"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -80,9 +80,9 @@ class D(A, EmptyMixin):        # 空 slots 的 mixin 不参与布局冲突
 print("[5] 空 slots mixin 可组合:", D().a if hasattr(D(), "a") else "未赋值")
 ```
 
-**追问一**：为什么加了 `__slots__` 反而更慢？ 槽访问走的是类上的 member descriptor，理论上是偏移直取，应该更快；但一旦涉及 `getattr` 动态名、`hasattr` 探测、`vars()`、序列化框架反射，slots 类没有 `__dict__`，框架会退化成异常探测或 `getattr` 循环，整体反而慢。另外每个槽 descriptor 常驻类对象，类多、实例少时内存账要反着算。
+**追问一**：为什么加了 `__slots__` 反而更慢？槽访问走的是类上的 member descriptor，理论上是偏移直取，应该更快；但一旦涉及 `getattr` 动态名、`hasattr` 探测、`vars()`、序列化框架反射，slots 类没有 `__dict__`，框架会退化成异常探测或 `getattr` 循环，整体反而慢。另外每个槽 descriptor 常驻类对象，类多、实例少时内存账要反着算。
 
-**追问二**：`__slots__` 里的名字和类变量同名会怎样？ 类体里同时写 `x = 1` 和 `__slots__ = ("x",)` 会直接 `ValueError: 'x' in __slots__ conflicts with class variable`，因为槽要在类上创建同名 descriptor。需要默认值时用 `__init__` 赋值，或把默认值放到父类方法/`__new__` 里；dataclass 的 `field(default=...)` 与 `slots=True` 会由 dataclass 机制处理，不要手写混用。
+**追问二**：`__slots__` 里的名字和类变量同名会怎样？类体里同时写 `x = 1` 和 `__slots__ = ("x",)` 会直接 `ValueError: 'x' in __slots__ conflicts with class variable`，因为槽要在类上创建同名 descriptor。需要默认值时用 `__init__` 赋值，或把默认值放到父类方法/`__new__` 里；dataclass 的 `field(default=...)` 与 `slots=True` 会由 dataclass 机制处理，不要手写混用。
 
 ## 背诵要点
 - `__slots__` 不继承「禁止 dict」；继承链每层都要显式声明，子类漏写就重新获得 `__dict__`。

@@ -1,5 +1,5 @@
 ---
-title: [Q1551] partialmethod:类体内的模板方法
+title: "[Q1551] partialmethod:类体内的模板方法"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

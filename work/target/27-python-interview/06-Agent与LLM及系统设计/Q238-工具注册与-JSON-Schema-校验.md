@@ -1,5 +1,5 @@
 ---
-title: [Q238] 工具注册与 JSON Schema 校验
+title: "[Q238] 工具注册与 JSON Schema 校验"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6745] 批量 INSERT ... RETURNING 的行顺序不保证，zip 回填全错位
+title: "[Q6745] 批量 INSERT ... RETURNING 的行顺序不保证，zip 回填全错位"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -91,7 +91,7 @@ if __name__ == "__main__":
 
 **追问二**：SQLAlchemy 2.0 的 `insertmanyvalues` 是怎么解决这个问题的？为什么还有开关？
 
-→ 解析：它在批量 INSERT 的 `RETURNING` 里额外插入一个 sentinel 列（默认是主键或显式指定的列），返回值里带上 sentinel，ORM 再按 sentinel 把结果映射回参数顺序；如果方言不支持「RETURNING 多列」或行数超过批次上限，就自动退化成多条语句。`sort_by_parameter_order=True` 是在「必须严格按参数顺序」时强制启用这套机制，代价是 SQL 更宽、可能禁用某些批量优化。理解这一点就不会在原生 SQL 里手写 `zip` ， 框架已经用 sentinel 把坑填了，自己写等于把坑挖回来。
+→ 解析：它在批量 INSERT 的 `RETURNING` 里额外插入一个 sentinel 列（默认是主键或显式指定的列），返回值里带上 sentinel，ORM 再按 sentinel 把结果映射回参数顺序；如果方言不支持「RETURNING 多列」或行数超过批次上限，就自动退化成多条语句。`sort_by_parameter_order=True` 是在「必须严格按参数顺序」时强制启用这套机制，代价是 SQL 更宽、可能禁用某些批量优化。理解这一点就不会在原生 SQL 里手写 `zip` ，框架已经用 sentinel 把坑填了，自己写等于把坑挖回来。
 
 ## 背诵要点
 - SQL 标准与 PG 文档都不保证 `RETURNING` 的行顺序与 `VALUES` 输入顺序一致；分区路由、并行插入、BEFORE 触发器改写都会打乱返回顺序，裸 `zip` 回填会静默错位（比例可达千分之几）且不报错。

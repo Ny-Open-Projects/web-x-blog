@@ -1,5 +1,5 @@
 ---
-title: [Q5724] CLOSE_WAIT 堆积：应用侧不关闭的定位与防线
+title: "[Q5724] CLOSE_WAIT 堆积：应用侧不关闭的定位与防线"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -58,7 +58,7 @@ print("    规则: recv 返回 b'' 就 close; 异常路径 finally close; CLOSE_
 srv.close()
 ```
 
-**追问一**：CLOSE_WAIT 和半关闭（shutdown 写端）是什么关系？ 两者是同一状态机的不同分支：对端 `shutdown(SHUT_WR)`（Q664 的半关闭语义）也向本端发 FIN，本端同样进入 CLOSE_WAIT，但此时本端**仍可继续发送数据**（半关闭是有意设计）；而 close 触发的 FIN 通常意味着对端不再需要响应。应用层要区分这两种 FIN 的意图：协议里应有「结束请求但保留响应流」的显式信号（如 HTTP 的 Connection 头、消息协议的 finish 帧），否则一律按「对端已走」处理，用 shutdown 做半关闭通信的协议必须自带区分机制，否则 EOF 分支无法安全地收尾。
+**追问一**：CLOSE_WAIT 和半关闭（shutdown 写端）是什么关系？两者是同一状态机的不同分支：对端 `shutdown(SHUT_WR)`（Q664 的半关闭语义）也向本端发 FIN，本端同样进入 CLOSE_WAIT，但此时本端**仍可继续发送数据**（半关闭是有意设计）；而 close 触发的 FIN 通常意味着对端不再需要响应。应用层要区分这两种 FIN 的意图：协议里应有「结束请求但保留响应流」的显式信号（如 HTTP 的 Connection 头、消息协议的 finish 帧），否则一律按「对端已走」处理，用 shutdown 做半关闭通信的协议必须自带区分机制，否则 EOF 分支无法安全地收尾。
 
 **追问二**：为什么 CLOSE_WAIT 堆积「调内核参数没用」？ CLOSE_WAIT 的持有者是**进程**：fd 一直开着，内核无权（也不该）替应用关闭，协议上本端还可能要发数据，内核单方面断开违反 TCP 语义。可调的都是主动关闭侧的状态（TIME_WAIT 超时、端口范围），被动侧的 CLOSE_WAIT 只能靠应用 close 推进状态机。这也决定了监控语义的差异：TIME_WAIT 堆积是**容量问题**（调参数/加端口/连接复用），CLOSE_WAIT 堆积是**代码问题**（修 EOF 处理），把后者当容量问题调参数是复盘里最典型的误判。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q047] 守护线程 daemon 的行为
+title: "[Q047] 守护线程 daemon 的行为"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

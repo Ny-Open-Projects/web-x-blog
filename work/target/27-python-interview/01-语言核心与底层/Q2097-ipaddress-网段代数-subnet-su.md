@@ -1,5 +1,5 @@
 ---
-title: [Q2097] ipaddress 网段代数：subnet、supernet 与排除
+title: "[Q2097] ipaddress 网段代数：subnet、supernet 与排除"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2097 · ipaddress 网段代数：subnet、supernet 与排除
 
-> 难度：★★★☆☆ | 标签：ipaddress, 网段运算， 运维
+> 难度：★★★☆☆ | 标签：ipaddress, 网段运算，运维
 
 **问**：ipaddress 模块怎么做网段切分、上卷合并和「挖洞排除」？主机位被置位的网段怎么处理？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6076] ASGI 中间件链的每请求摊销成本
+title: "[Q6076] ASGI 中间件链的每请求摊销成本"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

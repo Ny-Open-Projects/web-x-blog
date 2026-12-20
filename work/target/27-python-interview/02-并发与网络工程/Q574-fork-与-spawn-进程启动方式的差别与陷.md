@@ -1,5 +1,5 @@
 ---
-title: [Q574] fork 与 spawn:进程启动方式的差别与陷阱
+title: "[Q574] fork 与 spawn:进程启动方式的差别与陷阱"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

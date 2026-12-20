@@ -1,5 +1,5 @@
 ---
-title: [Q7033] dtype 漂移事故复盘：join 之后金额列悄悄变成 float64
+title: "[Q7033] dtype 漂移事故复盘：join 之后金额列悄悄变成 float64"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

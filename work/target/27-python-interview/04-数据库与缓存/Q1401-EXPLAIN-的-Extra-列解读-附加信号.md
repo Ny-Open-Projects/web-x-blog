@@ -1,12 +1,12 @@
 ---
-title: [Q1401] EXPLAIN 的 Extra 列解读： 附加信号全谱
+title: "[Q1401] EXPLAIN 的 Extra 列解读：附加信号全谱"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1401 · EXPLAIN 的 Extra 列解读： 附加信号全谱
+### Q1401 · EXPLAIN 的 Extra 列解读：附加信号全谱
 
 > 难度：★★★☆ | 标签：EXPLAIN, 调优
 

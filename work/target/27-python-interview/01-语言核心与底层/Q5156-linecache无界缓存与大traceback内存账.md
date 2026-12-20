@@ -1,5 +1,5 @@
 ---
-title: [Q5156] linecache 无界缓存与大 traceback 内存账
+title: "[Q5156] linecache 无界缓存与大 traceback 内存账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

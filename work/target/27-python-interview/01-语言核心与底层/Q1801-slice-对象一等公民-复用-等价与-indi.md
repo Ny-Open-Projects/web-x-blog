@@ -1,5 +1,5 @@
 ---
-title: [Q1801] slice 对象一等公民：复用、等价与 indices 求界
+title: "[Q1801] slice 对象一等公民：复用、等价与 indices 求界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1801 · slice 对象一等公民：复用、等价与 indices 求界
 
-> 难度：★★★☆☆ | 标签：切片， 序列， API 设计
+> 难度：★★★☆☆ | 标签：切片，序列， API 设计
 
 **问**：slice 不只是语法糖，作为对象它有哪些独立用法？
 

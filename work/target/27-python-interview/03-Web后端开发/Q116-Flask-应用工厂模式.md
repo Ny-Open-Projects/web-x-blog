@@ -1,5 +1,5 @@
 ---
-title: [Q116] Flask 应用工厂模式
+title: "[Q116] Flask 应用工厂模式"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

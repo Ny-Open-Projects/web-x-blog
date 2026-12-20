@@ -1,5 +1,5 @@
 ---
-title: [Q7235] downcast 到 int8 静默回绕：200 变成 -56，报表金额出现负值
+title: "[Q7235] downcast 到 int8 静默回绕：200 变成 -56，报表金额出现负值"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

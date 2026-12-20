@@ -1,5 +1,5 @@
 ---
-title: [Q2376] print 调试的表格化
+title: "[Q2376] print 调试的表格化"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2376 · print 调试的表格化
 
-> 难度：★★☆☆☆ | 标签：print 调试， 可读性， debug
+> 难度：★★☆☆☆ | 标签：print 调试，可读性， debug
 
 **问**：不用调试器，纯 print 调试怎么打出「能看」的信息？
 

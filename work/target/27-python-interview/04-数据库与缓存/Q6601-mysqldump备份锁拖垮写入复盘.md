@@ -1,5 +1,5 @@
 ---
-title: [Q6601] mysqldump 单事务备份拖垮写入事故复盘
+title: "[Q6601] mysqldump 单事务备份拖垮写入事故复盘"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

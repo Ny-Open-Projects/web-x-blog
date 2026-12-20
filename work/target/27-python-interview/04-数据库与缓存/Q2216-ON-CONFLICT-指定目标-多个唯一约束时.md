@@ -1,12 +1,12 @@
 ---
-title: [Q2216] ON CONFLICT 指定目标： 多个唯一约束时命中谁
+title: "[Q2216] ON CONFLICT 指定目标：多个唯一约束时命中谁"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q2216 · ON CONFLICT 指定目标： 多个唯一约束时命中谁
+### Q2216 · ON CONFLICT 指定目标：多个唯一约束时命中谁
 
 > 难度：★★★☆ | 标签：SQL, upsert
 
@@ -42,8 +42,8 @@ print("不带目标 DO UPDATE     :", c.execute("SELECT * FROM kv").fetchall())
 ```
 
 **追问**：
-- DO UPDATE 里怎么引用旧值？ 表名直引旧值，excluded.前缀引待插入值，如 SET n = kv.n + excluded.n 做累加。
-- DO UPDATE 会触发外键动作吗？ 会把它当普通 UPDATE 对待，子表带 CASCADE 时可能意外放大，热路径 upsert 要确认无级联悬挂。
+- DO UPDATE 里怎么引用旧值？表名直引旧值，excluded.前缀引待插入值，如 SET n = kv.n + excluded.n 做累加。
+- DO UPDATE 会触发外键动作吗？会把它当普通 UPDATE 对待，子表带 CASCADE 时可能意外放大，热路径 upsert 要确认无级联悬挂。
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6784] VACUUM FULL 锁了四小时：PG 空间回收的在线重组选型
+title: "[Q6784] VACUUM FULL 锁了四小时：PG 空间回收的在线重组选型"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

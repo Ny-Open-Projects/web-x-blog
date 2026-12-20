@@ -1,5 +1,5 @@
 ---
-title: [Q2349] removeprefix 与 removesuffix:3.9 的前后缀新解
+title: "[Q2349] removeprefix 与 removesuffix:3.9 的前后缀新解"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

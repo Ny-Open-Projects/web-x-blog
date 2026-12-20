@@ -1,12 +1,12 @@
 ---
-title: [Q5553] fd 上限与 「Too many open files」 的容量规划
+title: "[Q5553] fd 上限与 「Too many open files」的容量规划"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q5553 · fd 上限与 「Too many open files」 的容量规划
+### Q5553 · fd 上限与 「Too many open files」的容量规划
 
 > 难度：★★★ | 标签：RLIMIT_NOFILE, fd 泄漏， socket, 容量规划
 

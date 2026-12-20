@@ -1,5 +1,5 @@
 ---
-title: [Q6087] API 风格代际演进：REST → GraphQL → gRPC 的选型成本账
+title: "[Q6087] API 风格代际演进：REST → GraphQL → gRPC 的选型成本账"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

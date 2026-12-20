@@ -1,5 +1,5 @@
 ---
-title: [Q203] 项目结构：src 布局 vs 平铺布局
+title: "[Q203] 项目结构：src 布局 vs 平铺布局"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

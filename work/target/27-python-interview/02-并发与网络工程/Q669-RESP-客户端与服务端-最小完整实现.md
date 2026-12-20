@@ -1,5 +1,5 @@
 ---
-title: [Q669] RESP 客户端与服务端：最小完整实现
+title: "[Q669] RESP 客户端与服务端：最小完整实现"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

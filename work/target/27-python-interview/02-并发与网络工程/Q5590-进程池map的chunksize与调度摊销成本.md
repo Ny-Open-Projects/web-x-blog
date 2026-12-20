@@ -1,5 +1,5 @@
 ---
-title: [Q5590] 进程池 map 的 chunksize 与调度摊销成本
+title: "[Q5590] 进程池 map 的 chunksize 与调度摊销成本"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -13,7 +13,7 @@ type: 面试题
 **问**：`Pool.map` 默认把任务切成大块（chunksize），为什么默认策略反而在某些场景是错的？chunksize 怎么算？负载不均的任务（有的 1ms 有的 500ms）该怎么分块？
 
 **答**：
-- **结论**：`multiprocessing.Pool.map(func, iterable, chunksize=None)` 的默认 chunksize ≈ `ceil(len/ (4*workers))`，目的是摊薄 IPC：每个任务一次 pickle 往返（任务发过去 + 结果发回来），任务越小 IPC 占比越高。成本公式：总时间 ≈ max(计算总和/worker 数， 单 chunk 耗时) + chunk 数 × 单次 IPC 延迟。**chunksize 的错误面**：① 任务均匀且极小 → 默认合适；② 任务耗时不均 → 大块导致最后只剩慢任务在跑，其他 worker 空转（尾部拖尾）；③ len 未知（生成器）→ `imap` 默认 chunksize=1，逐条调度，小任务时 IPC 打满。启发式：均匀小任务 chunksize ≈ ceil(N/(4W))；不均任务取**小 chunk + imap 无序收结果**（`imap_unordered`），让慢任务不阻塞快结果的消费。
+- **结论**：`multiprocessing.Pool.map(func, iterable, chunksize=None)` 的默认 chunksize ≈ `ceil(len/ (4*workers))`，目的是摊薄 IPC：每个任务一次 pickle 往返（任务发过去 + 结果发回来），任务越小 IPC 占比越高。成本公式：总时间 ≈ max(计算总和/worker 数，单 chunk 耗时) + chunk 数 × 单次 IPC 延迟。**chunksize 的错误面**：① 任务均匀且极小 → 默认合适；② 任务耗时不均 → 大块导致最后只剩慢任务在跑，其他 worker 空转（尾部拖尾）；③ len 未知（生成器）→ `imap` 默认 chunksize=1，逐条调度，小任务时 IPC 打满。启发式：均匀小任务 chunksize ≈ ceil(N/(4W))；不均任务取**小 chunk + imap 无序收结果**（`imap_unordered`），让慢任务不阻塞快结果的消费。
 - **取舍**：chunk 过大问题 = 尾部拖尾 + 结果只能整块取（内存峰值 = chunk 结果集）；chunk 过小问题 = IPC 往返 × N + pickling 开销主导。折中是「分块大小 ≈ 单块耗时 10-100ms」。concurrent.futures 的 `ProcessPoolExecutor.map` 没有 chunksize 参数（每任务一次 IPC），大批量均匀小任务反而不如 `Pool.map` 显式分块；要控制粒度只能自己把任务打包成批次提交。
 - **实战**：调优步骤：1）测单任务耗时分布（P50/P99）；2）P99/P50 > 10 → 不均负载，用小 chunk + imap_unordered；3）均匀任务用默认并核对 chunk 数 = ceil(N/chunksize) 与 worker 数的乘余关系；4）观察 worker 利用率曲线（psutil/py-spy），尾部平台期就是 chunk 过大的信号。
 

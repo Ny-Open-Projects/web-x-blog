@@ -1,5 +1,5 @@
 ---
-title: [Q1346] 条件请求：If-None-Match 的完整解析
+title: "[Q1346] 条件请求：If-None-Match 的完整解析"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1346 · 条件请求：If-None-Match 的完整解析
 
-> 难度：★★★ | 标签：HTTP 缓存， 接口设计
+> 难度：★★★ | 标签：HTTP 缓存，接口设计
 
 **问**：除了最简单的单 ETag 比对，If-None-Match 还有哪些合法形态？中间件里怎么把解析做对？
 

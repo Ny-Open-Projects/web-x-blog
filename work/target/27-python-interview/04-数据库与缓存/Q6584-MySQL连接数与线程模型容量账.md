@@ -1,5 +1,5 @@
 ---
-title: [Q6584] MySQL 连接数与线程模型容量账
+title: "[Q6584] MySQL 连接数与线程模型容量账"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -15,7 +15,7 @@ type: 面试题
 **答**：
 - **结论**：MySQL 默认是 thread-per-connection：每个连接一个线程，5000 连接 = 5000 个活跃线程的调度与内存开销（每线程栈约 256KB-1MB，加上排序缓冲等会话内存，峰值内存可以多出数 GB）。更关键的是活跃事务/查询串行争抢 InnoDB 锁与 CPU 核：连接数远超 CPU 核 × 2-4 时，吞吐不升反降（上下文切换 + 锁等待排队）。经验公式：`DB 实际需要连接数 ≈ CPU 核数 × 2~4(按 IO 等待比例上调)`，应用侧把 10 台机器 × 每台池 200 = 2000 连接全压到一台 8 核主库，本身就是容量账算错了对象，该算的是「主库能承载的活跃并发」，不是「应用机器数 × 池上限」。
 - **取舍**：三条路：① 收敛应用侧池上限（如每实例 20-50，用 Pool 预热 + 请求排队）；② 中间加代理层（ProxySQL/MaxScale）做连接复用，把前端海量连接复用到后端几十条真实连接；③ 8.0 企业版线程复用（thread pool）或 8.4 的一些改进。调大 max_connections 只该作为「防拒绝连接的兜底」，不是性能手段。
-- **实战**：容量账步骤：① 压测找出主库吞吐峰值对应的活跃连接数（ Threads_running 平台期）；② max_connections 设为该值 × 1.5-2 作为突发缓冲；③ 应用侧 `pool_size` 按 「实例数 × pool_size ≤ 主库活跃上限」 反推，SQLAlchemy 还要配 `max_overflow=0` + `pool_timeout`（宁可排队报错也不压垮 DB）；④ 监控 Threads_running、Threads_connected、Aborted_connects 三件套。
+- **实战**：容量账步骤：① 压测找出主库吞吐峰值对应的活跃连接数（ Threads_running 平台期）；② max_connections 设为该值 × 1.5-2 作为突发缓冲；③ 应用侧 `pool_size` 按 「实例数 × pool_size ≤ 主库活跃上限」反推，SQLAlchemy 还要配 `max_overflow=0` + `pool_timeout`（宁可排队报错也不压垮 DB）；④ 监控 Threads_running、Threads_connected、Aborted_connects 三件套。
 
 ```python
 # MySQL 连接数容量规划计算器（纯标准库）
@@ -67,7 +67,7 @@ if __name__ == "__main__":
 ## 背诵要点
 - 主库健康活跃并发 ≈ CPU 核 × 2-4；max_connections 是兜底缓冲（×1.5-2），不是性能旋钮。
 - 连接内存账：每连接线程栈 0.5MB + 会话缓冲数 MB，2000 连接轻松吃掉 8GB+。
-- 应用池按 「实例数 × pool_size ≤ 主库活跃上限」 反推；overflow=0 + pool_timeout 宁可排队。
+- 应用池按 「实例数 × pool_size ≤ 主库活跃上限」反推；overflow=0 + pool_timeout 宁可排队。
 
 ## 复盘追问
 - 为什么「每台应用实例配 200 连接」这种配置在很多团队是默认值？提示：复制粘贴模板没有反推 DB 侧账；修复方式是把池上限纳入容量评审，而不是让 DBA 事后调 max_connections 补锅。

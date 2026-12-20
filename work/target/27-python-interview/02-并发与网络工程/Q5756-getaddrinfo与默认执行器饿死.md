@@ -1,5 +1,5 @@
 ---
-title: [Q5756] getaddrinfo 与默认执行器饿死：DNS 为什么要独立线程池、为什么取消不掉
+title: "[Q5756] getaddrinfo 与默认执行器饿死：DNS 为什么要独立线程池、为什么取消不掉"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -79,9 +79,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：为什么 `getaddrinfo` 不能用 `asyncio` 原生异步实现，标准库为什么只给线程池方案？ 解析要走系统解析器（glibc 的 nsswitch、macOS 的 mDNSResponder、Windows 的 DNS Client），这些 API 都是同步阻塞的，没有可移植的异步接口；`getaddrinfo` 内部还可能读 `/etc/hosts`、LDAP、systemd-resolved，行为由系统配置决定。标准库的选择是「用线程池包一层」（`loop.getaddrinfo`），保证跨平台可用；代价就是本卡说的饿死与不可取消。想要真正异步/可控超时，只能换第三方 resolver（`aiodns` 走 c-ares、`dnspython` 的 async），或者自建 DNS 客户端 + 缓存。注意：即使换成 aiodns，底层 UDP 查询可以取消，但系统级的 search domain/重试逻辑仍可能带来长尾。
+**追问一**：为什么 `getaddrinfo` 不能用 `asyncio` 原生异步实现，标准库为什么只给线程池方案？解析要走系统解析器（glibc 的 nsswitch、macOS 的 mDNSResponder、Windows 的 DNS Client），这些 API 都是同步阻塞的，没有可移植的异步接口；`getaddrinfo` 内部还可能读 `/etc/hosts`、LDAP、systemd-resolved，行为由系统配置决定。标准库的选择是「用线程池包一层」（`loop.getaddrinfo`），保证跨平台可用；代价就是本卡说的饿死与不可取消。想要真正异步/可控超时，只能换第三方 resolver（`aiodns` 走 c-ares、`dnspython` 的 async），或者自建 DNS 客户端 + 缓存。注意：即使换成 aiodns，底层 UDP 查询可以取消，但系统级的 search domain/重试逻辑仍可能带来长尾。
 
-**追问二**：DNS 池开多大？为什么不是越大越好？ 解析是「等待型」任务，理论上少量线程就能撑很高 QPS(单次 20ms，8 线程 ≈ 400 QPS)；开太大反而有害：①每个线程 8MB 栈 + 调度开销；②并发打到上游 DNS 会被限流/丢包，重试放大；③GIL 虽然在大头（系统调用）释放，但结果处理仍要 GIL。经验值：4–16 个线程，配合 TTL 缓存与并发上限（Semaphore），并用「队列等待时间」而不是「线程数」做扩容信号。如果解析量真的很大，应该上本地缓存（如 `dnspython` + 内存 TTL，或 sidecar DNS 缓存），而不是继续加线程。
+**追问二**：DNS 池开多大？为什么不是越大越好？解析是「等待型」任务，理论上少量线程就能撑很高 QPS(单次 20ms，8 线程 ≈ 400 QPS)；开太大反而有害：①每个线程 8MB 栈 + 调度开销；②并发打到上游 DNS 会被限流/丢包，重试放大；③GIL 虽然在大头（系统调用）释放，但结果处理仍要 GIL。经验值：4–16 个线程，配合 TTL 缓存与并发上限（Semaphore），并用「队列等待时间」而不是「线程数」做扩容信号。如果解析量真的很大，应该上本地缓存（如 `dnspython` + 内存 TTL，或 sidecar DNS 缓存），而不是继续加线程。
 
 ## 背诵要点
 

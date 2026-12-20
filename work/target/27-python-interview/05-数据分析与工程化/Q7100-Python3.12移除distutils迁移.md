@@ -1,5 +1,5 @@
 ---
-title: [Q7100] Python 3.12 移除 distutils 的打包迁移
+title: "[Q7100] Python 3.12 移除 distutils 的打包迁移"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

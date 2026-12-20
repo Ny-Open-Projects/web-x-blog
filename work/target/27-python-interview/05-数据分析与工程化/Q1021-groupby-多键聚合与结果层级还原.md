@@ -1,5 +1,5 @@
 ---
-title: [Q1021] groupby 多键聚合与结果层级还原
+title: "[Q1021] groupby 多键聚合与结果层级还原"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -46,8 +46,8 @@ else:
 ```
 
 **追问**：
-- 追问 1:聚合后列名和顺序不规范怎么办？ 用下一题的命名聚合，或聚合完立刻 `rename` 成业务列名。
-- 追问 2:聚合结果行数远超预期像笛卡尔积？ 先查键列是否有脏值，再用 `drop_duplicates` 检查每键唯一性，category 键记得加 `observed=True`。
+- 追问 1:聚合后列名和顺序不规范怎么办？用下一题的命名聚合，或聚合完立刻 `rename` 成业务列名。
+- 追问 2:聚合结果行数远超预期像笛卡尔积？先查键列是否有脏值，再用 `drop_duplicates` 检查每键唯一性，category 键记得加 `observed=True`。
 
 ## 背诵要点
 

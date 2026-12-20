@@ -1,5 +1,5 @@
 ---
-title: [Q6664] Redis 7.4 HEXPIRE 字段级 TTL 演进：替代「hash 内手动模拟过期」
+title: "[Q6664] Redis 7.4 HEXPIRE 字段级 TTL 演进：替代「hash 内手动模拟过期」"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

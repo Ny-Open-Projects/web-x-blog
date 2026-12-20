@@ -1,5 +1,5 @@
 ---
-title: [Q5675] UDP recvfrom 缓冲区过小导致静默截断
+title: "[Q5675] UDP recvfrom 缓冲区过小导致静默截断"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q2639] except Exception 的漏网之鱼：BaseException 直系亲属
+title: "[Q2639] except Exception 的漏网之鱼：BaseException 直系亲属"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

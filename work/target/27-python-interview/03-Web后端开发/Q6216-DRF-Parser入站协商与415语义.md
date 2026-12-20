@@ -1,5 +1,5 @@
 ---
-title: [Q6216] DRF Parser：入站内容协商与 renderer 的对称面
+title: "[Q6216] DRF Parser：入站内容协商与 renderer 的对称面"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

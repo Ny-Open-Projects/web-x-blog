@@ -1,5 +1,5 @@
 ---
-title: [Q2658] CAS 的 ABA 问题：值回来了，世界却换过了
+title: "[Q2658] CAS 的 ABA 问题：值回来了，世界却换过了"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

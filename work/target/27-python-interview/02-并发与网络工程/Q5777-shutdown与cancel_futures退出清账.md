@@ -1,5 +1,5 @@
 ---
-title: [Q5777] executor.shutdown(cancel_futures=True)：退出路径的任务清账
+title: "[Q5777] executor.shutdown(cancel_futures=True)：退出路径的任务清账"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -80,7 +80,7 @@ print("[6] 结论: 可丢弃批量退出用 cancel_futures=True; 必须落盘的
 
 **追问一**：为什么 `wait=False` 之后解释器还是会等？这是不是「假优雅退出」？ `concurrent.futures` 在模块导入时通过 `threading._register_atexit` 注册了 `_python_exit`：它把所有活跃 worker 线程收集起来，解释器退出阶段逐个 join，并置全局 `_shutdown=True` 阻止新任务提交。所以「不 shutdown」只是推迟等待点，不是取消等待，想真正不等，必须在提交层做取舍（cancel_futures 丢弃排队任务）或把任务迁到可被杀的进程模型。它是设计上的兜底（防止线程池任务被无声截断），不是缺陷。
 
-**追问二**：`cancel_futures=True` 之后，怎么区分「跑完的」「被取消的」？收账要注意什么？ 按 future 状态区分：`done() and not cancelled()` 是跑完的（result() 可取值或异常）、`cancelled()` 是作废的。收账遍历 futures 列表逐一判断；注意被取消任务 `result()` 抛 `CancelledError`、`exception()` 返回 None，区分「正常 None 结果」与「被取消」要用 cancelled() 而不是 exception()。把 (输入， 状态) 对写盘，下游用重试队列消费「被取消」清单，才能保证退出不丢工作项。
+**追问二**：`cancel_futures=True` 之后，怎么区分「跑完的」「被取消的」？收账要注意什么？按 future 状态区分：`done() and not cancelled()` 是跑完的（result() 可取值或异常）、`cancelled()` 是作废的。收账遍历 futures 列表逐一判断；注意被取消任务 `result()` 抛 `CancelledError`、`exception()` 返回 None，区分「正常 None 结果」与「被取消」要用 cancelled() 而不是 exception()。把 (输入，状态) 对写盘，下游用重试队列消费「被取消」清单，才能保证退出不丢工作项。
 
 ## 背诵要点
 

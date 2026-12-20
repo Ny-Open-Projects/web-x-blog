@@ -1,5 +1,5 @@
 ---
-title: [Q1030] ewm 指数加权与 halflife
+title: "[Q1030] ewm 指数加权与 halflife"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -41,7 +41,7 @@ else:
 ```
 
 **追问**：
-- 追问 1:ewm 能做组内平滑吗？ 能，`groupby(键)[列].transform(lambda s: s.ewm(halflife=3).mean())`。
+- 追问 1:ewm 能做组内平滑吗？能，`groupby(键)[列].transform(lambda s: s.ewm(halflife=3).mean())`。
 - 追问 2:ewm 和 rolling 的本质差异？ rolling 是等权有限窗口，ewm 是无限窗口指数权重，前者抗离群点传播、后者响应快。
 
 ## 背诵要点

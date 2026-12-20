@@ -1,5 +1,5 @@
 ---
-title: [Q6176] Pydantic after 校验中赋值与 validate_assignment 递归
+title: "[Q6176] Pydantic after 校验中赋值与 validate_assignment 递归"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

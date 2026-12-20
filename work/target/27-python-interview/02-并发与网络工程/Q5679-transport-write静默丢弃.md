@@ -1,5 +1,5 @@
 ---
-title: [Q5679] transport.write 在关闭后静默丢弃数据
+title: "[Q5679] transport.write 在关闭后静默丢弃数据"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q934] ORM 下的注入边界： text() 与动态标识符
+title: "[Q934] ORM 下的注入边界： text() 与动态标识符"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

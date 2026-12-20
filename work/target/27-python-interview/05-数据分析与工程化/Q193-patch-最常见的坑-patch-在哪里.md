@@ -1,5 +1,5 @@
 ---
-title: [Q193] patch 最常见的坑：patch 在哪里
+title: "[Q193] patch 最常见的坑：patch 在哪里"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

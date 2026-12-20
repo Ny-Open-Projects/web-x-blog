@@ -1,5 +1,5 @@
 ---
-title: [Q7027] DuckDB 嵌入式分析选型
+title: "[Q7027] DuckDB 嵌入式分析选型"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

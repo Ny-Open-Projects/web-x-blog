@@ -1,5 +1,5 @@
 ---
-title: [Q6822] top-N 的索引提前终止：ORDER BY+LIMIT 走对了才快
+title: "[Q6822] top-N 的索引提前终止：ORDER BY+LIMIT 走对了才快"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -69,9 +69,9 @@ print(f"[5] 窗口函数每组 top-2: {t_win*1000:.1f}ms, 一次扫描完成")
 print("    → 实测 ORDER BY+LIMIT 走有序索引才提前终止; 深分页使优化失效; 大 N 下回表把索引的优势耗尽")
 ```
 
-**追问一**：复合索引为什么只在「等值前缀闭合」时才给 ORDER BY 用？ 索引有序性是按索引列序的字典序：`(uid, amount)` 索引里，同一 uid 内 amount 有序、跨 uid 按 uid 排。`WHERE uid=5 ORDER BY amount` 能用（前缀等值把 uid 钉死，段内 amount 连续有序）；没有 uid 等值条件的 `ORDER BY amount` 则无法利用，跨 uid 的 amount 不连续。这就是「索引跳跃」问题（Q6804 单卡讨论）的镜像：等值前缀闭合 = 有序段可直接消费。EXPLAIN QUERY PLAN 里看到 `SCAN ... USING INDEX` 且无 TEMP B-TREE，才算真正吃到有序性。
+**追问一**：复合索引为什么只在「等值前缀闭合」时才给 ORDER BY 用？索引有序性是按索引列序的字典序：`(uid, amount)` 索引里，同一 uid 内 amount 有序、跨 uid 按 uid 排。`WHERE uid=5 ORDER BY amount` 能用（前缀等值把 uid 钉死，段内 amount 连续有序）；没有 uid 等值条件的 `ORDER BY amount` 则无法利用，跨 uid 的 amount 不连续。这就是「索引跳跃」问题（Q6804 单卡讨论）的镜像：等值前缀闭合 = 有序段可直接消费。EXPLAIN QUERY PLAN 里看到 `SCAN ... USING INDEX` 且无 TEMP B-TREE，才算真正吃到有序性。
 
-**追问二**：top-N 排序器（priority queue）和全排序的内存差异在哪里，什么时候会溢出？ 引擎的 LIMIT 优化会维护一个 N 大小的堆而不是物化全排序：10 万行只留 top-10 在内存，其余「进堆即淘汰」，这是 LIMIT 10 比 LIMIT 50000 快的第二个原因（内存形态不同）。溢出条件：SELECT 的列太宽（行 record 大）或 N 大到堆超 work_mem，排序落盘临时文件（SQLite 用临时 b-tree，MySQL 的 filesort 用磁盘），性能断崖。工程对策：top-N 查询只 SELECT 需要的列（缩窄行记录），配合覆盖索引让「堆里存索引条目」而不是整行，两招把 top-N 的工作集从全表压到 N。
+**追问二**：top-N 排序器（priority queue）和全排序的内存差异在哪里，什么时候会溢出？引擎的 LIMIT 优化会维护一个 N 大小的堆而不是物化全排序：10 万行只留 top-10 在内存，其余「进堆即淘汰」，这是 LIMIT 10 比 LIMIT 50000 快的第二个原因（内存形态不同）。溢出条件：SELECT 的列太宽（行 record 大）或 N 大到堆超 work_mem，排序落盘临时文件（SQLite 用临时 b-tree，MySQL 的 filesort 用磁盘），性能断崖。工程对策：top-N 查询只 SELECT 需要的列（缩窄行记录），配合覆盖索引让「堆里存索引条目」而不是整行，两招把 top-N 的工作集从全表压到 N。
 
 ## 背诵要点
 

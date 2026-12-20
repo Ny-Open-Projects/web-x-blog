@@ -1,5 +1,5 @@
 ---
-title: [Q2612] 3.9 的异常字节码：SETUP_FINALLY 与块栈
+title: "[Q2612] 3.9 的异常字节码：SETUP_FINALLY 与块栈"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2612 · 3.9 的异常字节码：SETUP_FINALLY 与块栈
 
-> 难度：★★★★☆ | 标签：字节码， 异常， dis
+> 难度：★★★★☆ | 标签：字节码，异常， dis
 
 **问**：3.9 里 `try/except/finally` 编译成什么样的字节码？为什么说它的异常处理不是零成本的？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7741] 裁剪历史时把 assistant.tool_calls 和 tool 结果拆开，接口直接 400
+title: "[Q7741] 裁剪历史时把 assistant.tool_calls 和 tool 结果拆开，接口直接 400"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

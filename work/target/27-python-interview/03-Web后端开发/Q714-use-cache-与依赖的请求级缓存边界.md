@@ -1,5 +1,5 @@
 ---
-title: [Q714] use_cache 与依赖的请求级缓存边界
+title: "[Q714] use_cache 与依赖的请求级缓存边界"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

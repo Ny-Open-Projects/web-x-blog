@@ -1,5 +1,5 @@
 ---
-title: [Q7698] LangChain 0.1 到 0.3 与 LangGraph 迁移破坏点
+title: "[Q7698] LangChain 0.1 到 0.3 与 LangGraph 迁移破坏点"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

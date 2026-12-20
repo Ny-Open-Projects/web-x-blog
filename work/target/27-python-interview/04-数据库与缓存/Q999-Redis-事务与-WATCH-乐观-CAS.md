@@ -1,5 +1,5 @@
 ---
-title: [Q999] Redis 事务与 WATCH: 乐观 CAS
+title: "[Q999] Redis 事务与 WATCH: 乐观 CAS"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

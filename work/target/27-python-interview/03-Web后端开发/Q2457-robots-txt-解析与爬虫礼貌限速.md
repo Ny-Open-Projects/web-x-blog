@@ -1,5 +1,5 @@
 ---
-title: [Q2457] robots.txt 解析与爬虫礼貌限速
+title: "[Q2457] robots.txt 解析与爬虫礼貌限速"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：自己写爬虫时，robots.txt 的组匹配与前缀规则怎么实现？Crawl-delay 怎么遵守？
 
-**答**：robots.txt 按组组织：相邻的 User-agent 行属于同一组（可声明多个别名）,组内是 Disallow/Allow 前缀规则与 Crawl-delay;UA 匹配时精确名优先于 *,多个命中取最长者，无命中组则整站允许。规则裁决按最长前缀胜出，平局 Allow 优先，这让 Allow 能在 Disallow 目录里「开天窗」，例如禁全站但放行 /public/。礼貌抓取的另一面是速率：Crawl-delay 是该组两次抓取的最小间隔，自己爬虫要用「下次允许时刻 = max(当前， 上次 + delay)」的调度保证间隔，按主机维度计时而不是按页面。要分清对象：robots 约束的是守规矩的爬虫（包括自己）,对不读 robots 的恶意流量，防线是限流、指纹识别与封禁，两者不可互相替代。
+**答**：robots.txt 按组组织：相邻的 User-agent 行属于同一组（可声明多个别名）,组内是 Disallow/Allow 前缀规则与 Crawl-delay;UA 匹配时精确名优先于 *,多个命中取最长者，无命中组则整站允许。规则裁决按最长前缀胜出，平局 Allow 优先，这让 Allow 能在 Disallow 目录里「开天窗」，例如禁全站但放行 /public/。礼貌抓取的另一面是速率：Crawl-delay 是该组两次抓取的最小间隔，自己爬虫要用「下次允许时刻 = max(当前，上次 + delay)」的调度保证间隔，按主机维度计时而不是按页面。要分清对象：robots 约束的是守规矩的爬虫（包括自己）,对不读 robots 的恶意流量，防线是限流、指纹识别与封禁，两者不可互相替代。
 
 ```python
 # file: code/03_Web后端开发/q2457_robots_crawl_delay.py
@@ -117,11 +117,11 @@ print("要点: robots 按组与最长前缀裁决, Allow 可在 Disallow 目录�
 
 - robots.txt 按组组织：相邻 User-agent 行属于同一组（可声明多个别名）,组内是 Disallow/Allow 前缀规则与 Crawl-delay;UA 匹配时精确名优先于 *,多个命中取最长者，无命中组则整站允许
 - 规则裁决按最长前缀胜出，平局 Allow 优先，让 Allow 能在 Disallow 目录里「开天窗」（禁全站但放行 /public/）;空的 Disallow: 值表示该组无任何禁止全站允许，解析器必须区分「空值」与「缺失行」
-- Crawl-delay 是该组两次抓取的最小间隔，用「下次允许时刻 = max(当前， 上次 + delay)」调度保证间隔，按主机维度计时；要分清对象：robots 约束守规矩的爬虫，对不读 robots 的恶意流量防线是限流、指纹识别与封禁，两者不可互相替代
+- Crawl-delay 是该组两次抓取的最小间隔，用「下次允许时刻 = max(当前，上次 + delay)」调度保证间隔，按主机维度计时；要分清对象：robots 约束守规矩的爬虫，对不读 robots 的恶意流量防线是限流、指纹识别与封禁，两者不可互相替代
 
 ## 复盘追问
 
 - 空的 Disallow: 值表示什么？
-  提示： 表示该组无任何禁止，全站允许，解析器必须区分「空值」与「缺失行」
+  提示：表示该组无任何禁止，全站允许，解析器必须区分「空值」与「缺失行」
 - robots 与 sitemap 什么关系？
   提示： sitemap 告诉爬虫「有什么」，robots 约束「能不能抓」，两者常在同一文件里用 Sitemap: 行互相引用

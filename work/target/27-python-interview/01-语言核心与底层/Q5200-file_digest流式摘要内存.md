@@ -1,5 +1,5 @@
 ---
-title: [Q5200] hashlib.file_digest：大文件摘要不必 read() 全量进内存
+title: "[Q5200] hashlib.file_digest：大文件摘要不必 read() 全量进内存"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -59,7 +59,7 @@ finally:
     os.unlink(path)
 ```
 
-**追问一**：`file_digest` 支持哪些摘要名？ 任何 `hashlib.new(name)` 支持的名字都行（`"sha256"`、`"blake2b"`、`"md5"`……），底层会先 `hashlib.new()` 再流式喂数据。在 FIPS 模式下 `md5` 会被禁用，需要 `usedforsecurity=False` 才能用于非安全用途，但 `file_digest` 的签名没有这个开关，FIPS 环境要手写 `hashlib.new("md5", usedforsecurity=False)` + 分块 `update`。
+**追问一**：`file_digest` 支持哪些摘要名？任何 `hashlib.new(name)` 支持的名字都行（`"sha256"`、`"blake2b"`、`"md5"`……），底层会先 `hashlib.new()` 再流式喂数据。在 FIPS 模式下 `md5` 会被禁用，需要 `usedforsecurity=False` 才能用于非安全用途，但 `file_digest` 的签名没有这个开关，FIPS 环境要手写 `hashlib.new("md5", usedforsecurity=False)` + 分块 `update`。
 
 **追问二**：为什么不用 `mmap` + `hashlib` 一次算？ `mmap` 省掉用户态复制，但摘要仍然要顺序扫完整块内存，收益主要在「反复随机访问同一文件」；对「只读一遍算摘要」，页缓存已经让 `read` 足够快，`mmap` 反而多一层缺页与 SIGBUS 风险（文件被并发截断时）。大文件一次性摘要的最优解就是固定缓冲流式读，`file_digest` 把它做进了标准库。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5501] 子解释器与 PEP 734：隔离与并行的账
+title: "[Q5501] 子解释器与 PEP 734：隔离与并行的账"
 date: 2026-11-18
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5501 · 子解释器与 PEP 734：隔离与并行的账
 
-> 难度：★★★ | 标签：PEP 734, 子解释器， 并行
+> 难度：★★★ | 标签：PEP 734, 子解释器，并行
 
 **问**：子解释器在 3.12 拿到 per-interpreter GIL（PEP 684），3.13 提供私有模块 `_interpreters`，PEP 734 把它公开成 `interpreters` 模块（3.14）；它和 multiprocessing、threading 比，隔离与并行的账怎么算？什么场景值得上子解释器？跨解释器通信为什么只能走 pipes/queues 而不能共享对象？
 

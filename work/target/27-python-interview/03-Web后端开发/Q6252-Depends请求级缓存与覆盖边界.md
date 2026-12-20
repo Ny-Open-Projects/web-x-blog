@@ -1,5 +1,5 @@
 ---
-title: [Q6252] Depends 的请求级缓存与覆盖：use_cache 的 key、子依赖复用与 lru_cache 陷阱
+title: "[Q6252] Depends 的请求级缓存与覆盖：use_cache 的 key、子依赖复用与 lru_cache 陷阱"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -106,7 +106,7 @@ print("→ 跨请求不共享缓存:", new_request.resolve(get_current_user))
 
 **追问一**：为什么 cache key 要包含 security scopes，而不是简单的 `id(dep)`？ `Depends` 可以带 `Security(..., scopes=["admin"])`，同一个依赖在不同 scopes 下可能有不同的授权结果（比如 `get_current_user` 要求 admin 时校验失败应抛 403，而普通用户通过）；如果只按 callable 缓存，先解析的宽松结果会被后续严格请求复用，造成越权。把 scopes 排序后拼进 key，保证「同一依赖 + 同一授权要求」才复用。参数不在 key 里，是因为带不同参数的 `Depends` 在路由定义时就是不同的 `Depends` 对象（call 相同但 `Depends` 实例不同）；如果你用工厂函数返回闭包，每个闭包是不同 callable，自然也是不同 key。
 
-**追问二**：生成器依赖的 `yield` 之后清理，和 `use_cache=False` 混用会怎样？ 生成器依赖在 `yield` 前是「创建」，`yield` 后是「清理」，FastAPI 用 `AsyncExitStack` 按解析顺序压栈、请求结束时逆序弹出。如果同一个生成器依赖被 `use_cache=False` 解析两次，就会有**两个实例、两次清理**，它们各自持有独立资源（两个 session、两个锁），业务代码以为共享却实际不共享；如果只解析一次，清理也只发生一次。坑在于「清理抛异常」：逆序弹出时一个清理失败会中断后续清理，所以清理逻辑要自己 try/except，不能假设前面的资源一定还活着。
+**追问二**：生成器依赖的 `yield` 之后清理，和 `use_cache=False` 混用会怎样？生成器依赖在 `yield` 前是「创建」，`yield` 后是「清理」，FastAPI 用 `AsyncExitStack` 按解析顺序压栈、请求结束时逆序弹出。如果同一个生成器依赖被 `use_cache=False` 解析两次，就会有**两个实例、两次清理**，它们各自持有独立资源（两个 session、两个锁），业务代码以为共享却实际不共享；如果只解析一次，清理也只发生一次。坑在于「清理抛异常」：逆序弹出时一个清理失败会中断后续清理，所以清理逻辑要自己 try/except，不能假设前面的资源一定还活着。
 
 ## 背诵要点
 

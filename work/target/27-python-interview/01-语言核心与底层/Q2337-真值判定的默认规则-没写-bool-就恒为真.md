@@ -1,5 +1,5 @@
 ---
-title: [Q2337] 真值判定的默认规则：没写 __bool__ 就恒为真
+title: "[Q2337] 真值判定的默认规则：没写 __bool__ 就恒为真"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

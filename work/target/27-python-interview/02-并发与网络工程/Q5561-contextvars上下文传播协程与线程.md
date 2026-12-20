@@ -1,5 +1,5 @@
 ---
-title: [Q5561] contextvars 上下文在协程与线程间的传播
+title: "[Q5561] contextvars 上下文在协程与线程间的传播"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5561 · contextvars 上下文在协程与线程间的传播
 
-> 难度：★★★★★ | 标签：原理深挖， contextvars, 请求上下文， 链路追踪
+> 难度：★★★★★ | 标签：原理深挖， contextvars, 请求上下文，链路追踪
 
 **问**：trace_id 用 threading.local 在 asyncio 下全串了，同一个 worker 的所有请求共享同一个值。为什么 `threading.local` 在协程模型下失效？`contextvars.ContextVar` 的复制语义是什么？在 Task、线程池（run_in_executor）、Request Handler 三条边界上各怎么传播？
 

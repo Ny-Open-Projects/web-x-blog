@@ -1,5 +1,5 @@
 ---
-title: [Q7549] OpenAI SDK 0.x 到 1.x 迁移：同步异步客户端与重试语义
+title: "[Q7549] OpenAI SDK 0.x 到 1.x 迁移：同步异步客户端与重试语义"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7549 · OpenAI SDK 0.x 到 1.x 迁移：同步异步客户端与重试语义
 
-> 难度：★★★ | 标签：版本演进， SDK 迁移， 异步
+> 难度：★★★ | 标签：版本演进， SDK 迁移，异步
 
 **问**：OpenAI Python SDK 从 0.28 到 1.x 是完全重写（模块化客户端、Pydantic 模型、httpx 底座）。迁移中最高频的破坏点有哪些？「重试语义变了」指什么？迁移怎么做才能不停机？
 

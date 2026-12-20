@@ -1,5 +1,5 @@
 ---
-title: [Q458] 模块级 __getattr__:PEP 562 懒加载
+title: "[Q458] 模块级 __getattr__:PEP 562 懒加载"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q458 · 模块级 __getattr__:PEP 562 懒加载
 
-> 难度：★★★☆ | 标签：模块， 懒加载
+> 难度：★★★☆ | 标签：模块，懒加载
 
 **问**：模块也能定义 __getattr__?它和函数里的 __getattr__ 时机一样吗，适合什么场景？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6746] LAST_INSERT_ID 是连接级：并发下拿到的是别人的 id
+title: "[Q6746] LAST_INSERT_ID 是连接级：并发下拿到的是别人的 id"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5626] socket close 与 shutdown 的语义差异原理
+title: "[Q5626] socket close 与 shutdown 的语义差异原理"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：优雅断开一个 TCP 连接，`shutdown(SHUT_WR)` 和 `close()` 差在哪？「对端还有数据没读完就 close」为什么会发 RST？SO_LINGER 的两个参数组合各是什么行为？
 
-**答**：结论：`close()` 是**引用计数式的资源释放**：fd 引用归零才真正终止连接（半关闭语义由引用决定），而 `shutdown()` 是**直接对连接下操作**，不问引用：`SHUT_WR` 发 FIN 进入「我不再写、但我还能读对方数据」的半关闭，这是文件上传/协议应答的标准收尾（客户端发完数据 → shutdown(WR) → 一直 read 到 EOF → 再 close）。危险场景：**对端缓冲里还有数据时本端 close**，内核默认直接发 RST，对端「未读数据」被丢弃且读到 「connection reset」 而不是 EOF，日志里大量 `ConnectionResetError` 的常见来源就是这里。SO_LINGER 三种组合：`on=0`（close 立即 RST，强杀，防 TIME_WAIT）、`on=1,timeout>0`（close 阻塞到数据发完或超时，超时 RST）、默认 `off`（close 立即返回，内核后台尽力发完，「尽力」没有保证）。实战顺序：应用层确认收尾 → `shutdown(SHUT_WR)` → 读到 EOF → `close()`；服务端反向同理。这也是 Q5552/SIGTERM 排空与 Q6074 停机窗口的底层细节。
+**答**：结论：`close()` 是**引用计数式的资源释放**：fd 引用归零才真正终止连接（半关闭语义由引用决定），而 `shutdown()` 是**直接对连接下操作**，不问引用：`SHUT_WR` 发 FIN 进入「我不再写、但我还能读对方数据」的半关闭，这是文件上传/协议应答的标准收尾（客户端发完数据 → shutdown(WR) → 一直 read 到 EOF → 再 close）。危险场景：**对端缓冲里还有数据时本端 close**，内核默认直接发 RST，对端「未读数据」被丢弃且读到 「connection reset」而不是 EOF，日志里大量 `ConnectionResetError` 的常见来源就是这里。SO_LINGER 三种组合：`on=0`（close 立即 RST，强杀，防 TIME_WAIT）、`on=1,timeout>0`（close 阻塞到数据发完或超时，超时 RST）、默认 `off`（close 立即返回，内核后台尽力发完，「尽力」没有保证）。实战顺序：应用层确认收尾 → `shutdown(SHUT_WR)` → 读到 EOF → `close()`；服务端反向同理。这也是 Q5552/SIGTERM 排空与 Q6074 停机窗口的底层细节。
 
 ```python
 import socket, struct

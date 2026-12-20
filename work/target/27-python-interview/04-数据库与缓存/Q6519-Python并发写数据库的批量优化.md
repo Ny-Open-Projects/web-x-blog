@@ -1,5 +1,5 @@
 ---
-title: [Q6519] Python 并发写库的批量优化： executemany 与 pipeline
+title: "[Q6519] Python 并发写库的批量优化： executemany 与 pipeline"
 date: 2026-11-19
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6519 · Python 并发写库的批量优化： executemany 与 pipeline
 
-> 难度：★★☆ | 标签：批量写入， 事务， 性能
+> 难度：★★☆ | 标签：批量写入，事务，性能
 
 **问**：写入 10 万条数据，「逐条 insert 且逐条提交」要近二十分钟，批量化能到多少，快在哪（RTT/事务/fsync 三层）？`executemany` 的两种执行模式（逐语句 vs 真批量）、Redis `pipeline` 与 `transaction` 的区别，批量与事务大小的平衡点怎么找？
 

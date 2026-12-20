@@ -1,5 +1,5 @@
 ---
-title: [Q6200] WebSocket 路由里依赖注入 Request：scope 不匹配直接报错
+title: "[Q6200] WebSocket 路由里依赖注入 Request：scope 不匹配直接报错"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -103,7 +103,7 @@ print("[7] WS 适配器:", ws_adapter(WebSocket(query_params={"token": "x"})))
 
 **追问一**：为什么 `Accept` 之后才发现鉴权失败很糟？ WebSocket 握手只要 `accept` 就完成了协议升级，之后关闭需要发 close 帧，客户端会看到「连上又断开」，重连逻辑可能立刻重试形成风暴。正确做法是在 `accept` 之前校验，失败直接 `await websocket.close(code=1008)`（policy violation），握手阶段就拒绝，客户端拿到明确的失败。
 
-**追问二**：浏览器为什么不能给 WebSocket 加 `Authorization` 头？ 原生 `WebSocket` 构造器只接受 URL 与 `protocols`，没有 headers 参数（设计上防止跨站滥用）。可用替代：a) 把 token 放 query(简单但会进访问日志，需短期一次性 token)；b) 用 `Sec-WebSocket-Protocol` 传 token(合法但语义借用，代理可能改写)；c) 先 HTTP 登录拿一次性 ticket，再用 ticket 建连；d) 用支持自定义头的客户端（非浏览器）时可以直接带 header。生产上常用「短期 ticket」而不是长期 token 放 query。
+**追问二**：浏览器为什么不能给 WebSocket 加 `Authorization` 头？原生 `WebSocket` 构造器只接受 URL 与 `protocols`，没有 headers 参数（设计上防止跨站滥用）。可用替代：a) 把 token 放 query(简单但会进访问日志，需短期一次性 token)；b) 用 `Sec-WebSocket-Protocol` 传 token(合法但语义借用，代理可能改写)；c) 先 HTTP 登录拿一次性 ticket，再用 ticket 建连；d) 用支持自定义头的客户端（非浏览器）时可以直接带 header。生产上常用「短期 ticket」而不是长期 token 放 query。
 
 ## 背诵要点
 - ASGI scope 按 `type` 区分，`Request` 只在 `http` scope 可用；WS 依赖必须声明 `WebSocket`。

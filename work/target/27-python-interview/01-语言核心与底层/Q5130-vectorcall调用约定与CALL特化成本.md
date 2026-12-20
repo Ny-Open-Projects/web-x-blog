@@ -1,5 +1,5 @@
 ---
-title: [Q5130] vectorcall 调用约定与 CALL 特化成本
+title: "[Q5130] vectorcall 调用约定与 CALL 特化成本"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5130 · vectorcall 调用约定与 CALL 特化成本
 
-> 难度：★★★★★ | 标签：原理深挖， 调用约定， 热路径
+> 难度：★★★★★ | 标签：原理深挖，调用约定，热路径
 
 **问**：一次 `f(a, b)` 在 3.11+ 里走什么路径？为什么「位置参数 + 不变函数」是热路径最优形态，`**kwargs` 和「每次传入新的可调用对象」分别贵在哪？`tp_call` 与 `tp_vectorcall` 两条调用约定有什么区别？
 

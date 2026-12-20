@@ -1,5 +1,5 @@
 ---
-title: [Q399] zipapp:把脚本打包成单文件应用
+title: "[Q399] zipapp:把脚本打包成单文件应用"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q399 · zipapp:把脚本打包成单文件应用
 
-> 难度：★★☆ | 标签：zipapp, 打包， 分发
+> 难度：★★☆ | 标签：zipapp, 打包，分发
 
 **问**：不想让用户装依赖环境，有没有比 Docker 更轻的分发方式？
 

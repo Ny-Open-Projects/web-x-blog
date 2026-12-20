@@ -1,5 +1,5 @@
 ---
-title: [Q5535] 3.14 默认 start method 演进：fork 弃用到 forkserver
+title: "[Q5535] 3.14 默认 start method 演进：fork 弃用到 forkserver"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

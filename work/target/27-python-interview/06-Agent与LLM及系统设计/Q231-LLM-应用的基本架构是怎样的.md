@@ -1,5 +1,5 @@
 ---
-title: [Q231] LLM 应用的基本架构是怎样的
+title: "[Q231] LLM 应用的基本架构是怎样的"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

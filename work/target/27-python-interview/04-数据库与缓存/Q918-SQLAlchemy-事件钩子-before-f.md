@@ -1,5 +1,5 @@
 ---
-title: [Q918] SQLAlchemy 事件钩子： before_flush / after_insert 实战
+title: "[Q918] SQLAlchemy 事件钩子： before_flush / after_insert 实战"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q2132] CPU 密集切片：sleep(0) 让步保心跳
+title: "[Q2132] CPU 密集切片：sleep(0) 让步保心跳"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

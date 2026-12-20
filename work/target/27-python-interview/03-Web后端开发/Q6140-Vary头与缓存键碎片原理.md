@@ -1,5 +1,5 @@
 ---
-title: [Q6140] Vary 头与缓存键碎片化原理
+title: "[Q6140] Vary 头与缓存键碎片化原理"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

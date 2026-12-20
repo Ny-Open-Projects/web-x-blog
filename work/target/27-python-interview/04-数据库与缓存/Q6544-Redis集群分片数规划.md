@@ -1,5 +1,5 @@
 ---
-title: [Q6544] Redis Cluster 分片数规划：内存、QPS、热点三约束下的推算
+title: "[Q6544] Redis Cluster 分片数规划：内存、QPS、热点三约束下的推算"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

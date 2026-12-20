@@ -1,5 +1,5 @@
 ---
-title: [Q5591] multiprocessing.Queue 未排空 join 死锁事故复盘
+title: "[Q5591] multiprocessing.Queue 未排空 join 死锁事故复盘"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

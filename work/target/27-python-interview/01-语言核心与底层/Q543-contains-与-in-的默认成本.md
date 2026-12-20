@@ -1,5 +1,5 @@
 ---
-title: [Q543] __contains__ 与 in 的默认成本
+title: "[Q543] __contains__ 与 in 的默认成本"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q543 · __contains__ 与 in 的默认成本
 
-> 难度：★★★☆ | 标签：容器， 性能
+> 难度：★★★☆ | 标签：容器，性能
 
 **问**：`x in obj` 的查找顺序是什么？一个 O(n) 的迭代器容器怎么变成 O(1)?
 
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     print("structured:", round(time.perf_counter() - start, 6), "s")
 ```
 
-**追问**：1) dict/set 的 in 和 list 的 in 差在哪？dict/set 走哈希表 O(1);list 走线性扫描 O(n),高频成员测试应转 set，「list 误当 set 用」是热路径性能的常见病因。2) in 的分派顺序？优先调 __contains__;没有则回退迭代协议逐元素 ==;自定义 __contains__ 可以定义任意语义（str 的子串判定就是特化实现）。3) 底层路径？set/dict 的 sq_contains 直连哈希探测；list 的是 PyObject_RichCompare 逐元素比较，元素多时每次 in 都是全扫。4) 生产陷阱？循环内 `x in big_list` 每次全扫，预先建 set;自定义容器忘 __contains__ 退化成迭代；`in` 用于子串判断的副作用（「cat」 in 「concatenate」 为 True）在标签匹配里出 bug。
+**追问**：1) dict/set 的 in 和 list 的 in 差在哪？dict/set 走哈希表 O(1);list 走线性扫描 O(n),高频成员测试应转 set，「list 误当 set 用」是热路径性能的常见病因。2) in 的分派顺序？优先调 __contains__;没有则回退迭代协议逐元素 ==;自定义 __contains__ 可以定义任意语义（str 的子串判定就是特化实现）。3) 底层路径？set/dict 的 sq_contains 直连哈希探测；list 的是 PyObject_RichCompare 逐元素比较，元素多时每次 in 都是全扫。4) 生产陷阱？循环内 `x in big_list` 每次全扫，预先建 set;自定义容器忘 __contains__ 退化成迭代；`in` 用于子串判断的副作用（「cat」 in 「concatenate」为 True）在标签匹配里出 bug。
 
 ## 背诵要点
 
@@ -52,4 +52,4 @@ if __name__ == "__main__":
 ## 复盘追问
 
 - 一个 O(n) 的迭代器容器怎么变成 O(1)？（定义 __contains__ 利用结构判定，如区间的 0 <= x < n）
-- in 用于子串判断有什么副作用？（「cat」 in 「concatenate」 为 True，标签匹配里出 bug）
+- in 用于子串判断有什么副作用？（「cat」 in 「concatenate」为 True，标签匹配里出 bug）

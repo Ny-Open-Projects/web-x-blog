@@ -1,5 +1,5 @@
 ---
-title: [Q6094] 响应 gzip 压缩的成本与 CDN 卸载取舍
+title: "[Q6094] 响应 gzip 压缩的成本与 CDN 卸载取舍"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

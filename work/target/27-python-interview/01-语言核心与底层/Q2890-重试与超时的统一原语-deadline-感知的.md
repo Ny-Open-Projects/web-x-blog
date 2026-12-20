@@ -1,5 +1,5 @@
 ---
-title: [Q2890] 重试与超时的统一原语：deadline 感知的 run_with_retry
+title: "[Q2890] 重试与超时的统一原语：deadline 感知的 run_with_retry"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2890 · 重试与超时的统一原语：deadline 感知的 run_with_retry
 
-> 难度：★★★★☆ | 标签：重试， 超时， 指数退避
+> 难度：★★★★☆ | 标签：重试，超时，指数退避
 
 **问**：重试装饰器和超时控制经常各写各的，怎么把它们设计成一个统一原语？谁是第一公民？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q814] 健康检查：liveness 与 readiness 分离
+title: "[Q814] 健康检查：liveness 与 readiness 分离"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q814 · 健康检查：liveness 与 readiness 分离
 
-> 难度：★★★☆ | 标签：健康检查， 可用性
+> 难度：★★★☆ | 标签：健康检查，可用性
 
 **问**：健康检查接口应该查数据库吗？liveness 和 readiness 的语义差别？
 

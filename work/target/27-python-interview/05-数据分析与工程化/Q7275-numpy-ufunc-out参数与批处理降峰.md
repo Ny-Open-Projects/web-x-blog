@@ -1,5 +1,5 @@
 ---
-title: [Q7275] 批处理内存翻倍之谜：numpy ufunc 的 out 参数与预分配复用
+title: "[Q7275] 批处理内存翻倍之谜：numpy ufunc 的 out 参数与预分配复用"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q2657] Semaphore 的唤醒顺序实测：等待者按什么顺序拿到票
+title: "[Q2657] Semaphore 的唤醒顺序实测：等待者按什么顺序拿到票"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

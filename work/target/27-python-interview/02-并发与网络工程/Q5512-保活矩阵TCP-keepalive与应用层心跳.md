@@ -1,5 +1,5 @@
 ---
-title: [Q5512] TCP keepalive vs 应用层心跳
+title: "[Q5512] TCP keepalive vs 应用层心跳"
 date: 2026-11-19
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5512 · TCP keepalive vs 应用层心跳
 
-> 难度：★★☆ | 标签：TCP, 心跳， 可靠性
+> 难度：★★☆ | 标签：TCP, 心跳，可靠性
 
 **问**：长连接服务「对端拔网线后 30 分钟才发现死连接」，TCP keepalive 为什么救不了急？应用层心跳该怎么做，间隔、超时、未响应几个 tick 才判死？半开连接的清理矩阵怎么定？
 

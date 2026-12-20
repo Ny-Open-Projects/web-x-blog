@@ -1,5 +1,5 @@
 ---
-title: [Q230] 发布流水线全景：从 commit 到生产
+title: "[Q230] 发布流水线全景：从 commit 到生产"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

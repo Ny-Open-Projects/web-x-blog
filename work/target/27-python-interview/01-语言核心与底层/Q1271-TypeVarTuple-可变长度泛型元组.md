@@ -1,5 +1,5 @@
 ---
-title: [Q1271] TypeVarTuple:可变长度泛型元组
+title: "[Q1271] TypeVarTuple:可变长度泛型元组"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

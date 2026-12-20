@@ -1,5 +1,5 @@
 ---
-title: [Q6643] Redis 大 Key 扫描与拆桶治理
+title: "[Q6643] Redis 大 Key 扫描与拆桶治理"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

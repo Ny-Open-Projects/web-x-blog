@@ -1,5 +1,5 @@
 ---
-title: [Q6706] Redis 7 maxmemory-clients 与客户端内存治理
+title: "[Q6706] Redis 7 maxmemory-clients 与客户端内存治理"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

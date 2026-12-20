@@ -1,5 +1,5 @@
 ---
-title: [Q6162] yield 依赖 teardown 抛异常遮蔽业务异常
+title: "[Q6162] yield 依赖 teardown 抛异常遮蔽业务异常"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

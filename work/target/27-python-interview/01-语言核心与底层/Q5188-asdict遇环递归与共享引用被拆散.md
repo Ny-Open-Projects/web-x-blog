@@ -1,5 +1,5 @@
 ---
-title: [Q5188] dataclasses.asdict 遇环 RecursionError 与共享引用被拆散
+title: "[Q5188] dataclasses.asdict 遇环 RecursionError 与共享引用被拆散"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -71,9 +71,9 @@ print("[5] 同一个对象里的共享引用被拆成两份:", d["meta"]["x"] is
 print("[6] 原始对象里它们是同一个:", one.meta["x"] is one.meta["y"])
 ```
 
-**追问一**：为什么先撞 `RecursionError` 而不是内存爆掉？ 环上每一层都在新建 dict，内存确实在涨，但递归深度增长更快，默认 1000 层的上限先到。这里还有个副作用：`RecursionError` 发生时已经分配了大量中间字典，若在请求处理里捕获后继续服务，GC 压力和栈状态都不可预期，最好在边界处直接失败。
+**追问一**：为什么先撞 `RecursionError` 而不是内存爆掉？环上每一层都在新建 dict，内存确实在涨，但递归深度增长更快，默认 1000 层的上限先到。这里还有个副作用：`RecursionError` 发生时已经分配了大量中间字典，若在请求处理里捕获后继续服务，GC 压力和栈状态都不可预期，最好在边界处直接失败。
 
-**追问二**：`asdict` 对 tuple 键的 dict 或自定义容器怎么处理？ 顶层字段值是 dict 时按 deepcopy 处理（键类型保持），tuple 会被 deepcopy 保留为 tuple；但 dataclass 里的字段如果是 list of dataclass，会逐元素递归成 list of dict。真正危险的是「你以为它是浅转换」：任何嵌套的可变对象都会变成独立副本，之后对返回值做修改不会回写原对象，依赖这个副作用做缓存的代码会静默失效。
+**追问二**：`asdict` 对 tuple 键的 dict 或自定义容器怎么处理？顶层字段值是 dict 时按 deepcopy 处理（键类型保持），tuple 会被 deepcopy 保留为 tuple；但 dataclass 里的字段如果是 list of dataclass，会逐元素递归成 list of dict。真正危险的是「你以为它是浅转换」：任何嵌套的可变对象都会变成独立副本，之后对返回值做修改不会回写原对象，依赖这个副作用做缓存的代码会静默失效。
 
 ## 背诵要点
 - `asdict` 是逐字段递归 + 对非 dataclass 值 `copy.deepcopy`，**没有跨层 memo**：环 → RecursionError(默认 1000 层)，共享引用 → 拆成多份。

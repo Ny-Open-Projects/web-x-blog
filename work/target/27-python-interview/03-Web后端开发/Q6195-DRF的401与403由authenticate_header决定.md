@@ -1,5 +1,5 @@
 ---
-title: [Q6195] DRF 该 401 却返回 403：authenticate_header 决定状态码
+title: "[Q6195] DRF 该 401 却返回 403：authenticate_header 决定状态码"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -71,7 +71,7 @@ print("[6] 403 时前端:", client_action(*exception_response([SessionAuth()], "
 print("[7] 401 时前端:", client_action(*exception_response([JWTAuth()], "NotAuthenticated")))
 ```
 
-**追问一**：`AuthenticationFailed` 和 `NotAuthenticated` 有区别吗？ 语义上前者表示「给了凭据但无效」（token 过期、签名错），后者表示「没给凭据」；但 DRF 对两者的状态码决策走同一套 `authenticate_header` 逻辑。客户端通常都按「重新登录」处理，服务端日志要区分，否则无法判断是攻击还是 token 过期。若要在 401 里区分原因，用 `detail` 或自定义错误码，而不是改状态码。
+**追问一**：`AuthenticationFailed` 和 `NotAuthenticated` 有区别吗？语义上前者表示「给了凭据但无效」（token 过期、签名错），后者表示「没给凭据」；但 DRF 对两者的状态码决策走同一套 `authenticate_header` 逻辑。客户端通常都按「重新登录」处理，服务端日志要区分，否则无法判断是攻击还是 token 过期。若要在 401 里区分原因，用 `detail` 或自定义错误码，而不是改状态码。
 
 **追问二**：为什么 Session 认证不该返回 401？ 401 + `WWW-Authenticate` 是给「HTTP 认证方案」用的，浏览器看到 `Basic` challenge 会弹原生登录框，体验极差；Session 的登录流程是应用自己的页面，返回 403 让前端决定跳转更合适。这也是「同一套前端同时对接 Session 与 JWT」时必须分开处理的原因：状态码是协议语义，不是随便挑的。
 

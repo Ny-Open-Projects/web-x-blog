@@ -1,5 +1,5 @@
 ---
-title: [Q5272] defaultdict 的 default_factory 边界：[] 建键、get 不建与 __missing__ 钩子
+title: "[Q5272] defaultdict 的 default_factory 边界：[] 建键、get 不建与 __missing__ 钩子"
 date: 2026-11-25
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -80,7 +80,7 @@ print("[7] 结论: 探测用 in/get; 聚合入口收口; 空桶数纳入断言")
 
 **追问一**：`d.setdefault(key, [])` 和 `defaultdict(list)` 的成本差异在哪？ `setdefault` **每次调用都会构造默认值**（哪怕键存在、值被丢弃），高频路径上是白做的分配；`defaultdict(list)` 只有缺键才分配。反过来，`setdefault` 的优势是「对普通 dict 也能用」且语义只作用于本次调用，不会把整个 dict 变成「任何取值都可能建键」的状态。批量聚合用 defaultdict，偶发追加用 setdefault。
 
-**追问二**：`__missing__` 在 `dict.get()` 路径上会被调用吗？ 不会。CPython 的 `dict.get` 走的是「查到就返回、查不到返回 default」的 C 路径，不经过 `__getitem__` 的缺失分支，所以自定义 `__missing__` 也拦不住 `.get()`。同理 `in`、`keys()`、`values()` 都不触发。要拦截所有「可能缺键」的读取，只能规范代码评审：统一用 `d[key]` 取值，让 `__missing__` 成为唯一缺口。
+**追问二**：`__missing__` 在 `dict.get()` 路径上会被调用吗？不会。CPython 的 `dict.get` 走的是「查到就返回、查不到返回 default」的 C 路径，不经过 `__getitem__` 的缺失分支，所以自定义 `__missing__` 也拦不住 `.get()`。同理 `in`、`keys()`、`values()` 都不触发。要拦截所有「可能缺键」的读取，只能规范代码评审：统一用 `d[key]` 取值，让 `__missing__` 成为唯一缺口。
 
 ## 背诵要点
 

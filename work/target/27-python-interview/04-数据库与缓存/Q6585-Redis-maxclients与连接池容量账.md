@@ -1,5 +1,5 @@
 ---
-title: [Q6585] Redis maxclients 与连接池容量账
+title: "[Q6585] Redis maxclients 与连接池容量账"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

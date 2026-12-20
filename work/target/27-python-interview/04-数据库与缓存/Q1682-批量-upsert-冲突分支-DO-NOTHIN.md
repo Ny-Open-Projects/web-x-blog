@@ -1,5 +1,5 @@
 ---
-title: [Q1682] 批量 upsert 冲突分支： DO NOTHING 与 DO UPDATE
+title: "[Q1682] 批量 upsert 冲突分支： DO NOTHING 与 DO UPDATE"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

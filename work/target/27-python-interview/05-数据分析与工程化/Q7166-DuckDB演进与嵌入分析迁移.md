@@ -1,5 +1,5 @@
 ---
-title: [Q7166] DuckDB 版本演进：嵌入式分析引擎的迁移路线
+title: "[Q7166] DuckDB 版本演进：嵌入式分析引擎的迁移路线"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

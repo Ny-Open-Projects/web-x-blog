@@ -1,5 +1,5 @@
 ---
-title: [Q7727] temperature=0 也不是确定性：batch invariant 的坑
+title: "[Q7727] temperature=0 也不是确定性：batch invariant 的坑"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

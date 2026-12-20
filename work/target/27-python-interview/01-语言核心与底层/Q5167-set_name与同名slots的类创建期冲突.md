@@ -1,5 +1,5 @@
 ---
-title: [Q5167] __set_name__ 与同名 __slots__ 的类创建期冲突
+title: "[Q5167] __set_name__ 与同名 __slots__ 的类创建期冲突"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

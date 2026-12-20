@@ -1,5 +1,5 @@
 ---
-title: [Q752] lifespan 共享 httpx 连接池
+title: "[Q752] lifespan 共享 httpx 连接池"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q2505] 事务中的 DDL: 事务性 DDL 与隐式提交
+title: "[Q2505] 事务中的 DDL: 事务性 DDL 与隐式提交"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -56,8 +56,8 @@ conn.close()
 ```
 
 **追问**：
-- 事务性 DDL 有代价吗？ 有：长事务里的 DDL 同样挡 checkpoint/purge;PG 的 DDL 还会锁系统目录，并发 DDL 容易排队。
-- MySQL 8 有改善吗？ 部分_ddl 支持原子（崩溃时不半截）,但仍不参与事务回滚，「隐式提交」语义没变。
+- 事务性 DDL 有代价吗？有：长事务里的 DDL 同样挡 checkpoint/purge;PG 的 DDL 还会锁系统目录，并发 DDL 容易排队。
+- MySQL 8 有改善吗？部分_ddl 支持原子（崩溃时不半截）,但仍不参与事务回滚，「隐式提交」语义没变。
 
 ```mermaid
 graph TD

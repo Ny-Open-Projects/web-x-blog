@@ -1,9 +1,10 @@
 ---
-title: [Q7734] Prompt 里的 JSON 示例被 format 吃掉：KeyError: '「name」'
+title: "[Q7734] Prompt 里的 JSON 示例被 format 吃掉：KeyError: '「name」'"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q7734 · Prompt 里的 JSON 示例被 format 吃掉：KeyError: '「name」'

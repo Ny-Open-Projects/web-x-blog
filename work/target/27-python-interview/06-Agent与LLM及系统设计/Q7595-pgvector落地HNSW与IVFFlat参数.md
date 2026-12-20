@@ -1,5 +1,5 @@
 ---
-title: [Q7595] pgvector 落地：HNSW 与 IVFFlat 的参数与过滤性能
+title: "[Q7595] pgvector 落地：HNSW 与 IVFFlat 的参数与过滤性能"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

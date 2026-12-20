@@ -1,5 +1,5 @@
 ---
-title: [Q6754] 误删数据救回来：row 格式 binlog 的反向 SQL 闪回模拟
+title: "[Q6754] 误删数据救回来：row 格式 binlog 的反向 SQL 闪回模拟"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

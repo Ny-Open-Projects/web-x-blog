@@ -1,5 +1,5 @@
 ---
-title: [Q5502] asyncio.eager_task_factory(3.12)：降低任务启动延迟
+title: "[Q5502] asyncio.eager_task_factory(3.12)：降低任务启动延迟"
 date: 2026-11-18
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

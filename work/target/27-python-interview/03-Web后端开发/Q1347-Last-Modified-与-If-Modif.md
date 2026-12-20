@@ -1,5 +1,5 @@
 ---
-title: [Q1347] Last-Modified 与 If-Modified-Since 的秒级陷阱
+title: "[Q1347] Last-Modified 与 If-Modified-Since 的秒级陷阱"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1347 · Last-Modified 与 If-Modified-Since 的秒级陷阱
 
-> 难度：★★★ | 标签：HTTP 缓存， 接口设计
+> 难度：★★★ | 标签：HTTP 缓存，接口设计
 
 **问**：用 Last-Modified 做协商缓存，为什么会出现「内容没变却总回 200」？怎么修？
 

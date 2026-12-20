@@ -1,5 +1,5 @@
 ---
-title: [Q018] nonlocal 与 global 的区别
+title: "[Q018] nonlocal 与 global 的区别"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q018 · nonlocal 与 global 的区别
 
-> 难度：★★☆ | 标签：作用域， 闭包
+> 难度：★★☆ | 标签：作用域，闭包
 
 **问**：在嵌套函数里给外层变量赋值为什么报 UnboundLocalError?两种声明怎么选？
 

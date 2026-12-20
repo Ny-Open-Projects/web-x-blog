@@ -1,5 +1,5 @@
 ---
-title: [Q7617] OpenTelemetry GenAI 语义约定演进与 LLM 可观测迁移
+title: "[Q7617] OpenTelemetry GenAI 语义约定演进与 LLM 可观测迁移"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

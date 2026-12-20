@@ -1,5 +1,5 @@
 ---
-title: [Q7025] dataclasses 与 Pydantic 选型矩阵
+title: "[Q7025] dataclasses 与 Pydantic 选型矩阵"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -77,7 +77,7 @@ if __name__ == "__main__":
 ```
 
 **追问一**：Pydantic strict 模式能不能解决隐式转换的坑？
-答：能但别指望全局 strict，`model_config = ConfigDict(strict=True)` 关掉自动转换后，前端传 「42」 会直接报错，边界体验变差。工程惯例是「外 lax 内严」：边界 lax + 显式清洗，内部计算用 dataclass 根本不给隐式转换机会。
+答：能但别指望全局 strict，`model_config = ConfigDict(strict=True)` 关掉自动转换后，前端传 「42」会直接报错，边界体验变差。工程惯例是「外 lax 内严」：边界 lax + 显式清洗，内部计算用 dataclass 根本不给隐式转换机会。
 
 **追问二**：dataclass 的可变默认值陷阱在混用场景怎么暴露？
 答：`field(default_factory=list)` 是常识，但混用时更隐蔽：Pydantic 模型转 dataclass 时传的是引用不是拷贝，内部代码原地修改会回写到模型；入口转换函数必须显式 copy(浅拷够用就浅拷，嵌套结构用 deepcopy 或不可变字段)。

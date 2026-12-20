@@ -1,5 +1,5 @@
 ---
-title: [Q7737] 非对称 embedding 少了 query/passage 前缀：召回率掉一半
+title: "[Q7737] 非对称 embedding 少了 query/passage 前缀：召回率掉一半"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

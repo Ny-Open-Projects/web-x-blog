@@ -1,5 +1,5 @@
 ---
-title: [Q7725] 多 Agent 互相等结果：等待图里的环怎么破
+title: "[Q7725] 多 Agent 互相等结果：等待图里的环怎么破"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

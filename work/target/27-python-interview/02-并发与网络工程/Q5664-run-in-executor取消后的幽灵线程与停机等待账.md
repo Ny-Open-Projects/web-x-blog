@@ -1,5 +1,5 @@
 ---
-title: [Q5664] run_in_executor 取消后的幽灵线程与停机等待账
+title: "[Q5664] run_in_executor 取消后的幽灵线程与停机等待账"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

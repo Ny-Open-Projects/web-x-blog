@@ -1,5 +1,5 @@
 ---
-title: [Q1836] faulthandler:崩溃时的栈回溯与定时转储
+title: "[Q1836] faulthandler:崩溃时的栈回溯与定时转储"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1836 · faulthandler:崩溃时的栈回溯与定时转储
 
-> 难度：★★☆☆☆ | 标签：faulthandler, 崩溃诊断， 运维
+> 难度：★★☆☆☆ | 标签：faulthandler, 崩溃诊断，运维
 
 **问**：进程段错误直接死掉什么都不留，怎么让 CPython 在崩溃瞬间吐出 Python 栈？
 

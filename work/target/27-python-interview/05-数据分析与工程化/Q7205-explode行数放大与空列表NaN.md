@@ -1,5 +1,5 @@
 ---
-title: [Q7205] explode 的行数放大与空列表变 NaN
+title: "[Q7205] explode 的行数放大与空列表变 NaN"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

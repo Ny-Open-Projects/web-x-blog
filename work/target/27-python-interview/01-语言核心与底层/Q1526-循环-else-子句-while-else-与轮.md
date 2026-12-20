@@ -1,5 +1,5 @@
 ---
-title: [Q1526] 循环 else 子句：while-else 与轮询重试的正确姿势
+title: "[Q1526] 循环 else 子句：while-else 与轮询重试的正确姿势"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1526 · 循环 else 子句：while-else 与轮询重试的正确姿势
 
-> 难度：★★★☆☆ | 标签：循环， else 子句， 语法
+> 难度：★★★☆☆ | 标签：循环， else 子句，语法
 
 **问**：while 的 else 你实际用过吗？它和 for 的 else 是同一套语义吗？哪类循环最适合用循环 else?
 

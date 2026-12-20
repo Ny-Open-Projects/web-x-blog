@@ -1,5 +1,5 @@
 ---
-title: [Q7774] 口语 query 搜不到书面文档：HyDE 假设文档检索的词表错配修复
+title: "[Q7774] 口语 query 搜不到书面文档：HyDE 假设文档检索的词表错配修复"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

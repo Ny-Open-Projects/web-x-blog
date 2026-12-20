@@ -1,5 +1,5 @@
 ---
-title: [Q7258] 本地过 CI 挂的日志断言：caplog 的 propagate 与 handler 注入语义
+title: "[Q7258] 本地过 CI 挂的日志断言：caplog 的 propagate 与 handler 注入语义"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

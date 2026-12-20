@@ -1,5 +1,5 @@
 ---
-title: [Q7273] 二十步管道没人敢动：pandas pipe 的链式重构与中间断言
+title: "[Q7273] 二十步管道没人敢动：pandas pipe 的链式重构与中间断言"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q746] 测试中的 lifespan 与资源管理
+title: "[Q746] 测试中的 lifespan 与资源管理"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

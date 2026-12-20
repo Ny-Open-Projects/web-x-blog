@@ -1,5 +1,5 @@
 ---
-title: [Q1391] 排序补遗： ORDER BY + LIMIT 的 top-N 优先队列
+title: "[Q1391] 排序补遗： ORDER BY + LIMIT 的 top-N 优先队列"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1391 · 排序补遗： ORDER BY + LIMIT 的 top-N 优先队列
 
-> 难度：★★★☆ | 标签：SQL 调优， 排序
+> 难度：★★★☆ | 标签：SQL 调优，排序
 
 **问**：ORDER BY 加 LIMIT 一定比全量排序快吗？优化器在这里做了什么？
 

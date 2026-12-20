@@ -1,5 +1,5 @@
 ---
-title: [Q7161] matplotlib 无 GUI 后端事故复盘：服务器上画图为什么挂
+title: "[Q7161] matplotlib 无 GUI 后端事故复盘：服务器上画图为什么挂"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

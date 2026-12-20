@@ -1,5 +1,5 @@
 ---
-title: [Q6630] Redis io-threads 的演进（6 引入→7 调优）与 Python 客户端适配
+title: "[Q6630] Redis io-threads 的演进（6 引入→7 调优）与 Python 客户端适配"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

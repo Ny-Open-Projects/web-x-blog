@@ -1,5 +1,5 @@
 ---
-title: [Q150] 为什么用 B+Tree 做索引
+title: "[Q150] 为什么用 B+Tree 做索引"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1878] 链路级 mock server:延迟与错误注入模拟真实依赖
+title: "[Q1878] 链路级 mock server:延迟与错误注入模拟真实依赖"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1878 · 链路级 mock server:延迟与错误注入模拟真实依赖
 
-> 难度：★★★ | 标签：mock, 测试， 错误注入
+> 难度：★★★ | 标签：mock, 测试，错误注入
 
 **问**：联调时第三方依赖不给力，自己起一个 mock server 要模拟哪些行为才够用？
 

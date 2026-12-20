@@ -1,5 +1,5 @@
 ---
-title: [Q5191] argparse 的 type=bool 判真：--debug false 反而打开调试
+title: "[Q5191] argparse 的 type=bool 判真：--debug false 反而打开调试"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -57,7 +57,7 @@ print("[4] 严格转换器 ->",
       build("strict").parse_args(["--debug=no"]).debug)
 ```
 
-**追问一**：`type` 抛异常时 argparse 怎么处理？ 抛 `ValueError` / `TypeError` 会被包装成参数错误，打印用法并以退出码 2 结束；抛 `argparse.ArgumentTypeError` 可以自定义错误文案。返回值类型不受限制。注意因为字符串 `default` 也会走 `type`，`default="maybe"` 会在**解析阶段**直接失败，即使用户根本没传这个参数，升级 CLI 时把默认值写成非法字符串是典型事故。
+**追问一**：`type` 抛异常时 argparse 怎么处理？抛 `ValueError` / `TypeError` 会被包装成参数错误，打印用法并以退出码 2 结束；抛 `argparse.ArgumentTypeError` 可以自定义错误文案。返回值类型不受限制。注意因为字符串 `default` 也会走 `type`，`default="maybe"` 会在**解析阶段**直接失败，即使用户根本没传这个参数，升级 CLI 时把默认值写成非法字符串是典型事故。
 
 **追问二**：为什么 `nargs="?"` 加 `const` 仍然不适合三态？ `nargs="?"` 只区分「给了 flag 但没给值」（用 `const`）与「给了值」（走 `type`）；「完全没给这个 flag」仍然落到 `default`。三态要 `default=None` + `const=True`，再在业务层把 `None` 解释为「沿用配置文件」，否则「未指定」与「显式关闭」会合并成同一个 `False`，配置优先级就丢了。
 

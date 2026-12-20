@@ -1,5 +1,5 @@
 ---
-title: [Q1265] dict 视图对象：keys/values/items 是动态窗口
+title: "[Q1265] dict 视图对象：keys/values/items 是动态窗口"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1024] 组内排名 rank 与 method 参数
+title: "[Q1024] 组内排名 rank 与 method 参数"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -47,7 +47,7 @@ else:
 
 **追问**：
 - 追问 1:并列时想严格分先后按什么排？ `method="first"`,内部按原表顺序；要先按二级指标再排，先 sort_values 再 rank。
-- 追问 2:rank 和 nlargest 的取舍？ 每组取少量 Top 用 `groupby.head`/`nlargest` 更省，需要完整名次列时用 rank。
+- 追问 2:rank 和 nlargest 的取舍？每组取少量 Top 用 `groupby.head`/`nlargest` 更省，需要完整名次列时用 rank。
 
 ## 背诵要点
 

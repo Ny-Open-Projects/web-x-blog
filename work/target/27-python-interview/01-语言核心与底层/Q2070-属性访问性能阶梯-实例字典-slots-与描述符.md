@@ -1,5 +1,5 @@
 ---
-title: [Q2070] 属性访问性能阶梯：实例字典、slots 与描述符实测
+title: "[Q2070] 属性访问性能阶梯：实例字典、slots 与描述符实测"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

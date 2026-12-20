@@ -1,5 +1,5 @@
 ---
-title: [Q7634] 输出冗长度（verbosity）的成本账：max_tokens、指令约束与后处理的取舍
+title: "[Q7634] 输出冗长度（verbosity）的成本账：max_tokens、指令约束与后处理的取舍"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q7178] 进程池 worker 数与 CPU 核的容量账
+title: "[Q7178] 进程池 worker 数与 CPU 核的容量账"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

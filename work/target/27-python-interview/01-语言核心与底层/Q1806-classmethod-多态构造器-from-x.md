@@ -1,5 +1,5 @@
 ---
-title: [Q1806] classmethod 多态构造器：from_xxx 与 cls 传递
+title: "[Q1806] classmethod 多态构造器：from_xxx 与 cls 传递"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1806 · classmethod 多态构造器：from_xxx 与 cls 传递
 
-> 难度：★★★☆☆ | 标签：classmethod, 构造器， 多态
+> 难度：★★★☆☆ | 标签：classmethod, 构造器，多态
 
 **问**：为什么 from_xxx 系列构造器要用 classmethod 而不是模块级工厂函数？子类继承后行为如何？
 

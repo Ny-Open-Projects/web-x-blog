@@ -1,5 +1,5 @@
 ---
-title: [Q5772] 非阻塞 connect：EINPROGRESS、select 可写与 SO_ERROR 的成败裁决
+title: "[Q5772] 非阻塞 connect：EINPROGRESS、select 可写与 SO_ERROR 的成败裁决"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -81,7 +81,7 @@ print("[8] 结论: 可写不等于成功; 成败必须 SO_ERROR 裁决, 竞速�
 
 **追问一**：`getsockopt(SO_ERROR)` 为什么只能读到一次错误？ pending 错误是内核挂在 socket 上的一次性状态：`SO_ERROR` 读取后内核把它清零，后续操作要么正常、要么产生新的错误。所以裁决代码必须把 `SO_ERROR` 的返回值立即绑定到变量并走分支，不要读两次（第二次恒为 0，会把失败误判成成功）。
 
-**追问二**：竞速连接（Happy Eyeballs 思路）里，输家 socket 的清理有什么坑？ 三个：① 必须显式 close（连 GC 依赖 ResourceWarning，见既有卡 Q5718）；② 若输家已进入 EINPROGRESS，close 会让内核继续把握手/取消做完，日志可能收到 RST，正常现象；③ 每个候选的 timeout 要单独计时，「总预算」与「单地址预算」分开，避免 IPv6 黑洞类场景拖满总预算（参见既有卡 Q5770 的串行账）。
+**追问二**：竞速连接（Happy Eyeballs 思路）里，输家 socket 的清理有什么坑？三个：① 必须显式 close（连 GC 依赖 ResourceWarning，见既有卡 Q5718）；② 若输家已进入 EINPROGRESS，close 会让内核继续把握手/取消做完，日志可能收到 RST，正常现象；③ 每个候选的 timeout 要单独计时，「总预算」与「单地址预算」分开，避免 IPv6 黑洞类场景拖满总预算（参见既有卡 Q5770 的串行账）。
 
 ## 背诵要点
 

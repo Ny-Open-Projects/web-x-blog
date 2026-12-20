@@ -1,5 +1,5 @@
 ---
-title: [Q6742] REPLACE INTO 不是 upsert：一次「更新」删掉了订单明细
+title: "[Q6742] REPLACE INTO 不是 upsert：一次「更新」删掉了订单明细"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

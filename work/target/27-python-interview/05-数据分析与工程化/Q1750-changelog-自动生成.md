@@ -1,5 +1,5 @@
 ---
-title: [Q1750] changelog 自动生成
+title: "[Q1750] changelog 自动生成"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1750 · changelog 自动生成
 
-> 难度：★★☆ | 标签：提交规范， 版本管理
+> 难度：★★☆ | 标签：提交规范，版本管理
 
 **问**：发版说明每次手写又漏又乱，怎么从提交记录自动生成 changelog?
 
@@ -84,8 +84,8 @@ flowchart LR
 ```
 
 **追问**：
-- 追问 1:merge commit 怎么处理？ 跳过 merge commit 只看分支原始提交，或依赖 squash 合并时的 PR 标题规范。
-- 追问 2:changelog 和 git tag 怎么对应？ 发布时生成 changelog 连同版本号写入 tag 注释对象，两者原子提交。
+- 追问 1:merge commit 怎么处理？跳过 merge commit 只看分支原始提交，或依赖 squash 合并时的 PR 标题规范。
+- 追问 2:changelog 和 git tag 怎么对应？发布时生成 changelog 连同版本号写入 tag 注释对象，两者原子提交。
 
 ## 背诵要点
 

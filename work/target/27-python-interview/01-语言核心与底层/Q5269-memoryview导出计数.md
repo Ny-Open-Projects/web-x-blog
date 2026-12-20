@@ -1,5 +1,5 @@
 ---
-title: [Q5269] memoryview 的导出计数：BufferError、cast 与零拷贝边界
+title: "[Q5269] memoryview 的导出计数：BufferError、cast 与零拷贝边界"
 date: 2026-11-25
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -101,7 +101,7 @@ assert contiguous.cast("I").nbytes == 4
 
 **追问一**：为什么 `BufferError` 只在「导出计数 > 0」时出现，而 `bytes` 从来不会？ `bytes` 是不可变对象，创建后底层缓冲区大小固定，任何「修改」都会新建对象，不存在原地 resize，所以不需要导出保护；`bytearray` 是可变且可增长的，resize 可能 `realloc` 底层指针，已有 view 会指向旧地址，必须阻止。同理，`array.array`、`mmap`、`numpy` 数组在导出期间也不能 resize(numpy 有自己的规则)。
 
-**追问二**：`memoryview` 能完全避免拷贝吗？ 不一定。`mv.tobytes()`、`bytes(mv)`、`struct.unpack`（不带 `from`）都会拷贝；`socket.send(mv)`、`hashlib.update(mv)`、`struct.unpack_from(mv)` 可以直接读缓冲区，不拷贝。`cast` 本身是零拷贝的（只换解释方式），但它要求连续；非连续视图必须先 `tobytes()`，那就拷贝了。判断标准是「接收方是否接受 buffer protocol」，而不是「有没有 memoryview 对象」。
+**追问二**：`memoryview` 能完全避免拷贝吗？不一定。`mv.tobytes()`、`bytes(mv)`、`struct.unpack`（不带 `from`）都会拷贝；`socket.send(mv)`、`hashlib.update(mv)`、`struct.unpack_from(mv)` 可以直接读缓冲区，不拷贝。`cast` 本身是零拷贝的（只换解释方式），但它要求连续；非连续视图必须先 `tobytes()`，那就拷贝了。判断标准是「接收方是否接受 buffer protocol」，而不是「有没有 memoryview 对象」。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7026] APScheduler 错过触发与补偿
+title: "[Q7026] APScheduler 错过触发与补偿"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7026 · APScheduler 错过触发与补偿
 
-> 难度：★★★ | 标签：APScheduler, 定时任务， 可靠性
+> 难度：★★★ | 标签：APScheduler, 定时任务，可靠性
 
 **问**：APScheduler 的 cron 任务每 5 分钟跑一次，应用滚动发布时任务偶发「整个窗口没跑」或「日志里连续跑了 4 次」。misfire_grace_time、coalesce、max_instances 这三个参数到底控制什么？怎么组合才可靠？
 

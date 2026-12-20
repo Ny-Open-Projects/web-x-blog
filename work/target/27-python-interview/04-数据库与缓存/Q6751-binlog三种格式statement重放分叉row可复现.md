@@ -1,5 +1,5 @@
 ---
-title: [Q6751] binlog 三种格式：statement 重放 RAND() 分叉，row 贵但可复现
+title: "[Q6751] binlog 三种格式：statement 重放 RAND() 分叉，row 贵但可复现"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

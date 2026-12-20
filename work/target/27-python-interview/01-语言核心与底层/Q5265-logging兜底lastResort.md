@@ -1,5 +1,5 @@
 ---
-title: [Q5265] logging.lastResort 兜底：没有 handler 时日志到底去哪了
+title: "[Q5265] logging.lastResort 兜底：没有 handler 时日志到底去哪了"
 date: 2026-11-25
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -65,7 +65,7 @@ logging.lastResort = original_last_resort
 print("[4] 已恢复 lastResort; 默认是 WARNING 级 _StderrHandler")
 ```
 
-**追问一**：`logger.propagate=False` 且没有 handler 时，还会用 `lastResort` 吗？ 会。`callHandlers` 先沿链找 handler，`propagate=False` 只是不继续往上找；如果当前 logger 自己没有 handler，最终 `found == 0`，仍然走 `lastResort`。真正的区别是：`propagate=True` 时如果 root 配了 handler，就用 root 的，`lastResort` 不参与；`propagate=False` 则把「有没有 handler」完全交给当前 logger，没配就兜底。
+**追问一**：`logger.propagate=False` 且没有 handler 时，还会用 `lastResort` 吗？会。`callHandlers` 先沿链找 handler，`propagate=False` 只是不继续往上找；如果当前 logger 自己没有 handler，最终 `found == 0`，仍然走 `lastResort`。真正的区别是：`propagate=True` 时如果 root 配了 handler，就用 root 的，`lastResort` 不参与；`propagate=False` 则把「有没有 handler」完全交给当前 logger，没配就兜底。
 
 **追问二**：为什么 `logging.basicConfig()` 之后再调用不生效？ `basicConfig` 只在 root 没有任何 handler 时才添加 handler；如果上一次已经加过，第二次调用是 no-op(除非 `force=True`，3.8+)。这和 `lastResort` 的交互是：一旦 root 有了 handler，`found > 0`，兜底永远不再触发。排查「日志格式不对」时，先看 `logging.getLogger().handlers` 和每个 logger 的 `propagate`，而不是怀疑 `lastResort`。
 

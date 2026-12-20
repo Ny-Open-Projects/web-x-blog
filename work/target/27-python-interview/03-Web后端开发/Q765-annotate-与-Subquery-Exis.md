@@ -1,5 +1,5 @@
 ---
-title: [Q765] annotate 与 Subquery/Exists 子查询
+title: "[Q765] annotate 与 Subquery/Exists 子查询"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

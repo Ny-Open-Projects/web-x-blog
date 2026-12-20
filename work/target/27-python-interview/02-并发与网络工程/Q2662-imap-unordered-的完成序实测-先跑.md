@@ -1,5 +1,5 @@
 ---
-title: [Q2662] imap_unordered 的完成序实测：先跑完的先回来
+title: "[Q2662] imap_unordered 的完成序实测：先跑完的先回来"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2662 · imap_unordered 的完成序实测：先跑完的先回来
 
-> 难度：★★★ | 标签：imap_unordered, 完成序， 长尾
+> 难度：★★★ | 标签：imap_unordered, 完成序，长尾
 
 **问**：12 个任务里 0 号要跑 1 秒，其余只要 50 毫秒，imap 和 imap_unordered 的交付差别有多大？
 
@@ -18,7 +18,7 @@ type: 面试题
 
 - imap_unordered 按完成序产出，吞吐不变但首个响应大幅提前；
 
-- 用法上让任务返回 (编号， 结果) 或在闭包里带索引，别指望顺序对应；
+- 用法上让任务返回 (编号，结果) 或在闭包里带索引，别指望顺序对应；
 
 - 下游需要按序处理时应自己重排，而不是退回 imap 牺牲首响应。
 

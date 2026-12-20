@@ -1,5 +1,5 @@
 ---
-title: [Q1814] 嵌套 finally 的 return:异常在哪一层静默消失
+title: "[Q1814] 嵌套 finally 的 return:异常在哪一层静默消失"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1814 · 嵌套 finally 的 return:异常在哪一层静默消失
 
-> 难度：★★★★☆ | 标签：finally, 异常传播， 陷阱
+> 难度：★★★★☆ | 标签：finally, 异常传播，陷阱
 
 **问**：Q526 讲了单层 finally 的 return 覆盖，嵌套 try/finally 时异常会在哪一层消失？
 

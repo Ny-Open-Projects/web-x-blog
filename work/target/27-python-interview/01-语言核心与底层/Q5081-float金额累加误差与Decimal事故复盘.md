@@ -1,5 +1,5 @@
 ---
-title: [Q5081] float 金额累加误差与 Decimal 迁移事故复盘
+title: "[Q5081] float 金额累加误差与 Decimal 迁移事故复盘"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

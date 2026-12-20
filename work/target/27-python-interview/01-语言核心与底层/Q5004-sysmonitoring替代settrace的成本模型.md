@@ -1,5 +1,5 @@
 ---
-title: [Q5004] sys.monitoring(PEP 669)替代 sys.settrace 的成本模型
+title: "[Q5004] sys.monitoring(PEP 669)替代 sys.settrace 的成本模型"
 date: 2026-11-18
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

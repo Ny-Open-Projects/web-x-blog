@@ -1,5 +1,5 @@
 ---
-title: [Q1527] try/else/finally 执行序：把 try 收窄到最小
+title: "[Q1527] try/else/finally 执行序：把 try 收窄到最小"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1527 · try/else/finally 执行序：把 try 收窄到最小
 
-> 难度：★★★☆☆ | 标签：异常， else 子句， 执行序
+> 难度：★★★☆☆ | 标签：异常， else 子句，执行序
 
 **问**：try 的 else 子句什么时候执行？为什么不把所有代码都塞进 try?
 

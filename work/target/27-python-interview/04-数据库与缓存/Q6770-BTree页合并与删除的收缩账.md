@@ -1,5 +1,5 @@
 ---
-title: [Q6770] 删了一半数据索引没瘦反而更碎：B+Tree 页合并与删除的收缩账
+title: "[Q6770] 删了一半数据索引没瘦反而更碎：B+Tree 页合并与删除的收缩账"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5622] await 的字节码产物（GET_AWAITABLE/SEND）与协程恢复原理
+title: "[Q5622] await 的字节码产物（GET_AWAITABLE/SEND）与协程恢复原理"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6557] B+Tree 尾页写热点：单调主键的页竞争与打散
+title: "[Q6557] B+Tree 尾页写热点：单调主键的页竞争与打散"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

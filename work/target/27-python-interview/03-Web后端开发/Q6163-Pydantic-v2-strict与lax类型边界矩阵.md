@@ -1,5 +1,5 @@
 ---
-title: [Q6163] Pydantic v2 strict 与 lax 的类型边界矩阵
+title: "[Q6163] Pydantic v2 strict 与 lax 的类型边界矩阵"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -10,7 +10,7 @@ type: 面试题
 
 难度：P7 ｜ 标签：Pydantic v2、strict、lax、类型强制转换、NaN、性能边界
 
-**问**：Pydantic v2 里 `strict=True` 与默认的 lax 模式，对 `bool`/`int`/`float`/数字字符串的接受边界分别是什么？为什么 「strict 比 lax 快」 只在部分场景成立？`float('nan')`/`inf` 与 `allow_inf_nan` 怎么交互？为什么说 lax 的 「bool → int」 强制转换是聚合统计字段的隐形炸弹？本题与 Q6003(model_config 性能矩阵)、Q6086(v1→v2 语义矩阵)的边界在哪？
+**问**：Pydantic v2 里 `strict=True` 与默认的 lax 模式，对 `bool`/`int`/`float`/数字字符串的接受边界分别是什么？为什么 「strict 比 lax 快」只在部分场景成立？`float('nan')`/`inf` 与 `allow_inf_nan` 怎么交互？为什么说 lax 的 「bool → int」强制转换是聚合统计字段的隐形炸弹？本题与 Q6003(model_config 性能矩阵)、Q6086(v1→v2 语义矩阵)的边界在哪？
 
 **答**：
 结论：strict 模式做**精确类型检查**（`type(v) is int`，不做任何强制转换），快且可预测，但拒绝 `"1"`、拒绝 `True` 当 int、拒绝 `1` 当 float；lax 模式做**启发式强制转换**：数字字符串 `"1"` → `1`、`1.0` → `1`、`True` → `1`、int → float 都接受，代价是每条字段多走分支，且引入边界语义，`True` 被当 `1` 是经典统计事故：`sum(flag_values)` 里混进 bool 与 0/1 时静默合并（与 Q5160 的 dict 同键事故同源）。`allow_inf_nan=False` 时，lax/strict 都会拒绝 `nan`/`inf`，否则 `float('nan')` 能进模型但后续比较、`json.dumps`（产出 `NaN` 非标准 JSON）全线出问题。「strict 一定更快」不成立：strict 省掉转换分支但失败时要构造更详细的错误；在「数据本来就是目标类型」的热路径上 strict 略快，在「大量合法字符串数字需要转换」的输入上 lax 的 C 实现（pydantic-core）未必慢多少，真正的大头是**字段数量与嵌套深度**（Q6093 的 discriminated union 同理），不是 strict 开关本身。

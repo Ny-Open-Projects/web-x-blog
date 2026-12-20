@@ -1,5 +1,5 @@
 ---
-title: [Q1884] 链路追踪上下文透传：traceparent、线程不继承的坑
+title: "[Q1884] 链路追踪上下文透传：traceparent、线程不继承的坑"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

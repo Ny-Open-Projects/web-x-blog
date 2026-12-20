@@ -1,5 +1,5 @@
 ---
-title: [Q268] LLM 应用的可观测性怎么做
+title: "[Q268] LLM 应用的可观测性怎么做"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

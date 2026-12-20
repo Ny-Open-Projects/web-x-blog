@@ -1,5 +1,5 @@
 ---
-title: [Q2129] 僵尸进程：没人 wait 的后果
+title: "[Q2129] 僵尸进程：没人 wait 的后果"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

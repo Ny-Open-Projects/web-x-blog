@@ -1,5 +1,5 @@
 ---
-title: [Q7722] 结构化输出的 int64 主键：前端为什么少了一
+title: "[Q7722] 结构化输出的 int64 主键：前端为什么少了一"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q651] epoll:红黑树、就绪链表与两种触发模式
+title: "[Q651] epoll:红黑树、就绪链表与两种触发模式"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

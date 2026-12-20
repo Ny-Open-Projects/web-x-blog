@@ -1,5 +1,5 @@
 ---
-title: [Q5090] 排序 key 预计算与 itemgetter 的成本工程
+title: "[Q5090] 排序 key 预计算与 itemgetter 的成本工程"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

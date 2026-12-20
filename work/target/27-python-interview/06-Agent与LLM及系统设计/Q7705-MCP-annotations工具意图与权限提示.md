@@ -1,5 +1,5 @@
 ---
-title: [Q7705] MCP annotations 工具意图与权限提示的边界
+title: "[Q7705] MCP annotations 工具意图与权限提示的边界"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

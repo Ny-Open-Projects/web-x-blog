@@ -1,5 +1,5 @@
 ---
-title: [Q745] dependency_overrides 依赖覆盖测试
+title: "[Q745] dependency_overrides 依赖覆盖测试"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q745 · dependency_overrides 依赖覆盖测试
 
-> 难度：★★★☆ | 标签：FastAPI, 测试， 依赖注入
+> 难度：★★★☆ | 标签：FastAPI, 测试，依赖注入
 
 **问**：怎么在不改业务代码的情况下，把测试里的数据库、外部服务替换成假实现？
 

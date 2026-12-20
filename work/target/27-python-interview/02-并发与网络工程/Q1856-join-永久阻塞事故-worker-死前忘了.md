@@ -1,5 +1,5 @@
 ---
-title: [Q1856] join 永久阻塞事故：worker 死前忘了 task_done
+title: "[Q1856] join 永久阻塞事故：worker 死前忘了 task_done"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

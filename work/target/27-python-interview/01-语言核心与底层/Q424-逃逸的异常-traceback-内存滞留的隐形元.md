@@ -1,5 +1,5 @@
 ---
-title: [Q424] 逃逸的异常 traceback:内存滞留的隐形元凶
+title: "[Q424] 逃逸的异常 traceback:内存滞留的隐形元凶"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -61,7 +61,7 @@ flowchart TD
     D --> H[存入全局列表 = 整个调用栈被钉在内存]
 ```
 
-**追问**：1) `raise ... from e` 和 bare `raise` 对 tb 的保留有什么差别？`__cause__`/`__context__` 再挂一条异常链，序列化或长期保存时整条链都会滞留，固化日志时记得遍历 `__cause__` 链。2) asyncio 里 「Task exception was never retrieved」 为什么是内存问题的伴生症状？ unretrieved 异常挂在 Task 上，Task 被弱引用集合外的引用拖住时，整条 tb 链一起滞留。
+**追问**：1) `raise ... from e` 和 bare `raise` 对 tb 的保留有什么差别？`__cause__`/`__context__` 再挂一条异常链，序列化或长期保存时整条链都会滞留，固化日志时记得遍历 `__cause__` 链。2) asyncio 里 「Task exception was never retrieved」为什么是内存问题的伴生症状？ unretrieved 异常挂在 Task 上，Task 被弱引用集合外的引用拖住时，整条 tb 链一起滞留。
 
 ## 背诵要点
 
@@ -72,4 +72,4 @@ flowchart TD
 ## 复盘追问
 
 - `raise ... from e` 对内存滞留有什么额外影响？（`__cause__`/`__context__` 再挂一条异常链，长期保存时整条链都滞留，固化日志要遍历 cause 链）
-- 「Task exception was never retrieved」 为什么是内存问题伴生症状？（unretrieved 异常挂在 Task 上，Task 被引用拖住时整条 tb 链一起滞留）
+- 「Task exception was never retrieved」为什么是内存问题伴生症状？（unretrieved 异常挂在 Task 上，Task 被引用拖住时整条 tb 链一起滞留）

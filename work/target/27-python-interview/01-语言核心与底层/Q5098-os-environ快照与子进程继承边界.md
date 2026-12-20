@@ -1,5 +1,5 @@
 ---
-title: [Q5098] os.environ 快照与子进程继承边界
+title: "[Q5098] os.environ 快照与子进程继承边界"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

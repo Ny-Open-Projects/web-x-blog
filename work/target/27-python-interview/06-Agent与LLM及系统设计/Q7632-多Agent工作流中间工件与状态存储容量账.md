@@ -1,5 +1,5 @@
 ---
-title: [Q7632] 多 Agent 工作流的中间工件（消息/文件/检查点）与状态存储容量账
+title: "[Q7632] 多 Agent 工作流的中间工件（消息/文件/检查点）与状态存储容量账"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

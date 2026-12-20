@@ -1,5 +1,5 @@
 ---
-title: [Q748] 自定义 APIRoute 注入通用逻辑
+title: "[Q748] 自定义 APIRoute 注入通用逻辑"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q748 · 自定义 APIRoute 注入通用逻辑
 
-> 难度：★★★★ | 标签：FastAPI, 路由， 源码
+> 难度：★★★★ | 标签：FastAPI, 路由，源码
 
 **问**：想给一组路由统一加签名校验、审计这类逻辑，除了中间件和依赖还有什么手段？
 

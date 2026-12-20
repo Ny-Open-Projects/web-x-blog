@@ -1,5 +1,5 @@
 ---
-title: [Q5253] inspect.getgeneratorstate：生成器/协程状态机的运行时观测
+title: "[Q5253] inspect.getgeneratorstate：生成器/协程状态机的运行时观测"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -69,9 +69,9 @@ print("    state =", inspect.getgeneratorstate(g3))
 print("[rule ] CREATED 不能 send 非None; SUSPENDED 是主态; RUNNING 内部观测; CLOSED 后 frame=None")
 ```
 
-**追问一**：GEN_SUSPENDED 与「挂起在哪个 yield」怎么同时观测？这种帧级信息在诊断里怎么用、有什么隐私/安全边界？ 状态 + 行号组合观测：`state == GEN_SUSPENDED` 且 `g.gi_frame` 非 None 时，`g.gi_frame.f_lineno` 给出挂起处的源码行号、`g.gi_frame.f_locals` 给出局部变量快照，这是「生成器卡在哪一步」的直接证据，流水线卡死诊断里比日志更快（日志需要埋点，帧快照是零侵入的）。用法纪律：①**抓取时机**：必须在 SUSPENDED 时抓，CLOSED 后 frame 为 None，RUNNING 时外部不可达；②**快照要拷贝**：`f_locals` 返回的是实时视图（引用），转 dict 拷贝后再落日志；③**隐私边界**：f_locals 会暴露业务敏感数据（token、用户记录），巡检日志要做字段白名单/脱敏（与 Q1901 日志脱敏同纪律）；④**生命周期**：持有 frame 引用会阻止生成器内存释放（Q5052 traceback 持有 frame 泄漏同机制），快照用完即弃。工程形态：健康巡检只取 f_lineno 聚合分布（哪个 yield 卡了 N 个），f_locals 只在人工排查时按需抓取并打标。
+**追问一**：GEN_SUSPENDED 与「挂起在哪个 yield」怎么同时观测？这种帧级信息在诊断里怎么用、有什么隐私/安全边界？状态 + 行号组合观测：`state == GEN_SUSPENDED` 且 `g.gi_frame` 非 None 时，`g.gi_frame.f_lineno` 给出挂起处的源码行号、`g.gi_frame.f_locals` 给出局部变量快照，这是「生成器卡在哪一步」的直接证据，流水线卡死诊断里比日志更快（日志需要埋点，帧快照是零侵入的）。用法纪律：①**抓取时机**：必须在 SUSPENDED 时抓，CLOSED 后 frame 为 None，RUNNING 时外部不可达；②**快照要拷贝**：`f_locals` 返回的是实时视图（引用），转 dict 拷贝后再落日志；③**隐私边界**：f_locals 会暴露业务敏感数据（token、用户记录），巡检日志要做字段白名单/脱敏（与 Q1901 日志脱敏同纪律）；④**生命周期**：持有 frame 引用会阻止生成器内存释放（Q5052 traceback 持有 frame 泄漏同机制），快照用完即弃。工程形态：健康巡检只取 f_lineno 聚合分布（哪个 yield 卡了 N 个），f_locals 只在人工排查时按需抓取并打标。
 
-**追问二**：为什么标准库要把 getgeneratorstate 和 getcoroutinestate 做成两个函数？写一个通用的「异步生命周期观测」工具需要注意什么？ 分裂的历史原因：生成器（PEP 342）与原生协程（PEP 492）是两个独立类型，协程刻意不支持 iter/next 协议（防止被同步 for 循环误驱动），inspect 也就提供了平行接口（getcoroutinestate/getcoroutineframe）。通用工具的适配点：①**类型分派**：`inspect.isgenerator(obj)` vs `inspect.iscoroutine(obj)`，分别取 state；async def 生成的协程对象与 types.coroutine 装饰的生成器协程（Q439 的兼容层）状态语义一致但接口不同；②**状态名映射**：GEN_* 与 CORO_* 的 CREATED/SUSPENDED/CLOSED 三态对齐，RUNNING 都只在内部可见；③**Task 层要再包一层**：asyncio Task 不暴露 generator 接口，用 `task.get_coro()` 拿底层协程再观测，但 Task 的 pending/done 状态与协程状态是两层状态机（Task cancel 后协程抛 CancelledError 再 CLOSED，Q5629 的取消时序），观测工具要区分「Task 状态」与「底层协程状态」；④**生产建议**：健康巡检面向 Task 层（all_tasks + done 回调，Q1587），帧级观测只在事故排查时用，避免常驻巡检持有 frame 的内存副作用。
+**追问二**：为什么标准库要把 getgeneratorstate 和 getcoroutinestate 做成两个函数？写一个通用的「异步生命周期观测」工具需要注意什么？分裂的历史原因：生成器（PEP 342）与原生协程（PEP 492）是两个独立类型，协程刻意不支持 iter/next 协议（防止被同步 for 循环误驱动），inspect 也就提供了平行接口（getcoroutinestate/getcoroutineframe）。通用工具的适配点：①**类型分派**：`inspect.isgenerator(obj)` vs `inspect.iscoroutine(obj)`，分别取 state；async def 生成的协程对象与 types.coroutine 装饰的生成器协程（Q439 的兼容层）状态语义一致但接口不同；②**状态名映射**：GEN_* 与 CORO_* 的 CREATED/SUSPENDED/CLOSED 三态对齐，RUNNING 都只在内部可见；③**Task 层要再包一层**：asyncio Task 不暴露 generator 接口，用 `task.get_coro()` 拿底层协程再观测，但 Task 的 pending/done 状态与协程状态是两层状态机（Task cancel 后协程抛 CancelledError 再 CLOSED，Q5629 的取消时序），观测工具要区分「Task 状态」与「底层协程状态」；④**生产建议**：健康巡检面向 Task 层（all_tasks + done 回调，Q1587），帧级观测只在事故排查时用，避免常驻巡检持有 frame 的内存副作用。
 
 ## 背诵要点
 - 四态：GEN_CREATED(未预激)→ GEN_SUSPENDED(主态)→ GEN_RUNNING(仅内部可见)→ GEN_CLOSED(耗尽/close/throw 未捕获三路径)；CLOSED 后 gi_frame=None。

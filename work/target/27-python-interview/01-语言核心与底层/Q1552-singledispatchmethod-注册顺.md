@@ -1,5 +1,5 @@
 ---
-title: [Q1552] singledispatchmethod:注册顺序与继承扩展
+title: "[Q1552] singledispatchmethod:注册顺序与继承扩展"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1552 · singledispatchmethod:注册顺序与继承扩展
 
-> 难度：★★★★☆ | 标签：functools, 分派， 多态
+> 难度：★★★★☆ | 标签：functools, 分派，多态
 
 **问**：类里按参数类型分派，singledispatchmethod 的注册顺序会互相覆盖吗？与继承怎么配合？3.9 用它有什么限制？
 

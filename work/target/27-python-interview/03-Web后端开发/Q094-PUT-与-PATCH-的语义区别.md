@@ -1,5 +1,5 @@
 ---
-title: [Q094] PUT 与 PATCH 的语义区别
+title: "[Q094] PUT 与 PATCH 的语义区别"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

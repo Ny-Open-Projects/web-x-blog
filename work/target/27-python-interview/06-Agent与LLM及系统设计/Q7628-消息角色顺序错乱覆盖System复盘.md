@@ -1,5 +1,5 @@
 ---
-title: [Q7628] 消息列表角色顺序错乱导致 System Prompt 被覆盖的事故复盘
+title: "[Q7628] 消息列表角色顺序错乱导致 System Prompt 被覆盖的事故复盘"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

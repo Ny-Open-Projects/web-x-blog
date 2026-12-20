@@ -1,5 +1,5 @@
 ---
-title: [Q403] __del__ 与 PEP 442:终结器为什么不再「未定义」?
+title: "[Q403] __del__ 与 PEP 442:终结器为什么不再「未定义」?"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q559] 多继承与 __slots__ 的冲突
+title: "[Q559] 多继承与 __slots__ 的冲突"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

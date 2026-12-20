@@ -1,5 +1,5 @@
 ---
-title: [Q1936] GROUP BY 严格模式： ONLY_FULL_GROUP_BY 在拦什么
+title: "[Q1936] GROUP BY 严格模式： ONLY_FULL_GROUP_BY 在拦什么"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：SELECT 里出现不在 GROUP BY 也不在聚合函数里的列， MySQL 为什么会报错， SQLite 却放行？
 
-**答**：这是宽松模式与严格模式的分界。SQLite 等宽松实现允许裸列， 但组内选哪一行是任意的， 结果不可复现， 属于把不确定性交给运气；MySQL 5.7 起默认 ONLY_FULL_GROUP_BY 严格模式， 直接拒绝这种写法， 逼你把语义写清楚：要么该列进 GROUP BY, 要么进聚合。SQLite 有一个贴心的特例：裸列与 min 或 max 同用时， 裸列取自命中极值的那一行， 是少数有确定语义的放行。跨库迁移时严格模式是保护而不是麻烦， 老代码里靠裸列碰运气的结果往往正是隐性 bug。本卡另附一个正则版严格检查器， 可以在代码评审里预检。
+**答**：这是宽松模式与严格模式的分界。SQLite 等宽松实现允许裸列，但组内选哪一行是任意的，结果不可复现，属于把不确定性交给运气；MySQL 5.7 起默认 ONLY_FULL_GROUP_BY 严格模式，直接拒绝这种写法，逼你把语义写清楚：要么该列进 GROUP BY, 要么进聚合。SQLite 有一个贴心的特例：裸列与 min 或 max 同用时，裸列取自命中极值的那一行，是少数有确定语义的放行。跨库迁移时严格模式是保护而不是麻烦，老代码里靠裸列碰运气的结果往往正是隐性 bug。本卡另附一个正则版严格检查器，可以在代码评审里预检。
 
 ```python
 # file: code/04_数据库与缓存/q1936_groupby_strict.py
@@ -57,8 +57,8 @@ print("结论: 宽松模式的裸列值不确定 严格模式逼你把语义写�
 ```
 
 **追问**：
-- GROUP_CONCAT 这类聚合里裸列的顺序稳定吗？ 不保证， 未指定 ORDER BY 的聚合串接顺序是实现细节， 需要稳定输出就显式写 ORDER BY。
-- 怎么临时关闭严格模式？ 会话级 SET sql_mode 去掉 ONLY_FULL_GROUP_BY 可以做到， 但建议修 SQL 而不是关检查。
+- GROUP_CONCAT 这类聚合里裸列的顺序稳定吗？不保证，未指定 ORDER BY 的聚合串接顺序是实现细节，需要稳定输出就显式写 ORDER BY。
+- 怎么临时关闭严格模式？会话级 SET sql_mode 去掉 ONLY_FULL_GROUP_BY 可以做到，但建议修 SQL 而不是关检查。
 
 ---
 

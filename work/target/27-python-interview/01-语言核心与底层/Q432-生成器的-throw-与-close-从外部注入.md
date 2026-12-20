@@ -1,5 +1,5 @@
 ---
-title: [Q432] 生成器的 throw 与 close:从外部注入异常
+title: "[Q432] 生成器的 throw 与 close:从外部注入异常"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q432 · 生成器的 throw 与 close:从外部注入异常
 
-> 难度：★★★☆ | 标签：生成器， 异常
+> 难度：★★★☆ | 标签：生成器，异常
 
 **问**：generator 的 throw 和 close 各自在什么位置抛异常？生成器可以「接住」它们吗？
 

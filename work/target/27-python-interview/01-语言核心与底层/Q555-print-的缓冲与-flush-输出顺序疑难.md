@@ -1,5 +1,5 @@
 ---
-title: [Q555] print 的缓冲与 flush:输出顺序疑难
+title: "[Q555] print 的缓冲与 flush:输出顺序疑难"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

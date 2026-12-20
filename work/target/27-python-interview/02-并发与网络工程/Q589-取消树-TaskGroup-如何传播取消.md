@@ -1,5 +1,5 @@
 ---
-title: [Q589] 取消树：TaskGroup 如何传播取消
+title: "[Q589] 取消树：TaskGroup 如何传播取消"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q589 · 取消树：TaskGroup 如何传播取消
 
-> 难度：★★★☆ | 标签：TaskGroup, 取消， 结构化并发
+> 难度：★★★☆ | 标签：TaskGroup, 取消，结构化并发
 
 **问**：TaskGroup 里一个任务抛异常，其他任务是什么命运？取消是怎么一层层传播的？
 

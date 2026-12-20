@@ -1,5 +1,5 @@
 ---
-title: [Q1609] 自签证书：openssl -config 与 ssl 验证
+title: "[Q1609] 自签证书：openssl -config 与 ssl 验证"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

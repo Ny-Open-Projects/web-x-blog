@@ -1,5 +1,5 @@
 ---
-title: [Q7701] GBNF 语法约束解码与 JSON Schema 的取舍
+title: "[Q7701] GBNF 语法约束解码与 JSON Schema 的取舍"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

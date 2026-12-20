@@ -1,5 +1,5 @@
 ---
-title: [Q1832] fnmatch:shell 通配与正则的两套引擎
+title: "[Q1832] fnmatch:shell 通配与正则的两套引擎"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1832 · fnmatch:shell 通配与正则的两套引擎
 
-> 难度：★★☆☆☆ | 标签：fnmatch, 正则， 匹配
+> 难度：★★☆☆☆ | 标签：fnmatch, 正则，匹配
 
 **问**：.txt 这类通配符匹配，fnmatch 与手写正则怎么选？大小写规则是什么？
 

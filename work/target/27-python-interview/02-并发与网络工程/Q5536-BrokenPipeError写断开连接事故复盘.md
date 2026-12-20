@@ -1,5 +1,5 @@
 ---
-title: [Q5536] BrokenPipeError：往已断开连接写数据的事故复盘
+title: "[Q5536] BrokenPipeError：往已断开连接写数据的事故复盘"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

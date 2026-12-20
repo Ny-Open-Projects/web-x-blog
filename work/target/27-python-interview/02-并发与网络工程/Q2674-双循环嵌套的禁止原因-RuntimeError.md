@@ -1,5 +1,5 @@
 ---
-title: [Q2674] 双循环嵌套的禁止原因：RuntimeError 的现场与三条出路
+title: "[Q2674] 双循环嵌套的禁止原因：RuntimeError 的现场与三条出路"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2674 · 双循环嵌套的禁止原因：RuntimeError 的现场与三条出路
 
-> 难度：★★★ | 标签：事件循环， 重入， asyncio.run
+> 难度：★★★ | 标签：事件循环，重入， asyncio.run
 
 **问**：为什么协程里不能再用 asyncio.run 或 run_until_complete?
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7775] 大 schema 里模型选错表：Text-to-SQL 的 schema 链接与缩表
+title: "[Q7775] 大 schema 里模型选错表：Text-to-SQL 的 schema 链接与缩表"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

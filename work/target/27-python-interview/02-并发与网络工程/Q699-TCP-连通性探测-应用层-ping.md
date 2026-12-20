@@ -1,5 +1,5 @@
 ---
-title: [Q699] TCP 连通性探测：应用层 ping
+title: "[Q699] TCP 连通性探测：应用层 ping"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,9 +1,10 @@
 ---
-title: [Q6157] CSP nonce 演进与内联脚本治理
+title: "[Q6157] CSP nonce 演进与内联脚本治理"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q6157 · CSP nonce 演进与内联脚本治理

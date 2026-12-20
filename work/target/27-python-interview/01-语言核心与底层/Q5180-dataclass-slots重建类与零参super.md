@@ -1,5 +1,5 @@
 ---
-title: [Q5180] dataclass(slots=True) 重建类与零参 super 失效
+title: "[Q5180] dataclass(slots=True) 重建类与零参 super 失效"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

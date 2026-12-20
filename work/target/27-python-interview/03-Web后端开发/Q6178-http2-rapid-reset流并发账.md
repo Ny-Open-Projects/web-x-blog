@@ -1,5 +1,5 @@
 ---
-title: [Q6178] HTTP/2 Rapid Reset：流并发上限挡不住创建速率
+title: "[Q6178] HTTP/2 Rapid Reset：流并发上限挡不住创建速率"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

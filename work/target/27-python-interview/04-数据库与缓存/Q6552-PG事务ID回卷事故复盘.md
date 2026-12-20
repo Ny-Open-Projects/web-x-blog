@@ -1,5 +1,5 @@
 ---
-title: [Q6552] PG 事务 ID 回卷事故：xid 冻结与长事务卡死
+title: "[Q6552] PG 事务 ID 回卷事故：xid 冻结与长事务卡死"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -82,5 +82,5 @@ print(f"剩余 {remain / 1e6:.1f} 百万事务 -> {level}"
 - 巡检三件套：age(datfrozenxid)、超长未提交事务、超大单表的冻结成本。
 
 ## 复盘追问
-- 库拒绝写入、日志刷 「wraparound」 告警，第一动作是什么？（找 `pg_stat_activity` 里最老的未提交事务并 kill，让 horizon 前进，随后立刻手动触发 anti-wraparound vacuum）
+- 库拒绝写入、日志刷 「wraparound」告警，第一动作是什么？（找 `pg_stat_activity` 里最老的未提交事务并 kill，让 horizon 前进，随后立刻手动触发 anti-wraparound vacuum）
 - 为什么「把 autovacuum 关掉降负载」在这个场景是自毁？（freeze 是唯一的预算恢复手段，关掉 autovacuum 等于坐等回卷，宁可限流也要让 freeze 跑完）

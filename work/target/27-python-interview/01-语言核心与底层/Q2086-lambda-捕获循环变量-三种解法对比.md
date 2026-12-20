@@ -1,5 +1,5 @@
 ---
-title: [Q2086] lambda 捕获循环变量：三种解法对比
+title: "[Q2086] lambda 捕获循环变量：三种解法对比"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

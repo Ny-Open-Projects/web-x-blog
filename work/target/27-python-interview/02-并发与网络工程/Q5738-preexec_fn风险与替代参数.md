@@ -1,5 +1,5 @@
 ---
-title: [Q5738] subprocess preexec_fn 的风险与替代：fork 与 exec 之间的危险窗口
+title: "[Q5738] subprocess preexec_fn 的风险与替代：fork 与 exec 之间的危险窗口"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -59,9 +59,9 @@ print("    危险窗口: fork 之后 exec 之前, 子进程只有调用线程 + 
 print("[6] 纪律: 能用参数不用回调; 复杂初始化挪到子进程入口; 回调内失败 os._exit 不 raise")
 ```
 
-**追问一**：为什么「fork 之后 exec 之前」的窗口这么危险？CPython 在这个窗口里默认还做了什么？ 窗口危险的三层原因：①**单线程假象**：fork 复制整个地址空间，子进程「看起来」有全部状态，但只有调用线程活着：任何被其它线程持有的锁（malloc arena、GIL、logging、random 的内部锁）在子进程里永远是「被锁住」状态，窗口内一碰即死锁；②**async-signal-unsafety**：POSIX 规定 fork 与 exec 之间的代码只能调用 async-signal-safe 函数，而 Python 函数调用本身就要分配对象、可能触发 GC，理论上每一次 Python 调用都在越界；③**错误传播受限**：exec 失败时 CPython 靠预写的错误管道传回异常，preexec_fn 若抛异常也要走这条管道，窗口内状态不可靠时这层机制同样不可靠。CPython 默认在这个窗口做的动作被刻意压到最少：close_fds 关闭继承 fd、dup2 重定向 std 流，全是不可失败/极少失败的 syscall 级操作，这正是 preexec_fn 应该效仿的边界。
+**追问一**：为什么「fork 之后 exec 之前」的窗口这么危险？CPython 在这个窗口里默认还做了什么？窗口危险的三层原因：①**单线程假象**：fork 复制整个地址空间，子进程「看起来」有全部状态，但只有调用线程活着：任何被其它线程持有的锁（malloc arena、GIL、logging、random 的内部锁）在子进程里永远是「被锁住」状态，窗口内一碰即死锁；②**async-signal-unsafety**：POSIX 规定 fork 与 exec 之间的代码只能调用 async-signal-safe 函数，而 Python 函数调用本身就要分配对象、可能触发 GC，理论上每一次 Python 调用都在越界；③**错误传播受限**：exec 失败时 CPython 靠预写的错误管道传回异常，preexec_fn 若抛异常也要走这条管道，窗口内状态不可靠时这层机制同样不可靠。CPython 默认在这个窗口做的动作被刻意压到最少：close_fds 关闭继承 fd、dup2 重定向 std 流，全是不可失败/极少失败的 syscall 级操作，这正是 preexec_fn 应该效仿的边界。
 
-**追问二**：start_new_session、process_group、setsid 的信号语义差别是什么？「Ctrl+C 连坐」是怎么回事？ 三者的信号语义：①**start_new_session=True**（setsid）：子进程脱离控制终端、成为新会话，终端产生的 SIGINT/SIGHUP/SIGQUIT **完全隔离**，交互式 Ctrl+C 打不到子进程；②**process_group=0**（setpgid(0,0)）：子进程独立进程组但仍在同一会话，Ctrl+C 会发给前台**进程组**，独立组后不再连坐，但会话级的 SIGHUP(终端关闭)仍会波及；③**setsid 完全脱离会话**：连 SIGHUP 都收不到，适合守护进程化。连坐事故形态：交互脚本用 subprocess 起了 10 个子任务，用户 Ctrl+C 想中止主脚本，SIGINT 发给整个前台进程组，10 个子任务同时被打断（而它们可能正在写盘），留下半成品状态。选型：后台任务不想被打断 → process_group=0 或 start_new_session；真守护进程 → start_new_session + SIGHUP handler 显式化；需要随父进程一起死的**前台协作任务** → 什么都不设（继承组），让 Ctrl+C 语义天然覆盖全家，「隔离」与「连坐」都是特性，按任务与父进程的生命周期绑定关系选。
+**追问二**：start_new_session、process_group、setsid 的信号语义差别是什么？「Ctrl+C 连坐」是怎么回事？三者的信号语义：①**start_new_session=True**（setsid）：子进程脱离控制终端、成为新会话，终端产生的 SIGINT/SIGHUP/SIGQUIT **完全隔离**，交互式 Ctrl+C 打不到子进程；②**process_group=0**（setpgid(0,0)）：子进程独立进程组但仍在同一会话，Ctrl+C 会发给前台**进程组**，独立组后不再连坐，但会话级的 SIGHUP(终端关闭)仍会波及；③**setsid 完全脱离会话**：连 SIGHUP 都收不到，适合守护进程化。连坐事故形态：交互脚本用 subprocess 起了 10 个子任务，用户 Ctrl+C 想中止主脚本，SIGINT 发给整个前台进程组，10 个子任务同时被打断（而它们可能正在写盘），留下半成品状态。选型：后台任务不想被打断 → process_group=0 或 start_new_session；真守护进程 → start_new_session + SIGHUP handler 显式化；需要随父进程一起死的**前台协作任务** → 什么都不设（继承组），让 Ctrl+C 语义天然覆盖全家，「隔离」与「连坐」都是特性，按任务与父进程的生命周期绑定关系选。
 
 ## 背诵要点
 - preexec_fn 在 fork 后 exec 前执行：窗口内只有调用线程+复制的锁状态，碰锁即死锁；只能调 async-signal-safe 级 syscall。

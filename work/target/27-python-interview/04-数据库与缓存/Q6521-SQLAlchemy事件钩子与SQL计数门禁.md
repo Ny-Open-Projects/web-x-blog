@@ -1,5 +1,5 @@
 ---
-title: [Q6521] SQLAlchemy 事件钩子与 SQL 条数门禁：在 CI 里锁死 N+1 回归
+title: "[Q6521] SQLAlchemy 事件钩子与 SQL 条数门禁：在 CI 里锁死 N+1 回归"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6521 · SQLAlchemy 事件钩子与 SQL 条数门禁：在 CI 里锁死 N+1 回归
 
-> 难度：★★★ | 标签：SQLAlchemy, 测试， 性能回归
+> 难度：★★★ | 标签：SQLAlchemy, 测试，性能回归
 
 **问**：一个列表页接口上线三个月后 P99 从 40ms 涨到 700ms，原因是有人加了循环里逐条查询的代码。怎么在 CI 阶段就把这类「SQL 条数回退」拦住，而不是等线上报警？
 

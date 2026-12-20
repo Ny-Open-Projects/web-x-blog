@@ -1,5 +1,5 @@
 ---
-title: [Q5218] splitlines 与 universal newlines：换行家族的边界差异
+title: "[Q5218] splitlines 与 universal newlines：换行家族的边界差异"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

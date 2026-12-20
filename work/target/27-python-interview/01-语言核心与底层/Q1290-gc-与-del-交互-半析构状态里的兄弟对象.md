@@ -1,5 +1,5 @@
 ---
-title: [Q1290] gc 与 __del__ 交互：半析构状态里的兄弟对象
+title: "[Q1290] gc 与 __del__ 交互：半析构状态里的兄弟对象"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

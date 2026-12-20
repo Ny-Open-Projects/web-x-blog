@@ -1,5 +1,5 @@
 ---
-title: [Q5662] TaskGroup fail-fast 取消风暴与清理竞态
+title: "[Q5662] TaskGroup fail-fast 取消风暴与清理竞态"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

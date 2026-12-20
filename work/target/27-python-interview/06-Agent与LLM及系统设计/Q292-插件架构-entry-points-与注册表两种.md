@@ -1,5 +1,5 @@
 ---
-title: [Q292] 插件架构：entry_points 与注册表两种思路
+title: "[Q292] 插件架构：entry_points 与注册表两种思路"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ### Q292 · 插件架构：entry_points 与注册表两种思路
-> 难度：★★★★ | 标签：架构， 插件
+> 难度：★★★★ | 标签：架构，插件
 
 **问**：设计一个支持第三方扩展的插件系统，Python 里有哪些实现路径？
 

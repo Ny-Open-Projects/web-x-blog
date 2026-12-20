@@ -1,5 +1,5 @@
 ---
-title: [Q7220] parametrize 传了同一个 list：用例为什么会互相污染
+title: "[Q7220] parametrize 传了同一个 list：用例为什么会互相污染"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

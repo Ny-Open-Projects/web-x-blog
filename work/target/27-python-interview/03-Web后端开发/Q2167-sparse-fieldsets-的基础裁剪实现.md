@@ -1,5 +1,5 @@
 ---
-title: [Q2167] sparse fieldsets 的基础裁剪实现
+title: "[Q2167] sparse fieldsets 的基础裁剪实现"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -65,6 +65,6 @@ print("要点: 白名单挡内部字段, 参数决定输出子集, 未知字段�
 ## 复盘追问
 
 - 裁剪为什么强调下推到 SQL?
-  提示： 只省响应体不省查询，大字段（正文、BLOB）照样拖垮 DB 与序列化，字段选择要贯穿到列选择
+  提示：只省响应体不省查询，大字段（正文、BLOB）照样拖垮 DB 与序列化，字段选择要贯穿到列选择
 - fields 与 ETag 的关系？
-  提示： 不同 fields 组合是不同表示，缓存键或 Vary 必须包含 fields,否则会串档
+  提示：不同 fields 组合是不同表示，缓存键或 Vary 必须包含 fields,否则会串档

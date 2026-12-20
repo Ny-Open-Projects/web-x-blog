@@ -1,5 +1,5 @@
 ---
-title: [Q1022] 命名聚合 named aggregation
+title: "[Q1022] 命名聚合 named aggregation"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -48,7 +48,7 @@ else:
 
 **追问**：
 - 追问 1:命名聚合和 `NamedAgg` 什么关系？ `total=("amount", "sum")` 是 `total=pd.NamedAgg("amount", "sum")` 的语法糖。
-- 追问 2:聚合结果列顺序由什么决定？ 由 agg 里关键字参数的书写顺序决定，正好符合「写什么顺序出什么列」的直觉。
+- 追问 2:聚合结果列顺序由什么决定？由 agg 里关键字参数的书写顺序决定，正好符合「写什么顺序出什么列」的直觉。
 
 ## 背诵要点
 

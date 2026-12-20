@@ -1,5 +1,5 @@
 ---
-title: [Q1838] 哨兵循环实测：for、iter 双参与 while True 的性价比
+title: "[Q1838] 哨兵循环实测：for、iter 双参与 while True 的性价比"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1838 · 哨兵循环实测：for、iter 双参与 while True 的性价比
 
-> 难度：★★★☆☆ | 标签：循环， 基准， timeit
+> 难度：★★★☆☆ | 标签：循环，基准， timeit
 
 **问**：「读流直到哨兵出现」的三种写法，实测差距有多大？怎么选？
 

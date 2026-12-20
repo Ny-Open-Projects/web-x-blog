@@ -1,5 +1,5 @@
 ---
-title: [Q1197] GraphRAG:实体关系图检索
+title: "[Q1197] GraphRAG:实体关系图检索"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

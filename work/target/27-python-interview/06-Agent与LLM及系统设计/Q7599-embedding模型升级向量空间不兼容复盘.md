@@ -1,5 +1,5 @@
 ---
-title: [Q7599] embedding 模型升级后向量空间不兼容事故复盘
+title: "[Q7599] embedding 模型升级后向量空间不兼容事故复盘"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

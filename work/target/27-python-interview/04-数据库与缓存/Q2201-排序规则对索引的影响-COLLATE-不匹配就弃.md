@@ -1,5 +1,5 @@
 ---
-title: [Q2201] 排序规则对索引的影响： COLLATE 不匹配就弃用索引
+title: "[Q2201] 排序规则对索引的影响： COLLATE 不匹配就弃用索引"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -48,7 +48,7 @@ print("结论: 索引键按列的 COLLATE 排序, 查询比较规则必须与之
 ```
 
 **追问**：
-- 建索引时能改排序规则吗？ 可以，CREATE INDEX ... ON t(col COLLATE NOCASE) 让索引键用 NOCASE 排序，查询套同样的 COLLATE 即可命中，但一张表上不同排序规则的索引要各建各的。
+- 建索引时能改排序规则吗？可以，CREATE INDEX ... ON t(col COLLATE NOCASE) 让索引键用 NOCASE 排序，查询套同样的 COLLATE 即可命中，但一张表上不同排序规则的索引要各建各的。
 - 跨库迁移最常踩的坑是什么？ MySQL 的 utf8mb4_general_ci 与 utf8mb4_0900_ai_ci 排序结果不同，JOIN 两列排序规则不一致时不仅弃用索引，还可能直接报 illegal mix of collations。
 
 ---

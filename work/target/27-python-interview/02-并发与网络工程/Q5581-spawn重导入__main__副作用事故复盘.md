@@ -1,5 +1,5 @@
 ---
-title: [Q5581] spawn 重导入 __main__ 副作用的事故复盘
+title: "[Q5581] spawn 重导入 __main__ 副作用的事故复盘"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

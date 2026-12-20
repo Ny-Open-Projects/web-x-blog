@@ -1,5 +1,5 @@
 ---
-title: [Q2350] splitlines 的边界：它认得哪些换行
+title: "[Q2350] splitlines 的边界：它认得哪些换行"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2350 · splitlines 的边界：它认得哪些换行
 
-> 难度：★★★☆☆ | 标签：splitlines, 换行， 文本处理
+> 难度：★★★☆☆ | 标签：splitlines, 换行，文本处理
 
 **问**：split("\n") 和 splitlines() 差在哪？处理跨平台文本该用哪个？
 

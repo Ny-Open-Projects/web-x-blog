@@ -1,5 +1,5 @@
 ---
-title: [Q397] str 与 bytes:编码处理的正确姿势
+title: "[Q397] str 与 bytes:编码处理的正确姿势"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

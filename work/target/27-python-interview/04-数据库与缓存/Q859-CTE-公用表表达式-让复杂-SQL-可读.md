@@ -1,12 +1,12 @@
 ---
-title: [Q859] CTE 公用表表达式： 让复杂 SQL 可读
+title: "[Q859] CTE 公用表表达式：让复杂 SQL 可读"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q859 · CTE 公用表表达式： 让复杂 SQL 可读
+### Q859 · CTE 公用表表达式：让复杂 SQL 可读
 
 > 难度：★★☆☆ | 标签：SQL, CTE
 

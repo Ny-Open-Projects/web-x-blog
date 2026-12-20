@@ -1,5 +1,5 @@
 ---
-title: [Q2101] tempfile:临时文件的安全生命周期
+title: "[Q2101] tempfile:临时文件的安全生命周期"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2101 · tempfile:临时文件的安全生命周期
 
-> 难度：★★☆☆☆ | 标签：tempfile, 临时文件， 资源管理
+> 难度：★★☆☆☆ | 标签：tempfile, 临时文件，资源管理
 
 **问**：为什么不要自己用 open("/tmp/xx") 建临时文件？tempfile 的三种姿势怎么选？
 

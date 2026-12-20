@@ -1,5 +1,5 @@
 ---
-title: [Q215] docker-compose 搭建本地开发环境
+title: "[Q215] docker-compose 搭建本地开发环境"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

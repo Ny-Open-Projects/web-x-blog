@@ -1,5 +1,5 @@
 ---
-title: [Q243] Agent 的终止条件与预算控制
+title: "[Q243] Agent 的终止条件与预算控制"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

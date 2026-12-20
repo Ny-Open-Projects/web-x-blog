@@ -1,9 +1,10 @@
 ---
-title: [Q134] CSRF 原理与防护
+title: "[Q134] CSRF 原理与防护"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q134 · CSRF 原理与防护

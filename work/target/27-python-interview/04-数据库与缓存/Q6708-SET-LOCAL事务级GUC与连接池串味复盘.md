@@ -1,5 +1,5 @@
 ---
-title: [Q6708] SET LOCAL 事务级 GUC 与连接池串味复盘
+title: "[Q6708] SET LOCAL 事务级 GUC 与连接池串味复盘"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

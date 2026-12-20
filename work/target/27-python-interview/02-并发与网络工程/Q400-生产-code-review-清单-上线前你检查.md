@@ -1,5 +1,5 @@
 ---
-title: [Q400] 生产 code review 清单：上线前你检查什么
+title: "[Q400] 生产 code review 清单：上线前你检查什么"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q400 · 生产 code review 清单：上线前你检查什么
 
-> 难度：★★★ | 标签：code review, 工程规范， 上线
+> 难度：★★★ | 标签：code review, 工程规范，上线
 
 **问**：作为 reviewer,一份要上生产运行的 Python 改动，你会按什么清单检查？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q421] 描述符协议：ORM 字段与 property 的同源原理
+title: "[Q421] 描述符协议：ORM 字段与 property 的同源原理"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

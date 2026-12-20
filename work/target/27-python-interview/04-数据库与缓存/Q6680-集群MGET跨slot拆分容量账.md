@@ -1,9 +1,10 @@
 ---
-title: [Q6680] Redis Cluster 下 MGET 跨 slot 拆分：往返成本与容量账
+title: "[Q6680] Redis Cluster 下 MGET 跨 slot 拆分：往返成本与容量账"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q6680 · Redis Cluster 下 MGET 跨 slot 拆分：往返成本与容量账

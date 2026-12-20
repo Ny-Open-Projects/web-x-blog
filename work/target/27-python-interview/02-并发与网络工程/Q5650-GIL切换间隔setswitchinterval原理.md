@@ -1,5 +1,5 @@
 ---
-title: [Q5650] GIL 切换间隔（sys.setswitchinterval）原理
+title: "[Q5650] GIL 切换间隔（sys.setswitchinterval）原理"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

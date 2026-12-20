@@ -1,5 +1,5 @@
 ---
-title: [Q649] select 的局限：FD_SETSIZE 与 O(n) 扫描
+title: "[Q649] select 的局限：FD_SETSIZE 与 O(n) 扫描"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q649 · select 的局限：FD_SETSIZE 与 O(n) 扫描
 
-> 难度：★★★☆ | 标签：select, 多路复用， 复杂度
+> 难度：★★★☆ | 标签：select, 多路复用，复杂度
 
 **问**：select 管理几千个连接时瓶颈在哪？为什么它每轮都慢？
 

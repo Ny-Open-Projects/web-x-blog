@@ -1,5 +1,5 @@
 ---
-title: [Q6119] Starlette/FastAPI 路由匹配原理与注册顺序语义
+title: "[Q6119] Starlette/FastAPI 路由匹配原理与注册顺序语义"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6119 · Starlette/FastAPI 路由匹配原理与注册顺序语义
 
-> 难度：★★★★☆ | 标签：原理深挖， 路由， Starlette
+> 难度：★★★★☆ | 标签：原理深挖，路由， Starlette
 
 **问**：`/users/{id}` 与 `/users/me` 同时注册，为什么 `me` 必须写在前面？`{id:int}` 转换器怎么实现的，405 与 404 的判定顺序是什么？FastAPI 在 Starlette 匹配之上又加了什么（依赖解析时机、响应模型）？
 

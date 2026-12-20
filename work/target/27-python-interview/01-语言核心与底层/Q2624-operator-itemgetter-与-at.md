@@ -1,5 +1,5 @@
 ---
-title: [Q2624] operator.itemgetter 与 attrgetter:多键排序去 lambda
+title: "[Q2624] operator.itemgetter 与 attrgetter:多键排序去 lambda"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2624 · operator.itemgetter 与 attrgetter:多键排序去 lambda
 
-> 难度：★☆☆☆☆ | 标签：operator, 排序， 可读性
+> 难度：★☆☆☆☆ | 标签：operator, 排序，可读性
 
 **问**：`key=lambda r: (r["dept"], r["age"])` 为什么要换成 itemgetter?
 

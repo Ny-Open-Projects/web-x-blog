@@ -1,5 +1,5 @@
 ---
-title: [Q2886] super 在多继承混入中的协作：MRO 接力与默认落地
+title: "[Q2886] super 在多继承混入中的协作：MRO 接力与默认落地"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

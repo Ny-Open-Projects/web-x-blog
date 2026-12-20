@@ -1,5 +1,5 @@
 ---
-title: [Q096] FastAPI 路径参数与类型校验
+title: "[Q096] FastAPI 路径参数与类型校验"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

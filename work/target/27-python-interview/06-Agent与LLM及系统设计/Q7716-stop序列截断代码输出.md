@@ -1,5 +1,5 @@
 ---
-title: [Q7716] stop 序列出现在代码里：输出被腰斩
+title: "[Q7716] stop 序列出现在代码里：输出被腰斩"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

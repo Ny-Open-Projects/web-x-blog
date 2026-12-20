@@ -1,5 +1,5 @@
 ---
-title: [Q6009] JWT 与 opaque token 撤销矩阵与双 token 轮换
+title: "[Q6009] JWT 与 opaque token 撤销矩阵与双 token 轮换"
 date: 2026-11-18
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

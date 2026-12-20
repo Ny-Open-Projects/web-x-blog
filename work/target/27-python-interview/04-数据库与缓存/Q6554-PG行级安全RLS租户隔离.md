@@ -1,5 +1,5 @@
 ---
-title: [Q6554] PG 行级安全 RLS：多租户隔离的数据库层防线
+title: "[Q6554] PG 行级安全 RLS：多租户隔离的数据库层防线"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

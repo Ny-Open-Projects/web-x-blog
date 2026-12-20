@@ -1,5 +1,5 @@
 ---
-title: [Q6276] OAuth2 授权码流程的 state 防 CSRF：绑定、校验与回调裁决
+title: "[Q6276] OAuth2 授权码流程的 state 防 CSRF：绑定、校验与回调裁决"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -139,7 +139,7 @@ print("[7] 结论: state 绑定会话且先于 code 消费; redirect_uri 全等�
 
 **追问一**：state 和 PKCE 各防什么？有 PKCE 还需要 state 吗？ PKCE(code_verifier/challenge)防**授权码截获**：中间人拿到 code 没有 verifier 也换不了 token；state 防**授权码注入**（登录 CSRF）：攻击者把「自己的 code」塞进受害者的回调会话。截获与注入是两个方向，PKCE 不拦注入，受害者带着攻击者的 code 回调，PKCE 是攻击者自己配的，畅通。所以授权码 + PKCE + state 三件套在 OAuth 2.1 是并列要求，不能互相替代。
 
-**追问二**：回调失败时为什么不能把具体错误码拼在重定向 URL 里？ 回调 URL 是**攻击者可控输入的回显点**：把 `state 校验失败：session-mismatch` 之类细节带出去，等于给攻击者调试信号（哪些防线存在、怎么触发），且重定向参数会被历史/日志/Referer 二次扩散。规范做法：服务端记录完整原因（带 state 摘要），对浏览器统一 302 到固定错误页；这是「内部诊断与外部回显分离」在 OAuth 场景的应用。
+**追问二**：回调失败时为什么不能把具体错误码拼在重定向 URL 里？回调 URL 是**攻击者可控输入的回显点**：把 `state 校验失败：session-mismatch` 之类细节带出去，等于给攻击者调试信号（哪些防线存在、怎么触发），且重定向参数会被历史/日志/Referer 二次扩散。规范做法：服务端记录完整原因（带 state 摘要），对浏览器统一 302 到固定错误页；这是「内部诊断与外部回显分离」在 OAuth 场景的应用。
 
 ## 背诵要点
 

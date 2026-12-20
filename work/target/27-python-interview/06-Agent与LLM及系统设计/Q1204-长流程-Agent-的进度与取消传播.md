@@ -1,5 +1,5 @@
 ---
-title: [Q1204] 长流程 Agent 的进度与取消传播
+title: "[Q1204] 长流程 Agent 的进度与取消传播"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q7218] groupby 的 observed=False：1000 个类目炸出 50 万组
+title: "[Q7218] groupby 的 observed=False：1000 个类目炸出 50 万组"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

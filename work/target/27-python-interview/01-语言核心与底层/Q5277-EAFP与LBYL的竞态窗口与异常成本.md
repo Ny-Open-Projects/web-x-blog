@@ -1,5 +1,5 @@
 ---
-title: [Q5277] EAFP vs LBYL：竞态窗口、异常成本与 hasattr 的协议陷阱
+title: "[Q5277] EAFP vs LBYL：竞态窗口、异常成本与 hasattr 的协议陷阱"
 date: 2026-11-25
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -105,7 +105,7 @@ print("[9] 结论: 并发修改用 EAFP; 探测副作用对象须 try/except 或
 
 **追问一**：3.11 的「零开销异常」具体优化了什么？对选择 EAFP/LBYL 有什么影响？ CPython 3.11 重写了异常机制：try 块不再在进入时压栈.setup 块，不抛异常时 try 的运行成本接近普通代码（此前版本 try 进入也有小成本）。这让「用 try/except 兜偶发失败」的默认选择更便宜；但异常**真的抛出**时（建 traceback、栈展开）依旧贵，所以「缓存未命中也抛异常」这类常态失败仍应优先 `.get`/`in` 这类免异常 API。
 
-**追问二**：`hasattr(obj, name)` 内部就是 `getattr` 加 try 吗？与 EAFP 探测有何区别？ 是，CPython 的 `hasattr` 就是调用 `getattr` 捕获 AttributeError 返回布尔值。所以对实现 `__getattr__` 的对象，hasattr 与 EAFP 探测同样会触发副作用，二者没有成本差；区别只在表达：hasattr 得到布尔，EAFP 能拿到值。真正的解法不在探测侧，而是对象侧：提供显式查询接口（`has_config()`、属性预声明 `__slots__`/类属性），把「探测」从副作用协议里摘出来。
+**追问二**：`hasattr(obj, name)` 内部就是 `getattr` 加 try 吗？与 EAFP 探测有何区别？是，CPython 的 `hasattr` 就是调用 `getattr` 捕获 AttributeError 返回布尔值。所以对实现 `__getattr__` 的对象，hasattr 与 EAFP 探测同样会触发副作用，二者没有成本差；区别只在表达：hasattr 得到布尔，EAFP 能拿到值。真正的解法不在探测侧，而是对象侧：提供显式查询接口（`has_config()`、属性预声明 `__slots__`/类属性），把「探测」从副作用协议里摘出来。
 
 ## 背诵要点
 

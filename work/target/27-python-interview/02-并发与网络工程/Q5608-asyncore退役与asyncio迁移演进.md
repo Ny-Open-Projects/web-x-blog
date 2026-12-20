@@ -1,5 +1,5 @@
 ---
-title: [Q5608] asyncore 退役与 asyncio 迁移演进
+title: "[Q5608] asyncore 退役与 asyncio 迁移演进"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

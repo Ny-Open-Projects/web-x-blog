@@ -1,5 +1,5 @@
 ---
-title: [Q2360] deque 的线程安全边界
+title: "[Q2360] deque 的线程安全边界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2360 · deque 的线程安全边界
 
-> 难度：★★★★☆ | 标签：deque, 线程安全， 并发
+> 难度：★★★★☆ | 标签：deque, 线程安全，并发
 
 **问**：都说 deque 线程安全，那迭代中修改为什么还会 RuntimeError?边界到底在哪？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6712] MySQL 8.0 原子 DDL：DDL 崩在中间怎么办
+title: "[Q6712] MySQL 8.0 原子 DDL：DDL 崩在中间怎么办"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

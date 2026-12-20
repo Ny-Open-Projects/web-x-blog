@@ -1,5 +1,5 @@
 ---
-title: [Q6775] 锁过期后旧进程还在写：fencing token 的存储端互斥闸门
+title: "[Q6775] 锁过期后旧进程还在写：fencing token 的存储端互斥闸门"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

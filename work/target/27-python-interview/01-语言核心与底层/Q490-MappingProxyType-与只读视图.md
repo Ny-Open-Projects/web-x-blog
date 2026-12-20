@@ -1,5 +1,5 @@
 ---
-title: [Q490] MappingProxyType 与只读视图
+title: "[Q490] MappingProxyType 与只读视图"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

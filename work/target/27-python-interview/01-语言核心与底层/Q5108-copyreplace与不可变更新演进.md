@@ -1,5 +1,5 @@
 ---
-title: [Q5108] copy.replace 与不可变更新演进
+title: "[Q5108] copy.replace 与不可变更新演进"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5108 · copy.replace 与不可变更新演进
 
-> 难度：★★★★☆ | 标签：版本演进， 不可变， copy.replace
+> 难度：★★★★☆ | 标签：版本演进，不可变， copy.replace
 
 **问**：3.13 新增的 `copy.replace()` 解决了什么问题？和 dataclass `replace`、frozen 更新各是什么关系？
 

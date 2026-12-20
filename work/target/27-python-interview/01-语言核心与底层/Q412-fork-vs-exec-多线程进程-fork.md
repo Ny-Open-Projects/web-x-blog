@@ -1,5 +1,5 @@
 ---
-title: [Q412] fork vs exec:多线程进程 fork 后为什么死锁?
+title: "[Q412] fork vs exec:多线程进程 fork 后为什么死锁?"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

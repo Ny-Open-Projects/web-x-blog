@@ -1,5 +1,5 @@
 ---
-title: [Q599] to_thread 与 run_in_executor 选型
+title: "[Q599] to_thread 与 run_in_executor 选型"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

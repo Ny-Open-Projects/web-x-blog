@@ -1,5 +1,5 @@
 ---
-title: [Q493] bytearray 与 memoryview:零拷贝处理
+title: "[Q493] bytearray 与 memoryview:零拷贝处理"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q493 · bytearray 与 memoryview:零拷贝处理
 
-> 难度：★★★★ | 标签：内存， 二进制
+> 难度：★★★★ | 标签：内存，二进制
 
 **问**：处理大块二进制数据时，bytes、bytearray、memoryview 三者怎么配合？
 

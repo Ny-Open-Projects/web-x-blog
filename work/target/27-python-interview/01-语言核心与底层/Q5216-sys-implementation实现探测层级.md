@@ -1,5 +1,5 @@
 ---
-title: [Q5216] sys.implementation：实现探测的正确层级与 cache_tag 用途
+title: "[Q5216] sys.implementation：实现探测的正确层级与 cache_tag 用途"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -45,7 +45,7 @@ print("[6] json 的 pyc 应该叫:", cache_file, "(实际存在:", importlib.uti
 print("[7] sys.version 是给人看的:", sys.version.split()[0], "——程序判断禁用")
 ```
 
-**追问一**：`sys.implementation.version` 和 `sys.version_info` 会不会不一样？ 会，而且这正是它的价值：`sys.version_info` 报告**兼容的语言版本**（PyPy 3.10 实现报 (3, 10, x)），`implementation.version` 报告**实现自身发布版本**（如 PyPy 7.3.x）。判断语言特性看前者，定位实现 bug/查 release note 看后者。混用会在 PyPy/IronPython 上出「版本对但行为不同」的灵异问题，比如同样 version_info 3.10，refcount 观测、`sys.getrefcount` 的行为完全不同（PyPy 无引用计数）。
+**追问一**：`sys.implementation.version` 和 `sys.version_info` 会不会不一样？会，而且这正是它的价值：`sys.version_info` 报告**兼容的语言版本**（PyPy 3.10 实现报 (3, 10, x)），`implementation.version` 报告**实现自身发布版本**（如 PyPy 7.3.x）。判断语言特性看前者，定位实现 bug/查 release note 看后者。混用会在 PyPy/IronPython 上出「版本对但行为不同」的灵异问题，比如同样 version_info 3.10，refcount 观测、`sys.getrefcount` 的行为完全不同（PyPy 无引用计数）。
 
 **追问二**：为什么 pyc 需要 cache_tag 而不是只靠 mtime？ pyc 是**字节码**，绑定于「实现 + 版本 + 魔数」：CPython 3.12 与 PyPy 3.10 对同一份源码生成完全不同的字节码格式，连 magic_number 都不同。若只有 mtime 校验，多实现共用的容器/工作目录会互相覆盖对方的缓存甚至加载错的字节码（防不住就靠 magic number 兜底校验）。cache_tag 进文件名是第一道分流，magic_number 是加载时校验，mtime/hash 是第三道失效判断，三层缺一不可，这也是容器镜像里 `__pycache__` 预编译必须用目标解释器跑的原因（Q5153 的成本账）。
 

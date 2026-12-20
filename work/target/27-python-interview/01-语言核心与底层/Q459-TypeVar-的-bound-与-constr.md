@@ -1,5 +1,5 @@
 ---
-title: [Q459] TypeVar 的 bound 与 constrained
+title: "[Q459] TypeVar 的 bound 与 constrained"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -36,7 +36,7 @@ if __name__ == "__main__":
     # concat("a", b"b") 在 mypy 下报错:同一个 TypeVar 求解出两个冲突类型
 ```
 
-**追问**：1) TypeVar 名字里的 「T」 为什么要带引号且与变量名一致？它是运行时对象的名字标识，静态检查器按字符串匹配同一 TypeVar 的多次出现，名字不一致会让约束对不上。2) constrained 混用报错的本质？同一个 TypeVar 在一次调用内必须单值求解，concat("a", b"b") 解出 str 与 bytes 两个冲突解，检查器拒绝；这是解方程模型，不是运行时检查。3) 泛型求解发生在什么阶段？静态检查器在调用点做 unification,运行时 GenericAlias 只是元数据、解释器完全不校验；类型安全只在 mypy/pyright + CI 里成立。4) 生产陷阱？同一 TypeVar 标注两个语义无关的参数(如 def f(a: T, b: T)),调用方被迫传同型或 cast;语义独立就用不同 TypeVar。
+**追问**：1) TypeVar 名字里的 「T」为什么要带引号且与变量名一致？它是运行时对象的名字标识，静态检查器按字符串匹配同一 TypeVar 的多次出现，名字不一致会让约束对不上。2) constrained 混用报错的本质？同一个 TypeVar 在一次调用内必须单值求解，concat("a", b"b") 解出 str 与 bytes 两个冲突解，检查器拒绝；这是解方程模型，不是运行时检查。3) 泛型求解发生在什么阶段？静态检查器在调用点做 unification,运行时 GenericAlias 只是元数据、解释器完全不校验；类型安全只在 mypy/pyright + CI 里成立。4) 生产陷阱？同一 TypeVar 标注两个语义无关的参数(如 def f(a: T, b: T)),调用方被迫传同型或 cast;语义独立就用不同 TypeVar。
 
 ## 背诵要点
 

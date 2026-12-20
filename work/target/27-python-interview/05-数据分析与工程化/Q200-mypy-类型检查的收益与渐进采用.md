@@ -1,5 +1,5 @@
 ---
-title: [Q200] mypy 类型检查的收益与渐进采用
+title: "[Q200] mypy 类型检查的收益与渐进采用"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

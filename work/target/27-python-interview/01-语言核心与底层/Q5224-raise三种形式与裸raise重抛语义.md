@@ -1,5 +1,5 @@
 ---
-title: [Q5224] raise 的三种形式与裸 raise 重抛语义
+title: "[Q5224] raise 的三种形式与裸 raise 重抛语义"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -57,9 +57,9 @@ print("[5] raise 新异常会隐式成链 (__context__); from exc 显式成链; 
 print("[6] except 块里裸 raise 必须在当前 except 作用域内, 出了作用域会 RuntimeError")
 ```
 
-**追问一**：`__context__` 和 `__cause__` 在排障时怎么用？ 两者都可能指向「之前的异常」，语义不同：`__cause__` 只在 `from exc` 显式设置时非空，代表「我确信是它导致的」；`__context__` 是解释器自动记录的「处理 A 时又发生了 B」的现场。排障优先级：先看最外层异常的最终消息，再沿 `__cause__`（若非 None）找根因，`__context__` 作为兜底线索，`from None` 的代码等于主动销毁了这条线索，只在「确定要隐藏内部细节」时用。打印层面 `traceback.format_exception` 会把两条链都展开，日志里 「The above exception was the direct cause...」 与 「During handling...」 前缀就是这两类链的标记（Q5088）。
+**追问一**：`__context__` 和 `__cause__` 在排障时怎么用？两者都可能指向「之前的异常」，语义不同：`__cause__` 只在 `from exc` 显式设置时非空，代表「我确信是它导致的」；`__context__` 是解释器自动记录的「处理 A 时又发生了 B」的现场。排障优先级：先看最外层异常的最终消息，再沿 `__cause__`（若非 None）找根因，`__context__` 作为兜底线索，`from None` 的代码等于主动销毁了这条线索，只在「确定要隐藏内部细节」时用。打印层面 `traceback.format_exception` 会把两条链都展开，日志里 「The above exception was the direct cause...」与 「During handling...」前缀就是这两类链的标记（Q5088）。
 
-**追问二**：重试装饰器为什么必须区分「裸透传」与「包装重抛」？ 捕获矩阵是按**类型**匹配的：上层写的 `except TimeoutError` 只认 TimeoutError。装饰器把 TimeoutError 包成 RetryExhausted 后，上层既有的分支全部失效，异常从「可重试的超时」变成「未分类的 500」，这是装饰器改写异常类型时最隐蔽的破坏。工程规则：装饰器若不改异常语义就裸 raise；若必须包装，定义新异常继承原类型（`class RetryExhausted(TimeoutError)`），或在上层文档里写明类型迁移。本质：异常类型是 API 契约的一部分，重抛方式即契约变更方式。
+**追问二**：重试装饰器为什么必须区分「裸透传」与「包装重抛」？捕获矩阵是按**类型**匹配的：上层写的 `except TimeoutError` 只认 TimeoutError。装饰器把 TimeoutError 包成 RetryExhausted 后，上层既有的分支全部失效，异常从「可重试的超时」变成「未分类的 500」，这是装饰器改写异常类型时最隐蔽的破坏。工程规则：装饰器若不改异常语义就裸 raise；若必须包装，定义新异常继承原类型（`class RetryExhausted(TimeoutError)`），或在上层文档里写明类型迁移。本质：异常类型是 API 契约的一部分，重抛方式即契约变更方式。
 
 ## 背诵要点
 - raise 三形式：裸 raise(同一对象保真重抛)、raise 类/实例（新异常）、raise X from cause(显式链)。

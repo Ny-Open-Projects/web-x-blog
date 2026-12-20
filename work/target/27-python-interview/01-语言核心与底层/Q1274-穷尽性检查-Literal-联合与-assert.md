@@ -1,5 +1,5 @@
 ---
-title: [Q1274] 穷尽性检查：Literal 联合与 assert_never
+title: "[Q1274] 穷尽性检查：Literal 联合与 assert_never"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

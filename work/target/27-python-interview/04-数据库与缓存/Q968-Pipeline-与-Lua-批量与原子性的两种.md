@@ -1,5 +1,5 @@
 ---
-title: [Q968] Pipeline 与 Lua: 批量与原子性的两种武器
+title: "[Q968] Pipeline 与 Lua: 批量与原子性的两种武器"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

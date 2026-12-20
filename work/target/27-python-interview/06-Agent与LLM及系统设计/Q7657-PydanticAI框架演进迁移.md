@@ -1,5 +1,5 @@
 ---
-title: [Q7657] PydanticAI 框架演进与版本迁移
+title: "[Q7657] PydanticAI 框架演进与版本迁移"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

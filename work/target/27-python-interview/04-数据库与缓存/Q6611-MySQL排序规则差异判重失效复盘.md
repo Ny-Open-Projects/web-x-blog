@@ -1,5 +1,5 @@
 ---
-title: [Q6611] MySQL 排序规则差异导致判重失效事故复盘
+title: "[Q6611] MySQL 排序规则差异导致判重失效事故复盘"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

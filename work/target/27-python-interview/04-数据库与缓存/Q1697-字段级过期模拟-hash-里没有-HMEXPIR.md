@@ -1,5 +1,5 @@
 ---
-title: [Q1697] 字段级过期模拟： hash 里没有 HMEXPIRE
+title: "[Q1697] 字段级过期模拟： hash 里没有 HMEXPIRE"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

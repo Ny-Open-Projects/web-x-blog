@@ -1,5 +1,5 @@
 ---
-title: [Q1217] PACELC:一致性与延迟的取舍
+title: "[Q1217] PACELC:一致性与延迟的取舍"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

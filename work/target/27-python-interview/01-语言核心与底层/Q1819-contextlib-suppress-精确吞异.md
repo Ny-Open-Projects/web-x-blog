@@ -1,5 +1,5 @@
 ---
-title: [Q1819] contextlib.suppress:精确吞异常的语义与边界
+title: "[Q1819] contextlib.suppress:精确吞异常的语义与边界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

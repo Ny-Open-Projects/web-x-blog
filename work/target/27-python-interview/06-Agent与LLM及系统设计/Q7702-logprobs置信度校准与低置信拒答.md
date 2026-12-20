@@ -1,5 +1,5 @@
 ---
-title: [Q7702] logprobs 置信度校准与低置信拒答
+title: "[Q7702] logprobs 置信度校准与低置信拒答"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

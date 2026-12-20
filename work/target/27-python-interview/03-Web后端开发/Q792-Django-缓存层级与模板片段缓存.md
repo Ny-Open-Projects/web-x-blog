@@ -1,9 +1,10 @@
 ---
-title: [Q792] Django 缓存层级与模板片段缓存
+title: "[Q792] Django 缓存层级与模板片段缓存"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q792 · Django 缓存层级与模板片段缓存

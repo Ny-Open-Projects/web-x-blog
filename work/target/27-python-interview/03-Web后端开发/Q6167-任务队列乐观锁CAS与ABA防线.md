@@ -1,5 +1,5 @@
 ---
-title: [Q6167] 任务队列乐观锁 CAS 与 ABA 防线
+title: "[Q6167] 任务队列乐观锁 CAS 与 ABA 防线"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

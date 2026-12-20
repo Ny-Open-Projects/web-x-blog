@@ -1,5 +1,5 @@
 ---
-title: [Q232] Chat Completion 与消息角色
+title: "[Q232] Chat Completion 与消息角色"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

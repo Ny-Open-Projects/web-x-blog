@@ -1,5 +1,5 @@
 ---
-title: [Q7659] Responses API 与 Chat Completions 演进迁移
+title: "[Q7659] Responses API 与 Chat Completions 演进迁移"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

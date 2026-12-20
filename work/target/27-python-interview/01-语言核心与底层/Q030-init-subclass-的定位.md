@@ -1,5 +1,5 @@
 ---
-title: [Q030] __init_subclass__ 的定位
+title: "[Q030] __init_subclass__ 的定位"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q030 · __init_subclass__ 的定位
 
-> 难度：★★☆ | 标签：类， 元编程
+> 难度：★★☆ | 标签：类，元编程
 
 **问**：很多「以前必须用 metaclass」的需求，现在可以用什么替代？
 

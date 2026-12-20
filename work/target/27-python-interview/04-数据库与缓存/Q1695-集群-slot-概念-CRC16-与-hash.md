@@ -1,5 +1,5 @@
 ---
-title: [Q1695] 集群 slot 概念： CRC16 与 hash tag
+title: "[Q1695] 集群 slot 概念： CRC16 与 hash tag"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

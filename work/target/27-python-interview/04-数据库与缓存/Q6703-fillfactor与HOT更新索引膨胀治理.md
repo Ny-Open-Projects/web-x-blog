@@ -1,5 +1,5 @@
 ---
-title: [Q6703] fillfactor 与 HOT 更新：从写入侧治理索引膨胀
+title: "[Q6703] fillfactor 与 HOT 更新：从写入侧治理索引膨胀"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q697] 代理环境变量：HTTP_PROXY 与 NO_PROXY 的语义
+title: "[Q697] 代理环境变量：HTTP_PROXY 与 NO_PROXY 的语义"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q2134] loop.time 时钟源与 call_at 绝对重调度
+title: "[Q2134] loop.time 时钟源与 call_at 绝对重调度"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2134 · loop.time 时钟源与 call_at 绝对重调度
 
-> 难度：★★★ | 标签：call_at, 时钟源， 定时器
+> 难度：★★★ | 标签：call_at, 时钟源，定时器
 
 **问**：loop 内部定时器用的是什么钟？周期任务用 call_at 和用 sleep 链差在哪？
 

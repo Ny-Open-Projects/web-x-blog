@@ -1,5 +1,5 @@
 ---
-title: [Q7537] badcase 快照与统计级复现：为什么重跑复现不出来
+title: "[Q7537] badcase 快照与统计级复现：为什么重跑复现不出来"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

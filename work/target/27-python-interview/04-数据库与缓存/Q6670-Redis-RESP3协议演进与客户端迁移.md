@@ -1,5 +1,5 @@
 ---
-title: [Q6670] Redis RESP3 协议演进与客户端迁移
+title: "[Q6670] Redis RESP3 协议演进与客户端迁移"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

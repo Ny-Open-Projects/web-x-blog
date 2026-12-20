@@ -1,5 +1,5 @@
 ---
-title: [Q6702] UNLOGGED 表崩溃清空：临时数据的 WAL 收益与陷阱
+title: "[Q6702] UNLOGGED 表崩溃清空：临时数据的 WAL 收益与陷阱"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

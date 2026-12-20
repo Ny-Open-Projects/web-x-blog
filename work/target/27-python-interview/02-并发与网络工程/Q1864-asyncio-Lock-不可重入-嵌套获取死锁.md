@@ -1,5 +1,5 @@
 ---
-title: [Q1864] asyncio.Lock 不可重入：嵌套获取死锁与可重入锁实现
+title: "[Q1864] asyncio.Lock 不可重入：嵌套获取死锁与可重入锁实现"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1864 · asyncio.Lock 不可重入：嵌套获取死锁与可重入锁实现
 
-> 难度：★★★ | 标签：asyncio.Lock, 可重入， 死锁
+> 难度：★★★ | 标签：asyncio.Lock, 可重入，死锁
 
 **问**：线程锁有 RLock,asyncio.Lock 为什么嵌套获取就死锁？真需要重入怎么办？
 

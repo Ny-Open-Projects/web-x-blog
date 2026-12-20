@@ -1,5 +1,5 @@
 ---
-title: [Q5698] 对端关闭后 selector 持续可读：不注销就空转烧 CPU
+title: "[Q5698] 对端关闭后 selector 持续可读：不注销就空转烧 CPU"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -64,7 +64,7 @@ print("[5] 读到 EOF 后注销并关闭，循环退出")
 sel2.close()
 ```
 
-**追问一**：`close()` 会自动从 selector 里移除吗？ 不会。`selectors` 只是在内部维护 fd → key 的映射，`close(fd)` 后 fd 可能被系统复用，selector 里残留的旧注册会让新 fd「莫名其妙」收到事件（fd 复用是经典事故：A 连接关闭未注销，新连接拿到同一个 fd 号，事件被派发给旧回调）。所以顺序必须是 `unregister` → `close`，且关闭后不要再持有 fd 号做判断。
+**追问一**：`close()` 会自动从 selector 里移除吗？不会。`selectors` 只是在内部维护 fd → key 的映射，`close(fd)` 后 fd 可能被系统复用，selector 里残留的旧注册会让新 fd「莫名其妙」收到事件（fd 复用是经典事故：A 连接关闭未注销，新连接拿到同一个 fd 号，事件被派发给旧回调）。所以顺序必须是 `unregister` → `close`，且关闭后不要再持有 fd 号做判断。
 
 **追问二**：`EPOLLHUP` 与 `EPOLLRDHUP` 有什么区别？ `EPOLLRDHUP` 表示「对端关闭了写方向」（半关闭），`EPOLLHUP` 表示「挂断」，通常读写都不可用；两者都可能水平触发。Python 的 `selectors` 把它们折叠成 `EVENT_READ`，所以应用层看到的就是「可读」，唯一可靠的判断仍然是 `recv()` 的返回值：`b""` = 对端有序关闭，`ConnectionResetError` = RST。不要靠 mask 猜连接状态。
 

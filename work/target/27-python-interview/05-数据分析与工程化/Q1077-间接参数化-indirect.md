@@ -1,5 +1,5 @@
 ---
-title: [Q1077] 间接参数化 indirect
+title: "[Q1077] 间接参数化 indirect"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1678] 级联策略选择： cascade 谱系
+title: "[Q1678] 级联策略选择： cascade 谱系"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

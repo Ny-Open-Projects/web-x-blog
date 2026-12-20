@@ -1,5 +1,5 @@
 ---
-title: [Q1800] frozenset 的运算分派：结果类型跟随左操作数
+title: "[Q1800] frozenset 的运算分派：结果类型跟随左操作数"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

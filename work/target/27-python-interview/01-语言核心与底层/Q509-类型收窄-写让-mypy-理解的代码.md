@@ -1,5 +1,5 @@
 ---
-title: [Q509] 类型收窄：写让 mypy 理解的代码
+title: "[Q509] 类型收窄：写让 mypy 理解的代码"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5027] codecs 增量解码器：流式解码的 chunk 边界问题
+title: "[Q5027] codecs 增量解码器：流式解码的 chunk 边界问题"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5027 · codecs 增量解码器：流式解码的 chunk 边界问题
 
-> 难度：★★★☆ | 标签：codecs, 编码， 流式
+> 难度：★★★☆ | 标签：codecs, 编码，流式
 
 **问**：逐块读取网络流/大文件时，一块的结尾正好切在一个 UTF-8 多字节字符中间，`chunk.decode("utf-8")` 直接 UnicodeDecodeError。增量解码器怎么解决？残料机制和 `errors` 策略如何配合？
 

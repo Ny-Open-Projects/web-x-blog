@@ -1,5 +1,5 @@
 ---
-title: [Q5511] TLS 1.3 0-RTT 重放风险与 ssl.SSLContext 配置
+title: "[Q5511] TLS 1.3 0-RTT 重放风险与 ssl.SSLContext 配置"
 date: 2026-11-19
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5511 · TLS 1.3 0-RTT 重放风险与 ssl.SSLContext 配置
 
-> 难度：★★★ | 标签：TLS, 安全， 心跳
+> 难度：★★★ | 标签：TLS, 安全，心跳
 
 **问**：TLS 1.3 的 0-RTT(early data)是什么？为什么说「0-RTT 数据天然可重放」，这对支付/下单类接口意味着什么？Python `ssl.SSLContext` 怎么控制它，服务端应该怎么防？
 

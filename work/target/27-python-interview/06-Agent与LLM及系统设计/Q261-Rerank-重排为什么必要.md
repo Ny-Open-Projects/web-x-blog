@@ -1,5 +1,5 @@
 ---
-title: [Q261] Rerank 重排为什么必要
+title: "[Q261] Rerank 重排为什么必要"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

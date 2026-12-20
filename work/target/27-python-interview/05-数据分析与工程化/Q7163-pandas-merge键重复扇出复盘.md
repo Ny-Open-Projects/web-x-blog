@@ -1,5 +1,5 @@
 ---
-title: [Q7163] pandas merge 后行数暴涨：键重复扇出事故复盘
+title: "[Q7163] pandas merge 后行数暴涨：键重复扇出事故复盘"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

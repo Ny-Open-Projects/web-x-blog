@@ -1,5 +1,5 @@
 ---
-title: [Q5021] gc.get_referents 泄漏环定位实战：谁拽住了对象
+title: "[Q5021] gc.get_referents 泄漏环定位实战：谁拽住了对象"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

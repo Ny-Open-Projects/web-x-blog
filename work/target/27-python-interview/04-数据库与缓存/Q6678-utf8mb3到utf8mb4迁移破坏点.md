@@ -1,5 +1,5 @@
 ---
-title: [Q6678] utf8mb3 到 utf8mb4 迁移：那些会炸的破坏点
+title: "[Q6678] utf8mb3 到 utf8mb4 迁移：那些会炸的破坏点"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

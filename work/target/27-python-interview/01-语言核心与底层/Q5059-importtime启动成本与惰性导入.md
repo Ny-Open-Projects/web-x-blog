@@ -1,5 +1,5 @@
 ---
-title: [Q5059] -X importtime 定位启动成本与惰性导入
+title: "[Q5059] -X importtime 定位启动成本与惰性导入"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

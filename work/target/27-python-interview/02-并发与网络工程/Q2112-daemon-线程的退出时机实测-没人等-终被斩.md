@@ -1,5 +1,5 @@
 ---
-title: [Q2112] daemon 线程的退出时机实测：没人等，终被斩
+title: "[Q2112] daemon 线程的退出时机实测：没人等，终被斩"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

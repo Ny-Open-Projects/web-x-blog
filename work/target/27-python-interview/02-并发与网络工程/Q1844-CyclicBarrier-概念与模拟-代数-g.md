@@ -1,5 +1,5 @@
 ---
-title: [Q1844] CyclicBarrier 概念与模拟：代数 generation 是复用的钥匙
+title: "[Q1844] CyclicBarrier 概念与模拟：代数 generation 是复用的钥匙"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1844 · CyclicBarrier 概念与模拟：代数 generation 是复用的钥匙
 
-> 难度：★★★ | 标签：Barrier, 同步， 分阶段并行
+> 难度：★★★ | 标签：Barrier, 同步，分阶段并行
 
 **问**：Barrier 和 Latch 都能让一组线程互相等，区别是什么？为什么 Barrier 可以反复用而 Latch 不行？
 

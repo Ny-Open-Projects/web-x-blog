@@ -1,5 +1,5 @@
 ---
-title: [Q5710] asyncio 双 API：Protocol/Transport 与 Streams 怎么选
+title: "[Q5710] asyncio 双 API：Protocol/Transport 与 Streams 怎么选"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

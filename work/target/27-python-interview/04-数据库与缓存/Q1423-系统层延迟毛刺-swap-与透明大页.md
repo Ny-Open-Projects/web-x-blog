@@ -1,5 +1,5 @@
 ---
-title: [Q1423] 系统层延迟毛刺： swap 与透明大页
+title: "[Q1423] 系统层延迟毛刺： swap 与透明大页"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

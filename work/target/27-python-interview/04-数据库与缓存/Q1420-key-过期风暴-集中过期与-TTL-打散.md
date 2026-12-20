@@ -1,12 +1,12 @@
 ---
-title: [Q1420] key 过期风暴： 集中过期与 TTL 打散
+title: "[Q1420] key 过期风暴：集中过期与 TTL 打散"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1420 · key 过期风暴： 集中过期与 TTL 打散
+### Q1420 · key 过期风暴：集中过期与 TTL 打散
 
 > 难度：★★★☆ | 标签：Redis, 过期策略
 

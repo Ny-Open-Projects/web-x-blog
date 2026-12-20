@@ -1,5 +1,5 @@
 ---
-title: [Q462] TypedDict 与 total=False
+title: "[Q462] TypedDict 与 total=False"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1821] 命名空间包的多路径合并：跨目录 portion 拼装
+title: "[Q1821] 命名空间包的多路径合并：跨目录 portion 拼装"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

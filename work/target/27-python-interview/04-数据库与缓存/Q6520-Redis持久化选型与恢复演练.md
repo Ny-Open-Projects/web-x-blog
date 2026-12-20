@@ -1,5 +1,5 @@
 ---
-title: [Q6520] Redis 持久化选型与恢复演练
+title: "[Q6520] Redis 持久化选型与恢复演练"
 date: 2026-11-19
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

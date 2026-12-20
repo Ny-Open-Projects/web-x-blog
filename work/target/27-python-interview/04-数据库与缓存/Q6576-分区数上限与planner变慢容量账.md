@@ -1,5 +1,5 @@
 ---
-title: [Q6576] 分区数上限与 planner 变慢的容量账
+title: "[Q6576] 分区数上限与 planner 变慢的容量账"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

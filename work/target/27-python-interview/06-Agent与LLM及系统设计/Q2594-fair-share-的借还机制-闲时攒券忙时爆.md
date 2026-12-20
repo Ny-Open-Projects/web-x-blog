@@ -1,5 +1,5 @@
 ---
-title: [Q2594] fair-share 的借还机制：闲时攒券忙时爆量封顶
+title: "[Q2594] fair-share 的借还机制：闲时攒券忙时爆量封顶"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2594 · fair-share 的借还机制：闲时攒券忙时爆量封顶
 
-> 难度：★★★☆ | 标签：LLM 运维， 调度， 多租户
+> 难度：★★★☆ | 标签：LLM 运维，调度，多租户
 
 **问**：纯 fair-share 对突发流量不友好，怎么给突发开一扇受控的门？
 

@@ -1,9 +1,10 @@
 ---
-title: [Q1533] frozenset 工程场景：集合作 key、常量集与边界归一
+title: "[Q1533] frozenset 工程场景：集合作 key、常量集与边界归一"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q1533 · frozenset 工程场景：集合作 key、常量集与边界归一

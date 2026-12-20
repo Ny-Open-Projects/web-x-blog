@@ -1,5 +1,5 @@
 ---
-title: [Q1086] 属性测试思想 hypothesis
+title: "[Q1086] 属性测试思想 hypothesis"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -43,8 +43,8 @@ else:
 ```
 
 **追问**：
-- 追问 1:shrink 是怎么工作的？ 从失败输入出发，尝试更简单的变体（去元素、换 0 值）,仍失败则继续缩小，直到最小反例。
-- 追问 2:hypothesis 怎么保证 bug 不被「随机运气」掩盖？ 失败案例写入数据库(example database),后续运行优先重放历史反例。
+- 追问 1:shrink 是怎么工作的？从失败输入出发，尝试更简单的变体（去元素、换 0 值）,仍失败则继续缩小，直到最小反例。
+- 追问 2:hypothesis 怎么保证 bug 不被「随机运气」掩盖？失败案例写入数据库(example database),后续运行优先重放历史反例。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2663] 子进程的环境变量隔离：env 参数与 PATH 的陷阱
+title: "[Q2663] 子进程的环境变量隔离：env 参数与 PATH 的陷阱"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2663 · 子进程的环境变量隔离：env 参数与 PATH 的陷阱
 
-> 难度：★★ | 标签：subprocess, 环境变量， 最小暴露面
+> 难度：★★ | 标签：subprocess, 环境变量，最小暴露面
 
 **问**：调用 subprocess 时传 env 参数意味着什么？不传又意味着什么？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q246] 多 Agent 协作有哪些常见拓扑
+title: "[Q246] 多 Agent 协作有哪些常见拓扑"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

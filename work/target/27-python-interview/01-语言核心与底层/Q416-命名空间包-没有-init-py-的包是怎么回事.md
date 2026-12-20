@@ -1,5 +1,5 @@
 ---
-title: [Q416] 命名空间包：没有 __init__.py 的包是怎么回事?
+title: "[Q416] 命名空间包：没有 __init__.py 的包是怎么回事?"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

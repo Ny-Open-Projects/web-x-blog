@@ -1,5 +1,5 @@
 ---
-title: [Q888] JOIN 算法： Nested Loop / Block NL / Hash Join
+title: "[Q888] JOIN 算法： Nested Loop / Block NL / Hash Join"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

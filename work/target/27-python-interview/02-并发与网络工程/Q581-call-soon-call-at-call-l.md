@@ -1,5 +1,5 @@
 ---
-title: [Q581] call_soon / call_at / call_later 的调度层次
+title: "[Q581] call_soon / call_at / call_later 的调度层次"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q581 · call_soon / call_at / call_later 的调度层次
 
-> 难度：★★★☆ | 标签：asyncio, 事件循环， 调度
+> 难度：★★★☆ | 标签：asyncio, 事件循环，调度
 
 **问**：call_soon、call_later、call_at、call_soon_threadsafe 之间是什么关系？事件循环每轮怎么消费它们？
 

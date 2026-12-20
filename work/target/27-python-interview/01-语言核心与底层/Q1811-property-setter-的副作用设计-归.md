@@ -1,5 +1,5 @@
 ---
-title: [Q1811] property setter 的副作用设计：归一化与派生字段联动
+title: "[Q1811] property setter 的副作用设计：归一化与派生字段联动"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

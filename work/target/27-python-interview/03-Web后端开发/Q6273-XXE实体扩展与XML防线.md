@@ -1,5 +1,5 @@
 ---
-title: [Q6273] XXE 与实体扩展：Python XML 栈的实体解析现状与防线
+title: "[Q6273] XXE 与实体扩展：Python XML 栈的实体解析现状与防线"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -76,7 +76,7 @@ print("[6] 生产建议: defusedxml 禁实体; sax 显式 feature_external_ges=F
 print("[7] 结论: 攻击面有二(外部读取/内部放大); 硬防线是拒收 DOCTYPE, 不赌解析器默认值")
 ```
 
-**追问一**：expat 2.4+ 的 reparse deferral 缓解了什么、没缓解什么？ 它让解析器在「嵌套实体未展开状态下」继续解析（延迟展开），所以**解析阶段**不再因 billion laughs 立即吃满内存；但当应用读取完整节点文本时，展开仍会发生（10^9 字符照样 OOM），且时间放大依然存在。所以它是深度防御的一层，不是防线本身；「拒收 DOCTYPE」才是应用层的确定性行为。
+**追问一**：expat 2.4+ 的 reparse deferral 缓解了什么、没缓解什么？它让解析器在「嵌套实体未展开状态下」继续解析（延迟展开），所以**解析阶段**不再因 billion laughs 立即吃满内存；但当应用读取完整节点文本时，展开仍会发生（10^9 字符照样 OOM），且时间放大依然存在。所以它是深度防御的一层，不是防线本身；「拒收 DOCTYPE」才是应用层的确定性行为。
 
 **追问二**：`xml.sax` 为什么是历史风险面？怎么关掉外部实体？ sax 的 expat 驱动历史上支持外部实体处理器，`feature_external_ges`（外部通用实体）默认开启，未禁用时声明的 `SYSTEM` 实体会被读取，这是经典 Python XXE 案例。防御：`parser.setFeature(xml.sax.handler.feature_external_ges, False)`，或直接 `defusedxml.sax.parse`。教训是「攻击面按解析器+配置逐个审计」，团队里不能默认「用了 Python 就安全」。
 

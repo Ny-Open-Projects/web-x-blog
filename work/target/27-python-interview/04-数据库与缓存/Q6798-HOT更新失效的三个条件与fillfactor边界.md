@@ -1,5 +1,5 @@
 ---
-title: [Q6798] HOT 更新失效的三个条件：fillfactor 什么时候救不了你
+title: "[Q6798] HOT 更新失效的三个条件：fillfactor 什么时候救不了你"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -103,7 +103,7 @@ print("    → 参数只影响新插入, 老页要 VACUUM FULL/pg_repack 后才�
 
 **追问一**：HOT 链变长会不会让查询变慢？为什么 `VACUUM` 之后才恢复？ HOT 更新在堆页内形成一条版本链，索引只指向链头，读的时候要顺着 `ctid` 链找到对当前快照可见的版本。链短时是页内指针跳转，成本可忽略；链很长（同一行被更新几百次且没 vacuum）时，每次读都要遍历链，且链跨越的页可能已被换出。`VACUUM` 会清理死元组、把仍被引用的版本「搬」到链头附近（heap-only tuple 的 prune），链变短，读放大下降。所以高频更新表除了 fillfactor，还要保证 autovacuum 跟得上；`pg_stat_user_tables.n_dead_tup` 与 `last_autovacuum` 是必看指标。
 
-**追问二**：`n_tup_hot_upd/n_tup_upd` 很低，怎么区分「页满」和「更新了索引列」？ 先看**更新语句的列**与表的索引定义：任何被更新的列出现在索引里，HOT 必然为 0，这种情况调 fillfactor 无效。排除后再看页空间：`pgstattuple` 或 `pg_freespace` 看目标表的平均空闲空间；堆表的 `avg_free_space` 接近 0，说明是页满。还有一个容易忽略的第三种原因：**更新把行变宽了**（如 `text` 字段变长、加了列），即使索引列没变、页里有空位，新版本也可能放不下，退化为非 HOT。三种原因对应三种解法：删/改索引、调 fillfactor + 重建、控制行宽或把大字段拆表。
+**追问二**：`n_tup_hot_upd/n_tup_upd` 很低，怎么区分「页满」和「更新了索引列」？先看**更新语句的列**与表的索引定义：任何被更新的列出现在索引里，HOT 必然为 0，这种情况调 fillfactor 无效。排除后再看页空间：`pgstattuple` 或 `pg_freespace` 看目标表的平均空闲空间；堆表的 `avg_free_space` 接近 0，说明是页满。还有一个容易忽略的第三种原因：**更新把行变宽了**（如 `text` 字段变长、加了列），即使索引列没变、页里有空位，新版本也可能放不下，退化为非 HOT。三种原因对应三种解法：删/改索引、调 fillfactor + 重建、控制行宽或把大字段拆表。
 
 ## 背诵要点
 

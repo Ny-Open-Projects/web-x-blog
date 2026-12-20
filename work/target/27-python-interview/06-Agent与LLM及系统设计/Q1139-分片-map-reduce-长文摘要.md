@@ -1,5 +1,5 @@
 ---
-title: [Q1139] 分片 map-reduce 长文摘要
+title: "[Q1139] 分片 map-reduce 长文摘要"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1139 · 分片 map-reduce 长文摘要
 
-> 难度：★★★☆ | 标签：上下文管理， 并行
+> 难度：★★★☆ | 标签：上下文管理，并行
 
 **问**：一份 200 页文档要摘要，远超窗口，经典 map-reduce 怎么做？有什么坑？
 

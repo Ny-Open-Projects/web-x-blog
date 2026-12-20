@@ -1,5 +1,5 @@
 ---
-title: [Q5259] translate 表驱动替换 vs 链式 replace：单遍扫描与级联顺序事故
+title: "[Q5259] translate 表驱动替换 vs 链式 replace：单遍扫描与级联顺序事故"
 date: 2026-11-25
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -79,9 +79,9 @@ assert "ab".replace("", "-") == "-a-b-"
 assert "ab".translate({ord("a"): ""}) == "b"   # translate 删字符用 None, 不是空串
 ```
 
-**追问一**：为什么 `translate` 的键必须是单个码点，而不能是子串？ 它的实现是「按字符查表」：内部对每个字符取 `Py_UCS4` 码点，直接索引一张按码点组织的映射（dict 或序列），一次查表决定输出；如果允许子串键，就必须在当前位置尝试所有长度的前缀（Trie/AC 自动机），那就退化成「多模式串匹配」，复杂度和 API 都完全不同。标准库把这件事留给 `re.sub`（正则引擎）或第三方 `pyahocorasick`。这也解释了为什么 `translate` 对「字符集替换/删除/音译」特别快：O(n) 次哈希查找，没有回溯、没有分配中间串；而「敏感词/多字符 token 替换」必须用自动机或正则。
+**追问一**：为什么 `translate` 的键必须是单个码点，而不能是子串？它的实现是「按字符查表」：内部对每个字符取 `Py_UCS4` 码点，直接索引一张按码点组织的映射（dict 或序列），一次查表决定输出；如果允许子串键，就必须在当前位置尝试所有长度的前缀（Trie/AC 自动机），那就退化成「多模式串匹配」，复杂度和 API 都完全不同。标准库把这件事留给 `re.sub`（正则引擎）或第三方 `pyahocorasick`。这也解释了为什么 `translate` 对「字符集替换/删除/音译」特别快：O(n) 次哈希查找，没有回溯、没有分配中间串；而「敏感词/多字符 token 替换」必须用自动机或正则。
 
-**追问二**：`str.maketrans` 的三种形态分别适合什么？为什么「空串替换」在 replace 里是灾难、在 translate 里却不是？ 三种形态：①两参数 `maketrans(from, to)`：等长字符串，逐字符映射，适合 Caesar/ROT13；②单参数 dict：`{ord: str|None}` 或 `{char: str|None}`（会自动转 ord），适合规则表来自配置/数据库；③三参数 `maketrans(from, to, delete)`：映射 + 删除一组字符，适合清洗控制字符。`replace("", x)` 的语义是「在每个字符边界（包括首尾）插入 x」，长度 n 的串会产生 2n+1 个片段，既慢又几乎不是业务想要的；`translate` 里删除字符用 `None`，空串目标没有特殊语义（映射到空串等于删除该字符），所以不会出现「边界插入」。
+**追问二**：`str.maketrans` 的三种形态分别适合什么？为什么「空串替换」在 replace 里是灾难、在 translate 里却不是？三种形态：①两参数 `maketrans(from, to)`：等长字符串，逐字符映射，适合 Caesar/ROT13；②单参数 dict：`{ord: str|None}` 或 `{char: str|None}`（会自动转 ord），适合规则表来自配置/数据库；③三参数 `maketrans(from, to, delete)`：映射 + 删除一组字符，适合清洗控制字符。`replace("", x)` 的语义是「在每个字符边界（包括首尾）插入 x」，长度 n 的串会产生 2n+1 个片段，既慢又几乎不是业务想要的；`translate` 里删除字符用 `None`，空串目标没有特殊语义（映射到空串等于删除该字符），所以不会出现「边界插入」。
 
 ## 背诵要点
 

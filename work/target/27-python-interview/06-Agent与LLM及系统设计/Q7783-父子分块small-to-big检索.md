@@ -1,5 +1,5 @@
 ---
-title: [Q7783] 小块召回大块喂模型：父子分块检索（small-to-big）
+title: "[Q7783] 小块召回大块喂模型：父子分块检索（small-to-big）"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

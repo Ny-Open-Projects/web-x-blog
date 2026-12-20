@@ -1,5 +1,5 @@
 ---
-title: [Q1553] reduce 的边界：单位元、空序列与可读性
+title: "[Q1553] reduce 的边界：单位元、空序列与可读性"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

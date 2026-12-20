@@ -1,5 +1,5 @@
 ---
-title: [Q582] Task 的创建流程：create_task 之后发生了什么
+title: "[Q582] Task 的创建流程：create_task 之后发生了什么"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -49,7 +49,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-**追问**：1) 为什么 async 函数直接调用（不 await）只会得到警告而不执行？调用 async 函数只是创建协程对象，不进入函数体；没人 await 它就会触发 「coroutine was never awaited」 警告并泄漏。2) create_task 的完整流程？loop.create_task(coro):包装 Task→call_soon(__step)→进入就绪队列；Task 持强引用（必须自己再存，Q603 的 GC 陷阱）;异常在 result 收取或 Task 异常处理器(Q1561)。3) ensure_future 与 create_task?ensure_future 接受 awaitable(Future 直接返回，协程包 Task);create_task 只接协程（3.10+ 起推荐）。4) 生产陷阱？未 await 的协程（无声丢弃）;create_task 后不持引用被 GC;在非异步上下文调 create_task RuntimeError。
+**追问**：1) 为什么 async 函数直接调用（不 await）只会得到警告而不执行？调用 async 函数只是创建协程对象，不进入函数体；没人 await 它就会触发 「coroutine was never awaited」警告并泄漏。2) create_task 的完整流程？loop.create_task(coro):包装 Task→call_soon(__step)→进入就绪队列；Task 持强引用（必须自己再存，Q603 的 GC 陷阱）;异常在 result 收取或 Task 异常处理器(Q1561)。3) ensure_future 与 create_task?ensure_future 接受 awaitable(Future 直接返回，协程包 Task);create_task 只接协程（3.10+ 起推荐）。4) 生产陷阱？未 await 的协程（无声丢弃）;create_task 后不持引用被 GC;在非异步上下文调 create_task RuntimeError。
 
 ---
 
@@ -57,7 +57,7 @@ asyncio.run(main())
 
 - create_task 返回时协程没运行：Task.__init__ 里 call_soon(self.__step) 把第一次执行排进就绪队列后立即返回，真正开始跑要等当前协程让出控制权（await sleep(0) 即可见 trace 变化）。
 - ensure_future 更老更泛化：传协程转 Task(等价 create_task)、传 Future/Task 原样返回、传 awaitable 就包装；新代码统一用 create_task。
-- 推论：直接调用 async 函数只创建协程对象不执行（触发 「coroutine was never awaited」 警告）；创建 Task 后必须保存引用并尽快 await，否则可能被 GC 或异常无人收割。
+- 推论：直接调用 async 函数只创建协程对象不执行（触发 「coroutine was never awaited」警告）；创建 Task 后必须保存引用并尽快 await，否则可能被 GC 或异常无人收割。
 
 ## 复盘追问
 

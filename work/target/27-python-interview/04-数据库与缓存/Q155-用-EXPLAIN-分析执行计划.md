@@ -1,5 +1,5 @@
 ---
-title: [Q155] 用 EXPLAIN 分析执行计划
+title: "[Q155] 用 EXPLAIN 分析执行计划"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

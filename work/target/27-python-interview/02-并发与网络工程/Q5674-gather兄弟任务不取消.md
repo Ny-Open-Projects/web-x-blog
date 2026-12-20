@@ -1,5 +1,5 @@
 ---
-title: [Q5674] gather 首个异常不取消兄弟任务
+title: "[Q5674] gather 首个异常不取消兄弟任务"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

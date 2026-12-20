@@ -1,5 +1,5 @@
 ---
-title: [Q1894] 标准限流响应头与 Retry-After
+title: "[Q1894] 标准限流响应头与 Retry-After"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -93,4 +93,4 @@ print("要点: 正常响应暴露 Remaining 让客户端自适应降速, 429 才
 - RateLimit 头的字段名为什么还在变？
   提示： IETF draft 多轮迭代（RateLimit-* 与 RateLimit-Policy）,生产落地常双写兼容
 - Retry-After 用秒数还是日期？
-  提示： 秒数适合短窗口，日期适合长冷却，两者都合法，按窗口时长选
+  提示：秒数适合短窗口，日期适合长冷却，两者都合法，按窗口时长选

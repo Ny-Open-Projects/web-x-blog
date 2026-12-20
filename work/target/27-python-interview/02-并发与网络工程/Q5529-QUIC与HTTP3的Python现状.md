@@ -1,5 +1,5 @@
 ---
-title: [Q5529] QUIC 与 HTTP/3：Python 侧的现状与取舍
+title: "[Q5529] QUIC 与 HTTP/3：Python 侧的现状与取舍"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

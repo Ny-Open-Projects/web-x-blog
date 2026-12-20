@@ -1,5 +1,5 @@
 ---
-title: [Q6158] HTTP/2 Server Push 废弃与 103 Early Hints 演进
+title: "[Q6158] HTTP/2 Server Push 废弃与 103 Early Hints 演进"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

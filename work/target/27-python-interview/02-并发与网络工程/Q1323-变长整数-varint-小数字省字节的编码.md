@@ -1,5 +1,5 @@
 ---
-title: [Q1323] 变长整数 varint:小数字省字节的编码
+title: "[Q1323] 变长整数 varint:小数字省字节的编码"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

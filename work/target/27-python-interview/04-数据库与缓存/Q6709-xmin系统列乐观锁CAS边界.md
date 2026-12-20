@@ -1,5 +1,5 @@
 ---
-title: [Q6709] 用 xmin 系统列做乐观锁 CAS 的边界
+title: "[Q6709] 用 xmin 系统列做乐观锁 CAS 的边界"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

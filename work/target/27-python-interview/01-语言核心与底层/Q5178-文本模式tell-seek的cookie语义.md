@@ -1,5 +1,5 @@
 ---
-title: [Q5178] 文本模式 tell/seek 的 cookie 语义与字节偏移误用
+title: "[Q5178] 文本模式 tell/seek 的 cookie 语义与字节偏移误用"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

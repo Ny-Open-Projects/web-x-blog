@@ -1,5 +1,5 @@
 ---
-title: [Q1320] 帧编解码器对象化：Encoder 与 Decoder 分离
+title: "[Q1320] 帧编解码器对象化：Encoder 与 Decoder 分离"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1320 · 帧编解码器对象化：Encoder 与 Decoder 分离
 
-> 难度：★★★☆ | 标签：帧协议， 编解码器， API 设计
+> 难度：★★★☆ | 标签：帧协议，编解码器， API 设计
 
 **问**：设计一个帧协议的编解码器，API 怎么分层才好维护？
 

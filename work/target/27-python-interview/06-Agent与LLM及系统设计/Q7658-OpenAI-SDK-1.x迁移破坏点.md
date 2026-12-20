@@ -1,5 +1,5 @@
 ---
-title: [Q7658] OpenAI Python SDK 0.x → 1.x 迁移破坏点
+title: "[Q7658] OpenAI Python SDK 0.x → 1.x 迁移破坏点"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

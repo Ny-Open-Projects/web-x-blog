@@ -1,12 +1,12 @@
 ---
-title: [Q1923] trace 透传： 服务端解析 traceparent 与响应回传
+title: "[Q1923] trace 透传：服务端解析 traceparent 与响应回传"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1923 · trace 透传： 服务端解析 traceparent 与响应回传
+### Q1923 · trace 透传：服务端解析 traceparent 与响应回传
 
 > 难度：★★★☆ | 标签：链路追踪， W3C
 
@@ -107,6 +107,6 @@ graph LR
 ## 复盘追问
 
 - sampled 位每跳都能改吗？
-  提示： 基于父采样位决策，不可随意翻转，才能保证同一 trace 全链路一致保留
+  提示：基于父采样位决策，不可随意翻转，才能保证同一 trace 全链路一致保留
 - 请求 id 与 trace id 为什么要两个？
-  提示： 请求 id 面向用户报障（短、稳定）,trace id 面向系统诊断（规范、可拼接）
+  提示：请求 id 面向用户报障（短、稳定）,trace id 面向系统诊断（规范、可拼接）

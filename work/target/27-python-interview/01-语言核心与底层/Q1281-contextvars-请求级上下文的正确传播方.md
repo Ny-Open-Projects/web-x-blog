@@ -1,5 +1,5 @@
 ---
-title: [Q1281] contextvars:请求级上下文的正确传播方式
+title: "[Q1281] contextvars:请求级上下文的正确传播方式"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1281 · contextvars:请求级上下文的正确传播方式
 
-> 难度：★★★☆☆ | 标签：contextvars, 并发， 上下文
+> 难度：★★★☆☆ | 标签：contextvars, 并发，上下文
 
 **问**：同一个函数调用链要透传 request_id,层层传参太丑，全局变量在并发下串号。contextvars 怎么解决？
 

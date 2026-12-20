@@ -1,5 +1,5 @@
 ---
-title: [Q7718] 流式输出的 PII 脱敏：敏感信息被切成两半
+title: "[Q7718] 流式输出的 PII 脱敏：敏感信息被切成两半"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

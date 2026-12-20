@@ -1,5 +1,5 @@
 ---
-title: [Q2430] Origin 与 Referer 的语义差异与源校验
+title: "[Q2430] Origin 与 Referer 的语义差异与源校验"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -99,6 +99,6 @@ graph TD
 ## 复盘追问
 
 - 旧浏览器或某些跳转场景两者都没有怎么办？
-  提示： 那是历史包袱，现代方案以 CSRF Token 兜底，不能把安全建立在可能缺失的头之上
+  提示：那是历史包袱，现代方案以 CSRF Token 兜底，不能把安全建立在可能缺失的头之上
 - Referrer-Policy: strict-origin-when-cross-origin 对校验的影响？
-  提示： 跨站 Referer 被降级成 Origin 粒度，站点级比较依然可用，但任何依赖路径的校验都会失效
+  提示：跨站 Referer 被降级成 Origin 粒度，站点级比较依然可用，但任何依赖路径的校验都会失效

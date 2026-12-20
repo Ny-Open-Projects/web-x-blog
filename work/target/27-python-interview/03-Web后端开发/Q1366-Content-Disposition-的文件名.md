@@ -1,5 +1,5 @@
 ---
-title: [Q1366] Content-Disposition 的文件名注入
+title: "[Q1366] Content-Disposition 的文件名注入"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1366 · Content-Disposition 的文件名注入
 
-> 难度：★★ | 标签：HTTP 头， 文件安全
+> 难度：★★ | 标签：HTTP 头，文件安全
 
 **问**：下载文件名来自用户输入，会有什么风险？怎么安全地放进响应头？
 

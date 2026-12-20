@@ -1,5 +1,5 @@
 ---
-title: [Q544] __length_hint__ 与预分配
+title: "[Q544] __length_hint__ 与预分配"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q544 · __length_hint__ 与预分配
 
-> 难度：★★★☆ | 标签：容器， 优化
+> 难度：★★★☆ | 标签：容器，优化
 
 **问**：list(generator) 为什么有时候不反复扩容？__length_hint__ 起什么作用？
 

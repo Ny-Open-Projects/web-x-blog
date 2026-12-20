@@ -1,5 +1,5 @@
 ---
-title: [Q374] time.time、time.monotonic 与 perf_counter 怎么选
+title: "[Q374] time.time、time.monotonic 与 perf_counter 怎么选"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q374 · time.time、time.monotonic 与 perf_counter 怎么选
 
-> 难度：★★☆ | 标签：time, 时钟， 性能测量
+> 难度：★★☆ | 标签：time, 时钟，性能测量
 
 **问**：测量代码耗时为什么不该用 `time.time()`?
 

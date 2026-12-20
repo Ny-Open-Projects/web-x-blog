@@ -1,5 +1,5 @@
 ---
-title: [Q840] CPU 打满复盘：py-spy 与火焰图
+title: "[Q840] CPU 打满复盘：py-spy 与火焰图"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6729] innodb_flush_method=O_DIRECT：省下的那份内存从哪来
+title: "[Q6729] innodb_flush_method=O_DIRECT：省下的那份内存从哪来"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

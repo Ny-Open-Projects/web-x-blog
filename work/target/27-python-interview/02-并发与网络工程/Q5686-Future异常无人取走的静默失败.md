@@ -1,5 +1,5 @@
 ---
-title: [Q5686] Future 里的异常无人取走：fire-and-forget 的静默失败
+title: "[Q5686] Future 里的异常无人取走：fire-and-forget 的静默失败"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -65,9 +65,9 @@ asyncio.run(async_side())
 print("[5] 若连 exception() 都不调，Task 被 GC 时才打印 'Task exception was never retrieved'")
 ```
 
-**追问一**：`add_done_callback` 里再抛异常会怎样？ 回调由执行器在 worker 线程里调用，回调自身的异常会被 `threading.excepthook` 打到 stderr，但不会传回提交方，也不会让 future 变成失败。所以回调里必须自己 `try/except` 并落到结构化日志/指标，否则等于把「吞异常」从一层挪到另一层。
+**追问一**：`add_done_callback` 里再抛异常会怎样？回调由执行器在 worker 线程里调用，回调自身的异常会被 `threading.excepthook` 打到 stderr，但不会传回提交方，也不会让 future 变成失败。所以回调里必须自己 `try/except` 并落到结构化日志/指标，否则等于把「吞异常」从一层挪到另一层。
 
-**追问二**：为什么 `gather(return_exceptions=True)` 容易被误用？ 它把异常当成「结果值」返回，调用方如果只检查长度不看类型，就会把失败当成功统计（「处理了 100 条」其实 30 条是异常对象）。生产里更稳的是 `return_exceptions=False`（快速失败）+ 在 except 里记录已完成的索引，或者显式遍历结果并 `isinstance(r, BaseException)` 分流。
+**追问二**：为什么 `gather(return_exceptions=True)` 容易被误用？它把异常当成「结果值」返回，调用方如果只检查长度不看类型，就会把失败当成功统计（「处理了 100 条」其实 30 条是异常对象）。生产里更稳的是 `return_exceptions=False`（快速失败）+ 在 except 里记录已完成的索引，或者显式遍历结果并 `isinstance(r, BaseException)` 分流。
 
 ## 背诵要点
 - Future 把异常存在 `_exception`，只有 `result()/exception()` 才取出；不取 = 永久静默（进程退出也不打印）。

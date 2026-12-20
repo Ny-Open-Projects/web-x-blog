@@ -1,5 +1,5 @@
 ---
-title: [Q6662] Redis pipeline 批量大小与客户端内存/超时容量账
+title: "[Q6662] Redis pipeline 批量大小与客户端内存/超时容量账"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

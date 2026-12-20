@@ -1,5 +1,5 @@
 ---
-title: [Q7050] pytest 7 到 8 迁移破坏点：yield 测试与 nose 风格的终清
+title: "[Q7050] pytest 7 到 8 迁移破坏点：yield 测试与 nose 风格的终清"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

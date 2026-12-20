@@ -1,5 +1,5 @@
 ---
-title: [Q7270] import 撞名全靠 sys.path 运气：src layout 与 flat layout 的包发现差异
+title: "[Q7270] import 撞名全靠 sys.path 运气：src layout 与 flat layout 的包发现差异"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

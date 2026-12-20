@@ -1,12 +1,12 @@
 ---
-title: [Q1424] maxmemory 打满的应急瘦身： 冷且大优先
+title: "[Q1424] maxmemory 打满的应急瘦身：冷且大优先"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1424 · maxmemory 打满的应急瘦身： 冷且大优先
+### Q1424 · maxmemory 打满的应急瘦身：冷且大优先
 
 > 难度：★★★☆ | 标签：Redis, 应急
 

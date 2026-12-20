@@ -1,5 +1,5 @@
 ---
-title: [Q7584] Realtime 语音 Agent 的 API 演进与迁移
+title: "[Q7584] Realtime 语音 Agent 的 API 演进与迁移"
 date: 2026-11-20
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

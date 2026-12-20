@@ -1,5 +1,5 @@
 ---
-title: [Q5157] 常量折叠 peephole 与重复求值成本账
+title: "[Q5157] 常量折叠 peephole 与重复求值成本账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

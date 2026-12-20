@@ -1,5 +1,5 @@
 ---
-title: [Q1851] FIFO 公平锁：队列票号保证先到先得
+title: "[Q1851] FIFO 公平锁：队列票号保证先到先得"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

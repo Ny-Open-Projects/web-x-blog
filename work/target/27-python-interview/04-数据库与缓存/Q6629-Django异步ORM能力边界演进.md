@@ -1,5 +1,5 @@
 ---
-title: [Q6629] Django ORM 异步能力的边界演进（4.2→5.1）与迁移点
+title: "[Q6629] Django ORM 异步能力的边界演进（4.2→5.1）与迁移点"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5241] async with 与 __aenter__/__aexit__：异步上下文协议与取消路径
+title: "[Q5241] async with 与 __aenter__/__aexit__：异步上下文协议与取消路径"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -87,9 +87,9 @@ asyncio.run(main())
 print("[rule ] __aexit__ 返回 True 才吞异常; 清理要幂等且快, 慢收尾用 shield")
 ```
 
-**追问一**：任务在 `async with` 体内被取消，`__aexit__` 里的 await 又被二次取消，原异常去哪了？怎么写取消安全的清理？ 取消传到体内 await 点抛出第一个 CancelledError，栈展开进入 `__aexit__`；此时如果 `__aexit__` 里的清理 await 也被取消（同一任务的取消标志仍未消费完，或外部 cancel 再来），会抛出**第二个** CancelledError，它直接替换正在传播的第一个，原异常只能从新异常的 `__context__` 隐式链里看到，且外层 `except CancelledError` 拿不到原始取消点。取消安全三原则：①清理动作**幂等且小**（归还连接、release 锁是同步级动作，不要在 `__aexit__` 里做重 IO）；②必须完成的收尾用 `asyncio.shield(cleanup())` 包住，shield 保证内层不被取消跑完，但要明白任务本身仍会尽快返回取消，shield 只是让清理在后台完成（配合 `await asyncio.shield(...)` 则会等它）；③绝不 `return True` 吞 CancelledError，吞掉等于告诉 asyncio「任务正常结束」，await 才能正确感知取消。面试要点：取消不是异常路径的特例，是异步资源管理的**第一公民**。
+**追问一**：任务在 `async with` 体内被取消，`__aexit__` 里的 await 又被二次取消，原异常去哪了？怎么写取消安全的清理？取消传到体内 await 点抛出第一个 CancelledError，栈展开进入 `__aexit__`；此时如果 `__aexit__` 里的清理 await 也被取消（同一任务的取消标志仍未消费完，或外部 cancel 再来），会抛出**第二个** CancelledError，它直接替换正在传播的第一个，原异常只能从新异常的 `__context__` 隐式链里看到，且外层 `except CancelledError` 拿不到原始取消点。取消安全三原则：①清理动作**幂等且小**（归还连接、release 锁是同步级动作，不要在 `__aexit__` 里做重 IO）；②必须完成的收尾用 `asyncio.shield(cleanup())` 包住，shield 保证内层不被取消跑完，但要明白任务本身仍会尽快返回取消，shield 只是让清理在后台完成（配合 `await asyncio.shield(...)` 则会等它）；③绝不 `return True` 吞 CancelledError，吞掉等于告诉 asyncio「任务正常结束」，await 才能正确感知取消。面试要点：取消不是异常路径的特例，是异步资源管理的**第一公民**。
 
-**追问二**：`@asynccontextmanager` 的生成器里 yield 写在 try 外面会怎样？多个 yield、或在 yield 前抛异常分别是什么行为？ 机制：装饰器把异步生成器包成 CM，`__aenter__` 推进到 yield、`__aexit__` 用 `athrow(exc)`/`asend(None)` 推进剩余部分，所以 yield 前的代码=进入阶段、yield 后=退出阶段。三个经典坑：①**yield 不在 try/finally 里**：体内异常 athrow 进来后，yield 之后的清理代码若因异常跳过（未捕获），清理丢失，标准模板永远是 `try: yield ... finally: 清理`；②**多个 yield**：`__aexit__` 只能推进一次，第二个 yield 会触发 RuntimeError（「async generator ignored GeneratorExit」类错误），一个 CM 只允许一个 yield；③**yield 前抛异常**：进入阶段失败，`async with` 语句在 `__aenter__` 就炸，body 根本不执行，finally 也没得跑，这类「进入失败」要与「体内异常」分开归因（前者是建连失败，后者是业务异常）。另外它复用的是生成器的状态机，**同一个装饰后的 CM 对象不能二次 enter**（生成器已耗尽），每次使用要重新调用工厂函数，手写类可以设计成可重入，这是两者的能力差异之一。
+**追问二**：`@asynccontextmanager` 的生成器里 yield 写在 try 外面会怎样？多个 yield、或在 yield 前抛异常分别是什么行为？机制：装饰器把异步生成器包成 CM，`__aenter__` 推进到 yield、`__aexit__` 用 `athrow(exc)`/`asend(None)` 推进剩余部分，所以 yield 前的代码=进入阶段、yield 后=退出阶段。三个经典坑：①**yield 不在 try/finally 里**：体内异常 athrow 进来后，yield 之后的清理代码若因异常跳过（未捕获），清理丢失，标准模板永远是 `try: yield ... finally: 清理`；②**多个 yield**：`__aexit__` 只能推进一次，第二个 yield 会触发 RuntimeError（「async generator ignored GeneratorExit」类错误），一个 CM 只允许一个 yield；③**yield 前抛异常**：进入阶段失败，`async with` 语句在 `__aenter__` 就炸，body 根本不执行，finally 也没得跑，这类「进入失败」要与「体内异常」分开归因（前者是建连失败，后者是业务异常）。另外它复用的是生成器的状态机，**同一个装饰后的 CM 对象不能二次 enter**（生成器已耗尽），每次使用要重新调用工厂函数，手写类可以设计成可重入，这是两者的能力差异之一。
 
 ## 背诵要点
 - async with = await __aenter__（as 绑定返回值）→ 退出必 await __aexit__(exc_type, exc, tb)：异常与 CancelledError 都走退出，返回 True 才吞异常。

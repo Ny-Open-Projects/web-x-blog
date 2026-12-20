@@ -1,5 +1,5 @@
 ---
-title: [Q1815] with 多项嵌套的清理顺序：LIFO 与抑制边界
+title: "[Q1815] with 多项嵌套的清理顺序：LIFO 与抑制边界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

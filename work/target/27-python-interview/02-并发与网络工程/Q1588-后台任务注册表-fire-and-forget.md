@@ -1,5 +1,5 @@
 ---
-title: [Q1588] 后台任务注册表：fire-and-forget 的收编
+title: "[Q1588] 后台任务注册表：fire-and-forget 的收编"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1588 · 后台任务注册表：fire-and-forget 的收编
 
-> 难度：★★★★ | 标签：asyncio, 后台任务， 优雅关闭
+> 难度：★★★★ | 标签：asyncio, 后台任务，优雅关闭
 
 **问**：主流程想丢几个后台任务去跑(fire-and-forget),怎么保证它们不会被 GC 吞掉、异常不丢失、关闭时不被腰斩？
 

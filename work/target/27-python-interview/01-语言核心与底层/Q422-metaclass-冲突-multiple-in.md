@@ -1,5 +1,5 @@
 ---
-title: [Q422] metaclass 冲突：multiple inheritance 遇上 type
+title: "[Q422] metaclass 冲突：multiple inheritance 遇上 type"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -10,7 +10,7 @@ type: 面试题
 
 > 难度：★★★★★ | 标签：metaclass, MRO, 类构建
 
-**问**：`class C(A, B)` 报 「metaclass conflict」 的判定规则是什么？为什么两个不同 metaclass 的基类不能直接组合？怎么写一个兼容的 metaclass 解决？
+**问**：`class C(A, B)` 报 「metaclass conflict」的判定规则是什么？为什么两个不同 metaclass 的基类不能直接组合？怎么写一个兼容的 metaclass 解决？
 
 **答**：类创建时解释器要为 C 选定一个 metaclass:取所有基类 metaclass 加上显式 `class C(A, B, metaclass=M)` 候选中「最派生」的那个，若没有唯一的 most derived(比如 A 的 meta 是 `MA`、B 的是 `MB`,互不为对方子类),就抛 `metaclass conflict`。注意仅仅共享一个公共基类不够：`MA(Meta)` 与 `MB(Meta)` 是兄弟，互不为对方子类，直接组合仍冲突；真正的解法是显式提供同时继承两者的组合 metaclass:`class MCombined(MA, MB)` 后 `class C(A, B, metaclass=MCombined)`。metaclass 的实际权力在 `__init__`/`__new__`/`__call__`:改写类字典、注册类、`__call__` 拦截实例化（实现单例/对象池）。另一类隐藏冲突：同名属性在 MRO 中的顺序，以及 ABCMeta 与 ORM metaclass 叠加时的兼容层设计。
 

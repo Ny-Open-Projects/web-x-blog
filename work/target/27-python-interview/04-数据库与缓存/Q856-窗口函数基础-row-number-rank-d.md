@@ -1,5 +1,5 @@
 ---
-title: [Q856] 窗口函数基础： row_number / rank / dense_rank
+title: "[Q856] 窗口函数基础： row_number / rank / dense_rank"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

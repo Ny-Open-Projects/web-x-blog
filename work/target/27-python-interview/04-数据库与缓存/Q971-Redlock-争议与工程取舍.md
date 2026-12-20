@@ -1,5 +1,5 @@
 ---
-title: [Q971] Redlock 争议与工程取舍
+title: "[Q971] Redlock 争议与工程取舍"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q971 · Redlock 争议与工程取舍
 
-> 难度：★★★★★ | 标签：分布式锁， 一致性
+> 难度：★★★★★ | 标签：分布式锁，一致性
 
 **问**：Redlock 是什么？Martin Kleppmann 与 antirez 的争论核心是什么？工程上怎么选？
 

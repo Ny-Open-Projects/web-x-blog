@@ -1,5 +1,5 @@
 ---
-title: [Q6196] SECURE_SSL_REDIRECT 加健康探针：无限 301 循环
+title: "[Q6196] SECURE_SSL_REDIRECT 加健康探针：无限 301 循环"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -64,9 +64,9 @@ print("[5] 修复后健康检查:", view_fixed("/healthz", {}))
 print("[6] 修复后业务请求仍走重定向:", view_fixed("/api/me", {})[0])
 ```
 
-**追问一**：`SECURE_PROXY_SSL_HEADER` 能被客户端伪造吗？ 能，只要请求能直达应用。所以它必须与网络隔离配套：安全组只允许 LB 网段访问应用端口、LB 负责**删除并重写**客户端传来的 `X-Forwarded-Proto`（而不是追加）。如果 LB 只是透传，攻击者发 `X-Forwarded-Proto: https` 就能让 Django 认为连接安全，绕过重定向，甚至影响 `request.is_secure()` 相关的 cookie `Secure` 属性判断。
+**追问一**：`SECURE_PROXY_SSL_HEADER` 能被客户端伪造吗？能，只要请求能直达应用。所以它必须与网络隔离配套：安全组只允许 LB 网段访问应用端口、LB 负责**删除并重写**客户端传来的 `X-Forwarded-Proto`（而不是追加）。如果 LB 只是透传，攻击者发 `X-Forwarded-Proto: https` 就能让 Django 认为连接安全，绕过重定向，甚至影响 `request.is_secure()` 相关的 cookie `Secure` 属性判断。
 
-**追问二**：为什么健康检查不走 https？ 很多 LB 的健康检查是「明文 + 内网」，配置 https 探针要额外信任内部 CA、还要处理 SNI，运维成本高；于是应用必须让健康路径「不参与业务安全策略」。这不是「给健康检查开后门」，而是把「存活/就绪」与「业务访问」分开：探针只回答「进程能不能服务」，不应被重定向、鉴权、限流影响。
+**追问二**：为什么健康检查不走 https？很多 LB 的健康检查是「明文 + 内网」，配置 https 探针要额外信任内部 CA、还要处理 SNI，运维成本高；于是应用必须让健康路径「不参与业务安全策略」。这不是「给健康检查开后门」，而是把「存活/就绪」与「业务访问」分开：探针只回答「进程能不能服务」，不应被重定向、鉴权、限流影响。
 
 ## 背诵要点
 - TLS 卸载后 Django 看到的是 http，`SECURE_SSL_REDIRECT` 会 301；没有 `X-Forwarded-Proto` 就是无限循环。

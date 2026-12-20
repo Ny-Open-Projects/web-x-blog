@@ -1,5 +1,5 @@
 ---
-title: [Q2669] 进程池的两种关门：close 温和排空，terminate 立即清场
+title: "[Q2669] 进程池的两种关门：close 温和排空，terminate 立即清场"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6549] MySQL 5.7 到 8.0 升级兼容事故复盘：认证插件与排序规则
+title: "[Q6549] MySQL 5.7 到 8.0 升级兼容事故复盘：认证插件与排序规则"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,11 +8,11 @@ type: 面试题
 
 ### Q6549 · MySQL 5.7 到 8.0 升级兼容事故复盘：认证插件与排序规则
 
-> 难度：★★★★ | 标签：版本演进， 升级迁移， 事故复盘
+> 难度：★★★★ | 标签：版本演进，升级迁移，事故复盘
 
-**问**：把 MySQL 5.7 原地升级到 8.0 后，应用大面积报 「Authentication plugin 'caching_sha2_password' cannot be loaded」 和字符集错乱。这两个故障的根因是什么？一次合格的 MySQL 大版本升级要提前做哪些兼容审计？
+**问**：把 MySQL 5.7 原地升级到 8.0 后，应用大面积报 「Authentication plugin 'caching_sha2_password' cannot be loaded」和字符集错乱。这两个故障的根因是什么？一次合格的 MySQL 大版本升级要提前做哪些兼容审计？
 
-**答**：结论：8.0 的默认值变更制造了两类兼容断层，**认证插件默认从 mysql_native_password 换成 caching_sha2_password**（老驱动/老连接器不支持），**默认字符集从 latin1 换 utf8mb4、默认排序规则从 utf8mb4_general_ci 换 utf8mb4_0900_ai_ci**（新表与旧表 collation 混用导致 JOIN 报 「Illegal mix of collations」 和索引失效）。合格升级 = 事前兼容审计（驱动版本、默认值 diff、保留字、SQL 兼容性）+ 影子库双跑 + 回退预案，而不是直接原地升级。
+**答**：结论：8.0 的默认值变更制造了两类兼容断层，**认证插件默认从 mysql_native_password 换成 caching_sha2_password**（老驱动/老连接器不支持），**默认字符集从 latin1 换 utf8mb4、默认排序规则从 utf8mb4_general_ci 换 utf8mb4_0900_ai_ci**（新表与旧表 collation 混用导致 JOIN 报 「Illegal mix of collations」和索引失效）。合格升级 = 事前兼容审计（驱动版本、默认值 diff、保留字、SQL 兼容性）+ 影子库双跑 + 回退预案，而不是直接原地升级。
 
 机理与实战：
 - **认证断层**：修复有三层，升级驱动（PyMySQL 1.0+ / mysqlclient 2.x / SQLAlchemy 1.4+，`cryptography` 提供 caching_sha2 的 RSA 支持）；或对存量账号 `ALTER USER ... IDENTIFIED WITH mysql_native_password` 过渡；或连接串加 `ssl` 参数满足 caching_sha2 的安全通道要求。生产做法是「先升驱动再升库」，双跑期两种插件并存。

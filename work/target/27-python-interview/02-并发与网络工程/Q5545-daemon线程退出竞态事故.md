@@ -1,5 +1,5 @@
 ---
-title: [Q5545] daemon=True 的退出竞态事故复盘
+title: "[Q5545] daemon=True 的退出竞态事故复盘"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5545 · daemon=True 的退出竞态事故复盘
 
-> 难度：★★★☆ | 标签：threading, daemon, 事故复盘， 优雅关闭
+> 难度：★★★☆ | 标签：threading, daemon, 事故复盘，优雅关闭
 
 **问**：一次事故：进程退出时「数据库写入少了一半」，且日志停在半条。根因是后台刷写线程用了 `daemon=True` 且主线程没等它。daemon 线程的生命周期语义到底是什么？哪些场景能用、哪些绝对不能用？优雅关闭该怎么写？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2503] BEGIN DEFERRED 与 IMMEDIATE: 升级死锁
+title: "[Q2503] BEGIN DEFERRED 与 IMMEDIATE: 升级死锁"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -74,8 +74,8 @@ finally:
 ```
 
 **追问**：
-- WAL 模式下还有升级死锁吗？ 没有同款：读写不互斥，写写仍是单写者排队；但「读旧快照后写」要防 SQLITE_BUSY_SNAPSHOT。
-- MySQL 有对应概念吗？ 有，InnoDB 的意向锁与间隙锁让「先读后写」冲突以死锁形式出现，检测后回滚一方，语义等价。
+- WAL 模式下还有升级死锁吗？没有同款：读写不互斥，写写仍是单写者排队；但「读旧快照后写」要防 SQLITE_BUSY_SNAPSHOT。
+- MySQL 有对应概念吗？有，InnoDB 的意向锁与间隙锁让「先读后写」冲突以死锁形式出现，检测后回滚一方，语义等价。
 
 ---
 

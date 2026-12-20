@@ -1,5 +1,5 @@
 ---
-title: [Q5086] bisect 有序结构维护的成本账：insort vs sort vs heapq
+title: "[Q5086] bisect 有序结构维护的成本账：insort vs sort vs heapq"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

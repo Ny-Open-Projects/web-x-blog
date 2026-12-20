@@ -1,5 +1,5 @@
 ---
-title: [Q5140] super() 与 C3 线性化 MRO 的原理深挖
+title: "[Q5140] super() 与 C3 线性化 MRO 的原理深挖"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

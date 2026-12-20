@@ -1,5 +1,5 @@
 ---
-title: [Q6092] FastAPI yield 依赖的 finally 与客户端断开取消时序
+title: "[Q6092] FastAPI yield 依赖的 finally 与客户端断开取消时序"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

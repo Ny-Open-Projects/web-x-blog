@@ -1,5 +1,5 @@
 ---
-title: [Q5765] loop.sock_sendfile：零拷贝发送与 transport 占用 fd 的冲突
+title: "[Q5765] loop.sock_sendfile：零拷贝发送与 transport 占用 fd 的冲突"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -106,7 +106,7 @@ asyncio.run(main())
 
 **追问一**：为什么 `sock_sendfile` 不能用于 SSL socket？ `sendfile` 是内核把文件页直接挂到 socket 的发送队列，数据不经过用户态；TLS 需要在用户态对每个字节加密并加记录头，内核没有密钥，无法完成。对 SSL socket 调用会抛 `ValueError`（或依赖具体实现报错）。要加密传输，只能用 `read` + `SSLObject.write` 的循环，或者让反向代理终结 TLS，后端明文用 sendfile。
 
-**追问二**：`fallback=True` 到底 fallback 什么？ 当平台没有 `sendfile`（如某些 Windows 配置）或文件类型不支持时，asyncio 会退化成「用 `run_in_executor` 读文件块 + `sock_sendall`」的异步循环，仍然是异步的、不会阻塞事件循环，但不是零拷贝。它**不会**在 TLS、transport 冲突、文件被截断这些场景兜底；这些是用法错误，应该显式报错。生产上如果要兼容多平台，保留 `fallback=True`，但监控里区分「native sendfile」和「fallback」两条路径的耗时。
+**追问二**：`fallback=True` 到底 fallback 什么？当平台没有 `sendfile`（如某些 Windows 配置）或文件类型不支持时，asyncio 会退化成「用 `run_in_executor` 读文件块 + `sock_sendall`」的异步循环，仍然是异步的、不会阻塞事件循环，但不是零拷贝。它**不会**在 TLS、transport 冲突、文件被截断这些场景兜底；这些是用法错误，应该显式报错。生产上如果要兼容多平台，保留 `fallback=True`，但监控里区分「native sendfile」和「fallback」两条路径的耗时。
 
 ## 背诵要点
 

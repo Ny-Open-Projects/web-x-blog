@@ -1,5 +1,5 @@
 ---
-title: [Q5131] __slots__ 类的 pickle 与弱引用失效事故
+title: "[Q5131] __slots__ 类的 pickle 与弱引用失效事故"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

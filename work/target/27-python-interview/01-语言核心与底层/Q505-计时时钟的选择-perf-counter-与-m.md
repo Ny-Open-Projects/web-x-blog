@@ -1,5 +1,5 @@
 ---
-title: [Q505] 计时时钟的选择：perf_counter 与 monotonic
+title: "[Q505] 计时时钟的选择：perf_counter 与 monotonic"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

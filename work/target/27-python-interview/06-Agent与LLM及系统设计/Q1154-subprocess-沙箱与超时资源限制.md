@@ -1,5 +1,5 @@
 ---
-title: [Q1154] subprocess 沙箱与超时资源限制
+title: "[Q1154] subprocess 沙箱与超时资源限制"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1154 · subprocess 沙箱与超时资源限制
 
-> 难度：★★★★ | 标签：沙箱， 进程隔离
+> 难度：★★★★ | 标签：沙箱，进程隔离
 
 **问**：要执行模型生成的 Python 代码，进程级沙箱至少要做哪些防护？
 

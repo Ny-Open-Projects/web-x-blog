@@ -1,5 +1,5 @@
 ---
-title: [Q662] NAT 与 UDP 打洞：P2P 直连的原理
+title: "[Q662] NAT 与 UDP 打洞：P2P 直连的原理"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

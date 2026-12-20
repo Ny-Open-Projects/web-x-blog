@@ -1,5 +1,5 @@
 ---
-title: [Q1060] bootstrap 置信区间
+title: "[Q1060] bootstrap 置信区间"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1060 · bootstrap 置信区间
 
-> 难度：★★★★ | 标签：统计， 实验
+> 难度：★★★★ | 标签：统计，实验
 
 **问**：中位数、P99 这种没有解析公式的统计量，怎么给置信区间？
 

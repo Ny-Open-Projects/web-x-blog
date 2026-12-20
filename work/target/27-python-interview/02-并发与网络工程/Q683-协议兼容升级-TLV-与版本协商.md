@@ -1,5 +1,5 @@
 ---
-title: [Q683] 协议兼容升级：TLV 与版本协商
+title: "[Q683] 协议兼容升级：TLV 与版本协商"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

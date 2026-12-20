@@ -1,5 +1,5 @@
 ---
-title: [Q6224] CSP Report-Only：灰度评估与违规上报
+title: "[Q6224] CSP Report-Only：灰度评估与违规上报"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -70,9 +70,9 @@ ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
 print("[6] 上报端点要限流: 违规风暴会自己打爆自己 (时间戳", ts + ")")
 ```
 
-**追问一**：nonce 方案的完整闭环是什么？为什么 nonce 必须每响应随机、且中间件不能缓存带 nonce 的页面？ 闭环：服务端每个响应生成随机 nonce(`secrets.token_urlsafe`)→ 写进 CSP 头的 `'nonce-xxx'` → 同一值注入页面里每个合法 `<script nonce="xxx">` → 浏览器只执行 nonce 匹配的 inline 脚本。必须每响应随机：nonce 是用来对抗**标记注入**的，攻击者注入的 `<script>` 没有/猜不到当前 nonce 就不执行；固定 nonce 等于给攻击者预发了通行证。因此：①带 nonce 的页面**不能进 HTTP 缓存/CDN**（缓存命中会把上一个用户的 nonce 发给下一个用户，脚本全部失效或被复用）；②模板引擎要提供统一的 nonce 注入变量，避免漏标；③`'strict-dynamic'` 可让 nonce 脚本动态加载的外链脚本自动放行，减少第三方脚本清单维护成本。nonce 与 hash 是二选一的 inline 治理路径：内容固定的第三方代码可用 hash，业务代码用 nonce。
+**追问一**：nonce 方案的完整闭环是什么？为什么 nonce 必须每响应随机、且中间件不能缓存带 nonce 的页面？闭环：服务端每个响应生成随机 nonce(`secrets.token_urlsafe`)→ 写进 CSP 头的 `'nonce-xxx'` → 同一值注入页面里每个合法 `<script nonce="xxx">` → 浏览器只执行 nonce 匹配的 inline 脚本。必须每响应随机：nonce 是用来对抗**标记注入**的，攻击者注入的 `<script>` 没有/猜不到当前 nonce 就不执行；固定 nonce 等于给攻击者预发了通行证。因此：①带 nonce 的页面**不能进 HTTP 缓存/CDN**（缓存命中会把上一个用户的 nonce 发给下一个用户，脚本全部失效或被复用）；②模板引擎要提供统一的 nonce 注入变量，避免漏标；③`'strict-dynamic'` 可让 nonce 脚本动态加载的外链脚本自动放行，减少第三方脚本清单维护成本。nonce 与 hash 是二选一的 inline 治理路径：内容固定的第三方代码可用 hash，业务代码用 nonce。
 
-**追问二**：Report-Only 观察期的报告里，哪些信号说明策略已经可以切 enforce？什么情况下「source-file 为 0」仍然不能切？ 切换判据不只是独立 source-file 数：①**时间覆盖**：要覆盖周末/大促/运营活动等低频页面被真实访问的窗口，老后台页面可能一个月没人开，0 报告可能只是「没人访问」；②**分桶分析**：`chrome-extension://`、`about:`、`data:` 来源单列（插件噪声），真实业务来源清零才算数；③**violated-directive 分布**：如果违规集中在 frame-ancestors(被别人 iframe 嵌入)，那是嵌套防护的正常拦截不是误伤，可以切；如果集中在 script-src 的业务域名，就是漏配。0 报告仍不能切的场景：采样上报（只收 10%）时 0 可能是抽样偏差；端点故障期间的数据空洞；以及低流量页面（报告到达率本身低），对这类页面用后台主动回归清单兜底，而不是等报告。
+**追问二**：Report-Only 观察期的报告里，哪些信号说明策略已经可以切 enforce？什么情况下「source-file 为 0」仍然不能切？切换判据不只是独立 source-file 数：①**时间覆盖**：要覆盖周末/大促/运营活动等低频页面被真实访问的窗口，老后台页面可能一个月没人开，0 报告可能只是「没人访问」；②**分桶分析**：`chrome-extension://`、`about:`、`data:` 来源单列（插件噪声），真实业务来源清零才算数；③**violated-directive 分布**：如果违规集中在 frame-ancestors(被别人 iframe 嵌入)，那是嵌套防护的正常拦截不是误伤，可以切；如果集中在 script-src 的业务域名，就是漏配。0 报告仍不能切的场景：采样上报（只收 10%）时 0 可能是抽样偏差；端点故障期间的数据空洞；以及低流量页面（报告到达率本身低），对这类页面用后台主动回归清单兜底，而不是等报告。
 
 ## 背诵要点
 - Report-Only = 同一份策略只评估只上报不拦截；enforce 才真拦；两者可双头共存分阶段收紧。

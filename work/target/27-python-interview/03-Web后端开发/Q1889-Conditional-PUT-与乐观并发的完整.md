@@ -1,5 +1,5 @@
 ---
-title: [Q1889] Conditional PUT 与乐观并发的完整协议
+title: "[Q1889] Conditional PUT 与乐观并发的完整协议"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

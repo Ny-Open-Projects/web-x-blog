@@ -1,12 +1,12 @@
 ---
-title: [Q2939] 完整 DAO 层模板： 连接管理 CRUD 分页一次成型
+title: "[Q2939] 完整 DAO 层模板：连接管理 CRUD 分页一次成型"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q2939 · 完整 DAO 层模板： 连接管理 CRUD 分页一次成型
+### Q2939 · 完整 DAO 层模板：连接管理 CRUD 分页一次成型
 
 > 难度：★★★☆ | 标签：架构， DAO, 分页
 

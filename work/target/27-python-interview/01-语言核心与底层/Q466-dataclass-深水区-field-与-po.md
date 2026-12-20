@@ -1,5 +1,5 @@
 ---
-title: [Q466] dataclass 深水区：field 与 __post_init__
+title: "[Q466] dataclass 深水区：field 与 __post_init__"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

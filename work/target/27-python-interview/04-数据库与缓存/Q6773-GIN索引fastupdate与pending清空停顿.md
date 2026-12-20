@@ -1,5 +1,5 @@
 ---
-title: [Q6773] GIN 索引写入快了查询慢了：fastupdate 与 pending list 的读写错位
+title: "[Q6773] GIN 索引写入快了查询慢了：fastupdate 与 pending list 的读写错位"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

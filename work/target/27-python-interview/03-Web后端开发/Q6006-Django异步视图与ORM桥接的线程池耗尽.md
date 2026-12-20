@@ -1,5 +1,5 @@
 ---
-title: [Q6006] Django 5 异步视图与 ORM sync 桥接的线程池耗尽
+title: "[Q6006] Django 5 异步视图与 ORM sync 桥接的线程池耗尽"
 date: 2026-11-18
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

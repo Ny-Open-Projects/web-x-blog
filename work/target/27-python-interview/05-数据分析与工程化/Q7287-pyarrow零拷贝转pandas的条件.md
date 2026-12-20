@@ -1,5 +1,5 @@
 ---
-title: [Q7287] pyarrow 零拷贝转 pandas 的条件：什么时候真的不复制
+title: "[Q7287] pyarrow 零拷贝转 pandas 的条件：什么时候真的不复制"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -102,7 +102,7 @@ print("    → 实测 字符串列的复制不是'多一份', 是'每元素一�
 
 **追问一**：为什么「有 null 的 int64」不能零拷贝成 pandas 的 `Int64`（可空整数）？ pandas 的 `Int64`（nullable）内部是「数据数组 + 掩码数组」两块，理论上可以复用 Arrow 的 values buffer 和 validity bitmap，但两者的**掩码语义相反**（Arrow 的 bitmap 1 表示有效，pandas 的 mask 1 表示缺失）、位序与字节布局也不同，需要按位取反/重排；而且 pandas 的 `IntegerArray` 构造会校验并可能复制。所以「零拷贝到 Int64」在多数路径上并不成立，真正零拷贝的是 `ArrowDtype`（直接把 Arrow array 包一层）。想避免 int64→float64 的语义损失，优先用 `dtype_backend="pyarrow"`，而不是指望 nullable Int64 免费。
 
-**追问二**：`to_pandas()` 之后做 `merge`，为什么内存又涨了？零拷贝不是已经省了吗？ 零拷贝只保证「转换那一刻不复制」，不保证后续操作不复制。`merge` 要建哈希表、要对 key 做编码/重排、结果要新分配；pandas 的 join 还会把 key 列提升成共同 dtype(int64 + int32 → int64)，涉及 astype 拷贝。此外 object 列在 merge 时会对每个字符串做哈希，CPU 与内存都高。省内存的顺序是：先**列裁剪**（只读需要的列，parquet 有列式裁剪）、再**行过滤下推**、最后才 merge；把「零拷贝」当成整体优化往往会失望，因为它只覆盖了链路的第一段。
+**追问二**：`to_pandas()` 之后做 `merge`，为什么内存又涨了？零拷贝不是已经省了吗？零拷贝只保证「转换那一刻不复制」，不保证后续操作不复制。`merge` 要建哈希表、要对 key 做编码/重排、结果要新分配；pandas 的 join 还会把 key 列提升成共同 dtype(int64 + int32 → int64)，涉及 astype 拷贝。此外 object 列在 merge 时会对每个字符串做哈希，CPU 与内存都高。省内存的顺序是：先**列裁剪**（只读需要的列，parquet 有列式裁剪）、再**行过滤下推**、最后才 merge；把「零拷贝」当成整体优化往往会失望，因为它只覆盖了链路的第一段。
 
 ## 背诵要点
 

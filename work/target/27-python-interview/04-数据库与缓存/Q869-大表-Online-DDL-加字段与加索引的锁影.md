@@ -1,5 +1,5 @@
 ---
-title: [Q869] 大表 Online DDL: 加字段与加索引的锁影响
+title: "[Q869] 大表 Online DDL: 加字段与加索引的锁影响"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

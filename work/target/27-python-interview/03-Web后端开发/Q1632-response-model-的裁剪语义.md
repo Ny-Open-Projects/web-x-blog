@@ -1,5 +1,5 @@
 ---
-title: [Q1632] response_model 的裁剪语义
+title: "[Q1632] response_model 的裁剪语义"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

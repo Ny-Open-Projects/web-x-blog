@@ -1,5 +1,5 @@
 ---
-title: [Q194] monkeypatch 与 fixture 化的测试替身
+title: "[Q194] monkeypatch 与 fixture 化的测试替身"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

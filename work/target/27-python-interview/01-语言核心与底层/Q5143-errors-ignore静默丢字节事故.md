@@ -1,5 +1,5 @@
 ---
-title: [Q5143] errors=ignore 静默丢字节事故与 surrogateescape
+title: "[Q5143] errors=ignore 静默丢字节事故与 surrogateescape"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

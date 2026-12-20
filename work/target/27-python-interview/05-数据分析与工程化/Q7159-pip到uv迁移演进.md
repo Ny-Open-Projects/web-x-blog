@@ -1,5 +1,5 @@
 ---
-title: [Q7159] pip 到 uv 迁移演进：解析速度 10 倍背后的锁文件体系
+title: "[Q7159] pip 到 uv 迁移演进：解析速度 10 倍背后的锁文件体系"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

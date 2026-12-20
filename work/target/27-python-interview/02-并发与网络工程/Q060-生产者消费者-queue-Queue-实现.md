@@ -1,5 +1,5 @@
 ---
-title: [Q060] 生产者消费者：queue.Queue 实现
+title: "[Q060] 生产者消费者：queue.Queue 实现"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q428] pickle 的安全边界与版本兼容
+title: "[Q428] pickle 的安全边界与版本兼容"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q428 · pickle 的安全边界与版本兼容
 
-> 难度：★★★★☆ | 标签：pickle, 安全， 序列化
+> 难度：★★★★☆ | 标签：pickle, 安全，序列化
 
 **问**：为什么 pickle 文档说「永远不要 unpickle 不受信来源的数据」？攻击面在哪？`pickle.loads` 能 restricted 吗？跨版本/跨平台的兼容坑有哪些，什么时候该换 JSON/MessagePack?
 

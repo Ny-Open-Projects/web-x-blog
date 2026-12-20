@@ -1,5 +1,5 @@
 ---
-title: [Q138] Nginx 反向代理配置要点
+title: "[Q138] Nginx 反向代理配置要点"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

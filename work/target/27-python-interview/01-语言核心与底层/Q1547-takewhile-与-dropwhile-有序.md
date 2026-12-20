@@ -1,5 +1,5 @@
 ---
-title: [Q1547] takewhile 与 dropwhile:有序流的前缀截断
+title: "[Q1547] takewhile 与 dropwhile:有序流的前缀截断"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

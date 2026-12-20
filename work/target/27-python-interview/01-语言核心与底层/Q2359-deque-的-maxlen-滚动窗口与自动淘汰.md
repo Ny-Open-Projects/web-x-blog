@@ -1,5 +1,5 @@
 ---
-title: [Q2359] deque 的 maxlen:滚动窗口与自动淘汰
+title: "[Q2359] deque 的 maxlen:滚动窗口与自动淘汰"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

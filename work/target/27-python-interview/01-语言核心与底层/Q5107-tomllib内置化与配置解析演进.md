@@ -1,5 +1,5 @@
 ---
-title: [Q5107] tomllib 内置化与配置解析演进
+title: "[Q5107] tomllib 内置化与配置解析演进"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

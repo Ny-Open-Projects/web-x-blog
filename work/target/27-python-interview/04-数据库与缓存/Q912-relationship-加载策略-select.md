@@ -1,5 +1,5 @@
 ---
-title: [Q912] relationship 加载策略： selectinload 与 joinedload
+title: "[Q912] relationship 加载策略： selectinload 与 joinedload"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

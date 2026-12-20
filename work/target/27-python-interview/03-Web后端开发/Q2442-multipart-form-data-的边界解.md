@@ -1,5 +1,5 @@
 ---
-title: [Q2442] multipart/form-data 的边界解析器
+title: "[Q2442] multipart/form-data 的边界解析器"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2442 · multipart/form-data 的边界解析器
 
-> 难度：★★★★ | 标签：multipart, 上传， 解析器
+> 难度：★★★★ | 标签：multipart, 上传，解析器
 
 **问**：multipart 报文的边界解析到底在做什么？文件内容为什么必须按字节保真？
 
@@ -101,6 +101,6 @@ print("要点: 解析就是按边界 split 加头体二分, 文件内容按字�
 ## 复盘追问
 
 - 边界为什么能保证不与内容冲突？
-  提示： 不能绝对保证，规范要求客户端选择不会出现在数据里的边界，服务端仍要防恶意构造
+  提示：不能绝对保证，规范要求客户端选择不会出现在数据里的边界，服务端仍要防恶意构造
 - boundary 从哪来？
   提示： Content-Type 头的 boundary 参数，可能带引号，解析时要去引号并用它构造分片分隔符

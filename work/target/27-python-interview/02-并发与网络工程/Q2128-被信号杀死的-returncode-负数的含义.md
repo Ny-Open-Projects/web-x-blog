@@ -1,5 +1,5 @@
 ---
-title: [Q2128] 被信号杀死的 returncode:负数的含义
+title: "[Q2128] 被信号杀死的 returncode:负数的含义"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

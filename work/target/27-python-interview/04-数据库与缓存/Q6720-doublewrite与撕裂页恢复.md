@@ -1,5 +1,5 @@
 ---
-title: [Q6720] doublewrite：16KB 页只写了一半怎么恢复
+title: "[Q6720] doublewrite：16KB 页只写了一半怎么恢复"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

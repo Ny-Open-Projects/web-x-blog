@@ -1,5 +1,5 @@
 ---
-title: [Q5684] multiprocessing.Queue 的 feeder 线程与大对象背压
+title: "[Q5684] multiprocessing.Queue 的 feeder 线程与大对象背压"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -62,7 +62,7 @@ if __name__ == "__main__":
     print("[C] cancel_join_thread：进程可立刻退出，代价是可能丢数据")
 ```
 
-**追问一**：为什么 `qsize()` 不可靠？ 它返回的是「已 put 未 get」的近似值，读写分属不同进程、没有全局一致性；macOS 上 SemLock 的 `sem_getvalue` 不可用，直接 `NotImplementedError`。要监控积压就用应用层计数器（put/get 各打点）或 `shared_memory` 里的原子计数。
+**追问一**：为什么 `qsize()` 不可靠？它返回的是「已 put 未 get」的近似值，读写分属不同进程、没有全局一致性；macOS 上 SemLock 的 `sem_getvalue` 不可用，直接 `NotImplementedError`。要监控积压就用应用层计数器（put/get 各打点）或 `shared_memory` 里的原子计数。
 
 **追问二**：为什么 feeder 线程是 daemon，还会有 join_thread？ daemon 保证「父进程不会被它阻塞退出」，join_thread 提供「显式等待落盘」的手段。两者组合的语义是：默认不丢数据（退出时 join），想立刻退出就显式放弃（cancel）。这也解释了为什么在 `Pool`/`ProcessPoolExecutor` 里 panic 退出经常丢任务，父进程没机会 join。
 

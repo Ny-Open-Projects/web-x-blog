@@ -1,5 +1,5 @@
 ---
-title: [Q7606] 结构化输出 API 演进：JSON mode 到 schema 约束解码
+title: "[Q7606] 结构化输出 API 演进：JSON mode 到 schema 约束解码"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

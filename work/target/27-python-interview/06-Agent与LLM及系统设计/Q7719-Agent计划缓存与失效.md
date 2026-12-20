@@ -1,5 +1,5 @@
 ---
-title: [Q7719] Agent 计划缓存：工具升级后旧计划还在跑
+title: "[Q7719] Agent 计划缓存：工具升级后旧计划还在跑"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

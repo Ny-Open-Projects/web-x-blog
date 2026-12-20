@@ -1,5 +1,5 @@
 ---
-title: [Q1335] 指数退避与抖动：三种 jitter 的取舍
+title: "[Q1335] 指数退避与抖动：三种 jitter 的取舍"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

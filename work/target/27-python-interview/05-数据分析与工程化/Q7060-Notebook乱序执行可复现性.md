@@ -1,5 +1,5 @@
 ---
-title: [Q7060] Notebook 单元格乱序执行的可复现性事故
+title: "[Q7060] Notebook 单元格乱序执行的可复现性事故"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

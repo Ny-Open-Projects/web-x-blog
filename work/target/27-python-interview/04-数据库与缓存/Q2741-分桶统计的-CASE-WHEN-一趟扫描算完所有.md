@@ -1,5 +1,5 @@
 ---
-title: [Q2741] 分桶统计的 CASE WHEN: 一趟扫描算完所有桶
+title: "[Q2741] 分桶统计的 CASE WHEN: 一趟扫描算完所有桶"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -50,8 +50,8 @@ print("四趟范围 COUNT: 结果 %s, 耗时 %.1f ms (每桶一次全表扫描)"
 ```
 
 **追问**：
-- SQLite 里还有更短的写法吗？ 有，COUNT(*) FILTER (WHERE ...) 是条件聚合的方言写法，CASE WHEN 版本的可移植性更好。
-- 等宽分桶还需要 CASE 吗？ 不需要，GROUP BY 强制转整数列(如 CAST(amt/20 AS INT))即可，等宽场景更简洁。
+- SQLite 里还有更短的写法吗？有，COUNT(*) FILTER (WHERE ...) 是条件聚合的方言写法，CASE WHEN 版本的可移植性更好。
+- 等宽分桶还需要 CASE 吗？不需要，GROUP BY 强制转整数列(如 CAST(amt/20 AS INT))即可，等宽场景更简洁。
 
 ---
 

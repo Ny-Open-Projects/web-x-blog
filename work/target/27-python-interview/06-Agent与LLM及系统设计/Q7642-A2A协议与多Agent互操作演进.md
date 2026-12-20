@@ -1,5 +1,5 @@
 ---
-title: [Q7642] A2A 协议与多 Agent 互操作的演进
+title: "[Q7642] A2A 协议与多 Agent 互操作的演进"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -13,7 +13,7 @@ type: 面试题
 **问**：MCP 解决了「Agent ↔ 工具」的连接问题，「Agent ↔ Agent」的互操作是另一层。A2A(Agent-to-Agent)协议要解决什么问题？它的核心机制（Agent Card、任务生命周期）是什么，与 MCP、与自建消息总线相比怎么选？
 
 **答**：
-- **结论**：A2A(2025 由 Google 发起、后进入 Linux 基金会)解决的是**跨厂商/跨框架的 Agent 互操作**：你的 LangGraph Agent 要调用别人的 Agent(可能是不同框架、不同厂商、身份不同)，需要标准化的「能力发现 + 任务委托 + 状态回报」。核心机制：① **Agent Card**：托管在 `/.well-known/agent.json` 的能力自描述（名称、技能、端点、认证要求），客户端先发现再调用，对应 MCP 的 tools list，但粒度是「Agent 整体技能」而非「单个工具」；② **任务生命周期**：调用不是函数调用而是**长任务**（`tasks/send` / `tasks/sendSubscribe`），带 task id 与状态机（submitted → working → input-required → completed/failed），支持流式（SSE）与长时任务轮询，「input-required」 状态是特色：被调 Agent 可以请求补充输入（HITL，Q7633 的等待问题在协议层有了位置）；③ **产物与消息**：任务产出 Artifact(文件/结构化数据)，消息按角色组织。选型：MCP 管「Agent 与工具/数据」的纵向连接，A2A 管「Agent 与 Agent」的横向协作，**互补不竞争**；自建消息总线（Q7505）适合同团队紧耦合编排，A2A 适合跨组织/跨厂商的松耦合委托，评价维度是「信任边界」：跨边界用协议（标准化认证与发现），边界内用编排框架。
+- **结论**：A2A(2025 由 Google 发起、后进入 Linux 基金会)解决的是**跨厂商/跨框架的 Agent 互操作**：你的 LangGraph Agent 要调用别人的 Agent(可能是不同框架、不同厂商、身份不同)，需要标准化的「能力发现 + 任务委托 + 状态回报」。核心机制：① **Agent Card**：托管在 `/.well-known/agent.json` 的能力自描述（名称、技能、端点、认证要求），客户端先发现再调用，对应 MCP 的 tools list，但粒度是「Agent 整体技能」而非「单个工具」；② **任务生命周期**：调用不是函数调用而是**长任务**（`tasks/send` / `tasks/sendSubscribe`），带 task id 与状态机（submitted → working → input-required → completed/failed），支持流式（SSE）与长时任务轮询，「input-required」状态是特色：被调 Agent 可以请求补充输入（HITL，Q7633 的等待问题在协议层有了位置）；③ **产物与消息**：任务产出 Artifact(文件/结构化数据)，消息按角色组织。选型：MCP 管「Agent 与工具/数据」的纵向连接，A2A 管「Agent 与 Agent」的横向协作，**互补不竞争**；自建消息总线（Q7505）适合同团队紧耦合编排，A2A 适合跨组织/跨厂商的松耦合委托，评价维度是「信任边界」：跨边界用协议（标准化认证与发现），边界内用编排框架。
 - **取舍**：协议化互操作的代价：抽象层漏抽象（A2A 的任务模型对简单调用是过重负担）、版本协商与兼容负担（Q7578 MCP 版本演进的同款问题）、以及「能力发现」的信任问题，Agent Card 自描述不可信，需要注册中心或签名。收益：供应商可替换、跨团队标准接口、长任务与 HITL 的一等支持。
 - **实战**：① 评估时先问「协作方是否跨信任边界」，边界内硬上 A2A 是抽象税；② Agent Card 的技能描述质量决定被调用率（同 Q7559 工具描述问题的 Agent 版）；③ 客户端实现要处理 input-required 状态：把「补充输入」路由回用户或上游 Agent，超时策略明确。
 

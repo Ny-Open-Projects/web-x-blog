@@ -1,5 +1,5 @@
 ---
-title: [Q360] 实时与离线：Lambda 与 Kappa 架构
+title: "[Q360] 实时与离线：Lambda 与 Kappa 架构"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q360 · 实时与离线：Lambda 与 Kappa 架构
 
-> 难度：★★★ | 标签：架构， 流批一体
+> 难度：★★★ | 标签：架构，流批一体
 
 **问**：实时数仓为什么难做？Lambda 和 Kappa 架构的区别是什么？
 

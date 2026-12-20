@@ -1,5 +1,5 @@
 ---
-title: [Q5504] uvloop 与默认 loop 的事件循环成本差异实测方法
+title: "[Q5504] uvloop 与默认 loop 的事件循环成本差异实测方法"
 date: 2026-11-18
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5504 · uvloop 与默认 loop 的事件循环成本差异实测方法
 
-> 难度：★★★ | 标签：uvloop, 事件循环， 基准测试
+> 难度：★★★ | 标签：uvloop, 事件循环，基准测试
 
 **问**：怎么科学地测出 uvloop 和默认 asyncio loop 的成本差异？为什么很多人测出来的数字互相矛盾？事件循环本身的成本在总延迟里占多少，什么时候换 uvloop 根本无感？
 

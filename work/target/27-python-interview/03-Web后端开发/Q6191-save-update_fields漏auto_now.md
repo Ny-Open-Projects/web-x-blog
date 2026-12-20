@@ -1,5 +1,5 @@
 ---
-title: [Q6191] save(update_fields=...) 漏掉 auto_now：时间戳永远不更新
+title: "[Q6191] save(update_fields=...) 漏掉 auto_now：时间戳永远不更新"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -70,7 +70,7 @@ print("[6] 信号里拿不到旧值：pre_save 之前字段已被读入实例，
 
 **追问一**：`update_fields` 里的字段名写错了会怎样？ Django 不校验，直接拼进 SQL，结果是 `UPDATE ... SET wrong_col = ...` 由数据库报错（`OperationalError: no such column`）。更隐蔽的是传了不在模型上的字段但数据库恰好有同名列（比如遗留列），会静默写错列。工程上应在模型层做常量或在 CI 里跑「字段白名单」检查，别让字符串散落在业务代码里。
 
-**追问二**：`update_fields` 能触发 `post_save` 里的「旧值对比」逻辑吗？ 不能，信号拿到的是「已修改的实例」和 `update_fields`，旧值需要额外查询或使用 `refresh_from_db` 之前先读。很多审计逻辑误以为 `pre_save` 能拿到 both old/new，实际 Django 的 `pre_save` 只有 instance；要做字段级审计，得在业务层先 `select_for_update` 读出旧行，再比较，或者用数据库触发器/CDC。
+**追问二**：`update_fields` 能触发 `post_save` 里的「旧值对比」逻辑吗？不能，信号拿到的是「已修改的实例」和 `update_fields`，旧值需要额外查询或使用 `refresh_from_db` 之前先读。很多审计逻辑误以为 `pre_save` 能拿到 both old/new，实际 Django 的 `pre_save` 只有 instance；要做字段级审计，得在业务层先 `select_for_update` 读出旧行，再比较，或者用数据库触发器/CDC。
 
 ## 背诵要点
 - `update_fields` 是「只写这些列」的白名单；不在集合里的列（含 `auto_now`）完全不参与赋值与写库。

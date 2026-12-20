@@ -1,12 +1,12 @@
 ---
-title: [Q984] Stream 消费组： 组内竞争与组间广播
+title: "[Q984] Stream 消费组：组内竞争与组间广播"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q984 · Stream 消费组： 组内竞争与组间广播
+### Q984 · Stream 消费组：组内竞争与组间广播
 
 > 难度：★★★★ | 标签：Stream, 消费组
 

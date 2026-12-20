@@ -1,5 +1,5 @@
 ---
-title: [Q2622] frozen dataclass 的逃生门：object.__setattr__ 与 __dict__ 直写
+title: "[Q2622] frozen dataclass 的逃生门：object.__setattr__ 与 __dict__ 直写"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

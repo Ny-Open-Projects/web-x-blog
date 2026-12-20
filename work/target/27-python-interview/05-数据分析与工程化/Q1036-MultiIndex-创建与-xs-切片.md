@@ -1,5 +1,5 @@
 ---
-title: [Q1036] MultiIndex 创建与 xs 切片
+title: "[Q1036] MultiIndex 创建与 xs 切片"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -40,7 +40,7 @@ else:
 
 **追问**：
 - 追问 1:想一次取多层中的多个值呢？ `mi.loc[pd.IndexSlice[:, ["A", "B"]], :]` 或布尔掩码。
-- 追问 2:xs 能取列层吗？ 能，`axis=1` 时对列索引切片，透视表场景常用。
+- 追问 2:xs 能取列层吗？能，`axis=1` 时对列索引切片，透视表场景常用。
 
 ## 背诵要点
 

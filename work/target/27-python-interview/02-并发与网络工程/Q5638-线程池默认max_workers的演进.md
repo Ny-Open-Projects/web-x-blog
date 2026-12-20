@@ -1,5 +1,5 @@
 ---
-title: [Q5638] 线程池默认 max_workers 的演进与误用
+title: "[Q5638] 线程池默认 max_workers 的演进与误用"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

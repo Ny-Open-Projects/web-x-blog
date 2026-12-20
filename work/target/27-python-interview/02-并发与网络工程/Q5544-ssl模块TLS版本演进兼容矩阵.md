@@ -1,5 +1,5 @@
 ---
-title: [Q5544] ssl 模块的 TLS 版本演进与兼容矩阵
+title: "[Q5544] ssl 模块的 TLS 版本演进与兼容矩阵"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5544 · ssl 模块的 TLS 版本演进与兼容矩阵
 
-> 难度：★★★★ | 标签：ssl, TLS, 版本演进， 兼容性
+> 难度：★★★★ | 标签：ssl, TLS, 版本演进，兼容性
 
 **问**：Python 的 `ssl` 模块默认 TLS 版本这些年怎么变的？老代码里的 `ssl.PROTOCOL_TLSv1_2`、`OP_NO_TLSv1` 写法为什么被弃用？对接一个只支持 TLS 1.0 的老设备（或只支持 1.3 的新服务）时兼容矩阵怎么管理？
 

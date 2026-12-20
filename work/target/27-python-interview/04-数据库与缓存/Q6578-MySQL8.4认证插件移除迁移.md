@@ -1,5 +1,5 @@
 ---
-title: [Q6578] MySQL 8.4 移除 mysql_native_password 的认证迁移
+title: "[Q6578] MySQL 8.4 移除 mysql_native_password 的认证迁移"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

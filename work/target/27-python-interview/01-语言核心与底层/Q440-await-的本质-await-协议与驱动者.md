@@ -1,5 +1,5 @@
 ---
-title: [Q440] await 的本质：__await__ 协议与驱动者
+title: "[Q440] await 的本质：__await__ 协议与驱动者"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

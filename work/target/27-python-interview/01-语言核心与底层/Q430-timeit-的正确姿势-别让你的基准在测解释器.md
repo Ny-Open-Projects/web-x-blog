@@ -1,5 +1,5 @@
 ---
-title: [Q430] timeit 的正确姿势：别让你的基准在测解释器噪音
+title: "[Q430] timeit 的正确姿势：别让你的基准在测解释器噪音"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

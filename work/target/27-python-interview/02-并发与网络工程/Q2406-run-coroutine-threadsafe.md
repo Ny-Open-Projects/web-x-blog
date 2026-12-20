@@ -1,5 +1,5 @@
 ---
-title: [Q2406] run_coroutine_threadsafe:线程把协程寄回循环
+title: "[Q2406] run_coroutine_threadsafe:线程把协程寄回循环"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q609] asyncio 调试模式：揪出慢回调与未 await
+title: "[Q609] asyncio 调试模式：揪出慢回调与未 await"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q609 · asyncio 调试模式：揪出慢回调与未 await
 
-> 难度：★★★☆ | 标签：asyncio debug, 诊断， 慢回调
+> 难度：★★★☆ | 标签：asyncio debug, 诊断，慢回调
 
 **问**：async 服务时不时卡一下，怎么用 asyncio 自带的调试设施定位？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q809] 自定义 Manager 与 QuerySet 链式封装
+title: "[Q809] 自定义 Manager 与 QuerySet 链式封装"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q2402] asyncio.run 的收尾纪律
+title: "[Q2402] asyncio.run 的收尾纪律"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2402 · asyncio.run 的收尾纪律
 
-> 难度：★★★★ | 标签：asyncio.run, 任务清理， 取消
+> 难度：★★★★ | 标签：asyncio.run, 任务清理，取消
 
 **问**：main 返回时还有没 await 的后台任务，asyncio.run 会怎么处理？
 

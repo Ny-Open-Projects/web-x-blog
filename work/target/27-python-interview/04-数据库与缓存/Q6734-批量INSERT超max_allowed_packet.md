@@ -1,5 +1,5 @@
 ---
-title: [Q6734] 批量 INSERT 拼成一条 SQL：包超限被服务端直接断开
+title: "[Q6734] 批量 INSERT 拼成一条 SQL：包超限被服务端直接断开"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

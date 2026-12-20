@@ -1,5 +1,5 @@
 ---
-title: [Q645] 原始 socket 与 ICMP:ping 的原理
+title: "[Q645] 原始 socket 与 ICMP:ping 的原理"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

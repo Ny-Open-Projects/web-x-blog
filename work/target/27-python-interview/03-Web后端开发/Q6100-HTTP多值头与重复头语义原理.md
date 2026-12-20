@@ -1,5 +1,5 @@
 ---
-title: [Q6100] HTTP 多值头与重复头的语义原理（getlist/逗号折叠）
+title: "[Q6100] HTTP 多值头与重复头的语义原理（getlist/逗号折叠）"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6002] yield 依赖的 finally 与请求取消时序
+title: "[Q6002] yield 依赖的 finally 与请求取消时序"
 date: 2026-11-18
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6002 · yield 依赖的 finally 与请求取消时序
 
-> 难度：★★★ | 标签：FastAPI 0.106+, 依赖注入， 取消传播
+> 难度：★★★ | 标签：FastAPI 0.106+, 依赖注入，取消传播
 
 **问**：yield 依赖里 `finally` 写的清理，客户端断开或请求超时被取消时一定执行吗？Cancel 到达时 finally 内部再 `await` 会怎样？teardown 发生在响应发送前还是发送后？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q767] 事务 atomic、嵌套与保存点
+title: "[Q767] 事务 atomic、嵌套与保存点"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

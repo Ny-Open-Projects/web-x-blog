@@ -1,5 +1,5 @@
 ---
-title: [Q5182] dataclass 只拦四种内置可变默认：自定义对象静默共享
+title: "[Q5182] dataclass 只拦四种内置可变默认：自定义对象静默共享"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -69,7 +69,7 @@ except TypeError as e:
     print("可变 dataclass 不可哈希:", e)
 ```
 
-**追问一**：为什么 `default_factory=list` 能保证每实例独立，而 `default=[]` 不行？ 前者存的是可调用对象，`__init__` 里执行 `self.f = factory()`；后者在类体执行时就把 `[]` 创建好了，存的是结果。顺带一个高频笔误：写成 `field(default_factory=list())` 会得到 `TypeError: 'list' object is not callable`，因为传的是空列表而不是 `list` 这个类型。
+**追问一**：为什么 `default_factory=list` 能保证每实例独立，而 `default=[]` 不行？前者存的是可调用对象，`__init__` 里执行 `self.f = factory()`；后者在类体执行时就把 `[]` 创建好了，存的是结果。顺带一个高频笔误：写成 `field(default_factory=list())` 会得到 `TypeError: 'list' object is not callable`，因为传的是空列表而不是 `list` 这个类型。
 
 **追问二**：共享默认值在 `frozen=True` / 放进 set 的场景会怎么放大？ `frozen=True` 且 `eq=True` 会生成基于字段的 `__hash__`；如果字段是可变对象（或含可变成员），对象进 `set`/`dict` 之后内容一变哈希就变，后续 `in`/`remove` 全部失效，表现为「元素凭空消失」。可变对象本身不可哈希时则是直接 `TypeError`。所以冻结 DTO 的字段应尽量只放不可变类型，容器字段用 tuple / frozenset / `MappingProxyType` 收口。
 

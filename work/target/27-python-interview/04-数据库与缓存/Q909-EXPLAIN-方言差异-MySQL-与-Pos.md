@@ -1,5 +1,5 @@
 ---
-title: [Q909] EXPLAIN 方言差异： MySQL 与 PostgreSQL 侧重点
+title: "[Q909] EXPLAIN 方言差异： MySQL 与 PostgreSQL 侧重点"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

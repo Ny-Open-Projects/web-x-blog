@@ -1,5 +1,5 @@
 ---
-title: [Q467] dataclass vs attrs vs pydantic 选型
+title: "[Q467] dataclass vs attrs vs pydantic 选型"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

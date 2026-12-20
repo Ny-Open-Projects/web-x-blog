@@ -1,5 +1,5 @@
 ---
-title: [Q914] Session 对象状态机： transient 到 detached
+title: "[Q914] Session 对象状态机： transient 到 detached"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

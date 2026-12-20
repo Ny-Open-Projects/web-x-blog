@@ -1,5 +1,5 @@
 ---
-title: [Q2619] Enum 的 _missing_ 钩子：自定义 value 查找与容错
+title: "[Q2619] Enum 的 _missing_ 钩子：自定义 value 查找与容错"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

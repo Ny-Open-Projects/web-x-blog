@@ -1,5 +1,5 @@
 ---
-title: [Q938] skip_locked: 多 worker 抢任务
+title: "[Q938] skip_locked: 多 worker 抢任务"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q938 · skip_locked: 多 worker 抢任务
 
-> 难度：★★★★ | 标签：并发， 任务队列
+> 难度：★★★★ | 标签：并发，任务队列
 
 **问**：用数据库实现任务队列，多个 worker 怎么不重复、不互相等待地取任务？
 

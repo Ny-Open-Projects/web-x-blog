@@ -1,5 +1,5 @@
 ---
-title: [Q5144] typing.override(PEP 698)与 LSP 静态守护演进
+title: "[Q5144] typing.override(PEP 698)与 LSP 静态守护演进"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

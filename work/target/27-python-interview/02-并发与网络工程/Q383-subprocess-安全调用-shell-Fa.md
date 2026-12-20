@@ -1,5 +1,5 @@
 ---
-title: [Q383] subprocess 安全调用：shell=False 与参数注入
+title: "[Q383] subprocess 安全调用：shell=False 与参数注入"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q383 · subprocess 安全调用：shell=False 与参数注入
 
-> 难度：★★★ | 标签：subprocess, 安全， 进程管理
+> 难度：★★★ | 标签：subprocess, 安全，进程管理
 
 **问**：`subprocess.run(cmd, shell=True)` 有什么风险？安全的调用方式是什么？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7231] rootdir 推断错位：pyproject 与 pytest.ini 并存，conftest 没加载
+title: "[Q7231] rootdir 推断错位：pyproject 与 pytest.ini 并存，conftest 没加载"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

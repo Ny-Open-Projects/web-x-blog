@@ -1,5 +1,5 @@
 ---
-title: [Q6199] iterator() 配 prefetch_related 必须给 chunk_size
+title: "[Q6199] iterator() 配 prefetch_related 必须给 chunk_size"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -81,9 +81,9 @@ print("[5] 迭代前已删除 5，结果:", again)
 conn.close()
 ```
 
-**追问一**：`iterator()` 期间能不能 `save()` 同一个对象？ 不建议。`iterator()` 取出的对象不在 QuerySet 缓存里，但仍在 identity map 之外；如果你在循环里改字段并 `save()`，会与游标读取共享同一张表，可能触发锁等待（MySQL 的间隙锁）或让后续批次看到/看不到修改。导出/迁移类任务应「只读快照 + 另开连接写」，或分页键集（`filter(id__gt=last)`）处理。
+**追问一**：`iterator()` 期间能不能 `save()` 同一个对象？不建议。`iterator()` 取出的对象不在 QuerySet 缓存里，但仍在 identity map 之外；如果你在循环里改字段并 `save()`，会与游标读取共享同一张表，可能触发锁等待（MySQL 的间隙锁）或让后续批次看到/看不到修改。导出/迁移类任务应「只读快照 + 另开连接写」，或分页键集（`filter(id__gt=last)`）处理。
 
-**追问二**：为什么 `chunk_size` 太小反而慢？ 每批都要发一次 `IN (...)` 的 prefetch 查询，批次越小，SQL 往返次数越多；同时数据库游标在网络往返上的固定开销被放大。经验值是让单批在「内存可控」（比如几 MB）与「往返次数可接受」之间平衡，常见 1000～5000；真正的优化顺序是「少选列 > 关掉不必要的 prefetch > 调 chunk_size」。
+**追问二**：为什么 `chunk_size` 太小反而慢？每批都要发一次 `IN (...)` 的 prefetch 查询，批次越小，SQL 往返次数越多；同时数据库游标在网络往返上的固定开销被放大。经验值是让单批在「内存可控」（比如几 MB）与「往返次数可接受」之间平衡，常见 1000～5000；真正的优化顺序是「少选列 > 关掉不必要的 prefetch > 调 chunk_size」。
 
 ## 背诵要点
 - `iterator()` 绕过结果缓存逐批取；`prefetch_related` 需要批次边界，Django 4.1+ 强制 `chunk_size`。

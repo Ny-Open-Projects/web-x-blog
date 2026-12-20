@@ -1,5 +1,5 @@
 ---
-title: [Q783] 深分页 OFFSET 的性能问题与 keyset 改造
+title: "[Q783] 深分页 OFFSET 的性能问题与 keyset 改造"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q783 · 深分页 OFFSET 的性能问题与 keyset 改造
 
-> 难度：★★★★ | 标签：DRF, 分页， 性能
+> 难度：★★★★ | 标签：DRF, 分页，性能
 
 **问**：LIMIT OFFSET 翻到第 10 万页为什么慢？游标分页的原理和约束？
 

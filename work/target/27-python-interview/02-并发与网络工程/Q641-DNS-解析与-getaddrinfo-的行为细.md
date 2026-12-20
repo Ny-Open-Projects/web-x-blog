@@ -1,5 +1,5 @@
 ---
-title: [Q641] DNS 解析与 getaddrinfo 的行为细节
+title: "[Q641] DNS 解析与 getaddrinfo 的行为细节"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：socket.getaddrinfo 到底做了什么？有哪些容易忽略的行为？
 
-**答**：getaddrinfo 完成主机名+服务名→地址列表的完整解析：IP 字面量直接走快速路径不查 DNS;服务名 「http」 会查 /etc/services 映射成 80;默认 AF_UNSPEC 可能同时返回 IPv4 与 IPv6(顺序受 RFC 6724 排序影响),双栈环境有时 v6 优先导致连接慢。关键认知：libc 解析器通常不做 TTL 缓存（nscd/systemd-resolved 配置了才有）,热路径高频解析要自己缓存(Q642);解析失败抛 socket.gaierror,要按 errno 区分「域名不存在」(EAI_NONAME)与「临时故障」(EAI_AGAIN)。
+**答**：getaddrinfo 完成主机名+服务名→地址列表的完整解析：IP 字面量直接走快速路径不查 DNS;服务名 「http」会查 /etc/services 映射成 80;默认 AF_UNSPEC 可能同时返回 IPv4 与 IPv6(顺序受 RFC 6724 排序影响),双栈环境有时 v6 优先导致连接慢。关键认知：libc 解析器通常不做 TTL 缓存（nscd/systemd-resolved 配置了才有）,热路径高频解析要自己缓存(Q642);解析失败抛 socket.gaierror,要按 errno 区分「域名不存在」(EAI_NONAME)与「临时故障」(EAI_AGAIN)。
 
 ```python
 # file: code/02_并发与网络工程/q641_getaddrinfo.py
@@ -66,7 +66,7 @@ if __name__ == "__main__":
 
 ## 背诵要点
 
-- getaddrinfo 完成「主机名+服务名→地址列表」完整解析：IP 字面量走快速路径不查 DNS；服务名 「http」 查 /etc/services 映射成 80；默认 AF_UNSPEC 可能同时返回 v4/v6(顺序受 RFC 6724 排序影响)。
+- getaddrinfo 完成「主机名+服务名→地址列表」完整解析：IP 字面量走快速路径不查 DNS；服务名 「http」查 /etc/services 映射成 80；默认 AF_UNSPEC 可能同时返回 v4/v6(顺序受 RFC 6724 排序影响)。
 - libc 解析器通常不做 TTL 缓存（nscd/systemd-resolved 配置了才有）：每请求一次 getaddrinfo 既慢（毫秒级）又给 DNS 压力，热路径必须应用层自缓存。
 - 解析失败抛 socket.gaierror，按 errno 分类：EAI_NONAME(域名不存在，重试无意义)vs EAI_AGAIN(临时故障，可退避重试)，不区分会对不存在的域名持续重试打爆 DNS。
 

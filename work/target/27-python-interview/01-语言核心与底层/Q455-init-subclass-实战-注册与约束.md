@@ -1,5 +1,5 @@
 ---
-title: [Q455] __init_subclass__ 实战：注册与约束
+title: "[Q455] __init_subclass__ 实战：注册与约束"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

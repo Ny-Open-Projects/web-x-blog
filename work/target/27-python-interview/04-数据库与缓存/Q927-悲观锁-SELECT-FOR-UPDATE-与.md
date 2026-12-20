@@ -1,5 +1,5 @@
 ---
-title: [Q927] 悲观锁： SELECT FOR UPDATE 与 SQLite 等价物
+title: "[Q927] 悲观锁： SELECT FOR UPDATE 与 SQLite 等价物"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q927 · 悲观锁： SELECT FOR UPDATE 与 SQLite 等价物
 
-> 难度：★★★★ | 标签：并发控制， 悲观锁
+> 难度：★★★★ | 标签：并发控制，悲观锁
 
 **问**：SELECT FOR UPDATE 做了什么？SQLAlchemy 怎么写？没有 FOR UPDATE 的库怎么替代？
 

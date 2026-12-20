@@ -1,5 +1,5 @@
 ---
-title: [Q6733] decode_responses 一半开一半关：hgetall 的 bytes key 触发 KeyError
+title: "[Q6733] decode_responses 一半开一半关：hgetall 的 bytes key 触发 KeyError"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

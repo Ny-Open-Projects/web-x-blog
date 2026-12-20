@@ -1,5 +1,5 @@
 ---
-title: [Q6033] Pydantic v1→v2 迁移事故复盘
+title: "[Q6033] Pydantic v1→v2 迁移事故复盘"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

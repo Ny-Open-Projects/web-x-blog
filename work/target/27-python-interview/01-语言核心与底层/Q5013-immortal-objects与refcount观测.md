@@ -1,5 +1,5 @@
 ---
-title: [Q5013] immortal objects 在 3.12+ 的实际表现与 refcount 观测
+title: "[Q5013] immortal objects 在 3.12+ 的实际表现与 refcount 观测"
 date: 2026-11-19
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -42,7 +42,7 @@ if platform.system() == "Linux":
 
 ## 背诵要点
 - PEP 683：单例/小整数/intern 串标记不朽，refcount 写成极大值不再增减，GC 跳过。
-- 观测口径：3.11 `getrefcount(1)` 波动 ≈ 引用数；3.12+ 恒定差值 0 ， 恒定即不朽生效。
+- 观测口径：3.11 `getrefcount(1)` 波动 ≈ 引用数；3.12+ 恒定差值 0 ，恒定即不朽生效。
 - 与 gc.freeze 互补：freeze 是 fork 前的一次性快照操作（可逆），immortal 是永久标记（不可逆）。
 
 ## 复盘追问

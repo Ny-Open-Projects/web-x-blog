@@ -1,5 +1,5 @@
 ---
-title: [Q2092] lambda 的边界：什么时候必须用 def
+title: "[Q2092] lambda 的边界：什么时候必须用 def"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q2705] SSE 的 retry 字段与 Last-Event-ID 续播
+title: "[Q2705] SSE 的 retry 字段与 Last-Event-ID 续播"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2705 · SSE 的 retry 字段与 Last-Event-ID 续播
 
-> 难度：★★★★ | 标签：SSE, 推送， 重连
+> 难度：★★★★ | 标签：SSE, 推送，重连
 
 **问**：SSE 断线重连的节奏谁说了算？客户端刷新后怎么从断点继续收？
 
@@ -92,6 +92,6 @@ print("多行 data 会被拆成多行 data 字段:",
 ## 复盘追问
 
 - Last-Event-ID 能被客户端伪造吗？
-  提示： 能，它就是普通请求头，服务端要按会话校验游标归属与可见范围，不能盲信。
+  提示：能，它就是普通请求头，服务端要按会话校验游标归属与可见范围，不能盲信。
 - retry 能对单个事件单独设置吗？
   提示： retry 是流级状态，设置后对后续所有重连生效；想调整就在需要的事件帧里重发一次 retry 行。

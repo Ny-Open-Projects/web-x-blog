@@ -1,5 +1,5 @@
 ---
-title: [Q1309] single-flight:同一 key 的并发请求合并成一次执行
+title: "[Q1309] single-flight:同一 key 的并发请求合并成一次执行"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1309 · single-flight:同一 key 的并发请求合并成一次执行
 
-> 难度：★★★★ | 标签：single-flight, 请求合并， 缓存击穿
+> 难度：★★★★ | 标签：single-flight, 请求合并，缓存击穿
 
 **问**：缓存失效瞬间 100 个线程同时去查同一个 key,怎么保证后端只被打一次？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q1288] breakpoint() 与 pdb:最小调试工作流
+title: "[Q1288] breakpoint() 与 pdb:最小调试工作流"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1288 · breakpoint() 与 pdb:最小调试工作流
 
-> 难度：★★☆☆☆ | 标签：pdb, 调试， 工程实践
+> 难度：★★☆☆☆ | 标签：pdb, 调试，工程实践
 
 **问**：breakpoint() 是什么糖？生产环境怎么一刀切禁用它？不想交互式单步时，pdb 还能怎么用？
 

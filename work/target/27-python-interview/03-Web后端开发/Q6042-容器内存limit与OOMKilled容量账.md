@@ -1,5 +1,5 @@
 ---
-title: [Q6042] 容器内存 limit 与 OOMKilled 容量账
+title: "[Q6042] 容器内存 limit 与 OOMKilled 容量账"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

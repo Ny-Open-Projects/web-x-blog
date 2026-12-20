@@ -1,5 +1,5 @@
 ---
-title: [Q045] functools 缓存：lru_cache 与 cached_property
+title: "[Q045] functools 缓存：lru_cache 与 cached_property"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q045 · functools 缓存：lru_cache 与 cached_property
 
-> 难度：★★☆ | 标签：缓存， 标准库
+> 难度：★★☆ | 标签：缓存，标准库
 
 **问**：lru_cache 的参数含义？哪些函数不适合缓存？
 

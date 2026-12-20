@@ -1,5 +1,5 @@
 ---
-title: [Q2641] logger.exception 与 exc_info:把 traceback 记进日志的正确姿势
+title: "[Q2641] logger.exception 与 exc_info:把 traceback 记进日志的正确姿势"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2641 · logger.exception 与 exc_info:把 traceback 记进日志的正确姿势
 
-> 难度：★★☆☆☆ | 标签：logging, 异常记录， 排障
+> 难度：★★☆☆☆ | 标签：logging, 异常记录，排障
 
 **问**：`logger.error(str(e))` 为什么是反模式？记录 traceback 的标准写法是什么？
 

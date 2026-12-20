@@ -1,5 +1,5 @@
 ---
-title: [Q1850] 任务窃取 work stealing 概念模拟：自队尾取自队头偷
+title: "[Q1850] 任务窃取 work stealing 概念模拟：自队尾取自队头偷"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1850 · 任务窃取 work stealing 概念模拟：自队尾取自队头偷
 
-> 难度：★★★ | 标签：work stealing, 负载均衡， 双端队列
+> 难度：★★★ | 标签：work stealing, 负载均衡，双端队列
 
 **问**：为什么有的运行时要给每个 worker 一个私有队列，而不是全局一个大队列？饿了怎么办？
 

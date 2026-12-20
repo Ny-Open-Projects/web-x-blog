@@ -1,5 +1,5 @@
 ---
-title: [Q2094] collections 容器的比较语义
+title: "[Q2094] collections 容器的比较语义"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2094 · collections 容器的比较语义
 
-> 难度：★★★☆☆ | 标签：collections, 比较语义， 版本差异
+> 难度：★★★☆☆ | 标签：collections, 比较语义，版本差异
 
 **问**：namedtuple、deque、Counter 的 == 各自按什么规则比？有什么版本坑？
 

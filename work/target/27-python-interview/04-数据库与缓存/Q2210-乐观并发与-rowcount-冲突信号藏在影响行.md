@@ -1,5 +1,5 @@
 ---
-title: [Q2210] 乐观并发与 rowcount: 冲突信号藏在影响行数里
+title: "[Q2210] 乐观并发与 rowcount: 冲突信号藏在影响行数里"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -50,7 +50,7 @@ print("rowcount 是并发下的冲突信号, 匹配行数与修改行数口径�
 
 **追问**：
 - ORM 里怎么拿这个信号？ SQLAlchemy 的 session.execute 返回 CursorResult.rowcount,批量 upsert 则要用 returning 或分支统计，不能只看总行数。
-- rowcount 不可靠的场景？ 批量 DML 之外的驱动差异、UPDATE 值未变的口径差、以及某些中间件改写 SQL 后的影响行数，关键链路要用 conn.total_changes 或显式版本表兜底。
+- rowcount 不可靠的场景？批量 DML 之外的驱动差异、UPDATE 值未变的口径差、以及某些中间件改写 SQL 后的影响行数，关键链路要用 conn.total_changes 或显式版本表兜底。
 
 ---
 

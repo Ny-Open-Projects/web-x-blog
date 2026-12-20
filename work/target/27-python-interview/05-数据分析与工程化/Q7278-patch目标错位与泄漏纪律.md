@@ -1,5 +1,5 @@
 ---
-title: [Q7278] Mock 悄悄漏到了下一个测试：patch 目标错位与恢复纪律
+title: "[Q7278] Mock 悄悄漏到了下一个测试：patch 目标错位与恢复纪律"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

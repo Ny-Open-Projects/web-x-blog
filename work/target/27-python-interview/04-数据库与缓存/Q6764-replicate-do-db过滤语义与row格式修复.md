@@ -1,5 +1,5 @@
 ---
-title: [Q6764] 只想复制订单库：replicate-do-db 过滤的语义坑与 row 格式修复
+title: "[Q6764] 只想复制订单库：replicate-do-db 过滤的语义坑与 row 格式修复"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

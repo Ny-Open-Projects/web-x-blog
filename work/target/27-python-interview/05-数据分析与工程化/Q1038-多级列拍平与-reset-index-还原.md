@@ -1,5 +1,5 @@
 ---
-title: [Q1038] 多级列拍平与 reset_index 还原
+title: "[Q1038] 多级列拍平与 reset_index 还原"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -37,7 +37,7 @@ else:
 ```
 
 **追问**：
-- 追问 1:`reset_index()` 什么都不传会发生什么？ 还原全部行索引层，多层时按外层到内层顺序生成多列。
+- 追问 1:`reset_index()` 什么都不传会发生什么？还原全部行索引层，多层时按外层到内层顺序生成多列。
 - 追问 2:droplevel 后列名重复怎么办？ pandas 允许重复列但后续操作易错，拍平时加序号或业务前缀保证唯一。
 
 ```mermaid

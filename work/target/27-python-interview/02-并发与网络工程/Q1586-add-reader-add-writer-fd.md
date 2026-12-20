@@ -1,5 +1,5 @@
 ---
-title: [Q1586] add_reader / add_writer:fd 级事件回调
+title: "[Q1586] add_reader / add_writer:fd 级事件回调"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

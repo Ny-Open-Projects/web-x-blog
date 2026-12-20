@@ -1,5 +1,5 @@
 ---
-title: [Q1043] between_time/at_time 时段切片
+title: "[Q1043] between_time/at_time 时段切片"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -35,7 +35,7 @@ else:
 ```
 
 **追问**：
-- 追问 1:between_time 包含端点吗？ 两侧默认闭区间，旧版可用 include_start/include_end 调整，新版本建议比较后自行取舍。
+- 追问 1:between_time 包含端点吗？两侧默认闭区间，旧版可用 include_start/include_end 调整，新版本建议比较后自行取舍。
 - 追问 2:和 between 的区别？ between 比较的是完整时间戳，之间/between_time 只比较一天内的时刻部分。
 
 ## 背诵要点

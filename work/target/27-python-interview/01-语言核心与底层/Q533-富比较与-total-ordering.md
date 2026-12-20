@@ -1,5 +1,5 @@
 ---
-title: [Q533] 富比较与 total_ordering
+title: "[Q533] 富比较与 total_ordering"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q533 · 富比较与 total_ordering
 
-> 难度：★★★☆ | 标签：运算符， 排序
+> 难度：★★★☆ | 标签：运算符，排序
 
 **问**：实现排序支持最少要写几个比较方法？functools.total_ordering 的代价是什么？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2380] 调试输出走 stderr 的纪律
+title: "[Q2380] 调试输出走 stderr 的纪律"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

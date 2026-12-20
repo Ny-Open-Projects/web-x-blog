@@ -1,5 +1,5 @@
 ---
-title: [Q7265] 内存怎么都降不下来：numpy 视图的 base 引用与大数组滞留
+title: "[Q7265] 内存怎么都降不下来：numpy 视图的 base 引用与大数组滞留"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

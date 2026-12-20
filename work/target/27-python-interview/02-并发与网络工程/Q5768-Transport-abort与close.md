@@ -1,5 +1,5 @@
 ---
-title: [Q5768] Transport.abort 与 close：写缓冲是丢弃还是排空
+title: "[Q5768] Transport.abort 与 close：写缓冲是丢弃还是排空"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -88,9 +88,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`close()` 之后还能 `write()` 吗？ 不能可靠写入。`close()` 会把 transport 标记为 closing，后续 `write()` 通常被静默丢弃并打一条 warning(不同版本行为略有差异)，`drain()` 可能抛 `ConnectionResetError`。正确顺序是「所有业务数据 `write` + `await drain` 完成 → `write_eof()`（可选）→ `close()` → `await wait_closed()`」，不要在 `close()` 后补数据。
+**追问一**：`close()` 之后还能 `write()` 吗？不能可靠写入。`close()` 会把 transport 标记为 closing，后续 `write()` 通常被静默丢弃并打一条 warning(不同版本行为略有差异)，`drain()` 可能抛 `ConnectionResetError`。正确顺序是「所有业务数据 `write` + `await drain` 完成 → `write_eof()`（可选）→ `close()` → `await wait_closed()`」，不要在 `close()` 后补数据。
 
-**追问二**：为什么 `close()` 不立刻释放内存，而 `abort()` 可以？ 因为 `close()` 的语义是「保证已接受的数据尽量送达」，用户态 `_buffer` 必须保留到内核可写；`abort()` 的语义是「放弃未发送数据」，可以直接清空 `_buffer` 并重置连接。前者是可靠性优先，后者是资源/时延优先。设计停机流程时，先算「最坏排空时间 = 缓冲字节 / 对端可接受速率」，超过预算就 abort，不要把 `close()` 当成「立即关闭」。
+**追问二**：为什么 `close()` 不立刻释放内存，而 `abort()` 可以？因为 `close()` 的语义是「保证已接受的数据尽量送达」，用户态 `_buffer` 必须保留到内核可写；`abort()` 的语义是「放弃未发送数据」，可以直接清空 `_buffer` 并重置连接。前者是可靠性优先，后者是资源/时延优先。设计停机流程时，先算「最坏排空时间 = 缓冲字节 / 对端可接受速率」，超过预算就 abort，不要把 `close()` 当成「立即关闭」。
 
 ## 背诵要点
 

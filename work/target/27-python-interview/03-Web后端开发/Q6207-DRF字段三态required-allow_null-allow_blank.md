@@ -1,5 +1,5 @@
 ---
-title: [Q6207] DRF 字段三态：required / allow_null / allow_blank 各管一关
+title: "[Q6207] DRF 字段三态：required / allow_null / allow_blank 各管一关"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -59,9 +59,9 @@ for label, kwargs in CASES:
     print(f"[{label}] " + " ｜ ".join(row))
 ```
 
-**追问一**：为什么 DRF 把 allow_blank 单独设开关而不复用 allow_null？ 因为它们在数据模型里对应不同的存储语义：null 是「值不存在」（数据库 NULL），空串是「值存在且为零长度」（数据库 ''）。对唯一索引：NULL 之间不冲突（Postgres 默认），'' 之间冲突，同一个 nickname 字段，允许多个用户昵称为空与允许多个用户昵称为 '' 是两种完全不同的业务约束。序列化层把两者分开，才能让校验语义精确映射到数据库约束；合并成一个开关会丢失「显式置空」的表达能力。
+**追问一**：为什么 DRF 把 allow_blank 单独设开关而不复用 allow_null？因为它们在数据模型里对应不同的存储语义：null 是「值不存在」（数据库 NULL），空串是「值存在且为零长度」（数据库 ''）。对唯一索引：NULL 之间不冲突（Postgres 默认），'' 之间冲突，同一个 nickname 字段，允许多个用户昵称为空与允许多个用户昵称为 '' 是两种完全不同的业务约束。序列化层把两者分开，才能让校验语义精确映射到数据库约束；合并成一个开关会丢失「显式置空」的表达能力。
 
-**追问二**：PATCH 里「没传」和「传 null」后端分别该怎么落库？ 没传：required=False 时该字段不出现在 `validated_data`，serializer 的 `update` 用 `validated_data.items()` 遍历自然跳过，DB 值不动，这是 DRF partial update 的天然行为。传 null(allow_null=True)：validated_data 里出现 None，update 会把它写进数据库成 NULL，**显式清空**。踩坑点在自定义 update：用 `validated_data.get('x')` 会把「没传」和「传 null」混成一个 None，导致 PATCH 没传的字段被清空。正确写法是 `'x' in validated_data` 判断存在性，或区分 `None` 与 `missing` 哨兵。
+**追问二**：PATCH 里「没传」和「传 null」后端分别该怎么落库？没传：required=False 时该字段不出现在 `validated_data`，serializer 的 `update` 用 `validated_data.items()` 遍历自然跳过，DB 值不动，这是 DRF partial update 的天然行为。传 null(allow_null=True)：validated_data 里出现 None，update 会把它写进数据库成 NULL，**显式清空**。踩坑点在自定义 update：用 `validated_data.get('x')` 会把「没传」和「传 null」混成一个 None，导致 PATCH 没传的字段被清空。正确写法是 `'x' in validated_data` 判断存在性，或区分 `None` 与 `missing` 哨兵。
 
 ## 背诵要点
 - 三关顺序：required(缺失 key)→ allow_null(显式 null)→ allow_blank(字符串空串)；缺失与 null 是不同客户端语义。

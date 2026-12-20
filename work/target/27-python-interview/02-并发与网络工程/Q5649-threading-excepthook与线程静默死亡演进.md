@@ -1,5 +1,5 @@
 ---
-title: [Q5649] threading.excepthook 与线程静默死亡演进
+title: "[Q5649] threading.excepthook 与线程静默死亡演进"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

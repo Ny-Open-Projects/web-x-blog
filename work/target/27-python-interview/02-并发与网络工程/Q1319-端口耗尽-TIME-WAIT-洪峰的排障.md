@@ -1,5 +1,5 @@
 ---
-title: [Q1319] 端口耗尽：TIME_WAIT 洪峰的排障
+title: "[Q1319] 端口耗尽：TIME_WAIT 洪峰的排障"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1319 · 端口耗尽：TIME_WAIT 洪峰的排障
 
-> 难度：★★★☆ | 标签：TIME_WAIT, 端口耗尽， 容量
+> 难度：★★★☆ | 标签：TIME_WAIT, 端口耗尽，容量
 
 **问**：压测时客户端开始报 `Cannot assign requested address`,为什么？怎么算出会不会耗尽？
 

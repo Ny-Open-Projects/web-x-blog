@@ -1,5 +1,5 @@
 ---
-title: [Q5775] asyncio.set_debug：慢回调日志、幽灵异常与调试模式的开销边界
+title: "[Q5775] asyncio.set_debug：慢回调日志、幽灵异常与调试模式的开销边界"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -76,9 +76,9 @@ assert os.environ.get("PYTHONASYNCIODEBUG") in (None, "1")
 print("[4] 结论: 排障开 debug 抓同步阻塞与幽灵异常; 压测关闭; 常态用自定义 handler 兜异常")
 ```
 
-**追问一**：为什么「协程里 await asyncio.sleep(0.05)」不会被慢回调抓到，而 `time.sleep(0.05)` 会？ 慢回调测的是**单次调度内的同步执行段**：`await asyncio.sleep` 会立即挂起让出循环，05 秒的等待发生在事件循环的定时器里，不占回调时间；`time.sleep` 是同步调用，整个 0.05 秒都卡在事件循环线程的回调里，其他连接全部排队，这正是它监控的对象。推论：尖刺类延迟的排查顺序是先抓「同步阻塞」，再看真正的 IO 慢。
+**追问一**：为什么「协程里 await asyncio.sleep(0.05)」不会被慢回调抓到，而 `time.sleep(0.05)` 会？慢回调测的是**单次调度内的同步执行段**：`await asyncio.sleep` 会立即挂起让出循环，05 秒的等待发生在事件循环的定时器里，不占回调时间；`time.sleep` 是同步调用，整个 0.05 秒都卡在事件循环线程的回调里，其他连接全部排队，这正是它监控的对象。推论：尖刺类延迟的排查顺序是先抓「同步阻塞」，再看真正的 IO 慢。
 
-**追问二**：`Task exception was never retrieved` 的完整触发链是什么？怎么让它必然可观测？ 任务结束时异常存在 Task 对象上；只有「异常被取出」（await、add_done_callback 里 result()/exception()）或任务对象被 GC 时（`__del__` 调 `call_exception_handler`）才有下文。GC 时机不确定，所以「偶尔在日志看到」全凭运气。必然可观测的做法：提交 fire-and-forget 任务时统一走 helper，`task.add_done_callback(_consume)`，`_consume` 里取 `task.exception()` 并上报；这样异常路径确定、无 GC 依赖，debug 模式只是额外的保险层。
+**追问二**：`Task exception was never retrieved` 的完整触发链是什么？怎么让它必然可观测？任务结束时异常存在 Task 对象上；只有「异常被取出」（await、add_done_callback 里 result()/exception()）或任务对象被 GC 时（`__del__` 调 `call_exception_handler`）才有下文。GC 时机不确定，所以「偶尔在日志看到」全凭运气。必然可观测的做法：提交 fire-and-forget 任务时统一走 helper，`task.add_done_callback(_consume)`，`_consume` 里取 `task.exception()` 并上报；这样异常路径确定、无 GC 依赖，debug 模式只是额外的保险层。
 
 ## 背诵要点
 

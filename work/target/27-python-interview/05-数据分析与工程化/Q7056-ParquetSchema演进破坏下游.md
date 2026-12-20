@@ -1,5 +1,5 @@
 ---
-title: [Q7056] Parquet schema 演进破坏下游的事故复盘
+title: "[Q7056] Parquet schema 演进破坏下游的事故复盘"
 date: 2026-11-20
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

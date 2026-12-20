@@ -1,5 +1,5 @@
 ---
-title: [Q5531] get_event_loop 的语义变迁与显式 loop 迁移
+title: "[Q5531] get_event_loop 的语义变迁与显式 loop 迁移"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -87,4 +87,4 @@ print("python:", sys.version_info[:3])
 
 ## 复盘追问
 - 你的代码库里还有多少处裸调 get_event_loop？升级 3.14 前的扫描与分派策略怎么定？
-- 「子线程 new_event_loop 但忘了 set」 会发生什么？为什么 run_coroutine_threadsafe 反而不依赖 set？
+- 「子线程 new_event_loop 但忘了 set」会发生什么？为什么 run_coroutine_threadsafe 反而不依赖 set？

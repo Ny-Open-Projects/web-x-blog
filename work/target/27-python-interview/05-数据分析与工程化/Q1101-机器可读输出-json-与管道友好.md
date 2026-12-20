@@ -1,5 +1,5 @@
 ---
-title: [Q1101] 机器可读输出 --json 与管道友好
+title: "[Q1101] 机器可读输出 --json 与管道友好"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -43,7 +43,7 @@ if __name__ == "__main__":
 
 **追问**：
 - 追问 1:为什么进度条必须走 stderr? stdout 承载数据，进度混入会污染管道与重定向，jq/curl 的设计同样如此。
-- 追问 2:JSON 模式下错误怎么表达？ 退出码非 0 + stderr 或 JSON 里的 error 对象，两者都要有，方便人和脚本。
+- 追问 2:JSON 模式下错误怎么表达？退出码非 0 + stderr 或 JSON 里的 error 对象，两者都要有，方便人和脚本。
 
 ```mermaid
 flowchart TD

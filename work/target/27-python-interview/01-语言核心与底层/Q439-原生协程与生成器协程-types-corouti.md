@@ -1,5 +1,5 @@
 ---
-title: [Q439] 原生协程与生成器协程：types.coroutine 兼容层
+title: "[Q439] 原生协程与生成器协程：types.coroutine 兼容层"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

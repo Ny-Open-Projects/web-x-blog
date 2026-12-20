@@ -1,5 +1,5 @@
 ---
-title: [Q5193] exec 出来的方法调用 super() 报 __class__ cell 缺失
+title: "[Q5193] exec 出来的方法调用 super() 报 __class__ cell 缺失"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -75,9 +75,9 @@ class Child3(Base):
 print("[5] 显式 super(类, self):", Child3().greet())
 ```
 
-**追问一**：`__classcell__` 是谁消费的？ 类体执行结束时，编译器会把 `__classcell__` 作为类命名空间的一个特殊键留下，`type.__new__` 看到它就把 cell 内容设为正在创建的类；如果类体里引用了 `__class__` 却没有把它传给 `type.__new__`（例如手工 `type(name, bases, ns)` 前把 `__classcell__` 过滤掉），会得到 `RuntimeError: __class__ not set defining ...`。这也是很多「自定义元类 + 手工建类」框架踩的坑。
+**追问一**：`__classcell__` 是谁消费的？类体执行结束时，编译器会把 `__classcell__` 作为类命名空间的一个特殊键留下，`type.__new__` 看到它就把 cell 内容设为正在创建的类；如果类体里引用了 `__class__` 却没有把它传给 `type.__new__`（例如手工 `type(name, bases, ns)` 前把 `__classcell__` 过滤掉），会得到 `RuntimeError: __class__ not set defining ...`。这也是很多「自定义元类 + 手工建类」框架踩的坑。
 
-**追问二**：为什么 `super()` 在 `staticmethod` 里也不能用零参？ 零参形式要靠第一个位置参数推断「从哪个类开始查找」，`staticmethod` 不绑定 `self`/`cls`，编译器虽然仍会给 cell(词法在类体内)，但运行时拿不到实例，抛 `RuntimeError: super(): no arguments`。`classmethod` 可以，因为第一个参数是 `cls`；这就是「工厂方法里用 `super()` 要声明成 classmethod」的原因。
+**追问二**：为什么 `super()` 在 `staticmethod` 里也不能用零参？零参形式要靠第一个位置参数推断「从哪个类开始查找」，`staticmethod` 不绑定 `self`/`cls`，编译器虽然仍会给 cell(词法在类体内)，但运行时拿不到实例，抛 `RuntimeError: super(): no arguments`。`classmethod` 可以，因为第一个参数是 `cls`；这就是「工厂方法里用 `super()` 要声明成 classmethod」的原因。
 
 ## 背诵要点
 - 零参 `super()` 依赖编译期生成的 `__class__` cell，cell 只在函数词法位于 class 体内时产生。

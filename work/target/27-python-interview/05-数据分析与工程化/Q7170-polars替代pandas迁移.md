@@ -1,5 +1,5 @@
 ---
-title: [Q7170] polars 替代 pandas：迁移的收益边界与破坏点
+title: "[Q7170] polars 替代 pandas：迁移的收益边界与破坏点"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

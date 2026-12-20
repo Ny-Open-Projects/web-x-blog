@@ -1,5 +1,5 @@
 ---
-title: [Q1805] dict 视图的集合运算：keys/items 视图的交并差
+title: "[Q1805] dict 视图的集合运算：keys/items 视图的交并差"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1805 · dict 视图的集合运算：keys/items 视图的交并差
 
-> 难度：★★★☆☆ | 标签：dict, 视图， 集合运算
+> 难度：★★★☆☆ | 标签：dict, 视图，集合运算
 
 **问**：dict.keys() 的返回值居然支持 `-` 和 `&`?哪些视图支持，哪些不支持，为什么？
 

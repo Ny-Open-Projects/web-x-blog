@@ -1,5 +1,5 @@
 ---
-title: [Q095] FastAPI 最小应用与路由注册
+title: "[Q095] FastAPI 最小应用与路由注册"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

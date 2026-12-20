@@ -1,5 +1,5 @@
 ---
-title: [Q1109] Docker 网络模式与端口发布
+title: "[Q1109] Docker 网络模式与端口发布"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -44,8 +44,8 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:-p 8080:80 数据怎么走？ 宿主机 iptables/nftables DNAT 把 8080 转到容器 80,回程 SNAT 自动完成。
-- 追问 2:k8s 里还用 -p 吗？ 不用，Pod 有独立 IP,Service/Ingress 负责暴露，端口映射是单机 Docker 的概念。
+- 追问 1:-p 8080:80 数据怎么走？宿主机 iptables/nftables DNAT 把 8080 转到容器 80,回程 SNAT 自动完成。
+- 追问 2:k8s 里还用 -p 吗？不用，Pod 有独立 IP,Service/Ingress 负责暴露，端口映射是单机 Docker 的概念。
 
 ## 背诵要点
 

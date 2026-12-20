@@ -1,5 +1,5 @@
 ---
-title: [Q6677] 分库分表后跨片 JOIN：应用层组装的成本账
+title: "[Q6677] 分库分表后跨片 JOIN：应用层组装的成本账"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

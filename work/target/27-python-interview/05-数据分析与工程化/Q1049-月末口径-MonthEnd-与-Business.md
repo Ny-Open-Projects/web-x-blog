@@ -1,5 +1,5 @@
 ---
-title: [Q1049] 月末口径 MonthEnd 与 BusinessMonthEnd
+title: "[Q1049] 月末口径 MonthEnd 与 BusinessMonthEnd"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -40,8 +40,8 @@ else:
 ```
 
 **追问**：
-- 追问 1:快照要「月末最后一个工作日的收盘值」怎么取？ 用 BMonthEnd 定位日期后再按该日期过滤明细，而不是聚合。
-- 追问 2:SemiMonthEnd 什么场景用？ 半月结账（15 号/月末）的账期切分，双周报也常用它对齐。
+- 追问 1:快照要「月末最后一个工作日的收盘值」怎么取？用 BMonthEnd 定位日期后再按该日期过滤明细，而不是聚合。
+- 追问 2:SemiMonthEnd 什么场景用？半月结账（15 号/月末）的账期切分，双周报也常用它对齐。
 
 ## 背诵要点
 

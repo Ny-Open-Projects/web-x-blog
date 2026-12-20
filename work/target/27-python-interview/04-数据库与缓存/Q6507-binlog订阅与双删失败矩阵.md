@@ -1,5 +1,5 @@
 ---
-title: [Q6507] 缓存一致性：binlog 订阅 vs 延迟双删的失败矩阵
+title: "[Q6507] 缓存一致性：binlog 订阅 vs 延迟双删的失败矩阵"
 date: 2026-11-18
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

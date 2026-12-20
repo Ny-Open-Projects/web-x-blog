@@ -1,5 +1,5 @@
 ---
-title: [Q5145] graphlib.TopologicalSorter 与循环依赖检测
+title: "[Q5145] graphlib.TopologicalSorter 与循环依赖检测"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -17,7 +17,7 @@ type: 面试题
 
 取舍：`list(sorter)` 简单但只能串行语义；三段式灵活但要自己管理并发完成回调。graphlib 只做 DAG 排序，没有权重/优先级/超时，复杂编排仍需 APScheduler/Celery/DAG 框架，但「前置依赖校验」这一层用标准库就够了。
 
-实战：配置加载处对依赖图先 `prepare()` 抛出带环路径的 `CycleError`，把 「a→b→c→a」 直接返回给用户；执行器用 `get_ready/done` 配线程池，把同批无依赖任务并行跑。
+实战：配置加载处对依赖图先 `prepare()` 抛出带环路径的 `CycleError`，把 「a→b→c→a」直接返回给用户；执行器用 `get_ready/done` 配线程池，把同批无依赖任务并行跑。
 
 ```python
 from graphlib import TopologicalSorter, CycleError

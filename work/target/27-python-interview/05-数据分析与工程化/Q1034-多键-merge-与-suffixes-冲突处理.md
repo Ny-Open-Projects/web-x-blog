@@ -1,5 +1,5 @@
 ---
-title: [Q1034] 多键 merge 与 suffixes 冲突处理
+title: "[Q1034] 多键 merge 与 suffixes 冲突处理"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -46,7 +46,7 @@ else:
 ```
 
 **追问**：
-- 追问 1:键列在两侧名字不同怎么关联？ 用 `left_on`/`right_on` 分别指定，merge 后两列都保留，注意去重。
+- 追问 1:键列在两侧名字不同怎么关联？用 `left_on`/`right_on` 分别指定，merge 后两列都保留，注意去重。
 - 追问 2:多键 merge 怎么快速验证唯一性？ `df.duplicated(subset=["user_id", "dt"]).sum()` 应为 0,或 set_index 后 `index.is_unique`。
 
 ## 背诵要点

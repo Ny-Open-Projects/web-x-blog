@@ -1,5 +1,5 @@
 ---
-title: [Q1042] CustomBusinessDay 与节假日历
+title: "[Q1042] CustomBusinessDay 与节假日历"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -47,8 +47,8 @@ else:
 ```
 
 **追问**：
-- 追问 1:算两个日期间的有效工作日数？ 两端都落到工作日后，`len(bdate_range(start, end, freq=cbd))` 或 `(end - start) // cbd`。
-- 追问 2:节假日历怎么与数据管道协作？ 日历做成维度表/dim_date,管道按日历驱动调度，而不是写死日期。
+- 追问 1:算两个日期间的有效工作日数？两端都落到工作日后，`len(bdate_range(start, end, freq=cbd))` 或 `(end - start) // cbd`。
+- 追问 2:节假日历怎么与数据管道协作？日历做成维度表/dim_date,管道按日历驱动调度，而不是写死日期。
 
 ## 背诵要点
 

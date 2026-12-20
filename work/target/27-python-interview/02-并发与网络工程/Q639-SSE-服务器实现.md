@@ -1,9 +1,10 @@
 ---
-title: [Q639] SSE 服务器实现
+title: "[Q639] SSE 服务器实现"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q639 · SSE 服务器实现

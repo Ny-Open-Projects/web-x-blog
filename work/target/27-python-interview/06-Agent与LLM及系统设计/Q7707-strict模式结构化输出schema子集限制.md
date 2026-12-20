@@ -1,5 +1,5 @@
 ---
-title: [Q7707] strict 模式结构化输出的 schema 子集限制
+title: "[Q7707] strict 模式结构化输出的 schema 子集限制"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1608] Expect: 100-continue:先问后发
+title: "[Q1608] Expect: 100-continue:先问后发"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1608 · Expect: 100-continue:先问后发
 
-> 难度：★★★☆ | 标签：HTTP, 上传， 协议
+> 难度：★★★☆ | 标签：HTTP, 上传，协议
 
 **问**：客户端要传 1GB 文件，服务端可能直接拒收，有没有办法在传之前就知道？
 

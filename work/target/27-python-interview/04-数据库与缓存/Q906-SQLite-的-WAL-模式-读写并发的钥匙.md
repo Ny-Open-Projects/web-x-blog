@@ -1,12 +1,12 @@
 ---
-title: [Q906] SQLite 的 WAL 模式： 读写并发的钥匙
+title: "[Q906] SQLite 的 WAL 模式：读写并发的钥匙"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q906 · SQLite 的 WAL 模式： 读写并发的钥匙
+### Q906 · SQLite 的 WAL 模式：读写并发的钥匙
 
 > 难度：★★★☆ | 标签：SQLite, 并发
 

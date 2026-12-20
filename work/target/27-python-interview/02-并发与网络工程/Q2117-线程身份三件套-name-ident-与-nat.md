@@ -1,5 +1,5 @@
 ---
-title: [Q2117] 线程身份三件套：name、ident 与 native_id
+title: "[Q2117] 线程身份三件套：name、ident 与 native_id"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2117 · 线程身份三件套：name、ident 与 native_id
 
-> 难度：★★☆ | 标签：threading, 线程身份， 排障
+> 难度：★★☆ | 标签：threading, 线程身份，排障
 
 **问**：排障时要把日志里的一条记录对应到具体线程，threading 提供了哪些身份信息？
 

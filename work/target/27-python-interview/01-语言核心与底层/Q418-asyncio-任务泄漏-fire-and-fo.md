@@ -1,5 +1,5 @@
 ---
-title: [Q418] asyncio 任务泄漏：fire-and-forget 的代价
+title: "[Q418] asyncio 任务泄漏：fire-and-forget 的代价"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,9 +8,9 @@ type: 面试题
 
 ### Q418 · asyncio 任务泄漏：fire-and-forget 的代价
 
-> 难度：★★★★★ | 标签：asyncio, 任务泄漏， 协程
+> 难度：★★★★★ | 标签：asyncio, 任务泄漏，协程
 
-**问**：`asyncio.create_task(coro())` 返回值随手一扔会发生什么？「Task exception was never retrieved」 警告哪来的？怎么系统地防任务泄漏？
+**问**：`asyncio.create_task(coro())` 返回值随手一扔会发生什么？「Task exception was never retrieved」警告哪来的？怎么系统地防任务泄漏？
 
 **答**：`create_task` 返回的 `Task` 是对运行中协程的唯一强引用，事件循环只持弱引用集合(`asyncio.all_tasks` 内部是 WeakSet)。扔掉返回值意味着：(1) 任务仍会跑，但没有任何句柄可以 `cancel`/`await`;(2) 任务抛出的异常存在 `Task` 里无人取，GC 回收 Task 时打印 「Task exception was never retrieved」；(3) 任务可能引用大对象，生命周期失控导致内存滞留。正确姿势：保存任务集合 + `add_done_callback` 做 discard 与异常日志，或用 `TaskGroup`(3.11+,结构化并发，退出时保证子任务全部收尾并把异常聚合为 `ExceptionGroup`)。协程对象还有一个坑：`create_task` 前协程未被调度，`loop.close` 或解释器退出时未 await 的协程会触发 「coroutine was never awaited」。注意 TaskGroup 与 except* 均为 3.11+ 引入，低版本运行演示文件时该段自动跳过。
 

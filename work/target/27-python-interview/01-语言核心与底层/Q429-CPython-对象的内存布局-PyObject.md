@@ -1,5 +1,5 @@
 ---
-title: [Q429] CPython 对象的内存布局：PyObject 头部与内存分配器
+title: "[Q429] CPython 对象的内存布局：PyObject 头部与内存分配器"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -38,7 +38,7 @@ print("tracemalloc total MB:", round(tracemalloc.get_traced_memory()[0] / 2**20,
 print("getsizeof 不会告诉你元素成本")
 ```
 
-**追问**：1) free-threading 构建下对象头多了什么？biased refcount 扩展为本地+共享两部分、以及每对象锁位，头部更大，这是 free-threading 内存开销的主要来源之一。2) pymalloc 的 arena 为什么有时不还给 OS?arena 释放要求整块页全空，碎片化后出现 「arena 不释放、RSS 高位平台期」 的经典现象，3.6 后已大幅缓解但仍需理解。
+**追问**：1) free-threading 构建下对象头多了什么？biased refcount 扩展为本地+共享两部分、以及每对象锁位，头部更大，这是 free-threading 内存开销的主要来源之一。2) pymalloc 的 arena 为什么有时不还给 OS?arena 释放要求整块页全空，碎片化后出现 「arena 不释放、RSS 高位平台期」的经典现象，3.6 后已大幅缓解但仍需理解。
 
 ## 背诵要点
 

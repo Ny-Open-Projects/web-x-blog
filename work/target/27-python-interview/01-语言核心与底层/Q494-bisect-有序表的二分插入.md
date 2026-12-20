@@ -1,5 +1,5 @@
 ---
-title: [Q494] bisect:有序表的二分插入
+title: "[Q494] bisect:有序表的二分插入"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

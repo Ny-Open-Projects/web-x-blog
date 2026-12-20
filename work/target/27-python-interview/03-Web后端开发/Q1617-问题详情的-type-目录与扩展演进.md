@@ -1,5 +1,5 @@
 ---
-title: [Q1617] 问题详情的 type 目录与扩展演进
+title: "[Q1617] 问题详情的 type 目录与扩展演进"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

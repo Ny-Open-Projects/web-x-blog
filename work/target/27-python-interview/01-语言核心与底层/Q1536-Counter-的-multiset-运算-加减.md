@@ -1,5 +1,5 @@
 ---
-title: [Q1536] Counter 的 multiset 运算：加减交并的语义
+title: "[Q1536] Counter 的 multiset 运算：加减交并的语义"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

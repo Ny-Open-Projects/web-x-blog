@@ -1,5 +1,5 @@
 ---
-title: [Q7207] Parquet 统计信息截断导致谓词下推漏数
+title: "[Q7207] Parquet 统计信息截断导致谓词下推漏数"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

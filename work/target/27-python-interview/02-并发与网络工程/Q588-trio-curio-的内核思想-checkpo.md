@@ -1,5 +1,5 @@
 ---
-title: [Q588] trio/curio 的内核思想：checkpoint 与显式调度
+title: "[Q588] trio/curio 的内核思想：checkpoint 与显式调度"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

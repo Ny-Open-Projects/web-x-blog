@@ -1,18 +1,18 @@
 ---
-title: [Q2936] WebSocket 握手的完整服务端： 升级校验与帧解析
+title: "[Q2936] WebSocket 握手的完整服务端：升级校验与帧解析"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q2936 · WebSocket 握手的完整服务端： 升级校验与帧解析
+### Q2936 · WebSocket 握手的完整服务端：升级校验与帧解析
 
-> 难度：★★★★★ | 标签：WebSocket, 协议， 握手
+> 难度：★★★★★ | 标签：WebSocket, 协议，握手
 
-**问**：浏览器发起 WebSocket 连接时， 服务端的握手是怎么完成的？ 现场实现升级校验与 Sec-WebSocket-Accept 的计算， 并解析一个客户端帧。
+**问**：浏览器发起 WebSocket 连接时，服务端的握手是怎么完成的？现场实现升级校验与 Sec-WebSocket-Accept 的计算，并解析一个客户端帧。
 
-**答**：握手仍是 HTTP: 校验 GET 方法、Upgrade 头必须是 websocket、Connection 头必须含 upgrade、Sec-WebSocket-Key 必须是 16 字节的 base64。Accept 的算法固定： 把客户端 key 拼上 RFC 6455 固定魔串 GUID 后取 SHA-1 再 base64, RFC 附录给了黄金值 s3pPLMBiTxaQ9kYGzzhZRbK+xOo=, 实现对不对一测便知； 任何不合规格直接 400 或 405, 不降级不猜测。101 之后连接变成帧通道： 客户端帧必须带掩码，这是协议级防护， 让客户端字节流不可预测， 防止中间代理把帧误当响应缓存； 帧头低 7 位是长度， 126 与 127 是扩展长度哨兵， 载荷用 4 字节掩码逐字节异或还原。服务端帧绝不掩码， 方向不对称。
+**答**：握手仍是 HTTP: 校验 GET 方法、Upgrade 头必须是 websocket、Connection 头必须含 upgrade、Sec-WebSocket-Key 必须是 16 字节的 base64。Accept 的算法固定：把客户端 key 拼上 RFC 6455 固定魔串 GUID 后取 SHA-1 再 base64, RFC 附录给了黄金值 s3pPLMBiTxaQ9kYGzzhZRbK+xOo=, 实现对不对一测便知；任何不合规格直接 400 或 405, 不降级不猜测。101 之后连接变成帧通道：客户端帧必须带掩码，这是协议级防护，让客户端字节流不可预测，防止中间代理把帧误当响应缓存；帧头低 7 位是长度， 126 与 127 是扩展长度哨兵，载荷用 4 字节掩码逐字节异或还原。服务端帧绝不掩码，方向不对称。
 
 ```python
 # file: code/03_Web后端开发/q2936_ws_handshake.py
@@ -151,14 +151,14 @@ print("WebSocket 握手服务端演示通过")
 ```
 
 **追问**：
-- 为什么客户端帧必须掩码？让客户端发出的字节流不可预测， 防止中间代理把帧内容误当响应缓存， 是协议级防护。
-- 101 之后还能走 HTTP 语义吗？不能， 连接已变成裸 TCP 帧通道， 原有的超时与错误语义都要在帧层重新定义。
+- 为什么客户端帧必须掩码？让客户端发出的字节流不可预测，防止中间代理把帧内容误当响应缓存，是协议级防护。
+- 101 之后还能走 HTTP 语义吗？不能，连接已变成裸 TCP 帧通道，原有的超时与错误语义都要在帧层重新定义。
 
 ## 背诵要点
 
 - 握手仍是 HTTP, 校验 GET、Upgrade: websocket、Connection 含 upgrade、Key 为 16 字节 base64, 否则 400/405。
 - Accept = base64(sha1(key + RFC6455 固定 GUID)), 黄金值 s3pPLMBiTxaQ9kYGzzhZRbK+xOo= 可一测便知实现对错。
-- 101 后变帧通道， 客户端帧必须掩码（低7位长度， 126/127 扩展哨兵， 4字节掩码异或）, 服务端帧绝不掩码。
+- 101 后变帧通道，客户端帧必须掩码（低7位长度， 126/127 扩展哨兵， 4字节掩码异或）, 服务端帧绝不掩码。
 
 ## 复盘追问
 

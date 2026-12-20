@@ -1,5 +1,5 @@
 ---
-title: [Q052] Condition 条件变量
+title: "[Q052] Condition 条件变量"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

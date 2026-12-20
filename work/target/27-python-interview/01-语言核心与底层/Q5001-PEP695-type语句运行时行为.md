@@ -1,5 +1,5 @@
 ---
-title: [Q5001] 3.12 PEP 695 type 语句与 TypeAliasType 的运行时行为
+title: "[Q5001] 3.12 PEP 695 type 语句与 TypeAliasType 的运行时行为"
 date: 2026-11-18
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

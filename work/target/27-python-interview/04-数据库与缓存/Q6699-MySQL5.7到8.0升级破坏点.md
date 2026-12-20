@@ -1,5 +1,5 @@
 ---
-title: [Q6699] MySQL 5.7 到 8.0 升级破坏点与演练清单
+title: "[Q6699] MySQL 5.7 到 8.0 升级破坏点与演练清单"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6086] Pydantic v1 → v2 迁移的校验语义矩阵与踩坑点
+title: "[Q6086] Pydantic v1 → v2 迁移的校验语义矩阵与踩坑点"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

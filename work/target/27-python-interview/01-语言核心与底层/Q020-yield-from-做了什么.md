@@ -1,5 +1,5 @@
 ---
-title: [Q020] yield from 做了什么
+title: "[Q020] yield from 做了什么"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

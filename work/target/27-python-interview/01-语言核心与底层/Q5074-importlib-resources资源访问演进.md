@@ -1,5 +1,5 @@
 ---
-title: [Q5074] importlib.resources 资源访问的版本演进
+title: "[Q5074] importlib.resources 资源访问的版本演进"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5074 · importlib.resources 资源访问的版本演进
 
-> 难度：★★★☆ | 标签：版本演进， 打包， importlib.resources
+> 难度：★★★☆ | 标签：版本演进，打包， importlib.resources
 
 **问**：为什么「读包内配置文件」写 `open(os.path.join(os.path.dirname(__file__), 'data.json'))` 是错的？`importlib.resources` 各版本 API(3.9 前后、3.11、3.12/3.13)变化很大，工程上怎么写才全版本稳？和 zipapp/单文件分发是什么关系？
 

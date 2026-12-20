@@ -1,5 +1,5 @@
 ---
-title: [Q028] __getattr__ 与 __getattribute__ 的区别
+title: "[Q028] __getattr__ 与 __getattribute__ 的区别"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q028 · __getattr__ 与 __getattribute__ 的区别
 
-> 难度：★★★ | 标签：魔法方法， 类
+> 难度：★★★ | 标签：魔法方法，类
 
 **问**：两者何时触发？为什么 `__getattribute__` 里做逻辑容易出递归？
 

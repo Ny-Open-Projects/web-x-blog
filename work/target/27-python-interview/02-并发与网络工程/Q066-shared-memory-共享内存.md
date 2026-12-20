@@ -1,5 +1,5 @@
 ---
-title: [Q066] shared_memory 共享内存
+title: "[Q066] shared_memory 共享内存"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：multiprocessing.shared_memory 如何使用？和 Queue 传数据相比优势在哪？
 
-**答**：SharedMemory 在操作系统层面开一块命名共享内存，多个进程通过名字 attach,数据不经 pickle 序列化，适合传大块二进制数据（如图像帧）。通常配 NumPy 的 `np.ndarray(buffer=shm.buf)` 使用；用完必须 close 并由最后一方 unlink 释放，否则退出时 resource_tracker 会报 「leaked shared_memory objects」 警告。缺点是不自带同步，需配 Lock 使用。注意 memoryview 切片赋值要求左右字节数完全一致，短一截都会抛 ValueError。
+**答**：SharedMemory 在操作系统层面开一块命名共享内存，多个进程通过名字 attach,数据不经 pickle 序列化，适合传大块二进制数据（如图像帧）。通常配 NumPy 的 `np.ndarray(buffer=shm.buf)` 使用；用完必须 close 并由最后一方 unlink 释放，否则退出时 resource_tracker 会报 「leaked shared_memory objects」警告。缺点是不自带同步，需配 Lock 使用。注意 memoryview 切片赋值要求左右字节数完全一致，短一截都会抛 ValueError。
 
 ```python
 # file: code/02_并发与网络工程/q066_shared_memory.py

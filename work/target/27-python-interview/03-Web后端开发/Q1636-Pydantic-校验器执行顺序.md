@@ -1,5 +1,5 @@
 ---
-title: [Q1636] Pydantic 校验器执行顺序
+title: "[Q1636] Pydantic 校验器执行顺序"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

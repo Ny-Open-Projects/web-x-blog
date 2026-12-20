@@ -1,5 +1,5 @@
 ---
-title: [Q7619] 多租户向量库 namespace 配错导致数据串库事故复盘
+title: "[Q7619] 多租户向量库 namespace 配错导致数据串库事故复盘"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

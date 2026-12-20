@@ -1,5 +1,5 @@
 ---
-title: [Q791] admin 定制：list_display 与 action
+title: "[Q791] admin 定制：list_display 与 action"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

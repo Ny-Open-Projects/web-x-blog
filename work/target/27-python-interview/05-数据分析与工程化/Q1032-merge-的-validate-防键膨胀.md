@@ -1,5 +1,5 @@
 ---
-title: [Q1032] merge 的 validate 防键膨胀
+title: "[Q1032] merge 的 validate 防键膨胀"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -43,7 +43,7 @@ else:
 ```
 
 **追问**：
-- 追问 1:validate 检查的是哪一侧的键？ 关系两侧都检查，任何一侧不满足声明就报错。
+- 追问 1:validate 检查的是哪一侧的键？关系两侧都检查，任何一侧不满足声明就报错。
 - 追问 2:如果业务真的需要 m:m? 显式声明 `validate="m:m"` 表示接受，但要在注释里写清膨胀是预期行为并评估行数。
 
 ## 背诵要点

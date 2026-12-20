@@ -1,5 +1,5 @@
 ---
-title: [Q7266] fixture 突然换了实现：conftest 层级与同名覆盖的解析顺序
+title: "[Q7266] fixture 突然换了实现：conftest 层级与同名覆盖的解析顺序"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q2671] asyncio.Lock 的公平性实测：先到先得吗
+title: "[Q2671] asyncio.Lock 的公平性实测：先到先得吗"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2671 · asyncio.Lock 的公平性实测：先到先得吗
 
-> 难度：★★★ | 标签：asyncio.Lock, 公平性， 调度
+> 难度：★★★ | 标签：asyncio.Lock, 公平性，调度
 
 **问**：8 个协程按顺序创建并抢同一把 asyncio.Lock,获取顺序会是创建顺序吗？
 

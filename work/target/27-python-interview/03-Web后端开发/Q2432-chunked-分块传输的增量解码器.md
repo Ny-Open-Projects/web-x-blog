@@ -1,5 +1,5 @@
 ---
-title: [Q2432] chunked 分块传输的增量解码器
+title: "[Q2432] chunked 分块传输的增量解码器"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -87,6 +87,6 @@ print("要点: 块长行按十六进制读、分号后是扩展、0 块结束; "
 ## 复盘追问
 
 - chunked 与 Content-Length 能否共存？
-  提示： 发送端不得共存，接收端 TE 优先，这正是 Q2426 的冲突规则
+  提示：发送端不得共存，接收端 TE 优先，这正是 Q2426 的冲突规则
 - 为什么代理要把 chunked 转回定长响应？
   提示： HTTP/1.0 下游不认识 chunked,转换时要么算准长度，要么断连表达结束

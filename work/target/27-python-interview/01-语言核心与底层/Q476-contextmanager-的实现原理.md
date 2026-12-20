@@ -1,5 +1,5 @@
 ---
-title: [Q476] @contextmanager 的实现原理
+title: "[Q476] @contextmanager 的实现原理"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q476 · @contextmanager 的实现原理
 
-> 难度：★★★★★ | 标签：上下文管理器， 生成器
+> 难度：★★★★★ | 标签：上下文管理器，生成器
 
 **问**：手写一个 @contextmanager,异常路径上 throw 的语义要处理哪几种情况？
 

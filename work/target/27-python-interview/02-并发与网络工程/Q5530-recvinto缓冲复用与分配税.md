@@ -1,5 +1,5 @@
 ---
-title: [Q5530] recv_into 与缓冲复用：读侧的分配税
+title: "[Q5530] recv_into 与缓冲复用：读侧的分配税"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5127] 微基准 timeit 方法论与常见坑
+title: "[Q5127] 微基准 timeit 方法论与常见坑"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

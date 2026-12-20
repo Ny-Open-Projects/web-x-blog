@@ -1,5 +1,5 @@
 ---
-title: [Q5185] stdout=PIPE 后 wait() 必死锁：管道背压与 communicate
+title: "[Q5185] stdout=PIPE 后 wait() 必死锁：管道背压与 communicate"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -48,9 +48,9 @@ z.wait()
 print("wait 之后:", z.returncode, "| 已回收:", z.poll() is not None)
 ```
 
-**追问一**：为什么 kill 之后还要 communicate？ 两件事没做：a) 子进程变成僵尸，要 `wait()` 才回收；b) 管道里还有已写入但未读的字节（本例 65536），不排空就丢数据、fd 也不释放。`communicate()` 一次把读 + wait 都做了，所以「kill 之后统一 communicate」是最省心的收尾模板。
+**追问一**：为什么 kill 之后还要 communicate？两件事没做：a) 子进程变成僵尸，要 `wait()` 才回收；b) 管道里还有已写入但未读的字节（本例 65536），不排空就丢数据、fd 也不释放。`communicate()` 一次把读 + wait 都做了，所以「kill 之后统一 communicate」是最省心的收尾模板。
 
-**追问二**：只把 stderr 重定向到 PIPE 也会死锁吗？ 会。任何被 PIPE 的流都受同一个容量限制，而 stderr 往往是日志大户（traceback、progress bar），比 stdout 更容易写满。一个常见误区是「我只抓 stderr 不抓 stdout 就不会死锁」，恰恰相反，未 capture 的那一路直接继承父进程 fd，反而安全。
+**追问二**：只把 stderr 重定向到 PIPE 也会死锁吗？会。任何被 PIPE 的流都受同一个容量限制，而 stderr 往往是日志大户（traceback、progress bar），比 stdout 更容易写满。一个常见误区是「我只抓 stderr 不抓 stdout 就不会死锁」，恰恰相反，未 capture 的那一路直接继承父进程 fd，反而安全。
 
 ## 背诵要点
 - `wait()` 不读管道；子进程写满 64KiB 管道即阻塞，父子互等 → 死锁。

@@ -1,5 +1,5 @@
 ---
-title: [Q5761] asyncio.Queue.join 永久挂起：task_done 漏调与取消路径
+title: "[Q5761] asyncio.Queue.join 永久挂起：task_done 漏调与取消路径"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -98,9 +98,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`q.join()` 被取消后，计数会重置吗？ 不会。`join()` 只是在 `_unfinished_tasks == 0` 时返回，取消它只是取消等待者，计数仍由生产/消费两侧维护；下次 `join()` 仍会等到归零。也正因为如此，`wait_for(q.join(), timeout)` 超时后队列状态没有变化，你可以继续消费，但不能假设「超时等于队列空了」。
+**追问一**：`q.join()` 被取消后，计数会重置吗？不会。`join()` 只是在 `_unfinished_tasks == 0` 时返回，取消它只是取消等待者，计数仍由生产/消费两侧维护；下次 `join()` 仍会等到归零。也正因为如此，`wait_for(q.join(), timeout)` 超时后队列状态没有变化，你可以继续消费，但不能假设「超时等于队列空了」。
 
-**追问二**：为什么不能在 `except` 里直接 `task_done()` 然后 `raise`？ 可以，但要保证**每条消息恰好一次** `task_done()`。如果 `try` 里已经调用过、`except` 又调一次，会抛 `ValueError('task_done() called too many times')`，计数不会被减成负数（源码先判断再减，计数保持不变）；真正会让 `join()` 永久挂起的是漏调。最稳的写法是「获取消息后立刻进入 `try/finally`，`task_done` 只在 `finally` 里调用一次」；重试逻辑放在 `try` 内部，不要把 `task_done` 分散到多个分支。
+**追问二**：为什么不能在 `except` 里直接 `task_done()` 然后 `raise`？可以，但要保证**每条消息恰好一次** `task_done()`。如果 `try` 里已经调用过、`except` 又调一次，会抛 `ValueError('task_done() called too many times')`，计数不会被减成负数（源码先判断再减，计数保持不变）；真正会让 `join()` 永久挂起的是漏调。最稳的写法是「获取消息后立刻进入 `try/finally`，`task_done` 只在 `finally` 里调用一次」；重试逻辑放在 `try` 内部，不要把 `task_done` 分散到多个分支。
 
 ## 背诵要点
 

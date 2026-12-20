@@ -1,5 +1,5 @@
 ---
-title: [Q7711] 账单对账：chat template 与工具 schema 的隐形 token
+title: "[Q7711] 账单对账：chat template 与工具 schema 的隐形 token"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

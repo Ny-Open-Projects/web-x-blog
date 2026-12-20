@@ -1,5 +1,5 @@
 ---
-title: [Q1016] Write-Behind: 写回模式与数据丢失窗口
+title: "[Q1016] Write-Behind: 写回模式与数据丢失窗口"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1016 · Write-Behind: 写回模式与数据丢失窗口
 
-> 难度：★★★★ | 标签：缓存模式， 写回
+> 难度：★★★★ | 标签：缓存模式，写回
 
 **问**：Write-Through、Write-Behind、Write-Around 三种写缓存模式怎么区分？各自的风险是什么？
 

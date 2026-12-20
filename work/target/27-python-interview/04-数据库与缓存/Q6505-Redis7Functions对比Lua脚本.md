@@ -1,5 +1,5 @@
 ---
-title: [Q6505] Redis 7 Functions vs Lua 脚本：部署与原子性
+title: "[Q6505] Redis 7 Functions vs Lua 脚本：部署与原子性"
 date: 2026-11-18
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q7673] Anthropic SDK 演进迁移：从 requests 到官方 SDK 的破坏点
+title: "[Q7673] Anthropic SDK 演进迁移：从 requests 到官方 SDK 的破坏点"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

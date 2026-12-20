@@ -1,5 +1,5 @@
 ---
-title: [Q7723] lost in the middle：证据放在第 10 块就查不到
+title: "[Q7723] lost in the middle：证据放在第 10 块就查不到"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

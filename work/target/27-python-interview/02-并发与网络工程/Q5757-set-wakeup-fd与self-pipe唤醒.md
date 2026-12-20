@@ -1,5 +1,5 @@
 ---
-title: [Q5757] set_wakeup_fd 与 self-pipe：信号处理器能做什么、如何安全唤醒事件循环
+title: "[Q5757] set_wakeup_fd 与 self-pipe：信号处理器能做什么、如何安全唤醒事件循环"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -14,7 +14,7 @@ type: 面试题
 
 **答**：
 
-- **结论**：CPython 的 Python 级 handler **不在真正的信号上下文（async-signal context）里执行**：C 层的信号处理器只设置一个标志/写 wakeup fd，真正的 Python 回调是在**主线程**执行字节码的间隙、由求值循环的 「pending call」 检查调用的。所以在 handler 里可以分配对象、打日志、加锁，不会像 C 的 async-signal-safe 限制那样立刻崩；但它仍然**打断主线程**：handler 执行期间主线程不能干别的，做重活（连数据库、等锁、flush 大量日志）会阻塞整个事件循环，甚至死锁（handler 里等一把被主线程自己持有的锁）。`set_wakeup_fd(fd)` 的作用是：信号到达时，C 层往这个 fd 写一个字节（值是信号编号），让阻塞在 `select`/`poll` 的主循环立刻返回；它**不安装 handler**，也不替代你的 Python 回调，fd 必须是**非阻塞**的（否则写可能阻塞在信号上下文里，Python 直接拒绝），且只能在主线程设置。self-pipe 就是「用一根管道把信号变成 IO 事件」，让事件循环用统一的方式处理。
+- **结论**：CPython 的 Python 级 handler **不在真正的信号上下文（async-signal context）里执行**：C 层的信号处理器只设置一个标志/写 wakeup fd，真正的 Python 回调是在**主线程**执行字节码的间隙、由求值循环的 「pending call」检查调用的。所以在 handler 里可以分配对象、打日志、加锁，不会像 C 的 async-signal-safe 限制那样立刻崩；但它仍然**打断主线程**：handler 执行期间主线程不能干别的，做重活（连数据库、等锁、flush 大量日志）会阻塞整个事件循环，甚至死锁（handler 里等一把被主线程自己持有的锁）。`set_wakeup_fd(fd)` 的作用是：信号到达时，C 层往这个 fd 写一个字节（值是信号编号），让阻塞在 `select`/`poll` 的主循环立刻返回；它**不安装 handler**，也不替代你的 Python 回调，fd 必须是**非阻塞**的（否则写可能阻塞在信号上下文里，Python 直接拒绝），且只能在主线程设置。self-pipe 就是「用一根管道把信号变成 IO 事件」，让事件循环用统一的方式处理。
 
 - **取舍**：a) handler 里只做「最小动作」：置一个 `threading.Event`/写一个字节/`loop.call_soon_threadsafe`，真正的清理放到事件循环或主循环里做；b) 用 `set_wakeup_fd` 而不是在 handler 里直接操作业务：前者把「信号」转成「fd 可读」，与 select/poll/epoll 的等待模型天然契合，也不会在 handler 里做 IO；c) 用 `asyncio.add_signal_handler` 而不是手写 self-pipe：它内部已经做了 wakeup fd + `call_soon_threadsafe`，还能在回调里直接 `await` 清理逻辑；手写只适合非 asyncio 的自研循环；d) 别用 `signal.signal` 的 handler 去 flush 日志/关闭连接池：这些操作可能拿锁、可能阻塞，应该由主循环在「安全点」执行；e) Windows 上没有 `set_wakeup_fd` 的完整语义（只支持 socket），跨平台用 `add_signal_handler` 或 `ProactorEventLoop` 的能力。
 
@@ -86,9 +86,9 @@ read_fd.close()
 write_fd.close()
 ```
 
-**追问一**：既然 Python handler 不在信号上下文执行，为什么还说「不能做重活」？ 两个层面：①**执行位置**：handler 在主线程的字节码间隙运行，此时它**取代**了主线程正在做的事，如果主线程是事件循环，handler 执行多久，循环就停多久，所有连接的读写都被推迟；如果 handler 里等一把锁，而这把锁正被主线程自己持有（比如在 `with pool.lock:` 中间收到信号），就是自死锁。②**可重入性**：handler 可能在任意字节码边界插入，如果它修改了主逻辑正在遍历的容器（dict/list），会触发 「dictionary changed size during iteration」 或更隐蔽的状态不一致。所以纪律是「handler 只做幂等的标志位/单字节写」，把状态变更收敛到主循环的一个安全点。C 层的 async-signal-safe 限制（只能调 `write` 等）在 Python 层被放宽了，但**并发安全**的约束没有放宽。
+**追问一**：既然 Python handler 不在信号上下文执行，为什么还说「不能做重活」？两个层面：①**执行位置**：handler 在主线程的字节码间隙运行，此时它**取代**了主线程正在做的事，如果主线程是事件循环，handler 执行多久，循环就停多久，所有连接的读写都被推迟；如果 handler 里等一把锁，而这把锁正被主线程自己持有（比如在 `with pool.lock:` 中间收到信号），就是自死锁。②**可重入性**：handler 可能在任意字节码边界插入，如果它修改了主逻辑正在遍历的容器（dict/list），会触发 「dictionary changed size during iteration」或更隐蔽的状态不一致。所以纪律是「handler 只做幂等的标志位/单字节写」，把状态变更收敛到主循环的一个安全点。C 层的 async-signal-safe 限制（只能调 `write` 等）在 Python 层被放宽了，但**并发安全**的约束没有放宽。
 
-**追问二**：self-pipe 和 `set_wakeup_fd` 有什么区别？为什么 fd 必须非阻塞？ self-pipe 是一种**模式**：创建一根管道（或 socketpair），信号 handler 往里写，主循环 select 读端；`set_wakeup_fd` 是**帮你完成写动作的机制**：它让 C 层在信号到达时自动往指定 fd 写信号编号，你不需要在 Python handler 里 `os.write`（也就避免了「handler 还没跑，select 还在睡」的窗口）。fd 必须非阻塞，是因为写发生在信号投递路径上：如果管道满了（信号风暴），阻塞写会让进程卡在信号处理里，甚至死锁；非阻塞写最坏是丢掉这个字节，信号本来就会合并，丢字节可以接受，Python 会打一条 「Exception ignored when trying to write to the signal wakeup fd」 的警告。另一个要求是「用原始 fd」：不要传 `open(..., 'w')` 的缓冲文件对象，缓冲层会把字节攒在用户态，select 永远等不到。
+**追问二**：self-pipe 和 `set_wakeup_fd` 有什么区别？为什么 fd 必须非阻塞？ self-pipe 是一种**模式**：创建一根管道（或 socketpair），信号 handler 往里写，主循环 select 读端；`set_wakeup_fd` 是**帮你完成写动作的机制**：它让 C 层在信号到达时自动往指定 fd 写信号编号，你不需要在 Python handler 里 `os.write`（也就避免了「handler 还没跑，select 还在睡」的窗口）。fd 必须非阻塞，是因为写发生在信号投递路径上：如果管道满了（信号风暴），阻塞写会让进程卡在信号处理里，甚至死锁；非阻塞写最坏是丢掉这个字节，信号本来就会合并，丢字节可以接受，Python 会打一条 「Exception ignored when trying to write to the signal wakeup fd」的警告。另一个要求是「用原始 fd」：不要传 `open(..., 'w')` 的缓冲文件对象，缓冲层会把字节攒在用户态，select 永远等不到。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6609] Redis 许可证变更（RSALV2/AGPL）与 Valkey 迁移决策
+title: "[Q6609] Redis 许可证变更（RSALV2/AGPL）与 Valkey 迁移决策"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

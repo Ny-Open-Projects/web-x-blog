@@ -1,5 +1,5 @@
 ---
-title: [Q778] DRF 校验钩子与执行顺序
+title: "[Q778] DRF 校验钩子与执行顺序"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q7313] monotonic 与 time.time 的计时口径：墙钟会骗人
+title: "[Q7313] monotonic 与 time.time 的计时口径：墙钟会骗人"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -85,9 +85,9 @@ print(f"[5] time.time={ts:.0f} 是 epoch 秒 — 用于日志/业务时间戳; �
 print("    → 实测 计时口径铁律: 测耗时/超时/deadline 用 monotonic(perf_counter), 业务时间戳才用 time.time")
 ```
 
-**追问一**：`time.monotonic()` 与 `time.perf_counter()` 的差异到底是什么？ 同源不同精度：两者都是单调钟，monotonic 保证「单调不减」，perf_counter 保证「单调 + 最高可用分辨率」（性能计数器，纳秒级）。选型规则：测耗时、压测基准用 perf_counter(分辨率高)；普通超时/deadline 两者皆可（monotonic 语义更轻）。还有一个常见的第三者 `time.monotonic_ns()` / `perf_counter_ns()`，浮点秒在 40 天后会损失微秒精度（double 尾数 52 位，约 2^52 微秒 ≈ 143 年，其实秒级浮点几百年才丢微秒；真正要担心的是毫秒级精度场景），要求高精度长周期时用 `_ns()` 整数版。跨平台差异：Windows 上 perf_counter 是 QPC(高分辨率)，monotonic 曾是低分辨率 GetTickCount 的包装，老 Windows 上两者的精度差肉眼可见，混用要小心。
+**追问一**：`time.monotonic()` 与 `time.perf_counter()` 的差异到底是什么？同源不同精度：两者都是单调钟，monotonic 保证「单调不减」，perf_counter 保证「单调 + 最高可用分辨率」（性能计数器，纳秒级）。选型规则：测耗时、压测基准用 perf_counter(分辨率高)；普通超时/deadline 两者皆可（monotonic 语义更轻）。还有一个常见的第三者 `time.monotonic_ns()` / `perf_counter_ns()`，浮点秒在 40 天后会损失微秒精度（double 尾数 52 位，约 2^52 微秒 ≈ 143 年，其实秒级浮点几百年才丢微秒；真正要担心的是毫秒级精度场景），要求高精度长周期时用 `_ns()` 整数版。跨平台差异：Windows 上 perf_counter 是 QPC(高分辨率)，monotonic 曾是低分辨率 GetTickCount 的包装，老 Windows 上两者的精度差肉眼可见，混用要小心。
 
-**追问二**：分布式系统里「超时」应该在哪一端计时？ 原则：**谁承担后果谁计时，用本地单调钟**。客户端等响应超时：客户端用 monotonic 计预算（发出请求那一刻起算，含网络排队），因为放弃连接是客户端的行为；服务端处理超时：服务端自己的 monotonic。不能做的：客户端把「墙钟时间戳」发给服务端让服务端算耗时，两端时钟偏移让同一笔请求耗时出现负数（NTP 偏移秒级很常见）。正确链路观测方式：每段各自记 monotonic 耗时，trace 系统按 span 相加（A240 同款传播语义）。这也回答了「deadline 传播」问题：向下游传的应该是「剩余预算」（相对量，monotonic 可算），不是「绝对截止时刻」（墙钟量，跨钟系不可比）。
+**追问二**：分布式系统里「超时」应该在哪一端计时？原则：**谁承担后果谁计时，用本地单调钟**。客户端等响应超时：客户端用 monotonic 计预算（发出请求那一刻起算，含网络排队），因为放弃连接是客户端的行为；服务端处理超时：服务端自己的 monotonic。不能做的：客户端把「墙钟时间戳」发给服务端让服务端算耗时，两端时钟偏移让同一笔请求耗时出现负数（NTP 偏移秒级很常见）。正确链路观测方式：每段各自记 monotonic 耗时，trace 系统按 span 相加（A240 同款传播语义）。这也回答了「deadline 传播」问题：向下游传的应该是「剩余预算」（相对量，monotonic 可算），不是「绝对截止时刻」（墙钟量，跨钟系不可比）。
 
 ## 背诵要点
 

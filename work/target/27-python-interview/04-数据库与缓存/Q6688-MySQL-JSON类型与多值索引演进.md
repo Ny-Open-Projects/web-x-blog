@@ -1,5 +1,5 @@
 ---
-title: [Q6688] MySQL JSON 类型与多值索引的演进迁移
+title: "[Q6688] MySQL JSON 类型与多值索引的演进迁移"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

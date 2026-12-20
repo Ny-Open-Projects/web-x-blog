@@ -1,5 +1,5 @@
 ---
-title: [Q6174] 缺失 X-Forwarded-Proto 导致 redirect_uri 与 secure 判定错误
+title: "[Q6174] 缺失 X-Forwarded-Proto 导致 redirect_uri 与 secure 判定错误"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

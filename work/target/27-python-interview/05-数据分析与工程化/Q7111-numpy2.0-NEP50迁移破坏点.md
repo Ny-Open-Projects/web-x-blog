@@ -1,5 +1,5 @@
 ---
-title: [Q7111] numpy 2.0(NEP 50)数值提升与迁移破坏点
+title: "[Q7111] numpy 2.0(NEP 50)数值提升与迁移破坏点"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

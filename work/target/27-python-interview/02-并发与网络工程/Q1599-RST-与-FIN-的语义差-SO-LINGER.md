@@ -1,5 +1,5 @@
 ---
-title: [Q1599] RST 与 FIN 的语义差：SO_LINGER 实验
+title: "[Q1599] RST 与 FIN 的语义差：SO_LINGER 实验"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

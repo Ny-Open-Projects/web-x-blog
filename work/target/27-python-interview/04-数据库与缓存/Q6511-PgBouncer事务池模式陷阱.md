@@ -1,5 +1,5 @@
 ---
-title: [Q6511] PgBouncer 事务池模式下的 Python 连接陷阱
+title: "[Q6511] PgBouncer 事务池模式下的 Python 连接陷阱"
 date: 2026-11-18
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

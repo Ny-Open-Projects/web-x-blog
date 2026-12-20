@@ -1,5 +1,5 @@
 ---
-title: [Q2428] Cache-Control 指令矩阵与新鲜度裁决
+title: "[Q2428] Cache-Control 指令矩阵与新鲜度裁决"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

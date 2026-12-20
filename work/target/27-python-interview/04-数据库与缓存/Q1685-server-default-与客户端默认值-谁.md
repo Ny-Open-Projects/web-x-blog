@@ -1,12 +1,12 @@
 ---
-title: [Q1685] server_default 与客户端默认值： 谁来填空
+title: "[Q1685] server_default 与客户端默认值：谁来填空"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1685 · server_default 与客户端默认值： 谁来填空
+### Q1685 · server_default 与客户端默认值：谁来填空
 
 > 难度：★★★☆ | 标签：ORM, 建模
 

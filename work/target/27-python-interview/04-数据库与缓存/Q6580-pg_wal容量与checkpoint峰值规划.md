@@ -1,5 +1,5 @@
 ---
-title: [Q6580] pg_wal 空间容量与 checkpoint 峰值规划
+title: "[Q6580] pg_wal 空间容量与 checkpoint 峰值规划"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

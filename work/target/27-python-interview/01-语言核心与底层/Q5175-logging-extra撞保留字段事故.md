@@ -1,5 +1,5 @@
 ---
-title: [Q5175] logging extra 撞 LogRecord 保留字段事故
+title: "[Q5175] logging extra 撞 LogRecord 保留字段事故"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

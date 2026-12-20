@@ -1,5 +1,5 @@
 ---
-title: [Q6660] PostgreSQL 认证演进：md5 到 SCRAM-SHA-256 迁移
+title: "[Q6660] PostgreSQL 认证演进：md5 到 SCRAM-SHA-256 迁移"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

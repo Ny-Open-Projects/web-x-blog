@@ -1,5 +1,5 @@
 ---
-title: [Q191] parametrize 参数化与 id
+title: "[Q191] parametrize 参数化与 id"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

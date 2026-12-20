@@ -1,5 +1,5 @@
 ---
-title: [Q1186] 子 Agent 输出即输入：代理注入防护
+title: "[Q1186] 子 Agent 输出即输入：代理注入防护"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

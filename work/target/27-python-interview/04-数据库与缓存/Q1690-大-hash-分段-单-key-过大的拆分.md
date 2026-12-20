@@ -1,12 +1,12 @@
 ---
-title: [Q1690] 大 hash 分段： 单 key 过大的拆分
+title: "[Q1690] 大 hash 分段：单 key 过大的拆分"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1690 · 大 hash 分段： 单 key 过大的拆分
+### Q1690 · 大 hash 分段：单 key 过大的拆分
 
 > 难度：★★★☆ | 标签：Redis, 大 key
 

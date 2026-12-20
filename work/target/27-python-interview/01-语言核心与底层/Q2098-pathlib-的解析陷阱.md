@@ -1,5 +1,5 @@
 ---
-title: [Q2098] pathlib 的解析陷阱
+title: "[Q2098] pathlib 的解析陷阱"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2098 · pathlib 的解析陷阱
 
-> 难度：★★★★☆ | 标签：pathlib, 路径解析， 陷阱
+> 难度：★★★★☆ | 标签：pathlib, 路径解析，陷阱
 
 **问**：pathlib 用 / 拼路径很优雅，但有哪些「看起来对、实际错」的解析行为？
 

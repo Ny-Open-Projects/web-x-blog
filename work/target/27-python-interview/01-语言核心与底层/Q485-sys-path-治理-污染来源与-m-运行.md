@@ -1,5 +1,5 @@
 ---
-title: [Q485] sys.path 治理：污染来源与 -m 运行
+title: "[Q485] sys.path 治理：污染来源与 -m 运行"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

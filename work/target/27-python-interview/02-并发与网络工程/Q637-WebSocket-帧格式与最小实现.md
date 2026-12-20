@@ -1,5 +1,5 @@
 ---
-title: [Q637] WebSocket 帧格式与最小实现
+title: "[Q637] WebSocket 帧格式与最小实现"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q637 · WebSocket 帧格式与最小实现
 
-> 难度：★★★★ | 标签：WebSocket, 帧协议， 掩码
+> 难度：★★★★ | 标签：WebSocket, 帧协议，掩码
 
 **问**：WS 帧的格式是什么？为什么规定客户端必须掩码、服务端不能掩码？
 

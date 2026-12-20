@@ -1,5 +1,5 @@
 ---
-title: [Q6077] Python Web 框架的代际演进与迁移成本
+title: "[Q6077] Python Web 框架的代际演进与迁移成本"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6077 · Python Web 框架的代际演进与迁移成本
 
-> 难度：★★★☆ | 标签：版本演进， 框架选型， WSGI, ASGI
+> 难度：★★★☆ | 标签：版本演进，框架选型， WSGI, ASGI
 
 **问**：从 Django/Flask(WSGI 时代)到 FastAPI/Litestar(ASGI 时代)，框架代际到底换了什么，是异步、类型、还是 schema-first？选型矩阵怎么排（团队能力/生态/性能/迁移成本）？「增量迁移」现实可行吗，还是只能重写？
 

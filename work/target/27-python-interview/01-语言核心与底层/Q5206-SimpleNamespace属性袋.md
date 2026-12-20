@@ -1,5 +1,5 @@
 ---
-title: [Q5206] types.SimpleNamespace：属性袋的相等、哈希与内存代价
+title: "[Q5206] types.SimpleNamespace：属性袋的相等、哈希与内存代价"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -55,7 +55,7 @@ print("[7] 实例自带 __dict__:", sys.getsizeof(a) + sys.getsizeof(a.__dict__)
 
 **追问一**：为什么 `__eq__` 会让对象不可哈希？ Python 的数据模型规定：类如果定义了 `__eq__` 而没有显式定义 `__hash__`，`__hash__` 会被设为 `None`，因为「相等」通常意味着「可变」，可变对象做哈希键会破坏 dict/set 的不变式。要可哈希，就实现 `__hash__` 并保证参与相等的字段不可变（frozen dataclass 就是这么做的）。
 
-**追问二**：`SimpleNamespace` 和 `argparse.Namespace` 有什么区别？ 两者行为几乎一样，`argparse.Namespace` 是给命令行解析用的同型实现；`SimpleNamespace` 在 `types` 里更通用。它们都不是「配置框架」：没有类型校验、没有默认值合并、没有环境变量覆盖，生产配置还是用 dataclass/Pydantic + 显式加载逻辑。
+**追问二**：`SimpleNamespace` 和 `argparse.Namespace` 有什么区别？两者行为几乎一样，`argparse.Namespace` 是给命令行解析用的同型实现；`SimpleNamespace` 在 `types` 里更通用。它们都不是「配置框架」：没有类型校验、没有默认值合并、没有环境变量覆盖，生产配置还是用 dataclass/Pydantic + 显式加载逻辑。
 
 ## 背诵要点
 - `SimpleNamespace` 属性存 `__dict__`，按 `__dict__` 相等；定义了 `__eq__` 所以不可哈希。

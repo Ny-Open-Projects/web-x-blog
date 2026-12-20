@@ -1,5 +1,5 @@
 ---
-title: [Q405] 小整数缓存与字符串 intern:is 比较的坑
+title: "[Q405] 小整数缓存与字符串 intern:is 比较的坑"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

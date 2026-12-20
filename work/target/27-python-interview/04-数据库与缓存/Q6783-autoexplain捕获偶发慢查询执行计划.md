@@ -1,5 +1,5 @@
 ---
-title: [Q6783] 白天跑不慢凌晨跑不动：auto_explain 捕获偶发慢查询的执行计划
+title: "[Q6783] 白天跑不慢凌晨跑不动：auto_explain 捕获偶发慢查询的执行计划"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

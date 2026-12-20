@@ -1,5 +1,5 @@
 ---
-title: [Q6031] Django 4.2→5.x 升级迁移清单
+title: "[Q6031] Django 4.2→5.x 升级迁移清单"
 date: 2026-11-20
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

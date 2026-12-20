@@ -1,5 +1,5 @@
 ---
-title: [Q355] 数据仓库分层 ODS / DWD / DWS / ADS
+title: "[Q355] 数据仓库分层 ODS / DWD / DWS / ADS"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q355 · 数据仓库分层 ODS / DWD / DWS / ADS
 
-> 难度：★★★ | 标签：数仓， 分层
+> 难度：★★★ | 标签：数仓，分层
 
 **问**：数仓为什么分层？各层职责是什么？
 

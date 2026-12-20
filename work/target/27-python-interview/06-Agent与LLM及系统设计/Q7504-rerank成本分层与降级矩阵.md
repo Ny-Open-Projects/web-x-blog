@@ -1,5 +1,5 @@
 ---
-title: [Q7504] 混合检索后的 rerank 成本分层与降级矩阵
+title: "[Q7504] 混合检索后的 rerank 成本分层与降级矩阵"
 date: 2026-11-18
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

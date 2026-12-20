@@ -1,5 +1,5 @@
 ---
-title: [Q5051] 解释器关闭阶段 __del__ 与 atexit 事故复盘
+title: "[Q5051] 解释器关闭阶段 __del__ 与 atexit 事故复盘"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

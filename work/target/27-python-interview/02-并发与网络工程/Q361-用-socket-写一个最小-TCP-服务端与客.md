@@ -1,5 +1,5 @@
 ---
-title: [Q361] 用 socket 写一个最小 TCP 服务端与客户端
+title: "[Q361] 用 socket 写一个最小 TCP 服务端与客户端"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

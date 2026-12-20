@@ -1,5 +1,5 @@
 ---
-title: [Q1312] DNS 多地址轮询：getaddrinfo 结果的故障转移
+title: "[Q1312] DNS 多地址轮询：getaddrinfo 结果的故障转移"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

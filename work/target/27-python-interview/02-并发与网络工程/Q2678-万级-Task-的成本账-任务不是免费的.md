@@ -1,5 +1,5 @@
 ---
-title: [Q2678] 万级 Task 的成本账：任务不是免费的
+title: "[Q2678] 万级 Task 的成本账：任务不是免费的"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2678 · 万级 Task 的成本账：任务不是免费的
 
-> 难度：★★★ | 标签：asyncio, Task 成本， 容量
+> 难度：★★★ | 标签：asyncio, Task 成本，容量
 
 **问**：都说协程轻，一次创建 1 万个 Task 的代价到底是多少？
 

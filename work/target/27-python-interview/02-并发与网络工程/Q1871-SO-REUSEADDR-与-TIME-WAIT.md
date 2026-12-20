@@ -1,5 +1,5 @@
 ---
-title: [Q1871] SO_REUSEADDR 与 TIME_WAIT:先关方持锁，重启必带选项
+title: "[Q1871] SO_REUSEADDR 与 TIME_WAIT:先关方持锁，重启必带选项"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

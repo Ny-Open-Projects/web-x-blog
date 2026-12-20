@@ -1,5 +1,5 @@
 ---
-title: [Q2104] from __future__ import annotations 的收益与坑
+title: "[Q2104] from __future__ import annotations 的收益与坑"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2104 · from __future__ import annotations 的收益与坑
 
-> 难度：★★★★☆ | 标签：PEP 563, 注解， 前向引用
+> 难度：★★★★☆ | 标签：PEP 563, 注解，前向引用
 
 **问**：文件头加 from __future__ import annotations 改变了什么？什么时候必须用它？
 

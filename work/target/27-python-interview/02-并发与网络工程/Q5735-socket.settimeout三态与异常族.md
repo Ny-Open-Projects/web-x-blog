@@ -1,5 +1,5 @@
 ---
-title: [Q5735] socket.settimeout 三态语义：阻塞、非阻塞与超时模式的异常族
+title: "[Q5735] socket.settimeout 三态语义：阻塞、非阻塞与超时模式的异常族"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -71,7 +71,7 @@ print("    工程纪律: accept 后立刻 conn.settimeout(...) 写进服务端�
 cli.close(); conn.close(); srv.close()
 ```
 
-**追问一**：为什么 `socket.timeout` 在 3.10 被合并成 `TimeoutError`？这次统一的连带影响是什么？ 动机是**异常语义归位**：3.10 之前 `socket.timeout`、`concurrent.futures.TimeoutError`、`asyncio.TimeoutError` 是三个不相干的类，代码里捕获哪一种取决于 API 家族，同一业务「等不到结果」要在三处写三种 except，还容易漏。3.10 把 `socket.timeout` 改为内建 `TimeoutError` 的别名、`asyncio.TimeoutError` 成为它的别名（3.11 完成），concurrent.futures 的也在 3.8 后对齐，一次捕获覆盖全家族。连带影响：①旧代码 `except socket.timeout` 仍工作（别名）但风格过时；②**反向陷阱**：以前独立类时不会误伤，现在 `except TimeoutError` 会同时捕获文件 I/O 超时、线程 future 超时等更宽的范围，处理逻辑必须假设「超时来源未知」；③`OSError` 宽捕获族也要重新审视：BlockingIOError 与 TimeoutError 都是 OSError 子类但语义正交，捕获树要画清楚。升级 checklist 的固定条目：全局搜索 `socket.timeout`，确认每处语义在归并后仍正确。
+**追问一**：为什么 `socket.timeout` 在 3.10 被合并成 `TimeoutError`？这次统一的连带影响是什么？动机是**异常语义归位**：3.10 之前 `socket.timeout`、`concurrent.futures.TimeoutError`、`asyncio.TimeoutError` 是三个不相干的类，代码里捕获哪一种取决于 API 家族，同一业务「等不到结果」要在三处写三种 except，还容易漏。3.10 把 `socket.timeout` 改为内建 `TimeoutError` 的别名、`asyncio.TimeoutError` 成为它的别名（3.11 完成），concurrent.futures 的也在 3.8 后对齐，一次捕获覆盖全家族。连带影响：①旧代码 `except socket.timeout` 仍工作（别名）但风格过时；②**反向陷阱**：以前独立类时不会误伤，现在 `except TimeoutError` 会同时捕获文件 I/O 超时、线程 future 超时等更宽的范围，处理逻辑必须假设「超时来源未知」；③`OSError` 宽捕获族也要重新审视：BlockingIOError 与 TimeoutError 都是 OSError 子类但语义正交，捕获树要画清楚。升级 checklist 的固定条目：全局搜索 `socket.timeout`，确认每处语义在归并后仍正确。
 
 **追问二**：超时模式下 recv 超时，剩下的半条消息去哪了？「TCP 是字节流」与超时重试的交互陷阱是什么？ recv 超时**不会丢弃已到达 socket 接收缓冲的数据**：超时只是「在时限内没等到（足够多的）数据」，缓冲里已有的半条消息原地保留，下次 recv 会继续拿到。陷阱由此展开：①应用层帧协议（长度前缀）读到一半超时，**缓冲区里躺着残帧**：重连后新连接从零开始没问题，但同连接重试必须「从残帧续读」而不是「丢弃重发」，否则字节流错位永久性损坏（粘包家族 Q681/Q2140）；②请求-响应协议里「请求已发出、响应读到一半超时」，服务端可能已完整处理（副作用已发生），客户端超时重发就是重复执行，幂等键 + 服务端去重（Q1339/Q6060）是唯一解；③把超时当「连接死亡」信号直接关闭重连：若真死了没问题，若只是慢（缓冲有数据），关连接丢掉的就是已到达但没读完的数据，判定连接死亡应结合心跳/重传计数等更权威信号，超时只是线索之一。一句话：**超时改变的是「你等到了什么」，不改变「连接里有什么」**：所有超时处理都要基于这个不变量设计。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5712] TOCTOU：exists 后 open 的竞态窗口与 O_EXCL 原子防御
+title: "[Q5712] TOCTOU：exists 后 open 的竞态窗口与 O_EXCL 原子防御"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -76,9 +76,9 @@ print("[3] 对 fd 做 fstat 校验(非路径):", os.path.basename(real), st.st_s
 os.close(fd)
 ```
 
-**追问一**：为什么 `os.path.exists` 返回 True 之后就 open 还是可能 FileNotFoundError？ 检查与打开之间文件被删（另一进程的临时文件清理、GC 型清理任务），这正是 TOCTOU 的另一种方向：「有变无」。防御不是「再查一次」，而是把异常当正常路径：open 直接裸调，`FileNotFoundError`/`FileExistsError` 作为**预期分支**处理（EAFP），检查类操作只用于优化用户体验（提前给出友好提示），不承担正确性。
+**追问一**：为什么 `os.path.exists` 返回 True 之后就 open 还是可能 FileNotFoundError？检查与打开之间文件被删（另一进程的临时文件清理、GC 型清理任务），这正是 TOCTOU 的另一种方向：「有变无」。防御不是「再查一次」，而是把异常当正常路径：open 直接裸调，`FileNotFoundError`/`FileExistsError` 作为**预期分支**处理（EAFP），检查类操作只用于优化用户体验（提前给出友好提示），不承担正确性。
 
-**追问二**：符号链接攻击的完整链路是什么样？ 高权限服务以 root 身份处理 `/tmp/work/result`：先 lstat 确认是普通文件、属主正确，然后 open 写入。攻击者在 lstat 与 open 的窗口里把 `result` 替换成指向 `/etc/shadow` 的符号链接，lstat 看到的是旧文件（校验通过），open 跟随新链接写入了系统文件。防御三选一：①对**不可信目录**（/tmp）根本不做路径操作，工作文件放私有目录（0700）；②`os.open` 打开后 `os.fstat` 校验（对 fd 校验，链接无从作祟），Linux 还可加 `O_NOFOLLOW` 让 open 遇符号链接直接失败；③整个目录用受控的 mkdtemp(0700，Q2101)。原则：权限敏感的文件操作，校验对象必须是 fd，永远不能是可被第三方替换的路径。
+**追问二**：符号链接攻击的完整链路是什么样？高权限服务以 root 身份处理 `/tmp/work/result`：先 lstat 确认是普通文件、属主正确，然后 open 写入。攻击者在 lstat 与 open 的窗口里把 `result` 替换成指向 `/etc/shadow` 的符号链接，lstat 看到的是旧文件（校验通过），open 跟随新链接写入了系统文件。防御三选一：①对**不可信目录**（/tmp）根本不做路径操作，工作文件放私有目录（0700）；②`os.open` 打开后 `os.fstat` 校验（对 fd 校验，链接无从作祟），Linux 还可加 `O_NOFOLLOW` 让 open 遇符号链接直接失败；③整个目录用受控的 mkdtemp(0700，Q2101)。原则：权限敏感的文件操作，校验对象必须是 fd，永远不能是可被第三方替换的路径。
 
 ## 背诵要点
 - TOCTOU = 检查与使用之间的窗口；exists 只能做乐观快速路径，不承担安全/正确性决策。

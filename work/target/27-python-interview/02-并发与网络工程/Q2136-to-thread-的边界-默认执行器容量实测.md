@@ -1,5 +1,5 @@
 ---
-title: [Q2136] to_thread 的边界：默认执行器容量实测
+title: "[Q2136] to_thread 的边界：默认执行器容量实测"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2136 · to_thread 的边界：默认执行器容量实测
 
-> 难度：★★★ | 标签：to_thread, 线程池， 阻塞边界
+> 难度：★★★ | 标签：to_thread, 线程池，阻塞边界
 
 **问**：asyncio.to_thread 把同步函数丢进线程池，它有什么用、有什么边界？
 

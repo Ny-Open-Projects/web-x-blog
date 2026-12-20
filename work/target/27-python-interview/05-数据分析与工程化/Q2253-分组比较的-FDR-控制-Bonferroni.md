@@ -1,5 +1,5 @@
 ---
-title: [Q2253] 分组比较的 FDR 控制：Bonferroni 与 BH 实现
+title: "[Q2253] 分组比较的 FDR 控制：Bonferroni 与 BH 实现"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

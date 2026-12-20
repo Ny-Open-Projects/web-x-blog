@@ -1,5 +1,5 @@
 ---
-title: [Q6258] Cookie 的 __Host- 前缀与 SameSite=None：Secure 强制、子域写入与三方上下文
+title: "[Q6258] Cookie 的 __Host- 前缀与 SameSite=None：Secure 强制、子域写入与三方上下文"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -86,7 +86,7 @@ print("→ 三方嵌入需要 SameSite=None + Secure + Partitioned")
 
 **追问一**：为什么 `__Host-` 不允许 `Domain`，而 `__Secure-` 允许？ `Domain` 的作用是「把 Cookie 的作用域扩大到父域及所有子域」，这正好与 `__Host-` 的目标相反：它要保证「这个 Cookie 只能由当前主机写入、也只发给当前主机」，防止子域（哪怕是被人接管的测试子域）通过 `Set-Cookie` 覆盖主站的会话。`__Secure-` 的定位只是「必须走 HTTPS」，不限制作用域，所以允许 `Domain`，它防的是明文传输窃取，不防子域覆盖。二者解决的是不同威胁，不能混用。
 
-**追问二**：`SameSite=None` 加了 `Secure` 还丢 Cookie，为什么？ 三方 Cookie 的限制在近年收紧了：Safari 的 ITP、Firefox 的 TCP 默认阻止「未分区」的第三方 Cookie，Chrome 也多次宣布要跟进但反复推迟（是否默认拦截随版本和实验分组变化，以当时的浏览器策略为准），即使你写了 `SameSite=None; Secure`。`Partitioned`（CHIPS）把 Cookie 按「顶层站点」分区存储，让嵌入方在各自的分区里拥有独立 Cookie，从而在满足隐私要求的前提下保留功能；代价是同一用户在不同顶层站点下不共享会话，跨站统计会失真。排查顺序：先看浏览器 DevTools 的 Cookie 面板是否显示 「Blocked」 / 「Partitioned」，再看响应头是否同时有 `Secure`、`SameSite=None`、`Partitioned`，最后确认是不是被 ITP 的「跨站跟踪」规则命中。
+**追问二**：`SameSite=None` 加了 `Secure` 还丢 Cookie，为什么？三方 Cookie 的限制在近年收紧了：Safari 的 ITP、Firefox 的 TCP 默认阻止「未分区」的第三方 Cookie，Chrome 也多次宣布要跟进但反复推迟（是否默认拦截随版本和实验分组变化，以当时的浏览器策略为准），即使你写了 `SameSite=None; Secure`。`Partitioned`（CHIPS）把 Cookie 按「顶层站点」分区存储，让嵌入方在各自的分区里拥有独立 Cookie，从而在满足隐私要求的前提下保留功能；代价是同一用户在不同顶层站点下不共享会话，跨站统计会失真。排查顺序：先看浏览器 DevTools 的 Cookie 面板是否显示 「Blocked」 / 「Partitioned」，再看响应头是否同时有 `Secure`、`SameSite=None`、`Partitioned`，最后确认是不是被 ITP 的「跨站跟踪」规则命中。
 
 ## 背诵要点
 

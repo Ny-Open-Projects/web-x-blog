@@ -1,5 +1,5 @@
 ---
-title: [Q6761] 重启后命中率从 99% 掉到 60%：buffer pool 预热的 dump/load 账
+title: "[Q6761] 重启后命中率从 99% 掉到 60%：buffer pool 预热的 dump/load 账"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

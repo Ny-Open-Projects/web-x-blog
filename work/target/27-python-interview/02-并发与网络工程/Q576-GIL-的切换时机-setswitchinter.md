@@ -1,5 +1,5 @@
 ---
-title: [Q576] GIL 的切换时机：setswitchinterval 实验
+title: "[Q576] GIL 的切换时机：setswitchinterval 实验"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q576 · GIL 的切换时机：setswitchinterval 实验
 
-> 难度：★★★☆ | 标签：GIL, 调度， 性能
+> 难度：★★★☆ | 标签：GIL, 调度，性能
 
 **问**：GIL 什么时候释放？sys.setswitchinterval 调大调小会怎样？
 

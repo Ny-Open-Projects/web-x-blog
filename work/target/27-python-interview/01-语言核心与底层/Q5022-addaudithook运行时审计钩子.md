@@ -1,5 +1,5 @@
 ---
-title: [Q5022] sys.addaudithook：PEP 578 运行时审计钩子
+title: "[Q5022] sys.addaudithook：PEP 578 运行时审计钩子"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5022 · sys.addaudithook：PEP 578 运行时审计钩子
 
-> 难度：★★★★☆ | 标签：PEP 578, 安全， 审计
+> 难度：★★★★☆ | 标签：PEP 578, 安全，审计
 
 **问**：要在运行时回答「这个进程到底动了哪些文件、发了哪些连接、有没有动态执行代码」，CPython 3.8+ 提供了什么原语？它和 `sys.settrace`、日志埋点的区别在哪？审计钩子抛异常意味着什么？
 

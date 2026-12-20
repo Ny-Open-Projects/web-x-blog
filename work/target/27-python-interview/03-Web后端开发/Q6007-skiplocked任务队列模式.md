@@ -1,5 +1,5 @@
 ---
-title: [Q6007] select_for_update(skip_locked) 任务队列模式
+title: "[Q6007] select_for_update(skip_locked) 任务队列模式"
 date: 2026-11-18
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

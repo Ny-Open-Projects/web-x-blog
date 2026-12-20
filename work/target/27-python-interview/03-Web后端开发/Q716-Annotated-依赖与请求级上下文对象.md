@@ -1,5 +1,5 @@
 ---
-title: [Q716] Annotated 依赖与请求级上下文对象
+title: "[Q716] Annotated 依赖与请求级上下文对象"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

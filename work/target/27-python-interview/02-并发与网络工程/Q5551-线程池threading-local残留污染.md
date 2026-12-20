@@ -1,5 +1,5 @@
 ---
-title: [Q5551] 线程池复用导致 threading.local 残留污染事故
+title: "[Q5551] 线程池复用导致 threading.local 残留污染事故"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

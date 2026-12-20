@@ -1,5 +1,5 @@
 ---
-title: [Q5169] pickle 协议 5 带外缓冲的漏收与生命周期事故
+title: "[Q5169] pickle 协议 5 带外缓冲的漏收与生命周期事故"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

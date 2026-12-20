@@ -1,5 +1,5 @@
 ---
-title: [Q6168] OpenAPI 破坏性变更判定矩阵与 CI 门禁
+title: "[Q6168] OpenAPI 破坏性变更判定矩阵与 CI 门禁"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

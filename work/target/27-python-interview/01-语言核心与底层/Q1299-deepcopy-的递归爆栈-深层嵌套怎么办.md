@@ -1,5 +1,5 @@
 ---
-title: [Q1299] deepcopy 的递归爆栈：深层嵌套怎么办
+title: "[Q1299] deepcopy 的递归爆栈：深层嵌套怎么办"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1299 · deepcopy 的递归爆栈：深层嵌套怎么办
 
-> 难度：★★★☆☆ | 标签：deepcopy, 递归， 疑难杂症
+> 难度：★★★☆☆ | 标签：deepcopy, 递归，疑难杂症
 
 **问**：deepcopy 一个 5000 层嵌套的列表会怎样？为什么会爆栈？怎么修？
 

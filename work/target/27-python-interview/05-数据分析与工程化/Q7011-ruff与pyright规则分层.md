@@ -1,5 +1,5 @@
 ---
-title: [Q7011] ruff + pyright 的规则分层与 monorepo 增量检查
+title: "[Q7011] ruff + pyright 的规则分层与 monorepo 增量检查"
 date: 2026-11-19
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7011 · ruff + pyright 的规则分层与 monorepo 增量检查
 
-> 难度：★★☆ | 标签：静态检查， 工程化
+> 难度：★★☆ | 标签：静态检查，工程化
 
 **问**：ruff 和 pyright 分工是什么，哪些问题 ruff 该管、哪些必须 pyright/mypy？「规则全开 → CI 满屏红」的落地策略是什么（分层渐进），monorepo 全量检查 20 分钟怎么压到 2 分钟（增量与缓存）？
 

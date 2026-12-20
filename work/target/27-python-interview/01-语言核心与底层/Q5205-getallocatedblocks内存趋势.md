@@ -1,5 +1,5 @@
 ---
-title: [Q5205] sys.getallocatedblocks：比 RSS 更早看到内存增长
+title: "[Q5205] sys.getallocatedblocks：比 RSS 更早看到内存增长"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -40,7 +40,7 @@ print("[4] 不保证归零：分配器会保留 arena:", after >= base)
 print("[5] 泄漏看的是每轮稳定态基线是否持续上移")
 ```
 
-**追问一**：为什么 `after` 有时等于基线、有时高很多？ 取决于分配模式：大量同尺寸小对象会走 pymalloc pool，释放后 pool 可能留在 arena 里（块可复用但计数未必立刻降）；大对象直接 malloc/free，可能还给 OS。还有采样时解释器内部的缓存（类型缓存、free list）会占块。所以单点绝对值没意义，要看「多轮请求后的稳定态斜率」。
+**追问一**：为什么 `after` 有时等于基线、有时高很多？取决于分配模式：大量同尺寸小对象会走 pymalloc pool，释放后 pool 可能留在 arena 里（块可复用但计数未必立刻降）；大对象直接 malloc/free，可能还给 OS。还有采样时解释器内部的缓存（类型缓存、free list）会占块。所以单点绝对值没意义，要看「多轮请求后的稳定态斜率」。
 
 **追问二**：`tracemalloc` 和它怎么分工？ `tracemalloc` 记录**分配点的 Python 栈**和字节数，适合回答「哪一行分配得多」；`getallocatedblocks` 是全局块计数，开销极低，适合做「是否在涨」的告警信号。组合用法：块计数触发告警 → 开 `tracemalloc` 抓两份快照 → 对比定位分配点 → 用 `gc.get_referrers` 找持有链。
 

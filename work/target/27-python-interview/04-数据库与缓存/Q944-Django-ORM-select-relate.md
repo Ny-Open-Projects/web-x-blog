@@ -1,5 +1,5 @@
 ---
-title: [Q944] Django ORM: select_related 与 prefetch_related
+title: "[Q944] Django ORM: select_related 与 prefetch_related"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

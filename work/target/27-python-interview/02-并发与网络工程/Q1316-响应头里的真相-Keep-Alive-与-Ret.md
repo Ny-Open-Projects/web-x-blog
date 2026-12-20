@@ -1,5 +1,5 @@
 ---
-title: [Q1316] 响应头里的真相：Keep-Alive 与 Retry-After 排障
+title: "[Q1316] 响应头里的真相：Keep-Alive 与 Retry-After 排障"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1316 · 响应头里的真相：Keep-Alive 与 Retry-After 排障
 
-> 难度：★★☆☆ | 标签：HTTP, 响应头， 排障
+> 难度：★★☆☆ | 标签：HTTP, 响应头，排障
 
 **问**：接口偶发变慢，你会先看响应头里的哪几个字段？为什么？
 

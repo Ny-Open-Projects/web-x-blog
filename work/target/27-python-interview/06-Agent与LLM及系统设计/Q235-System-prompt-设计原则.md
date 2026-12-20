@@ -1,9 +1,10 @@
 ---
-title: [Q235] System prompt 设计原则
+title: "[Q235] System prompt 设计原则"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q235 · System prompt 设计原则

@@ -1,5 +1,5 @@
 ---
-title: [Q1000] 内存碎片： mem_fragmentation_ratio 怎么读
+title: "[Q1000] 内存碎片： mem_fragmentation_ratio 怎么读"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1000 · 内存碎片： mem_fragmentation_ratio 怎么读
 
-> 难度：★★★☆ | 标签：内存， 运维
+> 难度：★★★☆ | 标签：内存，运维
 
 **问**：info memory 里 mem_fragmentation_ratio 是什么？1.5 说明什么？怎么治理？
 

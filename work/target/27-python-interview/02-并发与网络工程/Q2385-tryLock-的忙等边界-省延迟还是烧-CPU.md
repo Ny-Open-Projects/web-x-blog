@@ -1,5 +1,5 @@
 ---
-title: [Q2385] tryLock 的忙等边界：省延迟还是烧 CPU
+title: "[Q2385] tryLock 的忙等边界：省延迟还是烧 CPU"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2385 · tryLock 的忙等边界：省延迟还是烧 CPU
 
-> 难度：★★☆ | 标签：tryLock, 自旋， 忙等
+> 难度：★★☆ | 标签：tryLock, 自旋，忙等
 
 **问**：lock.acquire(blocking=False) 拿不到就返回 False,用它写自旋重试，什么时候划算？
 

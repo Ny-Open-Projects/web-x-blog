@@ -1,5 +1,5 @@
 ---
-title: [Q5758] SO_RCVBUF/SO_SNDBUF：内核缓冲的账、内核改写与 auto-tuning 锁死
+title: "[Q5758] SO_RCVBUF/SO_SNDBUF：内核缓冲的账、内核改写与 auto-tuning 锁死"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -58,7 +58,7 @@ print("[rule ] set 的值内核会改写(读回为准); 缓冲是暂存区非队
 
 **追问一**：BDP 的账怎么算、什么时候需要手动调缓冲、调的时候配套动作是什么？ BDP = 带宽 × RTT(1Gbps × 80ms ≈ 10MB)：这是「链路在途容量」，接收缓冲小于它时发送端窗口打不满（单流吞吐 = min(窗口)/RTT，窗口 4MB/80ms = 50MB/s，1Gbps 链路只跑出 40%）。**需要手动调的窄场景**：auto-tuning 起点保守 + 极高 BDP(长肥管道，卫星链路/跨洋专线)、内核版本老 tuning 激进不足、UDP 服务（无 auto-tuning 概念，rcvbuf 直接决定丢包面）。配套动作：①**sysctl 上限先行**：rmem_max/wmem_max ≥ 目标值（setsockopt 超上限直接被截），容器环境改宿主/节点层；②**读回验证**：连接建立后 getsockopt 记录实际值进 metrics，别信请求值；③**对端配合**：发送侧 wmem 与接收侧 rcvbuf 同账（窗口是双方的事）；④**单流瓶颈的多连接解法**：BDP 硬上限打不过时（对端窗口策略固定），N 条并行连接 ×N 突破单流限制（同步服务的多连接并行是比「无限调缓冲」更工程化的手段）；⑤**回归观测**：调参后 throughput/延迟/retransmit 三指标同看，bufferbloat(延迟涨)是调大缓冲的经典副作用。
 
-**追问二**：UDP 服务（DNS/监控上报）的「receive buffer errors」怎么诊断与治理？ 诊断链：①**计数确认**：Linux `netstat -su`/`ss -uam` 的 「receive buffer errors」 增长（内核每丢一个包计数一次），配合 `/proc/net/udp` 的 drops 列；②**归因**：丢包计数涨 = 应用读速率 < 到达速率：要么流量真涨（扩读能力），要么应用卡顿（读线程被 CPU 密集任务拖住，Q2132 的切片让步就是治这个），要么突发聚簇（秒级流量峰缓冲来不及）；③**缓冲面**：ss -u 看 rcvbuf 实际值与 skmem 的占用；治理：加大 rmem_max + setsockopt(UDP 没有 auto-tuning，手动是正解)、**多 worker 分流**（SO_REUSEPORT 让内核把包分给多个 socket，Q5665 的分浪机制，每个 socket 独立缓冲，等效缓冲 ×N）、应用侧读循环加速（批量 recvfrom/recvmmsg）。与 TCP 的对照结论：TCP 缓冲满的代价是「停」（窗口归零，可恢复），UDP 缓冲满的代价是「丢」（不可恢复），**UDP 的缓冲调优是可用性问题（丢监控数据/丢 DNS 响应），TCP 的是吞吐问题**，两套账不能混算。实践底线：UDP 服务上线前把 rcvbuf 与 rmem_max 写进部署清单（IaC），运行时 drop 计数接告警。
+**追问二**：UDP 服务（DNS/监控上报）的「receive buffer errors」怎么诊断与治理？诊断链：①**计数确认**：Linux `netstat -su`/`ss -uam` 的 「receive buffer errors」增长（内核每丢一个包计数一次），配合 `/proc/net/udp` 的 drops 列；②**归因**：丢包计数涨 = 应用读速率 < 到达速率：要么流量真涨（扩读能力），要么应用卡顿（读线程被 CPU 密集任务拖住，Q2132 的切片让步就是治这个），要么突发聚簇（秒级流量峰缓冲来不及）；③**缓冲面**：ss -u 看 rcvbuf 实际值与 skmem 的占用；治理：加大 rmem_max + setsockopt(UDP 没有 auto-tuning，手动是正解)、**多 worker 分流**（SO_REUSEPORT 让内核把包分给多个 socket，Q5665 的分浪机制，每个 socket 独立缓冲，等效缓冲 ×N）、应用侧读循环加速（批量 recvfrom/recvmmsg）。与 TCP 的对照结论：TCP 缓冲满的代价是「停」（窗口归零，可恢复），UDP 缓冲满的代价是「丢」（不可恢复），**UDP 的缓冲调优是可用性问题（丢监控数据/丢 DNS 响应），TCP 的是吞吐问题**，两套账不能混算。实践底线：UDP 服务上线前把 rcvbuf 与 rmem_max 写进部署清单（IaC），运行时 drop 计数接告警。
 
 ## 背诵要点
 - 内核缓冲 = 速率解耦暂存区；TCP 满时窗口归零（背压，不丢数据），UDP 满时直接丢包（无回压），TCP 是吞吐问题、UDP 是可用性问题。

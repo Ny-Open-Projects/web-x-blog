@@ -1,5 +1,5 @@
 ---
-title: [Q1285] deadline 传播：超时在调用链上的正确携带
+title: "[Q1285] deadline 传播：超时在调用链上的正确携带"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1285 · deadline 传播：超时在调用链上的正确携带
 
-> 难度：★★★★☆ | 标签：超时， 工程实践， 可靠性
+> 难度：★★★★☆ | 标签：超时，工程实践，可靠性
 
 **问**：整个请求预算 300ms,下游三层调用各自 sleep,超时怎么在调用链上生效？子操作的超时和父操作是什么关系？
 
@@ -59,7 +59,7 @@ if __name__ == "__main__":
     print("child inherits tighter parent: %.2fs" % child.remaining())
 ```
 
-**追问**：1) 为什么不用「剩余毫秒数」层层传递？相对时长每层都要自己减去已耗时间，一旦有人忘记就放大预算；绝对时间点天然合并，min 即语义，没有可忘的步骤。2) 传播的完整模型？入口用 monotonic 时钟算绝对 deadline,每层 deadline=min(传入， 自身预算);重试循环每次检查剩余时间，预算耗尽即失败，总预算恒定。3) 与框架的对接？asyncio.wait_for 是相对超时，内部换算 loop.time();HTTP 层是 request deadline header;gRPC 的 deadline propagation 同构。4) 生产陷阱？每层都「新起一个 30s 超时」，链路总耗时无界；中间层吞掉 deadline;重试不检查剩余预算，超时后还在打下游。
+**追问**：1) 为什么不用「剩余毫秒数」层层传递？相对时长每层都要自己减去已耗时间，一旦有人忘记就放大预算；绝对时间点天然合并，min 即语义，没有可忘的步骤。2) 传播的完整模型？入口用 monotonic 时钟算绝对 deadline,每层 deadline=min(传入，自身预算);重试循环每次检查剩余时间，预算耗尽即失败，总预算恒定。3) 与框架的对接？asyncio.wait_for 是相对超时，内部换算 loop.time();HTTP 层是 request deadline header;gRPC 的 deadline propagation 同构。4) 生产陷阱？每层都「新起一个 30s 超时」，链路总耗时无界；中间层吞掉 deadline;重试不检查剩余预算，超时后还在打下游。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q1015] Redis 安全： ACL 与暴露面收敛
+title: "[Q1015] Redis 安全： ACL 与暴露面收敛"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

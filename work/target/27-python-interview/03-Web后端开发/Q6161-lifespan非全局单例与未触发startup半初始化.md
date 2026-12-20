@@ -1,5 +1,5 @@
 ---
-title: [Q6161] lifespan 非全局单例与未触发 startup 的半初始化
+title: "[Q6161] lifespan 非全局单例与未触发 startup 的半初始化"
 date: 2026-11-23
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

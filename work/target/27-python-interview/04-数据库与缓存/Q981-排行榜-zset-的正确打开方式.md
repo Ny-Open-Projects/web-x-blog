@@ -1,5 +1,5 @@
 ---
-title: [Q981] 排行榜： zset 的正确打开方式
+title: "[Q981] 排行榜： zset 的正确打开方式"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

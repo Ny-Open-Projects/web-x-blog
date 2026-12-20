@@ -1,5 +1,5 @@
 ---
-title: [Q7643] 思考 token 吃掉 max_tokens 导致静默空输出的复盘
+title: "[Q7643] 思考 token 吃掉 max_tokens 导致静默空输出的复盘"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

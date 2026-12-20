@@ -1,5 +1,5 @@
 ---
-title: [Q1269] typing.Self:链式 API 的返回类型怎么标
+title: "[Q1269] typing.Self:链式 API 的返回类型怎么标"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

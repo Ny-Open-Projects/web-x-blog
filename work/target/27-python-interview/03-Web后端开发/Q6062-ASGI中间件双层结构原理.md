@@ -1,5 +1,5 @@
 ---
-title: [Q6062] ASGI 中间件双层结构：框架中间件与原生 ASGI 中间件
+title: "[Q6062] ASGI 中间件双层结构：框架中间件与原生 ASGI 中间件"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

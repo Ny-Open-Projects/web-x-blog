@@ -1,5 +1,5 @@
 ---
-title: [Q2879] weakref.finalize 的清理链：对象消亡触发的级联释放
+title: "[Q2879] weakref.finalize 的清理链：对象消亡触发的级联释放"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

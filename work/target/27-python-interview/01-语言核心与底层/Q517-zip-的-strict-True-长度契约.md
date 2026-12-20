@@ -1,5 +1,5 @@
 ---
-title: [Q517] zip 的 strict=True:长度契约
+title: "[Q517] zip 的 strict=True:长度契约"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

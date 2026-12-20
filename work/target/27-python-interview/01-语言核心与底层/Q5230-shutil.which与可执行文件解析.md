@@ -1,5 +1,5 @@
 ---
-title: [Q5230] shutil.which 与可执行文件解析：PATH 语义与诊断
+title: "[Q5230] shutil.which 与可执行文件解析：PATH 语义与诊断"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -54,7 +54,7 @@ print("[5] 排障价值: which 拿到的解释器路径 != 正在跑的解释器
 print("    sys.executable vs which('python3') 可能不同, 部署前先对齐")
 ```
 
-**追问一**：为什么 POSIX 的 PATH 默认不包含当前目录？ 安全设计：若 PATH 含 `.`，攻击者把恶意脚本命名为 `ls` 放进可写目录，用户在该目录执行 `ls` 就会命中恶意版本（劫持常见命令）。Linux 发行版默认 PATH 无 `.`，历史上一些 Unix 把 `.` 放在 PATH 末尾也被逐步移除。Python 侧同理：`sys.path` 脚本目录优先但**不含任意 CWD**（交互环境才补 `''`），import 遮蔽（Q2378）本质是同一类「名字就近解析」的风险。工程纪律：可执行与可导入都走显式路径/显式包名，不做隐式就近。
+**追问一**：为什么 POSIX 的 PATH 默认不包含当前目录？安全设计：若 PATH 含 `.`，攻击者把恶意脚本命名为 `ls` 放进可写目录，用户在该目录执行 `ls` 就会命中恶意版本（劫持常见命令）。Linux 发行版默认 PATH 无 `.`，历史上一些 Unix 把 `.` 放在 PATH 末尾也被逐步移除。Python 侧同理：`sys.path` 脚本目录优先但**不含任意 CWD**（交互环境才补 `''`），import 遮蔽（Q2378）本质是同一类「名字就近解析」的风险。工程纪律：可执行与可导入都走显式路径/显式包名，不做隐式就近。
 
 **追问二**：cron 里 `which python3` 与交互 shell 结果不同，为什么？怎么根治？ cron 的环境是**精简 PATH**（通常 `/usr/bin:/bin`），venv 里装的解释器、用户级工具全不在列；交互 shell 还有 shell hash(`hash` 缓存查找结果)干扰。根治三板斧：①cron 条目写绝对解释器路径（venv 的 bin/python）；②脚本开头自检 `sys.executable` 与预期前缀一致，不一致直接退出码非 0 报警；③依赖安装也用同一解释器（`sys.executable -m pip`），杜绝「装进 A 跑在 B」。Q7137 的 cron 环境事故、Q7184 的环境污染事故同族。
 

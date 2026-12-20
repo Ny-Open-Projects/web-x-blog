@@ -1,5 +1,5 @@
 ---
-title: [Q5693] 3.12 移除 ssl.match_hostname：自研证书校验的迁移
+title: "[Q5693] 3.12 移除 ssl.match_hostname：自研证书校验的迁移"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -47,7 +47,7 @@ print("[6] 主机名由握手参数决定: server_hostname 同时用于 SNI 与�
 print("[7] IP 直连需要证书含 IP SAN，而非仅 DNS SAN")
 ```
 
-**追问一**：`check_hostname=True` 时 `verify_mode` 能设成 `CERT_OPTIONAL` 吗？ 不能，会抛 `ValueError: Cannot set verify_mode to CERT_OPTIONAL when check_hostname is enabled`。原因是 `CERT_OPTIONAL` 允许「对端没证书也继续」，这与「必须校验主机名」矛盾。要放宽只能先关 `check_hostname`，再改 `verify_mode`，而这个顺序本身就是一种「我知道我在降低安全性」的显式声明。
+**追问一**：`check_hostname=True` 时 `verify_mode` 能设成 `CERT_OPTIONAL` 吗？不能，会抛 `ValueError: Cannot set verify_mode to CERT_OPTIONAL when check_hostname is enabled`。原因是 `CERT_OPTIONAL` 允许「对端没证书也继续」，这与「必须校验主机名」矛盾。要放宽只能先关 `check_hostname`，再改 `verify_mode`，而这个顺序本身就是一种「我知道我在降低安全性」的显式声明。
 
 **追问二**：为什么 IP 直连必须用 IP SAN，不能靠 CN？ RFC 6125 早已弃用 CN 作为主机名来源，现代客户端只看 `subjectAltName`；IP 地址必须以 `iPAddress` 类型出现在 SAN 里，用 DNS 类型的 `10.0.0.5` 字符串不算。内部服务用 IP 访问又想过 TLS，就要在签发时把 IP 加进 SAN（`openssl req -addext "subjectAltName=IP:10.0.0.5"`），否则只能走「域名 + 内部 DNS」。
 

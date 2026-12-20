@@ -1,5 +1,5 @@
 ---
-title: [Q5068] 模块级 __getattr__（PEP 562）与惰性导出
+title: "[Q5068] 模块级 __getattr__（PEP 562）与惰性导出"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

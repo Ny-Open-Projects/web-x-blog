@@ -1,5 +1,5 @@
 ---
-title: [Q6106] 单请求成本拆解与 FinOps
+title: "[Q6106] 单请求成本拆解与 FinOps"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

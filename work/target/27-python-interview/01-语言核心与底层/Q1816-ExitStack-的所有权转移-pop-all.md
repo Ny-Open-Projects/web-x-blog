@@ -1,5 +1,5 @@
 ---
-title: [Q1816] ExitStack 的所有权转移：pop_all 与事务式交接
+title: "[Q1816] ExitStack 的所有权转移：pop_all 与事务式交接"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1816 · ExitStack 的所有权转移：pop_all 与事务式交接
 
-> 难度：★★★★☆ | 标签：ExitStack, 所有权， 事务
+> 难度：★★★★☆ | 标签：ExitStack, 所有权，事务
 
 **问**：Q448 讲了 ExitStack 管动态资源，pop_all 的所有权转移在事务场景怎么用？
 

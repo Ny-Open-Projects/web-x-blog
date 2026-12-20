@@ -1,5 +1,5 @@
 ---
-title: [Q6079] Django 中间件的 async 演进与 sync/async 适配链
+title: "[Q6079] Django 中间件的 async 演进与 sync/async 适配链"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

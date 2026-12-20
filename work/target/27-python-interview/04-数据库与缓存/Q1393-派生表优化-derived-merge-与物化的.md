@@ -1,5 +1,5 @@
 ---
-title: [Q1393] 派生表优化： derived merge 与物化的分界
+title: "[Q1393] 派生表优化： derived merge 与物化的分界"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1393 · 派生表优化： derived merge 与物化的分界
 
-> 难度：★★★☆ | 标签：SQL 调优， 执行计划
+> 难度：★★★☆ | 标签：SQL 调优，执行计划
 
 **问**：FROM 子句里的子查询一定慢吗？优化器怎么处理派生表？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5196] lru_cache 缓存 async 函数：第二次 await 直接 RuntimeError
+title: "[Q5196] lru_cache 缓存 async 函数：第二次 await 直接 RuntimeError"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -84,7 +84,7 @@ asyncio.run(main2())
 
 **追问一**：`asyncio.gather` 里对同一个协程对象传两次会怎样？ `gather(coro, coro)` 会把同一个协程包装进两个 Task，两个 Task 同时驱动同一个协程帧，第二个 await 点就会抛 `RuntimeError: cannot reuse already awaited coroutine` 或产生「协程被并发驱动」的诡异状态。正确写法是传两个**协程调用**（`load(k), load(k)`），或先建 Task 再复用 Task 对象。
 
-**追问二**：用 `lru_cache` 缓存 Task 行不行？ 也不行，但失败形态不同：Task 只能被 await 多次（await 同一个 Task 是合法的，返回同一结果），所以看起来能用；坑在生命周期，Task 绑定创建它的事件循环，跨请求/跨 loop 复用会抛 `got Future attached to a different loop`，而且 Task 上的异常如果无人取走会触发 「Task exception was never retrieved」。跨 loop 的缓存必须缓存**不可变的纯数据**，不能缓存任何带 loop 亲和性的对象。
+**追问二**：用 `lru_cache` 缓存 Task 行不行？也不行，但失败形态不同：Task 只能被 await 多次（await 同一个 Task 是合法的，返回同一结果），所以看起来能用；坑在生命周期，Task 绑定创建它的事件循环，跨请求/跨 loop 复用会抛 `got Future attached to a different loop`，而且 Task 上的异常如果无人取走会触发 「Task exception was never retrieved」。跨 loop 的缓存必须缓存**不可变的纯数据**，不能缓存任何带 loop 亲和性的对象。
 
 ## 背诵要点
 - `lru_cache` 缓存返回值；`async def` 的返回值是协程对象，缓存后二次 await 必炸。

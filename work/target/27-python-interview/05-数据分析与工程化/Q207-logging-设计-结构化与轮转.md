@@ -1,5 +1,5 @@
 ---
-title: [Q207] logging 设计：结构化与轮转
+title: "[Q207] logging 设计：结构化与轮转"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

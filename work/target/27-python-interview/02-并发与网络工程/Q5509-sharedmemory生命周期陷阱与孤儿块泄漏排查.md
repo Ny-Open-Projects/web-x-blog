@@ -1,5 +1,5 @@
 ---
-title: [Q5509] shared_memory 生命周期陷阱与孤儿块泄漏排查
+title: "[Q5509] shared_memory 生命周期陷阱与孤儿块泄漏排查"
 date: 2026-11-18
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q873] 批量 upsert: 冲突时更新
+title: "[Q873] 批量 upsert: 冲突时更新"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

@@ -1,9 +1,10 @@
 ---
-title: [Q6110] SSTI 模板注入原理与防护
+title: "[Q6110] SSTI 模板注入原理与防护"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
 type: 面试题
+disableNunjucks: true
 ---
 
 ### Q6110 · SSTI 模板注入原理与防护

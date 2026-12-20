@@ -1,5 +1,5 @@
 ---
-title: [Q636] WebSocket 握手原理：Sec-WebSocket-Accept 的由来
+title: "[Q636] WebSocket 握手原理：Sec-WebSocket-Accept 的由来"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

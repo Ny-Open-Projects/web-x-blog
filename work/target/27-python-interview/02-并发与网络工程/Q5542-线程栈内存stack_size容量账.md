@@ -1,5 +1,5 @@
 ---
-title: [Q5542] 线程栈内存与 stack_size 容量账
+title: "[Q5542] 线程栈内存与 stack_size 容量账"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5542 · 线程栈内存与 stack_size 容量账
 
-> 难度：★★★☆ | 标签：threading, stack_size, 容量规划， 内存
+> 难度：★★★☆ | 标签：threading, stack_size, 容量规划，内存
 
 **问**：「每线程 8MB 内存」这个说法哪里对哪里错？给一个「千线程转储任务」的服务做内存容量规划，`threading.stack_size` 能省多少、有什么坑？线程数上限到底受什么约束？
 

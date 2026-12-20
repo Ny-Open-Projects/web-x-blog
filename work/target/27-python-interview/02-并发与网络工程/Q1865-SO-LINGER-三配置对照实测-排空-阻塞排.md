@@ -1,5 +1,5 @@
 ---
-title: [Q1865] SO_LINGER 三配置对照实测：排空、阻塞排空与 RST
+title: "[Q1865] SO_LINGER 三配置对照实测：排空、阻塞排空与 RST"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5028] PYTHONUTF8 与文件系统编码：容器里的编码事故
+title: "[Q5028] PYTHONUTF8 与文件系统编码：容器里的编码事故"
 date: 2026-11-20
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

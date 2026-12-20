@@ -1,5 +1,5 @@
 ---
-title: [Q2212] 分页漂移的成因： OFFSET 翻页撞上并发写入
+title: "[Q2212] 分页漂移的成因： OFFSET 翻页撞上并发写入"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -48,7 +48,7 @@ print("keyset 第二页:", p2k, " WHERE id < 锚点, 不受新写入影响")
 ```
 
 **追问**：
-- 排序列不唯一时 keyset 还稳吗？ 不稳，锚点必须带唯一 tie-breaker(如 id),比较写成元组条件，否则同值边界会丢行。
+- 排序列不唯一时 keyset 还稳吗？不稳，锚点必须带唯一 tie-breaker(如 id),比较写成元组条件，否则同值边界会丢行。
 - 深分页下 keyset 还有别的优势吗？ LIMIT OFFSET 越深扫描越多，keyset 的 WHERE 走索引定位，代价与页深无关。
 
 ---

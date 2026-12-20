@@ -1,5 +1,5 @@
 ---
-title: [Q1825] stat:st_mode 位掩码与类型判断
+title: "[Q1825] stat:st_mode 位掩码与类型判断"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1825 · stat:st_mode 位掩码与类型判断
 
-> 难度：★☆☆☆☆ | 标签：stat, 文件系统， 位运算
+> 难度：★☆☆☆☆ | 标签：stat, 文件系统，位运算
 
 **问**：os.path.isdir 之外，stat 模块直接读 st_mode 有什么不可替代的能力？
 

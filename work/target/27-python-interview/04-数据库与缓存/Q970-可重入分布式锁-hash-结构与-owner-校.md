@@ -1,5 +1,5 @@
 ---
-title: [Q970] 可重入分布式锁： hash 结构与 owner 校验
+title: "[Q970] 可重入分布式锁： hash 结构与 owner 校验"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

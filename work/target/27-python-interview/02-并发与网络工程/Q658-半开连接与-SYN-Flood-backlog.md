@@ -1,5 +1,5 @@
 ---
-title: [Q658] 半开连接与 SYN Flood:backlog 之下的攻防
+title: "[Q658] 半开连接与 SYN Flood:backlog 之下的攻防"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -100,7 +100,7 @@ flowchart TD
 
 - SYN Flood 原理：攻击者发大量 SYN 不回最后 ACK，半连接队列占满，正常用户 SYN 被丢、服务不可用。
 - 内核防护：syncookies（把连接状态编码进 SYN-ACK 序号、不占半连接队列，收到合法 ACK 才重建；代价是丢 SACK/窗口缩放等选项协商，是「被攻击时保命」而非常态，Linux 在队列溢出时自动启用）+ 调大 backlog/synack 重试参数；网络层上游清洗/ACL；应用层连接级限流挡慢连接变种。
-- 观测信号：netstat -s 的 「SYNs to LISTEN sockets dropped」 增长、ss -n state syn-recv 计数暴涨；应用层是 accept 速率正常但建连成功率骤降。
+- 观测信号：netstat -s 的 「SYNs to LISTEN sockets dropped」增长、ss -n state syn-recv 计数暴涨；应用层是 accept 速率正常但建连成功率骤降。
 
 ## 复盘追问
 

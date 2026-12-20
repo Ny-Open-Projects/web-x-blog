@@ -1,5 +1,5 @@
 ---
-title: [Q1542] Decimal 上下文：精度与舍入的主人
+title: "[Q1542] Decimal 上下文：精度与舍入的主人"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1542 · Decimal 上下文：精度与舍入的主人
 
-> 难度：★★★★☆ | 标签：decimal, 精度， 上下文
+> 难度：★★★★☆ | 标签：decimal, 精度，上下文
 
 **问**：Decimal("1") + Decimal("1.0") 的精度谁说了算？为什么同样的除法在不同线程结果可能不同？
 

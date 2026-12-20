@@ -1,5 +1,5 @@
 ---
-title: [Q7738] rerank 只吃前 512 token：长 chunk 的后半段等于没参与排序
+title: "[Q7738] rerank 只吃前 512 token：长 chunk 的后半段等于没参与排序"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

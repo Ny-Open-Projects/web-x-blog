@@ -1,5 +1,5 @@
 ---
-title: [Q5694] Server.wait_closed 在 3.12 变成等所有连接断开
+title: "[Q5694] Server.wait_closed 在 3.12 变成等所有连接断开"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -67,9 +67,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`server.close()` 之后新连接会怎样？ 监听 socket 关闭，内核拒绝新连接（客户端看到 `ConnectionRefused` 或 SYN 超时）。已经完成三次握手、还在 accept 队列里的连接也会被丢弃。所以「先 close 再等」会有一小段「客户端以为连上了、实际被重置」的窗口；严格的优雅停机要在 close 前先把实例从负载均衡摘除（K8s 的 readiness 探针失败 + preStop 延迟），让流量先停。
+**追问一**：`server.close()` 之后新连接会怎样？监听 socket 关闭，内核拒绝新连接（客户端看到 `ConnectionRefused` 或 SYN 超时）。已经完成三次握手、还在 accept 队列里的连接也会被丢弃。所以「先 close 再等」会有一小段「客户端以为连上了、实际被重置」的窗口；严格的优雅停机要在 close 前先把实例从负载均衡摘除（K8s 的 readiness 探针失败 + preStop 延迟），让流量先停。
 
-**追问二**：为什么 `wait_closed()` 没有 timeout 参数？ 它的设计定位是「资源释放完成的通知」，不是「连接排空策略」。asyncio 把「何时强制断开」留给应用决定，因为不同协议（HTTP keep-alive、WebSocket、gRPC 流）的「优雅」定义不同。实际工程里几乎总要包一层 `wait_for`，并把「超时后如何取消连接任务」写清楚，否则 3.12 的行为变更会把老代码的隐藏假设直接暴露成线上故障。
+**追问二**：为什么 `wait_closed()` 没有 timeout 参数？它的设计定位是「资源释放完成的通知」，不是「连接排空策略」。asyncio 把「何时强制断开」留给应用决定，因为不同协议（HTTP keep-alive、WebSocket、gRPC 流）的「优雅」定义不同。实际工程里几乎总要包一层 `wait_for`，并把「超时后如何取消连接任务」写清楚，否则 3.12 的行为变更会把老代码的隐藏假设直接暴露成线上故障。
 
 ## 背诵要点
 - `close()` 只停 accept，已有连接继续；3.12 的 `wait_closed()` 会等所有活动连接结束。

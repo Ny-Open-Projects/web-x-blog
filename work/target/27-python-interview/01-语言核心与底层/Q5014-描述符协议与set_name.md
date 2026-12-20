@@ -1,5 +1,5 @@
 ---
-title: [Q5014] 描述符协议深水区：__set_name__ 与优先级链
+title: "[Q5014] 描述符协议深水区：__set_name__ 与优先级链"
 date: 2026-11-19
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5014 · 描述符协议深水区：__set_name__ 与优先级链
 
-> 难度：★★★ | 标签：描述符， 元编程
+> 难度：★★★ | 标签：描述符，元编程
 
 **问**：`__set_name__` 在什么时机被调用、解决什么问题？data descriptor(定义 `__set__`/`__delete__`)与 non-data descriptor(只有 `__get__`)在属性查找优先级上差在哪，为什么 `cached_property` 并发下会出问题？
 

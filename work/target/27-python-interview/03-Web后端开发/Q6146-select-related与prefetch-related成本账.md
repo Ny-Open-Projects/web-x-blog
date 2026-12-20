@@ -1,5 +1,5 @@
 ---
-title: [Q6146] select_related 与 prefetch_related 成本账（N+1 治理）
+title: "[Q6146] select_related 与 prefetch_related 成本账（N+1 治理）"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

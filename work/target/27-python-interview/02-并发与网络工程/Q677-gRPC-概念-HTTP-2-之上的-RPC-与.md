@@ -1,5 +1,5 @@
 ---
-title: [Q677] gRPC 概念：HTTP/2 之上的 RPC 与 stub
+title: "[Q677] gRPC 概念：HTTP/2 之上的 RPC 与 stub"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

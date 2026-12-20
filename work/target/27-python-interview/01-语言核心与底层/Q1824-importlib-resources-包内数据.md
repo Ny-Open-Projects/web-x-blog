@@ -1,5 +1,5 @@
 ---
-title: [Q1824] importlib.resources:包内数据文件的规范访问
+title: "[Q1824] importlib.resources:包内数据文件的规范访问"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1824 · importlib.resources:包内数据文件的规范访问
 
-> 难度：★★★☆☆ | 标签：importlib.resources, 数据文件， 打包
+> 难度：★★★☆☆ | 标签：importlib.resources, 数据文件，打包
 
 **问**：包里带了模板与配置数据，为什么 open("pkg/data.txt") 是错的，规范姿势是什么？
 

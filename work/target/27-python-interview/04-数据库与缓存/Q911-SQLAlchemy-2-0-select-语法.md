@@ -1,5 +1,5 @@
 ---
-title: [Q911] SQLAlchemy 2.0 select 语法入门
+title: "[Q911] SQLAlchemy 2.0 select 语法入门"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

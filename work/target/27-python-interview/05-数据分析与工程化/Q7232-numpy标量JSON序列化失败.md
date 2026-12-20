@@ -1,5 +1,5 @@
 ---
-title: [Q7232] json.dumps 遇到 numpy 标量：TypeError 与 default=str 的两种坏解
+title: "[Q7232] json.dumps 遇到 numpy 标量：TypeError 与 default=str 的两种坏解"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

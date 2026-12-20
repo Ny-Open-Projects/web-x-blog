@@ -1,5 +1,5 @@
 ---
-title: [Q807] DRF 测试：APIRequestFactory 与 force_authenticate
+title: "[Q807] DRF 测试：APIRequestFactory 与 force_authenticate"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

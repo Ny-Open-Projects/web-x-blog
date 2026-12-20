@@ -1,5 +1,5 @@
 ---
-title: [Q6617] redis-py 5 到 6 的演进与迁移破坏点
+title: "[Q6617] redis-py 5 到 6 的演进与迁移破坏点"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

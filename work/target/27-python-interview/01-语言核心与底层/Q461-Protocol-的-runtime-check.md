@@ -1,5 +1,5 @@
 ---
-title: [Q461] Protocol 的 runtime_checkable 边界
+title: "[Q461] Protocol 的 runtime_checkable 边界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

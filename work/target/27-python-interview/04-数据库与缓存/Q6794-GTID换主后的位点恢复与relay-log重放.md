@@ -1,5 +1,5 @@
 ---
-title: [Q6794] GTID 换主后的位点恢复：relay log 重放如何做到不丢不重
+title: "[Q6794] GTID 换主后的位点恢复：relay log 重放如何做到不丢不重"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -79,7 +79,7 @@ assert len(LOST) == 2 and len(C.rows) == 108
 print("    → 实测 不丢的前提是选集合最全的节点 + 追平, 不是'看起来延迟小'")
 ```
 
-**追问一**：GTID 模式下为什么 `sql_slave_skip_counter` 用不了？要跳过一条坏事务怎么办？ 位点复制里「跳过 N 个事件」有明确含义；GTID 复制里事务是原子的集合元素，跳事件会让 GTID 集合出现空洞，后续 `auto_position` 计算的差集永远补不上。正确做法是**注入空事务**：`SET GTID_NEXT='uuid:n'; BEGIN; COMMIT; SET GTID_NEXT='AUTOMATIC';`，把这个 GTID 标记为「已执行但无副作用」，集合连续了，但**数据与主库永久不一致**。所以它只适用于「这条事务在本库确实无意义」（比如只改了一个本库不存在的表），跳过写事务必须配合对账与补数，不能当成常规运维手段。
+**追问一**：GTID 模式下为什么 `sql_slave_skip_counter` 用不了？要跳过一条坏事务怎么办？位点复制里「跳过 N 个事件」有明确含义；GTID 复制里事务是原子的集合元素，跳事件会让 GTID 集合出现空洞，后续 `auto_position` 计算的差集永远补不上。正确做法是**注入空事务**：`SET GTID_NEXT='uuid:n'; BEGIN; COMMIT; SET GTID_NEXT='AUTOMATIC';`，把这个 GTID 标记为「已执行但无副作用」，集合连续了，但**数据与主库永久不一致**。所以它只适用于「这条事务在本库确实无意义」（比如只改了一个本库不存在的表），跳过写事务必须配合对账与补数，不能当成常规运维手段。
 
 **追问二**：`RESET MASTER` 在切换时为什么危险？什么时候必须做？ `RESET MASTER` 会清空本机 binlog 并把 `gtid_executed` 重置为空（除非先设 `gtid_purged`），如果在一台还有业务写入的节点上执行，等于把「我已经执行过哪些事务」的记忆抹掉，从库挂上来会重复拉取、重复应用或直接报 GTID 缺口。它只应出现在「把副本提升为主库、且已经用 `SET GLOBAL gtid_purged` 把执行集合写回」的受控步骤里，且执行前必须确认该节点不再作为任何人的从库。更稳的做法是压根不用 `RESET MASTER`，用 `gtid_purged` + 新的 server_uuid 规划好 binlog 起点。
 

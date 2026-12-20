@@ -1,5 +1,5 @@
 ---
-title: [Q1026] shift/diff/pct_change 算同比环比
+title: "[Q1026] shift/diff/pct_change 算同比环比"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -45,7 +45,7 @@ else:
 
 **追问**：
 - 追问 1:为什么同比前必须 reindex? shift 按位置移动，缺一期时 shift(12) 拿到的是第 11 期前的值，同口径比较就错了。
-- 追问 2:基期为 0 或负数怎么办？ 环比无意义，改算差值 diff,或声明为 NaN 而不是 inf。
+- 追问 2:基期为 0 或负数怎么办？环比无意义，改算差值 diff,或声明为 NaN 而不是 inf。
 
 ## 背诵要点
 

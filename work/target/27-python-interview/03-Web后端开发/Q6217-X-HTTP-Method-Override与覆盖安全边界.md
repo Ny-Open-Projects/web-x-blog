@@ -1,5 +1,5 @@
 ---
-title: [Q6217] X-HTTP-Method-Override：HTML 表单语义缺口、覆盖规则与安全边界
+title: "[Q6217] X-HTTP-Method-Override：HTML 表单语义缺口、覆盖规则与安全边界"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -46,7 +46,7 @@ print("[2] 权限/限流/审计按 logic method, wire method 单独记录")
 
 **追问一**：为什么「GET 被覆盖成 DELETE」是缓存与爬虫的双重灾难？ GET 在 HTTP 语义里是**安全方法**：缓存器会缓存其响应（携带 `Cache-Control` 时）、预取器（浏览器预加载、爬虫、监控探针）会主动触发 GET。如果一条「伪装成 GET 的 DELETE」在网络里传播：响应可能被缓存并回放给其他用户（删除操作的响应被当成资源缓存）；任何按 GET 语义探测 URL 的组件（爬虫、链接检查器、健康巡检）都会「无意间」执行删除。这就是「覆盖只允许 POST→写方法」单向通道的根本原因：POST 不会被缓存与预取，伪 POST 的风险半径可控。
 
-**追问二**：REST 纯粹主义者反对 override 的理由成立吗？ 成立一半。反对理由：wire 层语义与 logic 层分裂，中间件/缓存/监控都按 wire 工作，语义透明性受损；HTTP 方法是协议级契约，用头改写等于私有方言，跨团队集成成本高。支持理由：浏览器表单的现实约束下，override 是最低成本的 REST 实践通道，语义收益（正确的方法粒度）大于双义成本。工程裁决：**能直接用真实方法就不用 override**（移动端、服务间调用直接 PUT/DELETE），override 只服务于「必须用 HTML 表单」的历史场景；新系统前端直接走 fetch/XHR 发真实方法，不需要它。
+**追问二**：REST 纯粹主义者反对 override 的理由成立吗？成立一半。反对理由：wire 层语义与 logic 层分裂，中间件/缓存/监控都按 wire 工作，语义透明性受损；HTTP 方法是协议级契约，用头改写等于私有方言，跨团队集成成本高。支持理由：浏览器表单的现实约束下，override 是最低成本的 REST 实践通道，语义收益（正确的方法粒度）大于双义成本。工程裁决：**能直接用真实方法就不用 override**（移动端、服务间调用直接 PUT/DELETE），override 只服务于「必须用 HTML 表单」的历史场景；新系统前端直接走 fetch/XHR 发真实方法，不需要它。
 
 ## 背诵要点
 - HTML 表单只有 GET/POST：Method Override（头 X-HTTP-Method-Override 或 _method）是补丁，仅 POST 可承载，目标白名单 PUT/PATCH/DELETE。

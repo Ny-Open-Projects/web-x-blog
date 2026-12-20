@@ -1,5 +1,5 @@
 ---
-title: [Q6731] Session 身份图：get() 命中缓存，旁路 UPDATE 之后还在读旧值
+title: "[Q6731] Session 身份图：get() 命中缓存，旁路 UPDATE 之后还在读旧值"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

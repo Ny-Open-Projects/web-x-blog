@@ -1,5 +1,5 @@
 ---
-title: [Q5506] run_in_executor 与线程池饱和时的背压设计
+title: "[Q5506] run_in_executor 与线程池饱和时的背压设计"
 date: 2026-11-18
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5506 · run_in_executor 与线程池饱和时的背压设计
 
-> 难度：★★★ | 标签：线程池， 背压， run_in_executor
+> 难度：★★★ | 标签：线程池，背压， run_in_executor
 
 **问**：async 服务里同步 SDK 全走 `run_in_executor`，线程池打满后系统是什么行为？为什么默认是「无限排队」这种危险模式？背压要加在哪一层，信号量、有界队列还是上游限流？怎么选池大小和排队上限？
 

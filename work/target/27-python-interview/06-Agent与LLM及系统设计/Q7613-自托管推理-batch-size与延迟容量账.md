@@ -1,5 +1,5 @@
 ---
-title: [Q7613] 自托管 GPU 推理 batch size 与延迟/吞吐的容量账
+title: "[Q7613] 自托管 GPU 推理 batch size 与延迟/吞吐的容量账"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

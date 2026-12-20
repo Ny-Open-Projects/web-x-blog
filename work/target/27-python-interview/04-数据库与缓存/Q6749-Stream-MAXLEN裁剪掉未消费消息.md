@@ -1,5 +1,5 @@
 ---
-title: [Q6749] Stream 的 MAXLEN ~ 把没消费的消息裁了，PEL 里只剩一个空壳 id
+title: "[Q6749] Stream 的 MAXLEN ~ 把没消费的消息裁了，PEL 里只剩一个空壳 id"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

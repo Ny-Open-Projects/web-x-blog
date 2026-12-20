@@ -1,5 +1,5 @@
 ---
-title: [Q5759] StreamReader 的 limit 不是内存保护：超限异常后的缓冲状态与帧长上限
+title: "[Q5759] StreamReader 的 limit 不是内存保护：超限异常后的缓冲状态与帧长上限"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -81,7 +81,7 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：为什么 asyncio 的流不做读背压，而写方向有 `drain`？ 写方向有明确的「应用产生数据」的入口：`write()` 把数据放进 transport 缓冲，`drain()` 在超过 high water 时挂起协程，形成背压。读方向的入口是内核：transport 收到 `data_received` 就必须尽快把内核缓冲搬走，否则内核窗口关闭、对端阻塞；标准库的 `StreamReaderProtocol` 选择「先收进用户态缓冲」，把「是否暂停」交给应用，但 `StreamReader` 没有暴露自动暂停策略，于是缓冲区成了无界队列。要背压只能自己拿 transport 调 `pause_reading()`/`resume_reading()`，或者用 `Protocol` 自己实现水位。结论：`limit` 是「解析安全阀」，不是「内存安全阀」，两者要分开设计。
+**追问一**：为什么 asyncio 的流不做读背压，而写方向有 `drain`？写方向有明确的「应用产生数据」的入口：`write()` 把数据放进 transport 缓冲，`drain()` 在超过 high water 时挂起协程，形成背压。读方向的入口是内核：transport 收到 `data_received` 就必须尽快把内核缓冲搬走，否则内核窗口关闭、对端阻塞；标准库的 `StreamReaderProtocol` 选择「先收进用户态缓冲」，把「是否暂停」交给应用，但 `StreamReader` 没有暴露自动暂停策略，于是缓冲区成了无界队列。要背压只能自己拿 transport 调 `pause_reading()`/`resume_reading()`，或者用 `Protocol` 自己实现水位。结论：`limit` 是「解析安全阀」，不是「内存安全阀」，两者要分开设计。
 
 **追问二**：`LimitOverrunError.consumed` 的确切含义是什么？为什么不能直接 `readline()` 重试？ `consumed` 是「为了找分隔符，在缓冲区里已经扫描过的字节数」：如果分隔符在 limit 之外，扫描到 limit 就停下，此时 `consumed` 通常等于当前缓冲区长度（可能略小于，取决于实现的分块）；它告诉你「这 `consumed` 个字节属于当前这个超长帧」，可以先 `readexactly(consumed)` 取走，再继续找下一个分隔符。直接 `readline()` 重试没有意义：缓冲区还是那堆没有分隔符的数据，会再次超限；必须先消费或丢弃一段。另一个细节是 `readuntil` 在超限时**不会**把数据从缓冲里移除（它只是搜索失败），所以「异常后缓冲为空」的假设是错的，重连丢数据正是踩了这个假设。
 

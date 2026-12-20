@@ -1,5 +1,5 @@
 ---
-title: [Q5006] PyPy/Jython 语义差异常考点：GIL、GC 与 str 互操作
+title: "[Q5006] PyPy/Jython 语义差异常考点：GIL、GC 与 str 互操作"
 date: 2026-11-18
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

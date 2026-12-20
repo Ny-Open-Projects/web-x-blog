@@ -1,5 +1,5 @@
 ---
-title: [Q6767] 集群加了副本读更慢还读旧值：Cluster 副本读 READONLY 的语义与一致性
+title: "[Q6767] 集群加了副本读更慢还读旧值：Cluster 副本读 READONLY 的语义与一致性"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

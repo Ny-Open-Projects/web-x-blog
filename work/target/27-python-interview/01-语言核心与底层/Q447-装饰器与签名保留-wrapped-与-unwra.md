@@ -1,5 +1,5 @@
 ---
-title: [Q447] 装饰器与签名保留：__wrapped__ 与 unwrap
+title: "[Q447] 装饰器与签名保留：__wrapped__ 与 unwrap"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

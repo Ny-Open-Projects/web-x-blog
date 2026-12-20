@@ -1,5 +1,5 @@
 ---
-title: [Q426] dict 紧凑布局与哈希碰撞：CPython 的表结构
+title: "[Q426] dict 紧凑布局与哈希碰撞：CPython 的表结构"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q426 · dict 紧凑布局与哈希碰撞：CPython 的表结构
 
-> 难度：★★★★★ | 标签：dict, 哈希， 内存
+> 难度：★★★★★ | 标签：dict, 哈希，内存
 
 **问**：CPython dict 的「compact」布局指什么？为什么 `list(d)` 的顺序和插入序一致而「理论哈希表」不该有顺序？哈希碰撞时开放寻址怎么工作？`sys.getsizeof` 为什么不能反映真实内存？
 

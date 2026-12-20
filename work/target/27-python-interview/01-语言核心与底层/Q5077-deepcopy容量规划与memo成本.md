@@ -1,5 +1,5 @@
 ---
-title: [Q5077] deepcopy 的 memo 容量与拷贝策略容量规划
+title: "[Q5077] deepcopy 的 memo 容量与拷贝策略容量规划"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q1587] Task 收尾纪律：done callback 与异常回收
+title: "[Q1587] Task 收尾纪律：done callback 与异常回收"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -10,7 +10,7 @@ type: 面试题
 
 > 难度：★★★☆ | 标签：asyncio, Task, 异常
 
-**问**：「Task exception was never retrieved」 这个警告什么时候出现？怎么系统地避免？
+**问**：「Task exception was never retrieved」这个警告什么时候出现？怎么系统地避免？
 
 **答**：Task 的异常不会自己冒出来：没人调用 result() 或 exception(),任务对象销毁时循环就通过 exception_handler 上报这条警告。系统的收尾纪律三件事：持引用，创建后的 Task 放进集合，防止被 GC 静默吞掉；done callback，add_done_callback 是统一收尾入口，在里面取 result 或 exception,异常在这里被「领走」就不会成为孤儿；exception_handler 兜底，set_exception_handler 抓漏网的孤儿，接日志与告警。反面模式：create_task 后既不存引用也不挂回调，成功时无所谓，失败时异常无声消失，线上表现就是「任务莫名没跑」。
 

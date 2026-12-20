@@ -1,5 +1,5 @@
 ---
-title: [Q498] Signature.bind 与动态调用
+title: "[Q498] Signature.bind 与动态调用"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

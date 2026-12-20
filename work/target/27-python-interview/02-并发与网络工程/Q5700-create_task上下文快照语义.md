@@ -1,5 +1,5 @@
 ---
-title: [Q5700] create_task 的 contextvars 是创建时快照，不是执行时读取
+title: "[Q5700] create_task 的 contextvars 是创建时快照，不是执行时读取"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -64,7 +64,7 @@ asyncio.run(main())
 
 **追问一**：为什么 `ContextVar` 不用 `threading.local`？ `threading.local` 按线程隔离，一个线程里跑多个协程会互相覆盖；`ContextVar` 按「上下文」隔离，`asyncio` 给每个 Task 一份 Context，才能在单线程内正确区分并发请求。这也是为什么 `ContextVar` 的 `set()` 返回 `Token`，可以 `reset(token)` 精确回滚，中间件常靠这个在 `finally` 里恢复现场。
 
-**追问二**：`copy_context()` 之后在子线程 `run`，父线程能改吗？ 不能，复制之后是两个独立 Context，互不影响；这也意味着「在子线程里 set，父线程看不到」。如果确实要跨线程回传，用 `queue.Queue`/`Future`/`loop.call_soon_threadsafe`。另外同一个 Context 对象不允许被两个线程同时 `run`，会抛 `RuntimeError`，需要每个线程各自 `copy_context()`。
+**追问二**：`copy_context()` 之后在子线程 `run`，父线程能改吗？不能，复制之后是两个独立 Context，互不影响；这也意味着「在子线程里 set，父线程看不到」。如果确实要跨线程回传，用 `queue.Queue`/`Future`/`loop.call_soon_threadsafe`。另外同一个 Context 对象不允许被两个线程同时 `run`，会抛 `RuntimeError`，需要每个线程各自 `copy_context()`。
 
 ## 背诵要点
 - Task 在 `create_task` 时复制上下文快照；创建后再 `set()` 不影响该 Task。

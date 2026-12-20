@@ -1,5 +1,5 @@
 ---
-title: [Q1273] dataclass 的 slots=True 与 kw_only:3.10 的进化
+title: "[Q1273] dataclass 的 slots=True 与 kw_only:3.10 的进化"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

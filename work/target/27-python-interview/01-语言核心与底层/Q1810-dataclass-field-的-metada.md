@@ -1,5 +1,5 @@
 ---
-title: [Q1810] dataclass field 的 metadata:让序列化映射随字段走
+title: "[Q1810] dataclass field 的 metadata:让序列化映射随字段走"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

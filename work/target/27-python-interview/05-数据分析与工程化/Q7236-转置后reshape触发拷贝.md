@@ -1,5 +1,5 @@
 ---
-title: [Q7236] 转置之后 reshape：拿到的是副本，改了半天原数组没变
+title: "[Q7236] 转置之后 reshape：拿到的是副本，改了半天原数组没变"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

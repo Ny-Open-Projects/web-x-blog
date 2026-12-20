@@ -1,5 +1,5 @@
 ---
-title: [Q1096] uv lock 与可复现构建
+title: "[Q1096] uv lock 与可复现构建"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -44,7 +44,7 @@ if __name__ == "__main__":
 
 **追问**：
 - 追问 1:lock 和 constraints 文件的区别？ lock 是全量精确解，constraints 只约束上限，前者用于可复现安装，后者用于兼容性护栏。
-- 追问 2:锁文件冲突怎么解？ 谁升级谁负责重新 resolve,lock 的 diff 必须与版本变更 PR 一一对应。
+- 追问 2:锁文件冲突怎么解？谁升级谁负责重新 resolve,lock 的 diff 必须与版本变更 PR 一一对应。
 
 ## 背诵要点
 

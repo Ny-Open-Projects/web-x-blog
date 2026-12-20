@@ -1,5 +1,5 @@
 ---
-title: [Q827] CORS 误配清单与安全细节
+title: "[Q827] CORS 误配清单与安全细节"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

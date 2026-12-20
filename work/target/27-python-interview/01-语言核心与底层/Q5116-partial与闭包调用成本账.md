@@ -1,5 +1,5 @@
 ---
-title: [Q5116] partial、闭包与 lambda 调用成本账
+title: "[Q5116] partial、闭包与 lambda 调用成本账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5116 · partial、闭包与 lambda 调用成本账
 
-> 难度：★★★★☆ | 标签：成本工程， 函数对象， 参数绑定
+> 难度：★★★★☆ | 标签：成本工程，函数对象，参数绑定
 
 **问**：回调注册处常见三种写法：`functools.partial(func, x=1)`、闭包 `def f(): return func(x=1)`、`lambda: func(x=1)`。它们在调用成本、可读性、调试友好度上的真实差异是什么？热路径里该选哪个？
 

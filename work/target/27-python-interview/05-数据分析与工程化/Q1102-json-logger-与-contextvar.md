@@ -1,5 +1,5 @@
 ---
-title: [Q1102] json logger 与 contextvars 上下文注入
+title: "[Q1102] json logger 与 contextvars 上下文注入"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -74,7 +74,7 @@ if __name__ == "__main__":
 ```
 
 **追问**：
-- 追问 1:contextvar 忘了 set 会怎样？ 拿 default 值，日志可查但缺 trace,建议入口中间件强制 set,配合默认值兜底。
+- 追问 1:contextvar 忘了 set 会怎样？拿 default 值，日志可查但缺 trace,建议入口中间件强制 set,配合默认值兜底。
 - 追问 2:第三方库的日志没上下文怎么办？ contextvars 是进程内全局生效的，第三方库走同一 root logger 就会带上下文。
 
 ## 背诵要点

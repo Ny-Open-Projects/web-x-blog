@@ -1,5 +1,5 @@
 ---
-title: [Q2069] sys.intern 与对象驻留控制
+title: "[Q2069] sys.intern 与对象驻留控制"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2069 · sys.intern 与对象驻留控制
 
-> 难度：★★★☆☆ | 标签：intern, 对象池， 内存
+> 难度：★★★☆☆ | 标签：intern, 对象池，内存
 
 **问**：小整数有缓存、短字符串会自动驻留(Q006),那手动控制驻留怎么做？什么时候值得做？
 

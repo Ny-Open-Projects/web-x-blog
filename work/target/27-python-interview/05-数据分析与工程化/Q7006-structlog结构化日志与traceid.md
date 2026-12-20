@@ -1,5 +1,5 @@
 ---
-title: [Q7006] 结构化日志：structlog 上下文绑定与 trace_id 贯穿
+title: "[Q7006] 结构化日志：structlog 上下文绑定与 trace_id 贯穿"
 date: 2026-11-18
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q7006 · 结构化日志：structlog 上下文绑定与 trace_id 贯穿
 
-> 难度：★★★ | 标签：日志， 可观测性， structlog
+> 难度：★★★ | 标签：日志，可观测性， structlog
 
 **问**：微服务排障要在五六个服务的日志里人工串 trace_id，还经常串不上。用 structlog 做结构化日志，上下文（trace_id/user_id）怎么做到贯穿异步任务和线程池而不串号？和 logging 原生方案比，工程收益在哪？
 

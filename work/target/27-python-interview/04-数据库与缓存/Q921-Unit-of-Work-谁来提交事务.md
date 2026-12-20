@@ -1,5 +1,5 @@
 ---
-title: [Q921] Unit of Work: 谁来提交事务
+title: "[Q921] Unit of Work: 谁来提交事务"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q921 · Unit of Work: 谁来提交事务
 
-> 难度：★★★★ | 标签：架构， 事务
+> 难度：★★★★ | 标签：架构，事务
 
 **问**：UnitOfWork 模式解决什么问题？和「每个方法自己 commit」比好在哪？
 

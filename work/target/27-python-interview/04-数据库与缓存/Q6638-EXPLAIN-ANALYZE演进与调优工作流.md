@@ -1,5 +1,5 @@
 ---
-title: [Q6638] EXPLAIN ANALYZE 演进与 Python 调优工作流
+title: "[Q6638] EXPLAIN ANALYZE 演进与 Python 调优工作流"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

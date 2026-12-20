@@ -1,5 +1,5 @@
 ---
-title: [Q2123] 子进程 stdout 流式读取：逐行消费不假流
+title: "[Q2123] 子进程 stdout 流式读取：逐行消费不假流"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2123 · 子进程 stdout 流式读取：逐行消费不假流
 
-> 难度：★★★ | 标签：subprocess, 流式读取， 管道
+> 难度：★★★ | 标签：subprocess, 流式读取，管道
 
 **问**：怎么实时读取一个长任务的 stdout,而不是等它跑完一次性拿到？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q7195] tox 与 nox 的环境矩阵选型与陷阱
+title: "[Q7195] tox 与 nox 的环境矩阵选型与陷阱"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

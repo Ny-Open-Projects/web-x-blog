@@ -1,5 +1,5 @@
 ---
-title: [Q6682] 空闲连接超时被掐断与 TCP keepalive 心跳账
+title: "[Q6682] 空闲连接超时被掐断与 TCP keepalive 心跳账"
 date: 2026-11-21
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

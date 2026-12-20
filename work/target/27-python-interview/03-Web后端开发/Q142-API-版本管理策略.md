@@ -1,5 +1,5 @@
 ---
-title: [Q142] API 版本管理策略
+title: "[Q142] API 版本管理策略"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q142 · API 版本管理策略
 
-> 难度：★★☆ | 标签：API 设计， 版本
+> 难度：★★☆ | 标签：API 设计，版本
 
 **问**：API 为什么要版本化？URL 版本和 Header 版本各有什么优劣？
 

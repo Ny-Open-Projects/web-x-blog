@@ -1,5 +1,5 @@
 ---
-title: [Q7826] 工具调用参数的 JSON 序列化边界：datetime、set、Decimal 与 fail-fast
+title: "[Q7826] 工具调用参数的 JSON 序列化边界：datetime、set、Decimal 与 fail-fast"
 date: 2026-11-25
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -75,7 +75,7 @@ print("    → 实测 工具参数序列化边界: datetime→ISO / set→sorted
 
 **追问一**：为什么 set 必须排序，「迭代顺序不定」在跨进程下具体怎么发生？ Python 的 str/int 哈希默认启用随机化（PYTHONHASHSEED 每进程不同，Q5065），set 的迭代顺序取决于哈希值与内部槽位，同一份数据在两个进程里迭代顺序可以不同。后果链：序列化 JSON 字节不同 → 幂等键/缓存键不同（同一次业务动作的两次调用算出两个键 → 防重放失效，Q7822 键稳定性被破坏）→ 审计比对「参数是否一致」误判。修复就是 sorted(list)（或对 dict 用 `sort_keys=True`）。同理注意：dict 的键顺序在 3.7+ 是插入序（确定），但「同参数不同构造顺序」仍会产生不同 JSON，缓存键场景配 `sort_keys=True` 才完全确定。确定性序列化的判定标准：**同一逻辑参数，任意进程任意时刻序列化结果逐字节相等**。
 
-**追问二**：schema 层怎么系统化防「类型混入参数」，而不是靠 default 兜底？ 三层收紧：① **参数构造层**：工具参数用 TypedDict/dataclass/Pydantic 模型声明（字段级类型），构造时即校验，混入 datetime 在构造点就报错而不是序列化点；② **序列化层**：每个工具注册时声明各字段的序列化器映射（field → ISO/str/sorted），映射外的类型直接 TypeError(fail-fast，本卡主例)；③ **测试层**：每类边界对象一个序列化单测（datetime 带时区/不带时区、Decimal 高精度、set 顺序确定性、负零/NaN，JSON 不支持 NaN 但 Python json.dumps 默认放行 `NaN`（非法 JSON！），要 `allow_nan=False` 强制拒绝，这是第五个边界）。补充一个高频坑：`json.dumps(float('nan'))` 输出字面量 `NaN` 不是合法 JSON(RFC 8259)，严格的下游解析器直接拒，`allow_nan=False` 让它在出口就报错。
+**追问二**：schema 层怎么系统化防「类型混入参数」，而不是靠 default 兜底？三层收紧：① **参数构造层**：工具参数用 TypedDict/dataclass/Pydantic 模型声明（字段级类型），构造时即校验，混入 datetime 在构造点就报错而不是序列化点；② **序列化层**：每个工具注册时声明各字段的序列化器映射（field → ISO/str/sorted），映射外的类型直接 TypeError(fail-fast，本卡主例)；③ **测试层**：每类边界对象一个序列化单测（datetime 带时区/不带时区、Decimal 高精度、set 顺序确定性、负零/NaN，JSON 不支持 NaN 但 Python json.dumps 默认放行 `NaN`（非法 JSON！），要 `allow_nan=False` 强制拒绝，这是第五个边界）。补充一个高频坑：`json.dumps(float('nan'))` 输出字面量 `NaN` 不是合法 JSON(RFC 8259)，严格的下游解析器直接拒，`allow_nan=False` 让它在出口就报错。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5678] 线程池 initializer 失败毒化全池
+title: "[Q5678] 线程池 initializer 失败毒化全池"
 date: 2026-11-23
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

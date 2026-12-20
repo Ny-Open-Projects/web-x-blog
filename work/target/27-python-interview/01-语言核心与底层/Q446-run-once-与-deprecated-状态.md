@@ -1,5 +1,5 @@
 ---
-title: [Q446] run_once 与 deprecated:状态记忆型装饰器
+title: "[Q446] run_once 与 deprecated:状态记忆型装饰器"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

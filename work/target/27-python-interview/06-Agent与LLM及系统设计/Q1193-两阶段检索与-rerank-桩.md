@@ -1,5 +1,5 @@
 ---
-title: [Q1193] 两阶段检索与 rerank 桩
+title: "[Q1193] 两阶段检索与 rerank 桩"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

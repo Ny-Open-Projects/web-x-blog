@@ -1,5 +1,5 @@
 ---
-title: [Q7601] embedding 批量入库吞吐与索引构建容量账
+title: "[Q7601] embedding 批量入库吞吐与索引构建容量账"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

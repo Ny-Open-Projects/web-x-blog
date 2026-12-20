@@ -1,5 +1,5 @@
 ---
-title: [Q6736] DATETIME 存的是墙上时间：容器跑 UTC，DBA 看到差 8 小时
+title: "[Q6736] DATETIME 存的是墙上时间：容器跑 UTC，DBA 看到差 8 小时"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -15,7 +15,7 @@ type: 面试题
 **问**：应用容器是 UTC，代码用 `datetime.now()`（naive）写进 MySQL `DATETIME` 列。DBA 在 CST 的客户端里看到的时间比实际早 8 小时。换成 `TIMESTAMP` 列后，同样的代码又变成「写进去 UTC、读出来按会话时区转」。同一份代码两种列类型结果不同，到底谁在转？
 
 **答**：
-- **结论**：`DATETIME` **不带时区**，MySQL 原样存取你给的「墙上时间」，一个字节都不转换；`TIMESTAMP` 内部存 UTC 秒数，写入时按会话 `time_zone` 转成 UTC，读出时再转回会话时区。Python 的 `datetime.now()` 返回 naive(无 tzinfo)，驱动按字面值发送 ， 容器 UTC 下写进去的就是 UTC 墙上时间，人按 CST 读，差 8 小时。夏令时地区更糟：naive 时间在切换点会重复或凭空消失一小时。
+- **结论**：`DATETIME` **不带时区**，MySQL 原样存取你给的「墙上时间」，一个字节都不转换；`TIMESTAMP` 内部存 UTC 秒数，写入时按会话 `time_zone` 转成 UTC，读出时再转回会话时区。Python 的 `datetime.now()` 返回 naive(无 tzinfo)，驱动按字面值发送 ，容器 UTC 下写进去的就是 UTC 墙上时间，人按 CST 读，差 8 小时。夏令时地区更糟：naive 时间在切换点会重复或凭空消失一小时。
 - **取舍**：全链路 UTC 是主流。`TIMESTAMP` 自带转换、语义明确，但有 2038 上限（4 字节有符号秒），且**同一行不同时区的会话看到不同值**，排障时容易互相怀疑。`DATETIME` 无转换、范围到 9999，但「是不是 UTC」完全靠约定，一旦有人用 `now()` 就前功尽弃。
 - **实战**：① 写入一律 `datetime.now(timezone.utc)`（aware），存 `DATETIME` 前显式 `astimezone(utc).replace(tzinfo=None)`；② 存 `TIMESTAMP` 则在连接初始化执行 `SET time_zone = '+00:00'`，让驱动与库都按 UTC 说话；③ 展示层再转本地时区，库里不存本地时间；④ 测试覆盖「跨日/跨时区/DST 切换」三个边界。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5692] 子进程 returncode 为负：被信号杀死不等于业务失败
+title: "[Q5692] 子进程 returncode 为负：被信号杀死不等于业务失败"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -50,9 +50,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`-9` 与 `137` 该信哪个？ 在 Python 里信 `-9`：`subprocess`/`asyncio.subprocess` 返回的是负信号号；`137` 是 shell(`bash` 的 `$?`)对「128+9」的编码。如果中间隔了 `sh -c`，你拿到的可能是 shell 的退出码而不是真正子进程的，所以**不要用 `shell=True` 包装需要精确判断退出原因的命令**，直接 `exec` 目标程序。
+**追问一**：`-9` 与 `137` 该信哪个？在 Python 里信 `-9`：`subprocess`/`asyncio.subprocess` 返回的是负信号号；`137` 是 shell(`bash` 的 `$?`)对「128+9」的编码。如果中间隔了 `sh -c`，你拿到的可能是 shell 的退出码而不是真正子进程的，所以**不要用 `shell=True` 包装需要精确判断退出原因的命令**，直接 `exec` 目标程序。
 
-**追问二**：怎么判断 OOM 而不是普通崩溃？ 看三点：`returncode == -9`（SIGKILL 才有资格杀 OOM）、cgroup 的 `memory.events` 中 `oom_kill` 计数增长、以及被杀时刻 RSS 接近限额。`-11`（SIGSEGV）是段错误，`-15`（SIGTERM）通常是编排系统在驱逐。监控上应该把「信号终止」单独建指标，因为它意味着「资源/生命周期问题」，与业务异常的重试策略完全不同。
+**追问二**：怎么判断 OOM 而不是普通崩溃？看三点：`returncode == -9`（SIGKILL 才有资格杀 OOM）、cgroup 的 `memory.events` 中 `oom_kill` 计数增长、以及被杀时刻 RSS 接近限额。`-11`（SIGSEGV）是段错误，`-15`（SIGTERM）通常是编排系统在驱逐。监控上应该把「信号终止」单独建指标，因为它意味着「资源/生命周期问题」，与业务异常的重试策略完全不同。
 
 ## 背诵要点
 - `returncode < 0` 表示被信号终止（`-9` 是 SIGKILL），`137` 只是 shell 的 128+9 呈现。

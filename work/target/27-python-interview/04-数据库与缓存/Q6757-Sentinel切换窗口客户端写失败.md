@@ -1,5 +1,5 @@
 ---
-title: [Q6757] 主库宕机后 30 秒：Sentinel 切换窗口里客户端在写谁
+title: "[Q6757] 主库宕机后 30 秒：Sentinel 切换窗口里客户端在写谁"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

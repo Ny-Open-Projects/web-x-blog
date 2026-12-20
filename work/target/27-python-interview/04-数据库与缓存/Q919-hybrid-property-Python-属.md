@@ -1,5 +1,5 @@
 ---
-title: [Q919] hybrid_property: Python 属性与 SQL 表达式两栖
+title: "[Q919] hybrid_property: Python 属性与 SQL 表达式两栖"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

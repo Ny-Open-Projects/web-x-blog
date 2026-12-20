@@ -1,5 +1,5 @@
 ---
-title: [Q1010] 序列化与 value 大小控制
+title: "[Q1010] 序列化与 value 大小控制"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1010 · 序列化与 value 大小控制
 
-> 难度：★★★☆ | 标签：序列化， 性能
+> 难度：★★★☆ | 标签：序列化，性能
 
 **问**：缓存 value 用 JSON 还是二进制？value 多大算大？怎么控制？
 

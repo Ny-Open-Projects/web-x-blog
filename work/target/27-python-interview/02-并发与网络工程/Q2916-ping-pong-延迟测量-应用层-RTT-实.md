@@ -1,5 +1,5 @@
 ---
-title: [Q2916] ping-pong 延迟测量：应用层 RTT 实测方法
+title: "[Q2916] ping-pong 延迟测量：应用层 RTT 实测方法"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

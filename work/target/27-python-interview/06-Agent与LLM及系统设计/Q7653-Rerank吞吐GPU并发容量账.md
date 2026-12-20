@@ -1,5 +1,5 @@
 ---
-title: [Q7653] Rerank 吞吐与 GPU 并发容量账
+title: "[Q7653] Rerank 吞吐与 GPU 并发容量账"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

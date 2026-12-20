@@ -1,5 +1,5 @@
 ---
-title: [Q7611] MCP stdio 子进程与并发会话的容量账
+title: "[Q7611] MCP stdio 子进程与并发会话的容量账"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

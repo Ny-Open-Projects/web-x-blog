@@ -1,5 +1,5 @@
 ---
-title: [Q804] Django ASGI 部署与异步视图
+title: "[Q804] Django ASGI 部署与异步视图"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

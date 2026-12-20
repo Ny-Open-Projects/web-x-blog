@@ -1,5 +1,5 @@
 ---
-title: [Q1257] code 对象深水区：compile、名字表与 code.replace
+title: "[Q1257] code 对象深水区：compile、名字表与 code.replace"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1257 · code 对象深水区：compile、名字表与 code.replace
 
-> 难度：★★★★☆ | 标签：code 对象， 字节码， 动态执行
+> 难度：★★★★☆ | 标签：code 对象，字节码，动态执行
 
 **问**：compile 返回的 code 对象里有哪些「名字表」？code.replace 能安全地改什么？同一个 code 怎么变成新函数？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q2343] bytes 与 str 的比较：两个不相通的世界
+title: "[Q2343] bytes 与 str 的比较：两个不相通的世界"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

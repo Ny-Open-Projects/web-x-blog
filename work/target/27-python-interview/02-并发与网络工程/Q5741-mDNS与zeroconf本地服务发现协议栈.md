@@ -1,5 +1,5 @@
 ---
-title: [Q5741] mDNS 与 zeroconf：DNS-SD 本地服务发现的协议栈与手写解析
+title: "[Q5741] mDNS 与 zeroconf：DNS-SD 本地服务发现的协议栈与手写解析"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q660] os.sendfile 实战：HTTP 文件服务的零拷贝发送
+title: "[Q660] os.sendfile 实战：HTTP 文件服务的零拷贝发送"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q660 · os.sendfile 实战：HTTP 文件服务的零拷贝发送
 
-> 难度：★★★☆ | 标签：sendfile, 文件服务， 实战
+> 难度：★★★☆ | 标签：sendfile, 文件服务，实战
 
 **问**：在 HTTP 文件服务里正确使用 os.sendfile,要注意哪些边界？
 

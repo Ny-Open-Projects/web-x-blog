@@ -1,5 +1,5 @@
 ---
-title: [Q1917] 热点缓存的 TTL 抖动与 stale-while-revalidate
+title: "[Q1917] 热点缓存的 TTL 抖动与 stale-while-revalidate"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1917 · 热点缓存的 TTL 抖动与 stale-while-revalidate
 
-> 难度：★★★☆ | 标签：缓存， 稳定性
+> 难度：★★★☆ | 标签：缓存，稳定性
 
 **问**：大促时一批缓存同时过期，数据库瞬间被打挂，怎么设计缓存过期？
 

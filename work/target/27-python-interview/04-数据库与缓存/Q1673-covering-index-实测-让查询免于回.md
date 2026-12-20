@@ -1,14 +1,14 @@
 ---
-title: [Q1673] covering index 实测： 让查询免于回表
+title: "[Q1673] covering index 实测：让查询免于回表"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1673 · covering index 实测： 让查询免于回表
+### Q1673 · covering index 实测：让查询免于回表
 
-> 难度：★★★☆ | 标签：SQL 调优， 索引
+> 难度：★★★☆ | 标签：SQL 调优，索引
 
 **问**：覆盖索引到底能快多少？怎么从执行计划确认它生效了？
 

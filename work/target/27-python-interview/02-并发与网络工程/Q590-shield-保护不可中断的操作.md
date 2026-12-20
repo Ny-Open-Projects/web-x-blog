@@ -1,5 +1,5 @@
 ---
-title: [Q590] shield:保护不可中断的操作
+title: "[Q590] shield:保护不可中断的操作"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

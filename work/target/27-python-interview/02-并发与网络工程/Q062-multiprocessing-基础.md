@@ -1,5 +1,5 @@
 ---
-title: [Q062] multiprocessing 基础
+title: "[Q062] multiprocessing 基础"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -10,7 +10,7 @@ type: 面试题
 
 > 难度：★★☆ | 标签：multiprocessing, 进程
 
-**问**：multiprocessing 和 threading 的本质区别？为什么子进程代码要放在 if __name__ == 「__main__」 里？
+**问**：multiprocessing 和 threading 的本质区别？为什么子进程代码要放在 if __name__ == 「__main__」里？
 
 **答**：每个子进程有独立的解释器和内存空间，绕开 GIL 获得真并行，代价是创建开销大、数据要序列化传递。在 Windows/macOS 的 spawn 启动方式下，子进程会重新 import 主模块，不加 `if __name__ == "__main__":` 保护会无限递归创建进程。进程间共享状态需显式使用 Queue、Pipe 或共享内存。
 

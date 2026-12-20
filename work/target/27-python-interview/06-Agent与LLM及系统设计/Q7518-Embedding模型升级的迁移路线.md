@@ -1,5 +1,5 @@
 ---
-title: [Q7518] Embedding 模型升级的迁移路线：双写-回填-切换
+title: "[Q7518] Embedding 模型升级的迁移路线：双写-回填-切换"
 date: 2026-11-19
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

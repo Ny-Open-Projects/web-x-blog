@@ -1,5 +1,5 @@
 ---
-title: [Q6201] Django 信号重复注册：dispatch_uid 是唯一的稳定钥匙
+title: "[Q6201] Django 信号重复注册：dispatch_uid 是唯一的稳定钥匙"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -58,9 +58,9 @@ dup = sig3.connect(handler, dispatch_uid="app.order.notify")
 print("[3] dispatch_uid 相同再注册:", dup, "触发次数:", len(sig3.send("order")))
 ```
 
-**追问一**：为什么推荐把 connect 全部收口到 `AppConfig.ready()`，而不是分散在模块顶层？ 模块顶层的注册依赖 import 时机与次数：被两个不同路径 import(包名别名)、测试中 `importlib.reload`、延迟导入都会让注册代码再次执行。`ready()` 由 Django 启动序列保证**每个已安装应用恰好执行一次**，注册次数天然可控；同时 ready 时 apps registry 已就绪，connect 里引用 `get_model` 不会踩 `AppRegistryNotReady`。收口后还有个工程红利：全局搜 `connect(` 能一眼审计「谁在监听什么」。
+**追问一**：为什么推荐把 connect 全部收口到 `AppConfig.ready()`，而不是分散在模块顶层？模块顶层的注册依赖 import 时机与次数：被两个不同路径 import(包名别名)、测试中 `importlib.reload`、延迟导入都会让注册代码再次执行。`ready()` 由 Django 启动序列保证**每个已安装应用恰好执行一次**，注册次数天然可控；同时 ready 时 apps registry 已就绪，connect 里引用 `get_model` 不会踩 `AppRegistryNotReady`。收口后还有个工程红利：全局搜 `connect(` 能一眼审计「谁在监听什么」。
 
-**追问二**：既然有去重键，为什么 Django 不干脆按函数名去重？ 函数名不唯一也不稳定：不同模块同名函数会互相吞掉注册（比重复执行更糟）；装饰器生成的闭包没有可靠名字；同一函数为不同 sender 注册是合法且常见的需求（函数名去重会误杀）。所以默认键用 `id(receiver)` 精确到对象，`dispatch_uid` 交给开发者按业务语义显式声明稳定标识。这是「框架给机制、语义由业务定」的典型分工。
+**追问二**：既然有去重键，为什么 Django 不干脆按函数名去重？函数名不唯一也不稳定：不同模块同名函数会互相吞掉注册（比重复执行更糟）；装饰器生成的闭包没有可靠名字；同一函数为不同 sender 注册是合法且常见的需求（函数名去重会误杀）。所以默认键用 `id(receiver)` 精确到对象，`dispatch_uid` 交给开发者按业务语义显式声明稳定标识。这是「框架给机制、语义由业务定」的典型分工。
 
 ## 背诵要点
 - 默认去重键是 receiver 对象引用：同一函数重复 connect 被跳过；lambda/函数体内 def 每次都是新对象，去重失效。

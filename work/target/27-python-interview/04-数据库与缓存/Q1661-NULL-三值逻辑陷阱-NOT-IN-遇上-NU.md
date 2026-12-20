@@ -1,5 +1,5 @@
 ---
-title: [Q1661] NULL 三值逻辑陷阱： NOT IN 遇上 NULL
+title: "[Q1661] NULL 三值逻辑陷阱： NOT IN 遇上 NULL"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

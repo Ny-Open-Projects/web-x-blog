@@ -1,5 +1,5 @@
 ---
-title: [Q988] 全局 ID: 号段模式与双 buffer
+title: "[Q988] 全局 ID: 号段模式与双 buffer"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

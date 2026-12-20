@@ -1,5 +1,5 @@
 ---
-title: [Q017] 闭包与 late binding 陷阱
+title: "[Q017] 闭包与 late binding 陷阱"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q017 · 闭包与 late binding 陷阱
 
-> 难度：★★★ | 标签：闭包， 函数
+> 难度：★★★ | 标签：闭包，函数
 
 **问**：循环里用 lambda 生成一批函数，为什么它们返回的都是最后一个值？
 

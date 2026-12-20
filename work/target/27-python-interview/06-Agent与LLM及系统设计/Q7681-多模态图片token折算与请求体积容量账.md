@@ -1,5 +1,5 @@
 ---
-title: [Q7681] 多模态图片 token 折算与请求体积容量账
+title: "[Q7681] 多模态图片 token 折算与请求体积容量账"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

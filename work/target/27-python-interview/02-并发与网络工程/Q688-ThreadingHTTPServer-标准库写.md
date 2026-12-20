@@ -1,5 +1,5 @@
 ---
-title: [Q688] ThreadingHTTPServer:标准库写生产可用的 HTTP 服务
+title: "[Q688] ThreadingHTTPServer:标准库写生产可用的 HTTP 服务"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q688 · ThreadingHTTPServer:标准库写生产可用的 HTTP 服务
 
-> 难度：★★☆ | 标签：http.server, 路由， 标准库
+> 难度：★★☆ | 标签：http.server, 路由，标准库
 
 **问**：不用框架，标准库的 http.server 能做到什么程度？离生产还差什么？
 
@@ -123,7 +123,7 @@ flowchart LR
 ## 背诵要点
 
 - BaseHTTPRequestHandler 提供 do_GET/do_POST 钩子与 send_response/send_header/end_headers 完整控制，配 ThreadingHTTPServer 每连接一线程即可跑路由/JSON/健康检查。
-- 第一坑：protocol_version 必须显式设 「HTTP/1.1」 才有 keep-alive；开了 1.1 后响应必须显式带 Content-Length，否则连接无法定界、客户端挂死等（与 Q627 根因相同）。
+- 第一坑：protocol_version 必须显式设 「HTTP/1.1」才有 keep-alive；开了 1.1 后响应必须显式带 Content-Length，否则连接无法定界、客户端挂死等（与 Q627 根因相同）。
 - 离生产的差距：进程级并发（外层多 worker）、专业路由/中间件、TLS(靠反代)、优雅关闭与限流治理；定位是内部工具/健康检查/mock 服务，重业务上框架。
 
 ## 复盘追问

@@ -1,5 +1,5 @@
 ---
-title: [Q625] HTTP CONNECT 代理：隧道是怎么建立的
+title: "[Q625] HTTP CONNECT 代理：隧道是怎么建立的"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q625 · HTTP CONNECT 代理：隧道是怎么建立的
 
-> 难度：★★★★ | 标签：CONNECT, 代理， 隧道
+> 难度：★★★★ | 标签：CONNECT, 代理，隧道
 
 **问**：浏览器配置 HTTP 代理访问 HTTPS 站点，CONNECT 方法在中间做了什么？
 

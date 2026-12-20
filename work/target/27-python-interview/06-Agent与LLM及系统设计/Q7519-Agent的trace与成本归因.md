@@ -1,5 +1,5 @@
 ---
-title: [Q7519] Agent 全链路追踪：Span 结构与成本归因
+title: "[Q7519] Agent 全链路追踪：Span 结构与成本归因"
 date: 2026-11-19
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5126] warnings 过滤器误配掩盖弃用告警事故
+title: "[Q5126] warnings 过滤器误配掩盖弃用告警事故"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

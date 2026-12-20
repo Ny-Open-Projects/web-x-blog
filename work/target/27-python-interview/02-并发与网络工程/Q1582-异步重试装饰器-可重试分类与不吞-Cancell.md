@@ -1,5 +1,5 @@
 ---
-title: [Q1582] 异步重试装饰器：可重试分类与不吞 CancelledError
+title: "[Q1582] 异步重试装饰器：可重试分类与不吞 CancelledError"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1582 · 异步重试装饰器：可重试分类与不吞 CancelledError
 
-> 难度：★★★☆ | 标签：重试， 装饰器， CancelledError
+> 难度：★★★☆ | 标签：重试，装饰器， CancelledError
 
 **问**：写一个通用异步重试装饰器，最容易被忽略的正确性细节是什么？
 

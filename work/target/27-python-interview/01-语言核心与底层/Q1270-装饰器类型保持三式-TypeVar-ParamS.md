@@ -1,5 +1,5 @@
 ---
-title: [Q1270] 装饰器类型保持三式：TypeVar、ParamSpec 与 overload
+title: "[Q1270] 装饰器类型保持三式：TypeVar、ParamSpec 与 overload"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -43,7 +43,7 @@ if __name__ == "__main__":
     print("流派二 ParamSpec 见 q1267;流派三 @overload 适合返回类型随参数变化的注册器")
 ```
 
-**追问**：1) 为什么 `bound=Callable[..., object]` 而不是 `bound=Callable`?裸 Callable 缺类型参数，静态检查器会拒绝；`[...]` 表示「任意参数表」，是 bound 场景的标准写法。2) 三式怎么分工？TypeVar(F, bound=Callable) 保持「整个函数对象」类型；ParamSpec 保留参数表并允许改造返回值；overload 表达分支签名；装饰器工厂（带参数）要多包一层泛型函数。3) bound 捕获的细节？F 约束到 Callable 后，装饰器返回 F 即原函数类型；要在包装体内改签名就用 ParamSpec 而不是 F。4) 生产陷阱？装饰器返回 Any 让下游全部失明；漏 wraps 丢签名与元信息；overload 桩与实现不一致导致 「no overload variant」 误报。
+**追问**：1) 为什么 `bound=Callable[..., object]` 而不是 `bound=Callable`?裸 Callable 缺类型参数，静态检查器会拒绝；`[...]` 表示「任意参数表」，是 bound 场景的标准写法。2) 三式怎么分工？TypeVar(F, bound=Callable) 保持「整个函数对象」类型；ParamSpec 保留参数表并允许改造返回值；overload 表达分支签名；装饰器工厂（带参数）要多包一层泛型函数。3) bound 捕获的细节？F 约束到 Callable 后，装饰器返回 F 即原函数类型；要在包装体内改签名就用 ParamSpec 而不是 F。4) 生产陷阱？装饰器返回 Any 让下游全部失明；漏 wraps 丢签名与元信息；overload 桩与实现不一致导致 「no overload variant」误报。
 
 ## 背诵要点
 

@@ -1,5 +1,5 @@
 ---
-title: [Q983] 消息队列： List 还是 Stream
+title: "[Q983] 消息队列： List 还是 Stream"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

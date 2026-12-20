@@ -1,5 +1,5 @@
 ---
-title: [Q1859] shutdown_default_executor 语义：默认执行器线程的收尾责任人
+title: "[Q1859] shutdown_default_executor 语义：默认执行器线程的收尾责任人"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1859 · shutdown_default_executor 语义：默认执行器线程的收尾责任人
 
-> 难度：★★☆ | 标签：asyncio, 线程池， 优雅关闭
+> 难度：★★☆ | 标签：asyncio, 线程池，优雅关闭
 
 **问**：asyncio.run 跑完进程干干净净，自己 new loop 跑 run_in_executor 线程却还挂着，差别在哪？
 

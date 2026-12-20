@@ -1,5 +1,5 @@
 ---
-title: [Q1037] stack/unstack 长宽还原
+title: "[Q1037] stack/unstack 长宽还原"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -43,8 +43,8 @@ else:
 ```
 
 **追问**：
-- 追问 1:unstack 后出现 NaN 说明什么？ 该行列组合在原长表不存在，业务上想补零用 fill_value=0,想保留缺失就别填。
-- 追问 2:stack 默认会丢全 NaN 行吗？ 会，`dropna=True` 是默认行为，审计口径时要显式关掉。
+- 追问 1:unstack 后出现 NaN 说明什么？该行列组合在原长表不存在，业务上想补零用 fill_value=0,想保留缺失就别填。
+- 追问 2:stack 默认会丢全 NaN 行吗？会，`dropna=True` 是默认行为，审计口径时要显式关掉。
 
 ## 背诵要点
 

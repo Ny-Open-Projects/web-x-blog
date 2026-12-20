@@ -1,5 +1,5 @@
 ---
-title: [Q7007] OpenTelemetry Python:手动 span 与 auto-instrumentation 的成本分层
+title: "[Q7007] OpenTelemetry Python:手动 span 与 auto-instrumentation 的成本分层"
 date: 2026-11-18
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q2616] get_origin 与 get_args:泛型的运行时拆解
+title: "[Q2616] get_origin 与 get_args:泛型的运行时拆解"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2616 · get_origin 与 get_args:泛型的运行时拆解
 
-> 难度：★★★☆☆ | 标签：typing, 泛型， 运行时内省
+> 难度：★★★☆☆ | 标签：typing, 泛型，运行时内省
 
 **问**：`List[int]` 在运行时是个什么对象？怎么把它的下标参数拆出来？
 

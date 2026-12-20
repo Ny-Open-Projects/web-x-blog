@@ -1,5 +1,5 @@
 ---
-title: [Q6269] TRACE/OPTIONS 与 405：Allow 头为什么是协议义务
+title: "[Q6269] TRACE/OPTIONS 与 405：Allow 头为什么是协议义务"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -102,7 +102,7 @@ assert status == 501
 print("[8] 结论: 405 必带 Allow; HEAD 复用 GET 头但无 body; TRACE 默认禁用")
 ```
 
-**追问一**：`HEAD` 的 `Content-Length` 应该和 `GET` 一样吗？ 应该。HEAD 的语义是「返回与 GET 相同的响应头，但不返回 body」，客户端常用它做存在性/大小/缓存探测；如果 `Content-Length` 是 0 或缺失，缓存和下载器会判断错误。实现上可以让 HEAD 复用 GET 的 header 生成逻辑，最后把 body 丢弃；不要单独写一套 HEAD 逻辑，否则容易漂移。
+**追问一**：`HEAD` 的 `Content-Length` 应该和 `GET` 一样吗？应该。HEAD 的语义是「返回与 GET 相同的响应头，但不返回 body」，客户端常用它做存在性/大小/缓存探测；如果 `Content-Length` 是 0 或缺失，缓存和下载器会判断错误。实现上可以让 HEAD 复用 GET 的 header 生成逻辑，最后把 body 丢弃；不要单独写一套 HEAD 逻辑，否则容易漂移。
 
 **追问二**：`501` 和 `405` 的边界到底怎么划？ `501` 是「服务器不支持这个 method(全局能力缺失)」，比如自定义的 `BREW`；`405` 是「服务器认识这个 method，但当前资源不允许」，比如 `/items` 只允许 GET/POST，收到 DELETE。很多框架对未知 method 直接 405，虽不严格但可接受；关键是 **405 必须带 `Allow`**，否则客户端无法修正。`404` 只在路径不存在时用，不要用它掩盖方法错误。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6713] 半同步复制 after_sync 与 after_commit 的丢数据分界
+title: "[Q6713] 半同步复制 after_sync 与 after_commit 的丢数据分界"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

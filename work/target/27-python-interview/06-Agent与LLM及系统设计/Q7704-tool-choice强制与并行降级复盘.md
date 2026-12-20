@@ -1,5 +1,5 @@
 ---
-title: [Q7704] tool_choice 强制与并行调用降级事故复盘
+title: "[Q7704] tool_choice 强制与并行调用降级事故复盘"
 date: 2026-11-23
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

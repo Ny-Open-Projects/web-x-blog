@@ -1,5 +1,5 @@
 ---
-title: [Q727] 序列化控制：dump 的字段选择
+title: "[Q727] 序列化控制：dump 的字段选择"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

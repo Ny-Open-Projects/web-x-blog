@@ -1,5 +1,5 @@
 ---
-title: [Q6526] SQLAlchemy 2.0 类型化声明映射：Mapped/MappedColumn 与 1.x 的差异及迁移要点
+title: "[Q6526] SQLAlchemy 2.0 类型化声明映射：Mapped/MappedColumn 与 1.x 的差异及迁移要点"
 date: 2026-11-20
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q6526 · SQLAlchemy 2.0 类型化声明映射：Mapped/MappedColumn 与 1.x 的差异及迁移要点
 
-> 难度：★★★ | 标签：SQLAlchemy, 类型检查， 迁移
+> 难度：★★★ | 标签：SQLAlchemy, 类型检查，迁移
 
 **问**：老项目全是 `Column(Integer)` 风格，mypy 里模型属性全是 Any。SQLAlchemy 2.0 的类型化声明映射解决了什么？迁移时最常踩的坑是什么？
 

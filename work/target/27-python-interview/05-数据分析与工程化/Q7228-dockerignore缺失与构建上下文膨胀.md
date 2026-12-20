@@ -1,5 +1,5 @@
 ---
-title: [Q7228] 没写 .dockerignore：2.3GB 构建上下文，缓存层天天失效
+title: "[Q7228] 没写 .dockerignore：2.3GB 构建上下文，缓存层天天失效"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

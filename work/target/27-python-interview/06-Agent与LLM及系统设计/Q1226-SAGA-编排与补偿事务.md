@@ -1,5 +1,5 @@
 ---
-title: [Q1226] SAGA 编排与补偿事务
+title: "[Q1226] SAGA 编排与补偿事务"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

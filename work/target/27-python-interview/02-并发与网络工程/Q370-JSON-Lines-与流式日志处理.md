@@ -1,5 +1,5 @@
 ---
-title: [Q370] JSON Lines 与流式日志处理
+title: "[Q370] JSON Lines 与流式日志处理"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q370 · JSON Lines 与流式日志处理
 
-> 难度：★★☆ | 标签：JSON Lines, 日志， 流式
+> 难度：★★☆ | 标签：JSON Lines, 日志，流式
 
 **问**：为什么生产日志常用 JSON Lines 而不是一行文本？如何流式处理一个大到读不进内存的 JSONL 文件？
 

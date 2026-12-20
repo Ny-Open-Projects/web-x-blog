@@ -1,5 +1,5 @@
 ---
-title: [Q603] fire-and-forget 的 GC 陷阱：任务引用必须持有
+title: "[Q603] fire-and-forget 的 GC 陷阱：任务引用必须持有"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

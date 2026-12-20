@@ -1,5 +1,5 @@
 ---
-title: [Q7732] 批量 embedding 返回顺序不保证：文档和向量张冠李戴
+title: "[Q7732] 批量 embedding 返回顺序不保证：文档和向量张冠李戴"
 date: 2026-11-24
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q5173] AST 列偏移是 UTF-8 字节：中文源码重写错位事故
+title: "[Q5173] AST 列偏移是 UTF-8 字节：中文源码重写错位事故"
 date: 2026-11-23
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

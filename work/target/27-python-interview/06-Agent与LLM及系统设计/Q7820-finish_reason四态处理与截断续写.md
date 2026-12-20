@@ -1,5 +1,5 @@
 ---
-title: [Q7820] finish_reason 四态处理：length 续写、tool_calls 中转与未知值 fail-safe
+title: "[Q7820] finish_reason 四态处理：length 续写、tool_calls 中转与未知值 fail-safe"
 date: 2026-11-25
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -89,7 +89,7 @@ assert events == ["unknown_reason_treat_as_error"]
 print("    → 实测 finish_reason 四态: stop 正常 / length 续写限次 / tool_calls 流程中转 / content_filter 改写; 未知显式报错")
 ```
 
-**追问一**：length 续写的「语义断裂」怎么处理，续写请求该怎么构造？ 续写请求的构造要点：① 把已生成文本放回 assistant 消息（不是 user），让模型从断点继续而不是重写；② 断点切分尽量在语义边界（句号/段落），避免词中间断裂，流式场景按标点回退找安全切点；③ 续写轮的 system 提示可加「从上文继续，不要重复」；④ 温度参数续写时保持一致，避免前后文风格跳变。语义断裂的风险无法归零（模型可能改口、重复），所以续写后要过一遍连贯性检查（重复率检测，Q7709 repetition penalty 家族；前后文指代一致性抽查）。成本视角：续写适合「长内容生成」（报告/代码），对话短回答直接调大 max_tokens 更省事，续写的工程复杂度值不回一出口语回答。
+**追问一**：length 续写的「语义断裂」怎么处理，续写请求该怎么构造？续写请求的构造要点：① 把已生成文本放回 assistant 消息（不是 user），让模型从断点继续而不是重写；② 断点切分尽量在语义边界（句号/段落），避免词中间断裂，流式场景按标点回退找安全切点；③ 续写轮的 system 提示可加「从上文继续，不要重复」；④ 温度参数续写时保持一致，避免前后文风格跳变。语义断裂的风险无法归零（模型可能改口、重复），所以续写后要过一遍连贯性检查（重复率检测，Q7709 repetition penalty 家族；前后文指代一致性抽查）。成本视角：续写适合「长内容生成」（报告/代码），对话短回答直接调大 max_tokens 更省事，续写的工程复杂度值不回一出口语回答。
 
 **追问二**：finish_reason 与流式输出的 stop sequence 有什么交互坑？ stop sequence(Q7716 的停止序列)触发时部分供应商 finish_reason 仍返回 stop(而非专门的 stop_sequence 枚举)，应用层无法从 finish_reason 区分「自然结束」与「被停止序列截断」，需要自己检测输出尾部是否命中 stop 序列并剥离。组合坑：stop sequence 命中 + length 截断叠加时，尾部检测优先级要明确。流式场景更微妙：stop sequence 是跨 chunk 匹配的（Q2322 滑动缓冲），finish_reason 只在最后一个 chunk 到达，「检测到停止序列就停止渲染」与「等 finish_reason 才定稿」要双轨对齐。工程建议：停止序列触发时在事件流里打自定义标记，与 finish_reason 一起进审计字段，事后可区分两类结束。
 

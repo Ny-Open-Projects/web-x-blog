@@ -1,12 +1,12 @@
 ---
-title: [Q962] ORM 下的 exists 与计数： 别把整表拉回来
+title: "[Q962] ORM 下的 exists 与计数：别把整表拉回来"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q962 · ORM 下的 exists 与计数： 别把整表拉回来
+### Q962 · ORM 下的 exists 与计数：别把整表拉回来
 
 > 难度：★★★☆ | 标签：SQLAlchemy, 性能
 

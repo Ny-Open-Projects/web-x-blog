@@ -1,5 +1,5 @@
 ---
-title: [Q5722] SIGIO 信号驱动 IO：注册机制、坑点与 Python 现状
+title: "[Q5722] SIGIO 信号驱动 IO：注册机制、坑点与 Python 现状"
 date: 2026-11-24
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -56,7 +56,7 @@ print("[4] Python 现状: asyncio/selectors 全部走 select/epoll/kqueue 轮询
 print("    信号驱动只是'省一次空轮询'的优化, 正确性难题(来源/丢失)让它不适合通用框架")
 ```
 
-**追问一**：SIGIO 与实时信号（SIGRTMIN）的队列化有什么区别？ 普通信号（SIGIO 是其中一个）**不排队**：同一信号多次投递只保留一个 pending 位，处理器必须 drain 到底（循环 accept/读直到 EAGAIN）；POSIX 实时信号（SIGRTMIN 到 SIGRTMAX）**排队**且有编号顺序，还支持 `sigqueue` 附带值，理论上可以「每个 fd 绑定一个实时信号」来区分来源，但实时信号数量有限（通常 30 个上下），fd 规模上不去，且 Python 标准库对实时信号的注册支持有限。所以即使在 POSIX 层面，SIGIO 路线也修不到 epoll 的可用性，这是模型缺陷不是参数问题。
+**追问一**：SIGIO 与实时信号（SIGRTMIN）的队列化有什么区别？普通信号（SIGIO 是其中一个）**不排队**：同一信号多次投递只保留一个 pending 位，处理器必须 drain 到底（循环 accept/读直到 EAGAIN）；POSIX 实时信号（SIGRTMIN 到 SIGRTMAX）**排队**且有编号顺序，还支持 `sigqueue` 附带值，理论上可以「每个 fd 绑定一个实时信号」来区分来源，但实时信号数量有限（通常 30 个上下），fd 规模上不去，且 Python 标准库对实时信号的注册支持有限。所以即使在 POSIX 层面，SIGIO 路线也修不到 epoll 的可用性，这是模型缺陷不是参数问题。
 
 **追问二**：为什么说 set_wakeup_fd 是「半成品方案」？ signal.set_wakeup_fd(fd) 把信号号写进一个 fd(通常配 self-pipe)，让主 loop 的 select 把「有信号」纳入统一轮询，它解决了「信号与 IO 两套等待」的整合问题（Q5639/Q5570 的信号处理演进）。但半成品在于：写入的只是信号号，**真正的信号处理器还是在主线程字节码间隙执行**，wake fd 只保证 select 能醒来；写失败（缓冲满）时 set_wakeup_fd 会直接把处理器重置为默认行为（Q5677 的失败模式），在事件风暴下通知通道本身会失效。这再次印证：信号模型的不可靠性是结构性的，任何「打补丁」都到不了 epoll 的正确性水位。
 

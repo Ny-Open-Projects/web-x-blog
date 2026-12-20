@@ -1,5 +1,5 @@
 ---
-title: [Q6096] Django API 生态演进：DRF 到 Ninja/Pydantic 路线
+title: "[Q6096] Django API 生态演进：DRF 到 Ninja/Pydantic 路线"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

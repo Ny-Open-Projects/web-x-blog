@@ -1,12 +1,12 @@
 ---
-title: [Q920] Repository 模式： 隔离 ORM 的数据访问层
+title: "[Q920] Repository 模式：隔离 ORM 的数据访问层"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q920 · Repository 模式： 隔离 ORM 的数据访问层
+### Q920 · Repository 模式：隔离 ORM 的数据访问层
 
 > 难度：★★★★ | 标签：架构， Repository
 

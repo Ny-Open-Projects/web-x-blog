@@ -1,5 +1,5 @@
 ---
-title: [Q2611] pyc 的失效判定：mtime、size 与 PEP 552 头部
+title: "[Q2611] pyc 的失效判定：mtime、size 与 PEP 552 头部"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

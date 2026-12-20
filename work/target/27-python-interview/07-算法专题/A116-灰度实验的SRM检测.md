@@ -1,5 +1,5 @@
 ---
-title: [A116] A/B 实验健康度：SRM 检测与实验中止判据
+title: "[A116] A/B 实验健康度：SRM 检测与实验中止判据"
 date: 2026-11-20
 categories: [Python算法笔试]
 tags: [Python面试, 笔试题, 27]

@@ -1,5 +1,5 @@
 ---
-title: [Q6727] Redis LFU 的两个旋钮：counter 概率递增与衰减误杀
+title: "[Q6727] Redis LFU 的两个旋钮：counter 概率递增与衰减误杀"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

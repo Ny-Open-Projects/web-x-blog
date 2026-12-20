@@ -1,5 +1,5 @@
 ---
-title: [Q1585] 异步管道：fan-out 分工与 fan-in 汇聚
+title: "[Q1585] 异步管道：fan-out 分工与 fan-in 汇聚"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1585 · 异步管道：fan-out 分工与 fan-in 汇聚
 
-> 难度：★★★☆ | 标签：asyncio, 管道， 背压
+> 难度：★★★☆ | 标签：asyncio, 管道，背压
 
 **问**：一条流水线：生产者、多个 worker、结果汇聚，asyncio 里怎么组织？队列要不要有界？
 

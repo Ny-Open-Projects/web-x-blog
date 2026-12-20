@@ -1,5 +1,5 @@
 ---
-title: [Q2666] 进程池的 pickle 税：传参与回传都要过序列化这道关
+title: "[Q2666] 进程池的 pickle 税：传参与回传都要过序列化这道关"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

@@ -1,14 +1,14 @@
 ---
-title: [Q1404] 快照读迁移： 一致性点位与 single-transaction
+title: "[Q1404] 快照读迁移：一致性点位与 single-transaction"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]
 type: 面试题
 ---
 
-### Q1404 · 快照读迁移： 一致性点位与 single-transaction
+### Q1404 · 快照读迁移：一致性点位与 single-transaction
 
-> 难度：★★★★ | 标签：数据迁移， 快照
+> 难度：★★★★ | 标签：数据迁移，快照
 
 **问**：迁移历史数据时业务还在写，怎么保证导出的数据是「某一个时刻的完整一致视图」？
 

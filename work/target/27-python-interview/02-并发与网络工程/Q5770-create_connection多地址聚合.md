@@ -1,5 +1,5 @@
 ---
-title: [Q5770] create_connection(all_errors=True)：多地址失败聚合与 ExceptionGroup
+title: "[Q5770] create_connection(all_errors=True)：多地址失败聚合与 ExceptionGroup"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -73,7 +73,7 @@ print("[6] 结论: 诊断开 all_errors, 重试先 subgroup 分类")
 
 **追问一**：`except* OSError` 和 `except OSError` 处理 `ExceptionGroup` 有什么区别？ `except OSError` 只匹配「异常对象本身是 OSError」的情况，`ExceptionGroup` 不是，所以不进分支；`except* OSError` 会把组里所有 OSError 子异常拆出来匹配，未匹配的其余子异常重新组合后继续向外传播。处理完后如果还有剩余，最终仍可能抛出一个 `ExceptionGroup`，所以 `except*` 通常要配套 `else`/兜底。
 
-**追问二**：`all_errors=True` 能减少连接总耗时吗？ 不能。`create_connection` 仍然按 `getaddrinfo` 顺序**串行**尝试，每个地址各自受 `timeout` 约束；总耗时最坏是 N 个地址的 timeout 之和。它只是把失败信息保留下来。要降延迟，用 `asyncio.open_connection(..., happy_eyeballs_delay=0.25)`（3.8+）或自己并发连接、取第一个成功的；代价是可能建立多余连接，需要及时关闭输家。
+**追问二**：`all_errors=True` 能减少连接总耗时吗？不能。`create_connection` 仍然按 `getaddrinfo` 顺序**串行**尝试，每个地址各自受 `timeout` 约束；总耗时最坏是 N 个地址的 timeout 之和。它只是把失败信息保留下来。要降延迟，用 `asyncio.open_connection(..., happy_eyeballs_delay=0.25)`（3.8+）或自己并发连接、取第一个成功的；代价是可能建立多余连接，需要及时关闭输家。
 
 ## 背诵要点
 

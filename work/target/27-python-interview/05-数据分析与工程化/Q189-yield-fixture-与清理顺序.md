@@ -1,5 +1,5 @@
 ---
-title: [Q189] yield fixture 与清理顺序
+title: "[Q189] yield fixture 与清理顺序"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

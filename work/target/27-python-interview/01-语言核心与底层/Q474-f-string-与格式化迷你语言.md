@@ -1,5 +1,5 @@
 ---
-title: [Q474] f-string 与格式化迷你语言
+title: "[Q474] f-string 与格式化迷你语言"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q474 · f-string 与格式化迷你语言
 
-> 难度：★★☆☆ | 标签：字符串， 格式化
+> 难度：★★☆☆ | 标签：字符串，格式化
 
 **问**：f"{x:>10.2f}" 里的格式规范是谁解析的？f-string 相比 format 快在哪？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q313] 布尔索引与 query 表达式
+title: "[Q313] 布尔索引与 query 表达式"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

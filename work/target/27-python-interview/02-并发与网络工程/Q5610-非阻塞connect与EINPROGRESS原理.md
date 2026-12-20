@@ -1,5 +1,5 @@
 ---
-title: [Q5610] 非阻塞 connect 与 EINPROGRESS 原理
+title: "[Q5610] 非阻塞 connect 与 EINPROGRESS 原理"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

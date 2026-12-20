@@ -1,5 +1,5 @@
 ---
-title: [Q2643] 保存异常对象的后患：__traceback__ 引用链与内存滞留
+title: "[Q2643] 保存异常对象的后患：__traceback__ 引用链与内存滞留"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

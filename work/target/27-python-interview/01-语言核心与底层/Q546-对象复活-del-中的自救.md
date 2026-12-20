@@ -1,5 +1,5 @@
 ---
-title: [Q546] 对象复活：__del__ 中的自救
+title: "[Q546] 对象复活：__del__ 中的自救"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

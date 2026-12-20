@@ -1,5 +1,5 @@
 ---
-title: [Q5114] shutil.copyfile 缓冲与拷贝吞吐容量账
+title: "[Q5114] shutil.copyfile 缓冲与拷贝吞吐容量账"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

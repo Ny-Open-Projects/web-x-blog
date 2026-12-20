@@ -1,5 +1,5 @@
 ---
-title: [Q7156] Python 3.13 升级评估：free-threading 与实验性 JIT 的工程影响
+title: "[Q7156] Python 3.13 升级评估：free-threading 与实验性 JIT 的工程影响"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

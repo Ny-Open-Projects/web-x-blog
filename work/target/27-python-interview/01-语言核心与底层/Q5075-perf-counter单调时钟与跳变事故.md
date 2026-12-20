@@ -1,5 +1,5 @@
 ---
-title: [Q5075] perf_counter 与单调时钟：NTP 跳变事故复盘
+title: "[Q5075] perf_counter 与单调时钟：NTP 跳变事故复盘"
 date: 2026-11-21
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q5075 · perf_counter 与单调时钟：NTP 跳变事故复盘
 
-> 难度：★★★☆ | 标签：事故复盘， 时间， 单调时钟
+> 难度：★★★☆ | 标签：事故复盘，时间，单调时钟
 
 **问**：一台机器 NTP 校时把系统时间往回拨了 800ms，当晚「请求耗时为负」「超时控制提前触发」的告警刷屏。`time.time`、`time.monotonic`、`time.perf_counter`、`time.monotonic_ns` 到底怎么选？为什么 `threading.Event.wait(timeout)` 没受影响而业务里的 deadline 计算全炸了？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q5007] frame.f_trace_lines / f_trace_opcodes 与调试器实现原理
+title: "[Q5007] frame.f_trace_lines / f_trace_opcodes 与调试器实现原理"
 date: 2026-11-18
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

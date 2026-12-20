@@ -1,5 +1,5 @@
 ---
-title: [Q6268] 登出为什么没清掉 Cookie：domain/path 匹配与 Clear-Site-Data
+title: "[Q6268] 登出为什么没清掉 Cookie：domain/path 匹配与 Clear-Site-Data"
 date: 2026-11-25
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -112,7 +112,7 @@ assert "sid-1" not in sessions
 print("[9] 结论: 删除按 (name, domain, path) 精确匹配; 客户端删除 + 服务端吊销缺一不可")
 ```
 
-**追问一**：`Max-Age=0` 和 `Expires=Thu, 01 Jan 1970` 有什么区别？ 语义上都表示「立即过期」，`Max-Age` 是相对时间、优先级更高，`Expires` 是绝对时间、受客户端时钟影响。老浏览器/某些 SDK 只认 `Expires`，所以生产上常同时发两个。注意 `Expires` 必须是合法的 HTTP-date(GMT)，时区/格式错了会被忽略，Cookie 反而删不掉。
+**追问一**：`Max-Age=0` 和 `Expires=Thu, 01 Jan 1970` 有什么区别？语义上都表示「立即过期」，`Max-Age` 是相对时间、优先级更高，`Expires` 是绝对时间、受客户端时钟影响。老浏览器/某些 SDK 只认 `Expires`，所以生产上常同时发两个。注意 `Expires` 必须是合法的 HTTP-date(GMT)，时区/格式错了会被忽略，Cookie 反而删不掉。
 
 **追问二**：为什么删了 Cookie 还要在服务端删 session？ Cookie 只是「客户端愿意不再发送」，攻击者可以保留/重放旧的 `sid`；如果服务端 session 还在，登出形同虚设。正确登出是「服务端先失效 session(或把 token 加入黑名单)→ 再让客户端删 Cookie」；顺序反过来会有窗口期：客户端删了，但服务端还没失效，旧 token 仍可用。对 JWT 这类无状态 token，需要短期 access token + 可吊销的 refresh token，或维护 `jti` 黑名单。
 

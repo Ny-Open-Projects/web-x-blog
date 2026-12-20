@@ -1,5 +1,5 @@
 ---
-title: [Q7263] 形状一样的两张表相加全是 NaN：Series 算术的索引对齐陷阱
+title: "[Q7263] 形状一样的两张表相加全是 NaN：Series 算术的索引对齐陷阱"
 date: 2026-11-24
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

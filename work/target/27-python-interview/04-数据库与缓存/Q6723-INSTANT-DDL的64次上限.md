@@ -1,5 +1,5 @@
 ---
-title: [Q6723] INSTANT DDL 的 64 次上限：第 65 次为什么突然锁表
+title: "[Q6723] INSTANT DDL 的 64 次上限：第 65 次为什么突然锁表"
 date: 2026-11-23
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

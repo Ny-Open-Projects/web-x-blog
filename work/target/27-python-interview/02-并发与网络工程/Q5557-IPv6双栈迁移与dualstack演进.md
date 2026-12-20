@@ -1,5 +1,5 @@
 ---
-title: [Q5557] IPv6 双栈迁移与 dualstack 监听的版本演进
+title: "[Q5557] IPv6 双栈迁移与 dualstack 监听的版本演进"
 date: 2026-11-20
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -50,5 +50,5 @@ print("模板验证:", normalize_peer("::ffff:192.168.1.5"))
 - `bindv6only` 平台默认值不同，永远显式设 V6ONLY；生产保留降级路径（两 socket 或 v4-only）。
 
 ## 复盘追问
-- 你们的连接日志/风控规则里，v4-mapped 地址现在是怎么处理的？（提示：grep 「::ffff」 与 ipaddress 使用点，统一 normalize 入口）
+- 你们的连接日志/风控规则里，v4-mapped 地址现在是怎么处理的？（提示：grep 「::ffff」与 ipaddress 使用点，统一 normalize 入口）
 - IPv6-only 网段演练时，应用哪个环节最容易先挂？（提示：DNS 返回顺序、bind 假设、第三方 SDK 写死 AF_INET，逐层列检查单）

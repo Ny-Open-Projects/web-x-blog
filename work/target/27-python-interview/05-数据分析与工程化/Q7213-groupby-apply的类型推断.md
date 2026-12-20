@@ -1,5 +1,5 @@
 ---
-title: [Q7213] groupby.apply 的类型推断：返回标量还是 DataFrame
+title: "[Q7213] groupby.apply 的类型推断：返回标量还是 DataFrame"
 date: 2026-11-23
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

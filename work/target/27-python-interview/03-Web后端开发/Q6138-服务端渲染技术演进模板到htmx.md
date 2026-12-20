@@ -1,5 +1,5 @@
 ---
-title: [Q6138] 服务端渲染技术演进：模板引擎到 htmx
+title: "[Q6138] 服务端渲染技术演进：模板引擎到 htmx"
 date: 2026-11-21
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

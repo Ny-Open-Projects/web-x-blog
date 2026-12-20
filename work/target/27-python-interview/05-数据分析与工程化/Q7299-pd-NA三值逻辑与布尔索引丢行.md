@@ -1,5 +1,5 @@
 ---
-title: [Q7299] pd.NA 的三值逻辑：布尔索引为什么会静默丢行
+title: "[Q7299] pd.NA 的三值逻辑：布尔索引为什么会静默丢行"
 date: 2026-11-25
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]
@@ -114,7 +114,7 @@ print("    → 实测 先决定 NA 归哪一桶, 再写 mask; fillna(False) 只�
 
 **追问一**：为什么 `False & NA` 是 `False`，而 `NA & NA` 还是 `NA`？ Kleene 逻辑的核心是「短路能确定结果时就不保留未知」：与运算只要有一个 `False`，无论另一个是什么，结果必然是 `False`；或运算只要有一个 `True`，结果必然是 `True`。只有「另一个可能改变结果」时才保留 `NA`。这直接影响 `mask_a & mask_b` 的写法：把强条件放左边不一定更快，但把 `False` 条件放左边能消掉 NA。
 
-**追问二**：SQL 的 `WHERE col > 10` 也不返回 NULL 行，为什么没人觉得 SQL 丢数据？ 因为 SQL 的三值逻辑是**语言规范的一部分**，`NULL` 表示未知，`WHERE` 只保留 `TRUE`，这是明确契约。pandas 的问题在于：`object` mask 报错、`boolean` mask 静默当 False，两种行为不一致，且业务代码常常没意识到「NA 被翻译成否」。跨系统对账时要把 `IS NULL` 显式写出来，而不是假设两边默认行为相同。
+**追问二**：SQL 的 `WHERE col > 10` 也不返回 NULL 行，为什么没人觉得 SQL 丢数据？因为 SQL 的三值逻辑是**语言规范的一部分**，`NULL` 表示未知，`WHERE` 只保留 `TRUE`，这是明确契约。pandas 的问题在于：`object` mask 报错、`boolean` mask 静默当 False，两种行为不一致，且业务代码常常没意识到「NA 被翻译成否」。跨系统对账时要把 `IS NULL` 显式写出来，而不是假设两边默认行为相同。
 
 ## 背诵要点
 

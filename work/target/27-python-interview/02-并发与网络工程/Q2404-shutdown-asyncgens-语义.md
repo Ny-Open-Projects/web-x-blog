@@ -1,5 +1,5 @@
 ---
-title: [Q2404] shutdown_asyncgens 语义
+title: "[Q2404] shutdown_asyncgens 语义"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2404 · shutdown_asyncgens 语义
 
-> 难度：★★★★ | 标签：异步生成器， 资源清理， 事件循环
+> 难度：★★★★ | 标签：异步生成器，资源清理，事件循环
 
 **问**：async for 中途 break 之后，异步生成器的 finally 什么时候执行？
 

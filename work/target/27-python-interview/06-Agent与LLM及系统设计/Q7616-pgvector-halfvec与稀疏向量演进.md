@@ -1,5 +1,5 @@
 ---
-title: [Q7616] pgvector 0.7+ 的 halfvec/稀疏向量演进与存量迁移
+title: "[Q7616] pgvector 0.7+ 的 halfvec/稀疏向量演进与存量迁移"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

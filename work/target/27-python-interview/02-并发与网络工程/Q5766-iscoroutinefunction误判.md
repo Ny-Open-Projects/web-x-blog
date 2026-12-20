@@ -1,5 +1,5 @@
 ---
-title: [Q5766] iscoroutinefunction 的误判：装饰器、partial 与「协程未 await」
+title: "[Q5766] iscoroutinefunction 的误判：装饰器、partial 与「协程未 await」"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -112,9 +112,9 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：`asyncio.iscoroutinefunction` 和 `inspect.iscoroutinefunction` 有什么区别？ 历史上 `asyncio` 版本先支持了 `partial` 和 `partialmethod`，`inspect` 版本在 3.8 跟进；3.12 两者对普通函数、`partial`、`markcoroutinefunction` 的行为基本一致。`asyncio.iscoroutinefunction` 在 3.14 起被弃用，新代码应使用 `inspect.iscoroutinefunction`。真正稳的判断是「调用后 `inspect.isawaitable(result)`」，因为它不关心函数怎么定义，只关心返回对象能不能 `await`。
+**追问一**：`asyncio.iscoroutinefunction` 和 `inspect.iscoroutinefunction` 有什么区别？历史上 `asyncio` 版本先支持了 `partial` 和 `partialmethod`，`inspect` 版本在 3.8 跟进；3.12 两者对普通函数、`partial`、`markcoroutinefunction` 的行为基本一致。`asyncio.iscoroutinefunction` 在 3.14 起被弃用，新代码应使用 `inspect.iscoroutinefunction`。真正稳的判断是「调用后 `inspect.isawaitable(result)`」，因为它不关心函数怎么定义，只关心返回对象能不能 `await`。
 
-**追问二**：为什么 `functools.wraps` 要复制 `__wrapped__`？ 主要是给 `inspect.signature`、`inspect.unwrap`、文档工具、类型检查器用的：它们可以沿 `__wrapped__` 找到原函数，恢复签名和注解。但 `iscoroutinefunction` 不沿 `__wrapped__` 走（否则一个同步 wrapper 会被误判成协程，反而危险），所以需要显式 `unwrap` 或 `markcoroutinefunction`。这也解释了「签名对了但调度错了」的割裂。
+**追问二**：为什么 `functools.wraps` 要复制 `__wrapped__`？主要是给 `inspect.signature`、`inspect.unwrap`、文档工具、类型检查器用的：它们可以沿 `__wrapped__` 找到原函数，恢复签名和注解。但 `iscoroutinefunction` 不沿 `__wrapped__` 走（否则一个同步 wrapper 会被误判成协程，反而危险），所以需要显式 `unwrap` 或 `markcoroutinefunction`。这也解释了「签名对了但调度错了」的割裂。
 
 ## 背诵要点
 

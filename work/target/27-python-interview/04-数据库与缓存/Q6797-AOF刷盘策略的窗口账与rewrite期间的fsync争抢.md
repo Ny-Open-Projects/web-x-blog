@@ -1,5 +1,5 @@
 ---
-title: [Q6797] AOF 刷盘策略的窗口账：appendfsync 三档与 rewrite 期间的 fsync 争抢
+title: "[Q6797] AOF 刷盘策略的窗口账：appendfsync 三档与 rewrite 期间的 fsync 争抢"
 date: 2026-11-25
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

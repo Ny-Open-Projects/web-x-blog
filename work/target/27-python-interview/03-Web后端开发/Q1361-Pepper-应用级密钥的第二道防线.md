@@ -1,5 +1,5 @@
 ---
-title: [Q1361] Pepper:应用级密钥的第二道防线
+title: "[Q1361] Pepper:应用级密钥的第二道防线"
 date: 2026-11-17
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1361 · Pepper:应用级密钥的第二道防线
 
-> 难度：★★★★ | 标签：密码存储， 密钥管理
+> 难度：★★★★ | 标签：密码存储，密钥管理
 
 **问**：加了盐为什么还要 pepper?pepper 怎么落地？
 

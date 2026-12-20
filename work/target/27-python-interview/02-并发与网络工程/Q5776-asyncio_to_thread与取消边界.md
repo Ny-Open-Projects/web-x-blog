@@ -1,5 +1,5 @@
 ---
-title: [Q5776] asyncio.to_thread：contextvars 传播差异、默认线程池与取消边界
+title: "[Q5776] asyncio.to_thread：contextvars 传播差异、默认线程池与取消边界"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -93,9 +93,9 @@ asyncio.run(main())
 print("[7] 结论: 要 context 用 to_thread 或 copy_context().run; 取消只断等待不杀线程")
 ```
 
-**追问一**：为什么取消协程后线程里的阻塞调用还继续跑？真正可中断的方案是什么？ 线程一旦进入阻塞调用（C 扩展、系统调用），Python 无法从外部安全终止它；协程取消只是让「等待方」提前醒来抛 `CancelledError`。可中断的改造方向：① 把长阻塞拆成分块，块间用轮询/事件检查取消标志；② 用带超时的阻塞调用，超时后由协程侧决定放弃；③ 彻底方案是子进程（killable，参见既有卡 Q5706/Q5709 的进程生命周期账）。设计上要把「取消传播到哪一层」写清楚，默认只传播到 asyncio 层。
+**追问一**：为什么取消协程后线程里的阻塞调用还继续跑？真正可中断的方案是什么？线程一旦进入阻塞调用（C 扩展、系统调用），Python 无法从外部安全终止它；协程取消只是让「等待方」提前醒来抛 `CancelledError`。可中断的改造方向：① 把长阻塞拆成分块，块间用轮询/事件检查取消标志；② 用带超时的阻塞调用，超时后由协程侧决定放弃；③ 彻底方案是子进程（killable，参见既有卡 Q5706/Q5709 的进程生命周期账）。设计上要把「取消传播到哪一层」写清楚，默认只传播到 asyncio 层。
 
-**追问二**：`run_in_executor` 为什么不自动复制 context？裸线程与池内复用线程的 context 分别是什么？ 它是 3.2 时代的老 API，语义就是「把 callable 丢给 executor」，没有上下文协议；自动复制是 to_thread 出现后才定义的行为（也保持了向后兼容，不悄悄改变老调用）。裸新线程的 context 是新建的空 context(`var.get()` 走 default)；线程池复用的线程则**残留上一个任务 set 过的值**：比空 context 更危险，因为请求 ID 会串号。所以「线程池 + contextvars」要么走 to_thread，要么显式 `copy_context().run`，禁止裸依赖池线程的残留状态。
+**追问二**：`run_in_executor` 为什么不自动复制 context？裸线程与池内复用线程的 context 分别是什么？它是 3.2 时代的老 API，语义就是「把 callable 丢给 executor」，没有上下文协议；自动复制是 to_thread 出现后才定义的行为（也保持了向后兼容，不悄悄改变老调用）。裸新线程的 context 是新建的空 context(`var.get()` 走 default)；线程池复用的线程则**残留上一个任务 set 过的值**：比空 context 更危险，因为请求 ID 会串号。所以「线程池 + contextvars」要么走 to_thread，要么显式 `copy_context().run`，禁止裸依赖池线程的残留状态。
 
 ## 背诵要点
 

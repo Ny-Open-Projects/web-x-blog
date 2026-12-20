@@ -1,5 +1,5 @@
 ---
-title: [Q436] itertools 深水区：tee、groupby、islice 的陷阱
+title: "[Q436] itertools 深水区：tee、groupby、islice 的陷阱"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

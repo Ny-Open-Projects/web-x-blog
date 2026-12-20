@@ -1,5 +1,5 @@
 ---
-title: [Q7004] property-based testing(hypothesis)在序列化层的落地
+title: "[Q7004] property-based testing(hypothesis)在序列化层的落地"
 date: 2026-11-18
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

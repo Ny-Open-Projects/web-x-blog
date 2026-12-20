@@ -1,5 +1,5 @@
 ---
-title: [Q6197] distinct() 被 order_by 打回原形：跨表排序把去重搞丢
+title: "[Q6197] distinct() 被 order_by 打回原形：跨表排序把去重搞丢"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -77,7 +77,7 @@ print("[5] 分页 count 若基于 [1]，总数会被 JOIN 放大:",
 conn.close()
 ```
 
-**追问一**：为什么 Django 要把 `order_by` 的关联列塞进 SELECT？ 因为 `ORDER BY` 一个不在 SELECT 里的列，在 `DISTINCT` 语义下是未定义的（数据库可能先 DISTINCT 再排序，排序键丢了）。Django 选择「把排序列一起选出来」来保证顺序确定，代价就是去重粒度被细化。要避免这个副作用，只能让排序键属于主表，或先用聚合/子查询把结果收敛成「一帖一行」。
+**追问一**：为什么 Django 要把 `order_by` 的关联列塞进 SELECT？因为 `ORDER BY` 一个不在 SELECT 里的列，在 `DISTINCT` 语义下是未定义的（数据库可能先 DISTINCT 再排序，排序键丢了）。Django 选择「把排序列一起选出来」来保证顺序确定，代价就是去重粒度被细化。要避免这个副作用，只能让排序键属于主表，或先用聚合/子查询把结果收敛成「一帖一行」。
 
 **追问二**：`distinct()` 和 `annotate(Count(...))` 一起用为什么也容易错？ `annotate(Count("comments"))` 本身就会 JOIN 并 GROUP BY，`distinct()` 再叠加通常没意义；如果同时 `annotate` 多个多值关联（评论数 + 标签数），JOIN 会笛卡尔放大，计数变成乘积。正确做法是每个聚合用子查询（`Subquery`/`Count` 独立），不要在一个查询里 join 两张多值表再计数。
 

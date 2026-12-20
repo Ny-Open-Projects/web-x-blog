@@ -1,5 +1,5 @@
 ---
-title: [Q1140] Prompt 版本管理与注册表
+title: "[Q1140] Prompt 版本管理与注册表"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1140 · Prompt 版本管理与注册表
 
-> 难度：★★★☆ | 标签：prompt 管理， 工程化
+> 难度：★★★☆ | 标签：prompt 管理，工程化
 
 **问**：prompt 散落在代码各处，线上改一个字都可能翻车，怎么管理版本？
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6001] FastAPI lifespan 启动失败回滚编排
+title: "[Q6001] FastAPI lifespan 启动失败回滚编排"
 date: 2026-11-18
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]

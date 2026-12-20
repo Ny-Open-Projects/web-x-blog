@@ -1,5 +1,5 @@
 ---
-title: [Q1223] Redlock 思想与争议
+title: "[Q1223] Redlock 思想与争议"
 date: 2026-11-17
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1223 · Redlock 思想与争议
 
-> 难度：★★★★ | 标签：分布式锁， 一致性
+> 难度：★★★★ | 标签：分布式锁，一致性
 
 **问**：Redlock 是什么？Kleppmann 为什么要挑战它？你会在什么场景用它？
 

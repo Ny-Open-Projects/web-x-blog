@@ -1,5 +1,5 @@
 ---
-title: [Q2635] itertools.accumulate 的 func 与 initial:前缀聚合一把梭
+title: "[Q2635] itertools.accumulate 的 func 与 initial:前缀聚合一把梭"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

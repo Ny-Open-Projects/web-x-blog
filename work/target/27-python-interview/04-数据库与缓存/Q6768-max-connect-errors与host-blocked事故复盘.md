@@ -1,5 +1,5 @@
 ---
-title: [Q6768] 密码配错全站连不上库：max_connect_errors 与 host blocked 事故复盘
+title: "[Q6768] 密码配错全站连不上库：max_connect_errors 与 host blocked 事故复盘"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

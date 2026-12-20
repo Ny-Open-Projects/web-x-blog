@@ -1,5 +1,5 @@
 ---
-title: [Q1595] URL 解析的边界：urlsplit 坑位清单
+title: "[Q1595] URL 解析的边界：urlsplit 坑位清单"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q1595 · URL 解析的边界：urlsplit 坑位清单
 
-> 难度：★★☆☆ | 标签：urllib, URL 解析， 安全
+> 难度：★★☆☆ | 标签：urllib, URL 解析，安全
 
 **问**：为什么说 urlsplit 只做字面拆解？列几个直接踩过的坑。
 

@@ -1,5 +1,5 @@
 ---
-title: [Q6222] HSTS：max-age 语义、子域覆盖与 preload 的不可回滚
+title: "[Q6222] HSTS：max-age 语义、子域覆盖与 preload 的不可回滚"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -56,7 +56,7 @@ print("[6] 反例: 纯 IP 访问不认 HSTS; 中间人攻击首连仍可能 -- �
 
 **追问一**：HSTS 头只在 HTTPS 响应里生效，这是为什么？这条规则堵了什么又留了什么？ RFC 6797 明确规定：**HTTP 明文响应里的 HSTS 头必须被浏览器忽略**。原因：明文里的 HSTS 头本身可被中间人篡改/剥离，如果 HTTP 响应也能设 HSTS，攻击者可以反过来给受害者的浏览器注入一个指向攻击者服务器的假策略。留出的盲区就是**首次访问**：用户第一次手输 `http://example.com` 时浏览器还没有任何策略，这一跳的降级攻击 HSTS 管不了，preload 名单是唯一补法（浏览器出厂即知）。工程推论：`http→https 301 跳转` 的意义只在于「引导首次访问拿到 HSTS 头」，真正的防护是策略缓存本身，跳转那一跳仍是可被攻击的窗口期。
 
-**追问二**：max-age=0 之外的常见误配有哪些？SameSite Cookie 与 HSTS 的关系是什么？ 误配三连：①只在首页响应加 HSTS 而子页面/接口漏加（策略靠「每次访问刷新」，漏加的入口首访盲区更大）；②max-age 设太短（如 1 小时），用户隔天回来策略已过期，退回首次访问盲区；③把 HSTS 加在 302 临时跳转的响应上，跳转目标若不稳定，策略与实际服务不一致。与 Cookie 的关系：HSTS 是 Cookie 的**前置防线**：没有 HSTS 时，降级攻击可让浏览器以 http 发出请求，`Secure` 标志能保住带标记的 Cookie，但没带 Secure 的会话 Cookie 就随明文请求泄漏；HSTS 从请求源头堵死明文，配合 `Secure` + `__Host-` 前缀 Cookie(强制 HTTPS-only 域绑定)构成完整的会话传输防线。注意 HSTS 只保护浏览器流量，App 原生 HTTP 客户端不认这个头，App 侧要用证书锁定（SSL pinning）解决同类问题。
+**追问二**：max-age=0 之外的常见误配有哪些？SameSite Cookie 与 HSTS 的关系是什么？误配三连：①只在首页响应加 HSTS 而子页面/接口漏加（策略靠「每次访问刷新」，漏加的入口首访盲区更大）；②max-age 设太短（如 1 小时），用户隔天回来策略已过期，退回首次访问盲区；③把 HSTS 加在 302 临时跳转的响应上，跳转目标若不稳定，策略与实际服务不一致。与 Cookie 的关系：HSTS 是 Cookie 的**前置防线**：没有 HSTS 时，降级攻击可让浏览器以 http 发出请求，`Secure` 标志能保住带标记的 Cookie，但没带 Secure 的会话 Cookie 就随明文请求泄漏；HSTS 从请求源头堵死明文，配合 `Secure` + `__Host-` 前缀 Cookie(强制 HTTPS-only 域绑定)构成完整的会话传输防线。注意 HSTS 只保护浏览器流量，App 原生 HTTP 客户端不认这个头，App 侧要用证书锁定（SSL pinning）解决同类问题。
 
 ## 背诵要点
 - HSTS = 浏览器本地把 http:// 改写为 https://（发往网络前），明文响应里的 HSTS 头被忽略（防注入假策略）。

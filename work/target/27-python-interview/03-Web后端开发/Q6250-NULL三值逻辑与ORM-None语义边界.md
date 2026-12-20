@@ -1,5 +1,5 @@
 ---
-title: [Q6250] NULL 的三值逻辑：SQL UNKNOWN 与 ORM None 的语义边界
+title: "[Q6250] NULL 的三值逻辑：SQL UNKNOWN 与 ORM None 的语义边界"
 date: 2026-11-24
 categories: [PythonWeb后端]
 tags: [Python面试, 面试题, 27]
@@ -66,9 +66,9 @@ print("[6] 设计纪律: 关键列 NOT NULL+DEFAULT, 可选列才允许 NULL; NU
 print("[rule ] 三值逻辑下任何 NULL 比较都是 UNKNOWN; 判空必 IS NULL; NOT IN 遇 NULL 返回空集; 聚合分母注意")
 ```
 
-**追问一**：「NULL 允许」 vs 「NOT NULL + DEFAULT 哨兵值」的选型怎么定？哨兵值方案（如 amount=-1 表示无效）的历史包袱是什么？ 决策矩阵：①**缺省值是合法业务值** → NOT NULL + DEFAULT（如状态列 default 'active'、数量 default 0），查询永不踩 UNKNOWN，统计口径干净；②**「没有值」本身是真实业务状态且不可与其他值混淆** → 允许 NULL(「未评分」≠0 分、「暂无上级」≠某个具体人)，代价是所有查询要显式处理 NULL 分支；③**哨兵值方案**（-1/空串/'N/A' 表示缺失），历史的被迫选择（老 DB/ETL 管道），包袱：哨兵值**参与聚合与唯一约束**（-1 混进 AVG、多个 'N/A' 撞唯一索引）、类型系统失去表达力、应用层到处是哨兵判断，除非历史包袱已存在，新 schema 一律 NULL 或 NOT NULL+合法默认，不引入哨兵。灰色地带的处理：「可空但高频判空」的列可以 NOT NULL + DEFAULT + 附加「是否已填」布尔列（显式表达缺失状态），把 NULL 的语义压进类型系统，查询成本换来统计清晰。原则：**NULL 的代价是所有下游查询的心智负担**：能不 NULL 就不 NULL，真 NULL 就全链路显式处理。
+**追问一**：「NULL 允许」 vs 「NOT NULL + DEFAULT 哨兵值」的选型怎么定？哨兵值方案（如 amount=-1 表示无效）的历史包袱是什么？决策矩阵：①**缺省值是合法业务值** → NOT NULL + DEFAULT（如状态列 default 'active'、数量 default 0），查询永不踩 UNKNOWN，统计口径干净；②**「没有值」本身是真实业务状态且不可与其他值混淆** → 允许 NULL(「未评分」≠0 分、「暂无上级」≠某个具体人)，代价是所有查询要显式处理 NULL 分支；③**哨兵值方案**（-1/空串/'N/A' 表示缺失），历史的被迫选择（老 DB/ETL 管道），包袱：哨兵值**参与聚合与唯一约束**（-1 混进 AVG、多个 'N/A' 撞唯一索引）、类型系统失去表达力、应用层到处是哨兵判断，除非历史包袱已存在，新 schema 一律 NULL 或 NOT NULL+合法默认，不引入哨兵。灰色地带的处理：「可空但高频判空」的列可以 NOT NULL + DEFAULT + 附加「是否已填」布尔列（显式表达缺失状态），把 NULL 的语义压进类型系统，查询成本换来统计清晰。原则：**NULL 的代价是所有下游查询的心智负担**：能不 NULL 就不 NULL，真 NULL 就全链路显式处理。
 
-**追问二**：ORM 层对 NULL 的处理有哪些「看起来对但语义错」的写法？Django/SQLAlchemy 的 None 查询陷阱与序列化层收口怎么落地？ 典型错误写法：①**`filter(score=None)` 的语义**：Django 里 `filter(score=None)` 等价 `score IS NULL`（正确），但 `exclude(score=None)` 生成的是 `score IS NOT NULL`：NULL 行被剔掉、其余行全部保留，ORM 替你处理了三值逻辑（手写 `WHERE NOT score = NULL` 会因为比较结果是 UNKNOWN 而一行都查不出来）；SQLAlchemy 的 `filter(User.score == None)` 是 IS NULL(`is_(None)` 更显式)，但 `filter(User.score != 90)` 同样悄悄丢 NULL 行（与裸 SQL 一致），**ORM 不会替你补 IS NULL 分支**，它忠实翻译 SQL 语义；②**`or_` 链的 Python 陷阱**：查询结果的 None 用 `or` 收敛吞 0(本卡 [5])；③**聚合结果 None 流入**：`sum()` 返回 None 直接参与运算 TypeError；④**对象属性 None 蔓延**：可空字段 None 穿过三层函数后在模板/序列化层炸。收口落点：**DAO/序列化层统一**：DTO 的 optional 字段显式标注默认值（Pydantic 的 `Optional[int] = 0` 或 None 明确区分「缺失」与「零」，Q098 的模型契约）、DAO 返回前对「业务上不可为 None」的字段断言（fail-fast 而非延迟炸）、指标类聚合全部 COALESCE 到业务零值。规范形态：「NULL 策略」是 schema 文档的一部分，每张表标注哪些列允许 NULL、NULL 的业务含义、下游消费契约，把三值逻辑的心智负担从「每次写查询现想」变成「设计期一次性定义」。
+**追问二**：ORM 层对 NULL 的处理有哪些「看起来对但语义错」的写法？Django/SQLAlchemy 的 None 查询陷阱与序列化层收口怎么落地？典型错误写法：①**`filter(score=None)` 的语义**：Django 里 `filter(score=None)` 等价 `score IS NULL`（正确），但 `exclude(score=None)` 生成的是 `score IS NOT NULL`：NULL 行被剔掉、其余行全部保留，ORM 替你处理了三值逻辑（手写 `WHERE NOT score = NULL` 会因为比较结果是 UNKNOWN 而一行都查不出来）；SQLAlchemy 的 `filter(User.score == None)` 是 IS NULL(`is_(None)` 更显式)，但 `filter(User.score != 90)` 同样悄悄丢 NULL 行（与裸 SQL 一致），**ORM 不会替你补 IS NULL 分支**，它忠实翻译 SQL 语义；②**`or_` 链的 Python 陷阱**：查询结果的 None 用 `or` 收敛吞 0(本卡 [5])；③**聚合结果 None 流入**：`sum()` 返回 None 直接参与运算 TypeError；④**对象属性 None 蔓延**：可空字段 None 穿过三层函数后在模板/序列化层炸。收口落点：**DAO/序列化层统一**：DTO 的 optional 字段显式标注默认值（Pydantic 的 `Optional[int] = 0` 或 None 明确区分「缺失」与「零」，Q098 的模型契约）、DAO 返回前对「业务上不可为 None」的字段断言（fail-fast 而非延迟炸）、指标类聚合全部 COALESCE 到业务零值。规范形态：「NULL 策略」是 schema 文档的一部分，每张表标注哪些列允许 NULL、NULL 的业务含义、下游消费契约，把三值逻辑的心智负担从「每次写查询现想」变成「设计期一次性定义」。
 
 ## 背诵要点
 - 三值逻辑核心：NULL 与任何值（含 NULL 自己）比较都是 UNKNOWN，WHERE 只留 TRUE，`!= x` 悄悄滤掉 NULL 行；判空必须 IS NULL/IS NOT NULL，COALESCE 折算默认值。

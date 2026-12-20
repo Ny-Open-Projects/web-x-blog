@@ -1,5 +1,5 @@
 ---
-title: [Q2689] 悬挂协程的检测钩子：任务档案 + cr_frame 尸检
+title: "[Q2689] 悬挂协程的检测钩子：任务档案 + cr_frame 尸检"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

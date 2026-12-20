@@ -1,5 +1,5 @@
 ---
-title: [Q6769] 滚动发布 kill 瞬间请求全失败：连接池 draining 与 SIGTERM 的配合
+title: "[Q6769] 滚动发布 kill 瞬间请求全失败：连接池 draining 与 SIGTERM 的配合"
 date: 2026-11-24
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

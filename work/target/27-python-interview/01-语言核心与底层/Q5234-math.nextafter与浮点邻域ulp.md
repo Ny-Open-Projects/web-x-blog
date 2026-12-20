@@ -1,5 +1,5 @@
 ---
-title: [Q5234] math.nextafter 与浮点邻域：ulp、最小步进与容差推导
+title: "[Q5234] math.nextafter 与浮点邻域：ulp、最小步进与容差推导"
 date: 2026-11-24
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]

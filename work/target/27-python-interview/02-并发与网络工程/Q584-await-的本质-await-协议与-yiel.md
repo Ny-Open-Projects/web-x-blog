@@ -1,5 +1,5 @@
 ---
-title: [Q584] await 的本质：__await__ 协议与 yield from 血统
+title: "[Q584] await 的本质：__await__ 协议与 yield from 血统"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q584 · await 的本质：__await__ 协议与 yield from 血统
 
-> 难度：★★★★ | 标签：await, 协议， 事件循环
+> 难度：★★★★ | 标签：await, 协议，事件循环
 
 **问**：await 一个对象时解释器做了什么？为什么说 async/await 是 yield from 的语法糖？
 

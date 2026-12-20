@@ -1,5 +1,5 @@
 ---
-title: [Q7638] MCP server 崩溃导致工具全不可用的事故复盘
+title: "[Q7638] MCP server 崩溃导致工具全不可用的事故复盘"
 date: 2026-11-21
 categories: [PythonAgent与系统设计]
 tags: [Python面试, 面试题, 27]

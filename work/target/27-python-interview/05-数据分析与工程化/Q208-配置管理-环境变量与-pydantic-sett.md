@@ -1,5 +1,5 @@
 ---
-title: [Q208] 配置管理：环境变量与 pydantic-settings
+title: "[Q208] 配置管理：环境变量与 pydantic-settings"
 date: 2026-11-17
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

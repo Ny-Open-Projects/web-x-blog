@@ -1,5 +1,5 @@
 ---
-title: [Q7134] pytest-xdist 并行 worker 的内存与核数配比容量账
+title: "[Q7134] pytest-xdist 并行 worker 的内存与核数配比容量账"
 date: 2026-11-21
 categories: [Python工程化]
 tags: [Python面试, 面试题, 27]

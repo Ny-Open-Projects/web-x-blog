@@ -1,5 +1,5 @@
 ---
-title: [Q2088] functools.wraps 缺席的实测后果
+title: "[Q2088] functools.wraps 缺席的实测后果"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
@@ -8,7 +8,7 @@ type: 面试题
 
 ### Q2088 · functools.wraps 缺席的实测后果
 
-> 难度：★★★☆☆ | 标签：functools.wraps, 元数据， 装饰器
+> 难度：★★★☆☆ | 标签：functools.wraps, 元数据，装饰器
 
 **问**：装饰器不加 @functools.wraps,除了 __name__ 变成 wrapper 还会丢什么？
 

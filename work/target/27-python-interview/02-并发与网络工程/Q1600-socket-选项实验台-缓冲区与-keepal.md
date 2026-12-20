@@ -1,5 +1,5 @@
 ---
-title: [Q1600] socket 选项实验台：缓冲区与 keepalive 参数
+title: "[Q1600] socket 选项实验台：缓冲区与 keepalive 参数"
 date: 2026-11-17
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

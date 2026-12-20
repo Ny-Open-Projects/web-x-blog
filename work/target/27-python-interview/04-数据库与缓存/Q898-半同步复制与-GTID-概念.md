@@ -1,5 +1,5 @@
 ---
-title: [Q898] 半同步复制与 GTID 概念
+title: "[Q898] 半同步复制与 GTID 概念"
 date: 2026-11-17
 categories: [Python数据库与缓存]
 tags: [Python面试, 面试题, 27]

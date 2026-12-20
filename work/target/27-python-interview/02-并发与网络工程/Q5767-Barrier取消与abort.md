@@ -1,5 +1,5 @@
 ---
-title: [Q5767] asyncio.Barrier 的取消与 abort：计数回退、broken 传播与 reset
+title: "[Q5767] asyncio.Barrier 的取消与 abort：计数回退、broken 传播与 reset"
 date: 2026-11-25
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]
@@ -97,7 +97,7 @@ async def main():
 asyncio.run(main())
 ```
 
-**追问一**：为什么 `abort` 要做成协程，而不是同步方法？ 因为它要唤醒所有等待者，而唤醒涉及 `Future.set_exception` 与事件循环调度；做成协程可以保证在**当前事件循环**里执行、与 `wait()` 的取消/超时逻辑串行化，避免在任意线程/回调里改状态引发竞态。代价是调用方必须 `await`，忘了就静默无效，这是 API 设计上的坑，3.12 的 `reset` 同理。同步语境下要断屏障，只能用 `loop.call_soon_threadsafe` 调度一个 `create_task(barrier.abort())`，不能直接调。
+**追问一**：为什么 `abort` 要做成协程，而不是同步方法？因为它要唤醒所有等待者，而唤醒涉及 `Future.set_exception` 与事件循环调度；做成协程可以保证在**当前事件循环**里执行、与 `wait()` 的取消/超时逻辑串行化，避免在任意线程/回调里改状态引发竞态。代价是调用方必须 `await`，忘了就静默无效，这是 API 设计上的坑，3.12 的 `reset` 同理。同步语境下要断屏障，只能用 `loop.call_soon_threadsafe` 调度一个 `create_task(barrier.abort())`，不能直接调。
 
 **追问二**：一个等待者被取消后，如果它已经「到达」但还没从 `wait()` 返回，会计数错误吗？ 3.12 的实现会在 `CancelledError` 分支里把 `n_waiting` 减一，并检查是否已经进入「tripping」状态；如果屏障已经凑够人数、正在唤醒，取消可能让某个 index 无人认领，但不会把屏障永久卡住（其他等待者会继续）。这也是为什么「取消 + Barrier」必须配合超时/监督：不要假设取消是原子的、可预测的，状态机边界要靠测试覆盖（本例就是最小复现）。
 

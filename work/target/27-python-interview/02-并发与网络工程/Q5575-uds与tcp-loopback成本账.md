@@ -1,5 +1,5 @@
 ---
-title: [Q5575] Unix domain socket 与 TCP loopback 的成本账
+title: "[Q5575] Unix domain socket 与 TCP loopback 的成本账"
 date: 2026-11-21
 categories: [Python并发与网络]
 tags: [Python面试, 面试题, 27]

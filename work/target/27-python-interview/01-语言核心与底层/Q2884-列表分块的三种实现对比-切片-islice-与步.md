@@ -1,5 +1,5 @@
 ---
-title: [Q2884] 列表分块的三种实现对比：切片、islice 与步进生成器
+title: "[Q2884] 列表分块的三种实现对比：切片、islice 与步进生成器"
 date: 2026-11-17
 categories: [Python语言核心]
 tags: [Python面试, 面试题, 27]
