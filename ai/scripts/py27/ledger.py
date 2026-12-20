@@ -1,6 +1,6 @@
 """ledger.py：语义核查的问题台账与断点（数据在 ai/memory/py27-audit/，不放 /tmp）。
 
-    python3 ledger.py add <分片>            从标准输入读问题行，逐行: <编号> | 【高|中|低|存疑】 | <问题> | <建议>
+    python3 ledger.py add <分片>            从标准输入读问题行，逐行: <编号> | 【高|中|低|存疑】 | <问题> | <建议>（制表符分隔也认）
     python3 ledger.py mark <分片|all> <编号>...   把这些卡在该分片的问题标为已处理
     python3 ledger.py open [分片] [高|中|低|存疑]  列出未处理问题
     python3 ledger.py stat                  各分片问题数与已审卡数
@@ -46,6 +46,16 @@ def done_set():
     return done
 
 
+def parse_line(line):
+    """一行一条：<编号> | 【高|中|低|存疑】 | <问题> | <建议>。制表符分隔的行（子代理报告的格式）也认。"""
+    parts = line.split("\t", 3)
+    if len(parts) < 4:
+        parts = line.split("|", 3)
+    assert len(parts) == 4, f"台账行不是四段（编号 | 严重度 | 问题 | 建议）：{line[:80]}"
+    qid, sev, problem, suggestion = [x.strip() for x in parts]
+    return dict(qid=qid, sev=sev.strip("【】"), problem=problem, suggestion=suggestion)
+
+
 def done_add(rep, qids):
     os.makedirs(DONE, exist_ok=True)
     have = done_set()
@@ -63,9 +73,8 @@ def main():
         for line in sys.stdin.read().split("\n"):
             if not line.strip() or line.lstrip().startswith("#"):
                 continue
-            qid, sev, problem, suggestion = [x.strip() for x in line.split("|", 3)]
-            rs.append(dict(rep=rep, path=rel(card_path(qid)), qid=qid, sev=sev.strip("【】"),
-                           problem=problem, suggestion=suggestion, status="open"))
+            r = parse_line(line)
+            rs.append(dict(rep=rep, path=rel(card_path(r["qid"])), status="open", **r))
         append(rs)
         done_add(rep, sorted({r["qid"] for r in rs}))
         print(f"{rep}: 新增 {len(rs)} 条")
