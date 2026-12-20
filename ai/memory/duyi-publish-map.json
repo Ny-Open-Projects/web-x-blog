@@ -11608,5 +11608,29 @@
   "title": "人工智能专题（十三）：大型卷积神经网络——从 AlexNet 到 ResNet、DenseNet 的结构演进",
   "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/人工智能PPT/大型深度神经网络 （1）.pptx + 大型深度神经网络 （2） - 副本.pptx",
   "url": "/2026/12/05/duiyi/1935-tech-m36-008/"
+ },
+ {
+  "slug": "1936-tech-m37-001",
+  "title": "前端工程化（一）：Web 性能优化——体验指标、Core Web Vitals 与三面优化清单",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/30期/02.level two/2023.04.17_谢杰_期二阶段第二次直播课/Web应用性能优化.md",
+  "url": "/2026/12/05/duiyi/1936-tech-m37-001/"
+ },
+ {
+  "slug": "1937-tech-m37-002",
+  "title": "前端工程化（二）：软件开发模型——瀑布、敏捷与 DevOps 的演进",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/30期/02.level two/2023.04.24_谢杰_二阶段第三节直播课/二阶段第三次直播课.md",
+  "url": "/2026/12/05/duiyi/1937-tech-m37-002/"
+ },
+ {
+  "slug": "1938-tech-m37-003",
+  "title": "前端工程化（三）：前端测试体系——四类测试、测试金字塔与 Jest 3A 入门",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/30期/02.level two/2023.05.22_谢杰_二阶段第五节直播课/测试的一些基本知识.md",
+  "url": "/2026/12/05/duiyi/1938-tech-m37-003/"
+ },
+ {
+  "slug": "1939-tech-m37-004",
+  "title": "前端工程化（四）：手写简易测试框架——jest-haste-map、jest-worker 与 expect 的实现",
+  "src": "/Volumes/XDISK X9/资料-unzip/资料-保存自资料课件.pdf/30期/02.level two/2023.05.29-谢杰-二阶段第六节直播课/手写简易测试框架.md",
+  "url": "/2026/12/05/duiyi/1939-tech-m37-004/"
  }
 ]

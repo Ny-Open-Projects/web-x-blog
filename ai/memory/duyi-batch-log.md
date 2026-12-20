@@ -2455,3 +2455,12 @@
 - 验收：qc 18/18 PASS；batch_check 8 篇 PASS（JS 块 0）；hexo 隔离构建 PASS（1935 页，15 s，回灌完成）。
 - 途中修错：1934 front-matter 笔误 disableNunjucksPrune 清理；多篇 Edit 误删后当场恢复（1928 面试 Q6/Q7、1930 分类标记句、1932 标签构造与 s12 示例、1933 面试 Q7 truncation trick），最终态均净零偏差。
 - 至此 B 类四个专题全部入库（严选 4 + 测试题 3 + 字节笔试题已有转写不重写 + 人工智能 13 篇）。剩余仅 C 类视频包转写未启动。
+
+## 2026-12-20 18:30 · C 类启动批（前端工程化 m37 前 4 篇，基线 1935→1939）
+
+- 批处理链 duyi_batch_next.py 报 DONE（795/795 已处理）后，启动 C 类视频包方向：选 30 期二阶段直播课（8 场，含 md 学习指导与课件）作为 m37「前端工程化与研发流程」的素材源（无需 ASR，直接 md 成文）。
+- 新增 4 篇（1936~1939，tech-m37，基线 1935→1939）：1936 Web 性能优化（45245 B，三组业务数据/LCP-FID-CLS 定义阈值与测量代码/雅虎 14 条与 HTTP2 时代性/12 个 H2）、1937 软件开发模型（33019 B，瀑布六阶段+/成本放大 text 块/敏捷实践/DevOps 五持续/8 坑 8 问）、1938 前端测试体系（36274 B，四类测试/金字塔/Jest 3A/describe-it/五类用例设计/devDependencies）、1939 手写测试框架（35368 B，jest-haste-map/jest-worker/eval+expect+toBe/chalk/完整 index/真实 Jest 分层）。
+- 技术修正：1936 课件「测试「FID 100ms」口径」补 2024 年 INP≤200ms 取代 FID 的新口径；1938 指明课件 `test("sum", ... expect(sum(1,1)).toBe(3))` 的笔误（1+1=2）；1939 修复一处裸顶层 await 片段（包入 async readAll 函数）后 batch_check 通过。
+- 基线四处同步：EXPECT_ARTICLES/EXPECT_PAGES 1939、map +4（src 指 30期/02.level two 对应场次）、report articles 1939；1935 导航「下一篇」由「敬请期待」接入 1936。
+- 验收：qc 18/18 PASS；batch_check 5 篇 PASS（JS 块 20）；hexo 隔离构建 PASS（1939 页，24 s，回灌完成）。
+- 素材源：/Volumes/XDISK X9/…/30期/02.level two/ 7 份 md（已导出 /tmp/c-class-30/）；剩余 3 篇素材：第 4 节 Tailwind+Vite、第 7 节 发布 npm 包、第 8 节 monorepo。
