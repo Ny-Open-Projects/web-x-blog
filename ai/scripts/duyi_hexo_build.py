@@ -41,7 +41,7 @@ POSTS = os.path.join(SOURCE, "_posts")
 LOCK = os.path.join(ROOT, "ai", "memory", ".duyi-hexo-build.lock")
 ISO = "/tmp/duiyi-iso"
 REL_PAGES = os.path.join("2026", "12", "05", "duiyi")
-EXPECT_PAGES = 2009
+EXPECT_PAGES = 2011
 HEAP_MB = 8192
 
 
