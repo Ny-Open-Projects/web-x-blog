@@ -2570,3 +2570,9 @@
 
 - 新增 2020《跨年贺卡 H5（一）》工程结构、vw/rem 适配、雪碧图与通用动画、整屏翻页与边界阻尼、内部滚动优先、触摸事件与动画开关、背景音乐自动播放限制与状态同步、devicemotion 摇一摇与 iOS 权限、性能兼容与入场动画；2021《（二）》Ajax/fetch 封装与 loading 计数、雪碧帧 loading、MediaRecorder 录音状态机与定时/权限/释放、录音播放与背景音乐冲突、表单校验与 FormData 上传进度/防重、二维码/海报/复制、真机与部署检查、常见问题与复盘。均 ≥32768 B、batch_check PASS。
 - 基线四处同步 2021；fixnav 校正 1965~2021；qc 18/18 PASS；batch_check 2 篇 PASS（JS 块 16，术语 0，口播 0）；hexo 隔离构建 PASS（2021 页，回灌完成）。
+
+
+## 2026-12-21 22:58 · 像素鸟 Flappy Bird 实战 2 篇（2022~2023，基线 2021→2023）
+
+- 新增 2022《像素鸟 Flappy Bird 完整实战（一）》Git 基础与分支/排错、工程目录与 HTML 结构、固定尺寸居中布局、小鸟状态与 CSS 初始化、JS 初始化与元素管理、排行榜与本地存储认识、背景图精灵图与切图流程、GitHub Pages 预热、常见问题；2023《（二）》对象收编变量、单一职责动画拆分、this 四种绑定与 self 方案、init/initData、天空地面无缝滚动、小鸟起飞重力与扇翅膀、事件系统与状态开关、结束流程、utils.js 与 createEl、柱子创建/移动/回收、getPipeHeight 随机配对、碰撞检测几何推导（13~95 区间）、计分与索引取模、localStorage 封装与排行榜渲染、sessionStorage 重启、sort 与前八展示、Git 分支合并与 GitHub Pages、验收清单、面试视角。均 ≥32768 B、batch_check PASS。
+- 基线四处同步 2023；fixnav 校正 1965~2023；qc 18/18 PASS；batch_check 2 篇 PASS（JS 块 27，术语 0，口播 0）；hexo 隔离构建 PASS（2023 页，回灌完成）。
