@@ -2525,3 +2525,10 @@
 - 新增 5 篇（均 ≥32768 B、batch_check PASS）：2002 组件化开发体验（模板优先级、计算属性、ES6 模块、全局/局部注册、组件树、目录拆分、常见报错）；2003 组件间数据通信（props 校验/默认值、单向数据流、$emit、分页改造、v-model 本质、key 与计算切片）；2004 综合项目实战（路由集成、动态路由 params/query、详情请求、Vuex 状态/mutation/action、持久化、mapState、模块命名空间、导航守卫）；2005 企业级方案（services+fetch、生命周期、Modal/插槽/Loading、页面分层、路由模式与 router-link）；2006 复盘总结（三大件知识地图、响应式与 Vue3 展望、面试问答、简历项目）。
 - 修复：2004 六处裸对象/computed 片段改为可解析声明；2002~2006 初稿漏写文末导航，补后 fixnav 校正 1965~2006。
 - 基线四处同步 2006；qc 18/18 PASS；batch_check 5 篇 PASS（JS 块 74，术语 0，口播 0）；hexo 隔离构建 PASS（2006 页，24 s，回灌完成）。
+
+
+## 2026-12-21 21:35 · Vue 原理 / Node.js 全栈 / 算法集训营（2007~2009，基线 2006→2009）
+
+- 新增 3 篇（均 ≥32768 B、batch_check PASS）：2007《Vue 原理集训营（全四讲）》虚拟 DOM、Dep/Watcher、双端 diff 与性能优化；2008《Node.js 全栈开发（五讲合集）》环境/CommonJS、http/Express/中间件、MongoDB 与 mongoose、cookie/session/token 登录鉴权与安全清单；2009《算法集训营（全五讲）》线性结构、排序查找、二叉树与堆、图与拓扑排序、贪心与动态规划。
+- 修复：2007/2008/2009 初稿漏文末导航，补后 fixnav 校正 1965~2009；2007 的 h() 签名与 2008 的 mongo shell 片段改 text 围栏，避免 JS 解析报错。
+- 基线四处同步 2009（map 追加 3 条，report indent 保持 1 格最小 diff）；qc 18/18 PASS；batch_check 3 篇 PASS（JS 块 73，术语 0，口播 0）；hexo 隔离构建 PASS（2009 页，30 s，回灌完成）。
