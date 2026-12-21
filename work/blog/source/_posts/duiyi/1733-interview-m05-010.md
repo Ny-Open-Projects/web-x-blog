@@ -18,13 +18,11 @@ tags: ["前端", "笔面试专题", "05 浏览器"]
 - 双页面收发演示
 - 与 storage 事件的对比
 
-## 正文
-
-### 一、是什么
+## 一、是什么
 
 BroadcastChannel 创建一个**广播通信频道**——所有监听同一频道的页面中，任一页面发送的消息会被**其他页面立即接收到**。前提：**同源**页面。
 
-### 二、创建与监听
+## 二、创建与监听
 
 ```javascript
 // 每个页面都创建同名频道
@@ -39,7 +37,7 @@ bc.onmessage = function (e) {
 bc.postMessage("hello");
 ```
 
-### 三、双页面收发演示
+## 三、双页面收发演示
 
 demo 目录下两个页面（index / index2），页面一有输入框：
 
@@ -51,7 +49,7 @@ input.onkeydown = function (e) {
 
 页面二监听同一频道——页面一回车发送，页面二**即时打印**收到的内容。
 
-### 四、与 storage 事件的对比
+## 四、与 storage 事件的对比
 
 | | BroadcastChannel | storage 事件 |
 |---|---|---|
@@ -66,30 +64,6 @@ input.onkeydown = function (e) {
 - `onmessage` 接收 / `postMessage` 广播
 - 前提：同源页面
 - 消息可传结构化对象，比 storage 键值更灵活
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-本篇的话，就来看一下。
-## 首先第一个，第一个的话是这个 broadcast channel ，这个的话是什么？
-这边有一个简单的介绍，broadcast channel 可以帮助创建一个用于广播的通信频道。 看到没有，broadcast，它这个 broadcast 本身就是广播的意思？ 广播频道当所有页面都监听这个同一频道的信息时，其中某一个页面通过它发送信息。 就会被其他页面接收到！
-但是有个前提，就是同源的这个页面。 OK，好，那把这个例子，把它写一下啊那我首先的话，我这边创建了一个文件夹，叫做 demo。 demo 下面的话有两个页面，一个是 index，一个是 index 二那页面一和页面二那首先，来写这个页面一。 我这边的话，我输入一些东西，input 点 text ，这个的话，用户可以在这儿输入东西。
-我这边给一个。 id content,好，然后接下来这边给一个 button button的话，给它一个 id 叫做 btn，这边呢叫做发送数据，发送数据，OK，好，然后完事儿之后，然后接下来这边 script，首先的话，这边拿到用户输入的东西，那这边呢就是 document 点这个 query selector，这边井号 content？ 获取用户输入东西，然后把这个按钮也拿到，因为要给这个按钮绑定事件，所以，这边，document 点这个 query selector，这边呢就是井号 btn， OK，好，那下一步，下一步的话，就创建一个广播频道，创建一个广播频道，那创建一个广播频道，这边，就 const const 的一个这个 border。 b, uh, b, b r o board broadcast, 然后 channel c h channel, 好，然后等于个什么？
-等于个这个 new, 然后 broadcast, ，在这里？ broadcast channel, okay. 然后你给你的这个频道取一个名字，随便取，比如这边的话，一个叫做 load, 啊这边呢就创建了一个广播频道。 创建了一个广播频道之后，然后接下来的话，这边绑定事件，btn 点 on click 等于一个 function。 OK，当用户点击这个按钮的时候，要干嘛？
-这边通过这个广播频道，就这个它是个对象，对象上面有一个方法叫做 post message，看到没有？ 通过这个 post message。 它就可以干嘛？ 它就可以发布这个消息，发布消息，然后接下来这边就发布一个什么？
-发布一个对象，这边呢有一个 value，value 对应的就是什么？ 对应的就是 content，content 是不是拿到这个空间？
-然后接下来这边点 value，看到没有然后接下来的话来到 index 二这个页面，页面二，好，页面二的话，这边呢就直接在 script 里面，然后接下来这边就要干嘛？
-这边也需要。 创建一个广播频道，并且的话，这个频道这边传入的字符串，要和就是这边 index 要一样，所以这边呢就直接把这个拿过来就可以了，直接拿过来创建一个广播频道，并且我这边记录一下，并且传入的字符串要和页面一页面一的一样？ 也叫做 load。 O.K. 相当于他们就收听同一个频道，这个应该很好理解吧？
-用过收音机的都知道。 你那个电波，电波是那个相同的话，是不是就收听同一个频道？
-然后接下来的话，这边也是调方法，调什么方法？
-这边的话就是这个 broadcast channel 调它的这个 message 方法，不是方法，这边监听一个事件，message 事件等于一个 function。 看到没有？ 监听一个 message 事件，我这边是不是在 post message？ 我在发布消息，然后这样我这边的话就有一个可以监听这个 message，这边，当你有这个消息过来之后，就会触发这个 message 事件然后接下来的话，我这边的话通过这个事件对象来拿到这个值，这边 log 一下，这边的话一点 data，看到没有？
-你这边你这边只要你这个给我 post。
-然后就会触发我这个页面的什么？
-触发我这个页面的 message 事件然后我通过这个一点 data 就可以拿到你给我发送过来的消息。 OK，好，那这边？ 下面分析，全部保存，保存了之后，然后接下来这边把这个页面，我这边都是打开了的，这边是不是出来了把这边把这个检查也打开我把这个页面我把它拆开吧，我把它拆开。 方便观察一些，好，把这个稍微缩缩一下，缩小一点儿，把这个也缩小一点儿。
-OK，好，这边console，好，那接下来这边来，比如这边输入一个hello，然后点发送数据，你看这边是不是收到了？ ，比如说这边来一个你好，你好。 发送数据，看到没有？ 这边的话是不是就是实现了跨标签页的通信？
-这个的话就是的第一种方案。 通过这个 border cast channel，我再说一遍，就是我这边的话不会针对这个 border cast channel 它本身这个知识点本身进行这个介绍了，知道吧？ ，这个的话就是回头你在听其他的时候，有就针对这个知识点本身是有这个介绍的。 我这边的话就不针对知识点本身做这个介绍了。
-这样子的话就太重复了，知道吧？ 这边就是快速的把这个跨标签页通信的这个 demo 把它写了，就 OK 了，看到没有？ ，简简单单几行代码，是不是就搞定了？ OK，好，本篇就先到这里，再见。
 
 ## 配套源码
 
@@ -474,29 +448,6 @@ OK，好，这边console，好，那接下来这边来，比如这边输入一�
 </body>
 </html>
 ```
-
-## 相关资料
-
-- 浏览器的渲染流程.md
-- 浏览器的组成部分.md
-- 浏览器离线存储概述.md
-- 浏览器缓存.md
-- 跨标签页通信.md
-- 笔记.md
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_08.%20%E6%B5%8F%E8%A7%88%E5%99%A8%E7%9A%84%E7%BC%93%E5%AD%98_%E6%B5%8F%E8%A7%88%E5%99%A8%E7%BC%93%E5%AD%98Demo_.vscode_settings~d73a1d61.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_08.%20%E6%B5%8F%E8%A7%88%E5%99%A8%E7%9A%84%E7%BC%93%E5%AD%98_%E6%B5%8F%E8%A7%88%E5%99%A8%E7%BC%93%E5%AD%98Demo_.vscode_settings~d73a1d61.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_10.%20BroadCast%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~2758c938.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_11.%20ServiceWorker%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~15a20ca7.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_12.%20storage%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~e37b3116.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_13.%20SharedWorker%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~cfcf976e.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_14.%20IndexedDB%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~42431ec3.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_15.%20cookie%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~f9bf5a60.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_16.%20postMessage%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~deed8b70.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_17.%20Websocket%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~d9c26ec7.json)
-- [package-lock.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_17.%20Websocket%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_package-lock~ad8afb24.json)
-- [package.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_17.%20Websocket%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_package~a27b6c2b.json)
-- [settings.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_frontend-interview-browser-master_frontend-interview-browser-master_10.%20BroadCast%E5%AE%9E%E7%8E%B0%E8%B7%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E9%80%9A%E4%BF%A1_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~dcb3b9cb.json)
-- 2022.07.14__浏览器和网络知识笔面试学习指导.mp4（音视频，未随站发布）
 
 ---
 
