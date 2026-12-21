@@ -2674,3 +2674,9 @@
 
 - 机械清理：删「实录原文」「相关资料」（失效 materials 相对链接）、正文 H3→H2、去空壳「正文」；清理后全部 ≥8 H2、≥2000 B。
 - 验收：batch_check 30 篇 PASS（JS 块 70，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS PAGES=2026。
+
+
+## 2026-12-22 00:25 · 旧篇净化批 16（30 篇，m20~m03）
+
+- 机械清理：删「实录原文」「相关资料」（失效 materials 相对链接）、正文 H3→H2、去空壳「正文」；清理后全部 ≥8 H2、≥2000 B。
+- 验收：batch_check 30 篇 PASS（JS 块 161，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS PAGES=2026。
