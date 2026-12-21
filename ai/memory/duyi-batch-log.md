@@ -2545,3 +2545,9 @@
 
 - 新增 2012《jQuery 与 Bootstrap》：jQuery 定位与选择器筛选、属性/内容/样式、节点增删、事件绑定与委托、动画与 stop、Ajax 与 serialize、Bootstrap 栅格断点、容器与工具类、组件、响应式实战、升级迁移与排查清单；2013《Mock.js、lodash 与 Moment》：Mock 模板语法/占位符/拦截分页/生产注意、lodash 集合数组对象函数方法/按需引入/实战清洗、时间基础与 Date 坑、Moment 解析格式化 diff/时区/倒数日/替代方案与联调实战。均 ≥32768 B、batch_check PASS。
 - 基线四处同步 2013（map/report 保持 indent=1 最小 diff）；fixnav 校正 1965~2013；qc 18/18 PASS；batch_check 2 篇 PASS（JS 块 32，术语 0，口播 0）；hexo 隔离构建 PASS（2013 页，回灌完成）。
+
+
+## 2026-12-21 22:07 · 抖音 PC 首页实战 2 篇（2014~2015，基线 2013→2015）
+
+- 新增 2014《抖音 PC 首页实战（一）》整体重置与最小宽度、顶栏固定定位/flex、搜索自适应 min-width:0、侧边栏与自定义滚动条、二级菜单包含块/绝对定位/居中/hover 桥接、图标字体、主区域 grid、公共类抽离与排查清单；2015《（二）》卡片三状态、aspect-ratio 与 object-fit、遮罩与两行省略、hover 过渡、video API、懒加载与防抖播放、单例 activeCard、timeupdate 进度条、清理与可见性暂停、事件委托与面试问答复盘。均 ≥32768 B、batch_check PASS。
+- 基线四处同步 2015；fixnav 校正 1965~2015；qc 18/18 PASS；batch_check 2 篇 PASS（JS 块 8，术语 0，口播 0）；hexo 隔离构建 PASS（2015 页，回灌完成）。

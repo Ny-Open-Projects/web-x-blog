@@ -11,7 +11,7 @@ POSTS = "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/duiyi"
 IMAGES = "/Users/Wang/Code/github/web-x-blog/work/blog/source/images/duiyi"
 MAP = "/Users/Wang/Code/github/web-x-blog/ai/memory/duyi-publish-map.json"
 REPORT = "/Users/Wang/Code/github/web-x-blog/ai/memory/duyi-publish-report.json"
-EXPECT_ARTICLES = 2013
+EXPECT_ARTICLES = 2015
 
 FM_RE = re.compile(
     r"^---\ndisableNunjucks: true\ntitle: \"(.+)\"\ndate: (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\n"
