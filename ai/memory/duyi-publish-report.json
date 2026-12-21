@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-12-05T16:10:34",
- "articles": 1942,
- "images_copied": 475,
- "stats": {
-  "terms_normalized": 1148,
-  "img_rewritten": 4530,
-  "link_downgraded": 13406,
-  "h2_downgraded": 34202,
-  "link_rewritten": 3797
- },
- "unresolved_link_types": {
-  "materials": 9608,
-  "README": 1899,
-  "domains": 1899
- },
- "missing_images": []
+  "generated_at": "2026-12-21",
+  "articles": 1965,
+  "images_copied": 475,
+  "stats": {
+    "terms_normalized": 1148,
+    "img_rewritten": 4530,
+    "link_downgraded": 13406,
+    "h2_downgraded": 34202,
+    "link_rewritten": 3797
+  },
+  "unresolved_link_types": {
+    "materials": 9608,
+    "README": 1899,
+    "domains": 1899
+  },
+  "missing_images": []
 }
