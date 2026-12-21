@@ -2582,3 +2582,11 @@
 
 - 原料：new2 `公益课资料/每日一题` 39 个短转写（2019.12–2020.08，去重后约 26 道题），按主题归并为 3 篇：2024《（一）语法陷阱、类型转换与数组特性》前后加加、逻辑运算短路与返回值、NaN、稀疏数组、length 截断与自定义属性、数组表达式与 toString、parseInt、delete、对象键隐式转换、点/中括号访问、两个点的数字 toString、toString(radix)、显式/隐式转换对照、快问快答、综合自测；2025《（二）函数、this、arguments 与原型链》arguments[0]() 与 obj.fn、this 绑定总览、arguments 与形参映射/严格模式、call/apply/bind 与复用、值传递与引用传递、swap、getInfo、push 返回值、无临时变量交换、new 四步与构造函数 return、__proto__ 与 prototype 四连、函数也是对象、手写 call/apply/bind/new、综合自测与面试追问；2026《（三）DOM 操作、元素隐藏与 CSS 布局》类名查询 API 对比、HTMLCollection 动态性与 NodeList、getComputedStyle、display/visibility/opacity 三种隐藏、回流与重绘、隐藏方案与可访问性、img 底部间隙成因与四种解法、纯 CSS 三角形原理与变体、2017 百度边框重叠网格三方案与 outline、综合自测与问答。均 ≥32768 B、batch_check PASS。
 - 基线四处同步 2026；fixnav 校正 1965~2026；qc 18/18 PASS；batch_check 3 篇 PASS（JS 块 77，术语 0，口播 0）；hexo 隔离构建 PASS（2026 页，回灌完成）。
+
+
+## 2026-12-21 23:20 · 旧篇净化批 1（20 篇，m02~m04）
+
+- 清理旧篇过程产物：删除「## 实录原文」（含其中口语伪 H2）、删除「## 相关资料」（../../materials/ 失效相对链接）；将正文内 `###` 小节扁平化为 `##`，并去掉空壳 `## 正文` 壳标题。
+- 0025/0027 清理后 H2 仅 7 个，补写「## 常见疑问」各 4 条（数组中括号访问/循环次数与循环内判断），全部 ≥8 H2。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 68，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026，回灌完成）。
+- 剩余：失败清单 1117 篇 → 本轮清 20 篇，余 1097 篇（可自动清理约 680 篇，需补节/补字约 400 篇）。
