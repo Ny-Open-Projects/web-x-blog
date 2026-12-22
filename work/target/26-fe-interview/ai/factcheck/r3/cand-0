@@ -1,0 +1,85 @@
+- #2 01-语言与基础/CSS-238-View-Transitions-同文档路由动画-SPA-怎么接.md :: Unexpected token '.'
+- #5 01-语言与基础/JS-377-消息队列应用-前端组件间解耦.md :: Invalid left-hand side in assignment
+- #6 01-语言与基础/JS-418-笔试-手写Atomics计数器与生产者消费者.md :: Identifier 'i32' has already been declared
+- #8 01-语言与基础/WEB-574-笔试-手写弱网地区摘除器.md :: Invalid left-hand side in assignment
+- #9 01-语言与基础/WEB-577-笔试-手写QUIC限流器连接与请求双维.md :: Invalid left-hand side in assignment
+- #10 01-语言与基础/WEB-597-笔试-手写跨iframe消息总线.md :: Invalid left-hand side in assignment
+- #11 01-语言与基础/WEB-614-笔试-手写storage事件跨tab通知.md :: Invalid left-hand side in assignment
+- #12 02-框架与业务/FRP-160-用-key-重置组件状态的所有用法与底层原理是什.md :: Unexpected token '<'
+- #13 02-框架与业务/FRP-395-笔试-手写Activity简版暂停语义.md :: Unexpected token '<'
+- #14 02-框架与业务/MP-016-setData-性能优化的完整手段有哪些-高频压.md :: Unexpected token '{'
+- #15 02-框架与业务/MP-315-小程序跨页面数据同步.md :: Unexpected token '{'
+- #16 02-框架与业务/MP-334-小程序的web-view与混合页面.md :: Unexpected token '<'
+- #17 02-框架与业务/R19-123-Monorepo-中如何建设-React-组件库.md :: Unexpected token ':'
+- #18 02-框架与业务/R19-157-Monorepo-中-React-应用与共享包如.md :: Unexpected token ':'
+- #19 02-框架与业务/R19-396-并发渲染边界-StrictMode与第三方副作用.md :: Unexpected token '<'
+- #20 02-框架与业务/R19-423-笔试-手写ReactQuery核心缓存.md :: Private field '#entry' must be declared in an enclosing class
+- #21 02-框架与业务/R19-430-笔试-手写useId与useImperativeHandle.md :: Unexpected token '<'
+- #22 02-框架与业务/V3-229-Teleport-与-KeepAlive-的编译与运行时配合.md :: Unexpected token '{'
+- #23 02-框架与业务/V3-307-35-响应式-Props-解构是怎么实现响应式的.md :: Unexpected token '?'
+- #24 02-框架与业务/V3-479-computed链路性能-依赖爆炸与收敛.md :: Identifier 'summary' has already been declared
+- #25 03-场景实战/SCN-083-通知场景改用-SSE-后-断线重连会漏消息-如何.md :: Unexpected token ')'
+- #26 03-场景实战/SCN-1091-物流运单的实时地图聚合万级运单点位.md :: Invalid left-hand side in assignment
+- #27 03-场景实战/SCN-241-低代码平台的渲染协议设计.md :: Unexpected token '<'
+- #28 03-场景实战/SCN-243-低代码平台的数据源与逻辑编排.md :: Unexpected token ':'
+- #29 03-场景实战/SCN-287-电商物流信息的地图化展示.md :: Unexpected token '<'
+- #30 03-场景实战/SCN-304-在线教育的课程销售转化页.md :: Unexpected token '<'
+- #32 03-场景实战/SCN-440-笔试题-实现审核可见性矩阵.md :: Unexpected token '<'
+- #33 03-场景实战/SCN-527-交易确认页防爬与水印怎么做.md :: Unexpected token '<'
+- #34 03-场景实战/SCN-566-验证码的可访问性a11y怎么设计.md :: Unexpected token '<'
+- #35 03-场景实战/SCN-639-笔试题-实现会签聚合器.md :: Unexpected token ','
+- #36 04-工程化与构建/BLD-181-把-3MB-首屏-bundle-降到-800KB.md :: Invalid regular expression: /node_modules[\\/](antd\
+- #38 04-工程化与构建/BLD-204-代码分割（splitting）的策略怎么定.md :: Unexpected token '{'
+- #39 04-工程化与构建/BLD-210-依赖预构建（Vite prebundle）为什么需要.md :: Unexpected token ':'
+- #40 04-工程化与构建/BLD-212-打包器并行化（worker与进程池）怎么运作.md :: Unexpected token ':'
+- #41 04-工程化与构建/BLD-213-产物压缩（minify）的策略与代价怎么权衡.md :: Unexpected token ':'
+- #42 04-工程化与构建/BLD-214-Chunk的拓扑与加载顺序怎么保证.md :: Unexpected token ','
+- #43 04-工程化与构建/BLD-217-打包器的插件系统（tapablerollup hooks）怎么工作.md :: Unexpected identifier 'undefined'
+- #44 04-工程化与构建/BLD-218-ESM与CJS的打包互操作边界.md :: Unexpected token '}'
+- #45 04-工程化与构建/BLD-219-构建产物的chunk命名与长缓存策略.md :: Unexpected token ':'
+- #46 04-工程化与构建/BLD-220-打包体积优化的系统方法（来源分析）.md :: Unexpected token ':'
+- #48 04-工程化与构建/BLD-226-构建时与运行时的边界（哪些事该在构建时做）.md :: Unexpected token ':'
+- #49 04-工程化与构建/BLD-230-构建器的watch模式与增量失效图怎么运作.md :: Invalid or unexpected token
+- #50 04-工程化与构建/BLD-231-多入口与MPA的构建编排怎么做的.md :: Unexpected token '{'
+- #51 04-工程化与构建/BLD-233-打包器的模块图与chunk分配算法怎么工作.md :: Unexpected token ':'
+- #52 04-工程化与构建/BLD-234-构建器对Monorepo的图感知（跨包构建）怎么做的.md :: Unexpected token ':'
+- #53 04-工程化与构建/BLD-236-构建器的资源内联与外部化（inline vs external）怎么权衡.md :: Unexpected token '<'
+- #54 04-工程化与构建/BLD-237-构建器的esbuildswc原生工具链怎么协作.md :: Unexpected identifier 'transform'
+- #55 04-工程化与构建/BLD-239-构建器的module类型处理（tstsxjsxsveltevue）怎么运作.md :: Unexpected token ':'
+- #56 04-工程化与构建/BLD-240-构建产物清单（manifest）的设计与消费.md :: Unexpected token ':'
+- #57 04-工程化与构建/BLD-245-构建器的依赖优化（prebundle合并请求）在dev怎么做的.md :: Unexpected token ','
+- #59 04-工程化与构建/BLD-253-构建器的内存治理（大仓构建OOM）怎么做的.md :: Unexpected token '{'
+- #60 04-工程化与构建/BLD-258-构建器的模块转换流水线（loader组合）怎么优化.md :: Unexpected token ':'
+- #61 04-工程化与构建/BLD-261-构建器的性能剖析（profiling）怎么做的.md :: Unexpected identifier 'cpu'
+- #62 04-工程化与构建/BLD-263-构建器的环境变量与编译期常量的治理.md :: Unexpected token ':'
+- #63 04-工程化与构建/BLD-273-构建器对JSON配置文件的转换处理.md :: Unexpected token ':'
+- #64 04-工程化与构建/BLD-274-构建器的产物hash算法与contenthash陷阱.md :: Unexpected token ','
+- #65 04-工程化与构建/BLD-281-构建器对Web Components与框架无关产物.md :: Unexpected token ':'
+- #67 04-工程化与构建/BLD-315-笔试题-实现体积预算反推计算器.md :: Malformed arrow function parameter list
+- #68 04-工程化与构建/BLD-331-笔试题-实现构建器插件注册表与治理.md :: Unexpected token '{'
+- #69 04-工程化与构建/ENG-008-npm-scripts-的生命周期钩子是怎么执行.md :: Unexpected token ':'
+- #70 04-工程化与构建/ENG-224-前端二进制大资源（字体视频）的工程化怎么管理.md :: Unexpected token ':'
+- #71 04-工程化与构建/OPS-271-发布编排的发布事件溯源（Event Sourcing）怎么设计.md :: Unexpected token '}'
+- #72 04-工程化与构建/OPS-312-笔试题-实现发布SLO与错误预算自治理.md :: Unexpected identifier 'breaches'
+- #74 05-性能与安全/PER-082-运行时防调试与前端混淆的价值边界在哪里怎么做才不.md :: Unexpected token ':'
+- #75 05-性能与安全/PER-563-手写一个告警聚合器-相同指纹的告.md :: Invalid left-hand side in assignment
+- #76 05-性能与安全/PER-565-手写一个多窗口错误预算燃烧率监控.md :: Invalid left-hand side in assignment
+- #77 05-性能与安全/PER-571-手写一个错误指纹归组器-对一批错.md :: Invalid left-hand side in assignment
+- #78 05-性能与安全/PER-573-手写一个动态基线计算器-维护按小.md :: Invalid left-hand side in assignment
+- #79 05-性能与安全/PER-576-手写一个监控查询聚合器-支持按指.md :: Invalid left-hand side in assignment
+- #80 05-性能与安全/PER-589-手写一个接口维度的成功率与分位耗.md :: Invalid left-hand side in assignment
+- #81 05-性能与安全/PER-685-手写一个-JSBridge-批量.md :: Invalid left-hand side in assignment
+- #82 05-性能与安全/PER-773-手写一个地图-marker-网格.md :: Invalid left-hand side in assignment
+- #83 05-性能与安全/PER-797-手写一个离线包命中率统计器.md :: Invalid left-hand side in assignment
+- #84 05-性能与安全/PER-809-手写一个-RN-跨桥传输审计器.md :: Invalid left-hand side in assignment
+- #85 05-性能与安全/PER-813-手写一个跨端启动性能对比报告生成器.md :: Invalid left-hand side in assignment
+- #86 05-性能与安全/PER-830-手写一个点击响应性能探针.md :: Invalid left-hand side in assignment
+- #87 05-性能与安全/PER-903-什么是性能工程它和性能优化有什么区别.md :: Unexpected token ':'
+- #88 06-算法与手写/ALG-259-权限变更的增量广播.md :: Private field '#requestSnapshot' must be declared in an enclosing class
+- #89 06-算法与手写/ALG-263-首屏接口的优先级队列.md :: Private field '#done' must be declared in an enclosing class
+- #90 06-算法与手写/ALG-295-树形数据的前端缓存失效.md :: Private field '#nodes' must be declared in an enclosing class
+- #91 06-算法与手写/ALG-366-手写懒标记下传顺序与标记合并.md :: Unexpected end of input
+- #92 06-算法与手写/ALG-418-手写-BIT-前缀-K-大近似.md :: Unexpected end of input
+- #93 06-算法与手写/ALG-459-手写数位-DP-与字符串边界大数区.md :: missing ) after argument list
+- #94 06-算法与手写/HW-139-手写-响应式断点驱动的组件切换.md :: Unexpected token '<'
+- #95 07-架构与设计/ARC-218-联邦下多子应用的公共依赖收敛策略.md :: Unexpected token ','

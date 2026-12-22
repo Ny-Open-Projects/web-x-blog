@@ -1,0 +1,85 @@
+- #96 07-架构与设计/ARC-416-架构深水区-长连接网关的前端架构.md :: Private field '#ensure' must be declared in an enclosing class
+- #97 07-架构与设计/ARC-432-架构深水区-前端架构与设计的AI转型.md :: Unexpected token '<'
+- #98 07-架构与设计/ARC-525-架构深水区-前端的大促活动日历联动.md :: Unexpected token '<'
+- #99 07-架构与设计/ARC-824-笔试-手写知识库检索与 freshness.md :: Private field '#match' must be declared in an enclosing class
+- #100 07-架构与设计/ARC-840-笔试-手写多维度架构评分卡.md :: Private field '#predictions' must be declared in an enclosing class
+- #101 07-架构与设计/DP-163-什么是过早抽象与错误抽象判断依据是什么-高频.md :: Unexpected token '}'
+- #102 07-架构与设计/DP-169-综合设计用模式组合设计一个完整表单系统-高频.md :: Unexpected token '<'
+- #103 07-架构与设计/DP-235-CSS-in-JS-库源码中的缓存与插值策略.md :: Unexpected token '<'
+- #104 07-架构与设计/DP-283-笔试题手写-LRU-缓存支持-TTL.md :: Unexpected strict mode reserved word
+- #105 07-架构与设计/DP-288-笔试题手写-撤销重做-命令栈.md :: Unexpected strict mode reserved word
+- #106 07-架构与设计/DP-296-笔试题手写-WebSocket-封装类.md :: Unexpected strict mode reserved word
+- #107 07-架构与设计/DP-309-笔试题手写-AB-实验-SDK.md :: Unexpected strict mode reserved word
+- #108 07-架构与设计/DP-310-笔试题手写前端-SLO-错误预算计算器.md :: Unexpected strict mode reserved word
+- #109 07-架构与设计/DP-340-笔试题手写前端-Feature-Flag-引擎.md :: Unexpected strict mode reserved word
+- #110 07-架构与设计/DP-341-笔试题手写-富文本-撤销-合并策略.md :: Unexpected strict mode reserved word
+- #111 07-架构与设计/DP-343-笔试题手写-请求队列-并发上限.md :: Unexpected strict mode reserved word
+- #112 07-架构与设计/DP-344-笔试题手写-前端-埋点-A-B-归因.md :: Unexpected strict mode reserved word
+- #113 07-架构与设计/DP-498-笔试-手写依赖注入容器.md :: Private field '#parent' must be declared in an enclosing class
+- #114 07-架构与设计/DP-499-笔试-手写批量批处理器.md :: Private field '#reportDrops' must be declared in an enclosing class
+- #115 07-架构与设计/DP-515-笔试-手写乐观列表 reconciliation.md :: Private field '#notify' must be declared in an enclosing class
+- #116 07-架构与设计/DP-533-笔试-手写中介者的页面联动.md :: Private field '#remove' must be declared in an enclosing class
+- #117 09-垂直方向/AV-302-音视频平台专项.md :: Unexpected token ','
+- #118 09-垂直方向/XP-037-Electron-多窗口管理怎么做窗口之间如何通.md :: Private field '#wins' must be declared in an enclosing class
+- #119 09-垂直方向/XP-098-WebView-内存治理怎么做.md :: Private field '#evictOldest' must be declared in an enclosing class
+- #120 09-垂直方向/XP-203-小程序分包加载.md :: Unexpected token '}'
+- #121 09-垂直方向/XP-214-Flutter-性能优化.md :: Invalid or unexpected token
+- #122 09-垂直方向/XP-342-跨端错误边界与恢复局部崩溃不白屏.md :: Unexpected token '<'
+- #123 11-软技能与求职/SOFT-694-笔试题-手写答辩答案卡生成器.md :: Unexpected token 'case'
+- #124 11-软技能与求职/SOFT-840-笔试题-手写协作公约生成器.md :: Invalid or unexpected token
+- #125 12-状态管理新范式/ZSM-123-服务端状态和客户端状.md :: Unexpected token '<'
+- #126 12-状态管理新范式/ZSM-134-URL状态和store状态的.md :: Unexpected token '<'
+- #127 12-状态管理新范式/ZSM-149-TanStack-Query条件.md :: Unexpected token '<'
+- #128 12-状态管理新范式/ZSM-164-场景白板画布编辑器的.md :: Unexpected token ')'
+- #129 12-状态管理新范式/ZSM-506-笔试手写Jotai的动态依赖派生atom.md :: Invalid left-hand side in assignment
+- #130 12-状态管理新范式/ZSM-532-RBAC权限的状态派生建模.md :: Unexpected token '<'
+- #131 12-状态管理新范式/ZSM-571-笔试手写依赖图环检测与拓扑排序.md :: Invalid left-hand side in assignment
+- #132 12-状态管理新范式/ZSM-602-状态重渲的三类根因与对应修法.md :: Identifier 'done' has already been declared
+- #133 12-状态管理新范式/ZSM-605-大状态树的序列化开销与懒快照.md :: Invalid or unexpected token
+- #134 12-状态管理新范式/ZSM-618-状态设计对渲染性能的结构性影响.md :: Unexpected token '}'
+- #135 12-状态管理新范式/ZSM-621-状态层优化的渐进式策略与风险控制.md :: Unexpected token '<'
+- #136 12-状态管理新范式/ZSM-642-TanStack-Query的请求去重与cancelRefetch.md :: Private field '#retryer' must be declared in an enclosing class
+- #137 12-状态管理新范式/ZSM-806-笔试手写IM前端状态层系统设计.md :: Invalid or unexpected token
+- #138 12-状态管理新范式/ZSM-807-笔试手写协同编辑器状态层系统设计.md :: Invalid or unexpected token
+- #139 13-Rust系构建工具/RBL-502-Rayon数据并行与构建任务切分.md :: Unexpected identifier 'rayon'
+- #140 13-Rust系构建工具/RBL-504-SWC的AST转换管线.md :: Unexpected identifier 'swc_ecma_parser'
+- #141 13-Rust系构建工具/RBL-507-Rspack的Rust-JS双栈架构分层.md :: Unexpected identifier '内建'
+- #142 13-Rust系构建工具/RBL-563-构建工具的target-triple与平台二进制.md :: Unexpected token ':'
+- #143 13-Rust系构建工具/RBL-564-构建器内部的任务优先级设计.md :: Unexpected reserved word
+- #144 13-Rust系构建工具/RBL-659-构建器安全性与源码暴露面.md :: Unexpected token ')'
+- #145 13-Rust系构建工具/RBL-667-迁移复盤断点续传与灰度回滚机制.md :: Unexpected token ':'
+- #146 13-Rust系构建工具/RBL-679-构建器遥测的隐私边界与opt-in设计.md :: Unexpected token '...'
+- #147 13-Rust系构建工具/RBL-826-笔试手写manifest互认适配器.md :: Unexpected token ')'
+- #148 13-Rust系构建工具/RBL-831-迁移复盘迁移后第一周的故障模式.md :: Invalid left-hand side in assignment
+- #150 13-Rust系构建工具/RBL-876-构建器对AI对话应用的产物策略.md :: Unexpected token ','
+- #151 13-Rust系构建工具/RBL-878-构建器对构建产物与WebSocket长连接的重连产物层.md :: Unexpected token '...'
+- #152 14-全栈元框架/MFW-268-Nextjs-的-出口-IP-与第三方-API-限流联动.md :: missing ) after argument list
+- #153 14-全栈元框架/MFW-269-元框架-的-Module-级-单例与多实例部署.md :: Identifier 'sessionCache' has already been declared
+- #154 14-全栈元框架/MFW-326-元框架-依赖服务拨测与自动摘除.md :: Invalid destructuring assignment target
+- #156 14-全栈元框架/MFW-453-笔试手写-元框架-的-路由-预取-预算-公平器.md :: Unexpected token ')'
+- #157 14-全栈元框架/MFW-572-笔试手写REST状态码协商器.md :: Unexpected token ')'
+- #158 14-全栈元框架/MFW-582-笔试手写CDN缓存头推导器.md :: Unexpected token ')'
+- #159 14-全栈元框架/MFW-654-笔试手写URL规范化器.md :: Unexpected token ':'
+- #160 14-全栈元框架/MFW-673-笔试手写Action重试决策器.md :: Unexpected token ')'
+- #161 16-自动化测试/TST-116-覆盖率-100-能说明什么-不.md :: Unexpected token ':'
+- #162 16-自动化测试/TST-191-快照测试与黄金文件对比.md :: Unexpected token ']'
+- #163 16-自动化测试/TST-950-同一页面在-Web-小程序.md :: Unexpected token '-'
+- #164 16-自动化测试/TST-957-笔试-手写-脱敏保真度评估器-从格.md :: Unexpected token '**'
+- #165 16-自动化测试/TST-994-门禁-弹性放行-容易被滥用成走过场.md :: Invalid left-hand side expression in postfix operation
+- #166 17-去框架化组件/WCN-030-用WC实现一个可复用的防抖搜索输入组件要注意什么.md :: Private field '#input' must be declared in an enclosing class
+- #167 17-去框架化组件/WCN-062-Signals依赖追踪是怎么实现的（运行时收集）.md :: Private field '#deps' must be declared in an enclosing class
+- #168 17-去框架化组件/WCN-064-effect的调度与批处理是怎么做的.md :: Private field '#order' must be declared in an enclosing class
+- #169 17-去框架化组件/WCN-427-笔试-属性协议适配.md :: Private field '#scheduleRender' must be declared in an enclosing class
+- #170 17-去框架化组件/WCN-443-笔试-元素键盘导航.md :: Private field '#itemIds' must be declared in an enclosing class
+- #171 17-去框架化组件/WCN-701-duo-bao-fa-bu-peerdeps.md :: Unexpected token ':'
+- #172 17-去框架化组件/WCN-784-visual-diff-approval.md :: Unexpected token ','
+- #173 17-去框架化组件/WCN-912-CustomEvent不被React合成事件捕获composed桥接.md :: Unexpected token '<'
+- #174 22-Agent前端专题/02-Agent开发/AGT-1204-笔试题-手写会话上下文压缩收益模拟器.md :: Unexpected number
+- #175 22-Agent前端专题/02-Agent开发/AGT-564-面试题-流式公式渲染的特殊处理.md :: Unexpected token '{'
+- #176 22-Agent前端专题/02-Agent开发/AGT-572-面试题-长工具调用的等待体验.md :: Unexpected token '<'
+- #177 22-Agent前端专题/02-Agent开发/AGT-727-面试题-多模态答案的版式还原.md :: Unexpected token '<'
+- #178 22-Agent前端专题/02-Agent开发/AGT-833-面试题-平台计费与合同的工程落地.md :: Unexpected token '}'
+- #179 22-Agent前端专题/03-AI结对开发/AIC-591-笔试手写多次生成分歧检测器.md :: Missing initializer in const declaration
+- #180 22-Agent前端专题/03-AI结对开发/AIC-652-笔试手写性能回归风险扫描器.md :: Invalid or unexpected token
+- #181 22-Agent前端专题/03-AI结对开发/AIC-660-笔试手写安全约束合规性检查器.md :: Invalid or unexpected token
+- #182 23-NodeJS专题/07-笔试手写题/NODE-728-笔试题-实现deadline传播中间件.md :: Unexpected token '...'

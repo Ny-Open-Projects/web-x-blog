@@ -1,0 +1,83 @@
+- #276 14-全栈元框架/MFW-419-笔试手写-SPA-回退-与-预渲染-导航-预加载脚本.md :: [ESM] Unexpected identifier 'Lowest'
+- #277 14-全栈元框架/MFW-420-笔试手写-ISR-再生成-Worker-（单飞+限流+失败保留）.md :: [ESM] Unexpected token '{'
+- #278 14-全栈元框架/MFW-421-笔试手写-分步草稿-API（IDOR+版本迁移）.md :: [ESM] missing ) after argument list
+- #279 14-全栈元框架/MFW-422-笔试手写-限流-到-429-的-全链路-响应器.md :: [ESM] Unexpected token ')'
+- #280 14-全栈元框架/MFW-424-笔试手写-边缘-AB-头选择器-与-RSC-变体页.md :: [ESM] Unexpected token ','
+- #281 14-全栈元框架/MFW-426-笔试手写-跨栈-会话互验-中间件.md :: [ESM] Invalid or unexpected token
+- #282 14-全栈元框架/MFW-427-笔试手写-路由级-AB-变体-构建矩阵-裁剪器.md :: [ESM] Unexpected identifier 'ueMatrix'
+- #283 14-全栈元框架/MFW-428-笔试手写-RSC-Payload-裁剪器.md :: [ESM] missing ) after argument list
+- #284 14-全栈元框架/MFW-430-笔试手写-元框架-路由-延迟-表-生成器.md :: [ESM] Unexpected token ')'
+- #285 14-全栈元框架/MFW-432-笔试手写-按路由-双版本-产物-指针切换器.md :: [ESM] Unexpected identifier 'AS'
+- #287 14-全栈元框架/MFW-436-笔试手写-Action-入口-Schema-注册表-CI.md :: [ESM] Invalid regular expression: /\\b\\w+\\.(create\
+- #288 14-全栈元框架/MFW-437-笔试手写-路由-迁移-301-表-生成与验收.md :: [ESM] missing ) after argument list
+- #289 14-全栈元框架/MFW-438-笔试手写-SSR-渲染池-复用与-Context-清理.md :: [ESM] Unexpected identifier 'checkIn'
+- #290 14-全栈元框架/MFW-439-笔试手写-流式-SSE-多路复用网关.md :: [ESM] Invalid or unexpected token
+- #291 14-全栈元框架/MFW-441-笔试手写-服务端-Token-预算-计器.md :: [ESM] Unexpected token ')'
+- #292 14-全栈元框架/MFW-442-笔试手写-渐进-迁移-双栈-路由-对拍器.md :: [ESM] Unexpected identifier 'deepEq'
+- #293 14-全栈元框架/MFW-443-笔试手写-元框架-的-Edge-包含-Node-回退-的-统一-fetch-包装.md :: [ESM] Unexpected token ')'
+- #294 14-全栈元框架/MFW-444-笔试手写-权限-决策-日志-重放器.md :: [ESM] missing ) after argument list
+- #295 14-全栈元框架/MFW-445-笔试手写-页面-无障碍-出口-断言（焦点陷阱与排序）.md :: [ESM] Unexpected token ')'
+- #296 14-全栈元框架/MFW-446-笔试手写-特性-依赖的反向-删除器.md :: [ESM] Unexpected token ')'
+- #297 14-全栈元框架/MFW-448-笔试手写-元框架-构建-信息-完整性-清单-生成.md :: [ESM] Unexpected token ')'
+- #298 14-全栈元框架/MFW-450-笔试手写-元框架-错误-聚合-与-自愈-建议器.md :: [ESM] Unexpected token ')'
+- #299 14-全栈元框架/MFW-451-笔试手写-页面-导出-静态-与-动态-混合-校验.md :: [ESM] Unexpected token ')'
+- #300 14-全栈元框架/MFW-452-笔试手写-多产品-会话-迁移-到统一-IDP-的-灰度.md :: [ESM] Unexpected token ')'
+- #301 14-全栈元框架/MFW-454-笔试手写-上线-检查-机器人（PR合并前自动八问）.md :: [ESM] Unexpected identifier 'vs'
+- #302 14-全栈元框架/MFW-455-笔试手写-API-版本共存路由器.md :: [ESM] Unexpected token ')'
+- #303 14-全栈元框架/MFW-456-笔试手写-预算联级超时表生成器.md :: [ESM] Unexpected token ')'
+- #304 14-全栈元框架/MFW-505-RSC流式渲染的背压与优先级.md :: [ESM] Unexpected token '<'
+- #305 14-全栈元框架/MFW-519-多租户元框架的域名路由与数据隔离.md :: [ESM] Unexpected reserved word
+- #306 14-全栈元框架/MFW-523-Nextjs-图片管线-Image组件的产物决策.md :: [ESM] Unexpected token '<'
+- #307 14-全栈元框架/MFW-534-Remix的单请求数据模型-loader链.md :: [ESM] Identifier 'loader' has already been declared
+- #308 14-全栈元框架/MFW-543-元框架的端到端预取协调-Link与Router的预取策略.md :: [ESM] Unexpected token '<'
+- #309 14-全栈元框架/MFW-548-元框架的国际全栈-i18n路由与locale检测管线.md :: [ESM] Unexpected token '<'
+- #310 14-全栈元框架/MFW-550-元框架的BFF裁剪-后端for前端的路由聚合.md :: [ESM] Identifier 'GET' has already been declared
+- #311 14-全栈元框架/MFW-552-元框架的HMR协议-热更新的模块图传播.md :: [ESM] Unexpected token '}'
+- #312 14-全栈元框架/MFW-556-元框架的静态导出与混合部署-子路径托管.md :: [ESM] Unexpected token '<'
+- #313 14-全栈元框架/MFW-583-元框架的A-B测试集成-实验路由的产物策略.md :: [ESM] Unexpected token '<'
+- #314 14-全栈元框架/MFW-595-元框架的构建产物与SSG的增量更新协议.md :: [ESM] Unexpected reserved word
+- #315 14-全栈元框架/MFW-813-RSC-分页渲染时用户下了单-翻页出现重复-丢失行-.md :: [ESM] Unexpected token '<'
+- #316 16-自动化测试/TST-011-快照测试-toMatchSnapshot-的适.md :: [ESM] Unexpected token '<'
+- #317 16-自动化测试/TST-050-笔试-手写可注入的-Stub-Clock.md :: [ESM] Identifier 'createStubClock' has already been declared
+- #318 16-自动化测试/TST-053-测试金字塔是什么-前端场景下怎.md :: [ESM] Unexpected token '<'
+- #319 16-自动化测试/TST-056-脆弱测试的治理-可维护性怎么.md :: [ESM] Unexpected token '<'
+- #320 16-自动化测试/TST-057-测行为不测实现-具体怎么判断.md :: [ESM] Unexpected token '<'
+- #321 16-自动化测试/TST-104-E2E-等待网络-idle-为什么是.md :: [ESM] Unexpected identifier 'as'
+- #322 16-自动化测试/TST-111-MSW-是什么-为什么比-mock-a.md :: [ESM] Unexpected token '<'
+- #323 16-自动化测试/TST-113-MSW-在单测与-E2E-里怎么共用.md :: [ESM] Unexpected identifier 'as'
+- #324 16-自动化测试/TST-120-过度-mock-的危害与-mock-收敛.md :: [ESM] Unexpected token '<'
+- #326 16-自动化测试/TST-168-前端稳定性体系-测试与监控.md :: [ESM] Unexpected token '<'
+- #327 16-自动化测试/TST-177-图表数据可视化的测试策略.md :: [ESM] Unexpected token '<'
+- #328 16-自动化测试/TST-178-国际化-i18n-应用的测试.md :: [ESM] Unexpected token '<'
+- #329 16-自动化测试/TST-189-BDD-与验收标准-Given-Wh.md :: [ESM] Unexpected token '<'
+- #330 16-自动化测试/TST-192-动态测试数据与-faker-工.md :: [ESM] Unexpected token '<'
+- #331 17-去框架化组件/WCN-433-笔试-DSD水合恢复.md :: [ESM] Unexpected token '{'
+- #332 17-去框架化组件/WCN-707-tree-shaking-exports.md :: [ESM] Unexpected token ':'
+- #333 21-数字孪生专题/04-大屏与数据图表/VIZ-328-手写图表服务端渲染池.md :: [ESM] Unexpected reserved word
+- #335 22-Agent前端专题/02-Agent开发/AGT-044-WebSocket-与-SSE-各适合什么场景W.md :: [ESM] missing ) after argument list
+- #336 22-Agent前端专题/02-Agent开发/AGT-432-笔试题-实现文档变更增量索引器.md :: [ESM] Unexpected reserved word
+- #337 22-Agent前端专题/02-Agent开发/AGT-450-笔试题-实现Agent会话成本看板聚合器.md :: [ESM] Unexpected reserved word
+- #338 22-Agent前端专题/02-Agent开发/AGT-470-笔试题-实现Agent平台开放API签名与限流.md :: [ESM] Unexpected token '-'
+- #339 22-Agent前端专题/02-Agent开发/AGT-489-笔试题-实现Agent任务的部分结果合并.md :: [ESM] Unexpected token ';'
+- #340 22-Agent前端专题/03-AI结对开发/AIC-096-Agent-的限流与并发控制.md :: [ESM] Private field '#waitAndRetry' must be declared in an enclosing class
+- #341 22-Agent前端专题/03-AI结对开发/AIC-114-如何给-Agent-设计任务队.md :: [ESM] Private field '#run' must be declared in an enclosing class
+- #342 22-Agent前端专题/03-AI结对开发/AIC-246-多模型协作-路由.md :: [ESM] Unexpected token ':'
+- #343 22-Agent前端专题/03-AI结对开发/AIC-563-笔试手写多模型投票器.md :: [ESM] Missing initializer in const declaration
+- #345 23-NodeJS专题/02-运行时与核心机制/NODE-202-Node-22-的-require-esm-互操作如何工作.md :: [ESM] Identifier 'version' has already been declared
+- #346 23-NodeJS专题/02-运行时与核心机制/NODE-213-自定义-Transform-流的背压细节.md :: [ESM] Unexpected token '!'
+- #347 23-NodeJS专题/02-运行时与核心机制/NODE-215-流式-transform-大文件-CSV-逐行处理.md :: [ESM] Unexpected strict mode reserved word
+- #349 23-NodeJS专题/02-运行时与核心机制/NODE-219-objectMode-流的使用场景.md :: [ESM] Unexpected token '!'
+- #351 23-NodeJS专题/02-运行时与核心机制/NODE-230-worker-threads-的异常与生命周期管理.md :: [ESM] Private field '#respawn' must be declared in an enclosing class
+- #352 23-NodeJS专题/02-运行时与核心机制/NODE-296-OTel-自动埋点与自定义埋点的边界.md :: [ESM] Invalid or unexpected token
+- #353 23-NodeJS专题/02-运行时与核心机制/NODE-550-Node-服务的积分体系服务端.md :: [ESM] Unexpected reserved word
+- #354 23-NodeJS专题/02-运行时与核心机制/NODE-671-Node服务的性能剖析（clinicheapdump）怎么做.md :: [ESM] Unexpected identifier 'exec'
+- #355 23-NodeJS专题/03-Web服务与协议/NODE-053-Nextjs-自定义服务器的-SSR-渲染流程是.md :: [ESM] Unexpected token '<'
+- #356 23-NodeJS专题/03-Web服务与协议/NODE-259-Koa-Fastify-流式响应的实现差异.md :: [ESM] Unexpected token '}'
+- #357 23-NodeJS专题/04-数据存储与缓存/NODE-183-设计一个多云存储同步服务.md :: [ESM] Unexpected reserved word
+- #358 23-NodeJS专题/05-消息队列与分布式/NODE-054-SSR-服务的性能如何保障-渲染缓存-限流-进程.md :: [ESM] Unexpected token '<'
+- #359 23-NodeJS专题/06-工程化运维与部署/NODE-294-trace-与日志-指标的三支柱联动.md :: [ESM] Unexpected reserved word
+- #360 23-NodeJS专题/07-笔试手写题/NODE-1003-笔试题-实现服务端灰度的发布SLA体系的成熟度评估.md :: [ESM] Unexpected token '}'
+- #363 23-NodeJS专题/07-笔试手写题/NODE-752-笔试题-实现开放平台签名验证中间件.md :: [ESM] Unexpected reserved word
+- #364 23-NodeJS专题/07-笔试手写题/NODE-756-笔试题-实现SSR渲染服务带降级.md :: [ESM] Unexpected token '<'
+- #365 23-NodeJS专题/07-笔试手写题/NODE-862-笔试题-实现Node服务与数据库的连接池隔离策略.md :: [ESM] Invalid destructuring assignment target
+- #366 23-NodeJS专题/07-笔试手写题/NODE-882-笔试题-实现服务端的数据脱敏导出审计闭环.md :: [ESM] Invalid or unexpected token
