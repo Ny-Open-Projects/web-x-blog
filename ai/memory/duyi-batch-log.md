@@ -2917,3 +2917,10 @@
 - 同规则：20 篇原 5 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」三节，补至 8 个 H2。含 Ajax、日历样式、jQuery 插件、Bootstrap 组件、yarn、类继承与 Symbol、小程序入门/事件/网络/自定义组件/云开发/双线程。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 34，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 124 篇。
+
+
+## 2026-12-22 10:41 · H2 补节批 24（20 篇，小程序底层/ECharts/算法/uni-app，5→8 H2）
+
+- 同规则：20 篇原 5 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」三节，补至 8 个 H2。含 Exparser/分包/扫码电量 API、运算符与函数练习、dataZoom/指示器/ geo/单轴/时间轴/饼图/仪表盘/河流图、scss mixin、DFS 与 uni-app。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 29，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 104 篇。
