@@ -2910,3 +2910,10 @@
 - 混合批次：前 10 篇原 6 H2 补两节，后 10 篇原 5 H2 补「常见疑问」+「本篇自测」+「易错清单」三节，均到 8。含模块联邦、keep-alive、token 与 Banner/上传模块、Ant Design 布局、犹太文明与人生闲聊、原型链、Git 分支、jQuery/Echarts、localStorage/mock/RESTful。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 63，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 144 篇。
+
+
+## 2026-12-22 10:36 · H2 补节批 23（20 篇，Ajax/Bootstrap/ES6/小程序基础，5→8 H2）
+
+- 同规则：20 篇原 5 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」三节，补至 8 个 H2。含 Ajax、日历样式、jQuery 插件、Bootstrap 组件、yarn、类继承与 Symbol、小程序入门/事件/网络/自定义组件/云开发/双线程。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 34，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 124 篇。
