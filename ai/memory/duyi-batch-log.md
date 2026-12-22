@@ -2945,3 +2945,10 @@
 - 混合批次：8 篇原 5 H2 补三节，12 篇原 4 H2 补四节（含「举一反三」），均到 8。含二级导航、犹太文明与人生闲聊、数组 API、Axios/MockJS、DOM 遍历、JSONP、layDate、CommonJS、属性描述符、小程序组件与 Canvas、对象混合克隆。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 32，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 44 篇。
+
+
+## 2026-12-22 11:01 · H2 补节批 28（20 篇，ECharts/Node/React/支付/WebGL，4→8 H2）
+
+- 同规则：20 篇原 4 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」+「举一反三」四节，补至 8 个 H2。含 ECharts 图表系列、uni-app 搜索页、Node http 与 CSRF、React StrictMode、Webpack 入口出口与 async 转换、OAuth/支付宝沙箱、TS 与静态成员、矩阵与新闻页。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 57，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 24 篇。
