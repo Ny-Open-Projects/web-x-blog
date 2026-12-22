@@ -2812,3 +2812,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」4 条问答，补至 8 个 H2。含 Umi/Redux/react-redux/路由、rem 适配/响应式/触摸事件/Hammer.js。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 61，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 424 篇。
+
+
+## 2026-12-22 09:33 · H2 补节批 9（20 篇，m09 移动端~m15 TS，7→8 H2）
+
+- 同规则：逐篇结合正文手写「常见疑问」4 条问答，补至 8 个 H2。含猫眼多页、横竖屏、RN 打包、服务器部署/免密登录/Nginx、手写 Vue 响应式、TypeScript。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 38，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 404 篇。
