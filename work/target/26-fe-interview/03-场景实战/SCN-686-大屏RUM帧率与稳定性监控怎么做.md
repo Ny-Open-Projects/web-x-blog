@@ -16,20 +16,20 @@ type: 面试题
 
 ```javascript
 function twinRUM() {
-  const fpsHist = new Array(10).fill(0);           // 帧率直方图桶
-  let frames = 0, last = performance.now();
+  const fpsHist = new Array(10).fill(0);           // 帧率直方图桶（0~60fps）
+  let frames = 0;
   setInterval(() => {
-    const fps = frames * 2; frames = 0;            // 5s 窗口
+    const fps = frames / 5; frames = 0;            // 5s 窗口内的帧数换算成每秒帧数
     fpsHist[Math.min(9, Math.floor(fps / 6))]++;
   }, 5000);
   requestAnimationFrame(function f() { frames++; requestAnimationFrame(f); });
-  // 泄漏判定：线性回归
+  // 泄漏判定：线性回归（每小时采样一次，≥4 点算斜率）
   const heapSamples = [];
   setInterval(() => {
     heapSamples.push(performance.memory?.usedJSHeapSize ?? 0);
     if (heapSamples.length >= 4) {
       const slope = linearRegression(heapSamples).slope;
-      if (slope > 5e7) report({ type: 'LEAK_SUSPECT', slope, window: heapSamples.length });  // 50MB/h
+      if (slope > 5e7) report({ type: 'LEAK_SUSPECT', slope, window: heapSamples.length });  // 50MB/采样周期
     }
   }, 3600_000);
 }

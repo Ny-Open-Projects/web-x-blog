@@ -15,7 +15,7 @@ type: 面试题
 - 追问钩子：自动归因（「疑似发布引起」）怎么防止误导——用「候选原因」措辞 + 置信度，并列出排除项，最终结论必须人工确认。
 
 ```javascript
-async function incidentNarrative(sloBreach) {
+async function incidentNarrative(breach) {
   const [changes, alerts, impact] = await Promise.all([
     changesets.in(breach.window),                    // 发版/配置变更
     alerts.timeline(breach.window),
