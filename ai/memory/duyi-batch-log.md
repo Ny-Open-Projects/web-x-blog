@@ -2833,3 +2833,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」4 条问答，补至 8 个 H2。含 Taro 小程序（属性生命周期/JSX/样式/API/朋友圈系列）、mongoose 并发版本管理。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 52，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 364 篇。
+
+
+## 2026-12-22 09:45 · H2 补节批 12（20 篇，m24 扩展~m08 面试，7→8 H2）
+
+- 同规则：逐篇结合正文手写「常见疑问」4 条问答，补至 8 个 H2。含 Egg 扩展点、iframe/渐进增强、手写 Promise.all、资源提示/离线存储/File API/跨标签通信、cookie/加密/CSRF/HTTPS、npm 安装机制、环境变量。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 36，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 344 篇。

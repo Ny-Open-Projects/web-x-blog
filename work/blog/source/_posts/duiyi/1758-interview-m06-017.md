@@ -90,6 +90,13 @@ token 一次一用：上一次转账完成后就失效（服务器一般直接�
 
 **怎么防**：①不使用 cookie（localStorage + 手动带头，代价是兼容性和 SSR）②CSRF token（一次性令牌验证请求来源）③cookie SameSite（strict 全禁 / lax 放行 get 拦 post）④服务器检查 Referer（已可被 Base64 绕过，弃用）。防护主要在后端做，前端了解原理即可。最后一句忠告：国内互联网已实名认证，别动歪脑筋。
 
+## 常见疑问
+
+- **CSRF 攻击原理是什么？** 借用你的身份——你登录了 bank.com，浏览器带着 cookie，攻击者诱导你访问恶意页面发起转账请求，这个请求根本不跨域、cookie 自动带上，服务器以为是你在操作。
+- **防御有哪些？** 不用 cookie（改用 localStorage 手动带身份）、cookie 的 `SameSite` 属性（lax 时 GET 带 cookie、POST 不带）、CSRF token（目前主力）、Referer 检查（已废弃）。
+- **`SameSite` 三个值什么区别？** `none`（都带，需配合 Secure）、`strict`（跨站都不带，最严但 SSR 遇困）、`lax`（宽松，GET 带 POST 不带）——lax 是常见折中。
+- **CSRF token 为什么是主力？** 它多验一层「你是不是从我的网页提交的」，攻击者拿不到 token 就无法伪造请求；光把请求改成 POST 不够，还得验 token。
+
 ## 配套源码
 
 > 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。

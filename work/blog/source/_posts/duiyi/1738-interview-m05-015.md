@@ -55,6 +55,13 @@ setInterval(function () {
 
 能用 storage 事件就优先 storage；cookie 通信是老页面/需要随请求携带数据时的选择。
 
+## 常见疑问
+
+- **cookie 方案的原理是什么？** 页面一设置 cookie，页面二读取——因为同源 cookie 共享，所有标签页都能读到；但 cookie 没有 storage 那样的变更事件，只能定时轮询检测变化。
+- **为什么要轮询？** storage 有事件通知，cookie 没有；页面二只能设个定时器反复读 cookie，发现值变了就更新——这是 cookie 方案的笨拙之处。
+- **和 storage 事件有什么差异？** cookie 随请求自动发送、有大小和数量限制、没有变更事件；storage 不随请求发送、容量更大、有事件——跨标签通信更推荐 storage 或 BroadcastChannel。
+- **cookie 家族总览是什么？** 本篇的 cookie 和其他方案（BroadcastChannel、storage、postMessage、SharedWorker）一起构成跨标签通信家族，各有适用场景。
+
 ## 本篇要点
 
 - 客户端存储三兄弟都能跨标签页通信

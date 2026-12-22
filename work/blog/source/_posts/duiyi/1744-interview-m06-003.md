@@ -68,6 +68,13 @@ Set-Cookie: token=加密串; path=/; max-age=3600; httpOnly
 2. **为什么需要 cookie**——HTTP 无状态，需要"证件"机制；
 3. **cookie 与 session 的区别**——单独一节讲。
 
+## 常见疑问
+
+- **为什么需要 Cookie？** HTTP 是无状态的，服务器记不住请求的人是谁；方案是「认证不认人」——服务器发个「证件」（cookie），浏览器下次自动出示，服务器凭证件识别身份。
+- **一个 cookie 包含哪些信息？** 核心是键值对，还有 `domain`（域）、`path`（路径）、`secure`（仅 HTTPS）、`expires`（过期时间）、`httpOnly` 等属性——面试高频。
+- **附带规则是什么？** 请求要同时满足 domain、path、secure 等条件才会带上对应 cookie；理解「什么请求带什么 cookie」是排查登录问题的关键。
+- **cookie 有哪两种来源？** 服务器通过 `Set-Cookie` 响应头设置、前端用 `document.cookie` 设置；登录流程就是从服务端下发 cookie 开始，串起整个认证链条。
+
 ## 配套源码
 
 > 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。

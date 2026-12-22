@@ -61,6 +61,13 @@ tags: ["前端", "笔面试专题", "05 浏览器"]
 
 **收尾**：回顾这六组——**defer/async、preload、prefetch、pre-render、pre-connect**——面试被问到，至少能答出有哪些资源提示词、各自的作用。
 
+## 常见疑问
+
+- **`defer` 和 `async` 有什么区别？** 都让脚本异步加载不阻塞解析；`defer` 在文档解析完按顺序执行，`async` 下载完立即执行、不保证顺序——需要顺序用 defer，独立脚本用 async。
+- **`preload` 和 `prefetch` 怎么区分？** `preload` 提前加载当前页马上要用的关键资源、优先级高；`prefetch` 预判下一页可能用的资源、空闲时加载——一个管当下、一个管未来。
+- **`pre-render` 和 `pre-connect` 做什么？** `dns-prefetch`/`preconnect` 提前完成 DNS 解析和 TCP 连接，减少后续请求延迟；`prerender` 提前渲染整个页面（消耗大、谨慎用）。
+- **为什么要先回顾渲染流程？** 理解 tokenization → DOM 树、CSSOM、JS 阻塞 DOM 构建等机制，才知道这些关键词解决的是哪个阻塞点——先懂原理，再记关键词。
+
 ## 本篇要点
 
 - **DOM 两个作用**（树+接口）；**JS 操作 DOM 是调用浏览器接口不是 JS 功能**

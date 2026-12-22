@@ -57,6 +57,13 @@ reader.onload = (e) => {
 
 File API（成熟，Can I Use 一片绿）：input file + change 事件 → event.target.files（FileList 类数组）→ FileReader 异步读（readAsText 读文本 / readAsDataURL 得 base64 预览图）；File System Access API（新规范、可读可写、Chrome 独苗）作为了解。两套规范千万别混。
 
+## 常见疑问
+
+- **为什么需要 File API？** 老方案下 JS 拿到的只是文件名，无法在客户端验证内容、读大小、判断类型——File API 让前端能直接操作文件，做预览和校验。
+- **四个核心概念是什么？** `File`（单个文件，含 name/type/size，只读）、`FileList`（类数组，文件集合）、`FileReader`（异步读取文件内容）、`Blob`（二进制数据对象）——理解它们的关系是关键。
+- **头像预览怎么实现？** 选文件后用 `FileReader.readAsDataURL` 读成 base64 字符串，赋给 img 的 src 就能即时预览；读取是异步的，要在 onload 回调里取值。
+- **`File System Access API` 和 File API 有什么区别？** 前者是新的、能读写本地文件系统的能力，别和用于读取选中文件的 File API 搞混——一个偏「读用户选的文件」，一个偏「直接操作文件系统」。
+
 ## 配套源码
 
 > 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。

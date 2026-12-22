@@ -47,6 +47,13 @@ window.addEventListener("message", function (e) {
 
 `"*"` 不限来源；生产应指定 origin。支持跨源通信是独特优势。
 
+## 常见疑问
+
+- **postMessage 怎么实现跨标签通信？** 用 `window.open` 打开新窗口拿到它的引用，再调用 `postMessage` 发消息；新窗口监听 `message` 事件接收——既能跨标签，也能跨域。
+- **发送要注意什么？** `postMessage(data, targetOrigin)` 第二个参数指定目标源，要写准确的源而不是 `*`，避免消息发到不可信页面。
+- **接收怎么验证？** 监听 `message` 事件，检查 `event.origin` 是否可信、校验 `event.data` 结构——不能拿到消息就直接用，安全验证必不可少。
+- **安全要点是什么？** 不要向通配符源发送敏感数据、接收时严格校验来源——这是 postMessage 最容易被忽略的一环，面试常追问。
+
 ## 本篇要点
 
 - window.open → 引用 → postMessage 跨源发送
