@@ -2952,3 +2952,11 @@
 - 同规则：20 篇原 4 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」+「举一反三」四节，补至 8 个 H2。含 ECharts 图表系列、uni-app 搜索页、Node http 与 CSRF、React StrictMode、Webpack 入口出口与 async 转换、OAuth/支付宝沙箱、TS 与静态成员、矩阵与新闻页。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 57，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 24 篇。
+
+
+## 2026-12-22 11:07 · H2 补节批 29（20 篇，Taro/云开发/Koa/Vue/项目管理/闲聊 + moment/jQuery/小程序/ECharts，4→8、3→8 H2）
+
+- 混合批次：10 篇原 4 H2 补四节（常见疑问/本篇自测/易错清单/举一反三），10 篇原 3 H2 补五节（再加记忆锚点），均到 8。含 Taro 事件处理与路由、云开发上传、Koa 洋葱模型、静态中间件、Vue 生命周期、项目三层架构、自制力闲聊、moment 解析、jQuery 插件、翻译小程序、tabBar 路由、movable 拖拽、ECharts 文档/title/geo/盒须图/桑基图。
+- 修复：脚本第三篇 slug 笔误 `1545-career-m20-015` → `1545-career-m20-006`，重跑后 18 篇补齐、前 2 篇 SKIP 不重复。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 61，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 4 篇。
