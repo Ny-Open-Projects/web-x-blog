@@ -2896,3 +2896,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含点光源与月球动画、mpvue 组件限制与 FlyIO、音乐风云榜、机器人聊天异步时序、侧滑菜单、城市列表、Taro 列表渲染与 children 组合。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 41，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 184 篇。
+
+
+## 2026-12-22 10:26 · H2 补节批 21（20 篇，Taro 设备/朋友圈/ Egg/HTTP 面试，6→8 H2）
+
+- 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含联系人与网络 API、振动与节点尺寸、动画与交互提示、录音机与聊天机器人、朋友圈分页、Mongo 更新、Redis 命令、Egg 起步、HTTP 缓存与版本、WebSocket、CJS/ESM。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 59，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 164 篇。
