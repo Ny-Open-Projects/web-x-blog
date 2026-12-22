@@ -2868,3 +2868,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含翻译小程序/WXSS 编译/动画录音分享、自增循环 Date、visualMap/brush/树图/旭日图、组件库与 Vue3、递归排序栈队列。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 39，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 264 篇。
+
+
+## 2026-12-22 10:08 · H2 补节批 17（20 篇，二叉树/Node 后端/Express，6→8 H2）
+
+- 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含二叉树定义与还原、多端导航栏、评论组件、数据库驱动选型、Node 全局/net/https、Express 中间件/认证/下载/水印/代理。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 74，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 244 篇。
