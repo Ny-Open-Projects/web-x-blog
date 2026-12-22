@@ -2960,3 +2960,10 @@
 - 修复：脚本第三篇 slug 笔误 `1545-career-m20-015` → `1545-career-m20-006`，重跑后 18 篇补齐、前 2 篇 SKIP 不重复。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 61，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 4 篇。
+
+
+## 2026-12-22 11:14 · H2 补节批 30（收尾，4 篇，TS 总结/面向对象/Taro 媒体/mongoose，3→8 H2）
+
+- 最后 4 篇原 3 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」+「举一反三」+「记忆锚点」五节，补至 8。含 TS 类型系统总结、TS 面向对象概述、Taro audio/image 媒体组件、mongoose 连接与 Schema/Model。
+- 验收：duyi_batch_check 4 篇 PASS（JS 块 8，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- **H2 缺口清零**：584 篇 H2<8 旧篇全部补至 8，全库结构化达标。
