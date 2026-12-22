@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path("/Users/Wang/Code/github/web-x-blog")
-POSTS = ROOT / "work/blog/source/_posts/py-interview-3000"
+POSTS = ROOT / "work/27.py-interview-3000/blog"
 PUBLIC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/tmp/py27-iso/public")
 
 

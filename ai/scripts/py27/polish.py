@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path("/Users/Wang/Code/github/web-x-blog")
-CARDS = ROOT / "work/target/27-python-interview"
+CARDS = ROOT / "work/27.py-interview-3000/target"
 HAN = r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]"
 FW = "，。；：？！、）】」』"
 R1 = re.compile(r"([" + FW + r"])[ \t]+(?=(?:\*\*|__|\*|_)*" + HAN + ")")

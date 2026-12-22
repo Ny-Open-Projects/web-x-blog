@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path("/Users/Wang/Code/github/web-x-blog")
-SRC = ROOT / "work/target/27-python-interview"
-DST = ROOT / "work/blog/source/_posts/py-interview-3000"
+SRC = ROOT / "work/27.py-interview-3000/target"
+DST = ROOT / "work/27.py-interview-3000/blog"
 
 
 def source_files():

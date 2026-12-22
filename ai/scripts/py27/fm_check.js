@@ -7,7 +7,7 @@ const path = require("path");
 
 const ROOT = "/Users/Wang/Code/github/web-x-blog";
 const fm = require(path.join(ROOT, "work/blog/node_modules/hexo-front-matter"));
-const target = process.argv[2] || path.join(ROOT, "work/target/27-python-interview");
+const target = process.argv[2] || path.join(ROOT, "work/27.py-interview-3000/target");
 
 // 课程目录（含 0X-… 子目录）就收子目录里的卡；否则把给定目录当扁平的文章目录。
 const listMd = (dir) =>

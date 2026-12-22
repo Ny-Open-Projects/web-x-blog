@@ -1,4 +1,4 @@
-"""27 号课题库（work/target/27-python-interview）审核工具的公共部分。
+"""27 号课题库（work/27.py-interview-3000/target）审核工具的公共部分。
 
 用法：其它脚本 `sys.path.insert(0, 本目录)` 后 `from common import ...`。
 卡片结构：front-matter → ### Qxxxx · 标题 → **问**： → **答**： → ```python 代码块 →
@@ -8,7 +8,7 @@ import glob
 import os
 import re
 
-ROOT = "/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview"
+ROOT = "/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target"
 STATE = "/Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit"
 PY = "/usr/local/bin/python3"
 

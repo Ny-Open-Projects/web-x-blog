@@ -1,16 +1,18 @@
 # 27 号课「Python 面试」题库 · 交接文档
 
 > **本文档的绝对路径**：`/Users/Wang/Code/github/web-x-blog/ai/handoff/py27-python-interview.md`
-> **写给**：在同一台电脑上接手的其它 agent，不管是哪种工具、哪个会话。写于 2026-12-20，写的人是做完这一轮质量重审的主会话。
+> **写给**：在同一台电脑上接手的其它 agent，不管是哪种工具、哪个会话。写于 2026-12-20，写的人是做完这一轮质量重审的主会话；2026-12-22 同步了目录迁移后的路径。
 > **约定**：文中出现的路径都是绝对路径，可以直接复制进终端或代码；命令也一律用绝对路径，在哪个目录下执行结果都一样（已在 `/tmp` 下逐条实测）。
 > **数字是快照**：接手后以实盘为准，对不上时按第 13 节末尾的办法处理。
-> **细账**在 `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_AUDIT_LOG.md`，这里只写接手要用到的。
+> **2026-12-22 目录迁移**：「课程优先」重构把 27 号三段迁到 `work/27.py-interview-3000/{target,source,blog}`（见 `ai/MIGRATION-PLAN-20261222.md`、`ai/memory/migration-20261222/moves.json`），本文全部旧路径已同步为新路径；工具目录 `ai/scripts/py27` 与数据目录 `ai/memory/py27-audit` 未移动。此时旧路径 13135 条 D + 新目录未跟踪 + 5 个脚本 M 尚未提交，严禁 `git add -A`。`fm_check.js` 依赖的 `work/blog/node_modules/hexo-front-matter` 随 hexo 骨架移走，报 `MODULE_NOT_FOUND`；用户已裁定 hexo 暂不管，这道门禁跳过即可。
+> **2026-12-22 晚增量**：新增 60 张经典算法 A 卡 `work/27.py-interview-3000/target/07-算法专题/A303-*.md`～`A362-*.md`，A 卡 269 / 题库 5060；另对 66 张卡做 self_ref 措辞归一、抽检修复 Q081 / Q5003 / Q5002，`blog` 已同步 5060。本文其余位置出现的 5000 / 209 为历史快照。
+> **细账**在 `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_AUDIT_LOG.md`，这里只写接手要用到的。
 
 全文里有三个简称，含义固定如下，别的地方都写全路径：
 
 | 简称 | 绝对路径 |
 |---|---|
-| **题库根** | `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview` |
+| **题库根** | `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target` |
 | **工具目录** | `/Users/Wang/Code/github/web-x-blog/ai/scripts/py27` |
 | **数据目录** | `/Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit` |
 
@@ -21,7 +23,7 @@
 | 问题 | 答案 |
 |---|---|
 | 这是什么 | 5000 张 Python 面试题卡（Q 系面试题 4791 张 + A 系笔试题 209 张），每张是一问一答加一段能实跑的 Python 演示。博客课程编号 27，成品进 hexo 站点 |
-| 题库在哪 | `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/`，唯一真源，下面 7 个卡片目录 |
+| 题库在哪 | `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/`，唯一真源，下面 7 个卡片目录 |
 | 做到哪了 | 扩量、质量与正确性重审、标点排版、入站全部做完，已本地提交。5000 张的代码块逐块编译并实跑，失败 0。前 7 个提交已经在远端，那是一次误推（第 4.4 节）；之后的提交没推 |
 | 唯一剩的大活 | 4370 张没有逐张做语义核查（已审 630 张）。按抽样密度外推约 2600 条问题，其中高严重度约 420 条。没开工，等用户点头 |
 | 第一件事 | 跑第 13 节的核对命令，再问用户要不要开精读。点头后先做 70 张试水批（第 10.1 节） |
@@ -66,24 +68,24 @@
 | 工作目录 | `/Users/Wang/Code/github/web-x-blog/work/` | 素材、产出、博客站都在这下面 |
 | agent 目录 | `/Users/Wang/Code/github/web-x-blog/ai/` | 脚本、记忆、交接文档、提示词都在这下面。27 号的脚本和数据是它的两个子目录，见第 1.6、1.7 节 |
 | **本文档** | `/Users/Wang/Code/github/web-x-blog/ai/handoff/py27-python-interview.md` | 你正在读的这份 |
-| **审计台账** | `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_AUDIT_LOG.md` | 114 行。每一轮做了什么、数字、遗留、工具。想了解细节先读它 |
+| **审计台账** | `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_AUDIT_LOG.md` | 114 行。每一轮做了什么、数字、遗留、工具。想了解细节先读它 |
 | **状态断点** | `/Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit/STATE.md` | 上一轮主会话留下的状态与边界，40 行 |
 | 共享备忘 | `/Users/Wang/Code/github/web-x-blog/ai/memory/MEMORY.md` | 多会话共用的待办和记录。27 号的指针在「待办 / 进行中」一节（目前第 54 行）。行号会漂移，按「27 号 Python 面试题库」搜 |
 | 课程登记表 | `/Users/Wang/Code/github/web-x-blog/work/COURSES.md` | 27 号那一行目前是第 48 行，「2026-12-20 增量」说明目前是第 72 行。多会话共享，提交办法见第 4.3 节 |
 
 ### 1.2 题库的七个卡片目录
 
-题库根 `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/` 下只有这 7 个卡片目录装卡片，一个文件一张卡，文件名是 `编号-标题.md`。
+题库根 `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/` 下只有这 7 个卡片目录装卡片，一个文件一张卡，文件名是 `编号-标题.md`。
 
 | 卡片目录（绝对路径） | 张数 | 编号 | hexo 分类 | 没审 | 内容举例 |
 |---|---|---|---|---|---|
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/01-语言核心与底层/` | 769 | Q001 ~ Q5278 | Python语言核心 | 672 | 变量和对象的关系、is 和 == 的区别、可变默认参数、深拷贝与浅拷贝 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/02-并发与网络工程/` | 799 | Q046 ~ Q5778 | Python并发与网络 | 699 | threading 基础、守护线程、join、Lock、RLock、Semaphore |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/03-Web后端开发/` | 774 | Q086 ~ Q6278 | PythonWeb后端 | 673 | WSGI、ASGI、HTTP 方法与幂等性、状态码 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/04-数据库与缓存/` | 817 | Q146 ~ Q6828 | Python数据库与缓存 | 715 | Redis 慢日志、SCAN 与 KEYS、bitmap、HyperLogLog、秒杀库存 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/05-数据分析与工程化/` | 814 | Q186 ~ Q7320 | Python工程化 | 712 | groupby 多键聚合、命名聚合、组内排名、shift 与 pct_change |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/06-Agent与LLM及系统设计/` | 818 | Q231 ~ Q7827 | PythonAgent与系统设计 | 716 | SSE 流式协议、流式取消、分片 JSON 的工具调用解析、token 估算 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/07-算法专题/` | 209 | A001 ~ A302 | Python算法笔试 | 183 | 两数之和、有效的括号、合并区间、无重复字符的最长子串 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/01-语言核心与底层/` | 769 | Q001 ~ Q5278 | Python语言核心 | 672 | 变量和对象的关系、is 和 == 的区别、可变默认参数、深拷贝与浅拷贝 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/02-并发与网络工程/` | 799 | Q046 ~ Q5778 | Python并发与网络 | 699 | threading 基础、守护线程、join、Lock、RLock、Semaphore |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/03-Web后端开发/` | 774 | Q086 ~ Q6278 | PythonWeb后端 | 673 | WSGI、ASGI、HTTP 方法与幂等性、状态码 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/04-数据库与缓存/` | 817 | Q146 ~ Q6828 | Python数据库与缓存 | 715 | Redis 慢日志、SCAN 与 KEYS、bitmap、HyperLogLog、秒杀库存 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/05-数据分析与工程化/` | 814 | Q186 ~ Q7320 | Python工程化 | 712 | groupby 多键聚合、命名聚合、组内排名、shift 与 pct_change |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/06-Agent与LLM及系统设计/` | 818 | Q231 ~ Q7827 | PythonAgent与系统设计 | 716 | SSE 流式协议、流式取消、分片 JSON 的工具调用解析、token 估算 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/07-算法专题/` | 209 | A001 ~ A302 | Python算法笔试 | 183 | 两数之和、有效的括号、合并区间、无重复字符的最长子串 |
 | **合计** | **5000** | | | **4370** | |
 
 编号的规律：
@@ -98,35 +100,35 @@
 
 | 绝对路径 | 说明 |
 |---|---|
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_AUDIT_LOG.md` | 114 行。十节：结论、机检、语义抽查、早期分片的记录缺口、跨卡引用、标点排版、hexo 加固、工具、入站、裸写标识符 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_FINAL_REPORT.md` | 33 行。11-28 扩量终检，加 12-20 的重审小节 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_NIGHT_STATE.md` | 21 行。扩量期的夜班断点，末尾有重审小节 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_INDEX.md` | 163 行。源课程 72 个章节的索引和完成公告 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_GAP_PLAN.md` | 124 行。扩量期的出题清单，已全部消费，只存档 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/pipeline_state.json` | 内容是 `{"watermark": 9999}`，扩量流水线已结束 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_NIGHT_CONFLICT/` | 重复卡隔离区，42 个文件：41 张后缀 `.off` 的重号卡，加一份 README。不计数、不入站，别删也别恢复 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_tools/verify_cards.py` | 扩量期的旧校验器，已被 `run_audit.py` 取代 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/.benchmarks/` | 空目录，不用管 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_AUDIT_LOG.md` | 114 行。十节：结论、机检、语义抽查、早期分片的记录缺口、跨卡引用、标点排版、hexo 加固、工具、入站、裸写标识符 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_FINAL_REPORT.md` | 33 行。11-28 扩量终检，加 12-20 的重审小节 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_NIGHT_STATE.md` | 21 行。扩量期的夜班断点，末尾有重审小节 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_INDEX.md` | 163 行。源课程 72 个章节的索引和完成公告 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_GAP_PLAN.md` | 124 行。扩量期的出题清单，已全部消费，只存档 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/pipeline_state.json` | 内容是 `{"watermark": 9999}`，扩量流水线已结束 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_NIGHT_CONFLICT/` | 重复卡隔离区，42 个文件：41 张后缀 `.off` 的重号卡，加一份 README。不计数、不入站，别删也别恢复 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_tools/verify_cards.py` | 扩量期的旧校验器，已被 `run_audit.py` 取代 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/.benchmarks/` | 空目录，不用管 |
 
 ### 1.4 源素材（只读）
 
-`/Users/Wang/Code/github/web-x-blog/work/source/27.python-interview-3000/`
+`/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/source/`
 
 **红线：只读。** 不改写、不删除、不归集。外置盘的原件已经删了，这是唯一副本。共 3086 个文件，全部已提交。
 
 | 绝对路径 | 说明 |
 |---|---|
-| `/Users/Wang/Code/github/web-x-blog/work/source/27.python-interview-3000/README.md` | 源题库说明：3000 道题（Q001 ~ Q3000）按 6 大类组织，另有算法专题从 A001 起独立编号 |
-| `/Users/Wang/Code/github/web-x-blog/work/source/27.python-interview-3000/REVIEW-2026-11-13.md` | 源题库的全面审核报告（2026-11-13） |
-| `/Users/Wang/Code/github/web-x-blog/work/source/27.python-interview-3000/docs/` | 题目正文，78 个文件：7 个章节目录（题头形如 `### Q001 · 标题`）和一个 `paths` 子目录 |
-| `/Users/Wang/Code/github/web-x-blog/work/source/27.python-interview-3000/code/` | 3000 个文件，每个源题一段示例代码，按 7 个章节目录分 |
-| `/Users/Wang/Code/github/web-x-blog/work/source/27.python-interview-3000/scripts/` | 6 个文件：`audit.py`、`classify.py`、`extract_code.py`、`quiz.py`、`build_site.mjs`、`site.css`。源题库自带的脚本，和 27 号的工具无关 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/source/README.md` | 源题库说明：3000 道题（Q001 ~ Q3000）按 6 大类组织，另有算法专题从 A001 起独立编号 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/source/REVIEW-2026-11-13.md` | 源题库的全面审核报告（2026-11-13） |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/source/docs/` | 题目正文，78 个文件：7 个章节目录（题头形如 `### Q001 · 标题`）和一个 `paths` 子目录 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/source/code/` | 3000 个文件，每个源题一段示例代码，按 7 个章节目录分 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/source/scripts/` | 6 个文件：`audit.py`、`classify.py`、`extract_code.py`、`quiz.py`、`build_site.mjs`、`site.css`。源题库自带的脚本，和 27 号的工具无关 |
 
 ### 1.5 博客入站稿件与站点
 
 | 绝对路径 | 说明 |
 |---|---|
-| `/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/py-interview-3000/` | **入站稿件**，5000 篇，是题库的逐字节拷贝，由 `publish.py` 生成，已提交。不许手改；题库改了就重跑 `publish.py` |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/blog/` | **入站稿件**，5000 篇，是题库的逐字节拷贝，由 `publish.py` 生成，已提交。不许手改；题库改了就重跑 `publish.py` |
 | `/Users/Wang/Code/github/web-x-blog/work/blog/_config.yml` | hexo 站点配置。不动 |
 | `/Users/Wang/Code/github/web-x-blog/work/blog/node_modules/` | 站点依赖：hexo 8.1.2、hexo-front-matter 4.2.1。`fm_check.js` 只借它的解析器用，这不是构建 |
 | `/Users/Wang/Code/github/web-x-blog/work/blog/public/` | hexo 的生成物。不碰 |
@@ -211,8 +213,8 @@
 | `/Users/Wang/Code/github/web-x-blog/ai/scripts/py27/hexo_iso_build.py` | 隔离构建。用户明确说 hexo 不需要做 |
 | `/Users/Wang/Code/github/web-x-blog/ai/scripts/py27/hexo_page_check.py` | 渲染页检查。同上 |
 | `/Users/Wang/Code/github/web-x-blog/ai/prompts/py-interview-night.md` | 扩量期的夜班提示词，已停用 |
-| `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_NIGHT_CONFLICT/` | 重复卡隔离区。别删，也别恢复成 `.md` |
-| `/Users/Wang/Code/github/web-x-blog/work/source/27.python-interview-3000/` | 源素材。只读 |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_NIGHT_CONFLICT/` | 重复卡隔离区。别删，也别恢复成 `.md` |
+| `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/source/` | 源素材。只读 |
 | `/Users/Wang/Code/github/web-x-blog/ai/handoff/CURRENT.md` | 别的项目的交接文档，不要改 |
 
 ### 1.9 ZCode 的用户侧记忆
@@ -313,10 +315,24 @@ git -C /Users/Wang/Code/github/web-x-blog push --force-with-lease=main:a576685d6
 git -C /Users/Wang/Code/github/web-x-blog push origin main
 ```
 
+### 4.5 2026-12-22 目录迁移后的 git 状态与提交范围
+
+实盘（2026-12-22 15:48，只读核对）：27 号范围内 `13135 D`（旧三段路径）+ `1 ??`（`work/27.py-interview-3000/` 整目录）+ `7 M`（`ai/scripts/py27` 下 5 个脚本 + 本交接文档 + `STATE.md`）。当前 HEAD 已前进到渡一任务的提交，所以**严禁全库 `git add -A`**，必须按下面的精确路径白名单分批暂存：
+
+```bash
+B=/Users/Wang/Code/github/web-x-blog
+git -C "$B" add -A -- work/target/27-python-interview work/source/27.python-interview-3000 work/blog/source/_posts/py-interview-3000
+git -C "$B" add -A -- work/27.py-interview-3000
+git -C "$B" add -A -- ai/scripts/py27 ai/memory/py27-audit ai/handoff/py27-python-interview.md
+git -C "$B" status --porcelain -- work/target/27-python-interview work/source/27.python-interview-3000 work/blog/source/_posts/py-interview-3000 work/27.py-interview-3000 ai/scripts/py27 ai/memory/py27-audit ai/handoff/py27-python-interview.md
+```
+
+上面的命令只做暂存与核对，**commit 与 push 一律等用户明确授权**。暂存后核对：27 号范围内不应再有未跟踪、D、M；同时确认渡一任务的改动未被混入暂存区。
+
 ---
 ## 5. 卡片长什么样
 
-一张卡一个文件。以 `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/04-数据库与缓存/Q2225-冷热晋升判定-频次-新近度与体积预算.md` 为例（内容有删节）：
+一张卡一个文件。以 `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/04-数据库与缓存/Q2225-冷热晋升判定-频次-新近度与体积预算.md` 为例（内容有删节）：
 
 ````markdown
 ---
@@ -377,7 +393,7 @@ if __name__ == "__main__":
 | 标点排版 | 全角标点后的多余空格删 6906 处 / 2947 张；英文词、数字、右括号后的半角逗号 6495 处、紧跟汉字的半角分号 3183 处转全角（3052 张、6729 行） |
 | 裸写标识符 | 没加反引号的 `__init__` 这类名字 1583 处、`2**64 … 2**100000` 这类凑成一对的 `**` 6 对、`Item(**x)` 1 处，共 294 张，全部补了反引号 |
 | hexo 加固 | 5000 张 title 加引号；26 张加 `disableNunjucks` |
-| 入站 | 5000 篇拷到 `/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/py-interview-3000/`，与题库逐字节一致，已提交。隔离构建验证过 5000 页 0 错误（在用户叫停之前做的） |
+| 入站 | 5000 篇拷到 `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/blog/`，与题库逐字节一致，已提交。隔离构建验证过 5000 页 0 错误（在用户叫停之前做的） |
 
 审查期间共改动卡片 931 张。
 
@@ -401,7 +417,7 @@ if __name__ == "__main__":
 
 ### 6.3 实际出现过的问题类型
 
-精读时重点找这几类，都是这个题库里真出现过的。实例见 `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_AUDIT_LOG.md` 第三节。
+精读时重点找这几类，都是这个题库里真出现过的。实例见 `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_AUDIT_LOG.md` 第三节。
 
 - **事实说错**：版本、默认值、库的行为与实测不符。例如 A239 说「Redis 6.2+ 才能在脚本里调 TIME」，A295 说 `str.find` 是 Two-Way 算法。
 - **正文数字和自己的代码算出来对不上**：Q7545、A255（回表示例的耗时结论方向相反）。
@@ -631,7 +647,7 @@ PY
 你是 Python 技术内容的审查员，只读，不改任何题库文件。
 
 任务：逐张审查清单 /Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit/shards/<分片>.txt 里的卡片
-（每行一个相对路径，相对 /Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/），
+（每行一个相对路径，相对 /Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/），
 把发现的问题写到 /Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit/<分片>_report.tsv。
 除了这个报告文件，不许写盘，不许改题库、脚本、台账。
 
@@ -704,7 +720,7 @@ PY
 
 **第 6 步：更新记录。** 先改记录再提交，提交完 27 号范围内才不会留下未提交的改动。
 
-- `/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_AUDIT_LOG.md` 第三节的表加一行（分片、卡数、问题数、逐卡记录）。
+- `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_AUDIT_LOG.md` 第三节的表加一行（分片、卡数、问题数、逐卡记录）。
 - `/Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit/STATE.md` 改状态。
 - 本文档第 4.1 节的提交表、第 6、7 节的数字跟着改。
 - 有记忆系统的话，更新第 1.9 节说的那个记忆文件。
@@ -715,11 +731,11 @@ PY
 /usr/local/bin/python3 /Users/Wang/Code/github/web-x-blog/ai/scripts/py27/publish.py     # 拷贝并校验
 git -C /Users/Wang/Code/github/web-x-blog add -- /Users/Wang/Code/github/web-x-blog/ai/scripts/py27 /Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit
 git -C /Users/Wang/Code/github/web-x-blog commit -m "fix(课程27): 语义核查 r01a——70 张 <问题数> 条" -- \
-  "/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/0*" \
-  /Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/_AUDIT_LOG.md \
+  "/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/0*" \
+  /Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_AUDIT_LOG.md \
   /Users/Wang/Code/github/web-x-blog/ai/scripts/py27 \
   /Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit \
-  /Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/py-interview-3000 \
+  /Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/blog \
   /Users/Wang/Code/github/web-x-blog/ai/handoff/py27-python-interview.md
 ```
 
@@ -777,17 +793,17 @@ git -C /Users/Wang/Code/github/web-x-blog commit -m "fix(课程27): 语义核查
 
 ```bash
 # 1) 题库规模：应当是 5000
-find /Users/Wang/Code/github/web-x-blog/work/target/27-python-interview/0* -name '*.md' | wc -l
+find /Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/0* -name '*.md' | wc -l
 # 2) 27 号范围内没有未提交改动：应当是 0
 git -C /Users/Wang/Code/github/web-x-blog status --porcelain -- \
-  /Users/Wang/Code/github/web-x-blog/work/target/27-python-interview \
+  /Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target \
   /Users/Wang/Code/github/web-x-blog/ai/scripts/py27 \
   /Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit \
-  /Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/py-interview-3000 \
+  /Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/blog \
   /Users/Wang/Code/github/web-x-blog/ai/handoff/py27-python-interview.md | wc -l
 # 3) 4.1 节表里的提交都在
 git -C /Users/Wang/Code/github/web-x-blog log --oneline -10 -- \
-  /Users/Wang/Code/github/web-x-blog/work/target/27-python-interview \
+  /Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target \
   /Users/Wang/Code/github/web-x-blog/ai/scripts/py27 \
   /Users/Wang/Code/github/web-x-blog/ai/memory/py27-audit \
   /Users/Wang/Code/github/web-x-blog/ai/handoff/py27-python-interview.md
