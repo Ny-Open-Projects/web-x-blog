@@ -2938,3 +2938,10 @@
 - 同规则：20 篇原 5 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」三节，补至 8 个 H2。含几何体与材质、音乐榜/城市列表/微天气/送祝福、云函数与表单绑定、Taro 组件库与刷新、XSS/CSRF、请求方法、组件通信、文章/TOC/评论模块。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 64，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 64 篇。
+
+
+## 2026-12-22 10:56 · H2 补节批 27（20 篇，闲聊/标准库/jQuery/小程序，5→8、4→8 H2）
+
+- 混合批次：8 篇原 5 H2 补三节，12 篇原 4 H2 补四节（含「举一反三」），均到 8。含二级导航、犹太文明与人生闲聊、数组 API、Axios/MockJS、DOM 遍历、JSONP、layDate、CommonJS、属性描述符、小程序组件与 Canvas、对象混合克隆。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 32，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 44 篇。
