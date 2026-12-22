@@ -2854,3 +2854,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含 Git/数组去重、函数式、正则、webpack、Vue 性能、moment 查询与购物车逆向思维等。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 47，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 304 篇。
+
+
+## 2026-12-22 09:59 · H2 补节批 15（20 篇，m14~m22 工具库/ES6/网络，6→8 H2）
+
+- 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含 lodash 对象方法、localStorage 购物车、jQuery 特效、Bootstrap 组件、CommonJS 包与模块、迭代器/Reflect/类型化数组、async-await、fetch 上传、WXML。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 57，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 284 篇。
