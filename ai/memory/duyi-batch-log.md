@@ -2770,3 +2770,10 @@
 - 同批 1 规则：逐篇结合正文（H2 主题、术语、关键坑）手写「常见疑问」4 条问答，补至 8 个 H2。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 53，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 544 篇。
+
+
+## 2026-12-22 09:09 · H2 补节批 3（20 篇，m21~m22，7→8 H2）
+
+- 同批 1/2 规则：逐篇结合正文手写「常见疑问」4 条问答，补至 8 个 H2。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 41，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 524 篇。
