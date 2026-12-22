@@ -1,754 +1,848 @@
 ---
 disableNunjucks: true
-title: "值和引用"
+title: "值与引用详解：基本类型、堆栈存储与四大区别"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "03 JavaScript"]
 ---
 
-# 值和引用
-> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 16 分钟 ｜ **篇目**：1686 / 2037
+# 值与引用详解：基本类型、堆栈存储与四大区别
 
-**导语**：面试真题——**基本类型 vs 引用类型**：六种基本类型、栈堆存储、**typeof null 是 object 的二进制考古**、四大区别答题模板。
+> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 42 分钟
 
-## 本篇路线
+「JavaScript 的基本类型有哪些，基本类型和引用类型有什么区别」是笔面试里的常客。看似基础，实际能一层层追问下去：为什么 typeof null 是 object，null 和 undefined 到底谁先出现，为什么给字符串挂属性不报错却读不出来。
 
-- 两大类与栈堆
-- typeof null 的历史 bug
-- null vs undefined
-- 四大区别
-- 答题模板
+这篇从两大分类讲起，把栈和堆的存储模型摆清楚，再逐条拆开访问方式、比较方式、动态属性、变量赋值这四个核心区别。最后给你一套能直接照着说的答题模板。
 
-## 正文
+## 你将学到
 
-### 一、两大类与栈堆
+- 六种基本类型与唯一的引用类型 object
+- 为什么基本类型叫简单值，引用类型为什么存在堆里
+- 栈区先进后出的含义，以及函数调用时的入栈出栈
+- typeof null 返回 object 的底层原因，以及这个 bug 为什么不修
+- null 与 undefined 的出现顺序、转换结果和典型使用场景
+- 基本类型与引用类型在四个维度上的具体差异
+- 包装对象如何解释「字符串挂属性不报错但读不出来」
 
-- **基本类型（简单值/原始值）6 种**：string、number、boolean、undefined、null、**symbol（ES6 新增）**——不可再拆分的最小单位，存**栈区**（先进后出，函数调用 a→b→c 入栈出栈就是活例子）；
-- **引用类型只有 object**（数组 typeof 出来也是 object）——可拆分成多个简单/复杂值，大小未知，存**堆区**；**栈里只存一个地址**引用堆。
+## 一、面试为什么爱考这道题
 
-### 二、typeof null 的历史 bug
-
-`typeof null === "object"`——**第一版就有的 bug，永远不修**（修了会破坏现存所有代码）。
-
-考古：所有数据在内存都是**二进制**，JS 判断类型看**前三位是否为 0**（0 = 对象）；null 全零 → 前三位也是 0 → 被判成 object。
-
-### 三、null vs undefined
-
-**先有 null 后有 undefined**（布兰登·艾克嫌"无"不该是对象 + null 自动转 0 不易发现错误，于是补造 undefined）：
-
-- **null**：转数值 = **0**；表示"压根没有"——函数参数表示非对象、**原型链的终点**；
-- **undefined**：转数值 = **NaN**；表示"有这个东西但没值"——变量声明未赋值 / 该传的参数没传 / 对象没有的属性 / 函数无返回值。
-
-### 四、四大区别（答题核心）
-
-1. **访问方式**：简单值**按值访问**（赋值拷贝值，互不影响）；引用值赋的是**地址**（改一个另一个跟着变）；
-2. **比较方式**：简单值**比值**（10 === 10 true）；引用值**比地址**（[1,2,3] === [1,2,3] **false**——内容一样地址不同）；
-3. **动态属性**：复杂值可随意加删改属性；**简单值不可以**（str.name 赋值后读出 undefined——临时包装对象，属性挂在包装对象上）；
-4. **变量赋值**：简单值赋值；引用值赋**引用（地址）**。
-
-### 五、答题模板
-
-> 基本类型 6 种（+symbol ES6）vs 引用类型 object；基本类型存栈、引用类型存堆（栈存地址）；区别四条：**访问方式（按值/按引用）、比较方式（比值/比地址）、动态属性（不可/可）、变量赋值（值/地址）**。
-
-## 本篇要点
-
-- 六种基本类型 + **symbol**；引用类型只有 **object**
-- **栈（地址+原始值，先进后出）/ 堆（对象真身）**
-- **typeof null === "object"**：前三位为 0 判对象的底层规则 + null 全零
-- null（无/转 0/原型链终点）vs undefined（未赋值/转 NaN）
-- 四区别：**访问/比较/动态属性/赋值**
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-本篇的话，下面分析 JS 里面的值和引用。 ，这里的话有一道这个经典的面试题：JS 的基本数据类型有哪些？ 基本数据类型和引用数据类型的这个区别。 ，这是面试中比较爱问的一道题。
-好，它主要就是考察什么？ 考察就是你的这个 JS 基础。 那下面分析，在的这个 JS 里面，数据类型的话，其实可以分为两大类。 哪两大类？
-一个是基本类型，一个是引用类型。 基本类型的话有六种啊：string、symbol、number、boolean、undefined和这个null。
-然后symbol是ES6新增加的？
-然后这个引用类型，引用类型的话就只有什么？
-只有object，包含你比如说什么array数组，它最终打印这个类型的时候是不是也是object？ 那两者之间有什么区别？ 下面分析。 而基本数据类型的话，它又被称之为简单值，或者原始值。
-你要知道，它指的都是基本数据类型，它是这个阶式中最底层的或者最简单的形式。 它为什么被称之为简单值？ 原因很简单，就是它不可再细化了，你没办法再往下面分了。 比如你数字，数字，比如我声明一个，比如说我这边我 var 一个 i 等于一个一，那你还有没有办法把它往下分？
-你没有办法没有办法把它再往下分的？ 这个就是已经是最小单位了！ 包括这个这里，比如布尔值就是 true 和 false ， now 和 undefined 就是 now 和 undefined，你没办法拆分了，不可再细化，不可再进行拆分，所以它被称之为简单值或者原始值然后的基本数据类型它是存储在哪里的？ 它是存储在内存中的占区的。
-知道的内存分为这个。 站区和堆区？ 的这个基本数据类型，它就是存储在这个站区。 站区有个特点，什么特点？
-就是先进后出，后进先出。 ，比如说你看，它就像这个乒乓球盒子一样，乒乓球盒子是不是只有一个出口，在这个位置那我最先放进去了这个一号球，你最先放进去，是不是最后才拿得出来？
-然后，既然你最后放进去的这个五号球
-你最后放进去，是不是最先就可以拿出来？ ？ 典型的就是，比如用那个，用那个函数来举例。 比如说这边 function a ，这里有一个 a 函数a 函数里面我又调用了什么？
-我又调用了这个 b 函数。 ，调用 b 函数，然后 b 函数里面我又调用了什么？ 我又调用了这个 c 函数。 ，那它这边是什么样子？
-它这边首先是在这个全局，有一个这个全局环境。 这边画一下，就是这边。
-## 首先的话，在首先的话，在这个最底部，这个是的这个全局，全局上下文
-全局上下文之后，然后加这边，它发现你这个调这个a函数，a函数呢加是不是会有一个这个函数上下文？
-然后加这边会有一个这个a，这个是global哈
-这个是 global，global ，我这边不太好写字，我就写慢一点。 global 好，然后这边 a a 的话，然后接下来它这边的话调用 b，调用 b 是不是又会开启一个这个 b 的这个上下文？
-然后 b 里面又调用什么？
-又调用 c ，这边调用一下 c这边又是 c，看到没有？ 它就是这个样子了那接下来是不是就是执行这个 c 里面的这个代码？ 挨着执行挨着执行之后，然后接下来这边执行完之后，然后接下来这个 C 它是不是就出站了？ 就弹出去了。
-然后接下来来到哪里？
-来到 B，来到 B，然后接下来执行这个 B 函数里面的这个代码，执行这个 B 函数里面代码，执行完之后，然后接下来这个 B 是不是也就弹出去了？ 来到这个 A，A 执行完之后，然后接下来 A 也会干？ A 是不是也会弹出去？ 你看最先进来的是不是最后才出去？
-看到没有？ 这个的话就是这个栈的这个特点。 这个在讲那个后面讲那个执行上下文的时候，还会说这个事情啊把这个消除了这是关于这个栈。 的基本数据类型就是存储在栈区的然后接下来这边，这边有一些就是声明这个基本数据的一些示例。
-我声明了一个字符串？
-然后一个这个数字
-一个布尔值，一个 now，一个 undefined这里唯独要注意什么？ 唯独要注意这个 now。 你看这边声明了一个 my now 等于一个这个 now，然后再通过这个 type of 来访问它的类型的时候，你会发现它这边打印出来的是什么？ 打印出来的是不是 object？
-为什么是 object ？ ，原因很简单，这是由于历史原因遗留下来的。 ，它是从第一个版本开始的一个 bug，那具体是什么 bug ？ 就是知道所有的数据，无论你什么数据，最终它在内存里面它都是以什么来存储？
-是不是都是以二进制来存储？ 那么在 JS 里面，它判断这个数据类型的时候，它是怎么来判断的？ 它是判断你的这个前三位是否为零？ 这个就是它底层判断了，判断你前三位是否为零，如果为零，它认为你就是一个。
-Object,，然后接下来你的这个 now now 的话，因为是空，就没有，所以它的二进制它全部都是零，全部为零。 那全部为零的话，那自然而然它前三位是不是也是零？ 所以你这边 type of 的话，它会返回这个 object，明白没有？ ，就是因为它这个底层判断的时候，它通过判断前三位是否为零来决定你是否是对象。
-结果，你这个 now。 ，全部都为零，所以前三位也是零，所以它判断出来也是一个 object。 但这个时候，有的就会说：“那你这个 bug 你为什么不修复？ ”，原因很简单，随着你的这个语言的这个发展，写的库啊这些东西越来越多，你没办法再修复了。
-你一旦修复的话，你会破坏就是现有就是所有的这个代码，你现在已存在的这个多这个代码，所有代码都会被破坏掉，说没办法进行修复了。 ，所以后面的话，作者又搞出了一个什么？ 又搞出了一个这个叫做 undefined，看到没有？ 又搞出了一个这个 undefined ？
-为什么？ 这里，就是九五年 JS 出生的时候，最初像这个 Java 一样，只设置了什么？ 只设置了这个 no，表示这个无。
-然后这样这个 no 的话，它会被自动转为这个零
-但是这个 JS 的这个设计者，就那个布兰登艾奇，他觉得这样子还不够。 ，主要就是有这么两个原因。 第一个的话就是，null像在Java里一样被当成一个对象，但是这个JS的数据类型分为原始类型和复合两大类。
-然后他觉得就是表示无的值最好不要是对象，就你都是无了，那最好不要是对象啊
-然后接下来的话还有就是什么？
-还有就是这个JS最初版本没有这个错误处理机制，你如果这个null自动转为零，很不容易发现这个错误。 ，因此的话，它就设计了一个什么？ 设计了一个 undefined 。 你注意，是先有这个 now，后面才有的这个 undefined 。
-undefined 它其实就是为了填补之前这个 now 啊它所存在的一些这个问题，主要是为了解决这个问题。 好了，具体怎么来区分？ ，比如这个 now now 的话，你注意它转成数值的时候，它会转成这个零，它是和就是之前这个 C 语言是一样的，它会转成零。
-然后典型的用法，典型的用法就是首先作为函数的参数，表示该函数的参数不是对象，或者什么？
-作为对象原型链的终点。 ，知道这个原型链，原型链一直往上找，一直往上找，最终找到就是谁？ 是不是就是这个 null？ null ，其实这个 null 的话，现在的话，更多的表示就是一个空，就什么都没有，就用这个 null 来表示。
-而这个 undefined，undefined 的话，它转成数值，它会转成这个 NaN。 表示一个非数，它是在什么场合下用？ 它是在比如说变量声明了但是没有赋值的时候，这个时候就是等价于什么？ Undefined，就表示没有值，或者什么？
-或者比如调用函数时应该提供参数但是没有提供，该参数就是一个 Undefined，或者这个对象没有赋值的属性值也是 Undefined，或者这个函数没有返回值时就是 Undefined，就是两者。 这个 now 和这个 undefined，它在这个 JS 的代码中，它的一些这个使用场景上面是有区别的。 now 它表示的就是没有，就是没有这个东西，压根就没有。 而 undefined 表示的是什么？
-undefined 表示的是有这个东西，但是这个东西现在没有值。 看到没有？ 就两者它这个深层的含义它不一样啊这是关于这个简单值那下面分析这个复杂值，也就是的引用值。 在那个 JS 里面，对象它就是一个复杂值，为什么？
-因为对象它可以拆。 比如说我这边的话，我这里，比如我这边挖了一个 obj 等于一个，比如 name、细节、age、十八你看这边这个对象，对象它是由什么？ 是不是由多个简单值组成的？ 我这边我还可以有其他的值，比如 score。
-一百是不是还可以有其他的值？ ，那它就是由多个简单值组成的。 那由多个简单值组成，那我是不是可以给它进行一个拆分？ 拆成这个是一个字符串，这个是个数字，这个是个数字。
-所以你看它和这个简单值有一个最大的区别就是什么？ 它可以拆分成多个简单值或者复杂值？ 什么意思？ 就是我这边的除了简单值，我这边还可不可以对应一个对象？
-比如我这边妞。 stu，那这样我这边再来可不可以？ 比如张三，age，但我这个你不要管这个对象它这个格式？ 就合不合理？
-你不要管它合不合理，我这边只是举例子，就是我这个对象是不是可以由简单值和这个复杂值组成？ 所以说这边的话，它就是可以拆分成多个简单值或者复杂值。 那么这个复杂值在内存中的这个大小它是未知的，因为它可以包含任何值。 所以复杂值它是存在哪里的？
-它是存在堆区的，存在堆区的。 看图，就是像这个样子。 就的这个栈区，栈区只存一个什么？ 只存一个地址。
-你注意，它只存储一个地址，只存储一个地址。
-然后这个地址就会去引用什么？
-引用这个堆区，堆区里面存储的是。 具体的这个数据，这边才是存储的具体的数据。 两个这个区域是不一样的。 这个的话应该也是学过的啊然后这边这个代码示例，上面的话就是简单值，下面的话就是复杂值，比如这个数组，那加这边是一个对象这是关于简单值和复杂值然后接下来来总结一下它们两者之间的区别。
-那首先第一个，第一个的话就是访问方式上的区别。 简单值的话，它是按值来进行访问的。 比如我赋值的话，也是赋的是值，看到没有？ 比如这边str，它是一个hello，str二，然后这样你把这个str所赋值给str二，它是什么？
-它是把这个值把这个值赋值给str二，好，赋值给这个str二之后，然后这样我改变str。 改变 str str 影不影响 str 二，影不影响？ 是没有任何影响？ 不会有任何影响，因为它是把这个值给它，所以这边你打印的时候 str 是这个 now，但是 str 二是不是还是一个 hello？
-但是引用类型就不一样了。 引用类型你在赋值的时候，它赋的是一个什么？ 它赋的是一个这个引用地址，它是把地址给它。 地址给它的话，两者是不是指向同一个地址？
-就好比我比如说我这边我有一个 c。
-然后把 C 赋给这个 B，那其实就是把什么？
-把这个地址，地址赋给他。 地址赋给他的话，那两个是不是指向？ 比如说同一个数据那这里的话就会涉及到，比如说我改一个，改一个，另外也会改。 比如说这边，obj 是个对象，然后接下来这边把这个 obj 复制给 obj 二。
-你注意这边的话，其实就是把 obj 的地址复制给这个 obj 二。 好的，接下来改变这个 obj。 ，根据这个引用找到它在堆区的这个地址，那就要给它添加了一个 name 属性。 那这个 obj 二是不是也有这个 name 属性？
-这是这个访问方式。 第二个，第二个就是比较方式。 比较方式的话，简单值是采用值的比较，而复杂值采用的是引用的比较。 比如说这边，举个例子，比方这边 y 一个 a 等于个，把上面注释掉比如这边 y 一个 a 等于一个十，然后接下来 y 一个 b 等于个十。
-那这个时候，你比如说 log a 等等 b 的时候，它这个时候它会返回什么？ 它会返回这个 true 。 代码我就不执行了，它肯定是返回这个 true。 为什么？
-因为两个都是简单值，简单值它进行的是一个值的比较。 但是你这边，你比如说 y 一个 a r 一等于个啊数组，比如一二三然后在这边，y一个 a r r 二也是 一 二 三，那你这边的话，你 log a r r 一等等 a r r 二，那这个时候它返回的是什么？ 这个时候它返回的是 false，它返回的是 false，为什么？ 原因很简单，它进行的是地址的比较，所以你两个数组里面装的元素是不是一样的？
-但由于它是地址的比较，它会啊比较两个地址是否一样，那两个地址是不是肯定明显不一样？ 它相当于就是什么？ 相当于就是这边，你这里有一个这个一二三，然后像我这边又开辟了一个空间，有个一二三，然后两个是一样的，就是那个数字是一样，就里面装的内容是一样，但是地址一不一样？ 是不是地址是不一样？
-但是它这边比较就是比较的是什么？ 是比较的就是地址，所以它返回的是 false。 OK，好，这是这个比较方式。 这边举了一些例子，下来可以看一下第五个，第五个就是这个动态属性。
-对于复杂值来讲，可以添加属性和方法，也可以改变和删除属性和方法，但是简单值不可以。 比如这边举个例子，比如说这边，这边的话，y一个y一个obj等于一个空对象那这个。 obj 它是一个什么？ 是复杂值。
-复杂值的话，我这边可以随便给它添属性，看到没有？ ，随便添。
-然后加你这边呢 log 一下，log obj 点这个 name，那这边肯定是打印出什么？
-打印出这个细节但是简单值就不行。 简单值，比如说我这边，我 var 一个这个 str 等于一个，比如 hello，好，然后加我这边我要给它添加一个属性，点 name 等于一个细节这个时候你再来 log log这个str点name，那这个时候他拿到的是什么？ 这边他拿到的是一个undefined。 这边可以运行一下吗？
-下面分析把这个移到右边，cd desktop，然后load index，看到没有？ 是不是这个是细节，这个是undefined？ 为什么？ 因为这边的话，你这个简单值简单值它是不可以添加属性的，这个呢其实涉及到那个包装类型，就是包装对象的知识。
-它这边的话会生成一个包装对象，然后接下来你这边给它挂这个属性的时候，其实是挂在包装对象上面的，当然包装对象你如果还没看的话，你可以去看一下那个包装对象那个章节，看了你就明白了。 ，就是这个，第六个，第六个关于这个变量赋值。 ，变量赋值的话，这个刚才是不是说过了？ 你这边的话，简单类型的话，它是赋的是什么？
-是不是直接赋的是值？ 但是如果是这个引用类型，它赋的是什么？ 它赋的是一个引用，赋的是一个引用。 引用就是什么？
-是不是赋的是一个地址？ 把赋地址赋给他啊这就是关于这个值和引用，就是什么是简单值，什么是复杂值，以及两者之间一些具体的区别。
-然后你在回答的时候，你就可以，像这样子来回答
-比如首先他问你基本数据类型有哪些，那这个很简单？ 这个很简单然后接下来他问你这个基本数据类型和引用数据类型的区别，那是不是就是把这几点回答出来？ 就是访问方式、比较方式、动态属性，然后变量赋值，把这些把它回答出来。 这边有个总结，你就把这个总结你把它回答出来就差不多了，这个下来可以自己再看一下本篇就到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/22. 深浅拷贝/深浅拷贝.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-
-<body>
-    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script>
-        //  浅拷贝
-        // 1. 直接赋值
-        //    var stu = {
-        //        name : "xiejie"
-        //    }
-        //    var stu2 = stu;
-        //    stu2.name = "zhangsan";
-        //    console.log(stu.name);
-
-        // 2. Object.assign 方法
-        // Object.assign 方法的基本使用
-        // var obj = Object.assign({name:"xiejie", age : 20},{age : 18, gender : "female"},{gender: "male"})
-        // console.log(obj);
-
-        // 使用 Object.assign 方法实现对象的拷贝
-        // var stu = {
-        //     name : "xiejie",
-        //     age : 18
-        // }
-        // var stu2 = Object.assign({}, stu);
-        // console.log(stu2);
-
-        // 使用 Object.assign 方法是一个浅拷贝
-        // const stu = {
-        //     name: 'xiejie',
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1,
-        //         score: 100
-        //     }
-        // }
-        // var stu2 = Object.assign({}, stu);
-        // stu2.name = "zhangsan";
-        // stu2.stuInfo.No = 2;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 3. ES6 的扩展运算符
-        // var arr = [1, 2, 3];
-        // var arr2 = [3, 4, 5 ,6, ...arr];
-        // console.log(arr2);
-
-        // 使用扩展运算符也可以实现对象的拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18
-        // }
-        // var stu2 = { ...stu };
-        // stu2.name = "zhangsan";
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 但是使用扩展运算符实际上也是浅拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo : {
-        //         No : 1
-        //     }
-        // }
-        // var stu2 = { ...stu };
-        // stu2.name = "zhangsan";
-        // stu2.stuInfo.No = 2;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 4. 使用数组的 slice 和 concat 方法来快速的复制一份数组
-        // var arr = [1,2,3];
-        // var arr2 = arr.slice();
-        // var arr3 = arr.concat();
-        // arr2[0] = 100;
-        // arr3[0] = 1000;
-        // console.log(arr);
-        // console.log(arr2);
-        // console.log(arr3);
-
-        // 但是这两个方法也是浅拷贝
-        // var arr = [1,2,3,{name : "xiejie",age : 18}];
-        // var arr2 = arr.slice();
-        // var arr3 = arr.concat();
-        // arr2[3].name = "zhangsan";
-        // arr3[3].age = 28;
-        // console.log(arr);
-        // console.log(arr2);
-        // console.log(arr3);
-
-        // 5. jQuery 中有一个叫做 $.extend 的方法，可以实现深浅拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     }
-        // }
-        // var cloneObj = {};
-        // 该方法接收 3 个参数：1. 布尔值（true 代表深拷贝，false 代表浅拷贝，不传默认就是浅拷贝）
-        // 2. 目标对象
-        // 3. 被拷贝的对象
-        // $.extend(cloneObj, stu);
-        // cloneObj.stuInfo.No = 100;
-        // console.log(stu);
-        // console.log(cloneObj);
-
-
-        // 深拷贝
-
-
-        // 1. JSON.parse(JSON.stringify)
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     }
-        // }
-        // var stu2 = JSON.parse(JSON.stringify(stu));
-        // stu.stuInfo.No = 1000;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 但是这种方式有缺陷，JSON.parse 本意上是用来处理 JSON 数据的
-        // JSON 数据是不允许有函数的
-
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     },
-        //     sayHello(){
-        //         console.log("Hello");
-        //     }
-        // }
-        // var stu2 = JSON.parse(JSON.stringify(stu));
-        // stu.stuInfo.No = 1000;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 2. 使用 jQuery 中的 $extend 来拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     },
-        //     sayHello() {
-        //         console.log("Hello");
-        //     }
-        // }
-        // var cloneObj = {};
-        // 该方法接收 3 个参数：1. 布尔值（true 代表深拷贝，false 代表浅拷贝，不传默认就是浅拷贝）
-        // 2. 目标对象
-        // 3. 被拷贝的对象
-        // $.extend(true, cloneObj, stu);
-        // cloneObj.stuInfo.No = 100;
-        // console.log(stu);
-        // console.log(cloneObj);
-
-        // 3. 如果是使用原生 js，那么要实现对象的深拷贝就只有老老实实的写递归了
-
-        var stu = {
-            name: "xiejie",
-            age: 18,
-            stuInfo: {
-                No: 1
-            },
-            sayHello() {
-                console.log("Hello");
-            }
-        }
-
-        /*
-         * target : 要克隆的对象
-         * [{},{}....]
-         */
-        function deepClone(target) {
-            var result; // 最终克隆的新的对象
-            if (typeof target === "object") {
-                // 如果进入到 if，那么就需要各种判断
-                if (Array.isArray(target)) {
-                    result = [];
-                    for (var i in target) {
-                        result.push(deepClone(target[i]));
-                    }
-                } else if (target === null) {
-                    result = null;
-                } else if (target.constructor === RegExp || target.constructor === Date) {
-                    result = target;
-                } else {
-                    // 进入此分支，说明是一个对象
-                    result = {};
-                    for (var i in target) {
-                        result[i] = deepClone(target[i]);
-                    }
-                }
-            } else {
-                // 进入此分支，说明当前的 target 是诸如 number、boolean、string 之类的类型
-                result = target;
-            }
-            return result;
-        }
-
-
-        var stu2 = deepClone(stu);
-        stu2.stuInfo.No = 1000;
-        console.log(stu);
-        console.log(stu2);
-
-
-        var arr = [1, 2, 3, { name: "xiejie", age: 18 }];
-        var arr2 = deepClone(arr);
-        arr2[3].name = "zhangsan";
-        console.log(arr);
-        console.log(arr2);
-    </script>
-</body>
-
-</html>
-```
-
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/09. this指向/this指向.js`**（共 251 行，截取前 250 行）
-
-```javascript
-// 只要这个函数是以普通函数的形式被调用
-// function fn1(){
-//     console.log(this); // 指向全局对象
-// }
-// fn1();
-
-// 如果是严格模式，那么 this 的值为 undefiend
-// function fn2(){
-//     'use strict'
-//     console.log(this);
-// }
-// fn2();
-
-// 上面介绍了以函数的形式调用，this 的指向
-// 这种题目有一种变形
-// var foo = {
-//     bar : 10,
-//     func(){
-//         console.log(this);
-//         console.log(this.bar);
-//     }
-// }
-// var fn2 = foo.func;
-// fn2();
-// foo.func();
-
-// 如果一个函数是以对象的方法的形式被调用
-// 那么 this 指向该对象
-// var stu = {
-//     name : "zhangsan",
-//     fn(){
-//         return this;
-//     }
-// }
-// console.log(stu.fn() === stu);
-
-// var stu = {
-//     name : "zhangsan",
-//     son : {
-//         name : "zhangxiaosan",
-//         fn(){
-//             return this.name;
-//         }
-//     }
-// }
-// console.log(stu.son.fn());
-
-// var o1 = {
-//     text : 'o1',
-//     fn(){
-//         return this.text;
-//     }
-// }
-
-// var o2 = {
-//     text : 'o2',
-//     fn(){
-//         return o1.fn();
-//     }
-// }
-
-// var o3 = {
-//     text : 'o3',
-//     fn(){
-//         var fn2 = o1.fn;
-//         return fn2(); // 这里就相当于是普通函数的形式被调用
-//     }
-// }
-// console.log(o1.fn()); // o1
-// console.log(o2.fn()); // o1
-// console.log(o3.fn()); // undefined
-
-// call
-// A.call(B)
-// A 通常是一个方法（函数）
-// B 通常是一个对象
-// 调用 A 方法，但是 this 指向 B 这个对象
-
-// var obj = {};
-// function fn(){
-//     return this;
-// }
-// console.log(fn() === global);
-// console.log(fn.call(obj) === obj);
-
-// 下面的情况，this 指向全局对象
-// console.log(fn.call());
-// console.log(fn.call(null));
-// console.log(fn.call(undefined));
-// 总之，this 就指向你传入进去的对象
-
-// console.log(fn.call(true));
-
-// call 第一个参数是 this 指向的对象
-// 之后的参数就是参数列表，这些参数会传递给前面的方法
-// function add(a, b){
-//     return a + b;
-// }
-// console.log(add.call(null, 1, 2));
-
-// call 一个经常的应用，就是调用原生的方法
-
-// var obj = {};
-// hasOwnProperty 该方法是查看一个对象是否有某一个属性或者方法
-// 这个属性或者方法必须是自身就有的，而不是继承而来
-// console.log(obj.hasOwnProperty('toString')); // false
-// console.log(obj.toString()); // [object Object]
-
-// 通过上面的例子，我们可以知道
-// obj 能够调用 toString，但是 toString 这个方法并不是他自身所拥有的
-// 来自于它的原型对象上面
-
-// obj.hasOwnProperty = function(){
-//     return 'aaaaa';
-// }
-console.log(obj.hasOwnProperty('toString'));  // aaaaa
-
-// 上面我们对 hasOwnProperty 这个方法进行了覆盖
-// 使用 call 可以调用原生的方法
-// console.log(Object.prototype.hasOwnProperty.call(obj, 'toString'));;
-
-// apply
-// 该方法和 call 基本上一模一样
-// 区别仅仅是后面参数的区别，call 后面是参数列表
-// 而 apply 后面是一个参数数组
-
-// 使用 apply 调用原生方法
-
-// var arr = [1, 2, 3, 4, 5];
-
-// console.log(Math.max.apply(null, arr));
-
-// console.log(Array.prototype.slice.apply({ 0: 1, 1: 2, 2: 3 }));
-// console.log(Array.prototype.slice.apply({ 0: 1, 1: 2, 2: 3, length:3 }));
-// console.log(Array.prototype.slice.apply({ 0: 1, 1: 2, 2: 3, length:5 }));
-// console.log(Array.prototype.slice);
-
-// bind 绑定 this 指向，返回一个新的函数
-
-// var d = new Date();
-// console.log(d);
-// console.log(d.getTime());
-
-// var fn = d.getTime;
-// fn();
-// 上面的调用方式，使得 this 指向了全局对象，而非 Date 实例对象
-// 下面使用 bind 来绑定
-
-// var fn = d.getTime.bind(d);
-// console.log(fn());
-
-// bind 示例2
-// var counter = {
-//     count : 0,
-//     add(){
-//         this.count++;
-//     }
-// }
-// var obj = {
-//     count : 100
-// }
-// var fn = counter.add.bind(obj);
-// fn();
-// console.log(counter.count);
-// console.log(obj.count);
-
-
-// var counter = {
-//     count : 0,
-//     add(){
-//         'use strict'
-//         this.count++;
-//     }
-// }
-
-// function callback(fn){
-//     fn();
-// }
-
-// callback(counter.add);
-// console.log(counter.count); // 1
-
-// var obj = {
-//     name : "zhangsan",
-//     arr : [1,2,3],
-//     print(){
-//         this.arr.forEach(function(n){
-//             console.log(this.name);
-//             console.log(this === global);
-//         }.bind(this))
-//     }
-// }
-// obj.print();
-
-// bind 方法结合 call 方法使用
-
-
-// console.log([1, 2, 3].slice(0, 1));
-
-// slice 方法来源于 Array.prototype
-
-// console.log(Array.prototype.slice.call([1, 2, 3], 0, 1));
-
-// call 方法来源于 Function.prototype
-// var slice = Function.prototype.call.bind(Array.prototype.slice);
-// 这里就相当于改写了 slice 方法
-// 以前用 slice 方法 [1,2,3].slice(0,1)
-// console.log(slice([1,2,3], 0, 1));
-
-// function fn(){
-//     console.log(this.v);
-// }
-
-// var obj = {
-//     v : 123
-// }
-
-// var func = Function.prototype.call.bind(Function.prototype.bind);
-// func(fn, obj)();
-
-
-// 箭头函数 this 指向
-// var x = 20;
-// const obj = {
-//     x: 10,
-//     test: () => {
-//         console.log(this); // {}
-//         console.log(this.x); // undefined
-//     }
-// }
-// obj.test();
-
-// var obj = {
-//     name: '张三',
-//     times: [1, 2, 3],
-//     print: function () {
-//       this.times.forEach((n)=>{
-//         console.log(this.name);
-//       });
-//     }
-//   };
-  
-//   obj.print()
-
-// var name = "JavaScript";
-// const obj = {
-//     name: "PHP",
-//     test: function () {
-//         const i =  ()=> {
-//             console.log(this.name);
-// …（原文过长，此处省略）
-```
-
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/02. 值和引用/值和引用.js`**
-
-```javascript
-// function a(){
-//     function b(){
-//         function c(){
-
-//         }
-//         c();
-//     }
-//     b();
-// }
-// a();
-
-// var obj = {
-//     name : "xiejie",
-//     age : 18,
-//     score : 100,
-//     newStu : {
-//         name : "zhangsan",
-//         age : 19
-//     }
-// }
-
-// var a = 10;
-// var b = 10;
-// console.log(a === b); // true
-
-// var arr1 = [1,2,3];
-// var arr2 = [1,2,3];
-// console.log(arr1 === arr2); // false
-
-var obj = {};
-obj.name = "xiejie";
-console.log(obj.name); // xiejie
-
-var str = "Hello";
-str.name = "xiejie";
-console.log(str.name); // undefinded
-```
-
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/19. 严格模式/严格模式.js`**
+这道题的value不在于让你背几个类型名，而在于它同时考察三件事：你知不知道 JavaScript 的类型分类，你理不理解内存里大致发生了什么，你能不能解释日常代码里那些看起来奇怪的现象。
 
 ```text
-"use strict"
-
-// 1. 没有声明的变量不能使用
-// a = 10;
-// console.log(a);
-
-// 2. 删除变量和不存在的属性会报错
-
-// var i = 10;
-// delete i;
-
-// delete Object.prototype;
-
-// 3. 函数中相同的形参名会报错
-
-// function test(a, a){
-
-// }
-
-// 4. 对象不能有重名的属性(根据 MDN 的说法ES6已经不存在此问题，有一个 bug 的提案)
-
-// var o = {
-//     p: 1,
-//     p: 2
-// };
-// console.log(o.p);
-
-// 5. 八进制
-// 以前可以使用 0作为八进制的前缀
-// var i = 010;
-// console.log(i);
-
-
-// 6. 函数中的 this 为 undefined
-// function test(){
-//     console.log(this);
-// }
-// test();
-
-// 7. eval 作用域
-
-// var x = 2;
-// console.info(eval("var x = 5; x")); // 5
-// console.info(x); // 2
-
-// 8. 不能使用保留字作为标识符
-
-var public = "hello world";
-console.log(public);
+第一层：背出类型名
+第二层：说清存储位置和赋值行为
+第三层：用这些知识解释 typeof null、包装对象、数组比较等追问
 ```
 
-## 技术图示
+很多人卡在第二层。他们知道「基本类型存栈，引用类型存堆」，但说不清栈里到底存了什么，也不知道为什么引用类型赋值之后两边会互相影响。这一层补上，后面的现象就都能解释了。
 
-![ad.gif](/images/duiyi/24249318b937.jpg.jpg)
+## 二、两大类：六种基本类型与 object
 
-*ad.gif*
+JavaScript 的数据类型分成两大类。
 
-![img_01@1x.png](/images/duiyi/1fa4a9261d07.jpg.jpg)
+第一类是基本类型，也叫简单值或原始值，一共六种：
 
-*img_01@1x.png*
+```text
+string      字符串
+number      数字
+boolean     布尔值
+undefined   未定义
+null        空
+symbol      ES6 新增，符号
+```
 
-![img_01@2x.png](/images/duiyi/c2215be632ad.jpg.jpg)
+第二类是引用类型，只有一种：object。数组是 object，函数是 object，日期是 object，正则也是 object。用 typeof 检查数组，得到的同样是 object：
 
-*img_01@2x.png*
+```js
+function checkTypes() {
+  return {
+    stringType: typeof "hello",
+    numberType: typeof 10,
+    booleanType: typeof true,
+    undefinedType: typeof undefined,
+    nullType: typeof null,
+    symbolType: typeof Symbol("id"),
+    arrayType: typeof [1, 2, 3],
+    objectType: typeof { name: "student" }
+  };
+}
 
-## 相关资料
+console.log(checkTypes());
+```
 
-- 值和引用.md
-- 更多知识.md
-- 值和引用.md
-- [-js必会常用知识点.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_2-javascript%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9_-js%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9~0fdf5a4e.pptx)
-- [-运动1.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_3-JavaScript%E8%BF%90%E5%8A%A8_-%E8%BF%90%E5%8A%A81~3426ad8c.pptx)
+返回值里 nullType 是 object，arrayType 也是 object。前者是历史遗留问题，后面单独讲；后者是正常结果，因为数组本来就是对象的一种。
+
+## 三、为什么基本类型叫简单值
+
+基本类型之所以叫简单值，是因为它们不可再拆分，是语言里最小的数据单位。
+
+```text
+数字 10           拆不动了
+布尔值 true       拆不动了
+字符串 "hello"    作为基本值时就是一个整体
+null              就是一个值
+undefined         就是一个值
+```
+
+反过来看对象。一个学生对象可以由姓名、年龄、分数组成，而这些字段本身又是字符串和数字；字段里还能再塞一个对象，形成嵌套。
+
+```js
+function createStudent() {
+  return {
+    name: "张三",
+    age: 18,
+    score: 100,
+    detail: {
+      className: "一班"
+    }
+  };
+}
+```
+
+这个对象可以不断往下拆，每个叶子节点都是基本类型。所以对象叫复杂值，也叫引用值。它的大小在声明时是未知的，因为你可以随时往里加字段。
+
+## 四、栈区与堆区：地址和真身
+
+内存可以粗略分成栈区和堆区。基本类型直接存在栈区，引用类型的真身存在堆区，栈区只存一个指向堆区的位置，也就是地址。
+
+```text
+栈区                          堆区
+---------------------         ---------------------
+name: "张三"                  0x1001: { name, age }
+age: 18                       0x1002: [1, 2, 3]
+obj: 0x1001        -------->
+arr: 0x1002        -------->
+```
+
+栈区的特点是先进后出，像只有一个开口的乒乓球盒。最先放进去的球最后才能拿出来，最后放进去的球最先拿。
+
+基本类型的值直接放在栈里，读取时按值访问。引用类型在栈里只占一小格，里面放的是地址；真正的数据在堆里，读取时要先拿到地址，再顺着地址去堆里找。
+
+这个模型解释了后面几乎所有差异：赋值时复制的是栈里的那一格，而引用类型栈里那一格只有地址，所以复制过去的是地址，两个变量就指向同一份堆数据。
+
+## 五、函数调用与栈的入栈出栈
+
+栈的先进后出不是抽象概念，函数调用就是活例子。假设 a 函数里调用 b，b 里调用 c：
+
+```js
+function callA() {
+  return callB();
+}
+
+function callB() {
+  return callC();
+}
+
+function callC() {
+  return "done";
+}
+
+console.log(callA());
+```
+
+执行过程是这样的：
+
+```text
+1. 全局上下文入栈
+2. 调用 a，a 的执行上下文入栈
+3. a 里调用 b，b 的执行上下文入栈
+4. b 里调用 c，c 的执行上下文入栈
+5. c 执行完，c 出栈，回到 b
+6. b 执行完，b 出栈，回到 a
+7. a 执行完，a 出栈，回到全局
+```
+
+最后进去的 c 最先出来，最先进去的全局上下文最后才结束。这和乒乓球盒完全一致。
+
+每个执行上下文里都有自己这一层声明的变量，基本值就存在对应的栈帧里。函数结束后栈帧弹出，里面那些基本值随之失效。这也解释了为什么函数内部的局部变量在外面访问不到。
+
+## 六、typeof null 的历史 bug 与二进制考古
+
+typeof null 返回 object，这是 JavaScript 第一版就有的 bug，而且永远不会修。
+
+```js
+function checkNull() {
+  return typeof null;
+}
+
+console.log(checkNull());
+```
+
+结果是 object。原因要回到语言底层的类型标记。所有的数据在内存里最终都是二进制，早期引擎判断一个对象是否为对象时，看的是前三位是否为 0。前三位为 0，就认为是对象类型。
+
+null 表示空，它的二进制表示是全零。全零意味着前三位也是零，于是被判定成了 object。
+
+```text
+普通对象引用       前三位 000  ->  判定为 object
+null              全 0，前三位 000  ->  也判定为 object
+```
+
+为什么不修？因为修了会破坏现存的所有代码。语言发布之后，无数库和业务代码都在用 typeof 做判断，其中一部分依赖了这个错误行为。修正一个底层判断，等于让这些代码在同一天集体改变行为，代价无法接受。
+
+所以这个 bug 被保留下来，成为 JavaScript 里最著名的考古现场之一。答题时说清「前三位为 0 判对象，null 全零」就能拿到这一问的分数。
+
+## 七、null 与 undefined 的诞生顺序
+
+先有 null，后有 undefined。
+
+1995 年语言诞生时，参照 Java 只设置了一个表示「无」的值，就是 null。后来设计者觉得这样还不够，于是补造了 undefined。原因有两条：
+
+```text
+原因一：null 被当成对象，但「无」最好不要是对象
+原因二：null 会自动转成 0，早期没有错误处理机制时，这种转换很容易掩盖错误
+```
+
+第二条尤其关键。假设某个变量本该是数字，结果取到了 null，参与运算时变成 0，程序继续跑下去却算错了结果，开发者很难发现。undefined 转成数字是 NaN，更容易暴露问题。
+
+undefined 是为了填补 null 留下的坑而出现的。两者并存至今，语义各不相同。
+
+## 八、null 的用法：转 0、函数参数与原型链终点
+
+null 转成数字得到 0，这在面试里经常被问到。
+
+```js
+function convertNull() {
+  return {
+    asNumber: Number(null),
+    asString: String(null),
+    asBoolean: Boolean(null)
+  };
+}
+
+console.log(convertNull());
+```
+
+结果分别是 0、字符串 "null"、false。记住转数值是 0 就够了。
+
+null 的典型用途有两个。第一，作为函数参数，表示这个参数不是对象，或者明确传一个空值进去。第二，作为原型链的终点。
+
+```text
+普通对象 -> 原型对象 -> Object.prototype -> null
+```
+
+原型链一路往上找，最终会到 null。这不是「没找到」的偶然结果，而是语言设计时刻意设置的终点。所以判断一个原型链是否走到头，就是看它是不是 null。
+
+null 表达的是「压根没有这个东西」，是有意设置的空。
+
+## 九、undefined 的用法：转 NaN 与四种常见场景
+
+undefined 转成数字得到 NaN，表示一个非数字。
+
+```js
+function convertUndefined() {
+  return {
+    asNumber: Number(undefined),
+    asBoolean: Boolean(undefined),
+    isNaNResult: Number.isNaN(Number(undefined))
+  };
+}
+```
+
+undefined 的常见出现场景有四种：
+
+```text
+一、变量声明了但没有赋值
+二、调用函数时应该有参数却没传
+三、对象上不存在的属性
+四、函数没有写 return
+```
+
+这四种情况的共同点是：东西存在，或者位置存在，只是没有值。null 表示「没有这个东西」，undefined 表示「有这个东西，但没值」。这个语义差别是面试里最想听的一句话。
+
+## 十、区别一：访问方式，按值与按地址
+
+基本类型按值访问。赋值时复制的是值本身，两个变量从此各有一份，互不影响。
+
+```js
+function copyPrimitive() {
+  const firstText = "hello";
+  let secondText = firstText;
+  secondText = "world";
+  return { firstText, secondText };
+}
+
+console.log(copyPrimitive());
+```
+
+firstText 还是 hello，secondText 变成 world。改第二个变量不会动到第一个，因为它们各自存了一份完整的值。
+
+引用类型赋值时复制的是地址。两个变量指向同一份堆数据，改其中一个，另一个跟着变。
+
+```js
+function copyReference() {
+  const firstStudent = { name: "张三" };
+  const secondStudent = firstStudent;
+  secondStudent.name = "李四";
+  return firstStudent.name;
+}
+
+console.log(copyReference());
+```
+
+返回的是「李四」。secondStudent 改的是地址指向的那份对象，而 firstStudent 指向的是同一个对象，所以它看到的名字也变了。
+
+这是「按值访问」和「按引用访问」的核心分界。注意一个细节：引用类型的赋值动作本身仍然是按值复制，只不过复制的那个值是地址。理解这句话，很多表述上的纠结就消失了。
+
+## 十一、区别二：比较方式，比值与比地址
+
+基本类型比较的是值，两个 10 相等。
+
+```js
+function comparePrimitives() {
+  return { numberEqual: 10 === 10, textEqual: "a" === "a" };
+}
+
+console.log(comparePrimitives());
+```
+
+引用类型比较的是地址。内容再像，只要是两个独立创建的对象，地址就不同，严格相等比较返回 false。
+
+```js
+function compareReferences() {
+  const leftArray = [1, 2, 3];
+  const rightArray = [1, 2, 3];
+  return {
+    equalArrays: leftArray === rightArray,
+    sameObject: leftArray === leftArray
+  };
+}
+
+console.log(compareReferences());
+```
+
+equalArrays 是 false，sameObject 是 true。两个数组内容一模一样，但各自在堆里占了一块空间，地址不同，所以不相等。
+
+这个结论在实践里很常见。用严格相等判断两个对象是否「内容一样」一定会失败。想比较内容，要么逐字段比较，要么用专门的深比较工具。
+
+反例是把数组直接当值比较：
+
+```text
+if (currentList === defaultList) { ... }
+```
+
+这样的判断只有在两者指向同一个对象时才成立，内容相同不算。正例是写个函数逐项比，或者比较能唯一标识内容的字段。
+
+## 十二、区别三：动态属性与包装对象
+
+引用类型可以自由添加、修改、删除属性。
+
+```js
+function addDynamicProperty() {
+  const student = {};
+  student.name = "张三";
+  student.age = 18;
+  delete student.age;
+  return student;
+}
+
+console.log(addDynamicProperty());
+```
+
+基本类型不可以。给字符串挂属性不会报错，但读出来是 undefined。
+
+```js
+function addPropertyToString() {
+  const text = "hello";
+  text.name = "张三";
+  return text.name;
+}
+
+console.log(addPropertyToString());
+```
+
+结果是 undefined。非严格模式下这一句静默失败，严格模式下会抛 TypeError。
+
+为什么静默失败？因为读取基本类型的方法或属性时，引擎会临时创建一个包装对象。给 text.name 赋值时，属性挂在这个临时包装对象上，语句结束后包装对象就被丢掉了。下一次读 text.name，又创建一个新的包装对象，上面并没有 name，所以得到 undefined。
+
+```text
+text.name = "张三"
+  -> 临时 new String("hello")
+  -> 属性挂在临时对象上
+  -> 临时对象丢弃
+
+读取 text.name
+  -> 又创建一个新的临时对象
+  -> 没有 name 属性
+  -> undefined
+```
+
+这也解释了为什么字符串能调用 length 和 slice：调用方法时同样会临时包装，方法执行完包装对象就消失。字符串本身始终是不可变的。
+
+## 十三、区别四：变量赋值的本质
+
+第四条区别和第一条看起来重复，但角度不同。第一条讲的是访问方式，第四条讲的是赋值时栈里那一格到底复制了什么。
+
+```text
+基本类型赋值：复制值
+  let a = 10; let b = a;
+  栈里 a 和 b 各存一份 10
+
+引用类型赋值：复制地址
+  const o1 = {}; const o2 = o1;
+  栈里 o1 和 o2 各存一份同一个地址
+  堆里只有一份对象
+```
+
+函数传参也遵循同样的规则。把基本类型传进函数，函数里改参数不影响外部；把对象传进函数，函数里改对象属性，外部能看到变化。
+
+```js
+function changePrimitive(value) {
+  value = 100;
+  return value;
+}
+
+function changeObjectProperty(target) {
+  target.name = "changed";
+  return target;
+}
+
+function demonstrateArgumentPassing() {
+  const numberValue = 10;
+  const student = { name: "original" };
+  changePrimitive(numberValue);
+  changeObjectProperty(student);
+  return { numberValue, studentName: student.name };
+}
+
+console.log(demonstrateArgumentPassing());
+```
+
+numberValue 还是 10，student.name 变成 changed。参数传进去时复制的是栈里那一格，对象那一格是地址，所以函数拿到地址后能改到同一份堆数据。
+
+注意一种常见误解：说「对象是引用传递」并不准确。准确说法是「按值传递，值是引用」。这个说法在面试里说出来很加分。
+
+## 十四、常见变形题演练
+
+把规则套到几道常见题上，检查一下是不是真懂了。
+
+第一题，数组 push：
+
+```js
+function arrayPushCase() {
+  const original = [1, 2];
+  const alias = original;
+  alias.push(3);
+  return original;
+}
+
+console.log(arrayPushCase());
+```
+
+返回 [1, 2, 3]。alias 和 original 指向同一个数组，push 改的是那一份数组。
+
+第二题，重新赋值不等于修改对象：
+
+```js
+function reassignCase() {
+  const original = { name: "张三" };
+  let alias = original;
+  alias = { name: "李四" };
+  return original.name;
+}
+
+console.log(reassignCase());
+```
+
+返回「张三」。alias = 新对象只是把 alias 栈里的地址换掉了，original 的地址没变，堆里原来的对象也没变。
+
+第三题，函数返回对象：
+
+```js
+function returnObjectCase() {
+  const created = { count: 0 };
+  return created;
+}
+
+function useReturnedObject() {
+  const received = returnObjectCase();
+  received.count += 1;
+  return received.count;
+}
+
+console.log(useReturnedObject());
+```
+
+返回 1。created 在函数结束后栈帧弹出，但它指向的堆对象还活着，因为 received 拿着同一个地址。
+
+## 十五、答题模板与追问应对
+
+面试时按下面的顺序回答，结构清晰又不容易漏点。
+
+```text
+第一步，先分类：
+  基本类型六种，string、number、boolean、undefined、null、symbol；
+  引用类型只有 object，数组 typeof 也是 object。
+
+第二步，讲存储：
+  基本类型存栈区，值直接放在栈里；
+  引用类型存堆区，栈里只存一个指向堆的地址。
+
+第三步，讲四个区别：
+  访问方式：基本类型按值访问，引用类型按地址访问；
+  比较方式：基本类型比值，引用类型比地址；
+  动态属性：引用类型可以添加删除属性，基本类型不可以；
+  变量赋值：基本类型复制值，引用类型复制地址。
+
+第四步，准备追问：
+  typeof null 是 object 的历史 bug；
+  null 与 undefined 的区别；
+  字符串挂属性为什么读不出来。
+```
+
+四步说完大约一分钟，既覆盖了考点，又留出了追问空间。切忌只背一句「一个存栈一个存堆」就停住，那样会被认为理解不深。
+
+## 十六、从引用模型理解浅拷贝与深拷贝
+
+引用类型赋值的本质是复制地址，这直接引出了深浅拷贝的问题。直接赋值不叫拷贝，它只是让两个变量指向同一份数据。
+
+```js
+function directAssignCase() {
+  const source = { info: { score: 100 } };
+  const copied = source;
+  copied.info.score = 200;
+  return source.info.score;
+}
+
+console.log(directAssignCase());
+```
+
+返回 200，因为 copied 和 source 指向同一个对象。想让两份数据互不干扰，就要在堆里再造一份。浅拷贝只复制第一层，嵌套的引用仍然共享。
+
+```js
+function shallowCopyCase() {
+  const source = { name: "张三", info: { score: 100 } };
+  const copied = Object.assign({}, source);
+  copied.name = "李四";
+  copied.info.score = 200;
+  return { sourceName: source.name, sourceScore: source.info.score };
+}
+
+console.log(shallowCopyCase());
+```
+
+source.name 还是「张三」，因为第一层是基本类型，复制的是值；source.info.score 变成 200，因为 info 是对象，浅拷贝复制的是它的地址。
+
+深拷贝要递归复制每一层，直到遇到基本类型为止。课程配套资料里给过一个原生实现，核心思路是判断类型后分别处理数组和普通对象：
+
+```js
+function deepClone(target) {
+  if (typeof target !== "object" || target === null) {
+    return target;
+  }
+  if (Array.isArray(target)) {
+    return target.map(function (item) {
+      return deepClone(item);
+    });
+  }
+  const result = {};
+  for (const key in target) {
+    result[key] = deepClone(target[key]);
+  }
+  return result;
+}
+```
+
+这个函数遇到基本类型直接返回，遇到数组返回新数组并递归元素，遇到普通对象返回新对象并递归属性。每一层引用都被重新创建，所以改副本不会影响原对象。
+
+```js
+function verifyDeepClone() {
+  const source = { info: { score: 100 }, scores: [1, 2] };
+  const copied = deepClone(source);
+  copied.info.score = 200;
+  copied.scores.push(3);
+  return { sourceScore: source.info.score, sourceLength: source.scores.length };
+}
+
+console.log(verifyDeepClone());
+```
+
+返回 100 和 2，两份数据彻底分开。这个例子把值和引用的差异从「两个变量」推广到了「两棵树」，是面试里很自然的延伸。
+
+## 十七、严格模式让静默失败变成报错
+
+给基本类型挂属性在非严格模式下静默失败，在严格模式下会直接抛 TypeError。
+
+```js
+function strictAssignError() {
+  "use strict";
+  const text = "hello";
+  text.extra = "value";
+  return text.extra;
+}
+
+strictAssignError();
+```
+
+函数一执行就抛错。这个差异常被用来出判断题，问「给字符串添加属性会不会报错」，正确答案是「看模式」。
+
+严格模式还带来其他与类型相关的变化：未声明的变量不能赋值，删除变量会报错，函数里同名形参不允许。这些都是为了让错误更早暴露，而不是让程序带着错误继续跑。
+
+```text
+非严格模式：能忍就忍，错误被掩盖
+严格模式：直接抛错，错误在第一时间暴露
+```
+
+理解这一层，就能把「包装对象」和「错误处理方式」这两块知识串起来：前者解释属性为什么挂不上，后者解释为什么有时报错有时不报错。
+
+## 十八、symbol 为什么算基本类型
+
+symbol 是 ES6 新增的第六种基本类型，它通过 Symbol 函数创建，用来产生独一无二的值。
+
+```js
+function createSymbols() {
+  const first = Symbol("id");
+  const second = Symbol("id");
+  return {
+    equal: first === second,
+    typeOf: typeof first
+  };
+}
+
+console.log(createSymbols());
+```
+
+equal 是 false，即使描述相同，两个 symbol 也不相等。typeOf 是 symbol，说明它有自己的类型标签。
+
+symbol 被归为基本类型，是因为它不可再拆分，也没有属性集合。虽然用 Symbol 创建出来的是一个值，但这个值是最小单位，不能像对象那样往里塞字段。
+
+常见用途是作为对象属性的键，避免键名冲突：
+
+```js
+function useSymbolKey() {
+  const hiddenKey = Symbol("hidden");
+  const target = { [hiddenKey]: "secret", visible: "public" };
+  return {
+    viaSymbol: target[hiddenKey],
+    symbolKeys: Object.getOwnPropertySymbols(target).length
+  };
+}
+```
+
+普通遍历键名时看不到 symbol 键，这也是它适合做内部标记的原因。面试里能提一句 symbol 的用途，比只背出名字更有说服力。
+
+## 十九、typeof 家族对照与更可靠的判断
+
+typeof 是最常用的类型判断工具，但它的结果并不总是符合直觉。
+
+```text
+typeof "hello"          string
+typeof 10               number
+typeof true             boolean
+typeof undefined        undefined
+typeof null             object     历史 bug
+typeof Symbol("id")     symbol
+typeof [1, 2]           object
+typeof {}               object
+typeof function () {}   function
+```
+
+判断数组要用 Array.isArray，判断 null 要和 null 直接比较，判断普通对象要排除 null 和数组。把这些判断写成一个函数，覆盖常见情况：
+
+```js
+function detectType(value) {
+  if (value === null) {
+    return "null";
+  }
+  if (Array.isArray(value)) {
+    return "array";
+  }
+  if (typeof value === "function") {
+    return "function";
+  }
+  return typeof value;
+}
+```
+
+顺序很重要。null 必须先单独判断，否则 typeof 会返回 object；数组要在 typeof 之前判断，否则拿不到 array 这个结果。
+
+```js
+function checkDetectType() {
+  return [
+    detectType(null),
+    detectType([1]),
+    detectType(function () {}),
+    detectType("text"),
+    detectType({})
+  ];
+}
+```
+
+结果依次是 null、array、function、string、object。这套顺序在业务代码里可以直接用。
+
+## 二十、一张清单判断赋值后的相互影响
+
+遇到「改了 A，B 会不会变」这类问题，按下面的清单走一遍就行。
+
+```text
+第一步：看变量里存的是值还是地址
+  基本类型 -> 值
+  引用类型 -> 地址
+
+第二步：看操作是改内容还是换地址
+  改属性、push、改元素 -> 改的是堆里的内容
+  重新赋值一个新对象 -> 换的是栈里的地址
+
+第三步：看两个变量是否指向同一地址
+  同一个地址 -> 改内容会互相影响
+  不同地址 -> 改内容互不影响
+  换地址只影响当前变量
+
+第四步：看比较是比值还是比地址
+  基本类型 -> 值相等就相等
+  引用类型 -> 地址相等才相等
+```
+
+拿这道常见问题练手：
+
+```js
+function trickyCase() {
+  const first = { list: [1, 2] };
+  const second = first;
+  second = { list: [1, 2] };
+  second.list.push(3);
+  return { firstLength: first.list.length, secondLength: second.list.length };
+}
+
+console.log(trickyCase());
+```
+
+second 一开始和 first 指向同一对象，但随后被重新赋值为一个新对象，两者分道扬镳。之后的 push 只影响 second，所以 first 长度是 2，second 长度是 3。
+
+这类题目看着绕，只要按清单把「指向」和「操作类型」分开看，答案就稳定了。
+
+## 二十一、三个容易混淆的判断现场
+
+把前面那些规则放到具体场景里，再练三次，印象会深很多。
+
+第一个现场是函数返回基本类型：
+
+```js
+function returnPrimitive() {
+  const localValue = 42;
+  return localValue;
+}
+
+function usePrimitiveResult() {
+  const received = returnPrimitive();
+  return received;
+}
+
+console.log(usePrimitiveResult());
+```
+
+localValue 所在的函数栈帧执行完就弹出，但返回值 42 被复制到了调用方的栈帧里，所以能正常拿到。栈帧销毁和值被复制是两件事，不要混为一谈。
+
+第二个现场是函数返回对象：
+
+```js
+function returnReference() {
+  const localObject = { value: 42 };
+  return localObject;
+}
+
+function useReferenceResult() {
+  const received = returnReference();
+  received.value = 100;
+  return received.value;
+}
+
+console.log(useReferenceResult());
+```
+
+函数栈帧弹出后，localObject 在栈里的那一格地址被复制给 received，堆里的对象还在，所以能继续用。这和第一个现场形成对照：一个复制的是值，一个复制的是地址，结果都有效，但机制不同。
+
+第三个现场是数组元素修改：
+
+```js
+function modifyArrayElement() {
+  const source = [{ name: "张三" }];
+  const alias = source;
+  alias[0].name = "李四";
+  return source[0].name;
+}
+
+console.log(modifyArrayElement());
+```
+
+返回「李四」。source 和 alias 指向同一个数组，数组第 0 项又指向同一个对象，改对象的属性自然两边都看得到。这里有两层引用，任何一层共享都会导致结果互相影响。
+
+把这三个现场画成图，栈、堆、地址、值之间的关系就非常直观了。面试时如果能让面试官听到你这样拆解问题，比只背结论更有说服力。
+
+## 常见坑
+
+第一，把引用类型说成有好几种。按课程口径，引用类型只有 object，数组、函数、日期都是 object 的具体形式。
+
+第二，说「对象是引用传递」。准确说法是按值传递，传递的那个值是地址。这个措辞差别在面试里很显眼。
+
+第三，以为 typeof null 是 object 是合理设计。它是不折不扣的历史 bug，说清前三位为 0 的判断规则和 null 全零就能答到位。
+
+第四，把 null 和 undefined 的语义说反。null 表示压根没有这个东西，undefined 表示有这个东西但没值。
+
+第五，用严格相等比较对象内容。两个内容相同的对象地址不同，比较结果一定是 false。
+
+第六，以为给字符串挂属性会报错。非严格模式下静默失败，读出来是 undefined，原因是临时包装对象被丢弃。
+
+第七，混淆「修改对象」和「重新赋值」。改属性影响所有指向同一地址的变量，重新赋值只改变当前变量栈里的地址。
+
+第八，忽略 typeof 对数组的返回值。数组 typeof 是 object，想判断数组要用 Array.isArray。
+
+第九，以为 symbol 是对象。symbol 是不可再分的值，属于基本类型，用 typeof 检查返回 symbol。
+
+第十，判断类型时不考虑顺序。先判 null 再判数组，最后用 typeof，否则 typeof null 的 bug 会污染判断结果。
+
+第十一，分不清「改内容」和「换地址」。改属性影响所有指向同一地址的变量，重新赋值只改当前变量的指向，这是绝大多数引用类题目的分水岭。
+
+## 面试官会问什么
+
+**问：JavaScript 的基本类型有哪些？**
+
+答：六种，string、number、boolean、undefined、null 和 ES6 新增的 symbol。引用类型只有 object，数组和函数都属于 object。
+
+**问：基本类型和引用类型有什么区别？**
+
+答：四个方面。访问方式上，基本类型按值访问，引用类型按地址访问；比较方式上，基本类型比值，引用类型比地址；动态属性上，引用类型可以添加删除属性，基本类型不可以；变量赋值上，基本类型复制值，引用类型复制地址。
+
+**问：为什么 typeof null 是 object？**
+
+答：这是第一版就有的历史 bug。底层判断对象看二进制前三位是否为 0，null 的二进制全是 0，前三位也是 0，于是被当成 object。因为修复会破坏现有代码，所以这个 bug 被保留下来。
+
+**问：null 和 undefined 有什么区别？**
+
+答：先有 null，后来才补造 undefined。null 转数字是 0，表示压根没有这个东西，常用于函数参数表示非对象，以及作为原型链的终点。undefined 转数字是 NaN，表示有这个东西但没值，出现在变量未赋值、该传的参数没传、对象没有的属性、函数没有返回值这四种场景。
+
+**问：为什么给字符串挂属性不报错，但读出来是 undefined？**
+
+答：因为读取基本类型属性时引擎会临时创建包装对象。赋值时属性挂在这个临时对象上，语句结束后对象被丢弃；下次读取又创建一个新的包装对象，上面没有那个属性，所以是 undefined。严格模式下赋值会直接报错。
+
+**问：把对象传给函数，函数里改属性，外面会变吗？**
+
+答：会。传参时复制的是栈里的地址，函数内外指向同一个堆对象，改属性就改到了同一份数据。但如果在函数里给参数重新赋值一个新对象，只改变函数内部那个变量指向，外面不受影响。
+
+**问：两个内容相同的数组为什么用 === 比较是 false？**
+
+答：因为引用类型比较的是地址。两个数组各自在堆里占了一块空间，内容相同但地址不同，严格相等返回 false。想比较内容要逐项比较，或者比较能代表内容的字段。
+
+**问：symbol 算基本类型吗？有什么用？**
+
+答：算，它是 ES6 新增的第六种基本类型，用 Symbol 创建，每个值都独一无二且不可再拆。常见用途是作为对象属性的键，避免键名冲突，这类键在普通遍历里看不到。
+
+**问：浅拷贝和深拷贝的区别是什么？**
+
+答：浅拷贝只复制第一层，嵌套的引用仍然指向同一份堆数据；深拷贝递归复制每一层，直到基本类型为止，两份数据完全独立。直接赋值连第一层都没复制，只是复制了地址。
+
+## 总结
+
+值和引用这道题的主线其实只有一条：栈里存的东西不一样。基本类型栈里存的是值本身，复制和比较都围绕这个值；引用类型栈里存的是地址，真身在堆里，复制和比较都围绕这个地址。
+
+四个区别都是从这条主线推出来的。按值访问意味着赋值后互不影响，比值意味着内容相同就相等；按地址访问意味着赋值后共享同一份数据，比地址意味着内容相同也不相等。动态属性的差别来自复杂值可以不断拆分和扩展，而基本类型是不可再分的最小单位。
+
+再带上两个经典追问：typeof null 是 object 属于历史 bug，原因在二进制前三位；null 与 undefined 的语义差别是「压根没有」和「有但没值」。把主线、四个区别、两个追问串起来，这道题就答完整了。
+
+真正不要用死记硬背的方式学这道题。把栈和堆的模型画一遍，再亲手跑几段赋值和比较的代码，那些看似反直觉的结果会变得非常自然。
+
+准备面试时建议把四种典型场景各写一遍：基本类型赋值、对象赋值、数组比较、字符串挂属性。这四段代码跑通之后，四大区别和三个追问就都能用自己的话讲出来，而不是依赖硬背下来的结论。
+
+再往前走一步，深浅拷贝、函数传参、严格模式的静默失败，全都是这套模型的推论。面试追问之所以难，往往不是因为知识点多，而是因为回答的人没抓住主线。抓住「栈里存的是值还是地址」这一句，追问就变成了同一道题的换皮版本。
 
 ---
 

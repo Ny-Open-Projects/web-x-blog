@@ -1,764 +1,570 @@
 ---
 disableNunjucks: true
-title: "手写Promise-创建then函数"
+title: "手写 Promise（三）：then 的参数、返回值与微队列调度"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "04 Promise"]
 ---
 
-# 手写Promise-创建then函数
-> **合集**：笔面试专题 ｜ **模块**：04 Promise ｜ **阅读**：约 12 分钟 ｜ **篇目**：1715 / 2037
+# 手写 Promise（三）：then 的参数、返回值与微队列调度
 
-**导语**：手写 Promise 核心——**then 函数搭架子**：参数、返回值、以及跨环境的**微队列辅助函数**。
+> **合集**：笔面试专题 ｜ **模块**：04 Promise ｜ **阅读**：约 22 分钟
 
-## 本篇路线
+手写 Promise 写到 then，才算真正摸到 Promise 的门道。前面已经把状态机的三态、executor、resolve 和 reject 搭起来了，这一篇要给实例加上 then 方法。then 看起来只是「成功后调一个函数、失败后调一个函数」，但真正写起来会碰到两个绕不开的问题：一是这个函数不能马上执行，得等状态确定；二是就算要执行，也必须放到微队列里，而不是同步调用。这篇先把 then 的架子和「怎么把回调放进微队列」这件事解决掉，执行队列和链式调用留到下一篇。
 
-- then 的参数与返回值
-- 架子：返回新 Promise
-- 微队列辅助函数 runMicroTask
-- Node 环境实现
-- 浏览器环境实现
+## 你将学到
 
-## 正文
+- 写 then 之前先想清楚参数和返回值，这是所有方法设计的起点
+- then 接收两个函数参数，无论如何都返回一个新的 Promise
+- 为什么回调既不能立即执行、也不能直接调用，而要进微队列
+- runMicroTask 辅助函数要屏蔽 Node 和浏览器两套环境的差异
+- Node 环境用 process.nextTick，浏览器环境用 MutationObserver 监听子节点变化
+- 兜底方案 setTimeout 的写法，以及为什么它只是粗糙模拟
+- 封装意识：把微队列实现隔离到一个函数里，将来换实现只改一处
 
-### 一、参数与返回值
+## 一、写方法先想参数和返回值
 
-写任何函数先想两件事——**参数**与**返回值**：
+很多人写 then 一上来就往里塞逻辑，写着写着就乱了。有个很管用的习惯：**动手前先把参数和返回值定下来**。参数决定别人怎么调用你，返回值决定别人能怎么接着用你。这两个定清楚了，中间的实现再复杂也有个框。
 
-- **参数两个**：onFulfilled（成功后调用的函数）+ onRejected（失败后调用的函数）；只传一个 = 第二个传 undefined；
-- **返回值**：**无例外返回一个新 Promise**。
+then 的参数是两个函数：
 
-```javascript
-export default {
+```text
+then(onFulfilled, onRejected)
+
+onFulfilled  成功时调用的函数
+onRejected   失败时调用的函数
+```
+
+调用方可以只传一个。比如 `p.then(fn)`，这时候 `onRejected` 就是 `undefined`。也可以两个都不传，`p.then()` 也是合法的。所以写 then 的时候不能假设参数一定是函数，得允许它们是空值，具体怎么处理留给后面执行队列那一层。
+
+then 的返回值只有一种情况：**永远返回一个新的 Promise**。不管原来的 Promise 是成功还是失败，then 本身返回的是一个全新的实例。这一点特别重要，因为它是链式调用的基础。正因为 then 返回 Promise，才能 `p.then(f).then(g).then(h)` 一直链下去。
+
+```text
 then(onFulfilled, onRejected) {
   return new MyPromise((resolve, reject) => {
-    // 架子（像递归——构造函数里也是 executor）
+    // 架子先搭在这里，具体逻辑下一篇填
   });
 }
+```
+
+这段代码就是 then 的骨架。注意构造函数里的 `resolve` 和 `reject`，它们是新 Promise 的控制权，将来要用它们决定 then 返回的这个 Promise 什么时候成功、什么时候失败。现在先搭架子，把这两个参数接住，下一篇讲执行队列时就会发现它们正是链式调用的关键。
+
+为什么这里要用 `new MyPromise` 而不是直接返回 `this`？因为链式调用要求每一步都是独立的一环。如果返回 `this`，那 `p.then(f).then(g)` 里两次 then 操作的都是同一个对象，状态会互相干扰，而且第一步的返回值没法作为第二步的输入。返回新实例才能让每一步的加工结果往下传。
+
+## 二、回调不能直接执行，也不能同步调用
+
+架子搭好，接下来要想 then 里注册的函数什么时候执行。这里有两个层层递进的约束。
+
+第一层约束：then 注册的回调不是马上执行的。看下面这个例子就明白了。
+
+```javascript
+const p = new MyPromise((resolve) => {
+  setTimeout(() => resolve("result"), 1000);
+});
+
+p.then((value) => {
+  console.log(value);
+});
+
+console.log("sync");
+```
+
+这里 Promise 一秒后才 resolve。`p.then(...)` 注册的那个函数要等一秒、等状态变成 fulfilled 之后才能执行，不能在 `p.then(...)` 这一行就调用。如果 then 里直接 `onFulfilled()`，那打印的就不是 `result` 而是一堆空值，因为这时候异步还没完成。所以 then 的本质是「**先把函数存起来，等状态确定了再执行**」。存到哪、怎么执行，是执行队列那一篇的内容。
+
+第二层约束：就算状态已经确定、可以执行了，也不能同步调用，必须放进微队列。这一点很多人不理解，觉得「都确定了直接调不就行了」。看个例子。
+
+```javascript
+const p = MyPromise.resolve("done");
+
+p.then(() => {
+  console.log("then callback");
+});
+
+console.log("sync log");
+```
+
+原生 Promise 里，这里先打印 `sync log`，再打印 `then callback`。也就是说 then 的回调总是**在当前同步代码执行完之后**才跑。哪怕 Promise 已经 resolve 了，回调也要排到微队列里，等同步代码清空了再执行。这是 Promise 规范定的语义，手写的时候必须照着来，否则和原生行为对不上。
+
+所以 then 里要做的事分成两步，这一步先完成第二步的基础设施：一个能把函数丢进微队列的工具。
+
+## 三、runMicroTask：把函数丢进微队列
+
+需要一个辅助函数，作用是把传进来的回调放到微队列里执行。给它起个名字叫 `runMicroTask`。
+
+```javascript
+function runMicroTask(callback) {
+  // 具体实现按运行环境切换，下面几节展开
+}
+```
+
+面试的时候，这个函数可以写得很粗糙，用 `setTimeout` 模拟一下就行：
+
+```javascript
+function runMicroTask(callback) {
+  setTimeout(callback, 0);
+}
+```
+
+这个写法不算错，面试里写出来不扣分，但也不会加分，因为它并不是真的微队列。`setTimeout` 排的是宏任务队列，微队列和宏队列的执行时机不同。在正常回答里明确说出「这是用宏任务模拟、不是真微队列」，反而能体现你懂两者区别。真正要写对，得按环境分别处理。
+
+为什么 `setTimeout(callback, 0)` 不是微队列？因为浏览器和 Node 的事件循环里，微队列的优先级比宏队列高。一轮同步代码执行完，会先把微队列清空，再取一个宏任务执行。`setTimeout` 排进的是宏队列，要等微队列全部跑完才轮到它。所以用它模拟，顺序在简单场景下看着一样，一旦和真正的微任务混排就会露出差别。
+
+## 四、Node 环境：process.nextTick
+
+在 Node 里，有个现成的微队列入口叫 `process.nextTick`。它能把一个函数排进微队列，优先级甚至比 Promise 的微任务还高。
+
+```javascript
+function runMicroTask(callback) {
+  if (typeof process !== "undefined" && process.nextTick) {
+    process.nextTick(callback);
+    return;
+  }
+  // 其他环境的实现后面补
+}
+```
+
+`typeof process !== "undefined"` 这个判断不能省。同一份代码可能跑在浏览器里，浏览器根本没有 `process` 这个全局对象，直接写 `process.nextTick` 会抛 `ReferenceError`。先用 `typeof` 探一下存不存在，再决定走哪条分支，这是跨环境代码的标准写法。
+
+`process.nextTick` 的实测顺序很有代表性。看这个例子：
+
+```javascript
+console.log("1 sync");
+
+process.nextTick(() => {
+  console.log("2 nextTick");
+});
+
+setTimeout(() => {
+  console.log("3 setTimeout");
+}, 0);
+
+console.log("4 sync");
+```
+
+实际输出是：1 sync、4 sync、2 nextTick、3 setTimeout。同步的两个先打印，然后 nextTick 的回调，最后才是 setTimeout。这就印证了微队列先于宏队列：`nextTick` 排的微队列，在同步代码结束后立刻清空；`setTimeout` 排的宏队列，要等微队列空了才轮到。
+
+写 then 的时候，把回调通过 `process.nextTick` 排进去，就能保证它在同步代码之后执行，符合 Promise 的语义。
+
+## 五、浏览器环境：MutationObserver
+
+浏览器里没有 `process`，得另找微队列入口。`MutationObserver` 是最常用的一个。它的回调会在 DOM 发生变化时触发，而且触发的时机正是微队列。
+
+```javascript
+function runMicroTask(callback) {
+  if (typeof process !== "undefined" && process.nextTick) {
+    process.nextTick(callback);
+    return;
+  }
+  if (typeof MutationObserver !== "undefined") {
+    const observer = new MutationObserver(callback);
+    const node = document.createElement("p");
+    observer.observe(node, { childList: true });
+    node.innerHTML = "1";
+    return;
+  }
+  // 兜底方案后面补
+}
+```
+
+这段代码的思路是：造一个游离的 `p` 元素，让 observer 观察它的 `childList`（子节点变化），然后改一下它的内容。一改内容就触发了子节点变化，observer 的回调被排进微队列，于是传进来的 `callback` 就有机会在微队列里执行了。
+
+为什么 `new MutationObserver(callback)` 直接把 callback 传进去？因为 MutationObserver 构造函数接收的第一个参数就是「DOM 变化时调用的回调」。这里并不真的关心 DOM 变了什么，只是借它的回调机制把我们的函数塞进微队列。改 `node.innerHTML` 只是制造一次变化来触发它，内容写成什么无所谓。
+
+`observer.observe(node, { childList: true })` 的第二个参数是观察配置。`childList: true` 表示只观察子节点的增删。这里每次都新建一个节点、观察它、改一次内容，节点用完就扔。游离节点不会插入页面，用户在界面上看不到任何变化，纯粹是拿它当微队列的触发器。
+
+实测的顺序也能说明问题。看这个例子：
+
+```javascript
+console.log("2");
+
+setTimeout(() => {
+  console.log("1");
+}, 0);
+
+const observer = new MutationObserver(() => {
+  console.log("3");
+});
+const node = document.createElement("p");
+observer.observe(node, { childList: true });
+node.innerHTML = "changed";
+```
+
+输出是 2、3、1。同步的 2 先打印，然后 MutationObserver 的回调 3，最后才是 setTimeout 的 1。虽然代码里 setTimeout 写在前面、MutationObserver 写在后面，但微队列的 3 抢在宏队列的 1 前面执行了。这就证明用 MutationObserver 排的确是微队列。
+
+## 六、兜底方案与封装意识
+
+如果既不是 Node（没有 `process`），又没有 `MutationObserver`（很老的浏览器或特殊运行时），就得有个兜底。用 `setTimeout` 顶上。
+
+```javascript
+function runMicroTask(callback) {
+  if (typeof process !== "undefined" && process.nextTick) {
+    process.nextTick(callback);
+    return;
+  }
+  if (typeof MutationObserver !== "undefined") {
+    const observer = new MutationObserver(callback);
+    const node = document.createElement("p");
+    observer.observe(node, { childList: true });
+    node.innerHTML = "1";
+    return;
+  }
+  setTimeout(callback, 0);
+}
+```
+
+判断顺序有讲究：先探 `process.nextTick`，再探 `MutationObserver`，最后兜底 `setTimeout`。每一条命中后都 `return`，避免往下穿透执行多次。这个顺序把最接近真微队列的实现排在前面，兜底放最后。
+
+每次调用 `runMicroTask` 都新建一个 MutationObserver，效率上确实有浪费。理论上可以做单例：全局造一个 observer 和节点，把传进来的回调排进一个队列，触发时统一执行。但那样要自己维护一个回调队列，还要处理「一次 DOM 变化对应多个回调」的映射，代码一下复杂起来。手写 Promise 的面试场景里，这点开销可以忽略，没必要为了微优化把逻辑搞复杂。
+
+真正值得养成的是**封装意识**。不管内部用哪种实现，对外只暴露 `runMicroTask(callback)` 这一个函数。将来想换成单例版本、或者要适配新的运行时，只改这一个函数体就够了，调用它的 then 一行都不用动。这就是把「会变的东西」隔离到一个点的价值。
+
+## 七、把 runMicroTask 接进 then 的架子
+
+现在有了微队列工具，回头看 then 的骨架应该怎么把它用上。上一篇说过，回调要等状态确定才执行，这部分留给执行队列。但「确定之后要放进微队列」这件事，可以用 runMicroTask 表达出来。
+
+把两件事分开写清楚：
+
+```javascript
+class MyPromise {
+  constructor(executor) {
+    this.status = "pending";
+    this.value = undefined;
+    this.reason = undefined;
+
+    const resolve = (value) => {
+      if (this.status === "pending") {
+        this.status = "fulfilled";
+        this.value = value;
+      }
+    };
+    const reject = (reason) => {
+      if (this.status === "pending") {
+        this.status = "rejected";
+        this.reason = reason;
+      }
+    };
+    executor(resolve, reject);
+  }
+
+  then(onFulfilled, onRejected) {
+    return new MyPromise((resolve, reject) => {
+      // 状态确定后，把对应回调丢进微队列
+      // 具体何时算「状态确定」由执行队列负责，这里先展示微队列的调用方式
+      if (this.status === "fulfilled") {
+        runMicroTask(() => {
+          onFulfilled(this.value);
+        });
+      }
+      if (this.status === "rejected") {
+        runMicroTask(() => {
+          onRejected(this.reason);
+        });
+      }
+    });
+  }
+}
+```
+
+这段代码把状态机、executor 和 then 连起来，是一个能跑通「同步 resolve 场景」的完整类。`resolve` 和 `reject` 用箭头函数定义，是为了在里面能拿到 `this`；如果写成普通函数，`this` 会指向调用者而不是实例。状态一旦不是 `pending`，`resolve` 和 `reject` 就不再改值，这就是状态不可逆。
+
+then 里对已经确定的状态做了处理：fulfilled 就把 `onFulfilled` 包一层丢进微队列，rejected 就把 `onRejected` 丢进微队列。这里先用 `runMicroTask(() => { ... })` 包一层箭头函数，而不是直接把 `onFulfilled` 传进去，因为执行时还要把 `this.value` 作为参数传给它。
+
+要有心理准备：这个版本还处理不了「then 注册时状态还是 pending」的情况。因为那时候两个 if 都不成立，回调就丢了。这正是下一篇执行队列要解决的问题：pending 时先把回调存起来，状态确定后再统一从队列里取出来执行。
+
+## 八、验证微队列顺序
+
+写完最好亲手验证一下顺序对不对。用一个能观察到的例子，把同步、微队列、宏队列三种时机放在一起。
+
+```javascript
+console.log("A 同步");
+
+const p = new MyPromise((resolve) => {
+  resolve("B");
+});
+
+p.then((value) => {
+  console.log(value + " then 微队列");
+});
+
+setTimeout(() => {
+  console.log("C 宏队列");
+}, 0);
+
+console.log("D 同步");
+```
+
+期望的输出顺序是：A 同步、D 同步、B then 微队列、C 宏队列。两个同步日志先出，然后微队列里的 then 回调，最后才是 setTimeout 的宏队列。如果实测是这个顺序，说明 `runMicroTask` 起作用了，回调确实进了微队列。
+
+如果顺序不对，比如 then 回调跑到 D 后面但跑到 C 后面了，那多半是 `runMicroTask` 走了 `setTimeout` 兜底分支，说明当前环境既没探到 `process.nextTick` 也没探到 `MutationObserver`。在 Node 里跑这段，`process.nextTick` 分支一定会命中；在浏览器里跑，`MutationObserver` 分支会命中。
+
+这个验证手法值得记住：把同步、微队列、宏队列各放一个日志，看它们的相对顺序，就能判断微队列实现有没有生效。比起盯着代码推演，跑一遍来得直接。
+
+## 九、微队列与宏队列到底差在哪
+
+前面反复说微队列先于宏队列，这里把这件事讲透，因为它直接决定了 then 的回调为什么不切不行。
+
+JavaScript 的事件循环大致是这么转的：先执行当前的同步代码，同步代码构成的是调用栈；调用栈清空后，把微队列里的任务一个接一个执行完，直到微队列也空了；然后从宏队列里取一个任务执行；执行完再看微队列，如此往复。关键在于**每执行完一个宏任务，都要把微队列清空**。
+
+```text
+一轮事件循环：
+1. 执行同步代码（调用栈）
+2. 清空微队列（process.nextTick / Promise.then / MutationObserver）
+3. 取一个宏任务执行（setTimeout / setInterval / I/O）
+4. 回到第 2 步，再清空微队列
+5. 取下一个宏任务……
+```
+
+常见的微队列入口有：`process.nextTick`（Node 专有，优先级最高）、Promise 的 then 回调、MutationObserver 的回调、`queueMicrotask` 这个标准 API。宏队列入口有：`setTimeout`、`setInterval`、I/O 操作、script 整体代码。
+
+有了这张对照表，再看 then 为什么必须进微队列就清楚了。Promise 的语义要求回调在当前同步代码结束后、下一个宏任务开始前执行，这个位置恰好就是微队列。用 `setTimeout` 会把它推到宏队列，要等一个宏任务的时间，中间可能已经插入了别的任务，顺序就乱了。
+
+`queueMicrotask` 其实是浏览器和 Node 都支持的标准 API，写起来比 MutationObserver 干净得多：
+
+```javascript
+function runMicroTask(callback) {
+  if (typeof queueMicrotask === "function") {
+    queueMicrotask(callback);
+    return;
+  }
+  if (typeof process !== "undefined" && process.nextTick) {
+    process.nextTick(callback);
+    return;
+  }
+  if (typeof MutationObserver !== "undefined") {
+    const observer = new MutationObserver(callback);
+    const node = document.createElement("p");
+    observer.observe(node, { childList: true });
+    node.innerHTML = "1";
+    return;
+  }
+  setTimeout(callback, 0);
+}
+```
+
+既然有 `queueMicrotask` 这个标准方法，为什么课程里还要讲 `process.nextTick` 和 `MutationObserver`？两个原因。一是这道题考的就是「你知不知道微队列在不同环境里怎么落地」，能说出 Node 和浏览器各自的方案，说明理解够深；二是 `queueMicrotask` 出现得比较晚，很多手写 Promise 的经典实现早于它，代码里到处是 nextTick 和 MutationObserver，得看得懂。面试时把标准写法和兼容写法都说一遍，是最稳的答法。
+
+## 十、参数不是函数时怎么办
+
+前面说过 then 的两个参数可能不是函数，甚至可能不传。执行队列那一篇会专门处理「值穿透」，但架子里有个决定的地方值得先定下来：非函数参数不能被当成函数调用。
+
+看原生 Promise 的表现：
+
+```javascript
+Promise.resolve("hello")
+  .then(null)
+  .then((value) => {
+    console.log(value);
+  });
+```
+
+这里第一个 then 传了 `null`，但它没有报错，值 `hello` 原样穿到了第二个 then。这叫**值穿透**：当 then 的对应参数不是函数时，Promise 把上一个的值直接往后传，不做加工。
+
+手写的时候，then 的架子里先不要急着对参数做类型判断。因为参数「该不该执行」和「值要不要穿透」是执行队列那一层的职责，那一层会决定：如果 `onFulfilled` 不是函数，就把 value 直接传给下一个 Promise 的 resolve。现在把架子搭对，把 resolve 和 reject 接住，执行队列里再加判断即可。
+
+但要记住一个原则：**传给 runMicroTask 的必须是函数**。
+
+```javascript
+// 错误写法：onFulfilled 可能不是函数，直接传进去会出问题
+runMicroTask(onFulfilled);
+
+// 正确写法：包一层箭头函数，里面先判断类型
+runMicroTask(() => {
+  if (typeof onFulfilled === "function") {
+    onFulfilled(this.value);
+  }
+});
+```
+
+直接把 `onFulfilled` 传给 `runMicroTask`，万一它是 `null`，微队列执行时就会 `null is not a function` 报错。包一层箭头函数，把类型判断放进执行体里，才安全。这个防御在执行队列里会做得更完整，这里先建立「不能假设参数是函数」的意识。
+
+## 十一、this 在手写 Promise 里的两处坑
+
+手写 Promise 时，`this` 是最容易悄悄出错的地方，有两处必须留意。
+
+第一处在 executor 调用。构造函数里定义 `resolve` 和 `reject` 时用箭头函数：
+
+```javascript
+const resolve = (value) => {
+  if (this.status === "pending") {
+    this.status = "fulfilled";
+    this.value = value;
+  }
 };
 ```
 
-### 二、两件要处理的事
+箭头函数没有自己的 `this`，它捕获定义时所在作用域的 `this`，也就是构造函数的实例。写成普通函数 `function resolve(value) { this.status = ... }`，`this` 就指向调用 resolve 时的对象，而不是 Promise 实例。虽然这里 resolve 是作为普通函数被调用（`resolve(value)`），非严格模式下 `this` 会指向全局，改的就是全局上的 `status` 了，实例的 `status` 纹丝不动。状态机直接失灵。
 
-1. then 注册的回调**不是马上执行**——要等状态确定（复杂，后续处理）；
-2. 即使执行，也**必须放到微队列**——本篇完成这件。
-
-### 三、runMicroTask 辅助函数
+第二处在 then 的微队列回调。看这段：
 
 ```javascript
-// 运行一个微队列任务：把传递的函数放到微队列中
-function runMicroTask(callback) { /* … */ }
-```
-
-**面试可粗糙写**（不算核心，不扣分也不加分）：
-
-```javascript
-setTimeout(callback, 0);   // 模拟异步，不是真微队列
-```
-
-### 四、Node 环境
-
-```javascript
-if (typeof process !== "undefined" && process.nextTick) {
-  process.nextTick(callback);   // Node 的微队列
-}
-```
-
-实测输出顺序：同步 3 → nextTick 的 2 → setTimeout 的 1（**微队列先于宏队列**）。
-
-### 五、浏览器环境
-
-```javascript
-if (typeof MutationObserver !== "undefined") {
-  const observer = new MutationObserver(callback);   // 观察元素变化
-  const p = document.createElement("p");
-  observer.observe(p, { childList: true });          // 观察 childList
-  p.innerHTML = "1";                                  // 改一下 → 触发 → callback 进微队列
-}
-// 兜底：低版本/未知环境 → setTimeout（参照 Vue 的写法）
-```
-
-实测「2 变化了 1」——setTimeout 先进宏队列、MutationObserver 后进微队列，**微队列先执行**。
-
-### 六、封装意识
-
-每次 new MutationObserver 浪费效率——可做**单例**（但要自己维护队列，复杂）；**封装成函数，将来改只改这一处**。验证：三二一顺序正确 = 微队列实现成功。
-
-## 本篇要点
-
-- then：**两参数 + 必返回新 Promise**（架子）
-- then 的函数**等状态确定 + 进微队列**执行
-- **runMicroTask**：Node 用 **process.nextTick**；浏览器用 **MutationObserver**（observe childList + 改 DOM 触发）；兜底 setTimeout
-- 面试粗糙写 setTimeout 不扣分；**封装隔离可替换**
-- 非核心，别陷进去
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-本篇，来实现这个认函数。 当然，一一节课哈实现不了这个认函数，因为这个认函数呢还是比较复杂的。 先把这个认函数的大概的架子给它搭起来。 在这里呢去写这么一个认函数。
-当去写任何一个函数的时候，一定要去思考这么几个东西：第一个，它有什么样的参数传入； 第二个，有什么样的返回值。 那要完成思考这个问题的话，就可以写一个 promise 。 下面分析这个 promise 的认函数，它应该返回什么？ 应该那个。
-传入什么比方说这里随便写了一个 promise ，这个 promise 不是一个任函数？ 这个任函数实际上有几个参数？ 是不是讲过了？ 有两个参数？
-比方说这里 data，这是一个参数。
-然后，有个 reason，这是一个参数
-那么可以看到，这里非常明显的有两个参数。 第一个参数传入什么？ 传入的是一个函数，表示什么？ 表示成功之后要做的事儿？
-第二个参数呢是也是一个函数，表示失败之后要做的事儿，是不是有两个参数？ 那有人说，那有的时候只可以只传一个。 其实传一个的时候，你可以想象成为表示的是第二个参数传的是 undefined？ 因此，它会有两个参数传入，这是第一个。
-所以说这里呢去写几个参数，写两个，一个是叫 on fulfilled，一个是 on rejected，表示这个表示什么意思？ 成功之后的调用的函数来记录一下，这个是方格形，啊这边呢也是方格形这是 promise a 加规范的。 任函数 promise a 加规范？ 它对任函数有非常详细的规定。
-它有什么样的参数传入，然后又返回什么？ 它就非常详细的规定这里呢把参数写出来了。 稍等一下，我关一下门。 好了，好，这里把参数传出来了？
-这里有两个参数，那它返回什么？ 它返回啥？ 看到这个任函数返回了什么？ 是不是一个新的 promise？
-它而且它没有特殊情况，它一定返回新的 promise。 所以说这里呢想都不用想。 直接给它返回一个 new 啊 new 一个新的 promise，注意这 promise 的用自己这个，因为是自己手写嘛 new promise 啊一个新的 promise，那么新的 promise 里边是不是要传入一个参数？ 是不是要传入一个函数 resolve reject ？
-这个实现没？ 直接实现了？ 的构造函数里边不就是一个 executor ？ 那这个不就是一个 executor ？
-这就像有点像递归啊那么把这个架子就基本上写出来了。 OK。 那接下来要想的是一个比较深层次的问题，就是这个认函数，它到底要做啥？ 认函数要做什么？
-认函数再详细的描述一下：当你成功之后，我做这件事儿； 当你失败之后，我出我做这件事儿，是马上做吗？ 那不一定？ 但是知道，这是表示的是注册一个成功的回调函数，注册一个失败的回调函数。 因此，他这些事情，并不是马上做的，这是第一个点。
-这个点，本篇呢先不着急去处理它，因为这个点确实比较复杂。 第二个点是知道，任函数，就算它马上要去执执行这个函数，是不是一定要会把它放到微队列里边？ 他会把这个函数不会立即执行，把它放到微队列里边执行。 那么这件事儿，本篇要把它完成。
-那如何来产生一个微队列？ 知道 promise 这一块儿，promise 知道 promise 这个任。 ，又一个 promise 后边那个 then 方法，它会产，这里边的函数会放放到微队列里边。 那么还，那我现在不能用这个 promise？
-因为要现在要手写。 那如何来产生一个微队列？ 问题是，好，这里，同这已经超过了的知识范围了。 ，我这里呢写一个，写一个，然后慢慢给你讲。
-我现在需要写一个辅助函数这个方型叫 micro 啊 run micro。 task 运行一个微队列任务，你给我传一个函数进来，这是一个辅助，这是一个工具函数。 打个注释认的东西，先放这儿，先放这儿。 之后呢还要进行详细的处理。
-这里是一个函数，表示什么意思？ 运行一个微队列任务，或者说，把传递的函数放到微队列中。 就做这么一件事儿，你给我传一个函数进来，然后，我把这个函数放到微队列里边。 先把这个功能实现，因为这个功能肯定是要用到的？
-虽然本篇呢可能暂时用不到，因为我还要详细的去分析这个 z，但是，这个功能肯定是有的？ 先把它写出来，先把这些细枝末节的东西写出来。 那么这里的写法，其实，你在面试里的时候，你可以把它写的特别的粗糙也没问题，因为这不是 promise 的核心。 你可以怎么写？
-非常简单，你就写个 set time out。
-然后把这个 callback 放进去，零秒后执行这个
-那这个是不是微队列？ 那不是，不是微队列？ 但是用这个东西来模拟，模拟一个异步执行，这可不可以？ 当然是可以的。
-其实也不会扣分，但是这一块你要加分那是不可能的。 它不会扣分，因为它知道这一块并不是 promise 的核心。 ，这是这个点说一下。 你可以简单的写，但是，作为教程的话，我肯定还是要尽量把它实现的完善一点。
-那我这一块怎么去实现？ 我这里呢需要区分两个环境，一个是漏的环境，因为 Promise 这个东西，它是 ES6的官方标准，所以说它在各种环境里边都能支持。 漏的环境里边支持，浏览器环境里边也支持首先来搞定漏的环境，判断漏的环境。 漏的环境里边有一个对象叫做 process，浏览器里边没有的。
-lo lo的环境里面有这个对象，并且，这个对象呢还有一个属性叫做 next take，有这么一个东西，这个东西呢就是 lo 的环境里边的微队列来马上试一下，比方说在这里呢去新开一个一点js，去比方现在就 lo 的环境？ process next 这一块，点 next take，这边传一个函数进来这里输出一个一，一、二、三，然后上边，再输出一个 c timeout，传一个函数，输出一个一，这里输出一个二，然后呢 c timeout 是零。 以后你学习那个，你就非常清楚了。 这里输出一个三，那么这个输出顺序，肯定是三先输出？
-这个毫无疑问的。 那么一到底先输出还是二先输出？ 因为它是放到 V 队列里边这个东西，所以说它先输出再输出一来运行看一下。 三、二、一，所以在 no 的环境里边特别简单，我用它就可以实现一个微队列。
-反正我不能用 promiseOK，那么在 no 的环境里边，我发现它有 process 这个对象，而且这个对象里边有个 next take。 OK，那我就可以怎么样？ 我就可以 process next take，我把这个函数就放到，是不是可以放到微队列里边了？ 你看这个 pro next take 它就是做做这个事儿的，它把这个函数放到微队列里边马上执行这是 no 的环境。
-那么，浏览器环境如何来实现微对列？ ，浏览器环境，说一下。 有些个页面，浏览器环境里边有一个对象叫做 Mutation Observer。 ，这个对象我也很少用，它的 API 我经常都爱忘，所以说我经常都会查那个查那个 MDN。
-叫做 Mutation Observer，它是一个构造函数。 又一个 Mutation Observer。 那么这个里边会传递一个函数进去，这个函数呢就是放到微队列里边执行的这里输出一个啊变化了。 ，那么这个 observation observer 是什么意思？
-它表示的是一个观察器，它可以观察一些元素的变化，只要元素一变化，它就会执行这个函数。 但是执行的时候，它是先把这个函数放到微队列里边执行，它是处这么个作用。 凭什么开发没有什么用？ 这个，而且有些浏览器它都不支持。
-那么这个东西，它就可以实现这个。 那如何来观察一个元素的变化？ 比方说，我这里去创建一个元素，当然也可以从页面上获取一个元素，都无所谓。 创建一个元素，然后，用这个 observer 去观察它，它有个方法叫 observe，观察这个元素。
-你看第一个参数传元素，然后第二个参数，你要告诉他观察什么，因为元素里面有属性，有什么里边的节点？ 那我这里观察什么？ 观察它的 child list，啊设为 true，表示什么？ 表示观察。
-该元素内部的变化，只要内部有东西变了，那么它就会观察器就会知道，它知道了之后，它就会运行这个函数。 但是运行的时候一定要注意，它是放到微队列里边执行的比方说，现在呢去做什么事，把这个 p 点 inner attribute 给它改了，随便改吧，改成一个一。 它一开始啥都没有？ 给它改一个东西，加一个东西，那么这个元素是不是里里边变了？
-child list 是不是变了？ child list 变了过之后，它就会执行这个函数。 那么这个函数它是放到微队列里边执行的。 比方说这里输出一个一，然后，在上边再输出一个 set timeout，然后在这里输出，这里输出一个，这里输出一吧，这里输出二，然后，在这里就这样吧OK，在浏览器里面看一下。
-浏览器，你看输出的结果是什么？ 二变化了一，什么意思？ 二是不是同步代码马上执行了？ 执行了过后，本来它先到红队列的，知道吧？
-但是，后来它又到微队列了。 那么就是红队列里边和微队列里边是不是都有？ 这它在红队列，它在微队列，那么肯定是微队列先执行。 哪怕它先到红队列，它后到微队列，它为什么后到微队列？
-一看执行这个的时候，是不是马上就到红队列了？ 它没有等待时间吗？
-然后，执行完二，执行完是这 in the html 把这个设置了之后，这个是不是马上就到微队列了？
-然后再输出二
-输出二之后，先执行微队列，所以执行它，然后再执行它。 因此就看到了二变化了一就可以利用它来模拟微队列把这个地方删掉。 OK，就用这段代码给它 copy 过去，到这边来判断什么？ 判断浏览器首先支不支持啊 Mutation Observer 有没有这个东西？
-如果说有的话，那我就用这种方式创建一个元素，然后呢去观察这个元素。 当观察到变化的时候，我执行什么？ 执行的就是 callback。 实际上就是拖排然后，我故意把元素改一下，然后是不是这个东西就到微队列了？
-OK，那么这是漏的环境，这是浏览器环境。 那还有一种环境，我都不知道它是啥环境了。 反正，就是有可能是一些低版本的浏览器，某些性偶尔有可能是一些莫名其妙的环境。 那么这种情况，我就确实搞不定了，我就不知道该怎么去弄微队列了。
-那我就直接用 set timeout ，这是一种非常完善的做法。 其实这种做法，就是参照了那个 Vue 的。 写法，那我讲到这儿，顺便说一下，这个做法呢其实并不是很完善，它里边还是有一些效率的问题。 你看，我每一次运行这个函数，它都要去新建一个 mutation observer？
-是不是有点浪费效率？ 其实完全可以做一个单例，就是只有一个 observer，然后我让元素不断的变化。 当然，这样子的话会导致程序比较复杂，因为它还要去维护队列，有点麻烦。 所以，这里呢就不用去考虑那么深了，因为这里毕竟也不是啊 promise 的核心内容。
-如果说你这一块儿啊觉得去太麻烦了，你就直接写个这个，里面没有问题。 但是把它封装一下，将来要改的话就改这一块就行了封装了这个函数之后，来试一下。 现在其实跟 my promise 已经暂时没有什么关系了。 先把它实现。
-OK，这里呢找到这 run micro task 好，我给它传递一个函数进去。 这里输出一个二，上面一个 set timeout timeout，那么这里呢输出一个一。
-然后，下边输出三，下面分析，如果它打印的是数据，打印的顺序是三二一，那就是正确的运行，是不是三二一？
-那就正确的。 OK，那么本篇，就实现了这么一个函数。 第一个，把任函数的结构写出来了，有两个参数，然后呢返回一个新的Promise，这个结构出来了。
-然后还实现了这么一个辅助函数，将来要用的
-到了把它写好之后，将来就非常方便了。 我要产生微队列，调用这个函数。 把函数传进去？ 那么它就会把这个函数放到微队列里边，马上执行，马上把它放到微队列里边，将来执行。
-OK，这是本篇的内容。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/06. 手写Promise/MyPromise.js`**（共 251 行，截取前 250 行）
-
-```javascript
-// 记录Promise的三种状态
-const PENDING = 'pending';
-const FULFILLED = 'fulfilled';
-const REJECTED = 'rejected';
-
-/**
- * 运行一个微队列任务
- * 把传递的函数放到微队列中
- * @param {Function} callback
- */
-function runMicroTask(callback) {
-  // 判断node环境
-  // 为了避免「变量未定义」的错误，这里最好加上前缀globalThis
-  // globalThis是一个关键字，指代全局对象，浏览器环境为window，node环境为global
-  if (globalThis.process && globalThis.process.nextTick) {
-    process.nextTick(callback);
-  } else if (globalThis.MutationObserver) {
-    const p = document.createElement('p');
-    const observer = new MutationObserver(callback);
-    observer.observe(p, {
-      // childList: true, // 观察该元素内部的变化
-    });
-    p.innerHTML = '1';
-  } else {
-    setTimeout(callback, 0);
-  }
-}
-
-/**
- * 判断一个数据是否是Promise对象
- * @param {any} obj
- * @returns
- */
-function isPromise(obj) {
-  return !!(obj && typeof obj === 'object' && typeof obj.then === 'function');
-}
-
-class MyPromise {
-  /**
-   * 创建一个Promise
-   * @param {Function} executor 任务执行器，立即执行
-   */
-  constructor(executor) {
-    // this._state = PENDING; // 状态
-    // this._value = undefined; // 数据
-    // this._handlers = []; // 处理函数形成的队列
-    try {
-      executor(this._resolve.bind(this), this._reject.bind(this));
-    } catch (error) {
-      this._reject(error);
-      console.error(error);
-    }
-  }
-
-  /**
-   * 向处理队列中添加一个函数
-   * @param {Function} executor 添加的函数
-   * @param {String} state 该函数什么状态下执行
-   * @param {Function} resolve 让then函数返回的Promise成功
-   * @param {Function} reject 让then函数返回的Promise失败
-   */
-  _pushHandler(executor, state, resolve, reject) {
-    this._handlers.push({
-      executor,
-      state,
-      resolve,
-      reject,
-    });
-  }
-
-  /**
-   * 根据实际情况，执行队列
-   */
-  _runHandlers() {
-    if (this._state === PENDING) {
-      // 目前任务仍在挂起
-      return;
-    }
-    while (this._handlers[0]) {
-      const handler = this._handlers[0];
-      this._runOneHandler(handler);
-      this._handlers.shift();
-    }
-  }
-
-  /**
-   * 处理一个handler
-   * @param {Object} handler
-   */
-  _runOneHandler({ executor, state, resolve, reject }) {
-    runMicroTask(() => {
-      if (this._state !== state) {
-        // 状态不一致，不处理
-        return;
-      }
-
-      if (typeof executor !== 'function') {
-        // 传递后续处理并非一个函数
-        this._state === FULFILLED ? resolve(this._value) : reject(this._value);
-        return;
-      }
-      try {
-        const result = executor(this._value);
-        if (isPromise(result)) {
-          result.then(resolve, reject);
-        } else {
-          resolve(result);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-  /**
-   * Promise A+规范的then
-   * @param {Function} onFulfilled
-   * @param {Function} onRejected
-   */
-  then(onFulfilled, onRejected) {
-    return new MyPromise((resolve, reject) => {
-      this._pushHandler(onFulfilled, FULFILLED, resolve, reject);
-      this._pushHandler(onRejected, REJECTED, resolve, reject);
-      // this._runHandlers(); // 执行队列
-    });
-  }
-
-  /**
-   * 仅处理失败的场景
-   * @param {Function} onRejected
-   */
-  catch(onRejected) {
-    return this.then(null, onRejected);
-  }
-
-  /**
-   * 无论成功还是失败都会执行回调
-   * @param {Function} onSettled
-   */
-  finally(onSettled) {
-    return this.then(
-      (data) => {
-        onSettled();
-        return data;
-      },
-      (reason) => {
-        onSettled();
-        throw reason;
-      }
-    );
-  }
-
-  /**
-   * 更改任务状态
-   * @param {String} newState 新状态
-   * @param {any} value 相关数据
-   */
-  _changeState(newState, value) {
-    if (this._state !== PENDING) {
-      // 目前状态已经更改
-      return;
-    }
-    this._state = newState;
-    this._value = value;
-    // this._runHandlers(); // 状态变化，执行队列
-  }
-
-  /**
-   * 标记当前任务完成
-   * @param {any} data 任务完成的相关数据
-   */
-  _resolve(data) {
-    this._changeState(FULFILLED, data);
-  }
-
-  /**
-   * 标记当前任务失败
-   * @param {any} reason 任务失败的相关数据
-   */
-  _reject(reason) {
-    this._changeState(REJECTED, reason);
-  }
-
-  /**
-   * 返回一个已完成的Promise
-   * 特殊情况：
-   * 1. 传递的data本身就是ES6的Promise对象
-   * 2. 传递的data是PromiseLike（Promise A+），返回新的Promise，状态和其保持一致即可
-   * @param {any} data
-   */
-  static resolve(data) {
-    if (data instanceof MyPromise) {
-      return data;
-    }
-    return new MyPromise((resolve, reject) => {
-      if (isPromise(data)) {
-        data.then(resolve, reject);
-      } else {
-        resolve(data);
-      }
-    });
-  }
-
-  /**
-   * 得到一个被拒绝的Promise
-   * @param {any}} reason
-   */
-  static reject(reason) {
-    return new MyPromise((resolve, reject) => {
-      reject(reason);
-    });
-  }
-
-  /**
-   * 得到一个新的Promise
-   * 该Promise的状态取决于proms的执行
-   * proms是一个迭代器，包含多个Promise
-   * 全部Promise成功，则返回的Promise成功，数据为所有Promise成功的数据，并且顺序是按照传入的顺序排列
-   * 只要有一个Promise失败，则返回的Promise失败，原因是第一个失败的Promise的原因
-   * @param {iterator} proms
-   */
-  static all(proms) {
-    return new MyPromise((resolve, reject) => {
-      try {
-        const results = [];
-        // let count = 0; // Promise的总数
-        // let fulfilledCount = 0; // 已完成的数量
-        for (const p of proms) {
-          let i = count;
-          count++;
-          MyPromise.resolve(p).then((data) => {
-            fulfilledCount++;
-            results[i] = data;
-            if (fulfilledCount === count) {
-              // 当前是最后一个Promise完成了
-              resolve(results);
-            }
-          }, reject);
-        }
-        if (count === 0) {
-          resolve(results);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-// …（原文过长，此处省略）
-}
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/06. 手写Promise/MyPromise.js`**（共 251 行，截取前 250 行）
-
-```javascript
-// 记录Promise的三种状态
-const PENDING = 'pending';
-const FULFILLED = 'fulfilled';
-const REJECTED = 'rejected';
-
-/**
- * 运行一个微队列任务
- * 把传递的函数放到微队列中
- * @param {Function} callback
- */
-function runMicroTask(callback) {
-  // 判断node环境
-  // 为了避免「变量未定义」的错误，这里最好加上前缀globalThis
-  // globalThis是一个关键字，指代全局对象，浏览器环境为window，node环境为global
-  if (globalThis.process && globalThis.process.nextTick) {
-    process.nextTick(callback);
-  } else if (globalThis.MutationObserver) {
-    const p = document.createElement('p');
-    const observer = new MutationObserver(callback);
-    observer.observe(p, {
-      // childList: true, // 观察该元素内部的变化
-    });
-    p.innerHTML = '1';
-  } else {
-    setTimeout(callback, 0);
-  }
-}
-
-/**
- * 判断一个数据是否是Promise对象
- * @param {any} obj
- * @returns
- */
-function isPromise(obj) {
-  return !!(obj && typeof obj === 'object' && typeof obj.then === 'function');
-}
-
-class MyPromise {
-  /**
-   * 创建一个Promise
-   * @param {Function} executor 任务执行器，立即执行
-   */
-  constructor(executor) {
-    // this._state = PENDING; // 状态
-    // this._value = undefined; // 数据
-    // this._handlers = []; // 处理函数形成的队列
-    try {
-      executor(this._resolve.bind(this), this._reject.bind(this));
-    } catch (error) {
-      this._reject(error);
-      console.error(error);
-    }
-  }
-
-  /**
-   * 向处理队列中添加一个函数
-   * @param {Function} executor 添加的函数
-   * @param {String} state 该函数什么状态下执行
-   * @param {Function} resolve 让then函数返回的Promise成功
-   * @param {Function} reject 让then函数返回的Promise失败
-   */
-  _pushHandler(executor, state, resolve, reject) {
-    this._handlers.push({
-      executor,
-      state,
-      resolve,
-      reject,
-    });
-  }
-
-  /**
-   * 根据实际情况，执行队列
-   */
-  _runHandlers() {
-    if (this._state === PENDING) {
-      // 目前任务仍在挂起
-      return;
-    }
-    while (this._handlers[0]) {
-      const handler = this._handlers[0];
-      this._runOneHandler(handler);
-      this._handlers.shift();
-    }
-  }
-
-  /**
-   * 处理一个handler
-   * @param {Object} handler
-   */
-  _runOneHandler({ executor, state, resolve, reject }) {
-    runMicroTask(() => {
-      if (this._state !== state) {
-        // 状态不一致，不处理
-        return;
-      }
-
-      if (typeof executor !== 'function') {
-        // 传递后续处理并非一个函数
-        this._state === FULFILLED ? resolve(this._value) : reject(this._value);
-        return;
-      }
-      try {
-        const result = executor(this._value);
-        if (isPromise(result)) {
-          result.then(resolve, reject);
-        } else {
-          resolve(result);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-  /**
-   * Promise A+规范的then
-   * @param {Function} onFulfilled
-   * @param {Function} onRejected
-   */
-  then(onFulfilled, onRejected) {
-    return new MyPromise((resolve, reject) => {
-      this._pushHandler(onFulfilled, FULFILLED, resolve, reject);
-      this._pushHandler(onRejected, REJECTED, resolve, reject);
-      // this._runHandlers(); // 执行队列
-    });
-  }
-
-  /**
-   * 仅处理失败的场景
-   * @param {Function} onRejected
-   */
-  catch(onRejected) {
-    return this.then(null, onRejected);
-  }
-
-  /**
-   * 无论成功还是失败都会执行回调
-   * @param {Function} onSettled
-   */
-  finally(onSettled) {
-    return this.then(
-      (data) => {
-        onSettled();
-        return data;
-      },
-      (reason) => {
-        onSettled();
-        throw reason;
-      }
-    );
-  }
-
-  /**
-   * 更改任务状态
-   * @param {String} newState 新状态
-   * @param {any} value 相关数据
-   */
-  _changeState(newState, value) {
-    if (this._state !== PENDING) {
-      // 目前状态已经更改
-      return;
-    }
-    this._state = newState;
-    this._value = value;
-    // this._runHandlers(); // 状态变化，执行队列
-  }
-
-  /**
-   * 标记当前任务完成
-   * @param {any} data 任务完成的相关数据
-   */
-  _resolve(data) {
-    this._changeState(FULFILLED, data);
-  }
-
-  /**
-   * 标记当前任务失败
-   * @param {any} reason 任务失败的相关数据
-   */
-  _reject(reason) {
-    this._changeState(REJECTED, reason);
-  }
-
-  /**
-   * 返回一个已完成的Promise
-   * 特殊情况：
-   * 1. 传递的data本身就是ES6的Promise对象
-   * 2. 传递的data是PromiseLike（Promise A+），返回新的Promise，状态和其保持一致即可
-   * @param {any} data
-   */
-  static resolve(data) {
-    if (data instanceof MyPromise) {
-      return data;
-    }
-    return new MyPromise((resolve, reject) => {
-      if (isPromise(data)) {
-        data.then(resolve, reject);
-      } else {
-        resolve(data);
-      }
-    });
-  }
-
-  /**
-   * 得到一个被拒绝的Promise
-   * @param {any}} reason
-   */
-  static reject(reason) {
-    return new MyPromise((resolve, reject) => {
-      reject(reason);
-    });
-  }
-
-  /**
-   * 得到一个新的Promise
-   * 该Promise的状态取决于proms的执行
-   * proms是一个迭代器，包含多个Promise
-   * 全部Promise成功，则返回的Promise成功，数据为所有Promise成功的数据，并且顺序是按照传入的顺序排列
-   * 只要有一个Promise失败，则返回的Promise失败，原因是第一个失败的Promise的原因
-   * @param {iterator} proms
-   */
-  static all(proms) {
-    return new MyPromise((resolve, reject) => {
-      try {
-        const results = [];
-        // let count = 0; // Promise的总数
-        // let fulfilledCount = 0; // 已完成的数量
-        for (const p of proms) {
-          let i = count;
-          count++;
-          MyPromise.resolve(p).then((data) => {
-            fulfilledCount++;
-            results[i] = data;
-            if (fulfilledCount === count) {
-              // 当前是最后一个Promise完成了
-              resolve(results);
-            }
-          }, reject);
-        }
-        if (count === 0) {
-          resolve(results);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-// …（原文过长，此处省略）
-}
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/05. Promise相关面试题/8.js`**
-
-```javascript
-var a;
-var b = new Promise((resolve, reject) => {
-  console.log('promise1');
-  setTimeout(() => {
-    resolve();
-  }, 1000);
-})
-  .then(() => {
-    console.log('promise2');
-  })
-  .then(() => {
-    console.log('promise3');
-  })
-  .then(() => {
-    console.log('promise4');
-  });
-
-a = new Promise(async (resolve, reject) => {
-  console.log(a);
-  await b;
-  console.log(a);
-  console.log('after1');
-  await a;
-  resolve(true);
-  console.log('after2');
-});
-
-console.log('end');
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/05. Promise相关面试题/2.js`**
-
-```javascript
-setTimeout(() => {
-  console.log(1);
-});
-
-const promise = new Promise((resolve, reject) => {
-  console.log(2);
-  resolve();
-});
-
-promise.then(() => {
-  console.log(3);
-});
-
-console.log(4);
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/04. async和await/1.js`**
-
-```javascript
-function delay(duration) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      reject();
-    }, duration);
+if (this.status === "fulfilled") {
+  runMicroTask(() => {
+    onFulfilled(this.value);
   });
 }
+```
 
-// delay(1000).then(() => {
-//   console.log('执行某个东西');
-// });
+这里用的是箭头函数，所以里面的 `this` 是 then 方法调用时的实例，能正确取到 `this.value`。如果换成普通函数：
 
-(async () => {
+```javascript
+if (this.status === "fulfilled") {
+  runMicroTask(function () {
+    // 这里的 this 不是 Promise 实例
+    onFulfilled(this.value);
+  });
+}
+```
+
+这个 `this` 在微队列执行时不再指向实例，`this.value` 就是 `undefined`。所以凡是要在回调里访问实例状态的，一律用箭头函数，把 `this` 牢牢绑在定义时。
+
+这两处坑的共同根源是：回调被延迟执行了，执行时的调用上下文和定义时不一样。箭头函数捕获定义时的 `this`，正好解决这个问题。理解了「延迟执行会改变调用上下文」这一点，以后碰到类似问题就知道往哪个方向想。
+
+## 十二、从原生行为反推实现
+
+写手版本有个很好用的方法：拿原生 Promise 当参照，先观察它的表现，再反推实现该怎么写。有几个关键表现值得亲手跑一遍。
+
+表现一，then 的回调总是异步：
+
+```javascript
+const p = Promise.resolve(1);
+p.then(() => console.log("then"));
+console.log("sync");
+// 输出：sync、then
+```
+
+表现二，多个 then 按注册顺序执行：
+
+```javascript
+const p = Promise.resolve(1);
+p.then(() => console.log("first"));
+p.then(() => console.log("second"));
+// 输出：first、second
+```
+
+表现三，微队列里插入的任务按顺序清空：
+
+```javascript
+Promise.resolve()
+  .then(() => console.log("a"))
+  .then(() => console.log("b"));
+Promise.resolve()
+  .then(() => console.log("c"))
+  .then(() => console.log("d"));
+// 输出：a、c、b、d
+```
+
+表现三最值得琢磨。为什么不是 a、b、c、d，而是 a、c、b、d？因为第一次 then 把 a 排进微队列，第二次 then 把 c 排进微队列，它们先注册先入队；a 和 c 执行时，才分别把 b 和 d 排进微队列，所以 b、d 排在后面。这个交叉顺序正是链式调用和微队列配合的结果，也是面试高频题。
+
+表现三的 a、c、b、d 值得逐行推演一遍，因为它把微队列的先进先出体现得最清楚。第一条链 `Promise.resolve().then(a).then(b)`：`then(a)` 把 a 排进微队列，返回新 Promise；紧接着的 `then(b)` 挂在返回的新 Promise 上，此时那个新 Promise 还没 resolve，所以 b 暂时不进队列。第二条链同理，`then(c)` 把 c 排进微队列，b、d 都等着。这时微队列里是 a、c。同步代码结束，开始清空微队列：先执行 a，a 让第一条链的第一个新 Promise resolve，于是 b 被排进微队列尾部；再执行 c，c 让第二条链 resolve，d 排进尾部。这时微队列是 b、d。接着执行 b、d。最终顺序就是 a、c、b、d。把这个推演过程在脑子里走一遍，链式调用加微队列的调度机制就通了。
+
+把手写版本拿来跑这几组例子，输出和原生一致，说明实现走对了。表现三尤其是个照妖镜：如果 then 里是同步调用，或者微队列实现错了，这个顺序立刻就对不上。把原生当标尺，是调试手写 Promise 最可靠的手法。
+
+表现四，值穿透：
+
+```javascript
+Promise.resolve("x")
+  .then(123)
+  .then((v) => console.log(v));
+// 输出：x
+```
+
+第一个 then 传了数字 123，不是函数，值 x 原样穿到下一个 then。这提醒执行队列那一层：判断参数是不是函数，不是就穿透，别硬调。
+
+## 十三、executor 同步执行和异常捕获
+
+then 的架子要能正常工作，构造函数这一侧有两个细节必须配套，否则 then 里读到的状态就不是预期的值。
+
+第一个细节：executor 是同步执行的。看构造函数最后那行 `executor(resolve, reject)`，它直接在构造函数体里调用，没有包任何异步。所以 `new MyPromise(...)` 一执行，executor 里的代码立刻就跑完了。这也是为什么前面例子里 `new MyPromise((resolve) => resolve("B"))` 的 then 回调能在同步阶段之后马上进微队列：状态在构造时就定好了。
+
+如果 executor 里写了异步，比如 `setTimeout(() => resolve(...), 1000)`，那构造完成时状态还是 `pending`，then 里那两个 if 都不成立，回调就丢了。这个坑上一篇应该已经处理过（pending 时把回调存队列），这里再强调一次：**构造完成那一刻的状态，决定了 then 架子能不能接住回调**。
+
+第二个细节：executor 抛异常要转成 reject。看这段代码：
+
+```text
+constructor(executor) {
+  this.status = "pending";
+  this.value = undefined;
+  this.reason = undefined;
+
+  const resolve = (value) => {
+    if (this.status === "pending") {
+      this.status = "fulfilled";
+      this.value = value;
+    }
+  };
+  const reject = (reason) => {
+    if (this.status === "pending") {
+      this.status = "rejected";
+      this.reason = reason;
+    }
+  };
+
   try {
-    await delay(1000);
-    console.log('成功');
-  } catch (err) {
-    console.log('失败');
+    executor(resolve, reject);
+  } catch (e) {
+    reject(e);
   }
-})();
-
-// delay(1000).then(
-//   (data) => {
-//     console.log('成功');
-//   },
-//   (err) => {
-//     console.log('失败');
-//   }
-// );
+}
 ```
 
-## 相关资料
+为什么要把 `executor(resolve, reject)` 包进 `try...catch`？因为如果 executor 里抛了错没人管，异常会直接冒泡到外面， Promise 实例就永远停在 `pending`，then 的两个回调都不会执行。原生 Promise 的行为是：executor 抛错等同于调用了 reject，实例变成 rejected，走 `onRejected` 那条路。手写版本要用 `try...catch` 把这个行为补上，捕获到的异常 `e` 作为 reason 传给 reject。
 
-- 笔记.md
-- 笔记.md
-- 说明.md
+这个细节和 then 直接相关。因为 then 会读 `this.status` 和 `this.reason` 来决定把哪个回调丢进微队列，构造函数如果没把异常转成 rejected 状态，then 就无从判断，回调就丢了。构造函数和 then 是通过状态这个纽带连起来的，任何一处没写对，另一处就跟着失效。
 
----
+把这两点连同前面的微队列实现合起来，手写 Promise 的前半部分（状态机、executor、异常捕获、then 架子、跨环境微队列）才算真正完整。剩下的执行队列负责 pending 时存回调、状态确定时统一调度、以及链式调用的 resolve 传递，那是下一篇的主题。把这一篇的架子写扎实，下一篇只要在队列里补上回调存储和 resolve 转发，一个能链式调用的手写 Promise 就成型了。回头看，then 这个方法看着只是注册两个回调，实际上牵出了 Promise 最核心的三个机制：链式调用靠返回新实例、异步语义靠微队列、状态未定时靠队列暂存。这三个点吃透了，手写 Promise 的主干就立住了，剩下的都是在这个骨架上填细节。
+
+## 十四、本篇要点回顾
+
+把这一篇的结论收一收。
+
+then 的两个参数是 `onFulfilled` 和 `onRejected`，可以只传一个甚至不传。返回值永远是新的 Promise，这是链式调用的基础。回调不能立即执行，要等状态确定；确定了也不能同步调用，要进微队列，这是 Promise 的语义要求。
+
+`runMicroTask` 是屏蔽环境差异的辅助函数：Node 用 `process.nextTick`，浏览器用 `MutationObserver` 观察子节点变化再改内容触发，都不支持时兜底 `setTimeout`。面试里写 `setTimeout` 不扣分，但要说清它不是真微队列。把它封装成一个函数，将来换实现只改一处。
+
+这一篇只是搭了 then 的架子和微队列的基础设施。回调在 pending 状态下怎么存、链式调用里 then 返回的 Promise 何时 resolve，这些 hardest 的部分留给执行队列那一篇。
+
+## 常见坑
+
+**坑一：把 `process` 当全局直接用。** 浏览器里没有 `process`，直接 `process.nextTick` 会抛 `ReferenceError`。必须先用 `typeof process !== "undefined"` 探一下。
+
+**坑二：判断分支忘了 return。** Node 分支命中后如果不 `return`，会继续往下走浏览器分支和兜底分支，同一个回调被执行多次。每个命中分支末尾都要 `return`。
+
+**坑三：以为 `setTimeout(callback, 0)` 是微队列。** 它排的是宏队列，优先级比微队列低。面试里可以这么简化，但要明确说清区别，不能真当微队列讲。
+
+**坑四：then 里直接 `onFulfilled()` 同步调用。** 这样回调会在同步代码里就执行，顺序和原生 Promise 对不上。要用 `runMicroTask` 包一层。
+
+**坑五：then 返回 `this`。** 返回同一个实例会让链式调用的每一步互相干扰，而且拿不到上一步的加工结果。必须 `return new MyPromise(...)`。
+
+**坑六：构造函数里的 resolve 用普通函数。** 普通函数的 `this` 指向调用者，拿不到 Promise 实例。用箭头函数定义，才能捕获外层的 `this`。
+
+**坑七：executor 抛异常没捕获。** executor 里抛的错如果不 `try...catch` 转成 reject，实例会永远停在 pending，then 的两个回调都不执行。原生行为是抛错等同 reject，手写要用 catch 补上。
+
+这七个坑里有四个都指向同一个根源：回调被延迟执行后，执行时的上下文和定义时不一样。参数可能是空值、`this` 可能漂移、状态可能还没定、环境可能不支持某个 API。写手写 Promise 时，凡是「延迟到以后才跑」的代码，都要多问一句「跑到那时候，我依赖的东西还在吗」，养成这个习惯，一大半的 bug 都能提前避开。
+
+## 面试官会问什么
+
+**问：then 为什么一定要返回新的 Promise，而不是返回 this？**
+
+因为链式调用要求每一步都是独立的一环，上一步的结果能传给下一步。返回 `this` 的话，多次 then 操作的是同一个对象，状态互相干扰，而且第一步的返回值没法作为第二步的输入。返回新实例才能让加工结果一环环往下传。
+
+**问：then 的回调为什么要放进微队列，直接同步调用不行吗？**
+
+不行，这是 Promise 规范定的语义。原生 Promise 里，即使实例已经 resolve，then 的回调也要等当前同步代码执行完才跑。直接同步调用会让顺序和原生对不上，比如 `p.then(...)` 后面的同步日志会跑到回调后面，和真实行为相反。
+
+**问：Node 和浏览器里怎么把函数放进微队列？**
+
+Node 用 `process.nextTick`；浏览器用 `MutationObserver`，观察一个游离节点的 `childList`，改一下内容触发回调。两者都不支持时兜底用 `setTimeout`，但要知道那是宏任务，只是粗糙模拟。
+
+**问：`typeof process !== "undefined"` 这个判断为什么不能省？**
+
+因为同一份代码可能跑在浏览器里，浏览器没有 `process` 全局对象。直接访问不存在的全局变量会抛 `ReferenceError`，用 `typeof` 探测返回的是字符串 `"undefined"`，不会抛错，是跨环境判断的安全写法。
+
+**问：MutationObserver 明明是观察 DOM 变化的，怎么用来排微队列？**
+
+借它的回调时机。MutationObserver 的回调在微队列里执行，所以造一个节点、观察它、改一下内容触发回调，我们的函数就被排进微队列了。这里并不关心 DOM 具体变了什么，节点也不插入页面，纯粹拿它当触发器。
+
+## 总结
+
+这一篇把 then 方法的架子搭起来了：参数是两个回调，返回值永远是新 Promise；回调要等状态确定再执行，而且必须进微队列。跨环境的微队列实现统一封装进 `runMicroTask`，Node 走 `process.nextTick`，浏览器走 `MutationObserver`，最后兜底 `setTimeout`。用一个同步、微队列、宏队列混排的例子验证了顺序。剩下的硬骨头，也就是 pending 状态怎么存回调、链式调用怎么让 then 返回的 Promise 按时 resolve，交给执行队列那一篇解决。
 
 ⬅️ 上一篇：[手写Promise-实现状态的变化](/2026/12/05/duiyi/1714-interview-m04-007/) ｜ 下一篇：[手写Promise-执行队列](/2026/12/05/duiyi/1716-interview-m04-009/) ➡️ ｜ 返回模块 ｜ 所属合集

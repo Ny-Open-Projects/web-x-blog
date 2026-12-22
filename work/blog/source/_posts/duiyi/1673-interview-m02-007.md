@@ -1,878 +1,408 @@
 ---
 disableNunjucks: true
-title: "CSS属性计算过程"
+title: "CSS 属性计算过程：从声明值到默认值的四个步骤"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "02 CSS"]
 ---
 
-# CSS属性计算过程
-> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 8 分钟 ｜ **篇目**：1673 / 2037
+# CSS 属性计算过程：从声明值到默认值的四个步骤
 
-**导语**：高频面试题——**简述 CSS 属性的计算过程**。起点认知：元素**每个属性都有值**（没设置也有默认值，Computed 面板可见）；四步流程：声明值 → 层叠冲突 → 继承 → 默认值。
+> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 17 分钟
 
-## 本篇路线
+面试官问「简述 CSS 属性的计算过程」，很多人第一反应是「没写就用默认值」，这只是流程的最后一步。这篇从一个只写了 color: red 的段落出发，拆解每个属性都有值这个前提，以及确定声明值、解决层叠冲突、使用继承、使用默认值这四个依次兜底的步骤，并配上可以在浏览器里直接验证的代码。
 
-- 前提：每个属性都有值
-- 第一步：确定声明值
-- 第二步：层叠冲突
-- 第三步：使用继承
-- 第四步：使用默认值
+## 你将学到
 
-## 正文
+- 为什么说元素身上每个 CSS 属性都有值，即使你只写了一条 color 声明。
+- 属性计算的四个步骤：确定声明值、解决层叠冲突、使用继承、使用默认值。
+- 作者样式与浏览器默认样式冲突时，为什么作者样式优先。
+- 层叠冲突只看权重吗，权重相同时由什么决定。
+- 哪些属性能继承、哪些不能继承，继承不到时怎么办。
+- 如何用开发者工具的 Computed 面板验证每一步的结果。
+- 面试时怎么把四步流程答得完整且有层次。
 
-### 一、前提认知
+## 一、面试题开场：一个 p 标签到底有多少属性
 
-p 只写了 `color: red`，打开检查面板 Computed 一看——font-size、font-stretch、font-style……**所有属性都有值**。问题变成：从未设置到最终值，中间发生了什么？
+先看一段最简单的页面代码：
 
-### 二、第一步：确定声明值
-
-看你有没有声明：`color: red` 就是声明值。**作者样式 vs 浏览器默认样式**冲突时用作者样式——h1 默认 font-size 32px / font-weight 700，一写 `font-size: 20px` 就变成 20px，而 font-weight 没写仍是默认 700。
-
-### 三、第二步：解决层叠冲突
-
-声明值之间也可能冲突：
-
-```css
-div.test h1 { font-size: 50px; }   /* 类 + 标签，权重大 */
-h1 { font-size: 30px; }            /* 纯标签 */
-```
-
-权重高的 `.test h1` 胜出（50px），低的被划掉。冲突的完整解决算法（层叠）单独开篇，此处先建立「这一步存在」的意识。
-
-### 四、第三步：使用继承
-
-没写声明值时，先看**能不能继承**：
-
-```css
-div.test { color: red; }   /* 只给 div 设置 */
-/* p 未设置 → color 可继承 → p 也显示红色 */
-```
-
-注意：CSS 里**有些属性不可继承**——继承不到就走最后一步。
-
-### 五、第四步：使用默认值
-
-声明没有、继承不到 → 使用**浏览器默认样式**。
-
-**面试完整答法**：
-
-> ① 确定声明值（作者样式优先于浏览器默认）；② 声明值冲突时解决层叠冲突（比权重）；③ 无声明值则尝试继承；④ 继承不到使用默认值。
-
-## 本篇要点
-
-- 元素每个属性都有值；Computed 面板可逐项核对
-- 四步：**声明值 → 层叠冲突 → 继承 → 默认值**，逐级兜底
-- 作者样式 > 浏览器默认；权重比较解决声明冲突
-- color 可继承；部分属性不可继承
-- 层叠冲突算法细节另开专篇
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-而本篇的话，下面分析关于 CSS 属性它的一个计算的这个过程。 ，你看这边有道这个面试题，请你简述一下 CSS 中属性的计算过程是怎么样子的？ 那什么叫做属性的计算过程？ ，那你看我这边，我这边的话以这个一个最简单的代码啊来做示例，比如说你看我这边，我写一个 p。
-然后这边，随便写一点东西啊
-然后接下来给这个 p 此处写一个样式，样式也很简单，color red
-然后回头的话，在这边来看一下，刷新你看这边是不是有一个这个段落？ ，然后接下来它这边显示的是什么？ 红色。 那这里的话，我就抛出一个问题，什么问题？
-那这个 p 这个元素，它就只有这个 color 这个属性吗？ ，有的会说，对，因为你只设置了 color ？ 有说，你这里只设置了 color ，那它当然就只有 color 这个属性。 ，其实不是，其实不是。
-你看我这边，让我把这个打开，我把这个检查打开，检查打开，然后接下来的话，找到什么？ 找到这边 computed， computed，选选择中这个 p，选择中这个 p，这边找到，你看。 color 的话，color 是在哪里？ 我把这边稍微折一下。
-color， decoration color 这里，这里是不是设置的？ 看到没有？ 设置了 color ？ 你看这边，它是用的是 RGB 来表示的，是不是二五五零零？
-是不是红色？ 但是其实除了设置的这个 color 以外，它所有的属性其实都是有值的，看到没有？ 都是有值的，比如说你的 font size，你没设置？ ，没关系，我这边我其实是有值的，看到没有？
-包括什么 font stretch、 font style，我这些都是有值的。 也就是说，我所有的属性，注意，所有属性我其实都是有值的。 就你没设置，你没设置，但你这边设置了，就刚才这边你设置了，让我试着用你设置了这个值。 但是你没有设置的，我这边是有值的。
-明白没有？ ，所以这边是第一点，一定要确认的，就是什么？ 就是每个属性都是有默认值的。 ，每个属性都是有默认值。
-那这边要讨论什么？ 就要讨论这个属性，它最终从这个默认值到使用我给它设置的这个值，究竟是怎么样一个过程？ 有说这个很简单，这个我给它设置了就用我的，我没给它设置就用默认值。 那应该就是个逻辑呗，不是，其实整个这个属性值的这个计算方法，其实大致的话有这么四种，其实也是它的顺序。
-## 首先第一个就是确定声明值，就看你有没有声明
-比如刚才这边，这边是不是声明了？ color red，这个就是你声明的这个值。 但是，不是说你声明了我就用你这个词，因为为什么？ 因为它有可能发生冲突。
-有可能发生冲突，所以我这边要解决什么？ 解决这个重叠冲突！ 这个的话，我到时候会专门画一节课来讲。 到时候我专门会有一节课来讲这个重叠冲突它是怎么解决的？
-本篇的话，先简单提一下。 这本篇的重点是确定这个顺序，确定这个顺序然后接下来这边它解决这个冲突，好，解决了冲突之后，接下来最终是不是确定究竟用哪个字？ 那既然如果没有字，没有字怎么办？ 没有字使用继承。
-我看我能不能继承得到？ ，我能不能继承到？ 如果继承也继承不到，那就干嘛？ 那就使用默认值。
-看到没有那这边一个来。 来举个例子，比如这边有个 h 一，然后接下来这边呢有一个这个 test然后既然没有书写任何的这个代码，这个是采用的就是什么？ 默认样式。 这边下面分析，比如说这边写一个这个 h 一，这个就不要了。
-这个要不要都无所谓，反正也不影响它然后在这边，下面分析 H 一，刷新一下，刷新一下之后，下面分析这边，找到这个 H 一， font size 是多少？ 是不是三十二？ font weight 是多少？ 是不是七百？
-你看它这边呢会有这么一个默认值然后这样完事儿之后，假设给这个 H 一设置一个样式，比如 font size 是二十像素。 那这个就是什么？ 这个就是的作者样式。 是不是就是作者？
-所以这个就是设置的作者样式。 那当作者样式和浏览器样式，它这个就是样式的这个声明值冲突的时候，用哪个？ 那肯定是用作者样式。 看到没有？
-肯定是用作者样式。
-然后比如说这边，把这个 h1 设置一下，font size 二十p叉那接下来的话，你注意，这边现在是不是三十二？
-那像我这边一刷新，那现在这里的话是不是就是二十P差？ 但是这个 font weight font weight 由由于你没有设置作者样式，所以说我这边的话就是仍然是使用这个默认的。 这是第一个，就是确定声明值第二个就是你在确定声明值的时候可能会发生一种情况，什么情况？ 就是这个重叠冲突。
-比如这边举个例子，这边就直接看。 比如你看我这边，我这边 h 一外面套了一个什么？ 是不套了个 DIV，然后给了个类名，是不是叫 test 的然后接下来你看我这边，我这边都是在设置这个字体大小，一个是点 test h 一，一个是 h 一。 那很明显，这个的权重是不是要重一些？
-这个我说了，我到时候会单独开一节课的，讲一下这个层叠冲突是怎么解决的。 那这边写个最简单的，最简单的是不是就是点 test，然后 h 一？ 这个的话，是不是这个是类？
-然后加这个是这个标签，它的权重是不是比你大？
-说最终它就是确认的这个字体大小是什么？ 是不是这个？ Font size 五十p三，看到没有？ ，你这边的话，你来看一下，这个就会被划掉，这个就会被划掉，好，这是关于这个层叠冲突。
-然后完了之后，然后接下来的话是这个使用继承
-如果你这边的话，你比如说。 比如说，下面分析这个 div 下面有一个这个 p，然后接下来在设置这个颜色的时候，我有没有给这个 p 设置颜色？ 我没有给这个 p 设置颜色，我是给谁？ 我是不是给 div 设置了？
-你看 div，然后接下来这边点 test color red，看到没有？ 我是给这个 div 设置的，给 div 设置之后，然后接下来这个 color 这个属性它是可以继承的，它是可以继承的。 可以继承的话，那我这边我最终我这个 p 它也会显示为什么？ 是不是也会显示为红色？
-这些都很简单，我这个都懒得试了。 比如说这边的话，div，div，color red，那最终这个 p 是不是也应该是红色？ 刷新？
-也应该是红色然后接下来如果继承都拿不到，如果你就是你没有写这个作者样式，我继承的话我也拿不到，就是这个属性它有些它是没办法继承的。 CSS里面有些属性它是没办法继承的那这个时候就干嘛？ 这个时候最终就使用浏览器的默认样式，明白没有？ ，所以它整个流程是这个样子的：先确定声明值，确定了声明值之后，然后接下来的话，看你这个有没有层叠冲突。
-如果有冲突，我解决一下冲突。 解决了冲突之后，然后这样我使用你的声明值。 如果你没有层叠冲突，但是你也没有这个声明值，你压根就没有做这个声明值，那我看这个属性值能不能继承得到？ 如果能够继承得到，那我使用继承下来的属性值； 如果不能够继承的话，那最终我才使用什么？
-最终我才使用默认值，明白没有？ ，所以说回到这道面试题，请简述一下 CSS 中属性的计算过程是什么样子的？ 那是不是就是这四个步骤？ 你把这四个步骤，你挨着把它答出来就可以了，本篇就先到这里，讲了一下关于这个属性的计算过程下去自己把这个这部分看一看啊再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-css-master/frontend-interview-css-master/18. CSS3 遮罩/课堂代码/index.html`**
-
-```markup
+```html
 <!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        div {
-            width: 600px;
-            height: 300px;
-            /* border: 100px solid; */
-            margin: 50px auto;
-            background: url('./zelda.jpg') no-repeat center/cover;
-            /* 接下来我要设置遮罩 */
-            /* -moz-mask-image:url('./mask.png'); */
-            /* -webkit-mask-image: linear-gradient(transparent 10%, blue); */
-            /* -moz-mask-repeat:no-repeat; */
-            /* -moz-mask-position: center; */
-            /* -webkit-mask-size: cover; */
-            /* -webkit-mask-origin:content-box; */
-            /* -webkit-mask-clip: content-box; */
-            /* mask-mode: luminance; */
-
-            /* 设置倒影 */
-            /* 第一个值是倒影的位置（上下左右） */
-            /* 上 above 下 below 左 left 右 right */
-            /* 第二值是倒影距离 */
-            /* 第三个值是一个遮罩 */
-            -webkit-box-reflect: below 15px linear-gradient(transparent 10%, blue);
-        }
-    </style>
-</head>
-
-<body>
-    <div class="mask"></div>
-</body>
-
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
-
-```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
-}
-
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* tabs */
-.nav-tabs {
-  position: relative;
-}
-
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
-}
-
-#tabs {
-  border-bottom: 1px solid #eee;
-}
-
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
-}
-
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
-}
-
-.tab-container .content {
-  display: none;
-}
-
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
-}
-
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.main .logo a {
-  font-size: 160px;
-  color: #333;
-}
-
-.helps {
-  margin-top: 40px;
-}
-
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
-
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.icon_lists li {
-  width: 100px;
-  margin-bottom: 10px;
-  margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
-  height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
-}
-
-.icon_lists .icon:hover {
-  font-size: 100px;
-}
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
-}
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo_index.html`**
-
-```markup
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8"/>
-  <title>IconFont Demo</title>
-  <link rel="shortcut icon" href="//img.alicdn.com/imgextra/i2/O1CN01ZyAlrn1MwaMhqz36G_!!6000000001499-73-tps-64-64.ico" type="image/x-icon"/>
-  <link rel="icon" type="image/svg+xml" href="//img.alicdn.com/imgextra/i4/O1CN01EYTRnJ297D6vehehJ_!!6000000008020-55-tps-64-64.svg"/>
-  <link rel="stylesheet" href="https://g.alicdn.com/thx/cube/1.3.2/cube.min.css">
-  <link rel="stylesheet" href="demo.css">
-  <link rel="stylesheet" href="iconfont.css">
-  <script src="iconfont.js"></script>
-  <!-- jQuery -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/7bfddb60-08e8-11e9-9b04-53e73bb6408b.js"></script>
-  <!-- 代码高亮 -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/a3f714d0-08e6-11e9-8a15-ebf944d7534c.js"></script>
-</head>
-<body>
-  <div class="main">
-    <h1 class="logo"><a href="https://www.iconfont.cn/" title="iconfont 首页" target="_blank">&#xe86b;</a></h1>
-    <div class="nav-tabs">
-      <ul id="tabs" class="dib-box">
-        <li class="dib active"><span>Unicode</span></li>
-        <li class="dib"><span>Font class</span></li>
-        <li class="dib"><span>Symbol</span></li>
-      </ul>
-      
-    </div>
-    <div class="tab-container">
-      <div class="content unicode" style="display: block;">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe63e;</span>
-                <div class="name">search</div>
-                <div class="code-name">&amp;#xe63e;</div>
-              </li>
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe618;</span>
-                <div class="name">箭头</div>
-                <div class="code-name">&amp;#xe618;</div>
-              </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="unicode-">Unicode 引用</h2>
-          <hr>
-
-          <p>Unicode 是字体在网页端最原始的应用方式，特点是：</p>
-          <ul>
-            <li>兼容性最好，支持 IE6+，及所有现代浏览器。</li>
-            <li>支持按字体的方式去动态调整图标大小，颜色等等。</li>
-            <li>但是因为是字体，所以不支持多色。只能使用平台里单色的图标，就算项目里有多色图标也会自动去色。</li>
-          </ul>
-          <blockquote>
-            <p>注意：新版 iconfont 支持多色图标，这些多色图标在 Unicode 模式下将不能使用，如果有需求建议使用symbol 的引用方式</p>
-          </blockquote>
-          <p>Unicode 使用步骤如下：</p>
-          <h3 id="-font-face">第一步：拷贝项目下面生成的 <code>@font-face</code></h3>
-<pre><code class="language-css"
->@font-face {
-  font-family: 'iconfont';
-  src: url('iconfont.eot');
-  src: url('iconfont.eot?#iefix') format('embedded-opentype'),
-      url('iconfont.woff2') format('woff2'),
-      url('iconfont.woff') format('woff'),
-      url('iconfont.ttf') format('truetype'),
-      url('iconfont.svg#iconfont') format('svg');
-}
-</code></pre>
-          <h3 id="-iconfont-">第二步：定义使用 iconfont 的样式</h3>
-<pre><code class="language-css"
->.iconfont {
-  font-family: "iconfont" !important;
-  font-size: 16px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取字体编码，应用于页面</h3>
-<pre>
-<code class="language-html"
->&lt;span class="iconfont"&gt;&amp;#x33;&lt;/span&gt;
-</code></pre>
-          <blockquote>
-            <p>"iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-          </blockquote>
-          </div>
-      </div>
-      <div class="content font-class">
-        <ul class="icon_lists dib-box">
-          
-          <li class="dib">
-            <span class="icon iconfont icon-search"></span>
-            <div class="name">
-              search
-            </div>
-            <div class="code-name">.icon-search
-            </div>
-          </li>
-          
-          <li class="dib">
-            <span class="icon iconfont icon-jiantou"></span>
-            <div class="name">
-              箭头
-            </div>
-            <div class="code-name">.icon-jiantou
-            </div>
-          </li>
-          
-        </ul>
-        <div class="article markdown">
-        <h2 id="font-class-">font-class 引用</h2>
-        <hr>
-
-        <p>font-class 是 Unicode 使用方式的一种变种，主要是解决 Unicode 书写不直观，语意不明确的问题。</p>
-        <p>与 Unicode 使用方式相比，具有如下特点：</p>
-        <ul>
-          <li>兼容性良好，支持 IE8+，及所有现代浏览器。</li>
-          <li>相比于 Unicode 语意明确，书写更直观。可以很容易分辨这个 icon 是什么。</li>
-          <li>因为使用 class 来定义图标，所以当要替换图标时，只需要修改 class 里面的 Unicode 引用。</li>
-          <li>不过因为本质上还是使用的字体，所以多色图标还是不支持的。</li>
-        </ul>
-        <p>使用步骤如下：</p>
-        <h3 id="-fontclass-">第一步：引入项目下面生成的 fontclass 代码：</h3>
-<pre><code class="language-html">&lt;link rel="stylesheet" href="./iconfont.css"&gt;
-</code></pre>
-        <h3 id="-">第二步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;span class="iconfont icon-xxx"&gt;&lt;/span&gt;
-</code></pre>
-        <blockquote>
-          <p>"
-            iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-        </blockquote>
-      </div>
-      </div>
-      <div class="content symbol">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-search"></use>
-                </svg>
-                <div class="name">search</div>
-                <div class="code-name">#icon-search</div>
-            </li>
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-jiantou"></use>
-                </svg>
-                <div class="name">箭头</div>
-                <div class="code-name">#icon-jiantou</div>
-            </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="symbol-">Symbol 引用</h2>
-          <hr>
-
-          <p>这是一种全新的使用方式，应该说这才是未来的主流，也是平台目前推荐的用法。相关介绍可以参考这篇<a href="">文章</a>
-            这种用法其实是做了一个 SVG 的集合，与另外两种相比具有如下特点：</p>
-          <ul>
-            <li>支持多色图标了，不再受单色限制。</li>
-            <li>通过一些技巧，支持像字体那样，通过 <code>font-size</code>, <code>color</code> 来调整样式。</li>
-            <li>兼容性较差，支持 IE9+，及现代浏览器。</li>
-            <li>浏览器渲染 SVG 的性能一般，还不如 png。</li>
-          </ul>
-          <p>使用步骤如下：</p>
-          <h3 id="-symbol-">第一步：引入项目下面生成的 symbol 代码：</h3>
-<pre><code class="language-html">&lt;script src="./iconfont.js"&gt;&lt;/script&gt;
-</code></pre>
-          <h3 id="-css-">第二步：加入通用 CSS 代码（引入一次就行）：</h3>
-<pre><code class="language-html">&lt;style&gt;
-.icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.15em;
-  fill: currentColor;
-  overflow: hidden;
-}
-&lt;/style&gt;
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;svg class="icon" aria-hidden="true"&gt;
-  &lt;use xlink:href="#icon-xxx"&gt;&lt;/use&gt;
-&lt;/svg&gt;
-</code></pre>
-          </div>
-      </div>
-
-    </div>
-  </div>
-  <script>
-  $(document).ready(function () {
-      $('.tab-container .content:first').show()
-
-      $('#tabs li').click(function (e) {
-        var tabContent = $('.tab-container .content')
-        var index = $(this).index()
-
-        if ($(this).hasClass('active')) {
-          return
-        } else {
-          $('#tabs li').removeClass('active')
-          $(this).addClass('active')
-
-          tabContent.hide().eq(index).fadeIn()
-        }
-      })
-    })
-  </script>
-</body>
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/index.css`**
-
-```css
-* {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-body {
-    margin: 0;
-}
-.content {
-    width: 1226px;
-    height: 460px;
-    margin: 0 auto;
-    /* background-color:  #fca; */
-    position: relative;
-}
-
-.bg {
-    width: 100%;
-}
-.bg>img {
-    width: 100%;
-}
-
-.left-list {
-    width: 234px;
-    height: 420px;
-    padding: 20px 0;
-    /* background: #fac; */
-    /* rgb red, green blue alpha（透明度） */
-    /* background-color: rgba(105,101,101,.6); */
-    background-color: #69656599;
-    position: absolute;
-    top: 0;
-    left: 0;
-}
-
-.list-item {
-    height: 42px;
-    line-height: 42px;
-    color: #fff;
-    padding-left: 30px;
-    font-size: 14px;
-}
-.icon {
-    float: right;
-    margin-right: 24px;
-}
-.list-item:hover {
-    background: #ff6700;
-    cursor: pointer;
-}
-.detail-content {
-    width: 992px;
-    height: 460px;
-    background-color: #fff;
-    position: absolute;
-    top: 0;
-    left: 234px;
-    color: #000;
-    border: 1px solid #000;
-    display: none;
-}
-.list-item:hover .detail-content {
-    display: block;
-}
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/q.html`**
-
-```markup
-<!--
- * @author: DYZ
- * @Date: 2021-03-10 14:00:39
- * @LastEditors: DYZ
- * @LastEditTime: 2021-03-10 16:50:10
- * @FilePath: \2nd\demo.html
- * @Description: 
--->
-
-<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>只写了一条 color 的段落</title>
   <style>
-    /* 选择父级元素对应的子级元素中的第一个，并且得是p */
-    /* p:first-child {
+    p {
       color: red;
-    } */
-    /* div p {
-
-    } */
+    }
   </style>
 </head>
 <body>
-  <!-- <p>body 第一个p</p>
-  <p>body 第二个p</p>
-
-  <div>
-    <div></div>
-    <p>div的第一个p</p>
-  </div> -->
-
-  <!-- 1. 选择器 -->
-  <!-- id -->
-  <!-- css 选择器只要匹配的，都会被选择。 使用id原则，id唯一 -->
-
-  <!-- DOM (document Object Model)遍历方式，DFS deep first Search -->
-  <!-- <div id="app"></div>
-  <div id="app"></div> -->
-  <!-- class -->
-  <!-- <div class="item"></div> -->
-  <!-- 标签 -->
-  <!-- <div></div>
-  <p>1</p> -->
-  <!-- 属性 -->
-  <!-- <div title="app"></div> -->
-
-  <!-- 伪类 :hover :first-child -->
-
-  <!-- 通配符 * -->
-  <!-- <div>1</div>
-  <p>2</p>
-  <span>3</span> -->
-
- <!-- 权重 -->
- <!-- important  无穷大 -->
- <!-- 行间样式  1000-->
- <!-- id      100-->
- <!-- class 属性 伪类 10 -->
- <!-- 标签 伪元素 1 -->
- <!-- 通配符 0 -->
- 
- <!-- 10进制 逢十进一   -->
- <!-- 256进制 浏览器初期 -->
- <!-- 65536 2^16 -->
-
-  <!-- <style>
-    /* class 为 wrapper 下面的 第一个class 为 demo的元素 */
-    /* demo1 10 10 10 30 */
-    .wrapper .demo:first-child {
-      background-color: tomato;
-    }
-    /* demo1 20 */
-    .wrapper .demo1 {
-      background-color: yellow;
-    }
-    /* demo2 20 */
-    .wrapper .demo2 {
-      background-color: pink;
-    }
-    /* demo3  100*/
-    #demo3 {
-      background-color: red;
-    }
-    /* demo123 20 */
-    .wrapper .demo {
-      width: 200px;
-      height: 200px;
-      background-color: aqua;
-    }
-    /* demo123 10 */
-    .wrapper * {
-      background-color: blueviolet;
-    }
-    
-  </style>
-  <div class="wrapper">
-    <div id="demo1" class="demo demo1">demo1</div>
-    <div id="demo2" class="demo demo2">demo2</div>
-    <div id="demo3" class="demo demo3">demo3</div>
-  </div> -->
-
-  <!-- third -->
-<style>
-  /* div {
-    width: 100px;
-    height: 100px;
-    background-color: red;
-    padding: 10px 20px 5px;
-    border: 3px solid #caf;
-    margin-left: 100px;
-  } */
-  div {
-    box-sizing: border-box;
-    width: 100px;
-    height: 100px;
-    /* padding: 50px; */
-    border: 10px solid #caa;
-    background: red;
-    margin: 10px;
-  }
-  
-</style>
-  <!-- 左border + 左padding + content +右padding + 右border --> 
-  <!-- ie盒子模型 -->
-  <!-- width = border padding  + content ()-->
-  <div></div>
-   
-  <!-- BFC (block format context 块级格式化上下文)-->
-
-  <!-- 什么是书 -->
-  <!-- BFC 能做什么事 -->
-
-  <!-- 功能性角度 -->
-  <!-- bfc 能包裹浮动元素 -->
-  <!-- bfc 亲兄弟明算账 -->
-  
+  <p>这一段只声明了 color</p>
 </body>
 </html>
 ```
 
-## 技术图示
+打开页面后段落显示为红色。现在抛出一个问题：这个 p 元素身上是不是只有 color 这一个属性？不少人的直觉是「对，因为只设置了 color」。但打开开发者工具选中这个 p，在 Computed 面板里往下翻，会看到 font-size、font-weight、font-style、font-stretch、line-height、display、margin 等一长串属性，每一项都有确定的值。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+即使没有写任何样式，这些属性也不是空的。font-size 有值，可能是 16px；font-weight 有值，可能是 400；display 有值，是 block；margin 也有值，通常是 8px。区别只在于：你声明过的 color 用了你给的值，没声明的属性则通过其他途径拿到了值。
 
-*exam2.jpg*
+所以讨论属性计算过程之前，要先建立第一个前提认知：每个元素身上的每个 CSS 属性都有值。你写的样式只是众多属性值的来源之一，剩下那些没写的属性，浏览器仍然要给出一个最终值用于渲染。问题于是变成：从一个从未声明的属性，到最终显示在页面上的值，中间到底经历了哪些步骤？
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+这道题的标准答案可以概括成四步：确定声明值，解决层叠冲突，使用继承，使用默认值。下面依次拆开讲，每一步都说明它在解决什么问题。
 
-*exam3.jpg*
+## 二、第一步：确定声明值
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+第一步是确定声明值。所谓声明值，就是开发者在样式表里为某个属性写下的值。比如上面的 p 里写了 color: red，red 就是 color 属性的声明值；如果写了 font-size: 20px，那么 20px 就是 font-size 的声明值。
 
-*mouse.jpg*
+这一步的动作很直观：先看当前元素的样式来源里有没有针对这个属性的声明。有声明，就把它收集起来作为候选；没有声明，就先记为没有声明值，留给后面的继承或默认值步骤处理。
 
-## 相关资料
+需要注意的是，声明值不一定只有一个。样式可以来自多个地方：作者写的样式表、浏览器的默认样式表、用户自定义样式，甚至同一个选择器里同一个属性被写了两次。只要有多个声明同时命中同一个属性，就一定会产生冲突，这正是下一步「解决层叠冲突」要处理的事情。
 
-- CSS属性的计算过程.md
-- 资料.md
-- 资料.md
-- [thisµîçσÉæ.pdf](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_30%E6%9C%9F_01.level%20one_07.HTML%2BCSS%20%E8%AF%AD%E8%A8%80%E6%8F%90%E5%8D%87_2022.09.14_HTML%2BCSS%E8%AF%AD%E8%A8%80%E6%8F%90%E5%8D%87%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_this%C2%B5%C3%AE%C3%A7%CF%83%C3%89%C3%A6~0c35cbd5.pdf)
-- 资料.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+先把没有冲突的情况走完。假设页面里的 p 只写了一条 color: red，没有其他规则改颜色，那么 color 的声明值就是 red，第一步收集完成，进入下一步检查冲突，发现没有冲突，最终 color 就用 red。
+
+再看一个完全没有写样式的 h1，页面代码只有标签本身：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>没有写任何自定义样式的 h1</title>
+</head>
+<body>
+  <h1>标题</h1>
+</body>
+</html>
+```
+
+在开发者工具里选中这个 h1，可以看到 font-size 大约是 32px，font-weight 是 700。这两个值不是作者写的，而是浏览器默认样式表里对 h1 的声明。它们同样是「声明值」，只不过来源是浏览器而不是开发者。理解这一点很重要，它引出下一个问题：作者样式和浏览器默认样式同时存在时，听谁的？
+
+## 三、作者样式与浏览器默认样式的优先级
+
+浏览器默认样式表也叫用户代理样式表，它给 h1、p、ul 等标签预设了一批样式，让没有写 CSS 的网页也能正常阅读。h1 默认 font-size: 2em、font-weight: bold，p 默认有上下 margin，body 默认有 margin: 8px，这些都来自用户代理样式表。
+
+现在给 h1 加一条作者样式，只覆盖 font-size：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>作者样式覆盖浏览器默认字号</title>
+  <style>
+    h1 {
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>标题</h1>
+</body>
+</html>
+```
+
+刷新后在 Computed 面板里看到 font-size 变成了 20px，而 font-weight 仍然是浏览器默认的 700。这说明当作者样式与浏览器默认样式在同一个属性上冲突时，作者样式胜出。为什么？因为作者声明的样式在层叠顺序中优先级高于浏览器默认样式。
+
+换句话说，第一步收集声明值时，如果针对同一个属性既有浏览器默认声明，又有作者声明，浏览器不会随便挑一个，而是会按照层叠规则比较来源优先级。第一轮比较的结果就是作者样式压过浏览器默认样式，所以 font-size 用作者写的 20px。而 font-weight 作者没有声明，浏览器默认样式里的 700 就成了唯一候选，继续往后走。
+
+这一步给我们的实际启示是：写业务样式时，为什么直接给 h1 写 font-size 就能生效，不需要额外加类名或权重。因为作者样式天然优先于用户代理样式，不需要靠权重去压浏览器默认值。但如果你在浏览器里看到某个样式被划掉，且来源显示为 user agent stylesheet，就要知道那是浏览器默认样式在竞争，同样不需要提高权重，直接声明作者样式即可覆盖。
+
+还有一个容易混淆的点：浏览器默认样式里给 h1 的 font-size 用的是相对值 2em，而作者写的是 20px 绝对值。最终比较的是级联来源的优先级，不是数值大小，也不会因为 2em 换算出来更大就保留 32px。
+
+## 四、第二步：解决层叠冲突
+
+确定声明值之后，如果同一个属性有多个互相冲突的声明，就要解决层叠冲突。层叠冲突的解决依赖三个因素：重要性、专用性和源码次序。这里先建立「存在冲突、需要比较」的意识，下面给一个最简单的权重冲突例子：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>同一元素上的两个字号声明</title>
+  <style>
+    .test h1 {
+      font-size: 50px;
+    }
+
+    h1 {
+      font-size: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="test">
+    <h1>标题</h1>
+  </div>
+</body>
+</html>
+```
+
+这里 h1 同时被两条规则选中。第一条 .test h1 包含一个类选择器和一个元素选择器，第二条 h1 只有一个元素选择器。比较专用性也就是权重，.test h1 更具体，权重更高，因此 font-size 取 50px，30px 那条声明被层叠掉了。在开发者工具里看 Styles 面板，30px 那条会出现删除线。
+
+如果两条规则权重相同，比如都写 h1，那么后写的胜出；如果涉及 !important，则带 !important 的声明胜出。这就是层叠冲突的基本裁决方式，完整的权重记分法、继承关键字和源码次序规则属于另一个更大的话题，这里只需要记住：解决层叠冲突之后，每个有候选声明的属性会确定唯一一个胜出的声明值。
+
+把这步放回四步流程里看，它的位置非常清楚：先收集声明值，有多个候选时比较重要性、专用性和源码次序，决出赢家。赢家的值就是这个属性现阶段的结果；如果没有赢家，也就是根本没有任何声明值，才轮到下面的继承和默认值。
+
+可以再补一个带内联样式的例子，帮助理解权重层级：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>内联样式压过选择器</title>
+  <style>
+    #title {
+      color: blue;
+    }
+
+    h1 {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="title" style="color: green">带内联样式的标题</h1>
+</body>
+</html>
+```
+
+最终文字是绿色。因为内联 style 属性里的声明权重最高，高于 ID 选择器 #title，也高于元素选择器 h1。层叠冲突解决后，color 确定为 green，后面的继承和默认值对这个属性就不再有介入的机会。
+
+## 五、第三步：使用继承
+
+如果某个属性在第一步没有收集到任何声明值，第二步也就没有冲突可解决，这时进入第三步：尝试使用继承。继承的意思是，子元素可以从父元素那里继承某些属性的值。
+
+看一个典型例子：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>color 属性的继承</title>
+  <style>
+    .test {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <div class="test">
+    <p>这个段落自己没有声明 color</p>
+  </div>
+</body>
+</html>
+```
+
+p 元素自己没有写 color 声明，但它的父元素 div.test 写了 color: red。因为 color 是一个可继承属性，p 会从父元素那里继承到 red，最终显示为红色。
+
+要强调一个关键前提：CSS 里并不是所有属性都能继承。能够继承的通常是影响文本和排版的属性，比如 color、font-family、font-size、font-weight、line-height、text-align、letter-spacing、white-space 等。不能继承的属性也很多，比如 margin、padding、border、width、height、background、display、position、float 等。一个盒子的大小和边距不会因为父元素设了 width: 300px 就自动跑到子元素身上。
+
+为什么设计成只有一部分属性可继承？从直觉上很好理解。文本样式是自上而下延续的，给 body 设置字体和颜色，整页文字自然应该统一；但盒模型相关的尺寸和间距是每个元素各自独立的布局属性，如果 width、margin 也能继承，每个子元素都会莫名其妙获得父元素的宽度，布局就乱套了。
+
+继承还有两个额外细节值得留意。第一，继承得到的值不是「名义值」而是父元素的最终计算值。比如父元素 font-size: 2em 在当前上下文中换算为 32px，子元素继承到的是 32px 这个计算结果，而不是把 2em 原样传下去。第二，继承是可以沿祖先链一直向上找的，父元素没有，就看祖父元素，直到找到一个有声明值的祖先，或者一直找到根元素。
+
+如果属性不可继承，或者祖先链上也没有任何元素声明过这个属性，继承这一步就拿不到值，于是进入最后一步：使用默认值。
+
+## 六、第四步：使用默认值
+
+既没有声明值，又继承不到值时，浏览器就要给出一个默认值，保证属性最终一定有值可以使用。这个默认值可能来自规范定义的初始值，也可能来自浏览器默认样式表对特定标签的预设。
+
+先看不可继承属性的情况。给一个 div 设置宽高，里面的 p 不会继承宽度和高度；如果 p 自己也没有设置 margin，那么 p 的 margin 由浏览器默认样式表给出，通常是 1em 上下。假如某个属性既不可继承、浏览器默认样式表也没有为它定义值，那就使用 CSS 规范中定义的初始值，比如 display 的初始值是 inline，opacity 的初始值是 1，border-width 初始值是 medium 对应约 3px。
+
+再看可继承属性却无法继承的情况。理论上 color 可继承，但如果一直向上找都没有祖先声明 color，根元素 html 也没有声明，那么 html 的 color 会使用初始值，通常是 canvastext 对应的黑色，然后这个最终值再向下传递给子元素。所以在空白页面里，普通文字默认是黑色。
+
+需要区分一下「浏览器默认样式」和「规范初始值」这两个说法。面试时经常笼统地说「使用默认值」，实际包含两种来源：浏览器给标签的预设样式，属于用户代理样式表；规范中每个属性都有的初始值，在没有任何样式作用时兜底。两者在流程中都处于四步的最后一步，作用是保证每个属性最终都有值。
+
+用下面这个页面可以观察默认值兜底的结果：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>完全不写样式的页面</title>
+</head>
+<body>
+  <p>普通段落</p>
+  <h2>二级标题</h2>
+  <span>行内文字</span>
+</body>
+</html>
+```
+
+p 的上下 margin 和 h2 的粗体字号都来自浏览器默认样式；span 的 display 是 inline，来自规范初始值或默认样式；body 的 margin 约 8px 来自用户代理样式表；所有文字的颜色来自 color 的初始值沿继承链向下传递。这四种情况合起来，就是最后一步兜底的全貌。
+
+## 七、把四步和 CSS 规范里的值阶段对应起来
+
+面试口径的四个步骤是一个方便理解的教学模型。如果面试官追问得更细，或者你想把答案讲得更专业，可以补充 CSS 规范中属性值从声明到最终使用的几个阶段。
+
+第一阶段是候选声明阶段。浏览器先收集所有匹配元素的声明，来源包括用户代理样式、用户样式、作者样式以及内联样式。这和教学口径的第一步对应。
+
+第二阶段是层叠与级联。按照来源、重要性、专用性、层叠层、源码次序等规则，为每个属性挑出唯一的胜出声明，这个值叫级联值。如果没有任何声明胜出，级联值是空的，于是要看属性是否可继承，可继承则使用父元素的继承值，否则使用初始值。这对应教学口径的第二步和第三步、第四步。
+
+第三阶段是计算值。胜出的声明里可能包含相对单位、关键字、百分比等，浏览器需要把它们按规则转换。比如 em 换成 px、currentColor 换成具体颜色、关键字 normal 换算为对应数值。这一步得到计算值，通常继承的就是计算值，但百分比在高度上等特定属性还需要等包含块尺寸确定后才能得到使用值。
+
+第四阶段是使用值。布局时根据包含块、视口等实际环境，把计算值进一步解析成可用的数值，比如宽高百分比换算为具体像素、line-height 的比例换算为实际行高。最后绘制阶段还会根据设备像素比得到实际值。
+
+理解这层对应关系有什么好处？当面试官问「继承的是声明值还是计算值」，你能回答「继承的是父元素的计算值」；问「百分比高度为什么需要父元素有确定高度」，你能回答「百分比要等到使用值阶段结合包含块高度解析，包含块高度不确定就无法解析」。这比只会复述四步更有深度。
+
+不过在回答基础题时，不要一上来就抛规范术语，先用声明值、层叠冲突、继承、默认值四步把答案讲清楚，再补充计算值和保留值的对应关系作为加分项，节奏会更自然。
+
+## 八、用 DevTools 的 Computed 面板验证每一步
+
+理论讲完，最好的验证工具就是浏览器开发者工具。下面用一个包含继承、层叠冲突和默认值的综合例子，把面板里的信息四步分开看：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>综合验证四步流程</title>
+  <style>
+    html {
+      font-size: 16px;
+      color: #333;
+    }
+
+    .card {
+      font-size: 20px;
+      color: #168bf5;
+    }
+
+    .card .title {
+      color: #e5484d;
+    }
+
+    .title {
+      font-weight: 600;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 class="title">卡片标题</h2>
+    <p>卡片正文，没有单独设置颜色与字号</p>
+  </div>
+</body>
+</html>
+```
+
+选中 h2.title 打开 Computed 面板，可以逐个属性对照四步。color 的最终值是 rgb(229, 72, 77)，对应 #e5484d。声明值来自 .card .title 和 .card 两条规则，作者样式之间发生层叠冲突，.card .title 权重更高因此胜出。如果右键某个属性查看来源，还能看到被划掉的竞争声明。
+
+font-size 的最终值是 20px。h2 自己没写 font-size，浏览器默认样式表给 h2 声明了 font-size，而 .card 也给后代声明了 font-size，于是发生作者样式与浏览器默认样式的冲突，作者样式优先，h2 继承父元素 .card 的 20px；实际上在计算值层面，h2 的 font-size 在当前层叠中由 .card 的声明通过继承得到 20px。这里可以观察到继承和作者样式优先共同作用的结果。
+
+font-weight 的最终值是 600，来自 .title 的声明，压过浏览器默认样式给 h2 的 bold。display 的最终值是 block，不是从父元素继承来的，而是 h2 标签本身的浏览器默认样式或规范初始值决定的。margin 的最终值约是 0.83em 换算后的像素，来自浏览器默认样式给 h2 的上下 margin，旁边标注了 user agent stylesheet。
+
+margin-left 和 padding-left 在 Computed 里通常是 0，它们不可继承，也没有声明，走默认值兜底。color 和 font-size 在没有声明时会从祖先继承，这正是可继承属性和不可继承属性在最终结果上的差异。
+
+再看 Styles 面板，可以用过滤框直接输入属性名，比如输入 color，就能看到命中的每条规则、来源文件、行号以及是否被覆盖。带删除线的规则表示在层叠冲突中落败；顶部标有 user agent stylesheet 的是浏览器默认样式；标有 element.style 的是内联样式。把 Computed 的最终值和 Styles 的竞争过程对照起来看，四步流程就从抽象概念变成了肉眼可见的面板信息。
+
+还有一个实用技巧：在 Computed 面板勾选 Show all 或者查看属性分组，可以看到未被声明、由初始值或继承得到的属性；按住鼠标悬停在某些值上，开发者工具会提示该值来自哪个规则或被哪条规则覆盖。排查样式不生效时，先在 Styles 里找带删除线的声明，再看权重和源码次序，通常比反复改代码猜原因快得多。
+
+## 九、把四步流程写成一个可复用的排查清单
+
+实际开发中遇到「样式怎么没生效」的问题，可以按四步倒着排查，和浏览器计算属性的顺序正好相反。
+
+先判断这个属性是不是根本没有被任何规则选中。如果某个属性在 Styles 面板里完全搜不到声明，那么它要么来自浏览器默认样式，要么不可继承走了初始值，要么从祖先继承了值。这时想要修改它，必须把声明写到正确的元素上，而不是纠结权重。
+
+再判断是不是有声明但被层叠冲突压掉了。如果 Styles 里能看到声明但有删除线，说明权重、重要性或源码次序输给了别的规则。此时可以检查是否有更具体的选择器、是否有 !important、是否被后面的同名规则覆盖，再决定提高选择器精度或者调整规则顺序，而不是盲目加 !important。
+
+然后判断是不是继承方向搞反了。比如想改一段文字颜色，样式却写在了内部 span 上，外部 p 的颜色从祖先继承，两者并不冲突；又比如想给所有子元素统一字体，却把 font-family 写在了某个兄弟元素上。继承只会从祖先流向子孙，不会反向也不会横向传递。
+
+最后确认是否真的走到了默认值。有些属性没有声明，最终显示的值来自浏览器默认样式或规范初始值，比如 h1 的粗体和字号、body 的 margin、ul 的列表符号。这些默认样式需要显式重置，重置时可以用通配选择器清空 margin 和 padding，再按需恢复，避免把需要的默认行为一并抹掉。
+
+按照这个顺序排查，就能把问题定位到四步中的某一步：没声明、冲突输了、继承方向不对，或者默认值没人覆盖。定位清楚之后再改代码，改动通常只有一行，不会引入一堆无关的 !important 或者嵌套选择器。
+
+## 十、面试答题模板与追问应对
+
+面试时被问「请简述 CSS 属性的计算过程」，可以按下面的结构回答。
+
+开场先点前提：元素身上每个 CSS 属性都有值，即使没有写样式，浏览器也会通过继承或默认值给出最终值。这个前提能体现你理解为什么会有计算过程。
+
+主体讲四步：第一步确定声明值，收集作者样式和浏览器默认样式中匹配该元素的声明；第二步解决层叠冲突，当同一个属性有多个声明时，按照重要性、专用性、源码次序比较，选出胜出的声明值；第三步使用继承，如果没有任何声明值，且属性可从父元素继承，就继承父元素的最终计算值；第四步使用默认值，如果属性不可继承或者继承链上也拿不到值，就使用浏览器默认样式或规范中定义的初始值。整个过程逐级兜底，保证每个属性最终都有值。
+
+收尾补一句应用：理解这个过程有助于排查样式不生效的问题，比如看到 Styles 面板里的删除线就知道是层叠冲突，看到 user agent stylesheet 就知道是浏览器默认样式，看到某个属性从祖先继承而来就知道应该去改祖先元素。
+
+如果面试官追问「继承的是声明值还是计算值」，可以答：继承的是父元素最终计算出来的值，比如父元素的 font-size 从 em 换算成了像素，子元素继承的是换算后的像素值，这避免了相对单位在继承链上层层放大。如果追问「Computed 面板里的值是什么阶段」，可以答：Computed 面板通常展示的是计算值或使用值，颜色已经从关键字转成 rgb，尺寸中的相对单位也已经换算成像素。
+
+如果追问「为什么作者样式能覆盖浏览器默认样式」，可以答：因为层叠比较的来源优先级中，作者样式的优先级高于用户代理样式，所以不需要提高权重就能覆盖 h1 的默认字号。反过来，如果作者样式被浏览器默认样式覆盖，那往往是因为来源判断错了或者属性根本没有命中，而不是权重不够。
+
+## 十一、四步流程在常见布局现象中的体现
+
+把四步流程放到具体现象里，可以更直观地理解每一步的分工。下面列举几个页面里经常遇到的情况，逐个说明它卡在哪一步。
+
+第一个现象：给父元素设置了 color: #168bf5，子元素的文字也跟着变成蓝色。子元素的 color 没有声明值，第一步收集为空，第二步没有冲突可解决，第三步发现 color 是可继承属性，于是从父元素继承到蓝色。这个现象由第三步解释，和权重没有关系，所以就算给子元素加很低的权重选择器去覆盖，也能轻松改掉颜色。
+
+第二个现象：给 span 写 display: block 之后它独占一行，给 span 写 margin-top 也生效。span 的 display 在整个页面都没有声明过，但它默认是行内元素，最终值来自第四步的默认值。当我们显式写入 display: block 后，第一步就收集到了声明值，直接覆盖掉默认值，不需要和任何其他规则竞争。这也说明浏览器默认样式并不顽固，只要作者写一条声明就能改变。
+
+第三个现象：给 div 写 width: 100%，子元素并没有跟着变成 100%。width 不是可继承属性，子元素没有声明 width，第三步继承拿不到值，第四步使用默认值 auto，于是子元素宽度由它自己的内容或父元素约束决定。很多人误以为宽度会遗传，其实是把「块级元素默认占满可用宽度」当成了继承，而那是 display: block 的布局效果。
+
+第四个现象：给 body 设置 font-size: 16px，页面里 h1 仍然显示得很大。h1 的 font-size 在浏览器默认样式表里有声明值 2em，第一步就收集到了声明，直接跳过继承步骤，所以不会继承 body 的 16px 作为最终字号，而是以自己的 2em 计算。想要让 h1 跟随 body 字号，可以显式声明 font-size: inherit，或者设置具体字号覆盖默认值。
+
+第五个现象：一个 p 上的 color 写了三条规则，前两条都被划掉，只有最后一条生效。第一步收集到了三条声明，第二步按层叠冲突比较，可能因为重要性、权重或源码次序决出赢家，第三步和第四步根本没有机会介入。理解这一点后，排查样式时看到删除线就应该检查层叠冲突，而不是去猜继承。
+
+第六个现象：给 a 标签设置了 color: red，里面的 span 也跟着变红。a 的 color 是作者声明，span 没有声明，color 可继承，所以继承到红色。注意浏览器默认样式给 a 的默认颜色只在没有作者声明时生效，一旦作者声明了 color，作者声明在层叠中压过用户代理样式，随后再通过继承把结果传给后代。
+
+把这些现象逐一对应到四步流程，会发现很多所谓的 CSS 怪现象其实都能用同一套顺序解释：有声明用声明，多个声明比层叠，无声明试继承，继承不到用默认。掌握这个顺序之后，遇到新属性先判断它是否可继承、有没有用户代理样式，很多疑问不用搜索就能推导出来。
+
+还有一个容易被忽略的汇合点：继承链走到根元素 html 时，如果 html 自己也没有声明某个可继承属性，它就不能再往上继承，只能使用该属性的初始值。这个初始值再作为 html 的计算值，一层层传给 body 和后代元素。所以空白页面里文字默认是黑色，不是每个元素各自读了一次初始值，而是 html 先用初始值兜底，后代再继承这个结果。理解这个细节，就能回答「继承和初始值到底谁先发生」这类追问。
+
+再补充一个排查时的实用建议：在 Styles 面板里可以给某条声明前面的复选框取消勾选，临时禁用它观察页面变化，这比改源码再刷新更快，而且不会污染代码。确认哪一步出了问题之后，再回到编辑器里做最小修改，改完刷新看 Computed 是否达到预期值。
+
+还有一个细节值得记住：开发者工具里的 Computed 面板看到的是浏览器已经解析后的最终结果，如果某条声明因为语法错误被丢弃，它不会出现在竞争列表里，也进不了后续的层叠和继承。排查时如果发现属性既没有声明又不像继承值，可以检查样式表里是否有拼写错误或者非法取值导致整条声明失效。
+
+## 常见坑
+
+- 认为只写了一个属性，元素上就只有这一个属性。实际上所有 CSS 属性都有值，可以在 Computed 面板逐项查看。
+- 把「使用默认值」放在第一步，认为没写样式就直接用默认值，忽略了继承和层叠冲突的存在。
+- 混淆声明值与最终值。声明值是作者或浏览器写下的原始值，最终值还要经过层叠、继承或默认值兜底。
+- 认为所有 CSS 属性都可以继承。margin、padding、border、width、height、display 等布局属性通常不继承，只有 color、font 系列、line-height 等文本相关属性默认可继承。
+- 认为继承的是父元素的声明原值。实际继承的是父元素计算后的值，相对单位已经在父元素上完成换算。
+- 把浏览器默认样式和规范初始值当成一回事。浏览器默认样式是用户代理样式表给特定标签的预设，规范初始值是每个属性自带的兜底值，两者都可能出现在第四步。
+- 遇到样式不生效就加 !important。先检查是不是选择器没命中、是不是被更高权重规则覆盖、是不是应该写在祖先上，盲目提高权重会破坏层叠秩序。
+
+## 面试官会问什么
+
+**问：请简述 CSS 属性的计算过程。**
+
+答：元素身上每个属性都有值。计算过程分四步：第一，确定声明值，收集匹配元素的作者样式和浏览器默认样式中的声明；第二，如果同一个属性有多个声明冲突，就按重要性、专用性、源码次序解决层叠冲突，选出胜出的声明；第三，如果没有声明值，尝试使用继承，可继承属性会拿到父元素的计算值；第四，如果不可继承或者继承不到，就使用默认值，即浏览器默认样式或规范初始值。四步逐级兜底，最终每个属性都有确定的值。
+
+**问：为什么一个只写了 color: red 的 p 元素，在 Computed 面板里所有属性都有值？**
+
+答：因为 CSS 要求每个属性在渲染时都有确定值。作者只声明了 color，其他属性没有声明值，就会沿着继承和默认值两步得到值。比如 font-size 可能继承自祖先或者用浏览器默认值，margin 用浏览器默认样式，display 用规范初始值或用户代理样式。开发者工具展示的是最终计算后的值，所以看起来所有属性都有值。
+
+**问：作者样式和浏览器默认样式冲突时听谁的？**
+
+答：听作者样式的。层叠比较中作者样式的来源优先级高于用户代理样式，所以给 h1 写 font-size: 20px 就能覆盖浏览器默认的 2em，不需要额外提升权重。如果作者没有声明该属性，浏览器默认样式才是唯一候选，发挥作用。
+
+**问：哪些 CSS 属性可以继承？**
+
+答：主要是与文本排版相关的属性，如 color、font-family、font-size、font-weight、font-style、line-height、text-align、letter-spacing、white-space 等。盒模型和布局相关的属性如 margin、padding、border、width、height、background、display、position、float 默认不继承。当然也可以通过显式写 inherit 强制继承。
+
+**问：继承的是父元素的声明值还是计算值？**
+
+答：继承的是父元素计算后的值。比如父元素 font-size: 2em 在父元素所在上下文中换算为 32px，子元素继承到的是 32px，而不是再拿 2em 去和子元素的字号相乘。这样能避免相对单位在继承链上出现意外的层层叠加。
+
+**问：Computed 面板里的值和最终渲染值是一回事吗？**
+
+答：不一定。Computed 面板展示的通常是计算值，颜色会转成 rgb，相对长度会换算成像素，但某些属性还要根据布局环境进一步得到使用值，比如百分比宽度要等包含块尺寸确定后才换算成具体像素，line-height 的比例值也会在使用时结合字号解析。面试时知道计算值与使用值的区分，能让回答更准确。
+
+## 总结
+
+CSS 属性计算过程这条主线，是先建立一个反直觉的前提：元素身上的每个属性都有值。然后记住四步兜底顺序：确定声明值，解决层叠冲突，使用继承，使用默认值。有声明就收集，有冲突就按重要性、专用性、源码次序裁决，没声明就看能不能继承，继承不到就用默认值收尾。
+
+作者样式天然优先于浏览器默认样式，所以覆盖 h1 默认字号不需要提高权重；继承只发生在可继承的文本类属性上，且继承的是父元素计算后的值；默认值兜底包含浏览器默认样式和规范初始值两方面。理解这些边界，就能解释开发者工具里为什么会出现带删除线的声明、user agent stylesheet 标记以及某些属性从未声明却有值。
+
+面试时按「前提加四步加排查应用」作答，再能结合 Computed 面板和 Styles 面板说明每一步在界面上长什么样，这道题就能答得既准确又有画面感。
 
 ---
 
-⬅️ 上一篇：[BFC](/2026/12/05/duiyi/1672-interview-m02-006/) ｜ 下一篇：[CSS层叠继承规则总结](/2026/12/05/duiyi/1674-interview-m02-008/) ➡️ ｜ 返回模块 ｜ 所属合集
+⬅️ 上一篇：[BFC 块级格式化上下文：六条规则、触发方式与三大应用](/2026/12/05/duiyi/1672-interview-m02-006/) ｜ 下一篇：[CSS 层叠与继承：!important、权重记分法与继承关键字](/2026/12/05/duiyi/1674-interview-m02-008/) ➡️ ｜ 返回模块 ｜ 所属合集

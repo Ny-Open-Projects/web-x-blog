@@ -1,726 +1,688 @@
 ---
 disableNunjucks: true
-title: "隐藏元素方式总结"
+title: "CSS 隐藏元素方案全解：完全隐藏、视觉隐藏与语义隐藏"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "02 CSS"]
 ---
 
-# 隐藏元素方式总结
-> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 8 分钟 ｜ **篇目**：1669 / 2037
+# CSS 隐藏元素方案全解：完全隐藏、视觉隐藏与语义隐藏
+> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 20 分钟
 
-**导语**：面试题——**隐藏元素的方案有哪些**？只答 display:none / visibility:hidden / opacity:0 不够全面。正确姿势：先分**三大类**，每类再列举。
+面试题「隐藏页面中某个元素的方法有哪些」，大部分人脱口而出 display none、visibility hidden、opacity 0 就结束了。这样的答案不够全面，也经不起追问：哪些还占着空间，哪些读屏软件还能读到，哪些能加过渡动画，哪些元素被隐藏后还能点击。这篇先把隐藏元素分成三大类，再逐一给出实现、行为差异和适用场景，最后整理成可直接背诵的答题模板。
 
-## 本篇路线
+## 你将学到
 
-- 三大分类标准
-- 完全隐藏两种
-- 视觉隐藏六种
-- 语义隐藏一种
-- 答题模板
+- 按渲染树、布局空间与可访问性把隐藏方式分成三大类
+- display none 与 hidden 属性的关系，以及 hidden 可被覆盖的细节
+- opacity 0 与 visibility hidden 在空间、交互、动画上的差异
+- 绝对定位移出视口、负 margin、宽高为零、裁剪等视觉隐藏写法
+- clip 与 clip-path 的区别，以及现代无障碍隐藏样式 sr-only
+- aria-hidden 的语义隐藏能力与使用禁区
+- 面试答题模板、调试方法与实际场景选型
 
-## 正文
+## 一、先给隐藏元素分三大类
 
-### 一、三大分类
+隐藏元素看起来是同一个结果「看不见」，背后涉及三个不同的系统：渲染树、布局流、无障碍树。按元素在这三个系统里的状态，可以把隐藏方式分成三大类。
 
-| 类别 | 特点 |
-|---|---|
-| **完全隐藏** | 从**渲染树消失** + 不占据空间 |
-| **视觉上隐藏** | 看不到，但**占据空间**（仍在渲染树） |
-| **语义上隐藏** | 读屏软件**不可读**；空间正常、肉眼可见 |
+| 类别 | 核心特征 | 典型手段 |
+| --- | --- | --- |
+| 完全隐藏 | 从渲染树消失，不占布局空间，读屏不可读 | `display: none`、`hidden` 属性 |
+| 视觉上隐藏 | 仍在渲染树中参与渲染，但肉眼看不到 | `opacity: 0`、`visibility: hidden`、移出视口、裁剪 |
+| 语义上隐藏 | 肉眼可见、占据空间，但读屏软件读不到 | `aria-hidden="true"` |
 
-### 二、完全隐藏（2 种）
+这里有一个容易混淆的细节。视觉隐藏这一类里，`opacity: 0` 和 `visibility: hidden` 会保留元素原本占据的布局空间；而绝对定位移出视口、负 margin 推出视口、宽高设为零这些方式不保留原位置的布局空间，但它们依然把元素留在渲染树里，浏览器仍然会为它创建渲染对象，只是绘制在视口之外或被裁剪掉。所以判断是不是完全隐藏，不能只看「占不占空间」，还要看元素有没有从渲染树里消失。
 
-- **display: none**——连空间一起消失，后面盒子顶上来；
-- **hidden 属性**（HTML5 新增）——`<div hidden>`，效果同 display:none。**知道这个的人少，面试答出可加分**。
+另一个高频误区是把「脱离文档流」等同于「从渲染树消失」。绝对定位、固定定位、浮动都会让元素脱离标准流，但元素依然在渲染树中；只有 `display: none` 和 `hidden` 这类让盒子根本不生成的声明，才会让元素从渲染树消失。记住这条分界线，很多面试追问就能答到点子上。
 
-### 三、视觉上隐藏（6 种）
+先看一个对比示例，页面里上下两个方块，第二个方块是否上移，就能判断第一个方块是否还在占据布局空间。
 
-| 方式 | 原理 |
-|---|---|
-| opacity: 0 | 全透明，空间照占 |
-| visibility: hidden | 不可见，空间照占 |
-| 绝对/固定定位 + 负 top/left | **脱离标准流**移出视口——但**仍在渲染树**，属视觉隐藏 |
-| margin-left 大负值 | 把盒子推到视口外 |
-| 宽高 0 + overflow: hidden | 元素存在，只是宽高为 0 |
-| 裁剪（clip-path，CSS3 新增） | 裁掉可见区域 |
-
-**判别要点**：只要元素**还在渲染树里**（脱离文档流 ≠ 从渲染树消失），就是视觉隐藏，不是完全隐藏。
-
-### 四、语义上隐藏（1 种）
-
-**aria-hidden="true"**——屏幕阅读器读不出来（为残障人士优化阅读体验）；正常占据空间、肉眼可见。
-
-### 五、答题模板
-
-> 先分**三大类**并说明各类特点 → 每类列举两种以上方式（完全：display:none、hidden；视觉：opacity:0、visibility:hidden、再加负定位/负 margin/宽高 0/裁剪；语义：aria-hidden）——这样答就比较完美了。
-
-## 本篇要点
-
-- 分类三档：**渲染树消失 / 占空间不可见 / 读屏不可读**
-- 完全隐藏：display:none + **hidden 属性**（加分项）
-- 视觉隐藏六式：透明度/可见性/负定位/负 margin/宽高 0/裁剪
-- 脱离文档流 ≠ 离开渲染树
-- 语义隐藏：**aria-hidden="true"**
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-本篇的话，下面分析这个，关于这个隐藏元素有些什么方式？ 来做一个总结这里的话，首先还是就是有一道这个面试题，他就直接问你，隐藏页面中的某一个元素，它的方法有哪些？ 那一遇到这种面试题，有的自然就想到，这个简单，display none？
-然后或者这个呃 visibility hidden
-或者这个 opacity 它设置为零，大致就这么一些方式。 但这个的话，你回答的其实不够全面。 为什么说它不够全面？ 因为其实的话，首先隐藏元素，就是从这个隐藏元素这个动作，其实就可以分为三大类，看到没有？
-这个就是关于隐藏元素，就可以分为三大类，哪三大类？ 一个叫做完全隐藏。 什么叫做完全隐藏？ 就是你的元素从这个渲染树中消失，并且是不占据空间的。
-这个叫做完全隐藏，比如说的 display none，它就是，你不你使用这个 display none 之后，它是不是连空间都会就是不会占据空间？
-然后还有一个叫做什么？
-还有一个叫做视觉上的隐藏。 什么叫做视觉上的隐藏？ 就是你这个东西，你只是就是看不到它，但是呢它是占据空间的，它还是占据空间的。
-然后接下来的话就是这个语义上的隐藏
-什么叫语义上的隐藏？ 就是我的这个读屏软件不可读，比如说有一些这个阅读器，屏幕阅读器，给这个盲人用的。 那接下来这个读屏软件它是不可读的，但是这个正常空间，它是就是正常占据这个空间，这边是空间，正常占据空间的，并且的话，然后你也是看得到的，只不过它语义上进行了一个隐藏，？ 好了，接下来一个来看。
-## 首先，第一个完全隐藏
-完全隐藏的话，这边的话就是，首先第一个就是这个 display 。 这边来写一个，比如这边呢有两个 div，一个两个，然后这边呢给个 class，class 这个是 one，这个 class 这个给个 two，然后接下来的话，这边的话 style，然后先把那个 margin 那些去一下，margin padding。
-然后接下来整个 div ，都设置它宽是有一百五，高是一百五啊
-然后接下来的话，这边点 one，给它一个背景颜色，比如说 red
-然后点 two，给它一个背景颜色， blue
-OK，很简单的一段样式啊然后接下来这边过来看一下刷新现在的话是不是就是有这么两个 div ，两个盒子那接下来的话，我针对第一个。 我设置什么？ 设置 display none，那这个是不是就是完全隐藏？ 你一刷新，刷新之后，然后接下来的话，这个盒子蓝色这个盒子是不是就往上走？
-为什么？ 因为红色那个盒子它已经完全隐藏了？ ，这是这个。 那还可以使用什么？
-还可以使用这个，H5的新增属性 hidden，这边来试一下。 ，先把这个去掉，这个去掉它是不是又出来了？ 又出来了然后接下来在这边，通过这个 hidden 属性来写一下然后接下来这边刷新，是不是上去了？ ，这边就上去了。
-所以这个的话就是完全隐藏，有这么两种形式。 一般这个的话都知道，这个的话可能知道的要少一些。 所以你面试的时候你能把这个答出来，其实是可以给你加分的然后接下来第二个，第二个就是视觉上的隐藏。 视觉上的隐藏，顾名思义，它是不是还会占据这个空间？
-那接下来这边来试一下。 ，首先的话就是这个 opacity ，把这个删掉这边呢就是 opacity，把它变成零，其实就是让它透明了然后接下来这边刷新一下，你看这个的话，视觉上是不是就隐藏了，看不到了？ 但是位置还在，为什么？ 因为这个，这个 DL V 还在这儿啊然后接下来还有一个就是什么？
-还有一个就是熟知的，visibility hidden ，这个的话也是经常用的一种，比如我这边的话改成 visibility hidden。
-然后接下来的话，这边啊 hidden？
-visibility hidden 好，刷新看到没有？ 是不是仍然是隐藏了？
-然后接下来这个，在这个位置，说明它是不是占据空间了？
-然后接下来还有一些其他的方式，这些方式可能就是知道的要少一些了啊
-下面分析，首先就是通过绝对定位，绝对定位怎么做？ ，比如我把这个盒子设成这个绝对定位或者什么？ 固定定位，然后接下来通过 top 和 left 值。 看到没有？
-我 lift 我设一个很大的 lift 负九，然后加 top 负九来试一下嘛然后接下来来到这边儿，让它绝对定位啊然后接下来的话，这边下面分析，刷新，刷新，OK，它是不是就出去了？ ，有的说出去了，那它这个盒子它就上去了，这个盒子就上去了，那这个是不是说明它是那个完全隐藏了？ 其实不是。 你这个盒子上去的话，只是因为什么原因它上去？
-什么原因？ 因为你这边设置的是绝对定位？ 你设置的绝对定位，它脱离这个标准流了，因为它脱离标准流，所以说这个盒子是不是就上去了？ 但是它还是在什么？
-是不是还是在那个渲染树里面？ 所以说它还是什么？ 还是这个视觉上的隐藏，明白没有？ 分类是分到这个视觉上，这个视觉上隐藏，这个类里面的。
-然后接下来还有什么？
-还有就是设置这个 margin ，比如 margin left ，然后设置一个很大的这个负值。 比如这边来试一下，比如这个好。
-然后接下来的话，这边刷新，刷新，看到没有？
-你这个盒子是不是就是，你设置了 margin left，然后设了负值，负值它是不是往左边走？
-然后你设置了一个很大的负值，看到没有？
-OK然后接下来还有什么？ 还有就是设置宽高为零，宽高为零，overflow hidden。 ，比如这边，来试一下，然后这边粘过来，好，然后接下来的话，这边刷新，是不是也可以？ 那有说，你这个也上去了的吗？
-也上去了，为什么上去？ 因为我这边的话，宽高为零，宽高为零的话，它这边的话，它是不是相相当于不占据空间？ 但是它在不在那个渲染树里面？ 它是不是在那个在那个渲染树里面？
-也就是说，你的这个DIV。 它是存在的，只不过宽高为零而已，说这个其实也是属于视觉上的隐藏，而不是完全隐藏。 它不像那个，比如说你设置那个 display none，它是压根就没有在那个渲染树里面了，啊还有就是这个裁剪，裁剪元素，比如这种方式也可以。 这个的话是 C 三新增的这个属性啊可以看一下然后接下来的话，这边刷新。
-看到没有？ ，是不是也是视觉上的隐藏？ 也是视觉上的隐藏这是关于这个视觉上隐藏就有这么多种。 你能够答出里面的就是两三种，其实已经很不错了？
-你可以把比如说最常见的，比比如说这个 obscurity，这个你要答得出来，visibility hidden？
-然后加下面的几种，然后加你再答个一两种，其实就很不错了啊然后最后一个，最后一个是关于这个语义上的隐藏
-意义上的隐藏，我刚刚已经说过，它主要是针对一些这个读屏软件的，就是我读读屏软件就是读不出来。 那这个的话就是添加什么？ 添加这个属性 area hidden 等于这个 true，这个的话关于这个的话，你可以去看我的哪一节？ ，我看一下，不是这个，在 HTML 里面。
-HTML里面你可以去看那个，可以去看那个微格式，还有就是关于这个文档声明，就文档声明。 我看我想想是哪个来着？ ，页面可见性语义化，就是你如果把我的HTML看完了的话，你应该是见过这个东西的，应该是见过这个Area Hidden的？ ，这个的话主要是提就是提高这个像一些残障人士他的一个这个阅读体验。
-好，这个就是语义上的隐藏，OK那下面的话，这个真题回答，真题回答的话，那这边问你隐藏页面中某个元素方法有哪些？ 那你首先是不是先把这三大类，是不是先给它说出来？ 分为完全隐藏、视觉隐藏、语义上隐藏，然后每一类有什么样的特点？ 有什么样的特点那就要在每一类，然后你列举两个方式，比如完全隐藏有哪些方式，视觉上隐藏有哪些方式。
-语义上隐藏有哪些方式？ 那你这个这道题目的话，答的就啊比较完美了，？ 好下来的话，可以自己把这一小节再看一看啊本篇就先到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-css-master/frontend-interview-css-master/18. CSS3 遮罩/课堂代码/index.html`**
-
-```markup
+```html
 <!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        div {
-            width: 600px;
-            height: 300px;
-            /* border: 100px solid; */
-            margin: 50px auto;
-            background: url('./zelda.jpg') no-repeat center/cover;
-            /* 接下来我要设置遮罩 */
-            /* -moz-mask-image:url('./mask.png'); */
-            /* -webkit-mask-image: linear-gradient(transparent 10%, blue); */
-            /* -moz-mask-repeat:no-repeat; */
-            /* -moz-mask-position: center; */
-            /* -webkit-mask-size: cover; */
-            /* -webkit-mask-origin:content-box; */
-            /* -webkit-mask-clip: content-box; */
-            /* mask-mode: luminance; */
-
-            /* 设置倒影 */
-            /* 第一个值是倒影的位置（上下左右） */
-            /* 上 above 下 below 左 left 右 right */
-            /* 第二值是倒影距离 */
-            /* 第三个值是一个遮罩 */
-            -webkit-box-reflect: below 15px linear-gradient(transparent 10%, blue);
-        }
-    </style>
-</head>
-
-<body>
-    <div class="mask"></div>
-</body>
-
-</html>
-```
-
-**`frontend-interview-css-master/frontend-interview-css-master/17. 堆叠上下文/课堂代码/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        .box {
-            display: flex;
-        }
-
-        .parent {
-            width: 200px;
-            height: 100px;
-            background: #168bf5;
-            /* 虽然设置了z-index，但是没有设置position，z-index 无效，.parent还是普通元素，没有产生层叠上下文 */
-            z-index: 1;
-        }
-
-        .child {
-            width: 100px;
-            height: 200px;
-            background: #32d19c;
-            position: relative;
-            z-index: -1;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="box">
-        <div class="parent">
-            parent
-            <div class="child">child</div>
-        </div>
-    </div>
-</body>
-
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
-
-```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
-}
-
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* tabs */
-.nav-tabs {
-  position: relative;
-}
-
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
-}
-
-#tabs {
-  border-bottom: 1px solid #eee;
-}
-
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
-}
-
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
-}
-
-.tab-container .content {
-  display: none;
-}
-
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
-}
-
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.main .logo a {
-  font-size: 160px;
-  color: #333;
-}
-
-.helps {
-  margin-top: 40px;
-}
-
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
-
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.icon_lists li {
-  width: 100px;
-  margin-bottom: 10px;
-  margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
-  height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
-}
-
-.icon_lists .icon:hover {
-  font-size: 100px;
-}
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
-}
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/index.css`**
-
-```css
-* {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-body {
-    margin: 0;
-}
-.content {
-    width: 1226px;
-    height: 460px;
-    margin: 0 auto;
-    /* background-color:  #fca; */
-    position: relative;
-}
-
-.bg {
-    width: 100%;
-}
-.bg>img {
-    width: 100%;
-}
-
-.left-list {
-    width: 234px;
-    height: 420px;
-    padding: 20px 0;
-    /* background: #fac; */
-    /* rgb red, green blue alpha（透明度） */
-    /* background-color: rgba(105,101,101,.6); */
-    background-color: #69656599;
-    position: absolute;
-    top: 0;
-    left: 0;
-}
-
-.list-item {
-    height: 42px;
-    line-height: 42px;
-    color: #fff;
-    padding-left: 30px;
-    font-size: 14px;
-}
-.icon {
-    float: right;
-    margin-right: 24px;
-}
-.list-item:hover {
-    background: #ff6700;
-    cursor: pointer;
-}
-.detail-content {
-    width: 992px;
-    height: 460px;
-    background-color: #fff;
-    position: absolute;
-    top: 0;
-    left: 234px;
-    color: #000;
-    border: 1px solid #000;
-    display: none;
-}
-.list-item:hover .detail-content {
-    display: block;
-}
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/iconfont.js`**
-
-```javascript
-!function(e){var t,n,o,i,c,d,l='<svg><symbol id="icon-search" viewBox="0 0 1024 1024"><path d="M937.4 846.1l-230-230c38.9-56.6 61.7-125.2 61.7-199.1 0-194.4-157.6-352-352-352S65 222.6 65 417s157.6 352 352 352c74.3 0 143.2-23 200-62.3l229.9 229.9c25 25 65.5 25 90.5 0 25-24.9 25-65.5 0-90.5zM417 641.2c-123.8 0-224.1-100.3-224.1-224.1S293.3 192.9 417 192.9 641.2 293.3 641.2 417 540.8 641.2 417 641.2z" fill="#555555" ></path></symbol><symbol id="icon-jiantou" viewBox="0 0 1024 1024"><path d="M321.499429 990.025143L225.828571 905.398857l393.325715-392.192L230.948571 123.867429 319.780571 34.669714 798.464 513.097143 321.499429 990.025143z"  ></path></symbol></svg>',s=(s=document.getElementsByTagName("script"))[s.length-1].getAttribute("data-injectcss");if(s&&!e.__iconfont__svg__cssinject__){e.__iconfont__svg__cssinject__=!0;try{document.write("<style>.svgfont {display: inline-block;width: 1em;height: 1em;fill: currentColor;vertical-align: -0.1em;font-size:16px;}</style>")}catch(e){console&&console.log(e)}}function a(){c||(c=!0,o())}t=function(){var e,t,n,o;(o=document.createElement("div")).innerHTML=l,l=null,(n=o.getElementsByTagName("svg")[0])&&(n.setAttribute("aria-hidden","true"),n.style.position="absolute",n.style.width=0,n.style.height=0,n.style.overflow="hidden",e=n,(t=document.body).firstChild?(o=e,(n=t.firstChild).parentNode.insertBefore(o,n)):t.appendChild(e))},document.addEventListener?~["complete","loaded","interactive"].indexOf(document.readyState)?setTimeout(t,0):(n=function(){document.removeEventListener("DOMContentLoaded",n,!1),t()},document.addEventListener("DOMContentLoaded",n,!1)):document.attachEvent&&(o=t,i=e.document,c=!1,(d=function(){try{i.documentElement.doScroll("left")}catch(e){return void setTimeout(d,50)}a()})(),i.onreadystatechange=function(){"complete"==i.readyState&&(i.onreadystatechange=null,a())})}(window);
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/q.html`**
-
-```markup
-<!--
- * @author: DYZ
- * @Date: 2021-03-10 14:00:39
- * @LastEditors: DYZ
- * @LastEditTime: 2021-03-10 16:50:10
- * @FilePath: \2nd\demo.html
- * @Description: 
--->
-
-<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
   <style>
-    /* 选择父级元素对应的子级元素中的第一个，并且得是p */
-    /* p:first-child {
-      color: red;
-    } */
-    /* div p {
+    * {
+      margin: 0;
+      padding: 0;
+    }
 
-    } */
+    .box {
+      width: 120px;
+      height: 120px;
+      background: #ef4444;
+      margin-bottom: 12px;
+    }
+
+    .box--blue {
+      background: #3b82f6;
+    }
+
+    .box--hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <!-- <p>body 第一个p</p>
-  <p>body 第二个p</p>
-
-  <div>
-    <div></div>
-    <p>div的第一个p</p>
-  </div> -->
-
-  <!-- 1. 选择器 -->
-  <!-- id -->
-  <!-- css 选择器只要匹配的，都会被选择。 使用id原则，id唯一 -->
-
-  <!-- DOM (document Object Model)遍历方式，DFS deep first Search -->
-  <!-- <div id="app"></div>
-  <div id="app"></div> -->
-  <!-- class -->
-  <!-- <div class="item"></div> -->
-  <!-- 标签 -->
-  <!-- <div></div>
-  <p>1</p> -->
-  <!-- 属性 -->
-  <!-- <div title="app"></div> -->
-
-  <!-- 伪类 :hover :first-child -->
-
-  <!-- 通配符 * -->
-  <!-- <div>1</div>
-  <p>2</p>
-  <span>3</span> -->
-
- <!-- 权重 -->
- <!-- important  无穷大 -->
- <!-- 行间样式  1000-->
- <!-- id      100-->
- <!-- class 属性 伪类 10 -->
- <!-- 标签 伪元素 1 -->
- <!-- 通配符 0 -->
- 
- <!-- 10进制 逢十进一   -->
- <!-- 256进制 浏览器初期 -->
- <!-- 65536 2^16 -->
-
-  <!-- <style>
-    /* class 为 wrapper 下面的 第一个class 为 demo的元素 */
-    /* demo1 10 10 10 30 */
-    .wrapper .demo:first-child {
-      background-color: tomato;
-    }
-    /* demo1 20 */
-    .wrapper .demo1 {
-      background-color: yellow;
-    }
-    /* demo2 20 */
-    .wrapper .demo2 {
-      background-color: pink;
-    }
-    /* demo3  100*/
-    #demo3 {
-      background-color: red;
-    }
-    /* demo123 20 */
-    .wrapper .demo {
-      width: 200px;
-      height: 200px;
-      background-color: aqua;
-    }
-    /* demo123 10 */
-    .wrapper * {
-      background-color: blueviolet;
-    }
-    
-  </style>
-  <div class="wrapper">
-    <div id="demo1" class="demo demo1">demo1</div>
-    <div id="demo2" class="demo demo2">demo2</div>
-    <div id="demo3" class="demo demo3">demo3</div>
-  </div> -->
-
-  <!-- third -->
-<style>
-  /* div {
-    width: 100px;
-    height: 100px;
-    background-color: red;
-    padding: 10px 20px 5px;
-    border: 3px solid #caf;
-    margin-left: 100px;
-  } */
-  div {
-    box-sizing: border-box;
-    width: 100px;
-    height: 100px;
-    /* padding: 50px; */
-    border: 10px solid #caa;
-    background: red;
-    margin: 10px;
-  }
-  
-</style>
-  <!-- 左border + 左padding + content +右padding + 右border --> 
-  <!-- ie盒子模型 -->
-  <!-- width = border padding  + content ()-->
-  <div></div>
-   
-  <!-- BFC (block format context 块级格式化上下文)-->
-
-  <!-- 什么是书 -->
-  <!-- BFC 能做什么事 -->
-
-  <!-- 功能性角度 -->
-  <!-- bfc 能包裹浮动元素 -->
-  <!-- bfc 亲兄弟明算账 -->
-  
+  <div class="box box--hidden">被隐藏的盒子</div>
+  <div class="box box--blue">后面的盒子</div>
 </body>
 </html>
 ```
 
-## 技术图示
+把 `.box--hidden` 里的 `display: none` 依次替换成后面讲到的 `opacity: 0`、`visibility: hidden`、绝对定位，就能看到蓝色盒子位置的变化，这会成为理解各大类差异的最直观方式。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+## 二、完全隐藏：display none
 
-*exam2.jpg*
+`display: none` 是最彻底的隐藏方式。元素不会生成任何盒模型，自己和所有后代都不会出现在渲染树中，不占据任何布局空间，后面的元素会立刻补位。
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+```css
+.box {
+  display: none;
+}
+```
 
-*exam3.jpg*
+它带来的行为变化可以列成一条清单：
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+- 元素本身与后代都不参与布局，宽高、margin、padding、border 全部不产生空间。
+- 元素不可见，不可点击，也不在键盘焦点序列里，无法通过 Tab 聚焦。
+- 屏幕阅读器读取不到元素与后代的内容，无障碍树里没有它。
+- 不会触发或响应鼠标事件，子元素设置 `pointer-events: auto` 也无法恢复。
+- `transition` 过渡动画不会执行，因为元素在过渡开始前就已经没有盒模型。
+- 后代即使设置 `display: block` 也无法显示，父级 `display: none` 会压制整个子树。
 
-*mouse.jpg*
+这正是「完全隐藏」的含义：对外界来说，元素仿佛从未存在过。实际开发里最典型的用途是条件渲染区域，比如弹窗关闭后的挂载节点、根据权限控制显示的按钮、Tab 面板中未激活的内容。
 
-![2019-12-02-10-57-23.png](/images/duiyi/0bf3c6e49872.jpg.jpg)
+```css
+.tab-panel {
+  display: none;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+}
 
-*2019-12-02-10-57-23.png*
+.tab-panel.is-active {
+  display: block;
+}
+```
 
-![2019-12-02-10-59-43.png](/images/duiyi/f7b1ec6140cc.jpg.jpg)
+用 `display` 切换 Tab 面板时，状态切换瞬间完成，没有淡入淡出。如果你需要过渡效果，就要改用 `opacity`、`visibility` 或动画类，在下一节和后面的对比表里会看到它们的取舍。
 
-*2019-12-02-10-59-43.png*
+需要额外提醒的是，`display: none` 的元素第一次切换为可见时，浏览器会重新计算它的样式与布局。如果元素内部有 `iframe`、视频、Canvas 等重量级内容，反复切换会产生明显开销，这类场景更适合保留 DOM 并用其他方式隐藏。
 
-![2019-12-02-11-15-01.png](/images/duiyi/5f0c001176cc.jpg.jpg)
+## 三、完全隐藏：hidden 属性
 
-*2019-12-02-11-15-01.png*
+HTML5 提供了一个布尔属性 `hidden`，直接写在标签上就能隐藏元素：
 
-## 相关资料
+```html
+<div hidden>这段内容不可见</div>
+<p hidden="hidden">这个写法同样生效</p>
+<p hidden="anything">属性值不影响隐藏结果</p>
+```
 
-- CSS单位总结.md
-- 居中方式总结.md
-- 隐藏元素的方式总结.md
-- CSS层叠继承规则总结.md
-- 资料.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+`hidden` 属性在浏览器默认样式表里对应一条规则：`[hidden] { display: none; }`。所以它的默认效果与 `display: none` 一致，同样从渲染树消失、不占空间、不可交互、读屏不可读。
+
+它有几个值得掌握的特点。
+
+第一，它是语义化的隐藏标记。`<div hidden>` 明确表达这段内容当前不需要展示，比挂一个 `.hide` 类更能让模板代码、框架和辅助工具理解意图。
+
+第二，它的效果可以被作者样式覆盖。因为浏览器默认样式优先级很低，如果 CSS 里写了 `div { display: flex; }` 或 `.panel { display: block; }`，`hidden` 的 `display: none` 就会被覆盖，元素会重新显示出来。这是很多人误以为 `hidden` 失效的原因。要避免这个问题，可以在自己的基础样式里加一条更明确的规则。
+
+```css
+[hidden] {
+  display: none !important;
+}
+```
+
+第三，现代 HTML 规范为 `hidden` 增加了 `until-found` 取值。元素写 `hidden="until-found"` 时，初始仍然不渲染，但浏览器的页内查找、滚动定位可以命中它所在的位置并自动展示，触发 `beforematch` 事件，常用于折叠面板和手风琴组件。这个能力目前在 Chromium 系浏览器支持较好，使用前要检测兼容性。
+
+```html
+<div class="faq-item">
+  <button type="button" id="faq-btn">展开答案</button>
+  <div id="faq-content" hidden>
+    折叠的答案内容
+  </div>
+</div>
+```
+
+第四，要注意区分 `hidden` 属性与 `<input type="hidden">`。后者是表单隐藏域，用来提交不需要用户填写的值，它从来就不会显示在页面上，和 `hidden` 属性完全是两回事。
+
+```html
+<form action="/api/order" method="post">
+  <input type="hidden" name="source" value="web">
+  <input type="text" name="name" placeholder="请输入姓名">
+  <button type="submit">提交</button>
+</form>
+```
+
+面试时如果能主动说出 `hidden` 属性，并补一句「它本质上是浏览器默认样式的 `display: none`，可以被 CSS 覆盖，所以有时需要 `[hidden] { display: none !important; }` 保险」，就是一个明显超出普通答案的亮点。
+
+## 四、视觉隐藏：opacity 0
+
+`opacity: 0` 把元素完全透明化。它的特点是元素依然完整地占据布局空间，依然在渲染树中，依然可以点击和聚焦，读屏软件通常也仍然会把内容读出来。
+
+```css
+.box {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.box:hover {
+  opacity: 1;
+}
+```
+
+因为元素一直在渲染树里，透明度可以平滑过渡，这是 `display: none` 做不到的。淡入淡出、图片轮播叠层、悬停显现的遮罩层，基本都用 `opacity` 配合过渡来实现。
+
+但它的副作用也很明显。元素虽然看不见，鼠标点击、键盘 Tab 聚焦、屏幕触摸依然会命中它，相当于一个透明的挡板。如果只想隐藏视觉、不允许交互，要同时加上 `pointer-events: none`；如果还想让键盘跳过它，光靠 `pointer-events` 不够，还要考虑 `visibility: hidden`、`hidden` 属性或 `inert`。
+
+```css
+.mask-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+```
+
+`opacity` 还会创建新的层叠上下文，元素内部的 `z-index` 只在这个上下文里比较，不再参与外部层级排序。做下拉菜单、悬浮提示的淡入淡出时，要留意这个层叠关系是否会改变遮挡顺序。
+
+另外，父元素 `opacity: 0` 会让整个子树一起透明，不能通过给子元素设置 `opacity: 1` 让某个子元素重新显形，因为透明度是作用于整个元素组的。如果只想让父级背景透明而文字清晰，应当用 `rgba` 或 `background: transparent`，而不是把父元素整体 `opacity` 设为 0。
+
+```css
+.card {
+  background: rgb(255 255 255 / 60%);
+  opacity: 1;
+}
+```
+
+最后还有一个细节：`opacity: 0` 只改变视觉透明度，不影响辅助技术。屏幕阅读器通常仍会读到内容，所以如果目的是「视觉隐藏但不希望读屏读到」，应该改用 `visibility: hidden` 或 `aria-hidden="true"`；反过来，如果目的是让屏幕阅读器读到但视觉不可见，就要用专门的 sr-only 样式，而不是单纯 `opacity: 0`。
+
+## 五、视觉隐藏：visibility hidden
+
+`visibility: hidden` 让元素不可见，但布局空间仍然保留。后面的元素不会顶上来，页面结构不会跳动。
+
+```css
+.box {
+  visibility: hidden;
+  transition: visibility 0.3s, opacity 0.3s;
+}
+```
+
+它与 `opacity: 0` 最大的区别在交互和子元素继承上。`visibility: hidden` 的元素不会响应鼠标事件，也不能通过 Tab 聚焦，读屏软件通常也会跳过它。也就是说，它比 `opacity: 0` 在无障碍层面隐藏得更干净。
+
+它还有一个独有的特性：子元素可以恢复可见。给被隐藏元素的后代设置 `visibility: visible`，子元素会重新显示出来，而父元素本身仍然不可见。
+
+```html
+<div class="parent" style="visibility: hidden;">
+  <p class="child" style="visibility: visible;">我是唯一看得见的子元素</p>
+</div>
+```
+
+这个特性在表格、列表、占位隐藏等场景里有用，但也很容易造成维护困惑。需要谨慎的是，`opacity: 0` 不存在这种「子元素恢复」的能力，而 `display: none` 也不存在。
+
+在过渡动画方面，`visibility` 是一个离散属性，本质上不能在 0 和 1 之间插值，但可以配合 `transition` 的延迟实现「先淡出再切隐藏」的效果：
+
+```css
+.toast {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease, visibility 0s linear 0s;
+}
+
+.toast.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+```
+
+可见状态切换时 `visibility` 立即生效，隐藏状态切换时延迟 0.25 秒生效。这样 `opacity` 先播放淡出动画，动画结束后才真正变为 `visibility: hidden`，做到视觉消失后退出交互与可访问树。
+
+`visibility` 还有一个 `collapse` 取值，在表格行、列上使用时会把行或列折叠起来，效果接近移除该行或列，但在普通元素上多数浏览器按 `hidden` 处理，实际使用较少。
+
+## 六、视觉隐藏：绝对或固定定位移出视口
+
+把元素设为绝对定位或固定定位，再用很大的负坐标把它移到视口外面，也是常见的隐藏手段：
+
+```css
+.offscreen {
+  position: absolute;
+  top: -9999px;
+  left: -9999px;
+}
+```
+
+这个元素并没有从渲染树消失，它依然会被浏览器绘制，只是绘制位置在视口外。因为它脱离了标准流，原本的位置不会保留空间，后面的元素会补上来。所以它属于视觉隐藏，而不是完全隐藏。
+
+绝对定位移出视口有几个需要注意的细节。第一，元素仍然可以被 Tab 聚焦，当用户用键盘聚焦到它时，浏览器可能把页面滚动到视口外的位置，造成页面突然跳走。第二，屏幕阅读器通常还会读到它，因为它在渲染树里且没有通过 `display` 或 `visibility` 隐藏。第三，如果向左上移出视口，一般不会产生滚动条，因为浏览器只在右下方扩展滚动区域；但如果用 `left: 9999px` 或 `right: -9999px` 往右下移，可能把滚动区域撑大，出现横向滚动条。
+
+```css
+.wrong-offscreen {
+  position: absolute;
+  left: 9999px;  /* 容易撑出横向滚动条 */
+}
+
+.safe-offscreen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+```
+
+`position: fixed` 移出视口与绝对定位类似，但它参照视口定位，元素固定在视口之外的位置，滚动时也不会回到视野里。这种写法在早期屏幕阅读器专用隐藏类中很常见，不过现代更推荐用更精细的 sr-only 样式，避免 9999px 带来的滚动条与聚焦跳动问题。
+
+判断一个元素是否真的从视觉隐藏中彻底隔离，可以问三个问题：它还能被 Tab 聚焦吗？它还能被鼠标点到吗？它的内容会被读屏读到吗？移出视口只回答了「视觉看不到」，后面两个问题并没有解决。
+
+## 七、视觉隐藏：负 margin 移出视口
+
+负 margin 的思路是用一个很大的负外边距把元素向左拉出视口：
+
+```css
+.push-left {
+  margin-left: -9999px;
+}
+```
+
+元素还在标准流或原来的布局上下文里，渲染树里也有它，只是位置被拉到了视口左侧外面。和绝对定位移出视口相比，负 margin 不会让元素脱离标准流，它的高度通常仍然占据原本的纵向空间，如果父容器没有 `overflow: hidden`，还可能影响父容器宽度计算。
+
+```css
+.wrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+.wrap .pushed {
+  margin-left: -9999px;
+  height: 40px;
+}
+```
+
+给父容器加 `overflow: hidden` 之后，被推出去的横向内容被裁剪掉，视觉上完全看不到。但元素依然在渲染树里，依然可能被聚焦和读屏，所以它同样属于视觉隐藏。
+
+负 margin 方案在现代布局里用得越来越少，原因是它会让父容器的布局尺寸变得难以预测，百分比宽度、弹性盒、网格布局都可能因为负外边距产生意外。它的主要价值在于理解「移出视口不等于从渲染树移除」这个概念，以及维护老代码时能看懂。
+
+## 八、视觉隐藏：宽高为零与溢出裁剪
+
+把元素的宽高都设为 0，再配合 `overflow: hidden`，可以让元素在视觉上和布局上都消失：
+
+```css
+.zero-size {
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+```
+
+元素仍然存在于渲染树中，浏览器为它创建渲染对象，只是尺寸为 0。如果元素内部有内容，`overflow: hidden` 会把超出的内容裁剪掉，看起来像隐藏了。
+
+这里有几个细节容易踩坑。如果只写 `width: 0; height: 0;` 而没有清掉 `padding` 和 `border`，盒子仍然有内边距和边框撑出的尺寸，视觉上并不是完全消失。如果只给宽高设 0 而不写 `overflow: hidden`，子元素可能溢出显示出来，仍然可见。给行内元素设置宽高无效，必须让它成为块级或行内块元素，宽高才会生效。
+
+```css
+.inline-fail {
+  width: 0;   /* 行内元素不生效 */
+  height: 0;
+}
+
+.inline-block-ok {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+```
+
+宽高为零的方案同样不会把元素从无障碍树里移除，内容依然可能被读屏读到。它更多用在纯视觉占位、折叠动画的高度归零阶段，而不是真正的功能隐藏。
+
+```css
+.collapse {
+  height: 0;
+  overflow: hidden;
+  transition: height 0.2s ease;
+}
+
+.collapse.is-open {
+  height: 120px;
+}
+```
+
+这段代码用来做高度折叠动画很直观，动画过程中元素高度从 0 变到 120，内容始终在渲染树里，动画结束后如果还想让内容不可交互，要再配合 `visibility` 或 `inert`。
+
+## 九、视觉隐藏：clip 与 clip-path
+
+裁剪方案通过只显示元素的一小块区域，让其余部分看不见。传统写法是 `clip: rect(top, right, bottom, left)`，它只对绝对定位或固定定位的元素生效：
+
+```css
+.legacy-clip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip: rect(0 0 0 0);
+}
+```
+
+`rect(0 0 0 0)` 把可见区域裁成零面积，元素仍在渲染树里，仍可被读屏读取，因此常被用作「视觉上隐藏、语义上保留」的基础写法。需要留意的是 `clip` 已被标记为废弃属性，虽然浏览器仍然支持，但新项目不建议大量依赖它。
+
+现代替代方案是 `clip-path`，它可以接收 `inset()`、`circle()`、`polygon()` 等形状，对任意定位方式的元素都生效：
+
+```css
+.modern-clip {
+  clip-path: inset(50%);
+}
+```
+
+`clip-path: inset(50%)` 把四周各向内收 50%，可见区域变成一条线，视觉上完全看不到。它还会影响命中测试，被裁掉的区域点不到，这一点对隐藏可交互元素很重要。常见的圆角头像、异形卡片、图片裁剪展示都是 `clip-path` 的应用。
+
+```css
+.avatar {
+  width: 96px;
+  height: 96px;
+  background: #38bdf8;
+  clip-path: circle(50% at 50% 50%);
+}
+```
+
+裁剪方案的定位很明确：需要保留元素在渲染树与无障碍树中、只想让它视觉不可见时使用。单独的 `clip` 或 `clip-path` 不会让元素退出 Tab 序列，也不会阻止点击，若用于纯装饰隐藏，要配合 `pointer-events: none` 与 `aria-hidden` 或 `inert`。
+
+## 十、语义隐藏：aria-hidden true
+
+`aria-hidden="true"` 属于无障碍属性，它不改变元素的视觉呈现，也不改变布局，只做一件事：把这个元素及其子树从无障碍树中移除，屏幕阅读器读不到它。
+
+```html
+<button type="button" aria-label="关闭弹窗">
+  <span aria-hidden="true">×</span>
+</button>
+```
+
+这个例子里，关闭按钮的可访问名称由 `aria-label` 提供，里面的叉号字符只是视觉装饰，给 `span` 加 `aria-hidden="true"` 之后，屏幕阅读器只会读「关闭弹窗」，不会把叉号也读出来。
+
+语义隐藏的核心特征是：元素在页面上照常显示、照常占据空间、照常可以点击（如果不做额外处理），只是无障碍树里没有它。所以面试里回答「语义上隐藏」的方式，最典型的答案就是 `aria-hidden="true"`，并补充它主要服务于屏幕阅读器等辅助技术，提升残障用户的阅读体验。
+
+使用 `aria-hidden` 有一条明确的禁区：不要给可聚焦、可交互的元素加 `aria-hidden="true"`。如果一个按钮被 `aria-hidden`，屏幕阅读器看不到它，但键盘用户按 Tab 仍然能聚焦到它，聚焦到元素却没有可读名称，用户体验会非常混乱。Accessibility 规范把这种情况列为错误模式。
+
+```html
+<!-- 错误写法：按钮可聚焦但读屏读不到 -->
+<button type="button" aria-hidden="true">删除</button>
+
+<!-- 正确写法：装饰性内容才加 aria-hidden -->
+<button type="button">
+  <svg aria-hidden="true" width="16" height="16"></svg>
+  <span>删除</span>
+</button>
+```
+
+如果整个区域都需要对辅助技术隐藏且不需要交互，优先用 `hidden` 属性；如果既要隐藏语义又要禁止交互，现代浏览器支持 `inert` 属性，作用于一个子树，让它不能被聚焦、不能被点击、也不出现在无障碍树中。`inert` 非常适合禁用整块表单区域或打开弹窗后的背景内容。
+
+```html
+<div class="modal-backdrop" inert>
+  <button type="button">不可聚焦的按钮</button>
+</div>
+```
+
+另外，`aria-hidden="false"` 不能覆盖祖先元素上的 `aria-hidden="true"`，一旦祖先被移出无障碍树，后代无论写什么都不会重新暴露给辅助技术。这一点和 `visibility` 的子元素恢复可见正好相反，要注意区分。
+
+## 十一、无障碍隐藏的标准样式
+
+实际项目里最常见的需求是「元素只在视觉上隐藏，但保留给屏幕阅读器读取」。比如表单输入框的标签、跳转到主内容的链接、表头的简短说明等。这个需求的标准实现叫 sr-only 或 visually-hidden：
+
+```css
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+```
+
+逐条解释这套样式的作用。`position: absolute` 让元素脱离标准流，不占用布局位置，同时 `clip` 要求元素可定位。`width: 1px; height: 1px` 保留最小可访问尺寸，某些屏幕阅读器或旧浏览器会跳过宽高为 0 的元素，所以用 1px 而不是 0。`margin: -1px` 抵消那 1px 的占位。`padding: 0; border: 0` 防止边框和内边距把尺寸撑大。`overflow: hidden` 裁掉内部可能溢出的内容。`clip: rect(0 0 0 0)` 兼容旧浏览器，`clip-path: inset(50%)` 是现代写法，两者一起写覆盖新老环境。`white-space: nowrap` 防止文本换行后宽度超过 1px 导致意外可见。
+
+```html
+<a class="skip-link" href="#main">跳到主要内容</a>
+<main id="main">页面主体内容</main>
+```
+
+跳转链接平时藏在 sr-only 里，用户按键盘 Tab 聚焦到它时应当出现在视口中，这是无障碍规范常见的交互，可以在聚焦时覆盖样式：
+
+```css
+.skip-link:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  padding: 8px 16px;
+  background: #2563eb;
+  color: #ffffff;
+}
+```
+
+这段样式把隐藏状态还原为普通可见状态，用户聚焦时立刻看到跳转链接，这就是一个完整的无障碍隐藏组件。
+
+## 十二、三种隐藏的行为差异对比
+
+把前面所有方式放在一张表里对比，是面试前最值得记忆的一张表。
+
+| 方式 | 占据布局空间 | 可聚焦可点击 | 读屏可读 | 支持过渡动画 | 子元素能否恢复显示 |
+| --- | --- | --- | --- | --- | --- |
+| `display: none` | 否 | 否 | 否 | 否 | 否 |
+| `hidden` 属性 | 否 | 否 | 否 | 否 | 否 |
+| `opacity: 0` | 是 | 是 | 是 | 是 | 否 |
+| `visibility: hidden` | 是 | 否 | 通常否 | 有限支持 | 可以 |
+| 绝对定位移出视口 | 否 | 是（可能） | 是 | 否 | 不适用 |
+| 负 margin 移出视口 | 部分保留 | 是（可能） | 是 | 否 | 不适用 |
+| 宽高 0 + `overflow: hidden` | 否 | 否 | 通常仍可读 | 高度可动画 | 取决于溢出设置 |
+| `clip` / `clip-path` | 保留原布局 | 可聚焦，裁剪区不可点 | 是 | 部分形状可动画 | 不适用 |
+| `aria-hidden="true"` | 是 | 是 | 否 | 不适用 | 否 |
+
+从表里可以读出几条规律。真正从渲染树消失的只有 `display: none` 与 `hidden`，它们同时失去布局空间、交互能力和可访问性。`visibility: hidden` 保留了布局空间但拿掉了交互与绘制，而且子元素能够恢复。`opacity: 0` 与 `aria-hidden` 分别只影响视觉和无障碍树中的一项，其余行为都保留下来。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    .box {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 12px;
+      background: #f97316;
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .opacity-zero {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .visibility-hidden {
+      visibility: hidden;
+    }
+
+    .zero-size {
+      width: 0;
+      height: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+    }
+
+    .clipped {
+      clip-path: inset(50%);
+    }
+
+    .next {
+      background: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="box opacity-zero">透明度隐藏</div>
+  <div class="box visibility-hidden">可见性隐藏</div>
+  <div class="box zero-size">宽高为零</div>
+  <div class="box clipped">裁剪隐藏</div>
+  <div class="box next">最后一个盒子</div>
+</body>
+</html>
+```
+
+在这个示例里，前四种方式下最后的蓝色盒子位置各不相同：`opacity` 与 `visibility` 之后蓝色盒子位置不变，因为前面的盒子仍然占据空间；`zero-size` 与 `clipped` 的情况又不同，`clipped` 保留了 120px 的布局，`zero-size` 不保留。把每种状态单独注释切换一遍，就能把表格记牢。
+
+## 十三、辅助技术视角与事件焦点差异
+
+表格给出的是视觉与布局层面的差异，实际排查隐藏元素时还经常需要从 JavaScript 和浏览器行为层面判断。
+
+检查一个元素是否可见，可以组合几个判断。`el.offsetParent === null` 在元素或其祖先为 `display: none` 时成立，但 `position: fixed` 元素在没有定位祖先时 `offsetParent` 也可能是 `null`，所以不能单凭这一条判断。`el.getClientRects().length === 0` 能检测元素是否没有任何布局盒，对 `display: none` 和零尺寸元素较准确。`getComputedStyle(el).visibility` 可以拿到 `hidden` 状态，但 `opacity: 0` 和移出视口都要单独看。
+
+```js
+function isVisuallyHidden(el) {
+  const style = getComputedStyle(el);
+  if (style.display === 'none') return true;
+  if (style.visibility === 'hidden' || style.visibility === 'collapse') return true;
+  if (parseFloat(style.opacity) === 0) return true;
+  if (el.getClientRects().length === 0) return true;
+  return false;
+}
+
+const box = document.querySelector('.box');
+console.log(isVisuallyHidden(box));
+```
+
+事件层面的差异同样值得注意。`display: none` 元素不接收任何事件；`opacity: 0` 元素会接收点击，除非设置 `pointer-events: none`；`visibility: hidden` 元素不接收点击；`aria-hidden` 对点击和焦点完全没有影响；移出视口的元素仍然能响应代码触发的点击，但用户很难点到。做表单提交前的校验或埋点上报时，要清楚隐藏元素是否还在 DOM 里参与逻辑。
+
+```js
+const hiddenBox = document.querySelector('.opacity-zero');
+
+hiddenBox.addEventListener('click', function () {
+  console.log('透明元素被点击了');
+});
+
+// 如果不想让它响应点击，给元素设置 pointer-events: none
+// 或者改用 visibility: hidden / display: none
+```
+
+从读屏软件的角度看，无障碍树的构建依赖浏览器对 DOM 的解析。`display: none`、`hidden`、`visibility: hidden` 通常都不进入无障碍树；`opacity: 0`、移出视口、裁剪通常仍进入无障碍树，是否朗读取决于读屏软件策略与元素角色；`aria-hidden="true"` 强制从无障碍树移除子树。用浏览器开发者工具的 Accessibility 面板，可以直观看到每个节点最终的 accessible name 与是否被隐藏，比凭记忆判断可靠得多。
+
+## 十四、常见面试题与答题模板
+
+回到开场的真题，面试官问「隐藏页面中某个元素的方法有哪些」，建议按「先分类，再举例，再总结差异」的三段结构回答。
+
+先给分类：隐藏元素可以分成三大类。第一类是完全隐藏，元素从渲染树消失，不占空间，也不可交互，读屏读不到；第二类是视觉上隐藏，元素仍在渲染树里，只是看不到，包含保留空间的 `opacity: 0`、`visibility: hidden`，也包含不保留原布局的绝对定位移出视口、负 margin、宽高为零、裁剪等方式；第三类是语义上隐藏，肉眼可见也占空间，但对读屏软件隐藏，对应 `aria-hidden="true"`。
+
+再按类举例。完全隐藏有 `display: none` 与 HTML5 的 `hidden` 属性，后者效果等同浏览器默认的 `display: none`，且可以被 CSS 覆盖。视觉隐藏最常用的是 `opacity: 0` 和 `visibility: hidden`，前者仍可交互且能做过渡动画，后者不可点击、不可聚焦，后代设置 `visibility: visible` 还能恢复显示；其他的还有绝对定位移出视口、负 margin 推到视口外、宽高设为零配合 `overflow: hidden`、`clip` 与 `clip-path` 裁剪。语义隐藏是 `aria-hidden="true"`，只对辅助技术生效，不影响视觉与交互，且不能用在可聚焦元素上。
+
+最后给差异与选型：如果元素彻底不需要存在，用 `display: none` 或 `hidden`；如果需要淡入淡出动画且保留占位，用 `opacity` 配合 `pointer-events`；如果只需不可见但保留布局且不需要交互，用 `visibility: hidden`；如果只是给读屏做装饰隔离，用 `aria-hidden="true"`；如果是给读屏读取但视觉隐藏的辅助文本，用 sr-only 类。
+
+如果面试官追问「完全隐藏和视觉隐藏有什么区别」，抓住三点回答：是否从渲染树消失，是否保留布局空间，是否影响交互与无障碍树。`display: none` 三项全部去掉，`visibility: hidden` 只去掉交互与绘制，`opacity: 0` 只去掉绘制。用这条主线回答，无论问哪种方式都能推导出来。
+
+## 十五、选型决策与实战场景
+
+实际开发里选择隐藏方式，可以按需求逐层提问。
+
+第一个问题是有没有被读屏读取的需求。如果内容只给读屏用，比如跳转链接、表单标签、图标按钮的可访问名称，用 sr-only 类；如果内容只是装饰、不需要被读，给装饰元素加 `aria-hidden="true"`，或者直接用 CSS 背景图、伪元素绘制。
+
+第二个问题是有没有动画需求。需要淡入淡出就在 `opacity` 和 `visibility` 之间配合过渡；需要在 DOM 中保留元素但暂时不可见，可以用 `hidden` 属性配合 CSS 的 `display` 覆盖或者用类切换。`display: none` 无法过渡，要做展开折叠动画通常用 `height` 加 `overflow: hidden` 或者使用 `grid-template-rows` 从 `0fr` 到 `1fr` 的技巧。
+
+第三个问题是否还保留交互。如果元素只是视觉透明但仍要接收点击，用 `opacity: 0`；如果完全不要交互，用 `visibility: hidden`、`pointer-events: none` 或 `inert`；如果连同占位也不要，直接 `display: none`。
+
+第四个问题是是否在禁用表单或弹窗背景。打开弹窗时给背景内容加 `inert`，键盘焦点不会跑出弹窗，读屏也不会读到背景，比人为给每个链接加 `tabindex="-1"` 和 `aria-hidden` 更可靠。
+
+```css
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.visually-hidden:focus {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  white-space: normal !important;
+}
+```
+
+这套类可以直接放进项目的公共样式里。所有隐藏方案最终都围绕一个判断：这个元素在渲染树、布局流、无障碍树、交互层这四个层面里，哪些需要保留，哪些需要去掉。想清楚这个，再选对应的属性，就不会出现「隐藏了却还能 Tab 聚焦」或者「读屏读到了装饰文字」的问题。
+
+## 常见坑
+
+- 只回答 `display: none`、`visibility: hidden`、`opacity: 0` 三种，漏掉 `hidden` 属性、移出视口、裁剪和 `aria-hidden` 这些方式。
+- 认为脱离文档流就是从渲染树消失，把绝对定位移出视口当成完全隐藏。
+- 给 `hidden` 属性元素写了自己的 `display: flex` 样式，覆盖了浏览器默认的隐藏规则，却没意识到需要 `[hidden] { display: none !important; }`。
+- 用 `opacity: 0` 隐藏元素后忘了禁止交互，透明区域仍然挡住下面的点击。
+- 以为给子元素设置 `opacity: 1` 能让它从 `opacity: 0` 的父元素里显形，实际上透明度作用于整个元素组。
+- 用 `visibility: hidden` 隐藏交互元素后又给子元素设 `visibility: visible`，结果子元素恢复可见甚至可交互，导致隐藏不彻底。
+- 用负 margin 或 `left: 9999px` 移出视口，把页面横向滚动区域撑大。
+- 只设 `width: 0; height: 0` 没清 padding 和 border，元素依然占位可见。
+- 给可聚焦按钮、链接加 `aria-hidden="true"`，键盘用户聚焦到没有任何可读名称的元素。
+- 以为 `aria-hidden="false"` 可以让祖先 `aria-hidden="true"` 里的子元素恢复被读屏读取。
+- 把 `<input type="hidden">` 和 `hidden` 属性混为一谈。
+- 检查可见性时只看 `offsetParent === null`，忽略 `position: fixed` 也会返回 null 的情况。
+
+## 面试官会问什么
+
+**问：隐藏页面元素有哪些方法？**
+
+答：可以按三大类回答。完全隐藏有 `display: none` 和 HTML5 的 `hidden` 属性，元素从渲染树消失、不占空间、不可交互；视觉上隐藏有 `opacity: 0`、`visibility: hidden`，以及绝对定位移出视口、负 margin 推出视口、宽高设为零配合 `overflow: hidden`、`clip` 和 `clip-path` 裁剪；语义上隐藏是 `aria-hidden="true"`，视觉正常但读屏软件读不到。最常用的是 `display: none`、`visibility: hidden`、`opacity: 0` 三种，其他作为补充体现全面性。
+
+**问：display: none 和 visibility: hidden 有什么区别？**
+
+答：`display: none` 让元素不生成盒模型，从渲染树消失，不占布局空间、不可交互、不可聚焦、读屏不可读、无法执行过渡动画，后代设置可见也无法恢复。`visibility: hidden` 只是让元素不可见，布局空间仍然保留，元素不可点击也不可聚焦，读屏通常跳过它，并且子元素可以通过 `visibility: visible` 单独恢复显示，还能配合 transition 延迟完成淡出后的隐藏切换。
+
+**问：opacity: 0 和 visibility: hidden 有什么区别？**
+
+答：两者视觉上都不可见，但 `opacity: 0` 保留布局空间且元素仍然可以点击、可聚焦，屏幕阅读器通常还能读到；它主导透明度过渡，适合做淡入淡出。`visibility: hidden` 同样保留空间，但元素不响应鼠标事件、不能聚焦、读屏通常跳过；它还能让后代恢复可见。所以只做透明过渡用 `opacity`，需要隐藏交互用 `visibility`，两个经常配合使用。
+
+**问：hidden 属性和 display: none 有什么关系？**
+
+答：`hidden` 是 HTML5 布尔属性，浏览器默认样式表里对它应用 `display: none`，所以默认效果与 `display: none` 一致。区别在于它是语义化声明，表达内容当前不展示；它的默认样式优先级低，如果作者样式给元素设置了 `display: flex` 或 `display: block`，会把隐藏覆盖掉，所以工程里常补一条 `[hidden] { display: none !important; }`。另外现代规范支持 `hidden="until-found"`，允许浏览器页内查找定位到隐藏内容并自动展示。
+
+**问：aria-hidden 能做什么，使用时要注意什么？**
+
+答：`aria-hidden="true"` 把元素及其子树从无障碍树移除，屏幕阅读器不会朗读，但元素在视觉和布局上完全不变，键鼠交互也不受影响。它适合装饰性元素或已经有 `aria-label` 替代文本的图标。使用禁区是不要加在可聚焦、可交互的元素上，否则屏幕阅读器看不到它而键盘还能聚焦到它，会形成明显的无障碍错误。
+
+**问：怎样实现视觉隐藏但读屏可以读取的内容？**
+
+答：使用 sr-only 类，把元素设为绝对定位、宽高 1px、`margin: -1px`、`padding: 0`、`overflow: hidden`、`clip: rect(0 0 0 0)` 与 `clip-path: inset(50%)`、`white-space: nowrap`。这套写法让元素不占视觉空间，但仍在渲染树和无障碍树中，屏幕阅读器可以正常读取，常用于跳转链接和表单标签。需要聚焦时可见的组件，再写一个 `:focus` 样式把裁剪和尺寸还原。
+
+## 总结
+
+隐藏元素这道题的核心，是把「看不见」拆成三个层面来看：渲染树里的存在、布局空间里的占位、无障碍树里的可读性，再加上交互与动画两条补充判断。
+
+完全隐藏对应 `display: none` 与 `hidden` 属性，元素彻底退出渲染与布局；视觉隐藏对应 `opacity: 0`、`visibility: hidden`、移出视口、宽高为零、裁剪等方式，元素仍在渲染树里，区别只在是否占位、能否交互、能否过渡；语义隐藏对应 `aria-hidden="true"`，只对屏幕阅读器生效，不影响视觉与点击，并且不能用在可聚焦元素上。工程里最常用的是三类组合：动画过渡用 `opacity` 加 `visibility`，彻底移除用 `display: none` 或 `hidden`，无障碍场景用 sr-only 与 `aria-hidden`，聚焦隔离用 `inert`。
+
+面试作答时先给三大类，再每类举两三个例子，最后补一句各方式在空间、交互、动画上的差异，就能答得既全面又有层次。
 
 ---
 

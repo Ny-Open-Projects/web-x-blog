@@ -1,1162 +1,746 @@
 ---
 disableNunjucks: true
-title: "let、var、const的区别"
+title: "JavaScript 变量声明详解：var、let、const 与暂时性死区"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "03 JavaScript"]
 ---
 
-# let、var、const的区别
-> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 17 分钟 ｜ **篇目**：1685 / 2037
+# JavaScript 变量声明详解：var、let、const 与暂时性死区
 
-**导语**：高频面试题——**let/var/const 区别**：var 六特点 vs let 四特点 vs const 两差异 + 暂时性死区 + 块级作用域。
+> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 48 分钟
 
-## 本篇路线
+「说说 var、let、const 的区别」是前端面试里最常听说的一道题，但真正答到位的人并不多。多数人能背出「let 有块级作用域、const 不能改」这两句，一被追问变量提升到底提升了什么、为什么 `console.log(j); let j = 10;` 报的不是 `is not defined`，就开始含糊。
 
-- 作用域铺垫
-- var 六特点
-- let 四特点
-- 暂时性死区
-- const 两差异
+这篇把三个关键字放回它们诞生的历史里讲：先看作用域，再逐条拆 var 的六个特点，然后看 let 如何用四条规则纠正旧问题，最后看 const 在 let 之上多出来的两个约束。读完你会有一套可以照着说的答题顺序，也能解释每一种报错背后的真实原因。
 
-## 正文
+## 你将学到
 
-### 一、作用域铺垫
+- ES5 的全局作用域、函数作用域与 ES6 新增的块级作用域分别是什么
+- var 的六个特点，以及变量提升到底提升的是声明还是赋值
+- 为什么全局 var 会成为 window 的属性，而 let 和 const 不会
+- let 的四条规则，以及「不允许重复声明」的具体边界
+- 暂时性死区的准确定义，以及 `let j; console.log(j)` 为什么不报错
+- const 与 let 的两个差异，以及常量对象为什么还能改属性
+- 一道可以直接背的答题模板，覆盖面试官常见的追问方向
 
-ES5 只有**全局作用域**（整个脚本可用）和**函数作用域**（函数内声明函数外访问报 not defined）；ES6 新增**块级作用域**——**一对大括号包裹**（if/for 等）。实测：块内 `var i` 块外可访问；**块内 let i 块外报 not defined**。（作用域与作用域链是另一高频考点，另设专章。）
+## 一、为什么 JavaScript 里会有三种声明方式
 
-### 二、var 六特点
+先回答一个看起来多余的问题：既然 var 能用，为什么还要加 let 和 const？
 
-1. **没有块级作用域**（块内声明块外可用）；
-2. **有全局/函数作用域**——函数内未声明的变量沿作用域链向外找；函数执行完毕内部成员销毁（外部访问 b 报 not defined）；
-3. **不初始化值为 undefined**；
-4. **存在变量提升**——**声明部分提升到当前作用域顶部**（`console.log(a); var a = 10;` 等价于声明在上、打印 undefined、再赋值）；
-5. **全局 var 挂载到 window**（window.i = 10；**let 不挂**，window.j 为 undefined）；
-6. **允许重复声明**（后面的覆盖前面的）。
+这是历史原因。JavaScript 早期只有 var 一种声明方式，使用过程中暴露出一些设计上的问题，比如没有块级作用域、变量提升容易误用、全局声明会污染 window 对象、同一作用域可以重复声明。ES6 引入了 let 和 const，目的就是在不破坏老代码的前提下，提供更安全、更接近其他主流语言的声明方式。
 
-### 三、let 四特点
+所以三者的关系不是三选一，而是「老方案 + 两个改良方案」：
 
-1. **有块级作用域**（大括号内声明块外报 not defined）；
-2. **不存在变量提升**——严格说是提升但不可访问；
-3. **暂时性死区**——见下；
-4. **不允许重复声明**（let 与 let、let 与 var 同名都报 *has already been declared*）。
-
-### 四、暂时性死区
-
-`console.log(j); let j = 10;` 报的不是 not defined，而是 **ReferenceError: Cannot access 'j' before initialization**——变量**已创建但未声明（赋值）前不可访问**，这段区域就是死区。ES6 原文：变量在其词法环境实例化时创建，但可能无法被访问。简单理解：**let 底层也是 var 实现的语法糖，只是强行规定声明之前不许用**。
-
-### 五、const 两差异
-
-const 与 let 几乎一样（块级作用域/无提升/死区/不可重复声明），只差两点：
-
-1. **必须立即初始化**（声明不赋值直接报错）；
-2. **声明的是常量**——再赋值报 **TypeError: Assignment to constant variable**。
-
-答题模板：var 六特点 → let 相反四条 + **暂时性死区**（声明前锁死不可用）→ const 两差异 → 块级作用域 = 大括号包裹的区域。
-
-## 本篇要点
-
-- ES5 两作用域 + ES6 **块级作用域**（大括号）
-- var：无块级域/提升/挂 window/可重复声明
-- let：块级域/无提升/**死区**（Cannot access before initialization）/不可重复
-- const：**必须初始化 + 值不可变**，其余同 let
-- 提升=**声明**上移，赋值不动
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-， 好，本篇的话，下面分析这个面试题里面经常爱问的，关于这个 let、var 和 const 它们三者的这个区别。 ，首先的话，这边有一道这个真题，let、const、var 的区别，然后还顺便问你什么是块级作用域，如何用？ 其实主要就是考察的这三个关键字它的区别知道在的 JS 里面。 声明这个变量，它的这个关键字有三种，哪三种？
-一个是 var，然后 let，const。 ，为什么会有三种？ 之所以有三种，这个其实是由历史原因造成的。 知道最早的，就是最早的时候只有什么？
-最早的时候是不是只有 var？
-然后到了 ES6 之后，然后给提供了什么？
-给提供了 let 和这个 const。 那既然提供了，就是新的。 声明变量的方式，那它一定是为了解决就是旧的，就是这个 var 它的这个声明方式它的一些缺陷，所以才会添加了这两种，好，那接下来就来看一下它们的区别。 那在正式讲区别之前的话，这边首先有个东西要看一下，就是关于作用域。
-什么是作用域？ 在这个 ES6 之前，也就是说 ES5，作用域的话有两种，一种是全局作用域。 一种是函数作用域，但其实还有一种，还有一种叫做依我作用域，但依我的话用的很少。 什么叫全局作用域？
-全局作用域就是，比如说我这边此处写个代码，就 var 一个 i 等于一个一，OK，那我这个 i 就是在我整个这一段 JS 脚本里面啊都可以使用的，就说它是在全局作用域里面。
-然后还有一个是什么？
-还有一个是这个。 函数作用域，函数作用域，比如说我这边写一个 function function test，var 一个这个 j 等于个二，那么我的这个 j 的话，这个 j j 的这个变量的话，它能生效的地方就只有什么？ 就只有在这个函数里面。 一旦出了这个函数，你是不是就不能使用这个 j 了？
-比如说这边来 log 一下 log 这个 j ，然后这样这边下面分析。 ，刷新，重新到这边来，重新刷新。 看到没有？ 说 J is not defined，为什么？
-因为这边，因为这边的话，这个 J 是在这个函数里面声明的。 那在这个函数里面声明的话，它就只能在这个函数里面用，它的作用域就在这个函数里面。 说最早的话，在这个。 e s五里面就只有全局作用域、函数作用域啊到了e s六就新增了什么？
-新增了块作用域。 什么叫做块作用域？ 块作用域就是由一对大括号来进行这个包裹，包括你的这个if if语句是不是有这个大括号？ 包括这个for，for是不是也是有大括号？
-它就新增了块作用域。 什么意思？ 演示。 就比如说这边儿，比如以前，我这边写一个这个大括号，然后我 y 一个 i 等于一个一，好，然后以前是不存在快作用域的。
-这个的话在其他语言都是有的，比如什么 C 语言、啊 Java 呀这些都是有的。 比如我这边 console 点 log i，好，下面分析，刷新，你看是不是能够访问得到？ 能够访问到。
-然后，它那个 ES6出现之后，然后现在
-比如这边用这个 let 来声明这个变量的话，它这边的话就存在了这个快作用域。 比如这边重新刷新，你看，然后把这个，好，把这些关了哈这边刷新，你看这边是不是 I is not defined？ I is not defined，为什么？ 究其原因就是这里它有快作用域。
-你这边这个 i 是使用这个 late 声明的。 late 声明的话，它就只它起作用就只在什么？ 只在这对大括号里面？ ，就只在这个大括号里面啊这是关于这个作用域。
-但作用域的话，其实不止这点内容。 作用域的话，关于这个作用域更多的内容，专门有个章节叫做作用域和作用域链，你可以去把那一小节。 看一下，专门有这么一个章节。 这个作用域和作用域链也是特别爱考的一个知识点，然后接下来的话，就来看三种关键字。
-那首先最早的话，也是最熟悉的，使用什么？ 使用这个“哇”“哇”关键字。 这个关键字的话，首先第一个就是没有会计作用域的概念。 这个刚才是不是已经演示了？
-这个的话就是刚才演示的这个例子，这个就不说了然后接下第二个，有全局作用域和函数作用域的概念。 比如你看我这边在全局声明了一个十，那既然我这边是不是有个函数？ 函数我在函数里面声明了一个二十。 那既然我访问这个 a，a 的话，在我这个函数里面有没有？
-在这个函数里面有没有？ 是不是没有声明 a？ 没有声明 a 的话，它就会顺到什么？ 顺着它的作用域链一层去找，那就要把这个全局作用域的 a。
-找到，所以最终输出十，然后就这个 b b 的话，在我的这个作用域里面是不是有？ 所以打印出二十。
-然后接下来，整个这个函数执行完毕之后，我这边的话，在全局作用域里面 console 点 log b，那这个时候它能不能找到这个 b？
-能不能？ 是不能。 当整个这个函数执行完毕之后，它里面的所有东西是不是就会被销毁掉？ ，那销毁掉之后，然后接下来的话，你这边再去打印这个 B，它是找不到的。
-这边可以来试一下，拿到这边来，格式化一下这边刷新，看到没有？ 说 B is not defined，和我那边的结果是一样的然后第三个不初始化的话，值它就默认为这个 undefined。 ，比如这边挖了一个 a，那既然你这个时候你没有给它初始化值，你直接去使用，那么这个时候它的值就为什么？ 这个时候它的值就为 undefined，就为 undefined，这个知识点应该都是知道的啊下一个，下一个的话是存在这个变量提升。
-什么叫做变量提升？ 所谓变量提升，它指的是什么？ 是把声明提升？ 比如举个例子，这边来举个例子。
-比如说我这边 log log 这个 a ，我现在直接打印输出这个 a，那么你这个时候肯定是会报错的。 我这边刷新，说 a is not defined那我这边的话，我把这个代码稍微改一下。 我这边的话，然后把这个 y 这个 a 写到下面，我把这个写到下面。 那这个时候的话，它还会不会报错？
-这个时候它就不会报错了。 那不会报错，然后接下来它这里它输出多少？ ，有的可能会觉得，那他就输出十，因为你这边给了十，但其实不一样，就不是他这边会输出一个 undefined，看到没有？ 为什么？
-因为它这边的话存在一个变量提升的现象，这里存在一个变量提升的现象。 什么叫做变量提升？ 所谓变量提升，就是将。 这个变量的声明部分，声明部分提升到当前作用，注意，是当前作用域的最顶分，看到没有？
-所以说上面的代码，上面的代码就等价于等价于等价于什么？ 等价于你这样子在写，挖了一个a。
-## 首先，你var了一个a，就是声明？
-把声明提升到当前作用域的最上面。
-然后接下来你这边的话，console点log这个a，然后接下来最后才是给a这个赋值
-看到没有？ 就上面这两行代码其实等价于这三行代码，它会把声明部分，这个是不是称之为变量的声明？ ，把声明部分提升到当前作用域的最顶端。 看到没有？
-它这边就是这个样子的，搁说话去。 OK，好，然后这边哈存在这个变量声明，包括这里，包括这里，这里是不是有一个这个函数？ 有一个函数，那接下来你这边的话直接console，这边的话，他会把这个是不是提升到上面？ 会把这个声明提升到上面，所以这边打印这个a。
-也是 undefined ，这里的 a 和这里的 a 不会冲突，因为这边是不是又是另外一个函数作用域了？ ，好，下一个全局作用域用 var 声明的变量会挂载到这个 window 对象这个下面，这个的话也是 var 的一个特点。 比如说这边，来举个例子，比如这边 var 一个 i 等于个十。 那你这边的话，你可以直接什么？
-你可以直接打印 window 点 i，那你会发就是会发现这边打印出来就是多少？ 这边刷新，是不是就是十？ 那说明什么？ 说明这边用 var 声明的变量，它是不是成为了这个 window 对象的一个属性？
-但是 let 就不会。 你注意，比如说我这边我再来一个 let 一个 j 等于个二十，好，然后接下来这边的话，我访问这个 j然后像这边刷新，你看这边？ 返回的是 undefined？ 为什么？
-因为你这边访访问了它没有的属性，它倒不会报错。 你访问了它没有的属性，它就会给你报一个 undefined，这是这个下一个就是在同一作用域中允许什么？ 允许重复声明。 比如下面分析这里，比如 var 了一个 a 等于十，然后像我这边的话又 var 了一个 a 等于二十。
-那这是不是就是典型的重复声明？ 你看我这边声明了两个 a，那它会不会报错？ 它不会报错，它就是你后面的这个声明会把前面的声明把它覆盖掉，所以最终的话它打印出来的是二十，打印出来是二十。
-然后像这边也是一样的，这边我是不在这个呃函数作用域里面声明了两个 b，声明了两个 b 之后，然后像后面的就会把前面的就给覆盖掉
-但 late 就不行。 比如这边，来试一下。 ，这个，这个是重复声明，重复声明。 这个是就是 var 声明的变量会成为 window 对象的一个属性。
-那接下来这边下面分析重复声明，比如 y 一个 i 等于个十，复制一份儿，然后接下来这个等于个二十，好，然后接下来这边来打印一下，好，这边刷新，这没问题？ 完全没问题。 但你如果用这个 let 就不行，比如说这边， let 一个 j 等于个十，然后接下来再来 j 等于二十，我都不需要打印的，我现在就这样子写声明两个 j。 它这边就会报错，看到没有？
-这个标志符接 has already been declared，是不是已经声明了？ 已经声明了啊这是这个关于 var 啊 var 的特点，基本上就这一些，就总结完了那既然这边，下面分析这个 let，let 关键字说了，let 的话是 ES6 新推出的。 那既然它是新推出的，它肯定是要解决这个 var。 它所存在的一些问题？
-那首先第一个就是通过let，包括const也是，然后它就是什么？ 它就有块级作用域的概念。 就你这边有这个大括号之后，它这边就会形成一个块级作用域。 那你在这个块级作用域以外，你访问这个，比如这边声明的这个变量a，它是访问不到的。
-它这边会报什么？ 会报这个a is not defined，看到没有？ ，这个刚才是不是也示例了？ 第二个，第二个就是不存在这个变量提升，比如这里，比如这里，下面分析。
-let 声明的变量不存在这个变量提升，其实严格的来讲，这边完整的是叫做什么？ 这变量声明提升？ 它提升的是这个变量的声明这边来试一下，比如这边的话，log。 log一个这个j，好，然后接下来在干嘛？
-我干这边再j等于个十那这边下面分析，刷新，是不是这边的话是不是无法访问j，在什么？ 在它初始化之前，看到没有？ 它你注意，它这边报的是一个引用错误，这个错误，reference error，不能引不能这个就是访问这个j，在它这个初始化之前，看到没有？ 报的是这个错。
-它不是说这个接没有定义，你注意，注意，这个细小的区别。 之前是报的是这个接 is not defined，是没有定义？ 但是这边的话，它不是说接没定义，它定义还是定义了。 但是，就是你还没有进行初始化，你没有进行初始化之前，你是不能够访问的，这点儿一定要注意，这点儿一定要注意为什么？
-其实就引出下一个知识点，叫做暂时性死区。 ，下面分析什么叫做暂时性死区。 ，这边举了一些例子，比如我这边的话是先打印这个 a，然后接下来这边才声明变量这个 a，这报的就是刚才那个错误？ ，包括这边，这边都是啊一样的例子。
-为什么？ 之所以会这样，就是存在一个叫做暂时性死区。 什么叫做暂时性死区下面分析这个 ES6中对这个暂时性死区的这个解释。 The variables are created when their这个containing这个什么lexical environment啊is instated, but may not be这个accessed.就是它这边的话，你看在它的词法环境里面，它已经被建立了，但是，它还不能被什么，是不能被访问？
-May not be accessed。 它这边，这边直接看简单理解。 简单理解就是什么？ 简单理解就是。
-你在这个代码块内，你在这个使用这个 let const 命令声明变量之前，该变量都是不可使用的。 其实应该是说是赋值之前，赋值之前，就是我这边的话是没有进行初始化？ 就是你在对这个值进行初始化之前，你都是不能使用的。 ，不，就是声明之前。
-不是初始化之前，是声明之前，因为你这边的话，比如说我这样子，比如说我这边我 let 一个 j ，然后接下来后面才进行初始化，这样子是可以的？ 我这边的话没有进行初始化，但我这边使用可不可以？ 可以的，它打印出什么？ 它打印出这个 undefined？
-那就是这个声明之前，对的，就是你这边的话，在使用这个命令声明变量之前，该变量都是不可用的，在这个语法上。 称之为暂时性死区，其实这个也很好理解？ 你深度还没声明变量，你怎么能去使用它？ 虽然它最后它最终它的这个 net，它最后的话其实也是通过这个 var 来创建，它其实也是一个语法糖，最终还是通过这个 var，这个不可避免？
-就是你的这个，就是你这样子，你比如说这边儿，这边儿。 你这个样子，这个样子，其实最终这个 let 的话，它其实还是通过什么？ 还是通过这个 var 来创建的。 但创建的话，然后以前的话是不是就是？
-你可以直接使用。 那它现在就强行给你规定不行？ 你在这个声明之前，你就是不能用，就这么简单。 但是，你这个变量存不存在？
-其实已经存在了。 所以说它报的错都不是那个 is not defined，而是什么？ 你无法访问？ 刚才反复强调的，报的错是这个 cannot。
-Access，你无法访问，而不是像以前的话没有的话是直接报的是 is not defined然后接下来的话，第四个，第四个就是不允许重复声明。 比如你无论是就是使用 let 也好，还是 var 也好，你这边的话，只要比如说你 var 声明了一个 a，但是你这边 let 也有 a，它会认为是重复声明。 包括这边也是，这边也是，看到没有？
-然后两个 let 就更不用说了，反正只要就是
-你用 let 声明的话，它不允许你和其他变量这个是重复的，就这么简单。 但是如果两个是 var 的话是不可以？ ，这是关于这个 let 它的特点然后接下来的话，这个 const const 的话，基本上大致和这个 let 很相似。 它和这个 let 的话，然后有几个区别。
-## 首先第一个就是 const 的话，它是必须立即初始化啊
-比如你不能这样子写。 看到没有？ 你 const const 一个这个 a 这个变量，然后像我不给它初始化，不给它初始值，这个是不行的。 const 它要求你，你声明的时候就必须初始化，不然它就会报这个错啊第二个就是什么？
-const 它声明的是常量。 什么叫做常量？ 常量就是不可改变的。 比如你看这边 const 一个这个 a 等于十，然后接下来那这个 a 它就永远等于十。
-你不能再对它进行改变了，比如我这边再对它进行赋值，它这边就会报错，看到没有？ Type error，它是一个这个类型错误。 Assignment to this constant variable就不能给这个常量进行赋值，看到没有？ 这是这个 const。
-其他的话，然后 const 的特点就和 let 是一样的，包括它就是不允许重复声明，然后有这个块级作用域，这些都是相同的啊然后最后总结了一下特点，这边是这个 var 关键字的特点，没有会计作用域，然后有全局作用域、函数作用域，不初始化默认值为 undefined 。 其实 let let 不初始化是不是也是 undefined？
-然后 const 是必须要初始化，然后存在变量提升，然后全局作用域这个 var 的声明会挂在 window 对象上面，然后允许
-重复声明，然后 late late 基本上就和它是不是相反的？
-然后你回答的时候，你要把这个回答上
-暂时性死区，什么叫暂时性死区？ 就是你在声明变量之前不允许用这个变量，它会把它锁死，称之为一个暂时性死区。 ，然后其他的就和上面的是反的，比如上面允许重复声明，它这边就不允许。
-然后，这条没有，OK，好，然后接下来的话，这边 const const 的话，然后和 late 特性基本上是一样，然后就两个差别，一个是你必须立即初始化，另外一个就是常量的值是不变的啊下面的话关于这个真题的这个解答，其实就是上面的这个总结了？
-你把这个上面的总结，你把它答出来。 ，然后什么是会计作用域？ 会计作用域是不是就是使用这个大括号？ 包括这个 if 语句和 for 循环这个大括号，是不是也是属于会计作用域啊其他的话就没什么了啊本篇就先到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/22. 深浅拷贝/深浅拷贝.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-
-<body>
-    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script>
-        //  浅拷贝
-        // 1. 直接赋值
-        //    var stu = {
-        //        name : "xiejie"
-        //    }
-        //    var stu2 = stu;
-        //    stu2.name = "zhangsan";
-        //    console.log(stu.name);
-
-        // 2. Object.assign 方法
-        // Object.assign 方法的基本使用
-        // var obj = Object.assign({name:"xiejie", age : 20},{age : 18, gender : "female"},{gender: "male"})
-        // console.log(obj);
-
-        // 使用 Object.assign 方法实现对象的拷贝
-        // var stu = {
-        //     name : "xiejie",
-        //     age : 18
-        // }
-        // var stu2 = Object.assign({}, stu);
-        // console.log(stu2);
-
-        // 使用 Object.assign 方法是一个浅拷贝
-        // const stu = {
-        //     name: 'xiejie',
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1,
-        //         score: 100
-        //     }
-        // }
-        // var stu2 = Object.assign({}, stu);
-        // stu2.name = "zhangsan";
-        // stu2.stuInfo.No = 2;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 3. ES6 的扩展运算符
-        // var arr = [1, 2, 3];
-        // var arr2 = [3, 4, 5 ,6, ...arr];
-        // console.log(arr2);
-
-        // 使用扩展运算符也可以实现对象的拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18
-        // }
-        // var stu2 = { ...stu };
-        // stu2.name = "zhangsan";
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 但是使用扩展运算符实际上也是浅拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo : {
-        //         No : 1
-        //     }
-        // }
-        // var stu2 = { ...stu };
-        // stu2.name = "zhangsan";
-        // stu2.stuInfo.No = 2;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 4. 使用数组的 slice 和 concat 方法来快速的复制一份数组
-        // var arr = [1,2,3];
-        // var arr2 = arr.slice();
-        // var arr3 = arr.concat();
-        // arr2[0] = 100;
-        // arr3[0] = 1000;
-        // console.log(arr);
-        // console.log(arr2);
-        // console.log(arr3);
-
-        // 但是这两个方法也是浅拷贝
-        // var arr = [1,2,3,{name : "xiejie",age : 18}];
-        // var arr2 = arr.slice();
-        // var arr3 = arr.concat();
-        // arr2[3].name = "zhangsan";
-        // arr3[3].age = 28;
-        // console.log(arr);
-        // console.log(arr2);
-        // console.log(arr3);
-
-        // 5. jQuery 中有一个叫做 $.extend 的方法，可以实现深浅拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     }
-        // }
-        // var cloneObj = {};
-        // 该方法接收 3 个参数：1. 布尔值（true 代表深拷贝，false 代表浅拷贝，不传默认就是浅拷贝）
-        // 2. 目标对象
-        // 3. 被拷贝的对象
-        // $.extend(cloneObj, stu);
-        // cloneObj.stuInfo.No = 100;
-        // console.log(stu);
-        // console.log(cloneObj);
-
-
-        // 深拷贝
-
-
-        // 1. JSON.parse(JSON.stringify)
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     }
-        // }
-        // var stu2 = JSON.parse(JSON.stringify(stu));
-        // stu.stuInfo.No = 1000;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 但是这种方式有缺陷，JSON.parse 本意上是用来处理 JSON 数据的
-        // JSON 数据是不允许有函数的
-
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     },
-        //     sayHello(){
-        //         console.log("Hello");
-        //     }
-        // }
-        // var stu2 = JSON.parse(JSON.stringify(stu));
-        // stu.stuInfo.No = 1000;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 2. 使用 jQuery 中的 $extend 来拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     },
-        //     sayHello() {
-        //         console.log("Hello");
-        //     }
-        // }
-        // var cloneObj = {};
-        // 该方法接收 3 个参数：1. 布尔值（true 代表深拷贝，false 代表浅拷贝，不传默认就是浅拷贝）
-        // 2. 目标对象
-        // 3. 被拷贝的对象
-        // $.extend(true, cloneObj, stu);
-        // cloneObj.stuInfo.No = 100;
-        // console.log(stu);
-        // console.log(cloneObj);
-
-        // 3. 如果是使用原生 js，那么要实现对象的深拷贝就只有老老实实的写递归了
-
-        var stu = {
-            name: "xiejie",
-            age: 18,
-            stuInfo: {
-                No: 1
-            },
-            sayHello() {
-                console.log("Hello");
-            }
-        }
-
-        /*
-         * target : 要克隆的对象
-         * [{},{}....]
-         */
-        function deepClone(target) {
-            var result; // 最终克隆的新的对象
-            if (typeof target === "object") {
-                // 如果进入到 if，那么就需要各种判断
-                if (Array.isArray(target)) {
-                    result = [];
-                    for (var i in target) {
-                        result.push(deepClone(target[i]));
-                    }
-                } else if (target === null) {
-                    result = null;
-                } else if (target.constructor === RegExp || target.constructor === Date) {
-                    result = target;
-                } else {
-                    // 进入此分支，说明是一个对象
-                    result = {};
-                    for (var i in target) {
-                        result[i] = deepClone(target[i]);
-                    }
-                }
-            } else {
-                // 进入此分支，说明当前的 target 是诸如 number、boolean、string 之类的类型
-                result = target;
-            }
-            return result;
-        }
-
-
-        var stu2 = deepClone(stu);
-        stu2.stuInfo.No = 1000;
-        console.log(stu);
-        console.log(stu2);
-
-
-        var arr = [1, 2, 3, { name: "xiejie", age: 18 }];
-        var arr2 = deepClone(arr);
-        arr2[3].name = "zhangsan";
-        console.log(arr);
-        console.log(arr2);
-    </script>
-</body>
-
-</html>
+```text
+var    早期唯一选择，规则宽松，遗留问题多
+let    ES6 新增，补上块级作用域、死区、禁止重复声明
+const  ES6 新增，在 let 的基础上要求初始化且不允许重新赋值
 ```
 
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/21. WeakSet和WeakMap/WeakSet 和 WeakMap.js`**
+面试时能把这层历史背景带一句，比直接背差异清单更像真的理解过。
 
-```javascript
-// 创建普通对象，添加属性
-// var obj = {}; // ===>  new Object();
-// obj.name = "zhangsan";
+还有一层背景值得补上：新关键字并没有废除 var。今天的老项目里依然有大量 var，标准库和一些旧依赖也还在用它，所以必须保持向后兼容。ES6 的选择是「加新的，不改旧的」，让新代码可以用更严格的规则，老代码继续按原来的方式跑。这也是为什么同一份脚本里三种声明可以并存，而且各自遵守自己的规则。
 
-// var m = new Map();
-// console.log(m);
-// 添加键
-// m.set("name", "xiejie");
-// console.log(m);
-// m.set("name","zhangsan");
-// console.log(m);
+理解了这个设计取向，就能回答一个常见的追问：为什么不直接把 var 的行为改掉？答案是改了会破坏海量存量代码，代价远大于收益。语言演进里这种「修不了旧账，就加新选项」的思路非常常见。
 
-// 通过一个二维数组，可以快速的初始化一个 map
-// var arr = [
-//     [true,"zhangsan"],
-//     [1,18],
-//     [function(){},"male"],
-// ];
-// var m2 = new Map(arr);
-// console.log(m2);
-// console.log(m2.size);
-// console.log(m2.get('name'));
+## 二、作用域是理解差异的前提
 
-// 使用 has 方法查询某个键是否存在
-// console.log(m.has("name"));
+在讲三个关键字之前，必须先把作用域说清楚。否则「let 有块级作用域」这句话只是一句空话。
 
-// var obj = {
-//     name : "zhangsan",
-//     age : 18,
-//     gender : "male"
-// }
+ES5 中有两种主要作用域：
 
-// for(var i in obj){
-//     console.log(obj[i]);
-// }
+1. **全局作用域**：在脚本最外层声明的变量，整段脚本都能访问。
+2. **函数作用域**：在函数内部声明的变量，只有这个函数内部能访问，函数执行结束后这些变量随之销毁。
 
-// console.log(m2);
-// for(var i of m2){
-//     console.log(i);
-// }
+此外还存在 eval 作用域，但日常开发很少直接用，面试里也不作为重点。
 
+ES6 新增了第三种：
 
-// var wm = new WeakMap();
-// wm.set({"name":"xiejie"},2);
-// // console.log(wm);
-// wm.forEach((item)=>{
-//     console.log(item);
-// })
+3. **块级作用域**：由一对大括号包起来的区域就是块级作用域，if、for、while 的大括号都会形成块。
 
-// const map = new Map();
-// map.set('name', 'john');
-// map.set('phone', 'iPhone');
-// map.forEach(item=>{
-//     console.log(item);
-// })
-// // john
-// // iPhone
+注意「大括号」不等于「块级作用域」，关键看用的是什么声明关键字。同样一对大括号，里面用 var 声明的变量在块外依然能访问，用 let 声明的变量在块外就访问不到。
 
-
-// set 基本用法
-// var s = new Set();
-// console.log(s);
-// s.add(123);
-// console.log(s);
-
-// set 不允许添加相同的值
-
-// s.add(123);
-// console.log(s);
-
-// var arr = [1,2,3,4,5,6,7];
-// var s = new Set(arr);
-// console.log(s);
-
-// 利用 set 快速来为数组去重
-// var arr = [1,2,2,4,3,3,5,2,1,4,5,2,6]
-// arr = [...new Set(arr)];
-
-// var arr = [1,2,3,4,5,6,7];
-// var s = new Set(arr);
-// console.log(s.delete(1));
-// console.log(s);
-// s.clear();
-// console.log(s);
-
-// 并集
-// var arr1 = [1, 2, 3]
-// var arr2 = [2, 3, 4]
-// var newArr = [...new Set([...arr1, ...arr2])]
-// console.log(newArr);
-
-// 交集
-var arr1 = [1, 2, 3]
-var arr2 = [2, 3, 4]
-var set1 = new Set(arr1)
-var set2 = new Set(arr2)
-var newArr = []
-set1.forEach(item => {
-    set2.has(item) ? newArr.push(item) : ''
-})
-console.log(newArr)
+```text
+{
+  var blockVar = 1;
+  let blockLet = 2;
+}
+console.log(blockVar);  // 1，var 没有块级作用域
+console.log(blockLet);  // ReferenceError，let 被限制在块内
 ```
 
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/01. let、var、const的区别/let、var、const的区别.html`**
+上面这段故意放在 text 围栏里，因为最后一行会直接抛错，不是能顺利跑完的示例。把它拆成两个函数分别跑，就能看清区别。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-
-<body>
-    <script>
-        // console.log(a);
-        // var a = 10;
-        // 这里存在一个变量提升的现象
-        // 所谓变量提升，就是将变量的声明部分提升到当前作用域的最顶端
-        // 上面的代码就等价于：
-        //    var a;
-        //    console.log(a);
-        //    a = 10;
-
-        // var 声明的变量会成为 window 对象的一个属性
-        // var i = 10;
-        // let j = 20;
-        // console.log(window.i);
-        // console.log(window.j);
-
-        // 重复声明
-        // var i = 10;
-        // var i = 20;
-        // console.log(20);
-        // let j = 10;
-        // let j = 20;
-
-        // let 声明的变量不存在变量（声明）提升
-        console.log(j);
-        let j = 10;
-    </script>
-</body>
-
-</html>
-```
-
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/17. Class和普通构造器的区别/class 和构造函数区别.js`**
-
-```javascript
-// // 电脑类
-// // 通过 ES6 的 class 语法来创建一个类
-// class Computer1{
-//     // 构造器
-//     constructor(name, price){
-//         // 实例属性
-//         this.name = name;
-//         this.price = price;
-//     }
-//     // 实例方法
-//     showPrice(){
-//         console.log(`这台${this.name}电脑的价格为${this.price}元。`);
-//     }
-//     // 静态方法
-//     static staticFunc(){
-//         console.log("这是 Computer1 类的静态方法");
-//     }
-// }
-// // var apple = new Computer("苹果", 15000);
-// // console.log(apple.name); // 苹果
-// // console.log(apple.price); // 15000
-// // apple.showPrice();
-// // Computer.staticFunc();
-
-
-// // 使用 ES5 的构造函数的方法来创建
-// function Computer2(name, price){
-//     this.name = name;
-//     this.price = price;
-// }
-// Computer2.prototype.showPrice = function(){
-//     console.log(`这台${this.name}电脑的价格为${this.price}元。`);
-// }
-// Computer2.staticFunc = function(){
-//     console.log("这是 Computer2 类的静态方法");
-// }
-
-
-
-// var apple = new Computer1("苹果", 15000);
-// // new apple.showPrice()
-
-// var huawei = new Computer2("华为", 12000);
-// console.log(new huawei.showPrice());
-
-
-"use strict";
-// 核对 class 类的调用方法，如果是以普通函数的形式调用的，就会抛出错误
-function _classCallCheck(instance, Constructor) {
-    if (!(instance instanceof Constructor)) {
-        throw new TypeError("Cannot call a class as a function");
-    }
+```js
+function readVarInBlock() {
+  {
+    var blockVar = 1;
+  }
+  return blockVar;
 }
 
-// 对原型和静态方法做特殊处理，设置其特性
-function _defineProperties(target, props) {
+function readLetInBlock() {
+  {
+    let blockLet = 2;
+  }
+  return blockLet;
+}
+```
 
-    // console.log("target:::",target);
-    // console.log("props:::",props);
-    // target::: {}
-    // props::: [ { key: 'showSth', value: [Function: showSth] } ]
-    // target::: [Function: Computer]
-    // props::: [ { key: 'comStruct', value: [Function: comStruct] } ]
+readVarInBlock 返回 1，readLetInBlock 在 return 那一行抛 ReferenceError。两个函数里的大括号完全一样，差别只来自声明关键字。
 
-    // 遍历原型方法和静态方法
-    for (var i = 0; i < props.length; i++) {
-        var descriptor = props[i];
-        descriptor.enumerable = descriptor.enumerable || false;
-        descriptor.configurable = true;
-        if ("value" in descriptor)
-            descriptor.writable = true;
-        Object.defineProperty(target, descriptor.key, descriptor);
-    }
+## 三、var 的第一个特点：没有块级作用域
+
+var 声明的变量不认大括号，只认全局和函数这两层。这是它最常被吐槽的一点，也是后续所有问题的源头。
+
+看一段反例。下面代码里变量写在大括号内，但函数末尾照样能读到它：
+
+```js
+function collectVarFromBlock() {
+  {
+    var countFromVar = 10;
+  }
+  return countFromVar;
 }
 
-// 调用前面的函数，对原型方法和静态方法进行特性设置
-function _createClass(Constructor, protoProps, staticProps) {
+console.log(collectVarFromBlock());
+```
 
-    console.log("Constructor:::",Constructor);
-    console.log("protoProps:::",protoProps);
-    console.log("staticProps:::",staticProps);
-    // Constructor::: [Function: Computer]
-    // protoProps::: [ { key: 'showSth', value: [Function: showSth] } ]
-    // staticProps::: [ { key: 'comStruct', value: [Function: comStruct] } ]
+输出 10。因为 var 声明被归到函数作用域，块的大括号对它没有约束力。
 
-    if (protoProps)
-        _defineProperties(Constructor.prototype, protoProps);
-    if (staticProps)
-        _defineProperties(Constructor, staticProps);
-    return Constructor;
+换成 let，同样的结构就变成正例，变量被严格限制在大括号里：
+
+```js
+function collectLetFromBlock() {
+  {
+    let countFromLet = 10;
+  }
+  return countFromLet;
 }
 
-var Computer = /*#__PURE__*/function () {
-    // 构造器
-    function Computer(name, price) {
-        // 1. 核对你是如何进行调用的
-        _classCallCheck(this, Computer);
-
-        this.name = name;
-        this.price = price;
-    } 
-
-
-    _createClass(Computer, [{
-        key: "showSth",
-        value: function showSth() {
-            console.log("\u8FD9\u662F\u4E00\u53F0".concat(this.name, "\u7535\u8111"));
-        } // 原型方法
-
-    }], [{
-        key: "comStruct",
-        value: function comStruct() {
-            console.log("电脑由显示器，主机，键鼠组成");
-        } // 静态方法
-    }]);
-
-    return Computer;
-}();
-
-
-var apple = new Computer("苹果",15000);
+collectLetFromBlock();
 ```
 
-**`资料-保存自资料资料.pdf/js收官所需资料/3-JavaScript运动/code/index.html`**（共 251 行，截取前 250 行）
+这次函数执行到 return 时抛 ReferenceError，提示 countFromLet is not defined。
 
-```vue
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <style>
-        /* div {
-            width: 100px;
-            height: 100px;
-            background: orange;
-            position: absolute;
-            left: 500px;
-            top: 0px;
-        }
-        button {
-            margin-top: 150px;
-        }
-        span {
-            position: absolute;
-            left: 300px;
-            top: 0px;
-            width: 1px;
-            height: 100px;
-            background: black;
-        } */
-        /* .wrapper {
-            width: 400px;
-            height: 80px;
-            background: orange;
-            position: absolute;
-            left: -400px;
-            top: 200px;
-        }
-        .wrapper span {
-            width: 50px;
-            height: 80px;
-            background: red;
-            position: absolute;
-            right: -50px;
-            top: 0px;
-        } */
+这个差异在条件分支和循环里尤其明显。用 var 声明的循环变量，在循环结束后依然留在函数作用域里；用 let 声明的循环变量，每一轮迭代都有自己的那份绑定。
 
+## 四、var 的第二个特点：全局作用域与函数作用域
 
-        div {
-            position: absolute;
-            left: 0px;
-            width: 100px;
-            height: 100px;
-            background: red;
-            opacity: 1;
-        }
-        #topDiv {
-            top: 200px;
-        }
-        #bottomDiv {
-            top: 400px;
-        }
-    </style>
-</head>
-<body>
-    <!-- <div></div>
-    <span></span>
-    <button id='btn'>run</button> -->
+var 认的两层作用域，具体表现是这样的：在函数内部访问一个变量时，先在这个函数里找；找不到就顺着作用域链往外找，直到全局作用域；全局也没有，才报 not defined。
 
+```js
+var outerScore = 10;
 
-    <!-- <div class="wrapper">
-        <span></span>
-    </div> -->
-<!-- 
-    <div id='demo'></div> -->
+function readScore() {
+  var innerScore = 20;
+  return { fromOuter: outerScore, fromInner: innerScore };
+}
 
-    <!-- <div></div>
-    <div></div>
-    <div></div>
-    <div></div> -->
-
-    <div id='topDiv'></div>
-    <div id="bottomDiv"></div>
-    <script>
-        // js div
-        // width -> 100 400   height 100 400   left 0 200  top 200 300 opacity 1 0.5
-        // {width: 400, height: 400, left: 200, top: 300, opacity: 50}
-
-        var oTopDiv = document.getElementById('topDiv');
-        var oBottomDiv = document.getElementById('bottomDiv');
-        oTopDiv.onclick = function () {
-            startMove(this, {width: 400, height: 400, left: 200, top: 300, opacity: 50}, function () {
-                startMove(oBottomDiv, {width: 400, height: 400, left: 200, top: 300, opacity: 50}, function () {
-                    alert('over');
-                })
-            })
-        }
-        function getStyle (dom, attr) {
-            if (window.getComputedStyle) {
-                return window.getComputedStyle(dom, null)[attr];
-            }else {
-                return dom.currentStyle[attr];
-            }
-        }
-
-        function startMove (dom, attrObj, callback) {
-            clearInterval(dom.timer);
-            var iSpeed = null, iCur = null;
-            dom.timer = setInterval(function () {
-                var bStop = true;
-                for (var attr in attrObj) {
-                    // 'width' 'height' 
-                    if (attr == 'opacity') {
-                        iCur = parseFloat( getStyle(dom, attr) ) * 100;
-                    }else {
-                        iCur = parseInt( getStyle(dom, attr) );
-                    }
-                    iSpeed = (attrObj[attr] - iCur) / 7;
-                    iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-                    if (attr == 'opacity') {
-                       dom.style.opacity = (iCur + iSpeed) / 100; 
-                    }else {
-                       dom.style[attr] = iCur + iSpeed + 'px';
-                    }
-                    if (iCur != attrObj[attr]) {
-                        bStop = false;
-                    }
-                }
-                if (bStop) {
-                    clearInterval(dom.timer);
-                    typeof callback == 'function' && callback();
-                }
-            }, 30);
-        }
-
-        // var timer = null;
-        // var oDivArray = document.getElementsByTagName('div');
-
-        // oDivArray[0].onclick = function () {
-        //     startMove(this, 'width', 400);
-        // }
-
-        // oDivArray[1].onclick = function () {
-        //     startMove(this, 'height', 400);
-        // }
-        // oDivArray[2].onclick = function () {
-        //     startMove(this, 'borderWidth', 20);
-        // }
-
-        // oDivArray[3].onclick = function () {
-        //     startMove(this, 'opacity', 50);
-        // }
-
-
-
-        // function startMove (dom, attr, target) {
-        //     clearInterval(dom.timer);
-        //     var iSpeed = null, iCur = null;
-        //     dom.timer = setInterval(function () {
-        //         if (attr == 'opacity') {
-        //             iCur = parseFloat( getStyle(dom, attr) ) * 100;
-        //         }else {
-        //             iCur = parseInt( getStyle(dom, attr) );
-        //         }
-        //         iSpeed = (target - iCur) / 7;
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(dom.timer);
-        //         }
-        //         if (attr == 'opacity') {
-        //             dom.style.opacity = ( iCur + iSpeed ) / 100;
-        //         }else {
-        //             dom.style[attr] = iCur + iSpeed + 'px';
-        //         }   
-        //     }, 30)
-        // }
-
-
-        // for (var i = 0; i < oDivArray.length; i++) {
-        //     oDivArray[i].onmouseenter = function () {
-        //         startMove(this, 400);
-        //     }
-        //     oDivArray[i].onmouseleave = function () {
-        //         startMove(this, 100);
-        //     }
-        // }
-        // var oDiv = document.getElementById('demo');
-        // var oDiv = document.getElementsByClassName('wrapper')[0];
-        // oDiv.onmouseenter = function () {
-        //     startMove(this, 0);
-        // }
-        // oDiv.onmouseleave = function () {
-        //     startMove(this, -400);
-        // }
-
-        // oDiv.onclick = function () {
-        //     startMove(this, 50);
-        // }
-
-
-
-        //  function startMove (dom, target) {
-        //     clearInterval(dom.timer);
-        //     var iSpeed = null, iCur = null;
-        //     dom.timer = setInterval(function () {
-        //         iCur = parseInt( getStyle(dom, 'width') );
-        //         iSpeed = ( target - iCur ) / 7;
-        //         // .... 
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(dom.timer);
-        //         }else {
-        //             dom.style.width = iCur + iSpeed + 'px';
-        //         }
-        //     }, 30);
-        // }       
-
-
-
-
-
-        // function startMove (dom, target) {
-        //     clearInterval(timer);
-        //     var iSpeed = null, iCur = null;
-        //     timer = setInterval(function () {
-        //         iCur = parseFloat( getStyle(dom, 'opacity') ) * 100;
-        //         iSpeed = (target - iCur) / 7;
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(timer);
-        //         }else {
-        //             // 0 - 1    iCur * 100 target * 100 iSpeed * 100  iCur + iSpeed 0 - 100 /  100
-        //             dom.style.opacity = (iCur + iSpeed) / 100;
-        //         }
-        //     }, 30)
-        // }
-
-
-
-
-        // var oDiv = document.getElementsByTagName('div')[0];
-        // var oBtn = document.getElementById('btn');
-        // oBtn.onclick = function () {
-        //     // s = vt t s
-        //     startMove(oDiv, 300);
-        // }
-        // 物体的速度 距离目标点越近 就越小 当到达目标点时 速度减小为0
-        // function startMove (dom, target) {
-        //     clearInterval(timer);
-        //     var iSpeed = null;
-        //     timer = setInterval(function () {
-        //         iSpeed = (target - oDiv.offsetLeft) / 7;
-        //         // .... 
-…（原文过长，此处省略）
+console.log(readScore());
 ```
 
-**`资料-保存自资料资料.pdf/js收官所需资料/2-javascript必会常用知识点/index.html`**
+返回对象里 fromOuter 是 10，fromInner 是 20。innerScore 是函数自己的变量，outerScore 是从外层沿作用域链找到的。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <style>
-        /* div {
-            border: 1px solid black;
-            width: 200px;
-            height: 100px;;
-        } */
+反过来看函数外部能不能访问函数内部的变量：
 
-        body {
-            height: 3000px;
-        }
+```js
+function createLocalScore() {
+  var localScore = 20;
+  return localScore;
+}
 
-        #wrapper {
-            position: absolute;
-            top: 1500px;
-        }
-    </style>
-</head>
-<body>
-    <!-- <p>
-        <label for="demo">username:</label>
-        <input type="text" id='demo'>
-    </p>
-
-    <input type="text" value='ccc' id='demo2'>
-    <input type="checkbox" checked='checked' id='demo3'>
-
-    <div id='wrapper'></div> -->
-
-
-
-    <div class="wrapper" id='ow'>
-        <p class='    demo   active   box    '>
-            <span class='   active   '></span>
-            <span class='demo  box'></span>
-        </p>
-        <p class='demo'>
-            <span class='   demo    active'></span>
-        </p>
-    </div>
-    <script>
-
-  
-
-
-
-        //一. 要说 DOCTYPE 渲染模式，其和最后页面被展示的效果有关系，那我们深入浅出一下吧
-
-        // 浏览器请求页面大致经历了哪些过程
-        // 1. 发送url，DNS查询，请求IP地址
-        // 2. TCP三次握手
-        // 3. 服务器响应内容
-        // 4. 按照成哥讲的js时间线理解js解析执行的过程就好
-        // 5. 渲染页面： DOM树 CSSDOM树，生成RENDER树，布局，渲染
-        // 6. TCP四次挥手
-
-
-        // 这一过程有很多部分参与，说一下浏览器的组成，和组成部分的功能。
-        // 这里着重说一下渲染页面这部分，有渲染引擎主要参与
-        // 细化一下来说其渲染的过程：.... 
-
-
-        // 在布局这块 是由不同渲染模式来定义不同的规则的
-        // 拿一个举例子  IE6怪异模式盒子模型 和 标准模式盒子模型    IE6怪异模式和标准模式的margin: 100 auto 0;
-        // 总结一下: 渲染的最后效果，由于采取模式的不同而产生了不同的效果
-        // 我们能大概了解了渲染模式是什么意思有什么样的作用。
-
-
-
-        // IE6怪异模式其实现在主流浏览器都已经不然兼容了（不去迎合了，被废弃掉了）但我们可以见到了解一下历史以及上述的过程吗。
-
-        // 为什么要有怪异模式和标准模式的区别-》向前兼容
-
-        // 如何控制显示页面的浏览器采取什么样的模式来渲染  DOCTYPE
-
-
-
-
-        // 二.
-
-        // Label 标签
-
-        // var oLabel = document.getElementsByTagName('label')[0];
-        // oLabel.onclick = function () {
-        //     console.log(this);
-        // }
-        // var oInput = document.getElementById('demo');
-        // oInput.onclick = function () {
-        //     console.log(this);
-        // }
-    
-
-        // 属性特性
-        // 特性天生就可以具有的如 id type class value checked  有映射关系 js对象->html标签
-        // 属性包含特性  非特性的属性 data cst log times等等    无映射关系 js对象->html标签
-        // setAttribute getAttribute 是属性就能赋值
-        // jq源码  attr prop底层原理就是这个
-
-
-
-
-
-        // 图片预加载 有充裕的能力时可以这么做
-        // 加载图片一点点出现，用户体验比较差
-
-        // var oImage = new Image();
-        // oImage.src = 'https://ss3.bdstatic.com/70cFv8Sh_Q1YnxGkpoWK1HF6hhy/it/u=2187922730,604631233&fm=27&gp=0.jpg';
-        // oImage.onload = function () {
-        //     document.body.appendChild(this);
-        // }
-
-        // 图片懒加载
-        // BOM中说了
-
-        // 淘宝 图片预加载+懒加载
-
-        // HTMLDivElement.prototype.checkSelf = function () {
-        //     if (!this.lock) {
-        //         if(this.offsetTop < window.innerHeight + window.pageYOffset) {
-        //             console.log('start')
-        //             this.lock = true;
-        //             var iSpeed = 0.01;
-        //             // var self = this;
-        //             setTimeout(function () {
-        //                 var oImage = new Image();
-        //                 oImage.src = 'https://ss3.bdstatic.com/70cFv8Sh_Q1YnxGkpoWK1HF6hhy/it/u=2187922730,604631233&fm=27&gp=0.jpg';
-        //                 oImage.onload = function () {
-        //                     wrapper.appendChild(this);
-        //                 }
-        //             }, 1500);
-
-        //         }
-        //     }
-
-        // }
-
-        // window.onscroll = function () {
-        //     wrapper.checkSelf();
-        // }
-
-
-        // Math.random() [0, 1)
-
-        //  12-36     36-12=24   24 * Math.random() -> [0, 24)  再加 12    12 + 24 * Math.random() -> [12, 36)
-
-        // var n = Math.random() * 100;
-        // if (n <= 1) {
-        //     console.log('one')
-        // }else if (n <= 10) {
-        //     console.log('two');
-        // }else if (n < 50) {
-        //     console.log('three');
-        // }else {
-        //     console.log('thank you')
-        // }
-
-
-
-        // 文档碎片
-        // docuemnt.createDocumentFragment();
-        
-        // 集中操作减少布局计算（重排）和绘制次数（重绘）
-        // 理想很丰满显示很骨干
-        // 其实可以采用字符串拼接的方式
-        // 操作DOM成本高，所以可以采用虚拟DOM来搞定
-        // 虚拟DOM简单原理
-
-
-        // 断点调试
-
-
-        // 封装className 
-        // document.getElementsByClassName()
-        document.getElementsByClassName = undefined;
-        Element.prototype.getElementsByClassName = Document.prototype.getElementsByClassName = document.getElementsByClassName || function (_className) {
-            // this DOM
-            // 如果 children不兼容的话这里也要通过childNodes来做一下兼容
-            var allDomArray = [].slice.call(document.getElementsByTagName('*'), 0);
-            var newDomArray = [];
-            function trimClassName (dom) {
-                var reg = /\s+/g;
-                // 把所有的空格变成一个先
-                var newClassStr = dom.className.replace(reg, ' ');
-                return newClassStr;
-            }
-
-            allDomArray.forEach(function (ele, index) {
-                var newClassStr = trimClassName(ele).trim();
-                var classNameArray = newClassStr.split(' ');
-                classNameArray.forEach(function (className, index) {
-                    if (className == _className) {
-                        newDomArray.push(ele);
-                    }
-                })
-            });
-            return newDomArray;
-        }
-
-
-
-
-    
-
-
-
-
-
-    </script>
-
-</body>
-</html>
+createLocalScore();
+console.log(localScore);
 ```
 
-## 技术图示
+最后一行报 localScore is not defined。函数执行完毕后，它内部声明的变量随之销毁，外部拿不到。这正是函数作用域的含义。
 
-![ad.gif](/images/duiyi/24249318b937.jpg.jpg)
+理解这两点是理解变量提升的前提，因为提升只会发生在「当前作用域」内，不会跨作用域乱跑。
 
-*ad.gif*
+## 五、var 的第三个特点：不初始化就得到 undefined
 
-![img_01@1x.png](/images/duiyi/1fa4a9261d07.jpg.jpg)
+var 声明之后如果没赋值，变量的值不是 null，也不是报错，而是 undefined。
 
-*img_01@1x.png*
+```js
+function readUninitializedVar() {
+  var pendingName;
+  return pendingName;
+}
 
-![img_01@2x.png](/images/duiyi/c2215be632ad.jpg.jpg)
+console.log(readUninitializedVar());
+```
 
-*img_01@2x.png*
+输出 undefined。这一点在 let 上也一样，`let pendingName;` 之后再读，得到的同样是 undefined。真正必须初始化的是 const，这一点后面会单独讲。
 
-## 相关资料
+面试里有人把 undefined 和「未定义」混为一谈，这里要分清楚：变量已经声明了，只是没有值，这叫 undefined；变量压根没声明，读取时抛 ReferenceError，那才是「未定义」。
 
-- let、var、const的区别.md
-- class 和构造函数区别.md
-- 更多知识.md
-- let、var、const的区别.md
-- [-js必会常用知识点.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_2-javascript%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9_-js%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9~0fdf5a4e.pptx)
-- [-运动1.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_3-JavaScript%E8%BF%90%E5%8A%A8_-%E8%BF%90%E5%8A%A81~3426ad8c.pptx)
+## 六、var 的第四个特点：变量提升提升的是声明
+
+这是 var 六个特点里最容易答错的一个。很多人说「var 会把变量提升到最上面」，但没说清楚提升的到底是声明还是赋值。
+
+先看现象：
+
+```js
+function readBeforeDeclare() {
+  console.log(scoreBeforeDeclare);
+  var scoreBeforeDeclare = 10;
+  return scoreBeforeDeclare;
+}
+
+console.log(readBeforeDeclare());
+```
+
+输出先是一个 undefined，然后是 10。为什么第一次打印没报错？因为 var 把声明部分提到了当前作用域的顶部，赋值部分留在原地。
+
+等价写法如下，放在 text 围栏里便于逐行对照：
+
+```text
+原始代码：
+  console.log(scoreBeforeDeclare);
+  var scoreBeforeDeclare = 10;
+
+等价代码：
+  var scoreBeforeDeclare;
+  console.log(scoreBeforeDeclare);
+  scoreBeforeDeclare = 10;
+```
+
+注意「当前作用域」这个限定。如果 var 写在函数里，声明就提到函数顶部，不会提到全局；如果写在全局，声明就提到脚本顶部。
+
+```js
+var scopeOfHoist = "global";
+
+function checkHoistScope() {
+  console.log(scopeInsideFunction);
+  var scopeInsideFunction = "local";
+  return scopeOfHoist;
+}
+
+checkHoistScope();
+```
+
+函数里打印 scopeInsideFunction 得到 undefined，而 return 的 scopeOfHoist 是 global。两个变量各归各的作用域，不会互相覆盖。
+
+一句话总结：提升的是声明，赋值不动。这句话在答题时一定要说出来。
+
+## 七、var 的第五个特点：全局声明挂到 window
+
+在浏览器环境里，全局作用域用 var 声明的变量会成为 window 对象的一个属性。
+
+```js
+var windowBoundName = "var value";
+let windowUnboundName = "let value";
+
+function readWindowProperties() {
+  return {
+    fromVar: window.windowBoundName,
+    fromLet: window.windowUnboundName
+  };
+}
+
+console.log(readWindowProperties());
+```
+
+fromVar 是字符串，fromLet 是 undefined。访问 window 上不存在的属性不会报错，只会返回 undefined，这一点正好帮我们看清两种声明的区别。
+
+let 和 const 在全局声明的变量也存在于全局词法环境中，但不会挂到 window 上。这也是为什么老代码里常见的 `window.someVar` 写法，在改用 let 之后会突然失效。
+
+这条特点在实践中还有一个副作用：如果第三方脚本也声明了同名的全局变量，双方会互相覆盖。这就是为什么现代工程更推荐用模块，而不是往全局丢变量。
+
+## 八、var 的第六个特点：允许重复声明
+
+同一个作用域里，var 可以声明多次同名变量，后面的写法会覆盖前面的值，不会报错。
+
+```js
+function repeatVarDeclaration() {
+  var repeatedName = "first";
+  var repeatedName = "second";
+  return repeatedName;
+}
+
+console.log(repeatVarDeclaration());
+```
+
+输出 second。过程相当于「先声明一次，然后两次赋值」，因为声明会被提升并合并，最终只保留一个变量。
+
+let 就不行，下面这段直接放在 text 围栏里，因为它会在解析阶段报错：
+
+```text
+let repeatedName = "first";
+let repeatedName = "second";
+// SyntaxError: Identifier 'repeatedName' has already been declared
+```
+
+不只两个 let 之间不允许重复，let 和 var 同名也不允许，var 和 let 同名同样不允许：
+
+```text
+var mixedName = 1;
+let mixedName = 2;   // SyntaxError
+
+let otherName = 1;
+var otherName = 2;   // SyntaxError
+```
+
+规则可以记成：只要新声明用的是 let 或 const，同一作用域里就不能再有任何同名的声明。两个 var 是唯一的例外。
+
+## 九、let 的第一个特点：有块级作用域
+
+let 补上的第一块拼图就是块级作用域。前面第二节已经看过变量在大括号外访问不到的现象，这里把它放进真实场景。
+
+```js
+function countWithBlockScope() {
+  let totalInBlock = 0;
+  if (true) {
+    let totalInBlock = 100;
+    totalInBlock += 1;
+  }
+  return totalInBlock;
+}
+
+console.log(countWithBlockScope());
+```
+
+if 块里的 totalInBlock 和块外的 totalInBlock 是两个不同的变量，因为各自处在不同的作用域。函数返回的是块外的 0，块内的 101 在块结束时就不可访问了。
+
+换成 var 会怎样？下面这个反例里，if 块里的赋值会直接改掉外层的变量：
+
+```js
+function countWithoutBlockScope() {
+  var totalInBlock = 0;
+  if (true) {
+    var totalInBlock = 100;
+    totalInBlock += 1;
+  }
+  return totalInBlock;
+}
+
+console.log(countWithoutBlockScope());
+```
+
+输出 101。两段代码长得几乎一样，结果完全不同。这就是块级作用域的实际价值：让临时变量真正临时，不会意外污染外层。
+
+## 十、let 的第二个特点：所谓的不提升与暂时性死区
+
+「let 不存在变量提升」是最常见的口语说法，但严格讲并不准确。准确的说法是：let 声明的变量在词法环境实例化时就被创建，但在声明语句执行之前不允许访问。
+
+看这个例子：
+
+```js
+function readLetBeforeDeclare() {
+  console.log(scoreBeforeLet);
+  let scoreBeforeLet = 10;
+}
+
+readLetBeforeDeclare();
+```
+
+控制台报的不是 scoreBeforeLet is not defined，而是 ReferenceError: Cannot access 'scoreBeforeLet' before initialization。错误文案透露了关键信息：变量不是不存在，而是还没初始化，不能被访问。
+
+这段从声明之前到声明语句执行完毕之间的区域，就叫**暂时性死区**（Temporal Dead Zone，简称 TDZ）。在死区内读取或写入变量，都会抛 ReferenceError。
+
+```js
+function writeInDeadZone() {
+  scoreInDeadZone = 20;
+  let scoreInDeadZone = 10;
+  return scoreInDeadZone;
+}
+
+writeInDeadZone();
+```
+
+第一行是赋值，照样抛 ReferenceError。死区不只管读，也管写。
+
+有一个细节特别容易被讲错，必须记牢：死区结束于「声明语句执行」，而不是「赋值语句执行」。看下面这个正例：
+
+```js
+function readLetWithoutInit() {
+  let scoreWithoutInit;
+  console.log(scoreWithoutInit);
+  scoreWithoutInit = 30;
+  return scoreWithoutInit;
+}
+
+console.log(readLetWithoutInit());
+```
+
+先打印 undefined，再返回 30，全程不报错。因为 `let scoreWithoutInit;` 这一句已经执行，死区已经结束，只是此时变量的值刚好是 undefined。
+
+关于 let 的底层实现，有一种流行说法是「let 是 var 的语法糖，只是强行规定声明前不许用」。这个说法便于入门理解，但从规范角度看并不准确：let 和 const 走的是词法环境的声明记录，和 var 的变量记录是两套机制。答题时说「let 声明的变量会被提前创建但处于不可访问状态」更准确。
+
+## 十一、let 的第三个特点：不允许重复声明
+
+let 的第三条规则是同一作用域内不允许重复声明。前面第八节已经看过语法错误的样子，这里补上跨作用域的边界。
+
+```js
+function nestedLetNames() {
+  let sharedName = "outer";
+  if (true) {
+    let sharedName = "inner";
+    console.log(sharedName);
+  }
+  return sharedName;
+}
+
+console.log(nestedLetNames());
+```
+
+if 块内外各有一个 sharedName，这是合法的，因为它们不在同一个作用域。函数返回 outer，块内打印 inner。
+
+反例则是同一对大括号里出现两次：
+
+```text
+function badLetNames() {
+  let sharedName = "outer";
+  let sharedName = "inner";   // SyntaxError
+}
+```
+
+注意这是解析阶段就报错，不是运行到第二行才报错。所以哪怕重复声明的代码永远不执行，整个脚本也不会启动。这也是 let 比 var 更安全的原因之一：很多低级错误被提前拦住了。
+
+## 十二、const 与 let 的两个差异
+
+const 的绝大多数行为和 let 一样：块级作用域、声明前不可访问、暂时性死区、不允许重复声明。它只在两个地方不同。
+
+**第一，const 声明时必须立即初始化。**
+
+```text
+const missingValue;
+// SyntaxError: Missing initializer in const declaration
+```
+
+不给初始值直接语法报错。这是 const 和 let 最直观的区别，let 允许先声明后赋值，const 不允许。
+
+正确的写法是声明的同时给值：
+
+```js
+function readConstValue() {
+  const constantName = "fixed";
+  return constantName;
+}
+
+console.log(readConstValue());
+```
+
+**第二，const 声明的是常量，不能重新赋值。**
+
+```text
+const lockedValue = 10;
+lockedValue = 20;
+// TypeError: Assignment to constant variable
+```
+
+注意报错类型是 TypeError，不是 SyntaxError。语法没问题，运行时才被拦下来。
+
+const 的这两个约束其实是一体两面：既然不允许重新赋值，就必须在声明时把值定下来，否则会得到一个永远不能再赋值的 undefined，没有任何意义。
+
+## 十三、const 改不了的是绑定，不是对象内容
+
+「const 声明的是常量，值不可变」这句话容易被误解成「对象内容也不能改」。准确说法是：const 固定的是变量与值之间的绑定关系，不能让这个变量指向另一个值；但如果值本身是对象，对象内部的属性依然可以修改。
+
+```js
+function updateConstObject() {
+  const studentRecord = { name: "first", age: 18 };
+  studentRecord.name = "second";
+  studentRecord.age = 20;
+  return studentRecord;
+}
+
+console.log(updateConstObject());
+```
+
+这个函数完全正常，返回的对象里 name 和 age 都已经更新。因为改变的是对象属性，不是 studentRecord 这个绑定。
+
+下面这个才会报错：
+
+```text
+const studentRecord = { name: "first" };
+studentRecord = { name: "second" };
+// TypeError: Assignment to constant variable
+```
+
+给 const 变量重新指向一个新对象，就是重新赋值，必然报错。
+
+数组同理。`const scoreList = [];` 之后 `scoreList.push(1)` 是合法的，`scoreList = [1]` 是违法的。面试里能区分「改绑定」和「改内容」，通常会被认为是真正用过 const 的信号。
+
+如果确实需要对象内容也不可变，那是另一个话题，要用到 Object.freeze 一类手段，和 const 本身的规则不是一回事。
+
+## 十四、循环里的 var 与 let
+
+把三个关键字的规则合起来看，循环是最典型的练习场。面试里常给出一段 setTimeout 加循环变量的代码，问输出是什么。
+
+先看 var 版本：
+
+```js
+function scheduleWithVar() {
+  var tasks = [];
+  for (var index = 0; index < 3; index++) {
+    tasks.push(function printIndex() {
+      return index;
+    });
+  }
+  return tasks.map(function callTask(task) {
+    return task();
+  });
+}
+
+console.log(scheduleWithVar());
+```
+
+输出是三个 3。var 没有块级作用域，三轮循环里的函数引用的是同一个 index；循环结束后 index 变成 3，三个函数再去读，拿到的就都是 3。
+
+换成 let：
+
+```js
+function scheduleWithLet() {
+  var tasks = [];
+  for (let index = 0; index < 3; index++) {
+    tasks.push(function printIndex() {
+      return index;
+    });
+  }
+  return tasks.map(function callTask(task) {
+    return task();
+  });
+}
+
+console.log(scheduleWithLet());
+```
+
+输出变成 0、1、2。let 让每一轮迭代都有自己的 index 绑定，函数闭包记住的是各自那一轮的值。
+
+这里没有引入任何新 API，只是前面讲的块级作用域在循环场景下的自然结果。能把这道题和「let 有块级作用域」联系起来，说明知识是成体系的，而不是零散背诵。
+
+## 十五、直接可用的答题模板
+
+面试时不需要把上面所有内容都倒出来。按下面的顺序说，既完整又有层次，通常一分钟左右。
+
+```text
+第一步，先讲历史：早期只有 var，ES6 为解决 var 的遗留问题新增 let 和 const。
+
+第二步，讲作用域铺垫：ES5 有全局和函数作用域，ES6 新增块级作用域，
+块级作用域就是一对大括号包起来的区域。
+
+第三步，讲 var 六点：没有块级作用域；有全局和函数作用域；
+不初始化得到 undefined；存在变量提升，提升的是声明，赋值不动；
+全局 var 会挂到 window；同一作用域允许重复声明。
+
+第四步，讲 let 四点：有块级作用域；声明前不可访问；
+存在暂时性死区；不允许重复声明，包括和 var 同名也不行。
+
+第五步，重点解释死区：console.log(j); let j = 10;
+报的是 Cannot access before initialization，
+因为变量已经创建但还没完成初始化，这段区域叫暂时性死区。
+
+第六步，讲 const 两点：必须立即初始化；不能重新赋值。
+再补一句，const 固定的是绑定，对象内容仍然可以修改。
+```
+
+这套模板的关键在于顺序。先铺垫作用域，再讲 var，再讲 let，最后讲 const，面试官追问哪一层都能接住。如果一上来就说「let 有块级作用域、const 不能改」，很容易被判定为背答案。
+
+## 十六、把 var 的六特点放进一张对照表
+
+前面分节讲过的内容，这里用一张表收拢。表格里的「验证方式」一列可以直接拿去在控制台里试，面试前过一遍比反复读文字有效。
+
+```text
+特点                    典型现象                          验证方式
+没有块级作用域          块内 var 块外能读到               在 if 块里 var 一个变量，块外 console.log
+有全局和函数作用域      函数外读不到函数内的 var          函数内 var 后，在函数外读取
+不初始化得到 undefined  声明后不赋值，读出来是 undefined  只写 var a; 然后 console.log(a)
+存在变量提升            声明前使用得到 undefined         先 console.log(a) 再 var a = 10
+全局声明挂到 window     window.a 能取到值               全局 var a 后读 window.a
+允许重复声明            后一个声明覆盖前一个             同一作用域写两次 var a
+```
+
+这张表里最值得多看一眼的是「变量提升」那一行。同样是「在声明前使用」，var 得到 undefined，let 得到 ReferenceError。面试官真正想听的往往就是这一句对比。
+
+## 十七、重复声明的边界再确认
+
+重复声明这条规则看起来简单，真遇到混用就容易含糊。下面把合法和非法的情况列成矩阵，读的时候只盯住一条：新声明的关键字是不是 let 或 const。
+
+```text
+已有声明      新声明      同一作用域是否合法
+var           var         合法，后面的赋值覆盖前面的
+var           let         不合法，SyntaxError
+let           var         不合法，SyntaxError
+let           let         不合法，SyntaxError
+const         const       不合法，SyntaxError
+const         let         不合法，SyntaxError
+let           const       不合法，SyntaxError
+```
+
+跨作用域的情况全部合法，只要不在同一对大括号里。这也解释了为什么工程代码里经常出现同名的 index：它们分布在不同函数和不同块里，互不干扰。
+
+下面这个反例会把整个脚本拦在解析阶段，哪怕重复声明的代码写在永远不执行的分支里也一样：
+
+```text
+function neverCalled() {
+  var duplicateFromVar = 1;
+  let duplicateFromVar = 2;
+}
+
+console.log("这句话永远不会输出");
+```
+
+引擎在解析阶段就发现同一作用域里的 var 与 let 同名，直接抛 SyntaxError，后面的输出语句根本没有执行机会。对比 var 两次声明的宽松程度，就能理解 ES6 为什么要收紧这条规则。
+
+## 十八、全局污染为什么值得在意
+
+全局 var 挂到 window 这件事，单看例子像个冷知识，放到多人协作的工程里就是实打实的隐患。假设页面里先后加载了两个脚本：
+
+```html
+<script src="legacy-widget.js"></script>
+<script src="new-dashboard.js"></script>
+```
+
+如果 legacy-widget.js 在全局写了 `var currentUser = "legacy";`，而 new-dashboard.js 也写了 `var currentUser = "dashboard";`，两个脚本共享同一个 window 对象，后加载的会覆盖先加载的。更麻烦的是，覆盖发生的位置离使用位置可能很远，排查起来非常费劲。
+
+改用 let 之后，变量只存在于全局词法环境，不会成为 window 的属性。两个脚本即使名字相同，只要各自包在函数或块里，就能各用各的。
+
+```js
+function loadLegacyWidget() {
+  let isolatedName = "legacy";
+  return isolatedName;
+}
+
+function loadNewDashboard() {
+  let isolatedName = "dashboard";
+  return isolatedName;
+}
+
+console.log(loadLegacyWidget(), loadNewDashboard());
+```
+
+两个 isolatedName 分属不同函数作用域，互不干扰。这也是为什么现代工程强调「少往全局放东西」，let 和 const 在语法层面就帮了一把。
+
+## 十九、暂时性死区的三个触发场景
+
+死区最常被演示的是「声明前读取」，但写入同样会触发，块内遮蔽还会制造看起来很反直觉的结果。三个场景放在一起看，规则就牢了。
+
+第一个场景是声明前读取，前面已经看过：
+
+```js
+function readInsideDeadZone() {
+  console.log(deadZoneName);
+  let deadZoneName = "ready";
+  return deadZoneName;
+}
+
+readInsideDeadZone();
+```
+
+第二个场景是声明前写入：
+
+```js
+function writeInsideDeadZone() {
+  deadZoneName = "ready";
+  let deadZoneName;
+  return deadZoneName;
+}
+
+writeInsideDeadZone();
+```
+
+赋值操作同样抛 ReferenceError。死区不是「读不了」，而是这个绑定整体不可访问。
+
+第三个场景最有意思：外层有同名变量，内层块的声明还没执行，此时读到的不是外层变量，而是直接抛错。
+
+```js
+function shadowInsideDeadZone() {
+  let shadowName = "outer";
+  if (true) {
+    console.log(shadowName);
+    let shadowName = "inner";
+  }
+  return shadowName;
+}
+
+shadowInsideDeadZone();
+```
+
+if 块里的 console.log 找不到「外层的 shadowName」，因为块内已经存在同名 let 声明，整个块从开头到声明语句之间都是这个新绑定的死区。外层的那个值被遮蔽了，但内层的又不能访问，于是直接抛错。
+
+这个场景说明，死区的判断是看「当前块里有没有同名声明」，不是看「外层能不能找到变量」。理解这一点，遇到奇怪的 ReferenceError 就不会只剩猜了。
+
+三个场景的共同点只有一句：声明语句执行之前，这个绑定不可访问。至于是读、是写，还是外层有同名变量，都不会改变结论。把这句话记住，死区相关的题就都能套上去。
+
+## 二十、答题时最容易漏掉的三句话
+
+把常见的回答和高质量的回答放在一起对比，差别往往就在下面三句。
+
+```text
+第一句：提升的是声明，赋值不动。
+很多人只说「var 会提升」，补上这一句才算说准。
+
+第二句：let 也不是完全没有创建，只是声明前不可访问。
+这一句能解释清楚为什么报错文案是 cannot access before initialization。
+
+第三句：const 固定的是绑定，不是对象内容。
+这一句能挡住最常见的追问，也说明真的用过 const。
+```
+
+三句话都不长，但在面试官耳朵里的分量很重。它们分别对应变量提升、暂时性死区、常量语义三个核心考点。
+
+如果时间只够准备一道题，建议把这三条措辞连同前面那套六步模板一起记下来。模板保证结构完整，三句话保证细节准确，两者搭配起来，回答既有条理又有精度，不容易在追问环节丢分。
+
+## 常见坑
+
+第一，把「let 不存在变量提升」说成「let 没有提升」。准确说法是变量在词法环境实例化时已经创建，但声明语句执行前不可访问，所以报的是 cannot access before initialization，不是 is not defined。
+
+第二，把死区的结束点说成赋值语句。死区结束于声明语句执行，`let j;` 之后再读得到 undefined，这是合法的正例。
+
+第三，说 const 的值完全不可变。const 固定的是绑定关系，对象属性照样能改。想让对象内容不可变需要另外的手段。
+
+第四，忽略全局环境的差异。var 在浏览器全局声明会挂到 window，let 和 const 不会。在 Node.js 的模块环境里情况又有不同，答题时默认说浏览器环境即可，但要知道前提。
+
+第五，把 SyntaxError 和 TypeError 混着说。重复声明 let、const 缺少初始化值是解析阶段的 SyntaxError；给 const 重新赋值是运行时的 TypeError。报错类型本身就是很好的区分线索。
+
+第六，讲不清重复声明的边界。两个 var 同名合法，let 与 var 同名、let 与 let 同名、const 与任何同名都不合法，只要新声明是 let 或 const，同作用域就不允许重名。
+
+第七，把循环里的 var 说成「每次循环创建新变量」。var 在所有轮次里共用一个绑定，循环结束后才得到最终值；let 才是每一轮迭代各自一份绑定。这是块级作用域的直接推论，不需要额外机制去解释。
+
+第八，只背结论不做验证。这一篇里几乎每条规则都有对应的两行代码，面试前亲手在控制台跑一遍，报错文案记在脑子里，现场回答时会自然很多。
+
+## 面试官会问什么
+
+**问：var、let、const 的区别是什么？**
+
+答：var 是 ES5 唯一的声明方式，有六个特点：没有块级作用域、有全局和函数作用域、不初始化得到 undefined、存在变量提升且提升的是声明、全局声明挂到 window、允许重复声明。let 是 ES6 新增的，正好补上四条：有块级作用域、声明前不可访问、有暂时性死区、不允许重复声明。const 和 let 基本一致，只多两点：必须立即初始化，以及不能重新赋值。
+
+**问：什么是块级作用域？**
+
+答：由一对大括号包起来的区域就是块级作用域，if、for 等语句的大括号都会形成块。它的效果是用 let 或 const 在块内声明的变量，块外访问不到；而 var 不认这种作用域，块内声明的变量块外依然可用。
+
+**问：`console.log(j); let j = 10;` 为什么报的不是 j is not defined？**
+
+答：因为 j 并不是不存在。let 声明的变量在词法环境实例化时已经被创建，只是从代码块开始到声明语句执行之前处于暂时性死区，不允许访问。所以报的是 ReferenceError: Cannot access 'j' before initialization。如果变量真没声明，才会报 is not defined。
+
+**问：const 声明的对象为什么还能改属性？**
+
+答：const 限制的是变量绑定，也就是不能让变量指向另一个值。对象本身是可变引用，改属性并没有改变绑定关系，所以合法。只有写 `studentRecord = otherObject` 这种重新赋值的操作才会抛 TypeError。
+
+**问：变量提升到底提升了什么？**
+
+答：提升的是声明，不是赋值。比如先打印 a 再写 `var a = 10;`，等价于先在作用域顶部写 `var a;`，然后打印得到 undefined，最后才执行 a = 10。let 和 const 也会让变量被提前创建，但声明语句执行前处于死区，不能访问。
+
+**问：循环里用 var 声明的索引，为什么在定时器里读到的都是最终值？**
+
+答：因为 var 没有块级作用域，所有轮次共用同一个索引绑定。循环结束后索引已经变成最终值，定时器回调执行时读到的就是这个最终值。换成 let，每一轮迭代都会有自己的索引绑定，回调记住的是各自那一轮的值，所以输出 0、1、2。
+
+**问：const 声明的数组还能 push 元素吗？**
+
+答：可以。push 修改的是数组对象本身的内容，没有改变变量指向，不违反 const 的规则。只有给这个变量重新赋值一个新数组才会抛 TypeError。这个例子很适合用来说明「const 固定的是绑定，不是内容」。
+
+## 总结
+
+三种声明方式的差异，本质上是一场持续多年的修补。var 规则宽松，带来了块级作用域缺失、变量提升误用、全局污染、重复声明等问题；ES6 用 let 补上块级作用域、死区和禁止重名，用 const 再加上必须初始化和禁止重新赋值。
+
+回答这道题的稳妥顺序是：先讲作用域的历史演进，再逐条列 var 的六个特点，然后讲 let 的四条规则和暂时性死区的报错细节，最后讲 const 的两个差异，并补一句 const 固定的是绑定而不是对象内容。这个顺序从背景到细节层层递进，比孤立地背差异清单更能经得起追问。
+
+真正需要记在脑子里的不是条目数量，而是每条规则背后的动机：为什么要块级作用域，为什么要禁止声明前访问，为什么要禁止重复声明。动机清楚了，条目自然不会背错。
+
+最后再看一遍那句最容易答错的话。let 不是「没有提升」，而是「创建了但声明语句执行前不可访问」；const 不是「值完全不变」，而是「绑定不能换」。把这两处措辞修正过来，这道题基本就能拿到满分。
 
 ---
 

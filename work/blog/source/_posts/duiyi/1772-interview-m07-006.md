@@ -1,1312 +1,642 @@
 ---
 disableNunjucks: true
-title: "webpack5更新了什么"
+title: "webpack5 相比 webpack4 更新了什么"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "07 工程化"]
 ---
 
-# webpack5更新了什么
-> **合集**：笔面试专题 ｜ **模块**：07 工程化 ｜ **阅读**：约 22 分钟 ｜ **篇目**：1772 / 2037
+# webpack5 相比 webpack4 更新了什么
+> **合集**：笔面试专题 ｜ **模块**：07 工程化 ｜ **阅读**：约 24 分钟
 
-**导语**：Webpack5 面试题——**webpack5 更新了什么**。一句话框架：**看不见的内部优化 + 看得见的小变化（清目录/top-level await/体积优化/持久化缓存/资源模块）+ 一个大变化（联邦模块，单讲）**。注意 webpack4 生态太经典，5 的市场普及缓慢，但面试高频。
+「webpack5 更新了什么」是工程化面试的高频题。这道题难在它没有一个标准答案的清单，很多人能零碎说出几个点，但讲不成体系，也说不清哪些是开箱即用、哪些是实验特性、哪些只是内部优化。这篇按一条清晰的线来组织，先把更新分成看不见的内部优化、看得见的小变化、一个大变化三类，再逐个说清楚每个变化怎么用、解决了什么问题、面试该怎么答。要注意 webpack4 的生态太经典，导致 webpack5 的市场普及偏慢，但正因为新，面试反而爱考。
 
-## 本篇路线
+## 你将学到
 
-- **① 清除输出目录内置**：`output.clean: true` 替代 clean-webpack-plugin（插件只支持到 4）
-- **② Top Level Await**：`experiments.topLevelAwait: true`——全局直接 await；**打包实现=包进 async 立即执行函数**（仍是试验性特性）
-- **③ 打包体积优化**：更智能的 tree-shaking/作用域提升——**能省掉立即执行函数、深依赖链裁到只剩两个 console**
-- **④ 持久化缓存开箱即用**：默认缓存到**内存**；**cache.type: "filesystem"** 落盘（二次打包 1220ms → 449ms）
-- **⑤ 资源模块内置**：asset/resource（类 file-loader）/ asset/inline（类 url-loader dataURL）/ asset/source（类 raw-loader）/ asset（按 size 阈值二选一）
+- webpack5 更新的整体分类框架，怎么在面试里有条理地回答
+- output.clean 如何内置清除输出目录，替代 clean-webpack-plugin
+- experiments.topLevelAwait 如何让模块顶层直接 await，以及它的打包原理
+- tree-shaking 与作用域提升更智能体现在哪些具体场景
+- 持久化缓存的类型与配置，filesystem 相比 memory 的提速效果
+- 四种资源模块 type 的用法，如何替代 file、url、raw 三类 loader
+- Module Federation 作为最大变化的定位，以及这道题的答题结构
 
-## 正文
+## 一、先建立答题框架：更新分三类
 
-### 一、清除输出目录与 Top Level Await
+面对这道题，最忌讳想到哪说到哪。先给变化分类，回答立刻有条理。
 
-**① 清除输出目录**：webpack4 用 **clean-webpack-plugin**（每次打包先清 dist）；webpack5 **内置该功能**——配置 `output: { clean: true }` 即可（dist 里手动加的 a.js/b.txt 重打包后被清掉），插件官方也只支持到 4。**② Top Level Await**：await 只能在 async 函数里用——全局想 await 必须套函数。webpack5 开 **`experiments: { topLevelAwait: true }`** 后可**在模块顶层直接 await**（如顶层 await fetch——注意该提案是 JS 语言层面的，官方未定稿，所以 webpack 把它归为**试验性**特性）。**打包原理**：看产物——**顶层代码被包进一个 async 的立即执行函数**里执行，所以 await 合法。
+webpack5 的更新可以分成三类。
 
-### 二、体积优化与持久化缓存
+第一类是看不见的内部优化。主要是打包算法层面的改进，比如更智能的 tree-shaking、更彻底的作用域提升。这些变化开发者感知得到结果，打包体积变小了，但不需要改配置，也说不清内部细节。面试时点到即可。
 
-**③ 打包体积优化**：tree-shaking、作用域提升等判定**更智能**。两个例子：无依赖的单 console 入口——webpack4 还会包立即执行函数，**webpack5 直接只输出那一句**；多入口深依赖链（index2 → A(f1,f2) → B(f3,f4)，实际只用 f1 和 f4）——**webpack4 分析不出来，webpack5 把三个模块裁成两条 console 语句**，函数全没了——优化到头。**④ 打包缓存开箱即用**：webpack4 时代用 cache-loader 缓存打包结果提速；**webpack5 默认开启缓存**——默认 **cache.type: "memory"（内存）**；内存易失（关 VS Code 就没了）且占用内存，可改 **"filesystem"** 并用 path 指定缓存目录（如 node_modules/.cache/webpack）。实测：首次打包 1220ms，**二次 449ms**——依赖（node_modules 一大坨）不再重读，直接用缓存结果合并。不再需要 cache-loader。
+第二类是看得见的小变化。包括清除输出目录内置、顶层 await、持久化缓存开箱即用、资源模块内置这几项。这些变化要么改了配置写法，要么新增了能力，是能上手验证的，要说清楚怎么用。
 
-### 五、资源模块（配置变动最大）
+第三类是一个大变化，就是 Module Federation 联邦模块。这是 webpack5 最具革命性的能力，支持多个独立构建的应用互相共享模块，值得单独一篇讲，这里只点出它的定位。
 
-webpack4 处理图片/文本要装 **file-loader / url-loader / raw-loader**；**webpack5 天生支持资源模块**，只配置不装 loader：
+```text
+webpack5 更新
+├── 看不见的内部优化：tree-shaking、作用域提升更智能
+├── 看得见的小变化
+│   ├── output.clean 清目录内置
+│   ├── topLevelAwait 顶层 await
+│   ├── 持久化缓存开箱即用
+│   └── 资源模块内置
+└── 一个大变化：Module Federation 联邦模块
+```
+
+记住这个框架，面试时先抛出分类，再逐类展开，回答立刻显得有结构。
+
+## 二、清除输出目录内置
+
+webpack4 时代，每次打包前要手动清空 dist 目录，否则上一次构建留下的旧文件会一直堆在里面。这件事靠 clean-webpack-plugin 这个插件做。
 
 ```js
-export default {
-module: { rules: [
-  { test: /\.png$/, type: "asset/resource" },   // 生成文件 → 类 file-loader
-  { test: /\.jpe?g$/, type: "asset/inline" },   // 变 dataURL → 类 url-loader
-  { test: /\.txt$/, type: "asset/source" },     // 导出原始内容 → 类 raw-loader
-  { test: /\.gif$/, type: "asset",
-    parser: { dataUrlCondition: { maxSize: 4 * 1024 } } }, // 4KB 以下 inline，以上 resource
-]},
-output: { assetModuleFilename: "assets/[hash][ext][name]" }  // 资源输出规则
+// webpack4 写法：借助插件清目录
+const { CleanWebpackPlugin } = require('clean-webpack-plugin');
+
+module.exports = {
+  plugins: [
+    new CleanWebpackPlugin()
+  ]
 };
 ```
 
-**四种 type**：**asset/resource**（生成文件）/ **asset/inline**（dataURL，不落盘）/ **asset/source**（原始内容字符串）/ **asset**（自动二选一，dataUrlCondition.maxSize 定阈值）。验证：PNG 生成文件进 assets 目录；JPG 变 dataURL；TXT 导出文件内容；GIF 300+KB 超过 4KB 阈值走文件、改 400KB 阈值后变 dataURL。**总结答题**：小的变化里清目录/缓存/资源模块是「**开箱即用**」类；topLevelAwait 是试验性；体积优化「感知得到但不知细节即可」；**大变化只有联邦模块 Module Federation**（单独一篇）。
+webpack5 把这件事内置了，不用装任何插件，加一个配置就行。
 
-## 本篇要点
-
-- **五大变化**：**clean:true 内置清目录 / topLevelAwait（试验性）/ 更智能的 tree-shaking / 持久化缓存 / 资源模块**
-- **cache.type**: memory（默认）→ **filesystem** 落盘提速（1220→449ms）；淘汰 cache-loader
-- **资源模块四 type**：**resource（文件）/ inline（dataURL）/ source（原文）/ asset（按 maxSize 阈值自动选）**——淘汰 file/url/raw-loader
-- **topLevelAwait 的打包本质 = 顶层代码包进 async IIFE**
-- **大变化 = Module Federation 联邦模块**（单讲）；webpack4 经典导致 5 普及慢，但面试必考
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-来聊一聊这个 V派的五，V派的五呢是一次重大更新。 截至到我录视频这个时间点，是二零二二年一月二十七号，截止到目前，已经将近有一年多了。 ，尽管呢它做出了很多的变化，但是，要知道一点，新技术的产生，因为过去啊 V派的四，由于它太经典了，它整个的社区，整个的生态已经非常完善了。 因此，它做出了这么一次重大更新，其实在市场上收获的反馈呢并不是很明显。
-但是，我觉得V派的五毕竟它改善了这么多东西，将来呢会慢慢的普及开来。 但是至至少目前，市面上大部分呢还是用的是V派的四。 但是要知道，V派的五这一点东西，在V派的五里边，它做出了更新，主要分为这么两个方面。 袁总结起来，一个是看不见的变化。
-或者说看不见的优化，这些看不见的优化，就不用去很关注了，因为它并不影响你搭建工程，并不影响你去用它做任何事情，它是内部的实现上有一些变化，另外一些呢是看得见的变化，这种看得见的变化呢又分为主要两个方面，一个是小的变化，一个是大的变化，大的变化呢就一个。 主要是联邦模块联邦模块，我决定单独的抽一节课来进行。 在开发中，目前至少看上去，联邦模块用的其实不太多。 本篇呢就讲它的一些小的变化，其实它小的变化非常多。
-我这里呢挑了一些比较明显的小的变化。 这里因为之前呢有啊遇到一些问题，就是他学的微派的四。 但是，他没有遵照里边说的，尽量使用提供的版本号。 ，他可能自己去下载版本，自己去安装未pack，导致，他的未pack的版本呢是五。
-那么五里边，它就很多的配置，它就不太一样。 我这里，主要是说，重重要的不太一样的变化。 本篇聊的是这一方面，联邦模块换一节课单独来聊，OK，下面分析它有哪些小的变化。
-## 第一个 · 清除输出目录这一
-其实每每个都很简单哈 清除输出目录这一块，过去在 Webpack 四里边，使用的是一个插件，叫做 Clean Webpack Plugin？ 还记得吧？ 它主要的目的，是为了清除这个 dist 目录。
-打包之后不是有这个目录吗？ 每一次打包，先把这个目录呢删一遍，删了之后，再进行重新打包，主要是起这么一个作用。 那么在 VPIK 五里边，实际上不需要安装这个插件了，完全不需要了。 实际上这个插件，你看它的官方文档，它其实也就支持到 VPIK 四，VPIK 五，它已经不需要了。
-为什么？ VPIK 五它内置了清除输出目录的这个功能，因此，只需要做个配置就完事儿了来具体演示一下吧，非常简单。 ，我找桌面上把这个，VPIK 五，好看一下吧。 ，这里清除输出目录，找到这边。
-下面分析的安装，安装的其实我这里就安装了两个，一个是 VPack，一个是 VPack Clean。 你看 VPack 是五这个版本，然后，它的配置，配置非常简单，我就配这个模式，输出为生产环境，当然开发环境也是一样。 Output 这里配置一个 Clean ，表示清除输出目录，设为 True 就完事儿了，非常简单，其他就没啥了。 这里边 Index 都是空的来试一下吧。
-先来打个包，run build打包完了之后，看到这里有个空的？ 因为我这个源代码是空的，所以这里空的，这个不重要。 来在这个 DS 目录里边随随便加一个吧，比方加点 a 点 DS，再加一个 b 点 TS T再重新打包的时候，就看一下这两个有没有被删除，就完事儿了。 ，运行，看？
-被删除了？ 非常简单，这就是清除输出目录，不需要再重新去安装插件了。 这是第一个，好，下一个，这个呢是一个叫 top level await 这个，我之所以列出来，是因为袁本身是比较喜欢这个变化的。 ，这个，实际上是什么？
-就是在开发的时候，有很多的场景都是一个异步场景？ 它返回了一个 promise，那么在过去呢是需要用使用 await 去等待它的。 但是这个 await ，它有一个前提条件，它必须要放到一个函数里边。 这个函数，它必须要标记为 async？
-要放到一个函数里边，然后在函数里边，才能去使用这个 await。 因此，有的时候，如果说要在全局代码中去使用这个 await ，还办不到，必须要套一个函数，就是这么一个情况。 ，那么如果说能够在全局里边使用这个 await ，就会减少的。 代码书写？
-不用去套函数了。 实际上这一块，在 V派个五里边，它是能够支持的。 但是，目前它仍然是一个，因为已经经过了一年了，到但是到目前仍然是一个试验性的功能。 看一下吧，就是如果说你开启了这个 top level，顶顶级的 await，开启了之后，你就可以在代代码里边直接使用 await，而不需要把它套到哈函数里边了。
-就在全局里边都可以直接使用二位一次的，就这么简单。 但是，目前还没有成为正式标准。 其实这个提案，还不是说为Pack出的，是官方正在讨论这个东西。 官方正在讨论。
-如果说官方那边成为标准之后，一些新的浏览器里边不需要为Pack，它都能直接支持了。 但官方目前还没有成为正式标准，所以说为Pack，它仍然是把它作为一个试验性的功能，因为它可能将来标准会有变化。 ，因此你要配置的话非常简单，你只需要配置一个 exper 啊 experiments 表示试验性的哪个试验性的功能？ top level 啊位置把它开启就可以了。
-下面分析这个例子。 ，安装的话还是一样，就安装了两个，一个为派的，一一个为派颗粒。
-然后，配置的时候，其他没啥好说的，就是个 experiments ，把它 top level 啊位置把它开启就完事儿了
-然后在代码里边你会看到，我这里呢去用阿加克斯去访问了一个网站
-尽管跨域会遇到问题，但是不运行，就看打包结果。 返回请求一个网站，你看是不是一个顶级的返回一个Promise？ 那过去这个代码语法是有问题的，因为它必须要放到函数里边。 但是现在呢这样子写了之后，来打包试一下。
-这里 npm run build 打包完了之后，下面分析这边。 这边呢生成了一大堆东西，不用去管它，就关关注的是那个代码那个废弃代码，它跑哪儿去了？ 你会看到？ 格式化一下，你会看到这里为什么打包结果里边可以使用这个 await ？
-是因为它把它放到了一个立即执行函数里边去了。 看到没？ 你其他不用管，就管这个关键点，async 是不是一个函数？ 标记为 async 的函数，然后，这个函数是。
-这里还要传过去，传过去那边，传过去过后，它那边就会立即把它执行一遍。 所以说，最终这个 await 这之所以在打包结果里边仍然可以正常使用，是因为它把它放到了一个函数里边去执行了。 OK，这是关于这个点。 ，下一个打包体积优化，这个优化，它对那个 chunking，就是树摇优化以及呢作用域提升这些东西。
-做了一些优化，让的打包体积，就是它的判定呢更加智能，更加可以容易优化打包体积这一块。 我去直接说，你呢感受不到。 下面分析，袁准备了一个例子，就是打包体积优化这个例子。 这个例子里边，下面分析安装，安装的话也是安装了两个，一个 webpack，一个 webpack-cli。
-配置，我配置了两个 js 文件，两个入口，一个呢是 index 一，它的入口文件是。 这个文件，然后，另外一个呢是 indexor 二 .js，是这个文件就两个文件。 那么接下来下面分析代码，代码其实也很简单。 indexor 一里边呢就一个输出语句，其他啥都没有。
-然后 indexor 二里边，它导入了模块 a，模块 a 里边有两个函数 f 一、f 二？
-你看，简单看一下吧。 它只这边把它那个分个屏吧，不然的话你容易看晕。 看，来先，要不然先看一下，in这个是一吧？ 先看一下它打包出来的结果这里先先运行。
-这里我需要安装依赖，还没有安装依赖。 好了，然后先打包 m p m run build。 看一下 in 这个是一的打包结果，in 这个是一只有没有任何依赖？ 它只有这么一个输出语句。
-在的 v pack 四里边，是不是还会有一个立即执行函数？ 对，还会把这个模块放进去？ 之前分析过 v pack 四的打包结果。 下面分析，V派的五在面对这种情况下，它会非常智能的发现我没有必要使用立即执行函数了。
-在打包结果里边就真的只有这么一句话，看到没？ 这就是V派的五的功效，它非常智能的分析出来了。 ，其实不需要去用什么立即执行函数了，就这么一句话就完事儿下面分析index二，index二，它稍微复杂一点，它里边有一些其有一些比较深的依赖关系，它首先依赖了模块A。 看到没？
-依赖了模块 A，而模块 A 里边，用到了什么函数？ 用到了 f 一函数？ 那么按照之前学习的曲切性数遥优化，是不是 f 二就被剔除出去了？ 自动去剔除出去了。
-但是模块 A 里边，它又依赖了模块 B，模块 B ，它用到了 f 三，然后，我又这里呢又导入了整个把模块 B 整个导入进来了。 下面分析模块 B。 模块B，其实有一个F三，有一个F四，两个都有。 你看一下这个依赖关系，虽然只有三个文件，感感觉上呢还是挺复杂的。
-你可以试一下，在V派四里边能不能形成很好的优化，你自己试一下就知道了。 其实不能的，V派四呢分析不出来这么复杂的依赖关系。 那么在V派五里边看一下它能优化到什么程度？ 这里再打包，其实刚才已经打包了，直接看一下打包结果index二点js。
-你会发现非常恐怖，它可以优化到这种程度。 他发现，虽然说你有三个模块形成的依赖关系，并且呢还用到了很多函数，但是你最终的目的其实就是要调用f一f一是什么？ f一就是输出一个字符串f一，然后呢调用这个f四f四在模块b里边，它只需要输出f四整个模块整个从入口开始整个。 你要做的事情就是输出一个 f 一，输出一个 f 四，因此在打包之后，函数都没了，它只有两个输出语句 f 一 f 四。
-这个优化是非常恐怖的，这种优化是不是就已经没有办法再进行优化了？ 已经优化的非常彻底了。 所以，V派可能五，它对优化方面，有打包优化方面，特别是达标体积的优化方面，做了很多的努力这是关于这个，但是这个，其实感知的。 只就只需要感知到它的体积优化了，但是，不知道它具体是怎么优化的。
-不用去关心这一点接下来下一个就是打包缓存开箱即用。 V派克过去呢被人一直被人诟病的一点就是它的打包时间太长了，打包时间太长了。 有的时候，一个大的工程，可能改动一点代码，它就要重新打包。 它一重新打包，可能要等很久，等十秒钟、二十秒钟。
-我才能看到最终小的效果。 如果说项目小的话，还觉得可以接受？ 项目大的话，十多二十秒就很难接受了。 项目小的话，一般时间还比较短，可能就一秒钟不到。
-那么这一块，过去呢是需要使用一些 loader 来解决这个问题，什么 loader？ 开启 loader，是不是缓存？ 缓存之前的打包结果。 那么下一次打包的时候，如果说发现文件没有什么对应的打包结果，文件没有什么改变动的话。
-那么我就直接使用之前这个文件对应的打包结果，所以说用了缓存之后，可以优化这个打包的速度。 那么在 WePack 五，默认就已经开启了打包缓存，你无需再次安装开启都得了。 但是，默认情况下，WePack 的是将缓存呢放到内存内内存里边。 如果说你要改变这种模式的话，你可以通过开启来进行配置。
-下面分析，关掉，打在哪打包缓缓存安装就这两个，剩下了我随便安装两个东西，因为我想把模块变得多一点，然后比较明显的能够看到打包的结果把这个漏斗猫九十删除掉，重新安装一下漏斗猫九十安装一下啊接下来，下面分析这一块儿，就是 VPack 第，就是配置文件里边，配置文件里边其他的我没有写什么，主要是这里有个配置叫 Catch。 其实你不配置这个，它有没有缓存？ 有缓存，只是呢它缓存到内存里边的。 如果说你不希望它缓存到内存，因为有些的电脑，可能内存本身就不足，内内存本身就很小，那内存再去增加一些内存的占用的话。
-可能电脑就比较吃紧了。 因此，有的时候，希望把它缓，而且内存它比较容易丢失。 比方说，你关掉了这个 VS Code ，关掉了这个漏的环境，那可能下一次重新启动的时候，它内存里面又没了。 所以有的时候，希望把它缓存到文件里边，文件里边是不不容易丢失的。
-哪怕你重新启动了电脑，它缓存仍然在。 那么就需要配置，配置的方式就是使用这个 catch 这种类型，给它写为。 ，支持两种，一种是 memory，默认的，缓存到内存，可以把它改为 file system，表示缓存到文件。 那么这里，可以指定文件的目录。
-这里通过 load 环境里边的这个 path 模块，给它构建一个目录出来，表示当前目录下的 load 二九十下面的，我给它缓存到一个点 cache 目录下面的 vpath 。 当然这个文件目录，也可以随意的更改，都可以比方说现在配置好了，接下来来打包试一下。 打包里边，我这里的就很简单，我这里就导入Node在一起导入Moment.js，表示我有依赖。 那么你就必须要把这两个东西一起打包。
-下面分析，第一次打包的时候，由于没有缓存，因此，下面分析它打打包的时间。 耶，我出去安装干？ ，Run Build第一次打包用了一千二百二十。 八毫秒，就是一秒钟多一些接下来下面分析第二次打包，再重新打包。
-npm装，有的回车，你会发现第二次打包只用了四百四十九毫秒，时间短了很多？ 那么说明什么？ 说明第二次打包已经使用了缓存，它不需要把依赖关系不不是不需要把每一个文件包包括这个node type里边有很多的文件，module层里边有很多的模块，全部来重新。 再来一个读一遍了，不需要了，因为之前已经生成了很多的缓存结果，直接使用之前的缓存结果再合并就完事儿了。
-那么现在看一下缓存在哪儿？ 在这儿，给它指定的目录是在刷新一下，指定的目录是在 cache 里边，为 pack，看到没？ 这就是它的缓存。 当然这些是一些二进制文件，你不用去看它这就是打包缓存，就不再需要使用这个开启 loader 了，？
-这是这个。
-## 最后一个呢是资源模块儿，这一块呢变动呢就对开发式变配置的时候变动是比较大的
-就是之前呢读取文件，像以前啊经常会做这么一些事儿，看代码，可能会导入一个图片？ 是不是看做这种事？ 这里有很多图片，有图片，有有文本，有图片，有图片。 之前呢在代码里边会导入一些外部资源，那么都是通过模块的方式来导入的。
-那么这些资源？ 知道，V派可能是识别不了的？ 由于它识别不了，所以说会相安装一些 loader 来帮助它识别。 把这些文件呢改通过 loader 把它变成 gs，这样子，V派才能够识别这些文件。
-但是现在呢不需要了！ 过去呢需要安装很多的 loader，什么 file loader ？ 你学了这个之前的 V派四的，应该就知道什么 URL loader ，还有 role loader ？ 这些进行处理。
-那么现在不需要了。 V派克，它天生目前呢就支持了资源型的模块，只需要做一些配置就可以了。 怎么配置？ 下面分析。
-你看现在安装包里边，并只安装了一个V派克V派克粒？ 剩下两个呢是为了让给你看效果，这两个你懂的？ 不用再多说了。 为了给你看效果，我随便安装了一下。
-其实核心的就这两个，就没有再去安装其他的loader了。 下面分析吧，配置的时候怎么写？ 模式的话，我无所谓。 你 production 的模式的还是这个 development 怎么模式都无所谓，这些都无所谓。
-我这里开了一个开发服务器，为了方便看效果，八零。 ，这里，我设设置了一个插件，就是 Atmail Webpack Plugin ，生成页面的插件，这些都不影响。 关键点在这儿， output 里边，过去呢一般是配置打包结果的文件名，以及呢打包结果的目录？ 目录在 disc。
-现在多了一个配置，多了什么配置？ 叫 assets 资源 module 资源模块 file name 资资源模块的文件名，就是说我有一些外部资源，可能是图片，可能是 MP 三，可能是一些什么 TS T 这些文件，在打包结果里边放哪儿？ 放哪儿？ 放到 assets 目录下面的取一段哈希啊文件指指纹，然后呢取一个 e x t 啊就一个后缀。
-把它放到这儿，这就表示我的资源打包到这儿。 但是接下来还是需要去配置那个规则，因为有些资源，你得告诉它有哪些东西来处理。 但是配置的方式就不再使用 loader 这种方式了。 下面分析，我告诉他 PNG 这种图片，你把它变成什么？
-你把它变成了一个文件，就打打包结果里边把它变成文件，放到放到这个目录下面去。 反正就相当于是之之前的 file loader，就相当于是这个东西。 你只要给它标注，片剂是什么东西？ 片剂是一个资源，这个东西该怎么来翻译？
-问题是 RC S 和 resource ？ 这个在中文里边翻译出来都差不多，就是一个外部资源。 那么它就会把它生成对应的文件，按照这个文件规则把它放到这个目录下面去。 作用类似于 file loader，JPG 呢这种图片，我就随便写。
-具体情况，如果说你将来需要用 Webpack 五去搭建工程的话，就尽管这种情况比较少，那么你就根据自己的需要啊来写。 那我这里就随便写了，为了演示，JPG 图片，就类似于 URL loader，把它变成一个 data URL，用 inline 的这种方式。 ，就不是生成文件了！ 生成一个 data data URL，一会儿看就知道了。
-txt 这个文件，这里用的是 source，表示资源的原始内容。 那么类似于呢 raw loader，这什么意思？ 就比方说我这里导入 txt，这个是 txt 文件。 那么我这里导入了 txt，由于 txt 它受到这个影响，它受到这个影响，表示说什么意思？
-表示说你导入的是什么？ 导入的是这个变量，就是它的。 文件的原始内容，这个文件的原始内容是啥？ 就这个然后再往下看。
-一会儿一一运行出来就知道了GIF，规定GIF图片，它要分情况。 这些其实东这些东西，你跟不是说必须要这样写，你自己灵活处理。 GIF这个东西，它的类型，我直接给告诉他就是一个资源。 那么这个资源怎么处理？
-分情况。 我这里，用了一个 pose ，表示解析 data url condition 表示什么意思？ 它生成 data url 的时候，它的条件啥意思？ 连起来啥意思？
-我这里给了一个最大尺寸，表示说四 KB 以下的 GIF 图片，它就会使用 data url； 四 KB 以上的，它就会使用文件，就这个意思。 文件放哪儿？ 就放这儿。 ，其实这个位位置，你可以在具体的配置的时候可以更改。
-比方说，你可以用这种方式来更改。 那么这个配置，就会覆盖掉对对针对这个 GIF ，它就会覆盖掉上面这个配置。 那么它就会到一个新的目录，这些都无所谓，你自己跟着根据自己的情况来来试一下，看的代码，代码很简单，导入 PNG，导入 JPG，导入 GIF，导入 DST，然后把这四个东西输出，看到底是啥你这里运行。 npm run day，好，打包完成，运行出来，看一下控制。
-呦，看一下控制台的输出目录，看一下输出吧。 第一个P呃这个PNG图片输出的是这个？ PNG图片，那它这个是啥？ 你看一下是啥？
-是不是一个文件？ 打包结果里边放到哪儿？ 放到 access 目录下面的这个文件里边去了？ 下面分析 png，png 是不是这个规则？
-类似于 file loader，所以就把它打包到具体的一个目录里边去了。 文件格式按照这种格式来命名？ 这 png 图片简单吧？
-然后 jpg ？
-jpg ？ 它是不用一个 data url 的方式？ 它是用这种方式？ 你不要告诉我你没见过！
-这种方式，它就不再生成文件了，看到没？ GIF？ GIF，GIF？ 它分分情况，如果说是四KB以下的，它使用data URL，就是使用上面这种格式； 四KB以上的，使用文件的格式。
-那么现在它现在使用的是文件，说明啥？ 说明这个GIF，它的大小？ 看一下，有三百多KB？ 它超过了四KB。
-那如果说我这里设置的是，四百KB，再来看，好，刷新一下，你会发现这个它没有超过四百KB，它三百多KB，它于是使用的是data URL的这种方式啊最后一个，TST TST的话，这里呢使用的是呃source，表示把这个文件的内容导入进来，也于是这里导入的就是文件的内容。 那么这个内容看一下，是不是就是文件内容？ 就这么回事儿。 如果说你要看一下这个最终的打包的输出的这个目录的话，来用 npm run run build看一下 dist，我会看到这里呢只有一张图片。
-为什么只有一张图片？ 因为 PNG 它是要生成图片的，在的规则下边是要生成文件的。
-然后，JPEG 呢变成了什么？
-JPEG 它变成了。 啊！ 里面全是 delta u i o？ JPG 它变成了 j delta u i o，然后 TXT 呢是原始内容，然后 GIF ，它根据情况，它目前呢没有超过四 k 四百 k b，它仍然是 delta u i o。
-那如果说把它改成四 k b，影响，那么这里就会多一个 GIF，看到没？ ，就这么简单！ 因此，就是说了半天，其实这些具体的配置呢并不重要，就是要想说的就是资源模块在外派的五里边，它已经天生支持了。 ，你不需要再去安装这些东西了！
-这些东西其实目前，也就支持到 V P AC 四，V P AC 五呢就不需要了，？ 这是一些小的改动，比较明显的小的改动，我这里呢统一说一下这是本篇的内容。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-engineering-master/frontend-interview-engineering-master/06. webpack5更新了什么/资源模块/webpack.config.js`**
-
-```javascript
-const path = require('path');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
+```js
+// webpack5 写法：内置配置
 module.exports = {
-  mode: 'development',
-  devtool: 'source-map',
-  entry: './src/index.js',
-  devServer: {
-    port: 8080,
-  },
-  plugins: [new HtmlWebpackPlugin()],
   output: {
-    filename: 'main.js',
-    path: path.resolve(__dirname, 'dist'),
-    assetModuleFilename: 'assets/[hash:5][ext]', // 在这里自定义资源文件保存的文件名
-  },
+    clean: true
+  }
+};
+```
+
+output.clean 设为 true，每次构建前会自动清空输出目录。官方那个 clean-webpack-plugin 也只支持到 webpack4，升级到 webpack5 后本来就该换掉。
+
+验证方法很直观。先在 dist 里手动放两个无关文件 a.js 和 b.txt，然后重新打包。打包完成后会发现这两个文件不见了，说明清目录生效了。
+
+```text
+打包前 dist：
+  main.js
+  a.js      ← 手动加的
+  b.txt     ← 手动加的
+
+output.clean: true 重新打包后 dist：
+  main.js
+  a.js、b.txt 已被清除
+```
+
+这属于典型的开箱即用类变化，配置一行，插件都不用装。
+
+## 三、Top Level Await：模块顶层直接 await
+
+await 关键字按语法规定只能在 async 函数里用。想在模块顶层 await 一个异步结果，以前必须包一层函数。
+
+```js
+// 以前：顶层想 await 得套 async 函数
+async function bootstrap() {
+  const data = await fetch('./api/data').then(function (r) {
+    return r.json();
+  });
+  console.log(data);
+}
+
+bootstrap();
+```
+
+webpack5 开启了顶层 await 的支持后，就能在模块最外层直接写 await。
+
+```js
+// webpack5：experiments 里开启
+module.exports = {
+  experiments: {
+    topLevelAwait: true
+  }
+};
+```
+
+```text
+// 开启后模块顶层可以直接 await（示意，ESM 模块顶层语法）
+const data = await fetch('./api/data').then(function (r) {
+  return r.json();
+});
+
+console.log(data);
+```
+
+为什么把它放进 experiments？因为顶层 await 是 JavaScript 语言层面的提案，官方还没有彻底定稿。webpack 把一个尚未最终标准化的特性归到实验性配置里，意思是能用，但行为和语法细节未来可能调整，升级时要留意。
+
+打包原理是这道题的加分点。看 webpack5 的产物会发现，那些顶层的 await 代码被包进了一个 async 的立即执行函数里。await 之所以合法，是因为它实际落在一个 async 函数体内。
+
+```js
+// 打包产物的简化形态：顶层代码被 async IIFE 包住
+(async function () {
+  const data = await fetch('./api/data').then(function (r) {
+    return r.json();
+  });
+  console.log(data);
+})();
+```
+
+原本的顶层代码被整体塞进一个立即执行的 async 函数，await 自然就合法了。理解了这一点，就不用死记硬背，能从编译结果推出原理。
+
+## 四、打包体积优化：看不见的内部改进
+
+第三项变化是打包体积优化。tree-shaking、作用域提升这些算法在 webpack5 里判定更智能了，能省掉更多冗余代码。这类变化感知得到结果，但不用改配置，也说不清内部细节，属于面试里点到即止的部分。
+
+看两个具体例子就能体会它智能在哪。
+
+第一个例子是单 console 入口。入口文件里只有一句 console.log，没有任何依赖。webpack4 打包后还会残留一个立即执行函数把这句包起来，webpack5 优化到直接只输出那一句，外面的壳子全省了。
+
+```js
+// 入口：只有一句 console
+console.log('hello');
+
+// webpack4 产物大致：还包着一层函数
+(function () {
+  console.log('hello');
+})();
+
+// webpack5 产物大致：只剩核心代码
+console.log('hello');
+```
+
+第二个例子是深依赖链裁剪。假设入口 index2 导入了模块 A，A 里导出了 f1 和 f2 两个函数，A 又导入模块 B，B 里导出 f3 和 f4。而 index2 实际只用到了 f1 和 f4。
+
+```text
+// A.js
+export function f1() { console.log('f1'); }
+export function f2() { console.log('f2'); }
+export { f3, f4 } from './B';
+
+// B.js
+export function f3() { console.log('f3'); }
+export function f4() { console.log('f4'); }
+
+// index2.js：只用 f1 和 f4
+import { f1 } from './A';
+import { f4 } from './B';
+
+f1();
+f4();
+```
+
+webpack4 面对这种跨模块的深依赖链分析不出来，会把 f1 到 f4 的函数都保留。webpack5 能把三个模块裁到只剩两条 console 语句，用不到的函数全没了。
+
+```js
+// webpack5 优化后的产物核心
+console.log('f1');
+console.log('f4');
+```
+
+这就是所谓的优化到头。面试时能举出这种具体例子，比空说 tree-shaking 更智能有说服力。
+
+## 五、持久化缓存开箱即用
+
+第四项变化是缓存。webpack4 时代想给打包结果提速，得装 cache-loader 把中间结果缓存下来。webpack5 默认就开启了缓存。
+
+默认缓存类型是 memory，也就是缓存在内存里。
+
+```js
+// webpack5 默认行为：缓存到内存
+module.exports = {
+  cache: {
+    type: 'memory'
+  }
+};
+```
+
+内存缓存有两个问题。一是易失，关掉编辑器进程就没了，下次还得从头打包；二是占内存，项目大了缓存本身就消耗不少内存。所以生产上更推荐改成 filesystem，把缓存落盘。
+
+```js
+module.exports = {
+  cache: {
+    type: 'filesystem',
+    cacheDirectory: path.resolve(__dirname, 'node_modules/.cache/webpack')
+  }
+};
+```
+
+cache.type 设成 filesystem，再用 cacheDirectory 指定缓存目录，一般放在 node_modules/.cache/webpack 下。这样缓存能跨进程保留，关掉编辑器再打开依然命中。
+
+提速效果是可实测的。首次打包大约 1220 毫秒，第二次打包降到 449 毫秒。原因很直接，依赖那一大坨 node_modules 不用重新读取和解析了，直接用缓存结果合并。升级到 webpack5 后，cache-loader 就可以卸掉了，它做的事已经被内置。
+
+```text
+首次打包：1220ms  →  全量解析依赖
+二次打包：449ms   →  依赖走缓存，只处理变化部分
+```
+
+这道题答到「默认 memory、可改 filesystem、淘汰 cache-loader、有实测提速数字」，基本就完整了。
+
+## 六、资源模块内置：配置变动最大
+
+第五项也是最后一项小变化，资源模块。这是配置层面变动最大的一项。webpack4 处理图片和文本要装三类 loader，webpack5 天生支持资源模块，只配置不装包。
+
+先看 webpack4 的写法，处理不同资源要装不同的 loader。
+
+```js
+// webpack4：处理资源要装 file-loader / url-loader / raw-loader
+module.exports = {
   module: {
     rules: [
+      { test: /\.png$/, use: 'file-loader' },
+      { test: /\.jpe?g$/, use: 'url-loader' },
+      { test: /\.txt$/, use: 'raw-loader' }
+    ]
+  }
+};
+```
+
+webpack5 用 type 字段替代这些 loader，一共四种 type。
+
+```js
+module.exports = {
+  module: {
+    rules: [
+      { test: /\.png$/, type: 'asset/resource' },
+      { test: /\.jpe?g$/, type: 'asset/inline' },
+      { test: /\.txt$/, type: 'asset/source' },
       {
-        test: /\.png/,
-        type: 'asset/resource', // 作用类似于 file-loader
-      },
-      {
-        test: /\.jpg/,
-        type: 'asset/inline', // 作用类似于 url-loader 文件大小不足的场景
-      },
-      {
-        test: /\.txt/,
-        type: 'asset/source', // 作用类似于 raw-loader
-      },
-      {
-        test: /\.gif/,
-        type: 'asset', // 作用类似于 url-loader。在导出一个 data uri 和发送一个单独的文件之间自动选择
-        generator: {
-          filename: 'gif/[hash:5][ext]', // 这里的配置会覆盖 assetModuleFilename
-        },
+        test: /\.gif$/,
+        type: 'asset',
         parser: {
           dataUrlCondition: {
-            maxSize: 4 * 1024, // 4kb以下使用 data uri
-          },
-        },
-      },
-    ],
+            maxSize: 4 * 1024
+          }
+        }
+      }
+    ]
   },
-};
-```
-
-**`frontend-interview-engineering-master/frontend-interview-engineering-master/06. webpack5更新了什么/打包缓存/webpack.config.js`**
-
-```javascript
-const path = require('path');
-
-module.exports = {
-  mode: 'development',
-  devtool: 'source-map',
-  entry: './src/index.js',
-  cache: {
-    type: 'filesystem', // 缓存类型，支持：memory、filesystem
-    cacheDirectory: path.resolve(__dirname, 'node_modules/.cache/webpack'), // 缓存目录，仅类型为 filesystem 有效
-    // 更多配置参考：https://webpack.docschina.org/configuration/other-options/#cache
-  },
-};
-```
-
-**`frontend-interview-engineering-master/frontend-interview-engineering-master/06. webpack5更新了什么/top-level-await/webpack.config.js`**
-
-```javascript
-module.exports = {
-  mode: 'development',
-  devtool: 'source-map',
-  entry: './src/index.js',
-  experiments: {
-    topLevelAwait: true,
-  },
-};
-```
-
-**`frontend-interview-engineering-master/frontend-interview-engineering-master/06. webpack5更新了什么/清除输出目录/webpack.config.js`**
-
-```javascript
-module.exports = {
-  mode: 'production',
   output: {
-    clean: true,
-  },
+    assetModuleFilename: 'assets/[hash][ext][name]'
+  }
 };
 ```
 
-**`frontend-webpack-particular-master/frontend-webpack-particular-master/5. 性能优化/5-6. 自动分包/资料.html`**（共 251 行，截取前 250 行）
+逐个说清楚四种 type 的对应关系。
 
-```vue
-<!DOCTYPE html><html><head>
-      <title>&#x8BFE;&#x4EF6;</title>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      
-      <link rel="stylesheet" href="file:///c:\Users\kevin\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.5.2\node_modules\@shd101wyy\mume\dependencies\katex\katex.min.css">
-      
-      
+asset/resource 生成一个独立文件，相当于原来的 file-loader。PNG 走这个 type，打包后会在 assets 目录下生成实际文件，代码里拿到的是文件引用路径。
 
-      
-      
-      
-      
-      
-      
-      
+asset/inline 把资源转成 dataURL 内联进代码，不落盘，相当于原来的 url-loader。JPG 走这个 type，打包后代码里拿到的是一长串 data 开头的 base64 字符串。
 
-      <style>
-      /**
- * prism.js Github theme based on GitHub's theme.
- * @author Sam Clarke
- */
-code[class*="language-"],
-pre[class*="language-"] {
-  color: #333;
-  background: none;
-  font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-  text-align: left;
-  white-space: pre;
-  word-spacing: normal;
-  word-break: normal;
-  word-wrap: normal;
-  line-height: 1.4;
+asset/source 导出资源的原始内容字符串，相当于原来的 raw-loader。TXT 走这个 type，文本内容会作为字符串被导出。
 
-  -moz-tab-size: 8;
-  -o-tab-size: 8;
-  tab-size: 8;
+asset 是前两种的自动二选一。配了 dataUrlCondition.maxSize 作为阈值，小于阈值的走 inline 变 dataURL，大于阈值的走 resource 生成文件。GIF 走这个 type，一个 300KB 的 GIF 超过 4KB 阈值就生成文件，把阈值改成 400KB 后它就变成 dataURL 了。
 
-  -webkit-hyphens: none;
-  -moz-hyphens: none;
-  -ms-hyphens: none;
-  hyphens: none;
-}
+output.assetModuleFilename 定义生成文件的命名规则，hash 是内容哈希，ext 是扩展名，name 是原文件名。
 
-/* Code blocks */
-pre[class*="language-"] {
-  padding: .8em;
-  overflow: auto;
-  /* border: 1px solid #ddd; */
-  border-radius: 3px;
-  /* background: #fff; */
-  background: #f5f5f5;
-}
+```text
+asset/resource  → 生成文件      → 替代 file-loader
+asset/inline    → 转 dataURL    → 替代 url-loader
+asset/source    → 导出原文字符串 → 替代 raw-loader
+asset           → 按 maxSize 二选一 → 自动判断小内联大落盘
+```
 
-/* Inline code */
-:not(pre) > code[class*="language-"] {
-  padding: .1em;
-  border-radius: .3em;
-  white-space: normal;
-  background: #f5f5f5;
-}
+验证每种 type 的方法就是打包后看产物。PNG 生成了文件，JPG 变成 dataURL，TXT 导出了文本，GIF 随阈值变化在文件和 dataURL 之间切换。亲手验证一遍，四种 type 的区别就记住了。
 
-.token.comment,
-.token.blockquote {
-  color: #969896;
-}
+## 七、一个大变化：Module Federation
 
-.token.cdata {
-  color: #183691;
-}
+前面五项都是小变化，真正的大变化只有 Module Federation，中文叫联邦模块。
 
-.token.doctype,
-.token.punctuation,
-.token.variable,
-.token.macro.property {
-  color: #333;
-}
+它解决的问题是多个独立应用之间的模块共享。以前想把 A 项目的组件给 B 项目用，要么发布成 npm 包，要么复制代码，都要走构建和发布的流程。联邦模块允许一个应用在运行时直接加载另一个应用暴露出来的模块，两个应用可以独立开发、独立部署，互不阻塞。
 
-.token.operator,
-.token.important,
-.token.keyword,
-.token.rule,
-.token.builtin {
-  color: #a71d5d;
-}
+这项能力足够复杂，值得单独展开讲配置和工作原理，这里不深入。面试时被问到 webpack5 更新，答出「最大的变化是联邦模块，支持应用间运行时共享模块，具体单讲」，就说明你知道重点在哪。
 
-.token.string,
-.token.url,
-.token.regex,
-.token.attr-value {
-  color: #183691;
-}
+要提醒一句，很多人把联邦模块和前面五项并列，这是答法上的扣分点。它是架构级的变化，而前面那些是配置和内部优化层面的，量级不同，分开说才显得思路清楚。
 
-.token.property,
-.token.number,
-.token.boolean,
-.token.entity,
-.token.atrule,
-.token.constant,
-.token.symbol,
-.token.command,
-.token.code {
-  color: #0086b3;
-}
+## 八、这道题的完整答题结构
 
-.token.tag,
-.token.selector,
-.token.prolog {
-  color: #63a35c;
-}
+把前面内容收拢成一份可以直接用的答题模板。
 
-.token.function,
-.token.namespace,
-.token.pseudo-element,
-.token.class,
-.token.class-name,
-.token.pseudo-class,
-.token.id,
-.token.url-reference .token.variable,
-.token.attr-name {
-  color: #795da3;
-}
+先抛分类框架。webpack5 的更新可以分三类，看不见的内部优化、看得见的小变化、一个大变化。
 
-.token.entity {
-  cursor: help;
-}
+再说小变化，逐条点出关键词。清目录内置用 output.clean 替代插件；顶层 await 用 experiments.topLevelAwait 开启，打包本质是包进 async 立即执行函数；体积优化是 tree-shaking 和作用域提升更智能，感知得到但不用管细节；持久化缓存默认 memory 可改 filesystem，二次打包从 1220 毫秒降到 449 毫秒；资源模块内置四种 type，替代三类 loader。
 
-.token.title,
-.token.title .token.punctuation {
-  font-weight: bold;
-  color: #1d3e81;
-}
+最后点出大变化。最大的变化是 Module Federation 联邦模块，支持应用间运行时共享模块，单独一篇讲。
 
-.token.list {
-  color: #ed6a43;
-}
+```text
+答题三步
+① 分类：内部优化 / 小变化 / 大变化
+② 小变化逐条：clean、topLevelAwait、体积、缓存、资源模块
+③ 大变化：Module Federation，点出定位
+```
 
-.token.inserted {
-  background-color: #eaffea;
-  color: #55a532;
-}
+按这个结构回答，既不会漏点，也不会显得杂乱。面试官追问哪一条，再展开对应的细节。
 
-.token.deleted {
-  background-color: #ffecec;
-  color: #bd2c00;
-}
+## 九、topLevelAwait 的限制与注意事项
 
-.token.bold {
-  font-weight: bold;
-}
+顶层 await 虽然好用，但有几条限制必须知道，否则踩坑时找不到原因。
 
-.token.italic {
-  font-style: italic;
-}
+第一，顶层 await 只能用在 ESM 模块里。CommonJS 模块是同步加载模型，没有异步依赖的概念，无法支持顶层 await。项目里如果混用了 require 和 import，出问题的往往是那些还在用 CommonJS 的文件。
 
+第二，顶层 await 会让依赖它的模块变成异步加载。一个模块里有了顶层 await，它就成了一个异步模块，所有 import 它的模块都要等它 await 完成才能继续执行。这在构建产物里体现为前面说的那层 async 包装会沿依赖链向上传播。如果await 的是一个很慢的请求，整条依赖链的初始化都会被拖住。
 
-/* JSON */
-.language-json .token.property {
-  color: #183691;
-}
+第三，它仍是实验特性。webpack5 把它放在 experiments 下，意味着配置语法和行为细节在未来版本可能调整。团队里用它可以，但要锁好 webpack 版本，升级时专门回归这一块。
 
-.language-markup .token.tag .token.punctuation {
-  color: #333;
-}
+第四，错误处理的写法要跟上。顶层 await 抛出的错误会变成模块加载失败，不能像普通函数那样用 try 包住局部调用就完事。想给整个初始化兜底，把 await 放进一个带 try 的异步函数里更稳妥。
 
-/* CSS */
-code.language-css,
-.language-css .token.function {
-  color: #0086b3;
-}
-
-/* YAML */
-.language-yaml .token.atrule {
-  color: #63a35c;
-}
-
-code.language-yaml {
-  color: #183691;
-}
-
-/* Ruby */
-.language-ruby .token.function {
-  color: #333;
-}
-
-/* Markdown */
-.language-markdown .token.url {
-  color: #795da3;
-}
-
-/* Makefile */
-.language-makefile .token.symbol {
-  color: #795da3;
-}
-
-.language-makefile .token.variable {
-  color: #183691;
-}
-
-.language-makefile .token.builtin {
-  color: #0086b3;
-}
-
-/* Bash */
-.language-bash .token.keyword {
-  color: #0086b3;
-}
-
-/* highlight */
-pre[data-line] {
-  position: relative;
-  padding: 1em 0 1em 3em;
-}
-pre[data-line] .line-highlight-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background-color: transparent;
-  display: block;
-  width: 100%;
-}
-
-pre[data-line] .line-highlight {
-  position: absolute;
-  left: 0;
-  right: 0;
-  padding: inherit 0;
-  margin-top: 1em;
-  background: hsla(24, 20%, 50%,.08);
-  background: linear-gradient(to right, hsla(24, 20%, 50%,.1) 70%, hsla(24, 20%, 50%,0));
-  pointer-events: none;
-  line-height: inherit;
-  white-space: pre;
-}
-
-pre[data-line] .line-highlight:before, 
-pre[data-line] .line-highlight[data-end]:after {
-  content: attr(data-start);
-  position: absolute;
-  top: .4em;
-  left: .6em;
-  min-width: 1em;
-  padding: 0 .5em;
-  background-color: hsla(24, 20%, 50%,.4);
-  color: hsl(24, 20%, 95%);
-  font: bold 65%/1.5 sans-serif;
-  text-align: center;
-  vertical-align: .3em;
-  border-radius: 999px;
-  text-shadow: none;
-…（原文过长，此处省略）
+```js
+async function loadConfig() {
+  try {
+    const res = await fetch('./config.json');
+    return await res.json();
+  } catch (error) {
+    console.error('配置加载失败', error);
+    return {};
+  }
 }
 ```
 
-**`frontend-webpack-particular-master/frontend-webpack-particular-master/3. css工程化/3-8. PostCss/资料.html`**（共 251 行，截取前 250 行）
+这样即使请求失败，模块也能继续初始化，不至于整页白屏。
 
-```vue
-<!DOCTYPE html><html><head>
-      <title>&#x8BFE;&#x4EF6;</title>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      
-      <link rel="stylesheet" href="file:///c:\Users\kevin\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.5.2\node_modules\@shd101wyy\mume\dependencies\katex\katex.min.css">
-      
-      
+## 十、持久化缓存的失效与调试
 
-      
-      
-      
-      
-      
-      
-      
+持久化缓存用起来简单，但缓存什么时候失效、怎么排查缓存导致的问题，是工程里绕不开的话题。
 
-      <style>
-      /**
- * prism.js Github theme based on GitHub's theme.
- * @author Sam Clarke
- */
-code[class*="language-"],
-pre[class*="language-"] {
-  color: #333;
-  background: none;
-  font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-  text-align: left;
-  white-space: pre;
-  word-spacing: normal;
-  word-break: normal;
-  word-wrap: normal;
-  line-height: 1.4;
+webpack 会根据配置、依赖版本、源文件等计算出缓存的键。只要这些输入变了，缓存自然失效，重新构建。大多数时候不用手动干预。
 
-  -moz-tab-size: 8;
-  -o-tab-size: 8;
-  tab-size: 8;
+但有时改了配置却发现构建结果没变，怀疑是缓存作祟。这时有几个排查手段。
 
-  -webkit-hyphens: none;
-  -moz-hyphens: none;
-  -ms-hyphens: none;
-  hyphens: none;
+可以先关闭缓存对比。把 cache 设成 false 重新构建，如果结果和开缓存时不一样，基本可以确定是缓存命中了旧数据。
+
+```js
+module.exports = {
+  cache: false
+};
+```
+
+也可以直接删掉缓存目录，让下一次构建强制全量重来。前面配置里缓存放在 node_modules/.cache/webpack，把这个目录清掉即可。
+
+还有一点，不同环境要用不同的缓存名。如果开发和生产共用一份缓存目录，而两边配置不同，可能互相污染。用 name 字段给缓存分组是个好习惯。
+
+```js
+module.exports = {
+  cache: {
+    type: 'filesystem',
+    name: process.env.NODE_ENV + '-cache'
+  }
+};
+```
+
+这样开发环境和生产环境各有各的缓存，互不干扰。
+
+## 十一、资源模块的命名与优先级
+
+资源模块用得多，有两个细节值得单独说清楚，生成文件的命名和规则匹配的优先级。
+
+先看命名。assetModuleFilename 支持占位符，常用的有这几个。
+
+```text
+[hash]  内容的哈希值，内容变则哈希变
+[ext]   文件的扩展名，含点号
+[name]  原始文件名，不含扩展名
+[path]  相对入口的路径
+```
+
+配置 `assets/[hash][ext][name]` 生成的文件会放进 assets 目录，名字里带哈希和扩展名。加哈希的好处是内容不变文件名就不变，浏览器可以放心缓存。
+
+再看匹配优先级。当一个文件同时命中多条规则时，webpack5 有一套确定性的顺序。规则越具体越优先，asset/inline、asset/resource、asset/source 这些具体 type 的优先级高于通用的 asset。写规则时如果有重叠，最好让具体规则排在前面，并确认自己想要的 type 生效。
+
+验证方法依然是看产物。不确定某张图走了哪条规则，就看它是生成了文件还是变成了 dataURL，对照配置推断命中的是哪一条。
+
+## 十二、从 webpack4 迁移的实际步骤
+
+知道更新了什么，还要知道怎么平滑迁移。直接大版本号升级最容易出问题，按步骤来稳一些。
+
+第一步，升级依赖本身。webpack 升到 5，webpack-cli 也要配套升级，两者版本要兼容。
+
+第二步，处理被移除的 Node 核心模块 polyfill。webpack4 会自动给 node 的核心模块注入 polyfill，webpack5 去掉了这个行为。项目里如果用了 crypto、path 这些模块的浏览器版本，会报找不到模块。解决办法是安装对应的浏览器版包，或者配置 fallback。
+
+```js
+module.exports = {
+  resolve: {
+    fallback: {
+      path: require.resolve('path-browserify')
+    }
+  }
+};
+```
+
+第三步，替换被淘汰的 loader。装了 file-loader、url-loader、raw-loader 的项目，改用资源模块的 type，把这些依赖从 package.json 里移除。
+
+第四步，处理插件变化。clean-webpack-plugin 换成 output.clean，cache-loader 去掉改用内置缓存。其它插件也要确认是否支持 webpack5，不支持的找替代。
+
+第五步，跑一遍构建看报错，逐个解决。核心模块缺失、插件不兼容、配置写法过时是最常见的三类报错。
+
+这套流程走下来，大部分项目都能平稳升级。面试里如果被问到迁移经验，能说出自带填充被移除和 loader 替换这两处，就很有实操感了。
+
+## 十三、vol-stat 与构建分析
+
+升级 webpack5 后想确认优化到底有没有生效，光看打包时间不够，得看产物构成。webpack 的构建统计和可视化分析工具能帮上忙。
+
+用命令行参数生成统计文件。
+
+```bash
+npx webpack --stats-error-details --json > stats.json
+```
+
+拿到 stats.json 后，可以丢进可视化分析工具，看每个模块占了多大体积、哪些依赖是意外打进来的。tree-shaking 有没有生效，对比升级前后同一模块在产物里还在不在就知道了。
+
+这里想强调的是方法论。像体积优化这类看不见的变化，只有用数据才能验证。面试里说「webpack5 打包更小」，如果能补一句「用构建统计对比产物，确认无用函数被裁掉」，就从一个结论变成了一次可复现的验证，分量完全不同。
+
+## 十四、为什么 webpack5 普及慢
+
+这道题有时会追问，既然 webpack5 有这么多改进，为什么推广了好几年还不普及。理解背后的原因，能体现对工程生态的观察。
+
+第一个原因是 webpack4 太经典。大量现存项目基于 webpack4 的生态搭建，配置、loader、插件都是围绕它写的，迁移成本高。只要旧版本还能满足需求，团队就没有强动力升级。
+
+第二个原因是升级有破坏性变化。前面讲的自带填充移除、loader 淘汰、插件不兼容，每一项都意味着迁移时要改代码、改配置、重新回归。不是改个版本号就能了事的。
+
+第三个原因是新特性未必每个项目都需要。资源模块、顶层 await 这些确实好用，但对很多只需要打几个 JS 文件的简单项目来说，webpack4 已经够用，升级带来的收益不足以抵消风险。
+
+但对求职者来说，这恰恰是机会。正因为普及慢、很多人不熟悉，面试才爱考。把它讲清楚，就是拉开差距的地方。
+
+## 十五、清目录的安全边界
+
+output.clean 虽然方便，但用不好会误删文件。它清空的是整个 output.path 目录，也就是 dist 里的一切。如果在 dist 里放了不该被清的东西，一次构建就没了。
+
+有个真实场景。有人把一份固定的配置文件和构建产物一起放在 dist，每次打包都被清掉，只能手动补回来。正确做法是把这类不参与构建的文件放到 public 目录，让 webpack 通过拷贝插件复制过去，而不是直接放进输出目录。
+
+```js
+module.exports = {
+  output: {
+    path: path.resolve(__dirname, 'dist'),
+    clean: true
+  }
+};
+```
+
+还有一点，clean 支持函数形式的 keep 配置，可以保留指定文件。
+
+```js
+module.exports = {
+  output: {
+    clean: {
+      keep: function (asset) {
+        return asset === 'important.txt';
+      }
+    }
+  }
+};
+```
+
+keep 函数对每个资源调用，返回 true 就保留。大多数项目用不到，但知道有这个口子，遇到需要保留文件的场景不至于束手无策。
+
+## 十六、面试追问的应对节奏
+
+这类「更新了什么」的问题，面试官往往不会停在第一问，而是顺着你的回答往下钻。掌握应对节奏，比背更多细节更重要。
+
+常见的追问路线有三条。你说到清目录，他可能问 old 插件为什么不能用；你说到缓存，他可能追问缓存键怎么算、什么时候失效；你说到资源模块，他可能让你对比四种 type 的适用场景。每一条都要能往下接一两层。
+
+应对的原则是，每个点都准备好「是什么、怎么用、原理是什么、有什么坑」这四层。第一层人人会说，拉开差距的是后三层。比如顶层 await，说出怎么开启只是第一层，能讲出打包成 async 立即执行函数是第二层，能指出它会让依赖链变异步、必须锁版本是第三层。
+
+还有一条，不确定的地方要诚实。联邦模块如果没深入用过，就明确说知道它的定位和用途、细节还在学习，不要硬编配置骗过去。面试官更在意思路清楚和态度诚实，而不是每个点都背得滚瓜烂熟。
+
+## 十七、tree-shaking 为什么能裁掉函数
+
+要说清体积优化，绕不开 tree-shaking 的原理。它的基础是 ESM 的静态结构。ESM 的 import 和 export 在编译期就能确定，模块依赖关系是静态的，不依赖运行时才执行的代码。正因为静态可分析，打包器才能在构建时判断哪些导出从来没被用到。
+
+```js
+// math.js：导出三个函数
+export function add(a, b) {
+  return a + b;
 }
 
-/* Code blocks */
-pre[class*="language-"] {
-  padding: .8em;
-  overflow: auto;
-  /* border: 1px solid #ddd; */
-  border-radius: 3px;
-  /* background: #fff; */
-  background: #f5f5f5;
+export function subtract(a, b) {
+  return a - b;
 }
 
-/* Inline code */
-:not(pre) > code[class*="language-"] {
-  padding: .1em;
-  border-radius: .3em;
-  white-space: normal;
-  background: #f5f5f5;
-}
-
-.token.comment,
-.token.blockquote {
-  color: #969896;
-}
-
-.token.cdata {
-  color: #183691;
-}
-
-.token.doctype,
-.token.punctuation,
-.token.variable,
-.token.macro.property {
-  color: #333;
-}
-
-.token.operator,
-.token.important,
-.token.keyword,
-.token.rule,
-.token.builtin {
-  color: #a71d5d;
-}
-
-.token.string,
-.token.url,
-.token.regex,
-.token.attr-value {
-  color: #183691;
-}
-
-.token.property,
-.token.number,
-.token.boolean,
-.token.entity,
-.token.atrule,
-.token.constant,
-.token.symbol,
-.token.command,
-.token.code {
-  color: #0086b3;
-}
-
-.token.tag,
-.token.selector,
-.token.prolog {
-  color: #63a35c;
-}
-
-.token.function,
-.token.namespace,
-.token.pseudo-element,
-.token.class,
-.token.class-name,
-.token.pseudo-class,
-.token.id,
-.token.url-reference .token.variable,
-.token.attr-name {
-  color: #795da3;
-}
-
-.token.entity {
-  cursor: help;
-}
-
-.token.title,
-.token.title .token.punctuation {
-  font-weight: bold;
-  color: #1d3e81;
-}
-
-.token.list {
-  color: #ed6a43;
-}
-
-.token.inserted {
-  background-color: #eaffea;
-  color: #55a532;
-}
-
-.token.deleted {
-  background-color: #ffecec;
-  color: #bd2c00;
-}
-
-.token.bold {
-  font-weight: bold;
-}
-
-.token.italic {
-  font-style: italic;
-}
-
-
-/* JSON */
-.language-json .token.property {
-  color: #183691;
-}
-
-.language-markup .token.tag .token.punctuation {
-  color: #333;
-}
-
-/* CSS */
-code.language-css,
-.language-css .token.function {
-  color: #0086b3;
-}
-
-/* YAML */
-.language-yaml .token.atrule {
-  color: #63a35c;
-}
-
-code.language-yaml {
-  color: #183691;
-}
-
-/* Ruby */
-.language-ruby .token.function {
-  color: #333;
-}
-
-/* Markdown */
-.language-markdown .token.url {
-  color: #795da3;
-}
-
-/* Makefile */
-.language-makefile .token.symbol {
-  color: #795da3;
-}
-
-.language-makefile .token.variable {
-  color: #183691;
-}
-
-.language-makefile .token.builtin {
-  color: #0086b3;
-}
-
-/* Bash */
-.language-bash .token.keyword {
-  color: #0086b3;
-}
-
-/* highlight */
-pre[data-line] {
-  position: relative;
-  padding: 1em 0 1em 3em;
-}
-pre[data-line] .line-highlight-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background-color: transparent;
-  display: block;
-  width: 100%;
-}
-
-pre[data-line] .line-highlight {
-  position: absolute;
-  left: 0;
-  right: 0;
-  padding: inherit 0;
-  margin-top: 1em;
-  background: hsla(24, 20%, 50%,.08);
-  background: linear-gradient(to right, hsla(24, 20%, 50%,.1) 70%, hsla(24, 20%, 50%,0));
-  pointer-events: none;
-  line-height: inherit;
-  white-space: pre;
-}
-
-pre[data-line] .line-highlight:before, 
-pre[data-line] .line-highlight[data-end]:after {
-  content: attr(data-start);
-  position: absolute;
-  top: .4em;
-  left: .6em;
-  min-width: 1em;
-  padding: 0 .5em;
-  background-color: hsla(24, 20%, 50%,.4);
-  color: hsl(24, 20%, 95%);
-  font: bold 65%/1.5 sans-serif;
-  text-align: center;
-  vertical-align: .3em;
-  border-radius: 999px;
-  text-shadow: none;
-…（原文过长，此处省略）
+export function multiply(a, b) {
+  return a * b;
 }
 ```
 
-**`frontend-webpack-particular-master/frontend-webpack-particular-master/1. webpack核心功能/1-2. webpack的安装和使用/资料.html`**（共 251 行，截取前 250 行）
+```js
+// main.js：只用 add
+import { add } from './math';
 
-```vue
-<!DOCTYPE html><html><head>
-      <title>&#x8BFE;&#x4EF6;</title>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      
-      <link rel="stylesheet" href="file:///c:\Users\kevin\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.5.0\node_modules\@shd101wyy\mume\dependencies\katex\katex.min.css">
-      
-      
+console.log(add(1, 2));
+```
 
-      
-      
-      
-      
-      
-      
-      
+打包时打包器看到 main 只导入了 add，subtract 和 multiply 没有任何地方引用，就可以把它俩从产物里去掉。这是 tree-shaking 最基本的工作方式。
 
-      <style>
-      /**
- * prism.js Github theme based on GitHub's theme.
- * @author Sam Clarke
- */
-code[class*="language-"],
-pre[class*="language-"] {
-  color: #333;
-  background: none;
-  font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-  text-align: left;
-  white-space: pre;
-  word-spacing: normal;
-  word-break: normal;
-  word-wrap: normal;
-  line-height: 1.4;
+webpack5 更智能的地方在于跨模块、深层次的依赖分析。前面那个 f1 到 f4 的例子里，中间隔着 A 和 B 两层模块，webpack4 的追踪能力不够，只能保守地把所有函数都留着；webpack5 能顺着引用链一路追到底，确认 f2 和 f3 确实没人用，放心裁掉。
 
-  -moz-tab-size: 8;
-  -o-tab-size: 8;
-  tab-size: 8;
+还有一点常被忽略，tree-shaking 生效的前提是代码没有副作用。如果一个模块顶层有立即执行的逻辑，比如修改全局变量、发起请求，打包器不敢随便删，因为删了会改变程序行为。想让 tree-shaking 充分发挥作用，模块要尽量写成纯函数，把副作用收敛到明确的入口。在 package.json 里用 sideEffects 字段声明哪些文件有副作用，也能帮打包器做判断。
 
-  -webkit-hyphens: none;
-  -moz-hyphens: none;
-  -ms-hyphens: none;
-  hyphens: none;
-}
-
-/* Code blocks */
-pre[class*="language-"] {
-  padding: .8em;
-  overflow: auto;
-  /* border: 1px solid #ddd; */
-  border-radius: 3px;
-  /* background: #fff; */
-  background: #f5f5f5;
-}
-
-/* Inline code */
-:not(pre) > code[class*="language-"] {
-  padding: .1em;
-  border-radius: .3em;
-  white-space: normal;
-  background: #f5f5f5;
-}
-
-.token.comment,
-.token.blockquote {
-  color: #969896;
-}
-
-.token.cdata {
-  color: #183691;
-}
-
-.token.doctype,
-.token.punctuation,
-.token.variable,
-.token.macro.property {
-  color: #333;
-}
-
-.token.operator,
-.token.important,
-.token.keyword,
-.token.rule,
-.token.builtin {
-  color: #a71d5d;
-}
-
-.token.string,
-.token.url,
-.token.regex,
-.token.attr-value {
-  color: #183691;
-}
-
-.token.property,
-.token.number,
-.token.boolean,
-.token.entity,
-.token.atrule,
-.token.constant,
-.token.symbol,
-.token.command,
-.token.code {
-  color: #0086b3;
-}
-
-.token.tag,
-.token.selector,
-.token.prolog {
-  color: #63a35c;
-}
-
-.token.function,
-.token.namespace,
-.token.pseudo-element,
-.token.class,
-.token.class-name,
-.token.pseudo-class,
-.token.id,
-.token.url-reference .token.variable,
-.token.attr-name {
-  color: #795da3;
-}
-
-.token.entity {
-  cursor: help;
-}
-
-.token.title,
-.token.title .token.punctuation {
-  font-weight: bold;
-  color: #1d3e81;
-}
-
-.token.list {
-  color: #ed6a43;
-}
-
-.token.inserted {
-  background-color: #eaffea;
-  color: #55a532;
-}
-
-.token.deleted {
-  background-color: #ffecec;
-  color: #bd2c00;
-}
-
-.token.bold {
-  font-weight: bold;
-}
-
-.token.italic {
-  font-style: italic;
-}
-
-
-/* JSON */
-.language-json .token.property {
-  color: #183691;
-}
-
-.language-markup .token.tag .token.punctuation {
-  color: #333;
-}
-
-/* CSS */
-code.language-css,
-.language-css .token.function {
-  color: #0086b3;
-}
-
-/* YAML */
-.language-yaml .token.atrule {
-  color: #63a35c;
-}
-
-code.language-yaml {
-  color: #183691;
-}
-
-/* Ruby */
-.language-ruby .token.function {
-  color: #333;
-}
-
-/* Markdown */
-.language-markdown .token.url {
-  color: #795da3;
-}
-
-/* Makefile */
-.language-makefile .token.symbol {
-  color: #795da3;
-}
-
-.language-makefile .token.variable {
-  color: #183691;
-}
-
-.language-makefile .token.builtin {
-  color: #0086b3;
-}
-
-/* Bash */
-.language-bash .token.keyword {
-  color: #0086b3;
-}
-
-/* highlight */
-pre[data-line] {
-  position: relative;
-  padding: 1em 0 1em 3em;
-}
-pre[data-line] .line-highlight-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background-color: transparent;
-  display: block;
-  width: 100%;
-}
-
-pre[data-line] .line-highlight {
-  position: absolute;
-  left: 0;
-  right: 0;
-  padding: inherit 0;
-  margin-top: 1em;
-  background: hsla(24, 20%, 50%,.08);
-  background: linear-gradient(to right, hsla(24, 20%, 50%,.1) 70%, hsla(24, 20%, 50%,0));
-  pointer-events: none;
-  line-height: inherit;
-  white-space: pre;
-}
-
-pre[data-line] .line-highlight:before, 
-pre[data-line] .line-highlight[data-end]:after {
-  content: attr(data-start);
-  position: absolute;
-  top: .4em;
-  left: .6em;
-  min-width: 1em;
-  padding: 0 .5em;
-  background-color: hsla(24, 20%, 50%,.4);
-  color: hsl(24, 20%, 95%);
-  font: bold 65%/1.5 sans-serif;
-  text-align: center;
-  vertical-align: .3em;
-  border-radius: 999px;
-  text-shadow: none;
-…（原文过长，此处省略）
+```json
+{
+  "sideEffects": false
 }
 ```
 
-**`frontend-webpack-particular-master/frontend-webpack-particular-master/1. webpack核心功能/1-14. plugin/资料.html`**（共 251 行，截取前 250 行）
+声明为 false 表示整个包都没有副作用，打包器可以大胆裁剪。这是库作者常用的优化手段。
 
-```vue
-<!DOCTYPE html><html><head>
-      <title>&#x8BFE;&#x4EF6;</title>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      
-      <link rel="stylesheet" href="file:///c:\Users\kevin\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.5.1\node_modules\@shd101wyy\mume\dependencies\katex\katex.min.css">
-      
-      
+## 十八、作用域提升的实际收益
 
-      
-      
-      
-      
-      
-      
-      
+作用域提升是另一项内部优化，它和 tree-shaking 经常配合出现。传统打包会把每个模块包进一个独立函数，模块之间靠这个函数传递依赖。作用域提升则尽量把多个模块的代码平铺到同一个作用域里，去掉那些包裹函数。
 
-      <style>
-      /**
- * prism.js Github theme based on GitHub's theme.
- * @author Sam Clarke
- */
-code[class*="language-"],
-pre[class*="language-"] {
-  color: #333;
-  background: none;
-  font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-  text-align: left;
-  white-space: pre;
-  word-spacing: normal;
-  word-break: normal;
-  word-wrap: normal;
-  line-height: 1.4;
+看一个最直观的对比。
 
-  -moz-tab-size: 8;
-  -o-tab-size: 8;
-  tab-size: 8;
+```text
+// 两个简单模块（示意）
+// a.js
+export const value = 42;
 
-  -webkit-hyphens: none;
-  -moz-hyphens: none;
-  -ms-hyphens: none;
-  hyphens: none;
-}
-
-/* Code blocks */
-pre[class*="language-"] {
-  padding: .8em;
-  overflow: auto;
-  /* border: 1px solid #ddd; */
-  border-radius: 3px;
-  /* background: #fff; */
-  background: #f5f5f5;
-}
-
-/* Inline code */
-:not(pre) > code[class*="language-"] {
-  padding: .1em;
-  border-radius: .3em;
-  white-space: normal;
-  background: #f5f5f5;
-}
-
-.token.comment,
-.token.blockquote {
-  color: #969896;
-}
-
-.token.cdata {
-  color: #183691;
-}
-
-.token.doctype,
-.token.punctuation,
-.token.variable,
-.token.macro.property {
-  color: #333;
-}
-
-.token.operator,
-.token.important,
-.token.keyword,
-.token.rule,
-.token.builtin {
-  color: #a71d5d;
-}
-
-.token.string,
-.token.url,
-.token.regex,
-.token.attr-value {
-  color: #183691;
-}
-
-.token.property,
-.token.number,
-.token.boolean,
-.token.entity,
-.token.atrule,
-.token.constant,
-.token.symbol,
-.token.command,
-.token.code {
-  color: #0086b3;
-}
-
-.token.tag,
-.token.selector,
-.token.prolog {
-  color: #63a35c;
-}
-
-.token.function,
-.token.namespace,
-.token.pseudo-element,
-.token.class,
-.token.class-name,
-.token.pseudo-class,
-.token.id,
-.token.url-reference .token.variable,
-.token.attr-name {
-  color: #795da3;
-}
-
-.token.entity {
-  cursor: help;
-}
-
-.token.title,
-.token.title .token.punctuation {
-  font-weight: bold;
-  color: #1d3e81;
-}
-
-.token.list {
-  color: #ed6a43;
-}
-
-.token.inserted {
-  background-color: #eaffea;
-  color: #55a532;
-}
-
-.token.deleted {
-  background-color: #ffecec;
-  color: #bd2c00;
-}
-
-.token.bold {
-  font-weight: bold;
-}
-
-.token.italic {
-  font-style: italic;
-}
-
-
-/* JSON */
-.language-json .token.property {
-  color: #183691;
-}
-
-.language-markup .token.tag .token.punctuation {
-  color: #333;
-}
-
-/* CSS */
-code.language-css,
-.language-css .token.function {
-  color: #0086b3;
-}
-
-/* YAML */
-.language-yaml .token.atrule {
-  color: #63a35c;
-}
-
-code.language-yaml {
-  color: #183691;
-}
-
-/* Ruby */
-.language-ruby .token.function {
-  color: #333;
-}
-
-/* Markdown */
-.language-markdown .token.url {
-  color: #795da3;
-}
-
-/* Makefile */
-.language-makefile .token.symbol {
-  color: #795da3;
-}
-
-.language-makefile .token.variable {
-  color: #183691;
-}
-
-.language-makefile .token.builtin {
-  color: #0086b3;
-}
-
-/* Bash */
-.language-bash .token.keyword {
-  color: #0086b3;
-}
-
-/* highlight */
-pre[data-line] {
-  position: relative;
-  padding: 1em 0 1em 3em;
-}
-pre[data-line] .line-highlight-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background-color: transparent;
-  display: block;
-  width: 100%;
-}
-
-pre[data-line] .line-highlight {
-  position: absolute;
-  left: 0;
-  right: 0;
-  padding: inherit 0;
-  margin-top: 1em;
-  background: hsla(24, 20%, 50%,.08);
-  background: linear-gradient(to right, hsla(24, 20%, 50%,.1) 70%, hsla(24, 20%, 50%,0));
-  pointer-events: none;
-  line-height: inherit;
-  white-space: pre;
-}
-
-pre[data-line] .line-highlight:before, 
-pre[data-line] .line-highlight[data-end]:after {
-  content: attr(data-start);
-  position: absolute;
-  top: .4em;
-  left: .6em;
-  min-width: 1em;
-  padding: 0 .5em;
-  background-color: hsla(24, 20%, 50%,.4);
-  color: hsl(24, 20%, 95%);
-  font: bold 65%/1.5 sans-serif;
-  text-align: center;
-  vertical-align: .3em;
-  border-radius: 999px;
-  text-shadow: none;
-…（原文过长，此处省略）
-}
+// b.js
+import { value } from './a';
+console.log(value);
 ```
 
-## 相关资料
+传统打包会生成类似这样的结构，每个模块一个函数包裹。
 
-- 资料.md
-- [raw.txt](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_%E8%B5%84%E6%BA%90%E6%A8%A1%E5%9D%97_src_assets_raw~a668fa1e.txt)
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- [HTTPσìÅΦ««.pdf](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_30%E6%9C%9F_01.level%20one_10.%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93_2022.10.09_%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93%E5%92%8C%E5%B7%A5%E7%A8%8B%E5%8C%96%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_HTTP%CF%83%C3%AC%C3%85%CE%A6%C2%AB%C2%AB~0141bb97.pdf)
-- [资料.pdf](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_30%E6%9C%9F_01.level%20one_10.%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93_2022.10.09_%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93%E5%92%8C%E5%B7%A5%E7%A8%8B%E5%8C%96%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_%E8%B5%84%E6%96%99~d7d8b62e.pdf)
-- [资料.pdf](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_30%E6%9C%9F_01.level%20one_10.%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93_2022.10.09_%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93%E5%92%8C%E5%B7%A5%E7%A8%8B%E5%8C%96%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_%E8%B5%84%E6%96%99~4aad53dc.pdf)
-- [资料.pdf](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_30%E6%9C%9F_01.level%20one_10.%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93_2022.10.09_%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93%E5%92%8C%E5%B7%A5%E7%A8%8B%E5%8C%96%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_%E8%B5%84%E6%96%99~a84c9203.pdf)
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- [package-lock.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_top-level-await_package-lock~d9e234c8.json)
-- [package.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_top-level-await_package~63afb663.json)
-- [package-lock.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_%E6%89%93%E5%8C%85%E4%BD%93%E7%A7%AF%E4%BC%98%E5%8C%96_package-lock~5e8e9543.json)
-- [package.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_%E6%89%93%E5%8C%85%E4%BD%93%E7%A7%AF%E4%BC%98%E5%8C%96_package~9095642f.json)
-- [package-lock.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_%E6%89%93%E5%8C%85%E7%BC%93%E5%AD%98_package-lock~cc973c13.json)
-- [package.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_%E6%89%93%E5%8C%85%E7%BC%93%E5%AD%98_package~c85c4ead.json)
-- [package-lock.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_%E6%B8%85%E9%99%A4%E8%BE%93%E5%87%BA%E7%9B%AE%E5%BD%95_package-lock~9dcfdf85.json)
-- [package.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_%E6%B8%85%E9%99%A4%E8%BE%93%E5%87%BA%E7%9B%AE%E5%BD%95_package~728aa70e.json)
-- [package-lock.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_%E8%B5%84%E6%BA%90%E6%A8%A1%E5%9D%97_package-lock~73333987.json)
-- [package.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_06.%20webpack5%E6%9B%B4%E6%96%B0%E4%BA%86%E4%BB%80%E4%B9%88_%E8%B5%84%E6%BA%90%E6%A8%A1%E5%9D%97_package~6ef41632.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-10.%20%E6%8A%BD%E7%A6%BBcss%E6%96%87%E4%BB%B6_package-lock~52c50b15.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-10.%20%E6%8A%BD%E7%A6%BBcss%E6%96%87%E4%BB%B6_package~9828d3bc.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-2.%20%E5%88%A9%E7%94%A8webpack%E6%8B%86%E5%88%86css_package-lock~c099807c.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-2.%20%E5%88%A9%E7%94%A8webpack%E6%8B%86%E5%88%86css_package~d11da3be.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-5.%20css%20module_package-lock~aea45b4e.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-5.%20css%20module_package~f634605a.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-6.%20%E9%A2%84%E7%BC%96%E8%AF%91%E5%99%A8less_package-lock~baeddcc6.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-6.%20%E9%A2%84%E7%BC%96%E8%AF%91%E5%99%A8less_package~af97caab.json)
-- 2022.07.26__工程化笔面试题指导.mp4（音视频，未随站发布）
+```text
+(function(modules) {
+  // 模块注册表与加载逻辑
+})({
+  './a.js': function(module, exports) {
+    module.exports = 42;
+  },
+  './b.js': function(module, exports) {
+    console.log(42);
+  }
+});
+```
 
----
+作用域提升后，模块边界被抹平，代码被平铺。
+
+```text
+console.log(42);
+```
+
+少了模块注册表、少了包裹函数、少了运行时加载逻辑，体积和运行时开销都降下来了。这也是为什么那个只有一句 console 的入口，webpack5 能优化到只剩那句话本身。
+
+面试里把 tree-shaking 和作用域提升分开讲清楚，一个负责去掉没用的代码，一个负责压平剩下的代码结构，两者配合让产物更小，回答就相当完整了。
+
+## 十九、一个小提醒：版本普及与学习节奏
+
+前面说过 webpack4 生态太经典，导致 5 普及偏慢。对正在求职或刚入行的人，这里有个学习节奏的建议。
+
+不必急着把项目全升到 5，但要理解两者的差异。因为面试考的是认知，不是你项目里用的是哪个版本。哪怕日常工作还在维护 webpack4 的老项目，只要把这篇讲的差异搞清楚，被问到时照样能答得出来。
+
+反过来说，如果只会配 webpack4 那一套，看到 webpack5 的配置会觉得处处陌生，output.clean、资源模块的 type、experiments 这些词都没概念，面试就很难接住。花一点时间把这些新写法过一遍，性价比很高。
+
+学习的顺序建议是先从能看见的入手。清目录、资源模块、缓存这三样改配置就能验证，最容易建立体感；再看顶层 await 这类需要理解原理的；联邦模块留到专门研究架构时再深入。先易后难，每一层都能落地，比一上来啃最难的联邦模块要顺得多。
+
+## 常见坑
+
+**坑一：把更新点并列罗列，没有分类。** 答题时一股脑说出五六个变化，听起来杂乱。先分三类，内部优化、小变化、大变化，回答立刻有条理。
+
+**坑二：把联邦模块和清目录、缓存并列。** 联邦模块是架构级的大变化，其它是配置和优化层面的，量级不同，要单独点出来。
+
+**坑三：忘记清目录插件只支持到 webpack4。** 升级到 5 后 clean-webpack-plugin 用不了，要换成 output.clean。
+
+**坑四：顶层 await 忘了开 experiments。** 直接写顶层 await 会报语法错误，必须在配置里开 experiments.topLevelAwait。
+
+**坑五：以为顶层 await 是 webpack 发明的。** 它是 JavaScript 语言层面的提案，因为没最终定稿才被 webpack 归为实验特性，别答成 webpack 的语法扩展。
+
+**坑六：缓存只说默认不开或只说 filesystem。** 默认是 memory，易失且占内存；filesystem 才落盘。两者区别和提速数据都要说清。
+
+**坑七：资源模块的 type 对应关系记混。** asset/resource 生成文件对应 file-loader，asset/inline 转 dataURL 对应 url-loader，asset/source 导出原文对应 raw-loader，asset 按阈值二选一。
+
+**坑八：迁移时忽略核心模块自带填充被移除。** webpack4 会自动给 node 核心模块注入浏览器填充，webpack5 不做了，用到 crypto、path 这些会报找不到模块，要装浏览器版或配 fallback。
+
+## 面试官会问什么
+
+**问：webpack5 更新了什么，怎么有条理地回答？**
+
+分三类。看不见的内部优化，比如更智能的 tree-shaking 和作用域提升；看得见的小变化，包括 output.clean 清目录内置、experiments.topLevelAwait 顶层 await、持久化缓存、资源模块；一个大变化是 Module Federation 联邦模块。先分类再逐条展开。
+
+**问：topLevelAwait 开启后，打包原理是什么？**
+
+它把模块顶层的代码包进一个 async 的立即执行函数里，await 因此落在 async 函数体内而变得合法。依赖它的模块也会沿依赖链变成异步加载。
+
+**问：持久化缓存默认是什么，怎么落盘，效果如何？**
+
+默认是 memory，缓存在内存里，易失且占内存。改成 cache.type 为 filesystem 并指定目录就能落盘。实测首次打包 1220 毫秒，二次打包降到 449 毫秒。升级后就不需要 cache-loader 了。
+
+**问：资源模块有哪几种 type，分别替代什么 loader？**
+
+四种。asset/resource 生成文件替代 file-loader，asset/inline 转 dataURL 替代 url-loader，asset/source 导出原文替代 raw-loader，asset 按 dataUrlCondition.maxSize 阈值在两者间自动选择。
+
+**问：为什么说联邦模块是大变化？**
+
+因为它支持多个独立构建的应用在运行时互相共享模块，各应用能独立开发独立部署，这是架构层面的能力，和清目录、缓存这类配置优化不在一个量级。
+
+**问：从 webpack4 迁移到 webpack5 要注意什么？**
+
+一是核心模块自带填充被移除，用到 crypto、path 要装浏览器版或配 fallback；二是 file、url、raw 三类 loader 换成资源模块；三是 clean-webpack-plugin 换成 output.clean，cache-loader 去掉；四是确认其它插件是否支持 5。
+
+## 总结
+
+webpack5 的更新用三类框架记最清楚。看不见的内部优化，tree-shaking 和作用域提升更智能，面试点到即可。看得见的小变化有五项，清目录内置用 output.clean，顶层 await 用 experiments.topLevelAwait 且打包本质是包进 async 立即执行函数，持久化缓存默认 memory 可改 filesystem 并淘汰 cache-loader，资源模块四种 type 替代三类 loader。最大的变化是 Module Federation 联邦模块，架构级能力，单独讲。
+
+这道题的答法比死记清单更重要。先抛分类框架，再逐类展开，最后点出大变化，层层递进。被追问细节时，能给出配置写法、打包原理和实测数字，就从背答案变成了真懂。
+
+还要记住一条工程原则。像体积优化这类看不见的变化，用构建统计去验证产物，比空口说更小更有说服力。升级到 webpack5 是趋势，理解这些变化，既是为了面试，也是为了将来真要做迁移时心里有底。
 
 ⬅️ 上一篇：[webpack scope hoisting](/2026/12/05/duiyi/1771-interview-m07-005/) ｜ 下一篇：[npm模块安装机制](/2026/12/05/duiyi/1773-interview-m07-007/) ➡️ ｜ 返回模块 ｜ 所属合集
+
+
+

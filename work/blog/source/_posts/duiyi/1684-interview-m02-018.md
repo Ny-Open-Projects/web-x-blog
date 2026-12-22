@@ -1,852 +1,555 @@
 ---
 disableNunjucks: true
-title: "CSS3 遮罩"
+title: "CSS3 遮罩：mask 属性族、渐变遮罩与倒影实战"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "02 CSS"]
 ---
 
-# CSS3 遮罩
-> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 27 分钟 ｜ **篇目**：1684 / 2037
+# CSS3 遮罩：mask 属性族、渐变遮罩与倒影实战
 
-**导语**：CSS3 遮罩 mask——比 border-radius 还老（2009 年 Safari，与 flex 同年），当年 IE 不支持所以没用武之地，现在 Edge/Firefox/Chrome 全支持（**记得加 -webkit- 前缀**）。一句话规则：**遮罩图透明部分不显示底层图片，非透明部分显示**。属性全套对照 background 记忆（repeat/position/size/origin/clip），最后落到实战：**box-reflect 倒影的第三个值就是 mask**。
+> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 24 分钟
 
-## 本篇路线
+页面里想给图片做渐隐、做异形裁切、做倒影，很多人第一反应是加一层渐变背景或者切两张图。CSS 遮罩提供了一条更直接的路：用一张图的透明度或者一段渐变当蒙版，决定底层内容哪里显示、哪里隐藏。本文从 mask 的历史讲起，把整组属性对照 background 串一遍，最后落到旋转木马里常见的 box-reflect 倒影实现。
 
-- **历史**：2009 年 Safari 实验性属性（与弹性盒子同年提出）；IE 时代不实用；**现在主流浏览器全支持，要加 -webkit- 前缀**
-- **快速入门**：容器放背景图（JPG）+ `-webkit-mask-image: url(遮罩.png)`——**遮罩 PNG 透明部分不显示底层图片、有图像的部分显示**（类似 Photoshop 蒙版——CSS3 把 PS 的蒙版/滤镜都搬进来了）
-- **渐变当遮罩**：linear-gradient(transparent 10%, red) 做 mask-image → **上透明不显示、下显示**，做出线性渐隐；**颜色无所谓，渐变位置控制效果**
-- **属性对照 background**：
-  - **mask-image**：遮罩图
-  - **mask-repeat**：默认 repeat（repeat-x/y、no-repeat 同 background-repeat）
-  - **mask-position**：遮罩图位置（center 等）——**图片盒子大小不变**，遮罩图挪中间、周围全被挡
-  - **mask-size**：cover（撑满容器）/contain（完整显示），同 background-size
-  - **mask-origin**：遮罩图**定位参考点**，默认 border-box / padding-box / content-box——加 100px border 实验可看出参考点变化
-  - **mask-clip**：把遮罩**裁剪**到哪个盒子（默认 border-box）——**origin 是参考点、clip 是裁掉超出的**，别混
-  - **mask-mode**：mask-source（默认自动）/ alpha / **luminance（按亮度，白底 JPG 做遮罩用）**——**支持很差（Firefox 实验性），了解即可**
-  - **mask-type**：类似 mode 但**只作用于 SVG 元素**（SVG 属性演变），资料少
-  - **mask-composite**：多张遮罩合成：add 累加 / subtract 相减 / intersect 相交 / exclude 排除——遮罩图一般一张，用得少
-- **实战 box-reflect**：`-webkit-box-reflect: below 15px linear-gradient(...)`——三值：**①方向（above/below/left/right）②间距 ③遮罩**——不知道遮罩就写不出第三值；3D 旋转木马的倒影就是这么做的
+## 你将学到
 
-## 正文
+- CSS mask 的来历、现状以及为什么现在写它仍要带 `-webkit-` 前缀。
+- 遮罩的核心规则：遮罩图透明处不显示底层内容，非透明处才显示。
+- 用 `linear-gradient` 当遮罩做线性渐隐，以及颜色和位置各自的作用。
+- `mask-repeat`、`mask-position`、`mask-size` 与 background 同名属性的对应关系。
+- `mask-origin` 与 `mask-clip` 的区别：一个是定位参考点，一个是裁剪边界。
+- `mask-mode`、`mask-type`、`mask-composite` 分别解决什么问题，以及它们的支持度。
+- `-webkit-box-reflect` 三个值的含义，以及第三个值为什么必须是遮罩。
 
-### 一、简介与快速入门
+## 一、从 Photoshop 蒙版到 CSS mask
 
-CSS mask（遮罩）历史比 border-radius 还久远：最早 2009 年出现在 Safari 上（和弹性盒子同年提出），当时只是实验性属性——**主要浏览器还是 IE，而 IE 不支持，所以一直不实用**。现在不一样了：Edge、火狐、谷歌**全线支持**（写的时候加 **-webkit- 前缀**）。
+遮罩的英文是 mask，翻成中文就是蒙版。这个能力在 CSS 里出现得很早，最早可以追溯到 2009 年的 Safari 浏览器。那一年也是弹性盒子 Flexbox 被提出的年份，两者算是同一时期的技术。不过当时它只是实验性属性，而市面上占主流的浏览器是 IE，IE 并不支持这个属性，所以那些年它基本没有实际用武之地。
 
-准备两张图：一张 JPG 内容图，一张**背景透明的 PNG** 遮罩图（**背景透明是重点**）：
+现在的情况完全不同了。微软早已停止 IE 的迭代，Windows 自带的浏览器换成了 Edge；加上 Firefox 和 Chrome，主流浏览器都已经支持遮罩。只是在实际书写时，很多场景下仍然需要加上 `-webkit-` 前缀，尤其是后面会聊到的倒影属性，基本上只能靠这个前缀形式工作。学它的时机可以说刚刚好：写一些特殊视觉效果时会很方便，而且它的属性设计几乎照搬 background，学过背景的人上手成本很低。
+
+从概念上讲，遮罩和 Photoshop 里的蒙版完全是一回事。学过设计的人都有这个直觉：蒙版上白色或者不透明的区域露出下面的图层，黑色或者透明的区域盖住下面的图层。CSS3 这一代把很多原本只在图像软件里存在的能力搬进了浏览器，蒙版是其中一个，滤镜 filter 也是同一批。理解了这层对应关系，后面所有属性都只是给这张蒙版图安排尺寸、位置和裁剪方式而已。
+
+## 二、最小示例：用透明 PNG 当遮罩
+
+先准备两张图片。一张是内容图，比如一张普通的 JPG 照片；另一张是遮罩图，要求是背景透明的 PNG。这里的关键就在「背景透明」四个字上，如果拿一张白底的 JPG 当遮罩，它没有透明通道，效果会和预期完全不同。
+
+HTML 结构很简单，只需要一个容器 div，把内容图设成它的背景，再给这个容器加上遮罩：
 
 ```css
-.box {
-  width: 500px; height: 350px; margin: 50px auto;
-  background: url(zelda.jpg);
-  -webkit-mask-image: url(mask.png);
+.mask-box {
+  width: 600px;
+  height: 300px;
+  margin: 50px auto;
+  background: url('./zelda.jpg') no-repeat center / cover;
+  -webkit-mask-image: url('./mask.png');
+  mask-image: url('./mask.png');
 }
 ```
 
-效果规则：**遮罩图透明的部分，不显示底下的图片；有图像（非透明）的部分，显示底层图片信息**——学过 Photoshop 的就是「蒙版」。CSS3 确实把 PS 里很多功能搬了进来：蒙版用 mask 实现，滤镜也有 filter。
+遮罩生效的规则只有一句话：遮罩图透明的地方不显示底层图片，遮罩图有内容的地方显示底层图片。你可以把遮罩图想象成一张挖了洞的纸板，盖在照片上，洞口露出照片，实心部分挡住照片。PNG 里每个像素都有 alpha 通道，alpha 为 0 的像素就是洞口。
 
-### 二、渐变做遮罩
+这套写法对应到 Photoshop 就是图层蒙版，对应到 CSS 就是 `mask-image`。把这个规则记牢，后面渐变做遮罩、SVG 做遮罩，全都是在这条规则上换素材而已。
 
-复习渐变：`background: linear-gradient(transparent 10%, red)`——上面 10% 透明、往下渐变到红。**把这个渐变直接当 mask-image**：上面越透明越不显示图片、下面有图像就显示——**线性渐隐效果**。渐变用什么颜色无所谓，**调位置（10% 改 50%）控制从哪开始显示**。
+## 三、渐变也能当遮罩：线性渐隐
 
-### 三、属性全家桶（对照 background）
-
-- **mask-image**：遮罩图，规则同上
-- **mask-repeat**：遮罩图小于容器时是否重复，**默认 repeat**——mask 遮罩图只有一小块时会 x/y 方向平铺；no-repeat / repeat-x / repeat-y 与 background-repeat 一致
-- **mask-position**：遮罩图位置——设 center 后**图片盒子大小没变**，只是遮罩图挪到中间，**周围一片都被挡住不显示**
-- **mask-size**：contain（扩展至最大尺寸使宽高完全适应）/ cover（扩展至足够大完全覆盖区域）——和 background-size 两个经典值一模一样
-- **mask-origin**：**遮罩图像相对于哪个盒子定位**，默认 border-box，可选 padding-box、content-box。实验：容器加 100px border，默认时遮罩图以 **border 左上角**为参考点；改 content-box 后参考点变成**内容区左上角**
-- **mask-clip**：三个值与 origin 相同，但语义不同——**origin 是定位参考点，clip 是把遮罩裁剪到指定盒子内**（超出部分裁掉）：设 content-box 后 border 区域的遮罩效果直接被裁没
-- **mask-mode**：默认 mask-source（按资源类型自动采用模式），可选 alpha / **luminance**。用途：网上搜遮罩素材常搜到**白底 JPG**（没有透明区域），luminance 按亮度决定显示。**但这个属性支持很差**（曾经只有 Firefox 且演示中火狐也翻车了）——**了解即可**
-- **mask-type**：与 mode 类似，但**只能作用于 SVG 元素**（本质由 SVG 属性演变而来），网上资料都很少
-- **mask-composite**：**多张遮罩图**的合成方式：add（累加）/ subtract（相减）/ intersect（相交）/ exclude（排除）——遮罩图一般就一张（背景图也不会叠很多张），用得少
-
-### 四、实战：box-reflect 倒影
-
-3D 旋转木马例子里的倒影，就是 **-webkit-box-reflect**——它有三个值：
+遮罩图的来源不限于图片文件，任何能生成图像的函数都可以，最常用的就是渐变。先复习一下熟悉的线性渐变：
 
 ```css
-img {
-  -webkit-box-reflect: below 15px linear-gradient(transparent, rgba(0,0,0,0.3));
+.gradient-demo {
+  width: 600px;
+  height: 300px;
+  background: linear-gradient(transparent 10%, blue);
 }
 ```
 
-1. **方向**：above 上 / **below 下** / left / right
-2. **间距**：倒影与原图的距离（15px）
-3. **遮罩**——**第三个值就是 mask**！只设前两个值，倒影就是「一张正图 + 一张倒图」，完全不像倒影；**加上线性渐变遮罩**（上透明下显），倒影才有由深到浅的渐隐质感。**不知道遮罩这个知识点，第三值根本写不出来**
+这段样式单独看，是一个从上往下渐变的色块：顶部 10% 的位置是完全透明的，往下逐渐过渡到蓝色，到最底下完全变成蓝色。
 
-## 本篇要点
+现在把同一段渐变从 `background` 搬到 `mask-image` 上，同时保留底层的照片：
 
-- **mask 规则一句话**：**遮罩图透明处不显示、非透明处显示**底层图；主流浏览器已全支持，**-webkit- 前缀**
-- **渐变可当遮罩**——线性渐隐的标准做法；颜色随意、位置是关键
-- **属性对照 background 记**：image / repeat / position / size（cover/contain）/ origin（参考点）/ clip（裁剪）
-- **origin vs clip**：定位参考点 vs 裁掉超出——语义别混
-- **mode（luminance 白底 JPG）与 type（仅 SVG）支持差，composite 多图合成用得少**——了解即可
-- **box-reflect 第三值 = 遮罩**——倒影渐隐的灵魂；旋转木马案例原理
+```css
+.photo-fade {
+  width: 600px;
+  height: 300px;
+  background: url('./zelda.jpg') no-repeat center / cover;
+  -webkit-mask-image: linear-gradient(transparent 10%, blue);
+  mask-image: linear-gradient(transparent 10%, blue);
+}
+```
 
-## 实录原文
+按遮罩规则推演一遍：顶部越靠近透明，底层照片越不显示；越往下遮罩越不透明，照片显示得越完整。最终看到的就是一张从上到下由淡到实的图片，也就是常见的线性渐隐。
 
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
+这里有两个容易误解的点。第一，渐变的颜色无关紧要。写蓝色、写红色、写黑色，只要它是完全不透明的色标，遮罩效果一模一样，因为遮罩只关心透明度。第二，渐变的位置很关键。把 `10%` 改成 `50%`，透明区域就占到一半，图片上半部分完全不显示，只有下半部分开始渐显。想要控制从哪个高度开始出现，调的就是这个位置参数。
 
-好，本篇的话，我可见一下这个 CSS 三的这个遮罩。 这个的话倒是面试的话，不会怎么问到，但是，它作为一个新的知识点，我想介绍一下。 就以后的话，你写一些 CSS，特殊的效果，你可能会用得到。 那这边的话分为两个部分，首先的话一个是关于遮罩一个简单的介绍，那后面的话就是关于这个遮罩的这个使用。
-## 首先来看第一个部分，遮罩的一个简单介绍，CSS mask ，mask 就是遮罩的意思哈
-它的话，这个历史非常久远了，比这个 border radius 还要久远。 border radius 是不是用过的？ 这个是做那个圆角的？ ，最早的话是在这个出现在 Safari 浏览器上的，可以追溯到零九年。
-那么零九年的话，那就应该是和那个弹性盒子啊一起提出来的。 我记得弹性盒子就那个 Flex 弹性盒子也是零九年出来的。 那最早，这个遮罩只是作为这个实验性的这个属性，做一些这个特效。 但那个时候的话，就是那个时候因为主要用 IE ，但是 IE 又不支持，所以说这个的话其实并不怎么实用。
-但是现在就不一样了，现在你看这个微软自己都不用 IE 了？ 微软的话，它那个 Windows 自带的浏览器叫做 Edge，然后还有就是。 像现在的话，其他浏览器，比如火狐、谷歌，现在用谷歌是不是用得多？ 这些浏览器的话都已经全线支持了，只不过的话就是要添加一个前缀。
-一会儿写了就知道了，要添加一个前缀。 而说现在的话，就可以放心的来学习这个遮罩。 这个学习了之后，它确实写一些效果，它比较方便啊那这边，下面分析，看一下这个快速入门示例首先的话，需要准备两张图片，一张的话是这个一张JPG的图片，这个是个塞尔达的，我在我的这个文件里面也准备好了，在这里，就这张图片，还有一个还有一个的话是一个PNG图片，这个PNG图片的话，你注意它背景是透明的，看到没有？ 你从这儿看得出来，背景是透明的啊，这个是重点，这个是重点然后接下来的话，就来快速的。
-来写一个遮罩的示例首先的话，这边一个 div，我直接把它拿过来，我把这段代码拿过来啊，这里有了把这个样式拿过来，样式我就拿这一段然后放到这个地方。 OK，好，下面分析，大致看一下这个样式。 这边的话，宽高设置了个宽高，设置了一个 outline，然后设置了个 margin 五十。 ，上下五十，然后左右居中，然后给了一个背景图？
-背景图就是刚才那个塞尔达的那个图片这边现在是不是这个样子的？ ，这个很简单然后接下来的话，我要设置遮罩。
-接下来，接下来要设置这个遮罩
-设置遮罩怎么设置？ 它这边的话，这个遮罩叫做 Max Image。 就是你的遮罩图片，你的遮罩图片。 那这边来叫做 Max Image，然后接下来后面的话，你就设置你的遮罩图片就可以了。
-这边，你就可以通过 URL，然后接下来这里的遮罩图片是这个我看一下现在不加前缀行不行？ ，现在不加前缀还是不行。 那这边的话得把那个前缀加一下。 那这边的话就加上什么？
-加上 Weibo Kit。 把这个前缀加上，好，加上之后，然后进来过来看一下，你看，遮罩效果是不是就出来了？ ，遮罩效果就出来了。 这个的话，其实学过那个 Photoshop 的，这个应该很熟悉。
-这个就类似于那个 Photoshop 里面的那个蒙版，是不是那个效果？ 你会发现那个 CSS 三，它更新了很多功能，其实就可以代替以前，其实就是实现了以前很多就是在 Photoshop 里面的功能，比如这个蒙版。 CSS三通过这个遮罩可以实现。 再比如说滤镜，CSS三是不是也有滤镜？
-好，那来观察一下这个遮罩的这个效果。 这个遮罩的效果的话是透明的部分。 这边对照着这张图，对照的这，对照的这张图，这张图片是的遮罩层？ 遮罩层的话，然后接下来透明的部分，比如像这些部分，这些部分，这些部分，这些是不是都是透明的？
-透明的部分的话，它显不显示出下面的图片？ 是不显示出来？ 不显示出来。
-然后？
-然后你这边的话就是有图像的部分，比如这个，然后这个，这个是不是你这张图片有图像的部分？
-有图像的部分是不是就可以显示下面的内容？ 显示下面的内容？ 它这边遮罩的话是这样子的，好。 这是一个快速入门的示例。
-这边再来看一下，mask PNG遮罩图片透明的部分不会显示底部图片信息，而什么？ 非透明的部分会显示底层这个图片信息，看到没有？ OK。
-然后这边的话，除了把它设置成这种透明的偏激图片，还可以设置什么？
-还可以设置这个渐变。 ，这里的话就涉及到这个渐变的这个知识了。 你可以给它设置一个渐变。
-## 首先来复习一下渐变嘛
-比如说这边，我这边的话把这个div，我先把这些样式我先把它注掉，啊不不用全部注完，我这边就把这个注掉，然后把这个遮罩注释掉。 现在的话这边是不是就是有这么一个盒子有这么一个盒子之后，然后像我这边的话，给它设置一个渐变，background。
-然后接下来的话，这边 layer gradient
-然后比如说，从这个 transparent ，然后从一个百分之十开始，然后接下来到多少？
-到这个 red，red 默认就是百分之百下面分析，你看这边是不是就是一个渐变的这个背景？ 上面的话是白色，然后到百分之十的时候是透明，然后接下来从透明一直到这个红色。 OK，好，那接下来的话，我要把这张图片，我要把这张图片作为的遮罩图片。 那你想一想，会有什么样的效果？
-你思考一下，你结合着刚才上一个例子，上一个例子，上个例子是什么样子的？ 上一个例子是这个样子？ 透明的部分，透明的部分不显示底层的这个图片信息，非透明的部分，也就是说有图像的部分。 会显示底层的信息，那也就是说，一会儿这个部分越偏向上面，是不是越不会显示图片信息？
-越偏向下面，它越会显示图像信息。 OK，好，那这边的话，来，把这个作为的遮罩图片，好，把这个拿过来，这个就不要了，好，把这儿打开。
-然后上面那个我就不删，上面这个我给你留着
-然后接下来这边的话，Weibo Kit，然后 Mask Image ，然后接下来这边的话就是设置这个渐变图像那这边过来看一下，看到没有？
-那这边的话是不是就是设置了一个这个图片？ 有一种这种就是，也是有一种这种渐变的效果？ 上面比较浅，下面比较深。 为什么上面比较浅？
-因为你上面是透明，越靠近透明，它是不是越越不会显示图片的这个信息？ 越到下面，下面的话，你是有图像信息的，你下面的话，你这边是锐的？ 所以说它这边的话，它就会显示你下面的这个图像信息。 这里的话，其实你的颜色是无所谓的，你，我把这儿删一个，这里颜色是无所谓的，这边你随便给什么颜色无所谓，看到没有？
-效果都是一样的，但是这边。 这边的话，就根据你这个调这个渐变，它的一个这个点，它的这个点，我这边，比如说调这个五十，调成五十，那这边的话，你这个渐变 transparent 是不是从五十开始往下进行渐变？ 所以你看到上面的话就全白了，全白了，然后下面的话会有一个这个，这种线性透明的这种效果。 ，这是关于这个遮罩的一个快速入门的这个示例。
-OK，好，然后接下来接下来的话，下面分析遮罩的一些属性。 这遮罩的话属性还是蛮多的。 但是这个整体来讲的话，这个属性它并不困难。 为什么这么说？
-因为它就和的那个 background，学过 background？ 学过 background，它就和那个 background 很相似，就是有什么。 ，比如 background 的是不是有 background repeat，它有这个 mask repeat，然后 background 的有 background position，它有 mask position，基本上是很相似的一个来看。 那首先第一个，第一个的话是 mask image，这个是不是刚才已经用过了？
-它是设置什么？ 是不是设置你的遮罩图片？
-然后根根据你的这个遮罩图片来显示这个对应的遮罩效果，透明的部分
-就你遮罩图片，遮罩图片透明的部分，它不会显示底层的信息； 就底层图片的信息，非透明的部分，就是有图片信息的部分，它会显示下面就是被遮罩的这个图片信息这个是 mask image，好，这个就不说了，这个刚刚已经用过了然后接下来的话，这边 mask repeat 这个是什么？ 这个是表示遮罩层图片是否允许重复。 默认是 repeat，允许重复。 这个的话，只要你懂这个 background repeat，你看这个的话是不是很简单？
-你看这边这个效果，把它设置回去？ ，把这个注释掉，把这个打开默认的话，你看这边的图片，的那个遮罩图片是不是只有这么大？ 只有这么大。
-然后接下来它占不满整张图片，所以它就会
-干嘛？ 它就会有一个X轴和Y轴上面的一个重复。 那你这边的话，你就可以设置，比如这边的话，Web Kit，然后 Mask Repeat，然后像这边，设置为 Low Repeat，好，下面分析，是不是就搞定了？ 就搞定了！
-然后像这些部分就全部被挡住了，只有这里，只有这里
-当然它这边的话可以设置那个，比如 low repeat，y，是我看一下，这个是 low 什么？ low repeat，它这边这个值可以选的。 ，repeat ，这里，这里就是你只重复 x 轴还是 y 轴？ 比如我 repeat x，是不是就只有 x 轴重复？
-y 轴是不重复？ ，就和那个 background repeat 一样的，这个不多说了 然后下一个，下一个是 mask position。 那这个也简单，这个就是设置什么？ 是不是设置你这个图片它的这个位置？
-和这个 background position 是一样的。 那这边可以设置一下，比如说这边设置它是 no repeat。
-然后接下来的话，这边 wave kit，然后 mask position，比如设置一个 center
-这边过来搂一眼，是不是到中间的位置了？ 你感觉的话，只有这一块儿，但其实你图片有多大？ 你图片那个盒子是不是还是这么大？ 你图片的盒子其实还是这么大，只不过这个遮罩图片的话，它跑到中间来了，那周围一片的话就全部被挡住了。
-这是 mask position 啊然后下一个，下一个是 mask size，就和这个 background size 是一样的。 ，你可以设置这个图像的这个大小，也可以设置什么？ 可以设置这个 cover 和 contain。 以前设置这个 background size 的时候，经常用的是不是就这两个字？
-一个是 cover，一个是 contain。 cover 是什么？ cover 是把这个背景图像扩展至足够大，让这个背景图像完全覆盖背景区域。
-然后接下来这个 contain，contain 的话是扩展至最大尺寸，使其宽高
-完全适应那种区域，反正就和那个边框的 size 是一样的。 那比如说我这边的话，这边来设置一下，Web Kit，Web Kit，然后 mask size，然后给一个什么？ 给一个 content。 你看是变大了？
-它会撑撑满什么？ 是不是撑满你整个这个容器？ 撑满你整个容器，contain然后这个是 max size。 ，我看一下给 cover ？
-给 cover 是什么效果？ 这边 cover，哦 cover 的话就是这个样子了。 它把整个是把整个这个容器给你占满？ 把整个容器给你占满，反正就是你就是去看一下那个 background 背光的 size 是怎么用的。
-这里的话就和 background 的 size 是一样的，好，然后 mask origin 这个是什么？ 这个的话就和这个 background 的 origin 是一样，下面分析。 ，这里的话，默认值是这个 border-box 和这个 background 的 origin 相同，然后有三个值，一个是 padding box，border-box ，这个是默认值，然后接下来有个 content-box，这个是什么意思？ 这个就是设置你的这个图像。
-当然，我这个的话是截的是那个 background origin 的那个描述，但其实是一样的。 这个就是遮罩图像，就是你的遮罩图像相对于这个哪个边距来进行定位。 它默认的话是 border，相对于这个边框来定位。
-然后，既然你这里的话可以设置 padding box，相对于 padding ，然后 content-box 相对于内容来进行定位
-那这边的话需要来改一下我看一下这边怎么改？ 这边呢加了一个 border，加了一个一百像素的 border这边下面分析，之前是给了 outline 把这个改成 border，改成 border 之后，把这个把这个 cover，把这个干掉，OK。
-然后把默认的这个 low repeat 啊，这样子我把这个注释掉
-OK，好了，OK，好，你看，默认的话，刚才是不是加了一百像素的这个 border？ 比如我现在的话，我不设置这个遮罩图片，我把这个遮罩把它去掉。 OK，好，你看的这边的话是这个样子的，一百像素，有个一百像素然后接下来把这个把这个遮罩图片一加上，加上之后，然后你看一下。 它是以什么？
-是不是以 border 的这个位置？ 就你的这张遮罩图，遮罩图遮罩图的这个点，是不是 border 这个位置？ 那我这边，我可以改它，怎么改？ 比如说我这边的话，叫做什么？
-max origin？ 那我把它改成这个 content-box，面 webkit，然后 mask，mask origin。
-然后我把它改成一个 content-box那这边下面分析，你看它是不是就是它的这个参考点，是不是就是在你的这个内容区域？
-内这个内容区域的左上角，而不是这个 border 这个区域啊就是这个 max origin 。 看，边我其实我这张图这张图更形象。 我这边的话就是。 外层的这个框框代表什么？
-代表它的 border，因为刚才设置了是不是一个多少像素来着？ 一百像素？ 刚设置了一个一百像素的这个 border？ 那现在的话，它就是以哪个为参考点？
-以这个为参考点。 那刚才是什么？ 刚才是以这个 border 为参考点。
-然后你这边的话还可以设置什么？
-还可以设置 padding box，就是相当于这个 padding 为参考点。 但这个的话其实用的也不多？ 用的也不多那下一个，下一个是 max clip。 ，这个属性的话有三个值：border-box、padding box 和 content-box。
-和上面是不是很像？ 和上面学的那个这个 origin 很像。 但是 origin 的话，它是指的是这个参考点，就是比如我这个是我的这张图？ ，这个怎么变成这个样子了？
-稍等一下。 ，可以了，稍等，我这个怎么变成这个样子了？ ，稍等一下，我这边我看一下。 ，可以了，这里的话就是刚才的话，这个 origin origin 的话，它是指什么？
-是不是指你的这个遮罩图像？ 这个是我的遮罩图像？ 我遮罩图像它的参考点，是这个点还是这个点？ 还是就是你如果有 padding 的话，还是在 padding 那个点？
-它是指的是这个，而这个 max clip 的话，它是什么？ 它是将你的这个内容，就是你的这个遮罩图像，这个是你的遮罩图像？ 进行一个裁剪，是裁剪到这个 border-box 里面。 默认值就是 border-box，那也可以是 padding box，也可 是啊 content-box。
-这边来看个例子你就明白了。 比如说这边，把这个 origin 先不设置，不设置的话，你现在看到的是不是就这样的效果？ 为什么它是以这个 border 为参考点然后接下来的话，我这边的话就可以做一个裁剪。 比如说我这里，我这里的话设置一个 content-box，来到这里，mask clip content-box，这个什么意思？
-这个的话是指将你的内容，就是你的内容裁剪到内容框，也就是说。 就是这个是你的内容框？ 整个这一块儿就是那张图片，那张图片那么宽是你的内容框。 那 border 部分，就 border 部分还要不要？
-border 部分是不是就不要了？ border 部分就不要了。 所以你看到的效果就是这个样子，看到没有？ 下面分析，是不是这个样子？
-就是这个图像这边这个区域，它本来是这个样子的。 这个样子的话，然后这一块儿和这一块儿是不是就不要了？ 包括这个人，这个男孩。 这个男孩儿本来是这个样子的，然后加这一块儿，是不是就不要了？
-这个的话就是这个，mask clip。 其实你看这个图更形象一些，因为这个图我把那个外层那个 border 给你标出来了啊下一个 max mode。 这个 max mode 的话，它默认值是 match source。 它除了 match source 以外，它还有就是其他的值，比如说这个 alpha。
-然后还有是这个，这个应该是什么 luminance？
-然后 match source ，默认值是这个，这个有什么用？
-下面分析。 这个的话就是在搜索引擎搜索这个遮罩素材的时候，你往往搜到的都是 JPG 图片，并且是这种白底的。 比如我这边举了个例子，这个我是网上随便找的一张。 我比如说我想用这一张图片来做我的遮罩图片，但这张图片的话，它本身它是一个 JPG 图片，而且它这儿这就这些区域。
-这些区域它是白底，它不是透明的，所以说这边就可以通过什么？ 可以通过这个 max mode 来根据资源的这个类型自动采用合适的遮罩模式，然后目前的话只有 Firefox 支持这个，就是支持这个属性，谷歌的话并不支持，所以这边的话，简单看一下，因为这个属性现在支持的还不是很好。 那比如说现在这里。 这里，这里的话，我有这么一张图片，看到没有？
-这张图片已经准备好了然后接下来的话，我这边好把这些都注释了，把这些花里胡哨的都注释了。 现在的话是什么样子？ ，这个 border 也不要了， border 也不要了。 ，就设置一个遮罩图片，然后让它是一个 center，让它是一个 center，然后 no repeat 就可以了。
-现在是不是这个样子那既然我把这个图片，我把它换一下，换成什么？ 换成这个 Max 二，换成 Max 二！ 你看现在的话是不是谷歌是不行的？ 谷歌不行的然后接下来这边用火狐打开。
-但现在的话还没有设置那个模式，还没有设置模式。 这边的话通过这个 Max Mode，你这边设置一下，设置，在这边，设置一下这个 Max Mode。 设置的是这个 Luminess然后接下来的话，谷歌是不行的。 看到没有？
-谷歌是不行的。
-然后你这边的话要用这个火狐来打开
-那这边把这个文件，用什么？ 用火狐来打开。 火狐，好，火狐的话，它这边就是OK的。 ，稍等一下。
-咦？ 嘿！ ，我把它怎么开了两个？ ，稍等，这边看一下把这个打开，打开之后，然后把它拖到火狐里面。
-我看一下这里，这里的话 max mode，然后就设置这个。 我看一下还有什么 max mode，对的？ 难道火狐现在又不支持了吗？ ，我之前的话都是 OK 的我看一下，我看一下这边。
-怎么回事儿？ ，这个我刚才把视频暂停了，试了一下，它现在好像又不支持了。 现在好像又不支持了啊！ 我这边马上我再看一下，这边它是，它名字好像是叫做 Max Mode再再试一下，再试一下，最后试一次。
-这边的话，Max Mode，Max Mode，然后这边火狐。 ，图片倒是出来了。 ，那个是叫做就是 Max Mode ， Max Mode ，这边对的。 啊，这边的话，确实又不行，又不行。
-那这个我下来再看一下。 之前我在备课的时候它是可以的，把这个 Mask Mode 把这个加上，它这边的话呈现出来的就是这个效果。 看到没有？ 就还是有一个这个遮罩，还是有一个遮罩的效果。
-那现在的话，不知道是不是我之前更新过这个火狐浏览器的版本的原因？ 现在的话，它又不出来了啊！ 这个的话，这个反正作为了解，作为了解。
-然后最后两个，最后两个也是作为了解，一个是这个 Max Type，它这个的话和刚才上面讲的那个 Max Mode，它比较类似，也是设置这个不同的这个遮罩模式的，但区别在于什么？
-就是 max type 它只能作用于这个 SVG 元素上面，因为它本质上是由 SVG 属性演变而来的。 这是 max type ，你现在去网上找的话也找不到关于这个属性它更多的这个示例，更多的就是讲了一下这个概念，可能它用的也不是太多。
-然后最后一个，最后一个是这个 max composition，它是设置什么？
-它是设置就是你的遮罩图有多张的时候，你如果有多张这个遮罩的图片。 那多张的遮罩图，它是一个什么样的效果？ 它给你提供了这么四个词，一个是 and，and 就是累加，然后接下来这边的话 subtract，这个 subtract 这个是遮罩相减，然后这个 intersect 遮罩相交，然后还有一个 exclude 啊遮罩进行排除，这个的话用的也是不是太多？ 因为你一般那个遮罩图片的话也不会有太多张？
-就和你背景图一样，你背景图不会有太多张。 一般设置一张背景图就可以了。 那遮罩图也是一样的。 这是关于这个C三里面的这个遮罩。
-那为什么要讲这个？ 这个的话，现在面试倒是问的不是太多。 但是我主要就是考虑到可以做一些效果，比如说我举个例子，比如说举个例子，比如之前的话，之前的话写的，比如说这个例子。 ，这里的话有一个这个旋转木马，把这个例子看一下，这个例子里面就用到了用到了这个遮罩先看一下这个效果，我把这个打开把这边灯打开吧。
-然后这里在哪个位置？
-在这个位置，在这个位置。 Okay, we open this side. Ah, just this. See? Just this effect. Just this effect. You see this effect. This side has a reflection, right? Reflection is actually very simple. Reflection is through what?
-Reflection is through this box reflect. Through this, you can set the reflection. Ah, but its third value is what? The third value is a mask. For example, we come here. Let's try. For example, we go back to our side. ，现在的话，要给它设置一个这个倒影。 把这个弄小一点，这个太大了。 这边把成弄成六百，六百的三百。
-然后这里过来看一下，是不是出来了出来了之后，然后接下来的话，我要给它设置一个倒影我把这些先注释掉，先把这些注释掉
-OK，好，现在呢是不是就是一张干干净净的图片然后接下来的话，我这边的话，我要设置倒影，设置倒影，设置倒影是什么？ 设置倒影的话，这边是 WebKit，然后 Box 这个 Reflect，就这个。 倒影的第一个值就是你的方向，你的倒影是要在上面还是下面，左边还是右边？ 那倒影的话，这边设置在下面，下面的话它这边是一个 Below，看到没有？
-Below，你看这边是不是倒影就已经出来了？ 已经出来了出来了之后，然后接下来的话，你这边可以给它设置一个间距。 那间距的话，我这边可以设置，比如说给个十五像素。 你看他们之间是不是就有一个这个间距？
-但关键是，你看现在这个样子，它像不像是一个倒影？ 这个样子像不像是个倒影？ 是不像？ 感觉就是两张图片，这个图片是正着的，这个图片是倒着的，压根就不像倒影。
-所以这边的话，要给它设置什么？ 要给它设置第三个值。 ，倒影，我这边写一下。 第一个值，第一个值是倒影的位置。
-你可以设置上下左右都可以设置。 那这边设置的是下？ 下是 below，上是什么？ 上是 top，我记得上我记得是 top，不是 top，好像是 above，好像是 above。
-那就是，obow怎么拼？ O VE这个？ ，我查一下，我查一下这个倒译。 那这边就是obow，刚才忘记注释这个了，把这个注释了。
-这边obow是不是出来了？ 上面好，我这边的话我写一下，这个上上是obow，然后下下是刚才看的below。 ，然后接下左左的话就是 left，然后右右就是这个 right，就是 right。 ，比如说这边要设置一个 left left，你看是不是在左边那这边啊重新把它设置成这个 below below设置完了之后它是在这下面。
-然后接下来的话，第二个值，第二个值
-第二个值是什么？ 是这个倒影的这个距离，这个也很好理解？ 这边设置一个十五像素，那这两个，这个倒影和你的原来的这个图片是不是就有十五像素的这个间距？ 关键是第三个值，关键是第三个值，第三个值，第三个值是一个什么？
-是一个遮罩。 看到没有？ 你看这里就会用到今天所学的这个遮罩这个知识。 你要是不知道遮罩的话，那你第三个值你就设置不出来，你不知道该怎么设置。
-那现在你是不是就知道该怎么设置了？ 那我这边呢可以给它设置一个遮罩。 那遮罩的话，我也不用什么图片，我就用什么？ 就用学的这个，这个线性渐变？
-用这个然后走，那过来看一下，看到没有？ 那这个效果是不是就出来了？ 你看这样子看上去是不是就像一个？ 倒影的效果？
-你回头再看一下这个三D旋转木马，不就这么做的吗？ 看到没有？ 就是这么做的！ 你看这边就有一个倒影的效果，看到没有？
-啊，这是关于这个CSS三遮罩。 这个的话，作为一个了解，虽然就是它有些属性哈都还没有确定下来，比如刚才讲的就是这几个属性，就后面的，这个max mode，max type。 有几个属性，浏览器的支持还不是很好，有些它可能还没确定下来。 但是前面这几个是可以用的。
-你知道了这个遮罩之后，你做一些效果是可以做的？ ，好，然后这就是本篇的内容啊下来看一下吧下课。
+## 四、mask-repeat 与 mask-position：平铺和摆放
 
-## 配套源码
+理解了 `mask-image`，后面的属性可以整体对照 `background` 来记。第一个是 `mask-repeat`，控制遮罩图小于容器时是否重复。默认值是 `repeat`，也就是在 x 和 y 两个方向平铺。如果遮罩图只有一小块，默认情况下它会铺满整个容器，这与 background 的默认行为一致。
 
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
+想要只出现一块遮罩，把它关掉：
 
-**`frontend-interview-css-master/frontend-interview-css-master/18. CSS3 遮罩/课堂代码/index.html`**
+```css
+.mask-box {
+  -webkit-mask-image: url('./mask.png');
+  -webkit-mask-repeat: no-repeat;
+  mask-image: url('./mask.png');
+  mask-repeat: no-repeat;
+}
+```
 
-```markup
+它同样支持 `repeat-x` 和 `repeat-y`，含义和 `background-repeat` 完全一致：只在一个轴上重复。调成 no-repeat 之后，容器上没被遮罩图覆盖的区域就相当于 alpha 为 0 的遮罩，底层照片在那里不显示。
+
+接下来是 `mask-position`，设置遮罩图在容器里的位置。设成 `center` 时，遮罩图跑到容器中间，容器的尺寸并没有变小，只是遮罩图搬了位置，四周空白区域对应的底层内容全部被遮住：
+
+```css
+.mask-box {
+  -webkit-mask-image: url('./mask.png');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-image: url('./mask.png');
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+```
+
+用 background 的语感来记就够了：background-position 怎么摆背景图，mask-position 就怎么摆遮罩图。
+
+## 五、mask-size：cover 与 contain
+
+`mask-size` 与 `background-size` 一一对应，最常用的两个关键字是 `cover` 和 `contain`。
+
+`contain` 的规则是等比缩放，直到遮罩图能完整放进容器，宽和高都完全适应，此时遮罩图是完整显示的，容器可能有留白。`cover` 的规则是等比缩放，直到遮罩图完全覆盖整个容器，此时容器没有留白，但遮罩图超出容器的部分会被裁掉。
+
+```css
+.mask-cover {
+  -webkit-mask-image: url('./mask.png');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: cover;
+  mask-image: url('./mask.png');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: cover;
+}
+
+.mask-contain {
+  -webkit-mask-image: url('./mask.png');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-image: url('./mask.png');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+```
+
+把浏览器效果对照一遍就明白了：用 contain 时遮罩图被放大到刚好撑满容器，边缘可能没盖住；用 cover 时遮罩图放大到完全盖住容器，四个方向都被铺满。和背景图那两个经典值的取舍逻辑一模一样。
+
+## 六、mask-origin：遮罩图的定位参考点
+
+`mask-origin` 决定遮罩图相对于容器的哪个盒子来定位。它有 `border-box`、`padding-box`、`content-box` 三个值，默认值是 `border-box`。
+
+为了看清差别，可以给容器加上一圈很宽的边框，比如 100px：
+
+```css
+.mask-origin-box {
+  width: 600px;
+  height: 300px;
+  border: 100px solid #333;
+  background: url('./zelda.jpg') no-repeat center / cover;
+  -webkit-mask-image: url('./mask.png');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-origin: content-box;
+  mask-image: url('./mask.png');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-origin: content-box;
+}
+```
+
+默认用 `border-box` 时，遮罩图的定位参考点是边框的左上角，遮罩图从整个边框区域的最外侧开始摆放。改成 `content-box` 后，参考点变成内容区的左上角，遮罩图整体向内缩进，位置明显改变。改成 `padding-box` 则以内边距区域为参考点。
+
+注意这里说的是定位参考点，它只影响遮罩图从哪里起算，并不负责把溢出的部分剪掉。真正负责裁剪的是下一个属性，这两个概念经常被混在一起。
+
+## 七、mask-clip：遮罩被裁到哪个盒子里
+
+`mask-clip` 同样接受 `border-box`、`padding-box`、`content-box` 三个值，默认值也是 `border-box`。它和 `mask-origin` 的区别可以这样记：`origin` 管起点，`clip` 管边界。
+
+```css
+.mask-clip-box {
+  width: 600px;
+  height: 300px;
+  border: 100px solid #333;
+  background: url('./zelda.jpg') no-repeat center / cover;
+  -webkit-mask-image: url('./mask.png');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-origin: border-box;
+  -webkit-mask-clip: content-box;
+  mask-image: url('./mask.png');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-origin: border-box;
+  mask-clip: content-box;
+}
+```
+
+`mask-origin` 保持默认的 border-box，遮罩图仍然以边框左上角为参考点摆放。把 `mask-clip` 设成 `content-box` 之后，裁剪边界收缩到内容区，框外那一圈边框区域里的遮罩被直接裁掉，对应的底层内容不再显示。
+
+把两者放在一起对比：`origin` 改的是遮罩图相对于谁定位，图可以整体挪动；`clip` 改的是遮罩只在哪个范围内生效，范围之外一律按透明处理。写 CSS 时如果发现遮罩图位置对但边缘没有被切掉，检查的就应该是 `clip` 而不是 `origin`。
+
+## 八、mask-mode 与 mask-type：透明度还是亮度
+
+前面所有示例用的都是带 alpha 通道的 PNG 或者渐变，遮罩依据的是每个像素的透明度。现实中经常遇到另一种素材：网上搜到的遮罩图是白底黑图案的 JPG，根本没有透明通道。这时就需要按亮度来决定遮罩效果。
+
+`mask-mode` 就是负责这件事的属性，可取的值有 `mask-source`、`alpha`、`luminance`。默认值是 `mask-source`，表示根据遮罩资源的类型自动选择合适的模式，图片资源一般按 alpha 处理。显式写 `alpha` 表示始终按透明度处理；写 `luminance` 表示按亮度处理，越亮的地方越显示，越暗的地方越隐藏。
+
+```css
+.mask-luminance {
+  width: 600px;
+  height: 300px;
+  background: url('./zelda.jpg') no-repeat center / cover;
+  -webkit-mask-image: url('./mask-white.jpg');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-image: url('./mask-white.jpg');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-mode: luminance;
+}
+```
+
+这个属性的浏览器支持一直不好。录制课程时，Chrome 完全不认它，Firefox 早期能出效果，后来升级浏览器版本之后演示也失效了。所以对待它的态度应该是了解有这么个值、知道它解决白底遮罩素材的问题就够，真在项目里用需要先确认目标浏览器的实际表现。
+
+`mask-type` 和 `mask-mode` 很像，也是设置遮罩模式，区别在于它只能作用于 SVG 元素。它本质上是从 SVG 自身的属性演变过来的，适用范围窄，公开资料也很少，同样属于了解级别。
+
+## 九、mask-composite：多张遮罩如何合成
+
+如果只写一张遮罩图，`mask-image` 只得到一个值。但它其实和 `background-image` 一样可以叠加多张，既然有多张遮罩，就需要规则决定它们怎么合成，这就是 `mask-composite`。
+
+它提供四个值：`add` 表示多张遮罩累加，`subtract` 表示相减，`intersect` 表示取相交部分，`exclude` 表示排除重叠部分。语法上可以和 `mask-image` 的多层写法配合：
+
+```css
+.mask-composite-box {
+  width: 600px;
+  height: 300px;
+  background: url('./zelda.jpg') no-repeat center / cover;
+  -webkit-mask-image: url('./mask-a.png'), url('./mask-b.png');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-composite: source-in;
+  mask-image: url('./mask-a.png'), url('./mask-b.png');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-composite: intersect;
+}
+```
+
+实际项目里遮罩图通常只有一张，就像背景图也很少叠很多层一样，所以这个属性用得不多。要注意带 `-webkit-` 前缀的旧写法值名和标准写法不同，比如 `source-in` 对应标准里的 `intersect`，混用时以标准写法为准。真要使用，建议先在目标浏览器里实测一遍。
+
+## 十、实战：box-reflect 倒影的第三个值
+
+学完遮罩，最值得看的落地场景是倒影。很多 3D 旋转木马或者图片展示效果，图片下方都有一层由深到浅的倒影，它用的是 `-webkit-box-reflect`：
+
+```css
+.reflect-img {
+  width: 600px;
+  height: 300px;
+  -webkit-box-reflect: below 15px linear-gradient(transparent 10%, blue);
+}
+```
+
+这个属性接受三个值。第一个值是方向，可取 `above`、`below`、`left`、`right`，分别表示倒影放在上方、下方、左方、右方。第二个值是间距，表示倒影和原图之间的距离，上面例子里的 `15px` 就是这段空隙。
+
+第三个值是遮罩，也是三者里最关键的一个。如果只写前两个值：
+
+```css
+.reflect-plain {
+  width: 600px;
+  height: 300px;
+  -webkit-box-reflect: below 15px;
+}
+```
+
+看到的效果是原图下面又贴了一张上下颠倒的图，两张图都实打实、边界清清楚楚，看上去只是复制了一份翻转图，根本不像倒影。原因在于倒影需要「离原图越远越淡」，而前两个值没有提供这个渐变。
+
+第三个值正好就是遮罩。给它一段 `linear-gradient(transparent 10%, blue)`，倒影自身的透明度就会被这段渐变控制：靠近原图的一端更不透明、更清晰，越往下越透明、越淡出。最终呈现出来的才是有渐隐质感的倒影。
+
+```css
+.reflect-fade {
+  width: 600px;
+  height: 300px;
+  -webkit-box-reflect: below 15px linear-gradient(transparent 10%, blue);
+}
+```
+
+这里再次印证了遮罩的规则：渐变写成什么颜色都没关系，决定效果的是透明度的分布。如果不知道遮罩这个知识点，第三个值根本无从下手，这也是倒影案例想传达的核心。
+
+需要提醒一点，`-webkit-box-reflect` 始终是一个带前缀的非标准属性，Firefox 和部分版本浏览器并不支持。做降级时可以把它当作锦上添花的效果，不支持的浏览器里图片本身正常显示即可，不影响功能。
+
+## 十一、浏览器兼容与渐进增强写法
+
+把兼容性单独整理一下。现在主流浏览器都已经支持标准的 mask 属性，但在实际项目里，为了覆盖仍在使用旧内核的浏览器，通常把 `-webkit-` 前缀和标准属性成对写出：
+
+```css
+.hero-banner {
+  width: 100%;
+  height: 420px;
+  background: url('./banner.jpg') no-repeat center / cover;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+}
+```
+
+写法顺序上建议先写带前缀的旧属性，再写标准属性，让新浏览器用标准声明覆盖前面的前缀声明。这一组属性中，`mask-image`、`mask-repeat`、`mask-position`、`mask-size`、`mask-origin`、`mask-clip` 的稳定性最好，可以放心用于生产；`mask-mode`、`mask-type`、`mask-composite` 的支持度参差不齐，属于实验性能力，用之前要测。
+
+还有一个简写属性 `mask`，它可以一次写完图片、重复、位置、尺寸等一系列值，语法结构和 background 简写非常相似。初学阶段建议先写全称，等属性关系理清楚之后再考虑简写，避免出现某个值被简写重置掉的情况。
+
+## 十二、完整页面拆解
+
+把前面的知识点组合成一个可以直接打开的页面。页面里放一个带背景图的主容器，一套用 PNG 遮罩展示异形边缘，一套用渐变遮罩做底部渐隐，再给一张图片加上倒影：
+
+```html
 <!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        div {
-            width: 600px;
-            height: 300px;
-            /* border: 100px solid; */
-            margin: 50px auto;
-            background: url('./zelda.jpg') no-repeat center/cover;
-            /* 接下来我要设置遮罩 */
-            /* -moz-mask-image:url('./mask.png'); */
-            /* -webkit-mask-image: linear-gradient(transparent 10%, blue); */
-            /* -moz-mask-repeat:no-repeat; */
-            /* -moz-mask-position: center; */
-            /* -webkit-mask-size: cover; */
-            /* -webkit-mask-origin:content-box; */
-            /* -webkit-mask-clip: content-box; */
-            /* mask-mode: luminance; */
-
-            /* 设置倒影 */
-            /* 第一个值是倒影的位置（上下左右） */
-            /* 上 above 下 below 左 left 右 right */
-            /* 第二值是倒影距离 */
-            /* 第三个值是一个遮罩 */
-            -webkit-box-reflect: below 15px linear-gradient(transparent 10%, blue);
-        }
-    </style>
-</head>
-
-<body>
-    <div class="mask"></div>
-</body>
-
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
-
-```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
-}
-
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* tabs */
-.nav-tabs {
-  position: relative;
-}
-
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
-}
-
-#tabs {
-  border-bottom: 1px solid #eee;
-}
-
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
-}
-
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
-}
-
-.tab-container .content {
-  display: none;
-}
-
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
-}
-
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.main .logo a {
-  font-size: 160px;
-  color: #333;
-}
-
-.helps {
-  margin-top: 40px;
-}
-
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
-
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.icon_lists li {
-  width: 100px;
-  margin-bottom: 10px;
-  margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
-  height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
-}
-
-.icon_lists .icon:hover {
-  font-size: 100px;
-}
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
-}
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/index.css`**
-
-```css
-* {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-body {
-    margin: 0;
-}
-.content {
-    width: 1226px;
-    height: 460px;
-    margin: 0 auto;
-    /* background-color:  #fca; */
-    position: relative;
-}
-
-.bg {
-    width: 100%;
-}
-.bg>img {
-    width: 100%;
-}
-
-.left-list {
-    width: 234px;
-    height: 420px;
-    padding: 20px 0;
-    /* background: #fac; */
-    /* rgb red, green blue alpha（透明度） */
-    /* background-color: rgba(105,101,101,.6); */
-    background-color: #69656599;
-    position: absolute;
-    top: 0;
-    left: 0;
-}
-
-.list-item {
-    height: 42px;
-    line-height: 42px;
-    color: #fff;
-    padding-left: 30px;
-    font-size: 14px;
-}
-.icon {
-    float: right;
-    margin-right: 24px;
-}
-.list-item:hover {
-    background: #ff6700;
-    cursor: pointer;
-}
-.detail-content {
-    width: 992px;
-    height: 460px;
-    background-color: #fff;
-    position: absolute;
-    top: 0;
-    left: 234px;
-    color: #000;
-    border: 1px solid #000;
-    display: none;
-}
-.list-item:hover .detail-content {
-    display: block;
-}
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>CSS3 遮罩示例</title>
   <style>
     body {
-      background: #f0f0f0;
-    }
-    .content {
-      width: 400px;
-      height: 190px;
-      background-color: #fff;
-      transition: all .2s linear;
-    }
-    .content:hover {
-      box-shadow: 0 15px 30px rgb(0 0 0 / 10%);
-      transform: translate3d(0,-2px,0);
-    }
-    .content > div {
-      float: left;
-    }
-    .left-pic {
-      width: 190px;
-      height: 190px;
-    }
-    .left-pic > img {
-      /* 定宽不定高， 定高不定宽 */
-      width: 190px;
-    }
-    .right-content {
-      width: 190px;
-      height: 190px;
-      padding-left: 20px;
-    }
-    .title {
-      font-size: 16px;
-      margin-top: 29px;
-      color: #414141;
-    }
-    .desc {
-      color: #989898;
-      margin-top: 8px;
-      font-size: 13px;
+      margin: 0;
+      padding: 40px 0;
+      background: #f4f4f4;
     }
 
-    .price {
-      margin-top: 28px;
-    }
-    .price-off {
-      color: #f1393a;
-      font-size: 16px;
-      margin-right: 15px;
+    .card {
+      width: 600px;
+      height: 300px;
+      margin: 0 auto 60px;
+      background: url('./zelda.jpg') no-repeat center / cover;
     }
 
-    .all-price {
-      color: #989898;
-      font-size: 13px;
-      text-decoration: line-through;
+    .card-png {
+      -webkit-mask-image: url('./mask.png');
+      mask-image: url('./mask.png');
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: cover;
+      mask-size: cover;
     }
 
-    .login-btn {
-      width: 124px;
-      height: 31px;
-      line-height: 31px;
+    .card-fade {
+      -webkit-mask-image: linear-gradient(transparent 10%, #000 90%);
+      mask-image: linear-gradient(transparent 10%, #000 90%);
+    }
+
+    .reflect-wrap {
+      width: 600px;
+      margin: 150px auto 0;
       text-align: center;
-      background-color: #f1393a;
-      color: #fff;
-      margin-top: 15px;
     }
-    
+
+    .reflect-wrap img {
+      width: 600px;
+      height: 300px;
+      object-fit: cover;
+      -webkit-box-reflect: below 15px linear-gradient(transparent 10%, #000);
+    }
   </style>
 </head>
 <body>
-  <div class="content">
-    <div class="left-pic">
-      <img src="./mouse.jpg">
-    </div>
-    <div class="right-content">
-      <div class="title">小米鼠标，超级好用</div>
-      <div class="desc">量子力学，核战发电</div>
-      <div class="price">
-        <span class="price-off">999元</span>
-        <span class="all-price">1000元</span>
-      </div>
-      <div class="login-btn">登陆后抢购</div>
-    </div>
+  <div class="card card-png"></div>
+  <div class="card card-fade"></div>
+  <div class="reflect-wrap">
+    <img src="./zelda.jpg" alt="示例图片">
   </div>
 </body>
 </html>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/q.html`**
+页面里三个示例分别验证三件事：`card-png` 验证透明 PNG 的遮罩规则，`card-fade` 验证渐变遮罩的渐隐效果，`reflect-wrap` 里的图片验证倒影的第三个值。把 `mask-repeat`、`mask-position`、`mask-size` 的值来回改一改，观察遮罩图和容器尺寸的关系，比只看文字有效得多。
 
-```markup
-<!--
- * @author: DYZ
- * @Date: 2021-03-10 14:00:39
- * @LastEditors: DYZ
- * @LastEditTime: 2021-03-10 16:50:10
- * @FilePath: \2nd\demo.html
- * @Description: 
--->
+## 十三、mask 与 clip-path、opacity 的边界
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <style>
-    /* 选择父级元素对应的子级元素中的第一个，并且得是p */
-    /* p:first-child {
-      color: red;
-    } */
-    /* div p {
+初学者很容易把几个「让元素只显示一部分」的属性混在一起：`opacity` 调整体透明度，`clip-path` 按几何路径裁剪，`mask` 按图像的透明度通道决定显示。三者解决的问题不完全重叠，放在一起对比会清楚很多。
 
-    } */
-  </style>
-</head>
-<body>
-  <!-- <p>body 第一个p</p>
-  <p>body 第二个p</p>
+| 能力 | 作用方式 | 典型用途 | 能否做渐隐过渡 |
+|---|---|---|---|
+| `opacity` | 整个元素统一乘一个透明度 | 淡入淡出、禁用态 | 只能整体，不能局部 |
+| `clip-path` | 按几何路径裁剪，边界内显示、边界外隐藏 | 圆形头像、多边形卡片、斜切横幅 | 边界固定，不能做柔和渐变 |
+| `mask` | 按遮罩图或渐变的透明度逐像素决定显示 | 渐隐、异形镂空、不规则边缘 | 可以，渐变本身就是过渡 |
 
-  <div>
-    <div></div>
-    <p>div的第一个p</p>
-  </div> -->
+从上面的表可以看出，`opacity` 和 `clip-path` 都做不到「上面实、下面慢慢淡出」这种局部渐变，因为一个只有统一系数，一个只有硬边界。这正是遮罩的不可替代之处：遮罩的透明度在空间上可以连续变化。反过来说，如果需求只是整块淡出，用 `opacity` 更简单，还带过渡动画友好；如果需求是一个边缘清晰的圆形或斜切，用 `clip-path` 更轻量，不必准备遮罩图。
 
-  <!-- 1. 选择器 -->
-  <!-- id -->
-  <!-- css 选择器只要匹配的，都会被选择。 使用id原则，id唯一 -->
+再补充一点，`mask` 影响的是元素绘制内容的可见性，元素本身在布局中占据的位置、尺寸和点击区域并不会因为遮罩而改变。给一个按钮加上渐隐遮罩，它的宽度依然占着原来的位置，只是视觉上被遮住了一部分。想调整布局尺寸，改的仍然是 `width`、`height` 或者变换属性。
 
-  <!-- DOM (document Object Model)遍历方式，DFS deep first Search -->
-  <!-- <div id="app"></div>
-  <div id="app"></div> -->
-  <!-- class -->
-  <!-- <div class="item"></div> -->
-  <!-- 标签 -->
-  <!-- <div></div>
-  <p>1</p> -->
-  <!-- 属性 -->
-  <!-- <div title="app"></div> -->
+## 十四、@supports 做特性检测与降级
 
-  <!-- 伪类 :hover :first-child -->
+遮罩虽然已经大面积可用，但在需要照顾老浏览器的项目里，可以用 `@supports` 写一份渐进增强的样式：支持遮罩时启用渐隐效果，不支持时退回普通图片，不留下一块空白。
 
-  <!-- 通配符 * -->
-  <!-- <div>1</div>
-  <p>2</p>
-  <span>3</span> -->
+```css
+.banner {
+  width: 100%;
+  height: 320px;
+  background: url('./banner.jpg') no-repeat center / cover;
+}
 
- <!-- 权重 -->
- <!-- important  无穷大 -->
- <!-- 行间样式  1000-->
- <!-- id      100-->
- <!-- class 属性 伪类 10 -->
- <!-- 标签 伪元素 1 -->
- <!-- 通配符 0 -->
- 
- <!-- 10进制 逢十进一   -->
- <!-- 256进制 浏览器初期 -->
- <!-- 65536 2^16 -->
-
-  <!-- <style>
-    /* class 为 wrapper 下面的 第一个class 为 demo的元素 */
-    /* demo1 10 10 10 30 */
-    .wrapper .demo:first-child {
-      background-color: tomato;
-    }
-    /* demo1 20 */
-    .wrapper .demo1 {
-      background-color: yellow;
-    }
-    /* demo2 20 */
-    .wrapper .demo2 {
-      background-color: pink;
-    }
-    /* demo3  100*/
-    #demo3 {
-      background-color: red;
-    }
-    /* demo123 20 */
-    .wrapper .demo {
-      width: 200px;
-      height: 200px;
-      background-color: aqua;
-    }
-    /* demo123 10 */
-    .wrapper * {
-      background-color: blueviolet;
-    }
-    
-  </style>
-  <div class="wrapper">
-    <div id="demo1" class="demo demo1">demo1</div>
-    <div id="demo2" class="demo demo2">demo2</div>
-    <div id="demo3" class="demo demo3">demo3</div>
-  </div> -->
-
-  <!-- third -->
-<style>
-  /* div {
-    width: 100px;
-    height: 100px;
-    background-color: red;
-    padding: 10px 20px 5px;
-    border: 3px solid #caf;
-    margin-left: 100px;
-  } */
-  div {
-    box-sizing: border-box;
-    width: 100px;
-    height: 100px;
-    /* padding: 50px; */
-    border: 10px solid #caa;
-    background: red;
-    margin: 10px;
+@supports ((-webkit-mask-image: linear-gradient(#000, transparent)) or (mask-image: linear-gradient(#000, transparent))) {
+  .banner {
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
   }
-  
-</style>
-  <!-- 左border + 左padding + content +右padding + 右border --> 
-  <!-- ie盒子模型 -->
-  <!-- width = border padding  + content ()-->
-  <div></div>
-   
-  <!-- BFC (block format context 块级格式化上下文)-->
-
-  <!-- 什么是书 -->
-  <!-- BFC 能做什么事 -->
-
-  <!-- 功能性角度 -->
-  <!-- bfc 能包裹浮动元素 -->
-  <!-- bfc 亲兄弟明算账 -->
-  
-</body>
-</html>
+}
 ```
 
-## 技术图示
+这段写法的思路是：先写好不依赖遮罩的基础样式，让所有浏览器都能正常看到图片；再用 `@supports` 检测 `mask-image` 是否被支持，支持才追加渐隐。条件里同时写了带前缀和不带前缀两种形式，用 `or` 连接，只要任意一种被识别就进入分支。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+需要注意，在较老的浏览器里，`@supports` 本身也属于较新的特性，不支持 `@supports` 的环境会直接跳过整个条件块，恰好落到基础样式上，所以这种写法是安全的。如果项目里已经引入现代化构建工具，也可以在构建层面做前缀补全，但运行时行为仍建议按这种先基础后增强的顺序设计。
 
-*exam2.jpg*
+## 十五、SVG 与 mask-type：从 SVG 蒙版到 CSS 遮罩
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+`mask-type` 只能作用于 SVG 元素，这句话背后是一段历史：CSS 的遮罩能力有一部分是从 SVG 的蒙版机制演化来的。在 SVG 里，蒙版需要两个部分配合：一个定义蒙版的元素，以及引用这个蒙版的图形元素。
 
-*exam3.jpg*
+```html
+<svg width="600" height="300" viewBox="0 0 600 300">
+  <defs>
+    <linearGradient id="fadeGradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"></stop>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop>
+    </linearGradient>
+    <mask id="fadeMask">
+      <rect x="0" y="0" width="600" height="300" fill="url(#fadeGradient)"></rect>
+    </mask>
+  </defs>
+  <image href="./zelda.jpg" x="0" y="0" width="600" height="300" mask="url(#fadeMask)"></image>
+</svg>
+```
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+这段 SVG 做的事情和 CSS 里的渐变遮罩一样：`defs` 里定义一个从上到下由不透明到透明的线性渐变，把它填进一块和画布一样大的矩形，作为 `mask` 的内容；最后一张图片通过 `mask="url(#fadeMask)"` 引用它。图片上部清晰、下部淡出。
 
-*mouse.jpg*
+`mask-type` 在 SVG 里用来指定蒙版按什么模式解释，可以写在蒙版元素上，值有 `luminance` 和 `alpha`。之所以 CSS 里也有同名属性，是因为规范把那套概念搬到了 CSS 侧，但只对 SVG 元素生效。日常写页面用 CSS 的 `mask-image` 更直接，SVG 蒙版更多出现在需要矢量图形精确控制的场景，或者需要兼容那些只认 SVG 蒙版的老环境。
 
-## 相关资料
+## 十六、一个渐隐卡片组件的完整拆解
 
-- CSS3 遮罩.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [settings.json](../../materials/frontend-interview-css-master_frontend-interview-css-master_18.%20CSS3%20%E9%81%AE%E7%BD%A9_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~07f1209b.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+把遮罩放进一个常见的卡片列表里，看一下它在组件层面怎么用。需求是卡片顶部显示封面图，底部评论摘要延伸到图片上，越往下文字越清晰，封面图越往下越淡。实现方式是让封面图和文字叠在一起，给封面图加一个向下渐隐的遮罩：
+
+```html
+<article class="movie-card">
+  <img class="movie-cover" src="./zelda.jpg" alt="封面">
+  <div class="movie-info">
+    <h3 class="movie-title">示例影片</h3>
+    <p class="movie-desc">这是一段覆盖在封面渐隐区域上的简介文字。</p>
+  </div>
+</article>
+```
+
+```css
+.movie-card {
+  position: relative;
+  width: 320px;
+  height: 420px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1b1b1f;
+}
+
+.movie-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 95%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 95%);
+}
+
+.movie-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px;
+  color: #fff;
+}
+
+.movie-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.movie-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.75);
+}
+```
+
+拆开看每一步。`.movie-card` 负责相对定位、固定尺寸和圆角裁切，保证里面的封面不会溢出圆角。`.movie-cover` 铺满卡片，用 `object-fit: cover` 保持比例，再挂上一条从上到下的线性渐变遮罩：从顶部到 55% 位置完全不透明，之后逐渐变透明，到 95% 处已经完全透明。于是封面图上部清晰，越往下越淡，最终融进卡片的深色背景。
+
+`.movie-info` 绝对定位贴在卡片底部，文字本身不受遮罩影响，所以在封面淡出的区域里仍然清晰可读。这样就有了封面渐隐、文字浮在上面的层次感，不需要额外切图，也不需要给卡片叠一层半透明黑色渐变。
+
+想微调效果只需要改两个色标的位置：把 `55%` 调大，清晰区域更长；把 `95%` 调小，淡出更早开始。给这张卡片加 `@supports` 包裹可以让不支持遮罩的环境保留完整封面图，文字依然可读，只是缺少渐隐层次。
+
+## 十七、遮罩效果不生效时的排查顺序
+
+写遮罩时最常见的现象是「代码抄对了但页面没变化」，按固定顺序排查效率最高。第一步看前缀：只写 `mask-image` 在某些内核里无效，先把 `-webkit-mask-image` 补上再刷新。第二步看资源路径：遮罩图的路径写错时浏览器不会报样式错误，只会静静地把遮罩当失败处理，效果就是整块消失或者完全不变，打开网络面板确认 PNG 有没有真正加载到。第三步看素材本身：拿一张白底 JPG 当遮罩却没有写 `mask-mode: luminance`，整张图按不透明处理，看起来就像没生效。第四步看属性是否被覆盖：简写 `mask` 会把没写的子属性重置成默认值，如果后面又单独写了 `mask-repeat`，确认声明顺序和层叠结果。第五步看容器尺寸：遮罩图比容器大很多或者小很多时，配合 `mask-size` 和 `mask-repeat` 的效果可能和预期完全不同，临时加一圈边框观察参考边界会更直观。按这五步走一遍，绝大部分遮罩问题都能定位到具体属性。
+
+## 常见坑
+
+- **把透明 PNG 换成白底 JPG**：JPG 没有 alpha 通道，整张图都被当作不透明处理，底层图片要么全显示要么全不显示，得不到异形遮罩效果。要么用真正带透明通道的 PNG，要么用 `mask-mode: luminance` 按亮度处理，并接受兼容性限制。
+- **只写标准属性不写 `-webkit-` 前缀**：部分旧内核浏览器以及 `box-reflect` 这类属性必须靠前缀生效，成对书写最稳妥。
+- **混淆 `mask-origin` 和 `mask-clip`**：`origin` 改的是遮罩图从哪里起算，`clip` 改的是遮罩在哪个范围里生效。位置不对找 origin，边缘没被切掉找 clip。
+- **以为渐变颜色会影响遮罩**：决定遮罩的是透明度，渐变色写成蓝色红色都一样，真正起作用的是色标位置。
+- **以为 `box-reflect` 只写方向和间距就行**：没有第三个遮罩值，倒影就是一张生硬的翻转图，没有渐隐质感。
+- **把 `mask-type` 用在普通 HTML 元素上**：它只作用于 SVG 元素，写在 div 上不会生效。
+- **简写 `mask` 时把不想改的属性也重置了**：先写全称确认每一属性的默认行为，再考虑简写。
+
+## 面试官会问什么
+
+**问：CSS mask 的遮罩规则是什么？**
+
+答：遮罩图透明的部分不显示底层内容，遮罩图非透明的部分显示底层内容。可以理解为给底层内容盖了一张按透明度挖洞的纸板。渐变、PNG 图片、SVG 都可以作为遮罩源。
+
+**问：为什么有了 background 还要单独记一套 mask 属性？**
+
+答：mask 把遮罩当成一张图像来布局，所以它复用了 background 的属性体系，`mask-image`、`mask-repeat`、`mask-position`、`mask-size`、`mask-origin`、`mask-clip` 分别对应背景图的同类属性。差异在于 mask 提供的是透明度通道，参与合成的是显示与隐藏；background 提供的是颜色和图像，参与合成的是绘制内容。还要额外记住 `mask-mode` 决定按透明度还是亮度取遮罩，`mask-composite` 决定多张遮罩怎么合成。
+
+**问：`mask-origin` 和 `mask-clip` 有什么区别？**
+
+答：`mask-origin` 是定位参考点，决定遮罩图相对于 border-box、padding-box 还是 content-box 起算摆放；`mask-clip` 是裁剪边界，决定遮罩效果只在哪个盒子范围内生效，范围之外视为透明。一个管位置基准，一个管生效范围。
+
+**问：怎么做出元素从上到下渐隐的效果？**
+
+答：用 `mask-image` 配线性渐变，比如 `linear-gradient(to bottom, #000 50%, transparent)`，再用 `-webkit-` 前缀写一份。渐变色本身是什么不重要，重要的是哪里透明哪里不透明，调色标的位置就能控制渐隐从哪个高度开始。
+
+**问：`-webkit-box-reflect` 的三个值分别是什么？第三个值为什么重要？**
+
+答：第一个值是方向，`above`、`below`、`left`、`right`；第二个值是倒影与原图的间距；第三个值是遮罩，一般是线性渐变。没有第三个值，倒影只是原图翻转后的硬边副本，非常生硬；加上上透明下不透明的渐变遮罩之后，倒影才有由深到浅的自然渐隐。这个值本质上考的就是遮罩。
+
+**问：mask 和 clip-path 有什么区别？如果只是想要一个圆形头像用哪个？**
+
+答：clip-path 按几何路径裁剪，边界是硬的，边界内完整显示、边界外完全隐藏；mask 按图像的透明度逐像素决定显示，透明度可以在空间上连续变化，所以能做渐隐和柔和边缘。圆形头像这类边界清晰的裁剪用 `clip-path: circle(50%)` 或者 `border-radius: 50%` 更简单直接，mask 更适合需要渐变过渡或者不规则边缘的场景。
+
+**问：mask 的属性都是标准属性吗？用的时候要注意什么？**
+
+答：`mask-image`、`mask-repeat`、`mask-position`、`mask-size`、`mask-origin`、`mask-clip` 已经是稳定的标准属性，用的时候加一份 `-webkit-` 前缀兼容旧浏览器即可；`mask-mode`、`mask-type`、`mask-composite` 支持度较差，属于实验性能力，使用前要在目标浏览器上实测。`box-reflect` 始终是非标准的前缀属性，只适合作为增强效果。
+
+## 总结
+
+这篇的主线是「一张遮罩图加一套几何属性配一个合成规则」。核心规则只有一条：遮罩透明的地方不显示，不透明的显示。素材可以是带透明通道的 PNG，也可以是线性的渐变，甚至是 SVG 图形；只要控制好每个位置的透明度分布，就能控制底层内容的露出范围。
+
+属性记忆方面，把 mask 属性族和 background 放在一起对照最省力：`mask-image` 对应图，`mask-repeat` 对应平铺，`mask-position` 对应位置，`mask-size` 对应缩放，`mask-origin` 管定位参考点，`mask-clip` 管裁剪范围。剩下的 `mask-mode`、`mask-type`、`mask-composite` 了解用途即可，真实项目里遇到兼容问题时以实测为准。
+
+真正让它落地的是倒影这个例子：`-webkit-box-reflect` 的前两个值决定方向和距离，第三个值必须靠遮罩才能做出渐隐。回头再看旋转木马的倒影效果，原理就是这几行，知识点通了，效果也就写得出来。
+
+实际使用时的优先级建议是：先用渐变做柔和的边缘过渡，这是遮罩最不容易出错的用法；需要异形轮廓再考虑带透明通道的 PNG，并显式写好 repeat、position、size 三个属性避免默认平铺带来意外；实验性属性只在确认目标环境支持后使用，并且始终保留一份不使用遮罩的降级样式。
 
 ---
 

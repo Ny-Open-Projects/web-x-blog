@@ -1,724 +1,613 @@
 ---
 disableNunjucks: true
-title: "严格模式"
+title: "JavaScript 严格模式：开启方式与八大语法差异"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "03 JavaScript"]
 ---
 
-# 严格模式
-> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 18 分钟 ｜ **篇目**：1699 / 2037
+# JavaScript 严格模式：开启方式与八大语法差异
 
-**导语**：面试高频题——「use strict 是什么意思？用和不用的区别是什么？」本篇按标准答题结构组织：什么是严格模式、如何开启、它与普通模式的八个具体区别。答出框架加三四个区别，就已经超出大多数面试者。
+> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 26 分钟
 
-## 本篇路线
+面试官问「use strict 是什么意思，开启和不开启有什么区别」时，只答出「更严格」很难拿到分。这篇按定义、目的、开启方式和八组可对照的差异顺序展开，每组都配普通模式与严格模式的运行结果，最后给出可以直接背的三层答题模板。
 
-- 定义：ES5 新增的限制性变体，让代码脱离"马虎/稀松/懒散"模式
-- 设立目的四条：消除不合理语法、消除不安全运行、提高编译效率、为新版本铺垫
-- 开启方式：脚本级（文件第一行）/ 函数级（函数第一行）/ IIFE 变通（利于合并）
-- 八大区别逐个验证：未声明变量、delete、重复形参、重复属性、八进制、this、eval 作用域、保留字
-- 答题策略：目的 + 优点 + 具体区别三层结构
+## 你将学到
 
-## 正文
+- 严格模式在 ECMAScript 里的定位与它要替代的松散写法
+- 设立严格模式的四个目的，以及面试时怎么组织语言
+- 脚本级、函数级、IIFE 三种开启方式与它们各自的适用场景
+- 未声明变量、delete、重复形参、重复属性、八进制五组语法差异
+- this 绑定、eval 作用域、保留字三组运行行为差异
+- 为什么同一段代码在两种模式下可能得到不同结果
+- 严格模式在 ES6 模块和 class 中的默认开启规则
 
-### 一、什么是严格模式
+## 一、严格模式是什么
 
-严格模式是 **ES5 开始新增**的一种方式：采用**具有限制性的 JavaScript 变体**，让代码隐式脱离"马虎模式、稀松模式、懒散模式"——不开严格模式时 JS 就处于这种松散状态（所以也俗称普通模式）。早期 JS 定位是页面小效果，写法不严谨；随着工程复杂化，ES5 推出严格模式让代码更严谨。
+严格模式是 ES5 新增的一种执行模式。它的定义原文意思是采用具有限制性的 JavaScript 变体，让代码隐式脱离「马虎模式、稀松模式、懒散模式」。不开严格模式时，JavaScript 就运行在这种松散状态里，平时也把它叫做普通模式或者非严格模式。
 
-**设立目的**四条，答题要背：① 消除 JS 语法的不合理、不严谨之处，减少怪异行为；② 消除代码运行的不安全之处；③ 提高编译器效率、增加运行速度；④ 为未来新版本 JS 铺垫——下一代语法往往先在严格模式中可用。支持情况：IE10 及以上，其余主流浏览器均支持。
+为什么会有这个历史包袱？JavaScript 诞生时主要用来在页面上做小效果，写法不严谨也能跑，比如不给变量声明就直接赋值、函数形参重名、用数字开头的零表示八进制。后来前端工程越来越复杂，代码量从几十行涨到几万行，这些随意写法带来的隐蔽 bug 开始集中爆发，所以 ES5 推出了严格模式，用一层显式的语言级约束把容易出问题的写法拦在解析或运行阶段。
 
-### 二、如何开启：三种方式
+严格模式的浏览器支持范围是 IE10 及以上，其他主流浏览器都支持。这个时间点很重要，因为它决定了后面要讲的开启方式为什么设计成字符串字面量。
 
-1. **整个脚本**：把 `"use strict"` 写在脚本文件第一行——老浏览器（IE10 之前）不认识它，会当作普通字符串**忽略**，不报错，这也是设计成字符串字面量的巧妙之处；
-2. **单个函数**：函数体第一行写 `"use strict"`，仅该函数以严格模式运行；
-3. **变通写法**：直接放文件第一行**不利于多文件合并**，更好的方式是包在立即执行函数里，`(function(){ "use strict"; ... })()`，合并文件时互不影响。
+## 二、设立严格模式的四个目的
 
-### 三、区别一：未声明变量不能用
+这一条是面试答题的第二个层次，记住四句短话就够：
 
-普通模式 `a = 10` 隐式全局，没问题；严格模式直接报错 `a is not defined`——必须显式 var 声明。这是最经典的一条。
+1. **消除语法不合理、不严谨之处**，减少怪异行为。比如未声明变量直接赋值会悄悄挂到全局，重复形参让后面的参数覆盖前面的，这些在严格模式里都被禁止。
+2. **消除代码运行的不安全之处**。比如普通函数调用时 this 默认指向全局对象，稍不注意就把全局变量改坏，严格模式把它改成 undefined。
+3. **提高编译器效率，增加运行速度**。规则收紧之后，引擎不用再为各种模糊写法做兼容处理，优化路径更明确。
+4. **为未来新版本铺路**。很多新语法先在严格模式里试点，保留字提前占用就是为了防止未来的关键字被开发者拿去当变量名。
 
-### 四、区别二：delete 报错（普通模式静默失败）
+把这四点串成一句话：严格模式体现了 JavaScript 朝更合理、更安全、更严谨方向发展的选择。答题时先说这四个目的，再展开具体区别，结构就完整了。
 
-普通模式下删除变量、删除不可删除的属性**也会失败，但是"静默失败"**——默默失败、不给任何提示，隐藏问题、增加调错难度。严格模式下报错：
+## 三、开启方式一：脚本级 use strict
+
+开启严格模式的关键字就是字符串 `"use strict"`。写在脚本文件第一行，整个脚本都会以严格模式运行：
+
+```js
+"use strict";
+
+function calcTotal(price, count) {
+  var total = price * count;
+  return total;
+}
+
+console.log(calcTotal(12, 3));
+```
+
+这段代码放在普通模式下也能跑，放在严格模式下同样正常。关键在于第一行必须是这条指令，前面不能有别的语句，注释可以存在，但任何可执行代码都不行。
+
+为什么设计成字符串而不是新的关键字？因为老浏览器不认识严格模式，遇到 `"use strict"` 只会把它当成一个没有作用的字符串表达式，忽略后继续执行后面的代码，页面不会报错。如果设计成新关键字，老浏览器会直接解析失败。这种写法在语言演进里叫向前兼容的语法指令。
+
+## 四、开启方式二：函数级与 IIFE 变通
+
+严格模式也可以只对单个函数生效，把指令写在函数体第一行：
+
+```js
+function strictRunner() {
+  "use strict";
+  var localValue = 10;
+  return localValue;
+}
+
+function looseRunner() {
+  looseValue = 20;
+  return looseValue;
+}
+
+console.log(strictRunner());
+console.log(looseRunner());
+```
+
+`strictRunner` 内部是严格模式，`looseRunner` 内部仍是普通模式。两条指令互不影响，这允许老项目逐步迁移，新写的函数先加严格检查，旧函数暂时保持原样。
+
+脚本级写法有一个实际麻烦：它不利于多个文件合并。如果两个脚本各自在顶部写了 `"use strict"`，直接拼接到一个文件里，第一条指令在第一行生效，后面的文件内容也会进入严格模式；反过来如果合并工具把某段代码提到前面，指令不再位于第一行，整份文件的严格模式就失效了，而且不会有任何报错提示。
+
+变通做法是把整个文件内容包进立即执行函数：
+
+```js
+(function () {
+  "use strict";
+  var scopedHelper = 1;
+  console.log(scopedHelper);
+})();
+```
+
+这样无论合并顺序如何，指令都稳定位于这个函数体第一行，只作用于函数内部，多个文件合并也不会互相干扰。所以工程里通常推荐这种写法，或者干脆使用 ES6 模块，模块代码默认就是严格模式，不需要手动声明。
+
+## 五、区别一：未声明变量不能直接使用
+
+普通模式下给未声明的变量赋值，会自动创建一个全局变量：
+
+```js
+function looseAssign() {
+  looseGlobal = 10;
+  console.log(looseGlobal);
+}
+
+looseAssign();
+console.log(looseGlobal);
+```
+
+这段代码在普通模式里能正常输出 10，变量 `looseGlobal` 被挂到了全局对象上。问题在于它没有任何声明痕迹，读代码的人不知道变量从哪来，维护时极易覆盖别人的全局变量。
+
+同样的代码进入严格模式会直接抛错：
 
 ```text
 "use strict";
-delete i;                        // SyntaxError
-delete Object.prototype;         // Cannot delete property 'prototype'
+a = 10;
+// ReferenceError: a is not defined
 ```
 
-### 五、区别三至八：六连击
+这个错误发生在运行时，说明引擎已经不再为隐式全局变量兜底。必须显式写 `var`、`let` 或 `const` 声明。这是面试里被问得最多的一条，也是最直观体现「严格」二字的一条。工程实践里建议随时开启严格模式，因为拼写错误导致的隐式全局变量往往在几天后才发现，调试成本很高。
 
-| # | 区别 | 普通模式 | 严格模式 |
-|---|---|---|---|
-| 3 | 函数**重复形参名** `function test(a, a)` | 允许 | 报错 Duplicate parameter name not allowed |
-| 4 | 对象**重复属性名** `{name:"张三", name:"李四"}` | 允许，后者覆盖前者 | 被认为是语法错误（注：MDN 标注该问题在 ES6 已不复存在） |
-| 5 | **八进制表示法** `var i = 010` | 解析为八进制 8 | 报错；现代写法用 `0o` 前缀：`0o10` 仍是 8 |
-| 6 | **普通调用时函数内 this** | 指向全局对象（浏览器 window / node global） | 为 **undefined** |
-| 7 | **eval 作用域** | eval 内声明变量影响全局 | eval 语句**自身成为作用域**，内部变量只在 eval 内有效，与外界互不影响 |
-| 8 | **保留字**（implements、interface、public、static、let、package 等） | 可作变量名 | 用作标识符报语法错误——为将来新版本过渡 |
+## 六、区别二：delete 从静默失败变成显式报错
 
-第 6、7 条合起来解释了"同样代码可能不一样运行结果"：this 指向变了、eval 隔离了。想看完整清单，MDN 的严格模式条目与阮一峰早年的博客都是好资料。
+普通模式下删除变量或者删除不可删除的属性，操作会失败，但失败得完全静默：
 
-### 六、答题模板
+```js
+var looseCount = 10;
+var looseUser = { name: "张三" };
 
-「use strict 是什么意思？使用它的区别是什么？」标准三层回答：
+console.log(delete looseCount);
+console.log(delete looseUser.name);
+console.log(looseUser.name);
+```
 
-1. **是什么**：ES5 新增的严格运行模式，让 JS 以更严谨的限制性变体执行；
-2. **目的/优点**：消除不合理语法、消除不安全运行、提高编译效率、为新版本铺垫；
-3. **具体区别**：随手报出几条——未声明变量报错、delete 静默失败变报错、重复形参/属性报错、this 变 undefined、eval 自成作用域、保留字禁用。能说到第三层，这道题就稳了。
+第一行对变量使用 delete 返回 false，浏览器控制台或非严格脚本里不会中断执行；第二行删除对象自身属性属于合法操作，属性真的会被删掉，输出 undefined。真正危险的是删除不可删除的属性，例如 `Object.prototype` 上的内置属性，它同样静默失败，返回值 false，程序继续跑，隐藏的问题就被吞掉了。
 
-## 本篇要点
-
-- 严格模式 = ES5 引入的**限制性变体**，脱离"马虎/懒散"模式；目的四条：**语法严谨/运行安全/编译提速/为新版铺垫**
-- 开启三式：**脚本级（第一行）**、**函数级（函数第一行）**、**IIFE 包裹**（利于文件合并）；老浏览器当普通字符串忽略，天然兼容
-- 八大区别速记：**未声明变量报错、delete 报错（原为静默失败）、重复形参报错、重复属性报错（ES6 已放开）、八进制要 0o、普通调用 this 为 undefined、eval 自成作用域、保留字禁用**
-- 同样代码可能有不同结果，根源就在 **this 与 eval** 两条
-- 答题三层：是什么 → 目的 → 具体区别；区别随手背三四条即可碾压
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-，本篇的话，下面分析这个严格模式，这也是在面试中问的比较多的一个问题。 他会怎么问？ 他就问你，比如说 use strict 是什么意思？ 使用它和不使用它有什么样的这个区别？
-那这边的话，首先从这么几个点来看。 那首先的话就是介绍一下什么是严格模式，这玩意儿究竟是什么？ 第二个就是什么？ 如何开启？
-严格模式，其实就其实就这个了，问题都已经告诉你了，就这个 use strict那接下来就是开了这个严格模式和不开，不开的话叫做普通模式。 那这两者之间有什么样的这个区别啊那一个来看。 那首先第一个，什么是严格模式？ 这边来看，就是本篇偏理论要多一些。
-严格模式是这个 ES5 开始新增的一种方式。 它是采用什么？ 采用这个具有限制性的 JavaScript 的变体的一种方式，从而使这个代码隐式的脱离这个马虎模式、稀松模式、这个懒散模式。 也就是说，你没有开这个严格模式，以前你的那个模式叫做什么？
-叫做马虎模式、稀松模式、懒散模式。 当然，你也可以称之为它为这个普通模式？
-然后接下来你开启了严格模式之后，它就更加的严格了
-更加严格，就对你的代码的这个要求啊非常严格。 知道以前那个用普通模式来写这个JS代码的时候，然后接下来有各种各样的这种写法？ 比如说我不声明这个变量就直接使用啊之类的，各种花里胡哨的这个写法都有。 为什么？
-就是因为最早的话，这个JS它是处于一种这种马虎模式，就这种，一一般也就称之为普通模式，就写法就很不严谨。 那后面的话，为了让就是写这个 JS 代码更加严谨一些，说从 ES 五开始新增了这个严格模式下面分析设立这个严格模式的目的，主要有这么几个：消除 JS 语法的一些不合理、不严谨之处，减少一些怪异的行为。 那一会儿看那个就是严格模式和普通模式区别的时候，就会看到，究竟它消除了哪些东西？
-然后接下来的话
-消除代码运行的一些不安全之处，让你的代码更加的安全，然后提高编译器的这个效率，增加这个运行速度，然后为这个未来新版本的这个JS做好这个铺垫。 就很多，很多比如说这个下一代的这个JS的这个语法，往往就是先是在这个严格模式里面可以使用，在严格模式里面可以使用，然后接下来在严格模式里面出现了一些这个语法。 往往就代表的是这个未来新版本 JS 中啊会新增的这个语法啊严格模式体现了这个 JS 啊更合理、更安全、更严谨，其实主要就是严谨，更严谨的这个发展方向。 支持严格模式的这个浏览器，有这些 IE 的话是从 IE 十开始支持的，然后其他浏览器它的一些支持情况然后在严格模式下。
-注意，同样的代码可能会有不一样的运行结果，这个一会儿看这个严格模式和普通模式区别的时候，就会看到，有可能普通模式运行出来的结果是这样子的，那严格模式，它和它不一样，然后一些在正常模式下可运行的语句，在严格模式下将不能这个运行，因为它更加严格了，不允许你以前那种就是不严谨的写法，这个一会儿在这个看区别的时候，也会看得到掌握这些内容有助于更细致深入的理解 JS ，让你成为一个更好的程序员啊
-这是首先第一个介绍什么是严格模式。 其实说了这么多，就一句话，让你的这个代码就给你提供了一个更加严格的环境？ 让你来书写代码。
-然后接下来你把这些也能够打出来，就差不多了第二个，第二个的话，那就是我如何开启这个严格模式？
-那开启怎么开启？ ，其实就是使用的是这个。 看到没有？ Use strict这个字符串，当你在你的这个最顶端代码最顶端使用了这个字符串之后，标志着什么？
-标志着进入严格模式。 但如果是老版本这个老版本的这个浏览器，它不认识这个，因为刚才说了，就是支持严格模式的这个浏览器。 你看IE是从IE十是不是才开始支持的？ 那也就是说IE十之前的话，不支持，不支持的，它会怎么办？
-他就把它当做一行普通的字符串，就忽略了，好，然后这个严格模式一般来讲的话有两种使用方法，一种是什么？ 一种是针对你的整个脚本，那既然是针对你整个脚本，那你就把这就是这个 use strict，这个这句话放在你脚本文件的第一行，看到没有？ 就放在第一行，然后加后面，然后书写你的代码。 比如我这边有一个这个 script， script，然后加我就把这个。
-放在第一行，然后后面书写我的代码。 比如说我这边 index，然后这样我在这边，在这边就 use strict？ 代表我进入严格模式。
-然后这样后面的话就书写我的代码啊
-你就按照之前的这个编码，然后这样写就可以了。 这是第一种第二种是什么？ 第二种是针对单个函数。 比如说你看我这边，我这边是不是有个这个 function？
-function，然后加这边第一行 use strict。 那这个严格模式的话，也就是说我的这个函数里面，就整个函数它是以严格模式运行的。 比如说就像这个样子，就像这个样子。 比如我这边的话，这个 function，比如说我这边的话，log这个的话是不是在普通模式，或者你说那个稀疏这个稀疏模式、马虎模式那像我这边，有一个这个函数，比如 test在这里面我干嘛？
-我这边 use strict ，后面的话是我的这个后后续的这个代码。 那也就是说，在我的整个这个函数里面，这个函数里面它采用什么？ 是采用严格模式来运行？ ，这是这个开启严格模式的两种方式，一个是针对整个脚本，一个是针对单个函数啊然后脚本文件的变通写法。
-因为第一种调用方法不利于文件合并。 更好的方法是像这个样子，就写在一个立即执行函数里面啊然后重点来看一下什么？
-## 重点来看一下严格模式和普通模式它们之间的一个区别啊
-既然说严格模式你更加的干嘛？ 是不是更加的严格？ 那你究竟你严格在哪里？ 那现在下面分析，当然我这边没有列举完。
-我列举了一些常见的区别。 这边下面分析，首先第一个，没有使用var声明的变量，它是不能够使用的。 比如说以前，以前比如说这边直接a等于个十？
-然后加这边log log一个a，以前这种代码是不是OK的？
-看到没有？ OK的。 但是你现在的话，你把这个严格模式一打开然后这样这边走，是不是报错了？ 看到没有？
-A is not defend. ，我看这个严格模式能不能注释掉？ 可以注释。 你看，不开严格模式可以的，但是一旦开启严格模式，一旦开启严格模式，对不起， A is not defend，是不是就更加严格了？ 可以看到它确确实实就更加严格了啊然后就是第一个点，第一个点没有声明的变量不能使用。
-这一点就看到了哈注释掉接下来第二点，第二点是什么？ 删除变量和不存在的属性会报错。 普通模式下删删除这个变量。 或者不存在的属性，虽然也会失败，但是，它是什么？
-它是叫做静默失败。 什么叫做静默失败？ 就是我默默的失败了，我也不给你任何提示，反正我确实是失败了，但是，我也不好意思说？ 有点内向，不好意思说，就有点类似于这个意思。
-那这样的话就会产生很多隐藏的问题，也给程序员的错，就是调错带来难度来看一下。 那比如说我这边。 ，就是删除变量和这个和不存在的属性会报错。 当我这边我的注释写的都是开启严格模式后，包括这边是开启严格模式后会有这样的这个现象。
-这边是开启严格模式后，这个会报错啊那既然这边先不开，不开这边哇一个这个i等于个十。
-然后像这边 delete i 是不是删除变量？
-然后接下来再 y 一个 obj 等于个空，好，然后接下来这边的话再 delete obj 点 name，对不然后接下来这边走一个，是不是没问题？
-那接下来把这个严格模式打开，走，看到没有？ 你是不是这个 delete i 这边给你报错了？ 这边它是不允许的 syntax error。 语法错误啊那这样我把这个注释掉。
-那再看下面的代码。 ，delete，我看一下，删除变量或者不存在的这个属性。 delete，我看一下这里这边的话，来到这个MDN。 ，把这个 MDN 打开，MDN 这边它有一个这个严格模式。
-这边下面分析，MDN 这边删除属性，这里在严格模式下试图删除不可删除的属性时会抛出异常。 之前这种操作不会有任何影响，也就是说这边它举了个例子，比如 Object 点 Prototype 这个是不允许删除的。 这边来试一下。 回到这边儿，比如说这边删除这个，然后走，是不是报错了？
-Cannot delete property ，prototype。
-然后我如果把这个注释掉，是没有任何的报错那把这边笔记改一下：删除变量或者不允许不允许删除的属性，虽然也会失败，但是静默失败
-好，这是下面下一点，函数中相同的这个形参名会报错。 OK，好，这边下面分析，这边是第三个，相同的这个形参名会报错。 比如以前这边 function，然后 test，好，这边接收两个参数，两个都叫 a，看到没有然后接下来这边走是没有任何问题然后把严格模式打开，走，是报错了。 Duplicate parameter name not allowed in this context，也就是在这个模式下面不允许你什么，duplicate parameter就是相同的这个参数，看到没有？
-这边是这个然后对象不能有重名的这个属性，这边对象不能有重名的属性，所以你看。 你可以看到它确实就是什么？ 是不是更加严格了？ 对的这个语法要求是不是更高了？
-以前的话你确实就是比较松散。 比如这边，下面分析，比如哇一个 OBJ 等于一个好，两个都是 name name，再来一个 name，然后张三。 现在的话是严格模式，严格模式，然后接下来这边走。
-我看一下是不是这儿写错了？ ，P P 正常模式多个后面呢会覆盖那个字，严格模式下语法错误。 那我这边对的，我看一下，我用它这个呢严格模式开了的，走。 ，没报错？
-那我反问一下，这边 log。 O 点 P，这边它也是个覆盖看一下这点是不是没有了？ 到这个 MDN，在这边，来找一下。 ，这里写的有的？
-这里写的有。 这个问题，我看一下，第四，在这个三四，它要求对象所有属性名必须是唯一的。 ，正常模式下重名属性允许，最后一个重名决定属性值。 ，在严格模式下，重名属性被认为是语法错误。
-那这个问题在ES6已不复存在。 ，这边报了一个这个bug。 OK，啊行，那这个就不管它吧。 这边MDN这边都写了，写了，结果他又这边好像有这个存在一个这个bug。
-好，那行，那这个就不管它那接下来下一个。 禁止这个八进制表示法。 就八进制的话，以前是可以通过零来表示的。 比如举个例子，这个就不管它。
-这个根据它那个 MDN，根据 MDN 的说法， ES6已经不存在此问题。
-然后有一个
-这个 bug 的提案有一个 bug 的提案，好，这个就不管它然后接下来下面分析一点，第五点，第五点刚才是啥来着？ ，八进制？ ，八进制，就以前可以使用什么？ 使用零作为八进制的前缀。
-比如这边举个例子，把这个先注释掉。 比如我这边的话，y一个这个i等于个什么？ 等于个零幺零，零幺零。 那这个是什么？
-这个的话就是一个八进制。 那我这边的话，我打印一下log这个i，你看它这边实际的值是多少？ 是不是八？ 但是后面的话，这个零，这个零，它建议就是不要使用零作为前缀，使用什么？
-使用那个，我记得是o。 ，我记得是O，啊是这个，下面分析，O不对，是啥来着？ 啊我看一下，八进制的那个前缀，我找一下。 就现在的话它换了，我看一下，这边的话基础语法，然后数值，数值类型，进制。
-精度范围表示方法禁止现在使用这个零欧，看到没有？ 使用零欧来表示，就不要光使用一个零了。 这边的话，使用什么？ 使用零欧这样子来做前缀。
-走，是不仍然是八那你如果使用这个零的话，它在严格模式下面它就会报错。 那这边下面分析，走，看到没有？ ，这边？ Are not allowed in this script mode.是不允许，就是不被允许的，在严格模式下面，看到没有？
-这个是这个然后接下下一个，函数内部的这个 this 值为 undefined知道在普通模式下，你这个比如说这样子，this 它是指向什么？ 是指向这个全局对象。 你如果是浏览器环境，就是 window； 如果是 node 环境，它就是这个 global 这个对象这边下面分析，这边有第六个，第六个函数中的 this this 为什么？ Undefined。
-比如说，有这边 function function test 好，然后接下来这边直接 log this ，那调用一下，调用一下。 好，把这个先注释掉。 注释掉之后，都知道这个是指向什么？ 是全局对象？
-走，看到没有？ 是不 global 对象，是不是？ 但你如果你把这个严格模式打开，它这边就是什么？ 它这边就是 undefined ，undefined。
-OK，就是这个哈 this 的区别。
-然后下一个
-下一个就是这个 I/O ，I/O 倒是单独就是拿一节课来讲。 这个 I/O 就正常模式下面的话， JS 的语言有两种这个变量作用域，全局和函数。 严格模式下创建了什么？ 创建了这个 I/O 。
-然后正常模式下 I/O 语句的作用域取决于它处于全局作用域还是函数作用域
-但是严格模式下 I/O 语句本身就是一个作用域。 不能再生成全局变量了！ 它所生成的变量只能用在什么？ 只能用在 evil 内部，也就是说，我这个 evil 的话，它自己有个作用域。
-然后我声明的变量就全部在我这个 evil 作用域里面啊
-比如这边，下面分析这个这段代码。 比如说这边的话，先把严格模式，先把严格模式先注释掉。 这边第七个 evil 作用域比如说这里，这里的话，我现在是没有开启严格模式，这边没有开启严格模式，没有开启严格模式。
-然后接下来这边的话，var了一个x，然后加这边是不是ywo ywo，然后接下来这边是不是声明了个y x等于五？
-那它这里这个的话，它就没有自己的作用域，那这个的话，它就会声明在哪里？ 声明在全局，声明在全局那这样我这边的话，我打印这个x。 打印出五，那像这里的话，打印出也是什么？ 也是五，为什么？
-因为它会影响到全局作用域的 x这边走，看到没有？ 是不是两个都是五？ 但是我开启严格模式就不一样了。 当我开启严格模式之后，我的这个 evil 的话，它会有一个自己的作用域。
-所以我这边我声明了一个 x 等于个五，这个五和这个就这个 x 和这个 x 是互不影响的。 因为它们作用域不一样，就好比你一个函数作用域里面的x和全局作用域的x，是不是两个是不影这个不影响的？ 所以这个打印出五，那这个x取哪个？ ，取这个，所以还是打印出二。
-这边下面分析，走，是不是五和二？ ，你看这边，关于这个if它也有区别。 这个其实就是刚才所说到的，在这边所说到的。 在严格模式下，同样的代码可能会有是不一样的运行结果。
-你看这边是不是？
-然后最后一个，最后一个就是保留字啊
-为了向将来揭示新版本过渡，严格模式新增了一些保留字，比如这些这些保留字，这些词将如果作为变量名的话将会报错。 比如说这边挖一个 public 。 就是第八个，不能使用不能使用保留字作为这标识符？ 比如说这边 y 一个 public 等于一个这个 hello world。
-那在这个非严格模式下面，那这个就是 OK 的？ 我这边可以使用，比如 log log public然后下这边走，是不OK但是我这边的话，我一旦把这个严格模式一打开，打开之后，然后下这边走，是报错了，看到没有？ 在严格模式中，这边不能使用这个，它报的是语法错误。 ，这是这个第八点然后其他的话，这边，我没有全部列举完，我就没有就是像记流水账一样，挨着全部把它列举出来。
-我列举了几个比较就是明显的这个区别。 你如果要就是看更多的这个区别的话，你可以参阅就是这个，MDN。
-## 首先就是这个MDN，刚才是不是也在MDN上面是不是找找到这个？
-这边删除不可删除的属性以及这个，好，然后这边的话会就是MDN里面会对这个严格模式有更多的这个介绍，你可以把它看一下。 还有一个是什么？ 还有一个就是这个阮一峰的他的这个写了一篇这个博客，就这个。 ，比较早了，都快十年了，是不是快十年了？
-这边这个严格模式，可以把这个阮一峰的这个，也可以看一下。 OK，好，然后其他的话，use strict是什么意思？ 使用它区别是什么？ 那你现在回答这个问题是不是就很简单了？
-use strict是什么？ 是不是代表开启严格模式？ 使用它的区别是什么？ ，区别的话是不是就这四点？
-你把这四点是不是答出来就可以？ 就是设立它的目的，主要就是，等一下，区别这边的话，区别，这里是答的是优点，优点，然后这样你下面的话就可以答一些就是具体的区别。 ，因为我这个还没办法，这边是优点。 ，区别，然后你就可以回答一些具体的严格模式下和普通模式之间的区别。
-那刚才是不是就是这里？ 这一点你就总结一下嘛我这边就不挨着总结了，你自己总结。 OK，好，这是关于这个严格模式。 下来的话，自己把它看一下本篇就先到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/19. 严格模式/严格模式.js`**
+严格模式下这两类写法会直接给出结果：
 
 ```text
-"use strict"
+"use strict";
+var strictCount = 10;
+delete strictCount;
+// SyntaxError: Delete of an unqualified identifier in strict mode.
 
-// 1. 没有声明的变量不能使用
-// a = 10;
-// console.log(a);
+"use strict";
+delete Object.prototype;
+// TypeError: Cannot delete property 'prototype' of function Object() { [native code] }
+```
 
-// 2. 删除变量和不存在的属性会报错
+一条是在解析阶段就被拦下的语法错误，另一条是运行阶段抛出类型错误。注意这里要区分两种报错时机：删除变量本身语法非法，解析就失败；删除不可删除的属性语法合法，运行时才发现属性不可配置。普通模式把后者变成静默返回 false，严格模式把它暴露出来，正好对应前面说的消除怪异行为和减少调试难度。
 
-// var i = 10;
-// delete i;
+## 七、区别三与区别四：重复形参和重复属性
 
-// delete Object.prototype;
+第三组差异是函数形参重名。普通模式下：
 
-// 3. 函数中相同的形参名会报错
+```text
+function test(a, a) {
+  return a;
+}
+// 普通模式不报错，返回第二个参数
+```
 
-// function test(a, a){
+两个形参都叫 a，语法上合法，调用时第二个覆盖第一个，读代码的人很容易误以为能同时拿到两个值。严格模式下解析器直接报 `SyntaxError: Duplicate parameter name not allowed in this context`。
 
-// }
+第四组是对象字面量属性名重复：
 
-// 4. 对象不能有重名的属性(根据 MDN 的说法ES6已经不存在此问题，有一个 bug 的提案)
+```text
+"use strict";
+var obj = { name: "张三", name: "李四" };
+// 严格模式下按旧标准会被视为语法错误
+```
 
-// var o = {
-//     p: 1,
-//     p: 2
-// };
-// console.log(o.p);
+这里需要特别说明一个版本差异。早期 ES5 严格模式认为对象重复属性是语法错误，但 MDN 明确标注这个问题在 ES6 已经不复存在，现代 JavaScript 引擎在严格模式下也允许对象属性重名，后面的值覆盖前面的值。面试如果被追问，可以回答「历史上严格模式禁止，ES6 之后已放开」，这样比死背旧结论更准确。
 
-// 5. 八进制
-// 以前可以使用 0作为八进制的前缀
-// var i = 010;
-// console.log(i);
+虽然现代引擎不再报错，工程上仍然应该避免重复属性名，因为对象字面量重复键通常意味着复制粘贴后忘了改字段，代码扫描工具也会把它标为问题。
 
+## 八、区别五：八进制字面量必须换写法
 
-// 6. 函数中的 this 为 undefined
-// function test(){
-//     console.log(this);
-// }
-// test();
+早期写法用前导零表示八进制：
 
-// 7. eval 作用域
+```text
+var legacyOctal = 010;
+// 普通模式解析为八进制的 8
+```
 
-// var x = 2;
-// console.info(eval("var x = 5; x")); // 5
-// console.info(x); // 2
+普通模式下 `010` 等于十进制的 8，这种写法在严格模式里直接报语法错误 `Octal literals are not allowed in strict mode`。
 
-// 8. 不能使用保留字作为标识符
+需要表达八进制时有标准写法，使用 `0o` 或 `0O` 前缀：
 
-var public = "hello world";
+```js
+"use strict";
+
+var modernOctal = 0o10;
+var hexLiteral = 0x10;
+var binaryLiteral = 0b10;
+
+console.log(modernOctal);
+console.log(hexLiteral);
+console.log(binaryLiteral);
+```
+
+三个输出分别是 8、16、2。`0o` 清晰标明这是八进制，`0x` 标明十六进制，`0b` 标明二进制，不会再和十进制数字混淆。这道题在面试中常作为「严格模式限制了什么」的补充例子，记住前导零被禁、新写法以 0o 开头即可。
+
+## 九、区别六：普通调用时 this 变成 undefined
+
+这一条对运行结果影响最大。普通模式下直接调用一个普通函数，函数体里的 this 指向全局对象，浏览器环境是 window，Node 环境是 global：
+
+```js
+function looseThis() {
+  console.log(this);
+}
+
+looseThis();
+```
+
+严格模式下同样的调用，this 是 undefined：
+
+```js
+"use strict";
+
+function strictThis() {
+  console.log(this);
+}
+
+strictThis();
+```
+
+为什么这个差异重要？假设有人写了一个构造函数，忘记用 new 调用：
+
+```js
+function loosePerson(name) {
+  this.name = name;
+}
+
+loosePerson("张三");
+console.log(looseWindowFlag);
+```
+
+普通模式下 this 指向 window，`this.name = name` 会把 name 写到全局对象上，污染全局环境，还不报错。严格模式下 this 是 undefined，访问 `this.name` 立刻抛出 TypeError，错误当场暴露。
+
+要注意区分调用方式：严格模式只改变普通函数直接调用的 this 默认值，通过对象方法调用、new 调用、call/apply/bind 显式绑定、箭头函数的词法 this，规则各有不同，不能一概说成严格模式里 this 都是 undefined。面试答题时最好加一句限定条件，显示理解准确。
+
+## 十、区别七：eval 拥有独立作用域
+
+普通模式下 eval 里声明的变量会泄漏到外层：
+
+```js
+var outerLoose = 2;
+eval("var x = 5");
+console.log(x);
+console.log(outerLoose);
+```
+
+这段代码在普通模式下两个输出都是 5：eval 里的 `var x = 5` 被当作在当前位置声明了变量，如果 eval 在全局作用域执行，x 就进入全局；如果在外层函数里执行，就进入那个函数的作用域。结果是 eval 相当于一段被拼接进来的代码，内部变量和外部变量互相影响。
+
+严格模式下 eval 自己形成一个作用域：
+
+```js
+"use strict";
+
+var outerStrict = 2;
+eval("var x = 5");
+console.log(typeof x);
+console.log(outerStrict);
+```
+
+输出是 `undefined` 和 2。eval 内部声明的 x 只存在于 eval 执行期间的独立作用域里，外界读不到，外层变量也不会被影响。这就是为什么常说严格模式让 eval 更安全：它不再能悄悄修改外层变量。
+
+实际开发中不推荐使用 eval，性能和安全风险都高。这里掌握差异的目的主要是面试和读懂老代码。
+
+## 十一、区别八：保留字不能作为标识符
+
+为了给未来版本铺路，严格模式新增了一批保留字，例如 implements、interface、let、package、private、protected、public、static、yield。普通模式下可以把它们当普通变量名：
+
+```js
+var public = "hello";
 console.log(public);
 ```
 
-**`资料-保存自资料资料.pdf/js收官所需资料/2-javascript必会常用知识点/index.html`**
+这段在普通模式里可以运行，在严格模式下会直接报语法错误。同样的，`var private = 1`、`var static = 2` 在严格模式里都不能用。现代浏览器中 `let` 和 `yield` 已经是真正的关键字或者上下文关键字，本身就有特殊含义，不要再把它们当变量名。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <style>
-        /* div {
-            border: 1px solid black;
-            width: 200px;
-            height: 100px;;
-        } */
+这一条的现实意义是：代码里用保留字做变量名，在浏览器升级、启用严格模式或者迁入模块化工程时会突然报错，排查起来还不知道是哪次改动引入的。统一避开保留字，能减少升级成本。
 
-        body {
-            height: 3000px;
-        }
+## 十二、八组差异速览表
 
-        #wrapper {
-            position: absolute;
-            top: 1500px;
-        }
-    </style>
-</head>
-<body>
-    <!-- <p>
-        <label for="demo">username:</label>
-        <input type="text" id='demo'>
-    </p>
+把前面的区别压缩成一张表，复习时看这一张就够：
 
-    <input type="text" value='ccc' id='demo2'>
-    <input type="checkbox" checked='checked' id='demo3'>
+| 序号 | 场景 | 普通模式 | 严格模式 |
+|---|---|---|---|
+| 1 | 未声明变量直接赋值 | 隐式创建全局变量 | 抛出 ReferenceError |
+| 2 | delete 变量或不可删属性 | 静默失败，返回 false | 语法错误或类型错误 |
+| 3 | 函数重复形参名 | 允许，后者覆盖前者 | 语法错误 |
+| 4 | 对象重复属性名 | 允许，后者覆盖前者 | 旧标准报错，ES6 已放开 |
+| 5 | 前导零八进制 | 解析为八进制数 | 语法错误，改用 0o |
+| 6 | 普通调用函数内 this | 全局对象 | undefined |
+| 7 | eval 内声明变量 | 影响外层作用域 | eval 自成作用域 |
+| 8 | 保留字作变量名 | 允许 | 语法错误 |
 
-    <div id='wrapper'></div> -->
+记忆时可以分成两组：第 1 到第 5 条是语法与解析层面的约束，运行之前或者编译阶段就被拦住；第 6 到第 8 条更多涉及运行语义和未来兼容。面试时能按这八条随口说出四到五条，再补上 this 和 eval 的具体例子，就足够让人信服。
 
+## 十三、面试答题模板：三层结构
 
+被问到 use strict 时，建议按下面的三层结构回答：
 
-    <div class="wrapper" id='ow'>
-        <p class='    demo   active   box    '>
-            <span class='   active   '></span>
-            <span class='demo  box'></span>
-        </p>
-        <p class='demo'>
-            <span class='   demo    active'></span>
-        </p>
-    </div>
-    <script>
+第一层，**是什么**：严格模式是 ES5 新增的一种限制性 JavaScript 变体，代码在更严谨的规则下执行，不使用它时就是普通模式。
 
-  
+第二层，**为什么**：设立目的有四点，消除语法不合理之处、消除运行不安全之处、提高编译器效率、为未来新版本铺路。
 
+第三层，**具体区别**：举出几个能说出结果的例子，比如未声明变量会报错、delete 从静默失败变报错、重复形参报错、this 从全局对象变成 undefined、eval 自成作用域、保留字禁用、八进制要用 0o。能说清楚两三个例子的运行结果，比堆名词更有效。
 
+还可以补一句：严格模式不是让语言多出功能，而是减少歧义写法，所以同一段代码在两种模式下可能产生不同结果，这一点在阅读老代码或者排查线上问题时很关键。
 
-        //一. 要说 DOCTYPE 渲染模式，其和最后页面被展示的效果有关系，那我们深入浅出一下吧
+## 十四、容易踩的边界与常见误解
 
-        // 浏览器请求页面大致经历了哪些过程
-        // 1. 发送url，DNS查询，请求IP地址
-        // 2. TCP三次握手
-        // 3. 服务器响应内容
-        // 4. 按照成哥讲的js时间线理解js解析执行的过程就好
-        // 5. 渲染页面： DOM树 CSSDOM树，生成RENDER树，布局，渲染
-        // 6. TCP四次挥手
+第一，`"use strict"` 必须放在脚本或函数体的最前面。如果它前面有任何可执行语句，它会退化成普通字符串，严格模式不会生效。下面这种写法是无效的：
 
-
-        // 这一过程有很多部分参与，说一下浏览器的组成，和组成部分的功能。
-        // 这里着重说一下渲染页面这部分，有渲染引擎主要参与
-        // 细化一下来说其渲染的过程：.... 
-
-
-        // 在布局这块 是由不同渲染模式来定义不同的规则的
-        // 拿一个举例子  IE6怪异模式盒子模型 和 标准模式盒子模型    IE6怪异模式和标准模式的margin: 100 auto 0;
-        // 总结一下: 渲染的最后效果，由于采取模式的不同而产生了不同的效果
-        // 我们能大概了解了渲染模式是什么意思有什么样的作用。
-
-
-
-        // IE6怪异模式其实现在主流浏览器都已经不然兼容了（不去迎合了，被废弃掉了）但我们可以见到了解一下历史以及上述的过程吗。
-
-        // 为什么要有怪异模式和标准模式的区别-》向前兼容
-
-        // 如何控制显示页面的浏览器采取什么样的模式来渲染  DOCTYPE
-
-
-
-
-        // 二.
-
-        // Label 标签
-
-        // var oLabel = document.getElementsByTagName('label')[0];
-        // oLabel.onclick = function () {
-        //     console.log(this);
-        // }
-        // var oInput = document.getElementById('demo');
-        // oInput.onclick = function () {
-        //     console.log(this);
-        // }
-    
-
-        // 属性特性
-        // 特性天生就可以具有的如 id type class value checked  有映射关系 js对象->html标签
-        // 属性包含特性  非特性的属性 data cst log times等等    无映射关系 js对象->html标签
-        // setAttribute getAttribute 是属性就能赋值
-        // jq源码  attr prop底层原理就是这个
-
-
-
-
-
-        // 图片预加载 有充裕的能力时可以这么做
-        // 加载图片一点点出现，用户体验比较差
-
-        // var oImage = new Image();
-        // oImage.src = 'https://ss3.bdstatic.com/70cFv8Sh_Q1YnxGkpoWK1HF6hhy/it/u=2187922730,604631233&fm=27&gp=0.jpg';
-        // oImage.onload = function () {
-        //     document.body.appendChild(this);
-        // }
-
-        // 图片懒加载
-        // BOM中说了
-
-        // 淘宝 图片预加载+懒加载
-
-        // HTMLDivElement.prototype.checkSelf = function () {
-        //     if (!this.lock) {
-        //         if(this.offsetTop < window.innerHeight + window.pageYOffset) {
-        //             console.log('start')
-        //             this.lock = true;
-        //             var iSpeed = 0.01;
-        //             // var self = this;
-        //             setTimeout(function () {
-        //                 var oImage = new Image();
-        //                 oImage.src = 'https://ss3.bdstatic.com/70cFv8Sh_Q1YnxGkpoWK1HF6hhy/it/u=2187922730,604631233&fm=27&gp=0.jpg';
-        //                 oImage.onload = function () {
-        //                     wrapper.appendChild(this);
-        //                 }
-        //             }, 1500);
-
-        //         }
-        //     }
-
-        // }
-
-        // window.onscroll = function () {
-        //     wrapper.checkSelf();
-        // }
-
-
-        // Math.random() [0, 1)
-
-        //  12-36     36-12=24   24 * Math.random() -> [0, 24)  再加 12    12 + 24 * Math.random() -> [12, 36)
-
-        // var n = Math.random() * 100;
-        // if (n <= 1) {
-        //     console.log('one')
-        // }else if (n <= 10) {
-        //     console.log('two');
-        // }else if (n < 50) {
-        //     console.log('three');
-        // }else {
-        //     console.log('thank you')
-        // }
-
-
-
-        // 文档碎片
-        // docuemnt.createDocumentFragment();
-        
-        // 集中操作减少布局计算（重排）和绘制次数（重绘）
-        // 理想很丰满显示很骨干
-        // 其实可以采用字符串拼接的方式
-        // 操作DOM成本高，所以可以采用虚拟DOM来搞定
-        // 虚拟DOM简单原理
-
-
-        // 断点调试
-
-
-        // 封装className 
-        // document.getElementsByClassName()
-        document.getElementsByClassName = undefined;
-        Element.prototype.getElementsByClassName = Document.prototype.getElementsByClassName = document.getElementsByClassName || function (_className) {
-            // this DOM
-            // 如果 children不兼容的话这里也要通过childNodes来做一下兼容
-            var allDomArray = [].slice.call(document.getElementsByTagName('*'), 0);
-            var newDomArray = [];
-            function trimClassName (dom) {
-                var reg = /\s+/g;
-                // 把所有的空格变成一个先
-                var newClassStr = dom.className.replace(reg, ' ');
-                return newClassStr;
-            }
-
-            allDomArray.forEach(function (ele, index) {
-                var newClassStr = trimClassName(ele).trim();
-                var classNameArray = newClassStr.split(' ');
-                classNameArray.forEach(function (className, index) {
-                    if (className == _className) {
-                        newDomArray.push(ele);
-                    }
-                })
-            });
-            return newDomArray;
-        }
-
-
-
-
-    
-
-
-
-
-
-    </script>
-
-</body>
-</html>
+```text
+console.log("before");
+"use strict";
+leaked = 1;
 ```
 
-**`资料-保存自资料资料.pdf/js收官所需资料/3-JavaScript运动/code/index.html`**（共 251 行，截取前 250 行）
+第二，严格模式指令作用范围是它所在的脚本或函数，不会自动穿透到被调用的函数。普通函数内部写的函数体如果没有自己的声明，是否严格取决于它被定义的位置是否处于严格代码中，这一点在阅读拼接后的老代码时要留意。
 
-```vue
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <style>
-        /* div {
-            width: 100px;
-            height: 100px;
-            background: orange;
-            position: absolute;
-            left: 500px;
-            top: 0px;
-        }
-        button {
-            margin-top: 150px;
-        }
-        span {
-            position: absolute;
-            left: 300px;
-            top: 0px;
-            width: 1px;
-            height: 100px;
-            background: black;
-        } */
-        /* .wrapper {
-            width: 400px;
-            height: 80px;
-            background: orange;
-            position: absolute;
-            left: -400px;
-            top: 200px;
-        }
-        .wrapper span {
-            width: 50px;
-            height: 80px;
-            background: red;
-            position: absolute;
-            right: -50px;
-            top: 0px;
-        } */
+第三，ES6 之后有两个默认开启严格模式的场景。一是 ES6 模块，模块代码顶层就是严格模式；二是 class 内部，类声明和类表达式的主体都运行在严格模式中，包括构造函数、方法、getter、setter。所以现代 React 或者 Vue 项目里写 class 组件时，即使没有写 `"use strict"`，内部也受严格模式约束。
 
+第四，严格模式不会阻止你把赋值写成错误逻辑，它只是让一部分错误更早暴露。比如把 `==` 写成 `===` 带来的行为差异、异步回调顺序这类问题，和严格模式无关，不要把所有怪异行为都归到严格模式头上。
 
-        div {
-            position: absolute;
-            left: 0px;
-            width: 100px;
-            height: 100px;
-            background: red;
-            opacity: 1;
-        }
-        #topDiv {
-            top: 200px;
-        }
-        #bottomDiv {
-            top: 400px;
-        }
-    </style>
-</head>
-<body>
-    <!-- <div></div>
-    <span></span>
-    <button id='btn'>run</button> -->
+第五，有些差异在不同宿主环境里表现不同。比如 Node 的模块封装会给每个文件套一层函数，脚本级第一行的 `"use strict"` 在 CommonJS 文件里仍然生效，但通过 eval 拼接的代码要单独测试。验证方法很简单，把代码分别放进带指令和不带指令的两个脚本，在浏览器控制台或 Node 里各跑一遍，对比输出和报错即可。
 
+## 十五、查资料与自测方式
 
-    <!-- <div class="wrapper">
-        <span></span>
-    </div> -->
-<!-- 
-    <div id='demo'></div> -->
+系统学习严格模式，推荐两条资料线：MDN 的严格模式词条列出了完整差异清单和浏览器兼容表；阮一峰早期写过一篇 JavaScript 严格模式详解，例子多，适合对照阅读。遇到不确定的条目时，优先看 MDN，因为标准更新会及时反映在文档里。
 
-    <!-- <div></div>
-    <div></div>
-    <div></div>
-    <div></div> -->
+自己做实验时注意环境差异。浏览器控制台里的单行代码默认是普通模式，要测试严格模式需要把整段代码包在函数里，并把指令写在函数体第一行。Node 里直接运行一个 `.js` 文件不受模块严格模式影响，除非使用 `.mjs` 或者 `"type": "module"` 的 package 配置。
 
-    <div id='topDiv'></div>
-    <div id="bottomDiv"></div>
-    <script>
-        // js div
-        // width -> 100 400   height 100 400   left 0 200  top 200 300 opacity 1 0.5
-        // {width: 400, height: 400, left: 200, top: 300, opacity: 50}
+可以把本篇的八个例子做成一个小测试脚本，分别在普通模式和严格模式下跑一遍，记录哪些是解析阶段报错、哪些是运行阶段报错。这个动作做完之后，这道面试题就不需要死记硬背了，因为你亲眼见过每条差异的表现。
 
-        var oTopDiv = document.getElementById('topDiv');
-        var oBottomDiv = document.getElementById('bottomDiv');
-        oTopDiv.onclick = function () {
-            startMove(this, {width: 400, height: 400, left: 200, top: 300, opacity: 50}, function () {
-                startMove(oBottomDiv, {width: 400, height: 400, left: 200, top: 300, opacity: 50}, function () {
-                    alert('over');
-                })
-            })
-        }
-        function getStyle (dom, attr) {
-            if (window.getComputedStyle) {
-                return window.getComputedStyle(dom, null)[attr];
-            }else {
-                return dom.currentStyle[attr];
-            }
-        }
+## 十六、运行期差异的对照实验
 
-        function startMove (dom, attrObj, callback) {
-            clearInterval(dom.timer);
-            var iSpeed = null, iCur = null;
-            dom.timer = setInterval(function () {
-                var bStop = true;
-                for (var attr in attrObj) {
-                    // 'width' 'height' 
-                    if (attr == 'opacity') {
-                        iCur = parseFloat( getStyle(dom, attr) ) * 100;
-                    }else {
-                        iCur = parseInt( getStyle(dom, attr) );
-                    }
-                    iSpeed = (attrObj[attr] - iCur) / 7;
-                    iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-                    if (attr == 'opacity') {
-                       dom.style.opacity = (iCur + iSpeed) / 100; 
-                    }else {
-                       dom.style[attr] = iCur + iSpeed + 'px';
-                    }
-                    if (iCur != attrObj[attr]) {
-                        bStop = false;
-                    }
-                }
-                if (bStop) {
-                    clearInterval(dom.timer);
-                    typeof callback == 'function' && callback();
-                }
-            }, 30);
-        }
+前面把八组差异拆开讲了一遍，其中未声明变量、this 指向、eval 作用域这三组可以用一段脚本直接观察结果，不需要关注语法解析阶段的报错。下面把普通模式版本单独跑一次：
 
-        // var timer = null;
-        // var oDivArray = document.getElementsByTagName('div');
+```js
+function runLooseDemo() {
+  implicitGlobal = 10;
+  console.log("隐式全局变量:", implicitGlobal);
 
-        // oDivArray[0].onclick = function () {
-        //     startMove(this, 'width', 400);
-        // }
+  function looseThis() {
+    return this;
+  }
+  console.log("普通调用 this 是否全局对象:", looseThis() === globalThis);
 
-        // oDivArray[1].onclick = function () {
-        //     startMove(this, 'height', 400);
-        // }
-        // oDivArray[2].onclick = function () {
-        //     startMove(this, 'borderWidth', 20);
-        // }
+  var outer = 2;
+  eval("var innerX = 5");
+  console.log("eval 内变量泄漏到外层:", typeof innerX, innerX, outer);
+}
 
-        // oDivArray[3].onclick = function () {
-        //     startMove(this, 'opacity', 50);
-        // }
-
-
-
-        // function startMove (dom, attr, target) {
-        //     clearInterval(dom.timer);
-        //     var iSpeed = null, iCur = null;
-        //     dom.timer = setInterval(function () {
-        //         if (attr == 'opacity') {
-        //             iCur = parseFloat( getStyle(dom, attr) ) * 100;
-        //         }else {
-        //             iCur = parseInt( getStyle(dom, attr) );
-        //         }
-        //         iSpeed = (target - iCur) / 7;
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(dom.timer);
-        //         }
-        //         if (attr == 'opacity') {
-        //             dom.style.opacity = ( iCur + iSpeed ) / 100;
-        //         }else {
-        //             dom.style[attr] = iCur + iSpeed + 'px';
-        //         }   
-        //     }, 30)
-        // }
-
-
-        // for (var i = 0; i < oDivArray.length; i++) {
-        //     oDivArray[i].onmouseenter = function () {
-        //         startMove(this, 400);
-        //     }
-        //     oDivArray[i].onmouseleave = function () {
-        //         startMove(this, 100);
-        //     }
-        // }
-        // var oDiv = document.getElementById('demo');
-        // var oDiv = document.getElementsByClassName('wrapper')[0];
-        // oDiv.onmouseenter = function () {
-        //     startMove(this, 0);
-        // }
-        // oDiv.onmouseleave = function () {
-        //     startMove(this, -400);
-        // }
-
-        // oDiv.onclick = function () {
-        //     startMove(this, 50);
-        // }
-
-
-
-        //  function startMove (dom, target) {
-        //     clearInterval(dom.timer);
-        //     var iSpeed = null, iCur = null;
-        //     dom.timer = setInterval(function () {
-        //         iCur = parseInt( getStyle(dom, 'width') );
-        //         iSpeed = ( target - iCur ) / 7;
-        //         // .... 
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(dom.timer);
-        //         }else {
-        //             dom.style.width = iCur + iSpeed + 'px';
-        //         }
-        //     }, 30);
-        // }       
-
-
-
-
-
-        // function startMove (dom, target) {
-        //     clearInterval(timer);
-        //     var iSpeed = null, iCur = null;
-        //     timer = setInterval(function () {
-        //         iCur = parseFloat( getStyle(dom, 'opacity') ) * 100;
-        //         iSpeed = (target - iCur) / 7;
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(timer);
-        //         }else {
-        //             // 0 - 1    iCur * 100 target * 100 iSpeed * 100  iCur + iSpeed 0 - 100 /  100
-        //             dom.style.opacity = (iCur + iSpeed) / 100;
-        //         }
-        //     }, 30)
-        // }
-
-
-
-
-        // var oDiv = document.getElementsByTagName('div')[0];
-        // var oBtn = document.getElementById('btn');
-        // oBtn.onclick = function () {
-        //     // s = vt t s
-        //     startMove(oDiv, 300);
-        // }
-        // 物体的速度 距离目标点越近 就越小 当到达目标点时 速度减小为0
-        // function startMove (dom, target) {
-        //     clearInterval(timer);
-        //     var iSpeed = null;
-        //     timer = setInterval(function () {
-        //         iSpeed = (target - oDiv.offsetLeft) / 7;
-        //         // .... 
-…（原文过长，此处省略）
+runLooseDemo();
 ```
 
-## 技术图示
+在 Node 里运行，预期输出是隐式全局变量 10，this 判断为 true，eval 内变量泄漏到外层输出 number 5 2。接着把同样逻辑改写成严格模式版本，注意每个函数体内都需要自己的指令，因为严格模式不会自动向下传递到独立定义的函数：
 
-![ad.gif](/images/duiyi/24249318b937.jpg.jpg)
+```js
+function runStrictDemo() {
+  "use strict";
 
-*ad.gif*
+  try {
+    implicitGlobalStrict = 10;
+  } catch (err) {
+    console.log("隐式全局变量报错:", err.name);
+  }
 
-![img_01@1x.png](/images/duiyi/1fa4a9261d07.jpg.jpg)
+  function strictThis() {
+    return this;
+  }
+  console.log("普通调用 this 的值:", strictThis());
 
-*img_01@1x.png*
+  var outer = 2;
+  eval("var innerX = 5");
+  console.log("eval 内变量是否泄漏:", typeof innerX, outer);
+}
 
-![img_01@2x.png](/images/duiyi/c2215be632ad.jpg.jpg)
+runStrictDemo();
+```
 
-*img_01@2x.png*
+严格模式版本里，隐式赋值会被 try catch 捕获到 ReferenceError，普通调用的 this 输出 undefined，eval 内部声明的 innerX 在外层读不到，typeof 返回字符串 undefined，外层 outer 仍然是 2。把两段输出并排对比，就是严格模式改变运行行为最直观的证据。
 
-## 相关资料
+如果你想验证 delete、重复形参、八进制、保留字这几组，它们大多在解析阶段就被拦下，不适合塞进同一个可运行脚本，可以像前面那样分别写成独立小文件，在浏览器控制台或者 Node 里单独执行，看控制台报出的错误类型和提示信息。注意区分 SyntaxError 与 TypeError，前者在解析时就失败，后者要等代码真正运行到那一行才抛出。
 
-- 严格模式.md
-- 更多知识.md
-- [-js必会常用知识点.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_2-javascript%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9_-js%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9~0fdf5a4e.pptx)
-- [-运动1.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_3-JavaScript%E8%BF%90%E5%8A%A8_-%E8%BF%90%E5%8A%A81~3426ad8c.pptx)
+## 十七、脚本合并时的三种组织方式
 
----
+实际项目里多个脚本会被打包或者拼接，严格模式指令的放置位置直接决定它能不能生效。把三种组织方式放在一起对比：
+
+```js
+// 文件 a.js：脚本级指令
+"use strict";
+window.sharedA = 1;
+```
+
+```js
+// 文件 b.js：没有指令
+window.sharedB = 2;
+```
+
+如果打包器简单按顺序拼接，a.js 的指令位于整个合并文件第一行，那么 b.js 也会进入严格模式。这在有些场景下是好事，但也可能让 b.js 里原有的不严谨写法突然全部报错。反之如果 b.js 排在前面，a.js 的指令就落到文件中间，不再位于第一行，等于一条普通字符串表达式，a.js 和 b.js 都会以普通模式运行，严格检查静默失效。
+
+比较稳妥的组织方式是每个文件都用自己的函数作用域包起来：
+
+```js
+(function () {
+  "use strict";
+  var moduleScopedValue = 1;
+  console.log("第一个模块", moduleScopedValue);
+})();
+
+(function () {
+  "use strict";
+  var anotherScopedValue = 2;
+  console.log("第二个模块", anotherScopedValue);
+})();
+```
+
+两个 IIFE 各自拥有独立的严格模式指令，合并顺序怎么变都不影响，变量也不会泄漏到全局。代价是多一层函数调用，但现代打包工具本来就会把模块包进函数作用域，所以这个代价几乎可以忽略。
+
+第三种方式是使用 ES6 模块。只要文件里有 import 或 export，它就自动以严格模式执行，不需要手写指令，也不用担心拼接问题。工程里如果已经全面模块化，严格模式基本是默认状态，真正需要手动处理的只是那些以普通 script 标签直接引入的老页面脚本。
+
+## 十八、把严格模式迁移进已有项目的步骤
+
+老项目直接全量开启严格模式，往往会一次性冒出大量报错，所以更现实的做法是分步推进：
+
+第一步，先找出那些依赖隐式全局变量的代码。常见特征是函数里直接给一个没声明过的名字赋值，或者用 `delete` 删除变量。可以借助编辑器搜索，把这类写法补上显式声明，再逐步把状态从全局挪进闭包或者模块。
+
+第二步，按文件为单位开启。给一个新的工具文件或者组件文件加上严格模式指令，跑完相关测试确认没有报错，再处理下一个。旧的大文件可以暂时不动，先用新文件验证流程。
+
+第三步，处理构造函数。检查所有构造函数是否都通过 new 调用，或者在函数开头判断 this 类型做保护，避免把严格模式下 this 为 undefined 的错误带到线上。
+
+第四步，替换所有前导零八进制和保留字变量名。这类问题属于硬性语法错误，开启严格模式后会在解析阶段直接暴露，改起来机械但必须彻底。
+
+第五步，把 eval 从业务代码里彻底移除。严格模式已经限制了 eval 的作用域，但 eval 本身仍有性能和安全隐患，能用函数调用或者 JSON 解析替换的就替换。
+
+每完成一步都跑一遍回归测试，确认页面行为没有被意外改变。这样迁移的风险可控，也不会因为一次性改动太大而回滚。
+
+## 十九、面试前的一分钟自测
+
+合上文章之前，可以用下面这三个问题自测是否真正掌握：
+
+问题一，严格模式是什么，为什么老浏览器不会因为遇到 use strict 而崩溃？答案要点是 ES5 引入的限制性变体，指令写成字符串字面量，老浏览器当作普通字符串忽略。
+
+问题二，普通模式和严格模式在函数 this 和 eval 上分别有什么不同？答案要点是普通调用 this 从全局对象变成 undefined，eval 从影响外层作用域变成自成作用域。如果能顺带说出这两条会造成什么样的代码结果，面试官一般会继续追问其他区别。
+
+问题三，为什么严格模式禁用了重复形参、八进制和保留字？答案要点是减少歧义写法、提前暴露错误、为未来语法预留名字。注意重复属性名这一条要补一句 ES6 之后已经放开，避免用过时结论。
+
+把这三个问题用口语自然地说一遍，能在一分钟内讲清楚，就算把严格模式这道高频题真正掌握了。
+
+## 二十、常见报错原文速查
+
+面试或者排查代码时，能认出报错原文对应哪条规则，定位会快很多。把常见的几条集中列出来：
+
+```text
+"use strict";
+undeclaredValue = 1;
+// ReferenceError: undeclaredValue is not defined
+```
+
+这条是运行期错误，说明引擎拒绝了隐式全局变量。如果报错名字你根本没在代码里声明过，先检查是不是漏写了 var 或 let。
+
+```text
+"use strict";
+var count = 1;
+delete count;
+// SyntaxError: Delete of an unqualified identifier in strict mode.
+```
+
+这条是解析期错误，只要文件里出现就整份脚本无法执行，即使那一行永远走不到。
+
+```text
+"use strict";
+delete Object.prototype;
+// TypeError: Cannot delete property 'prototype' of function Object() { [native code] }
+```
+
+这条是运行期错误，属性存在但不可配置，严格模式下拒绝静默失败。
+
+```text
+"use strict";
+function dup(a, a) {}
+// SyntaxError: Duplicate parameter name not allowed in this context
+```
+
+形参重名在严格模式下直接是语法错误，解析阶段就会失败。
+
+```text
+"use strict";
+var legacy = 010;
+// SyntaxError: Octal literals are not allowed in strict mode.
+```
+
+前导零的八进制写法在严格模式下被禁用，改成 0o10 即可。
+
+```text
+"use strict";
+var public = "x";
+// SyntaxError: Unexpected strict mode reserved word
+```
+
+保留字不能作标识符，换一个语义清晰的名字。
+
+整理这些报错原文的价值在于，看到报错时能立刻判断是解析阶段还是运行阶段，从而知道问题出在整份脚本还是某条执行路径。比如 SyntaxError 通常意味着代码压根没有开始执行，而 TypeError 和 ReferenceError 说明代码已经跑到对应位置才出错，这两类问题的排查方式完全不同。
+
+## 二十一、this 的边界情况补充
+
+前面说过严格模式改变了普通函数直接调用时的 this 默认值，这里再补充几种常见调用方式，避免面试时把结论说过头：
+
+对象方法调用时，this 指向调用它的对象，这一点普通模式和严格模式一致：
+
+```js
+"use strict";
+
+var user = {
+  name: "李四",
+  getName: function () {
+    return this.name;
+  },
+};
+
+console.log(user.getName());
+```
+
+无论是否严格，输出都是李四。因为 this 由调用表达式 `user.getName()` 决定，不是由函数是否严格决定。
+
+构造函数调用时，严格模式能帮你发现忘记 new 的错误：
+
+```js
+"use strict";
+
+function Person(name) {
+  this.name = name;
+}
+
+try {
+  Person("王五");
+} catch (err) {
+  console.log("忘记 new 时报错:", err.name);
+}
+
+var realPerson = new Person("王五");
+console.log(realPerson.name);
+```
+
+直接调用 Person 时 this 是 undefined，给 this.name 赋值立刻抛 TypeError，被 try catch 捕获；用 new 调用时 this 是新创建的对象，正常得到王五。普通模式下直接调用不会报错，反而会把 name 写到全局对象上，这是严格模式带来的实际收益。
+
+使用 call 或 apply 显式改变 this 时，如果传入 null 或 undefined，普通模式会把 this 替换成全局对象，严格模式则保留传入的原始值：
+
+```js
+"use strict";
+
+function showThis() {
+  return this;
+}
+
+console.log(showThis.call(null));
+console.log(showThis.call(undefined));
+```
+
+严格模式下两次都输出 null 和 undefined，不会悄悄变成全局对象。这个差异在封装工具函数时很关键，很多库会用 call 传入明确上下文，依赖严格模式保证语义不被篡改。
+
+箭头函数没有自己的 this，它捕获外层词法作用域的 this，因此不受严格模式这条规则影响。类的构造函数和方法内部默认严格，也不需要额外写指令。把这些边界和主规则分开记，回答时才不会出现似是而非的结论。
+
+## 常见坑
+
+- **指令不在第一行**：前面只要有一句 `console.log` 或声明语句，`"use strict"` 就当普通字符串，整个文件退回普通模式。
+- **把严格模式和普通模式的错误混在一起**：`delete 变量` 是解析阶段的 SyntaxError，删除不可删属性是运行期 TypeError，答题时区分清楚更专业。
+- **还在背「重复属性一定报错」**：ES6 之后对象字面量重名属性在严格模式里也不报错了，别再拿旧结论答面试。
+- **文件合并丢指令**：多个脚本直接拼接时，第一条 `"use strict"` 之后的代码全变严格，前面提取的代码又拿不到指令，用 IIFE 包裹最稳。
+- **以为 class 或模块里还要手写指令**：class 主体和 ES6 模块默认严格，不用重复写。
+- **把 this 差异说死**：严格模式只影响普通函数直接调用时的 this 默认值，对象方法调用和 new 调用行为另行判断。
+
+## 面试官会问什么
+
+**问：say something about use strict，它是什么意思？**
+
+答：严格模式是 ES5 引入的一种限制性 JavaScript 变体，让代码脱离松散的普通模式，在解析和执行时接受更严格的检查。它不增加新功能，主要是限制危险写法、让错误更早暴露。
+
+**问：启用严格模式有哪几种方式？**
+
+答：三种。脚本文件第一行写 `"use strict"` 作用于整个脚本；函数体第一行写，只作用于该函数；为了避免多文件合并时指令位置失效，通常用立即执行函数包起来，把指令放在函数体第一行。另外 ES6 模块和 class 内部默认就是严格模式。
+
+**问：严格模式和普通模式在 this 上有什么区别？**
+
+答：普通函数直接调用时，普通模式的 this 指向全局对象，浏览器里是 window，Node 里是 global；严格模式下是 undefined。这样能避免忘记 new 时把属性误写到全局对象上。注意对象方法调用、new 调用和 call/apply 的 this 规则不变。
+
+**问：严格模式下 eval 有什么变化？**
+
+答：普通模式下 eval 里声明的变量会进入外层作用域，相当于把代码原地拼接；严格模式下 eval 自成作用域，内部声明的变量只在 eval 内有效，不会污染外层。
+
+**问：为什么严格模式禁用八进制前导零和保留字？**
+
+答：前导零写法容易和十进制混淆，所以要求改用 `0o` 前缀；保留字是为未来新版语法预留名字，避免开发者的变量名和以后新增的关键字冲突。两者都体现了严格模式更严谨、并为语言演进铺路的设计目标。
+
+## 总结
+
+严格模式是 ES5 加在 JavaScript 上的限制性执行模式，目的是消除不合理语法、消除不安全运行、提高编译效率、为新版本铺路。开启方式有脚本级、函数级和 IIFE 包裹三种，老浏览器会把指令当成普通字符串忽略，所以兼容性很好。
+
+在工程实践里，可以先从新文件和新函数开始启用严格检查，把隐式全局变量、忘记 new 的构造函数、保留字变量名和 eval 逐类清理掉，再逐步推广到老代码。模块化项目和 class 内部默认就是严格模式，理解这些边界能帮助你在阅读现代框架源码时不产生疑惑。
+
+八组差异可以按语法层和运行层分开记：未声明变量报错、delete 报错、重复形参报错、重复属性旧标准报错但 ES6 已放开、八进制改用 0o；普通调用 this 为 undefined、eval 自成作用域、保留字禁用。答题时按定义、目的、具体区别三层组织，再补上 this 与 eval 的运行结果，基本就能覆盖面试官的追问。把这条判断标准记牢，遇到严格模式的新增知识点时，也能自己判断它属于语法约束还是运行语义约束，面试时回答得会更有条理。
+
+在真实项目里，严格模式带来的报错往往指向隐藏多年的写法问题，顺着报错把代码改成显式声明和明确调用方式，比单纯记住八条差异更有价值。
 
 ⬅️ 上一篇：[浮点数精度问题](/2026/12/05/duiyi/1698-interview-m03-014/) ｜ 下一篇：[垃圾回收与内存泄漏](/2026/12/05/duiyi/1700-interview-m03-016/) ➡️ ｜ 返回模块 ｜ 所属合集

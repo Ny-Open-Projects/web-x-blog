@@ -1,871 +1,437 @@
 ---
 disableNunjucks: true
-title: "语义化"
+title: "HTML 语义化与 WAI-ARIA 无障碍属性"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "01 HTML"]
 ---
 
-# 语义化
-> **合集**：笔面试专题 ｜ **模块**：01 HTML ｜ **阅读**：约 12 分钟 ｜ **篇目**：1661 / 2037
+# HTML 语义化与 WAI-ARIA 无障碍属性
+> **合集**：笔面试专题 ｜ **模块**：01 HTML ｜ **阅读**：约 20 分钟
 
-**导语**：面试题——**谈谈对 HTML 语义化的理解**。答完四点不够：**无障碍网页（ARIA）**才是加分杀器。
+「谈谈对 HTML 语义化的理解」是一道看似送分的面试题，答出结构清晰、利于 SEO、便于维护这几点只能算及格。真正拉开差距的是后半段：无障碍网页与 WAI-ARIA。这篇先把语义元素、为什么语义化、HTML5 切片元素讲清楚，再顺着无障碍网页讲到 ARIA 的角色、属性、状态三类，最后给出一套可以直接用于答题和改造页面的结构清单。
 
-## 本篇路线
+## 你将学到
 
-- 语义元素与语义化意义
-- H5 切片元素
-- 无障碍网页 WAI
-- ARIA 三类属性
-- 关键认知：不影响页面
+- 语义元素的定义，以及浏览器解析到标签时到底知道了什么
+- 语义化在结构清晰、SEO、用户体验、团队协作四个层面的具体收益
+- HTML5 切片元素的七个角色，以及 `main` 为什么只能有一个
+- 用反例与正例对比全 div 页面与语义化页面的差别
+- 无障碍网页、WAI 计划与屏幕阅读器的工作方式
+- WAI-ARIA 的三类属性：角色、属性、状态，以及常见取值
+- 为什么 ARIA 属性既不影响视觉渲染，又能被无障碍设备读到
+- 面试作答的完整模板与常见追问方向
 
-## 正文
+## 一、语义元素：标签本身就带着含义
 
-### 一、语义元素与语义化
+所谓语义元素，就是标签本身包含了一定的含义，浏览器解析到这个标签时，就知道它所包裹的内容属于什么角色。
 
-- **语义元素** = 标签本身包含含义（h1 = 一级标题、p = 段落）；
-- **为什么语义化**：①**无 CSS 也能呈现清晰结构**；②**利于 SEO**（全 div 的页面爬虫只看到一堆方块，不知道每块干嘛）；③ **title/alt 等属性**提升用户体验；④ 便于团队维护与其他设备解析。
+举几个最简单的例子。浏览器解析到 `h1` 时，知道里面包的是标题，而且是一级标题，是整个页面最重要的标题。解析到 `p` 时，知道里面包的是一段正文。解析到 `ul` 时，知道里面是一个无序列表，子元素应当是列表项。解析到 `a` 时，知道这是一个链接，点击会跳转。解析到 `img` 时，知道这是一张图片，需要读取 `src` 与 `alt`。
 
-### 二、H5 切片元素
+这种「标签自带含义」的设计贯穿整个 HTML。也正因为如此，同样的内容用不同的标签写，机器对它的理解完全不同。一个 `<div>标题</div>` 对人来说可能看得出是标题，对浏览器和爬虫来说只是一个普通的块级容器；换成 `<h1>标题</h1>`，机器立刻知道这是页面的一级标题。人眼看到的效果可以通过 CSS 调成一样，机器读到的语义却无法通过 CSS 补回来，这就是语义化讨论的出发点。
 
-**header / nav / main / article / section / aside / footer**——main 的内容**在文档中应独一无二**。HTML 语义元素一百多个，MDN 可查每个标签的语义。
+需要区分两个概念：语义元素指的是标签本身的含义，语义化则是指写页面时主动选择与内容含义匹配的标签。前者是 HTML 提供的工具，后者是我们使用工具的方法论。面试被问到语义化，回答的重心应当落在「为什么用」与「怎么用」，而不是背标签清单。
 
-### 三、无障碍网页（WAI）
+## 二、为什么需要语义化：四个层面的收益
 
-**W3C 1997 年发起 WAI 计划（Web Accessibility Initiative）**：网页要让**残障人士**也能方便使用——国外非常重视。盲人靠**屏幕阅读器**「听」网页（适合新闻类内容站点）。
+第一个收益是结构清晰。语义化写出的页面，即使完全没有 CSS，也能呈现出可读的结构层次。去掉样式表之后打开页面，语义化页面依然能看出哪里是标题、哪里是导航、哪里是正文、哪里是侧栏；全 div 页面去掉样式之后就是一堆挤在一起的文字，结构完全看不出来。这一点在开发调试、邮件模板、阅读模式这些场景里尤其明显。
 
-### 四、ARIA 三类属性
+第二个收益是利于 SEO。假设一个页面全部用 `div` 写，外观完全可以做得漂漂亮亮，CSS 会把每一块摆到正确位置。但搜索引擎的爬虫爬到这个页面时，只看到由一堆 `div` 组成的方块，不知道哪一块是标题、哪一块是文章主体、哪一块是推荐链接。如果标题用 `h1`、正文用 `article` 与 `p`、导航用 `nav`，爬虫就能准确提取关键信息，页面在搜索结果中的表现也会更好。
 
-**WAI-ARIA** 规范定义的常见无障碍属性：
+第三个收益是提升用户体验与信息可理解性。这一层不只是语义标签，还包括标签上的属性，比如 `title` 用来补充说明链接或按钮的用途，`alt` 在图片无法显示时提供替代文本。图片加载失败时，用户能从 `alt` 知道这里原本是什么内容；读屏软件也能把 `alt` 读出来，让看不见图片的人知道这里有什么。所以语义化在细节上同样关系到体验。
 
-| 类别 | 例 |
-|---|---|
-| **角色 role** | role="navigation"（读屏告知这是导航栏）/ complementary |
-| **属性** | aria-required="true"（必填）/ aria-labelledby |
-| **状态** | aria-disabled="true"（表单禁用状态） |
+第四个收益是便于团队开发与维护，也方便其他设备解析。类名和结构语义化之后，新同事读代码能直接看出每一块的职责，不必靠猜。浏览器扩展、阅读模式、翻译工具、无障碍设备这些「其他设备」也更容易按结构处理页面内容，而不是靠启发式规则去猜。
 
-### 五、关键认知
+把这四点压成一句话：语义化让代码对机器、对人、对辅助设备都更容易理解。答题时先给这句总括，再展开四点，结构会非常清楚。
 
-> **ARIA 属性不会对页面产生任何视觉影响**——只暴露更多信息给屏幕阅读器等设备。
+## 三、HTML5 切片元素：页面骨架的七个角色
 
-平时陌生只因没用过；面试答出「语义化四点 + 无障碍 WAI-ARIA」就非常完整。
+HTML5 新增了一组语义化元素，用来描述页面的整体结构，通常被称为切片元素。常用的有七个：
 
-## 本篇要点
+- `header`：页面或区块的头部，常放标题、logo、导航。
+- `nav`：导航区域，放主要导航链接。
+- `main`：页面主体内容，整个文档中应当唯一。
+- `article`：独立完整的内容单元，比如一篇博客、一条评论。
+- `section`：文档中的一般性分区，通常带标题。
+- `aside`：侧边栏或附属内容，与主体内容关联但不属于主体。
+- `footer`：页面或区块的尾部，常放版权、备案、友情链接。
 
-- 语义化四意义：**结构清晰 / SEO / 用户体验 / 易维护**
-- H5 切片元素：**header/nav/main（唯一）/article/section/aside/footer**
-- **WAI 计划（1997）**：无障碍网页
-- **ARIA**：role / 属性 / 状态三类
-- **ARIA 不影响页面外观**，只服务辅助设备
+一个典型页面骨架可以这样写：
 
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-， 好，本篇来聊一下这个语义化。
-## 首先还是从一道这个面试题入手啊
-这道面试题很简单，说说对 HTML 语义化的理解。 其实这个面试题的话，我相信就是不需要我的，其实也能够答出来。 但是我为什么单独把它这个是拿出来说一下？ ，其实有后面我想讲的东西先一点来看吧。
-## 首先的话，这边要回答这个问题，那首先这边首先得搞清楚，第一个什么是语义元素？
-什么是语义元素？ ，这个其实也知道，就是的 HH T ML 标签本身就包含了一定的语义，就是它所代表的意义是什么？ 举个例子，比如说你看我这边举的，比如说当浏览器解析到 H 一标签的时候，它就知道你这里面包包裹的这个内容是什么？ 是不是标题？
-并且是什么？ 并且是一级标题，也就是说我整个页面最重要的标题，一级标题。 当我解析到比如一个P的时候，那我就知道什么？ 我就知道，这个P标签里面的内容是一个什么？
-是一个段落？ ，所以说本身的HTML标签它就有一定的这个语义。 那接下来第二个问题，为什么需要语义化？ ，这个其实我相信也是能够答得出来的。
-那这边下面分析为什么需要语义化。 那首先第一个就是，更清晰的这个代码结构，就是你的页面在没有 CSS 的情况下也能就是很好的呈现这个内容结构。
-## 首先第一个，第二个是什么？
-第二个最重要的其实就是这个，有利于你的 SEO？ 你比如你一个页面那个一个页面，我全部用 DIV 去写行行不行？ ，就页面那个样子外观能不能写出来？ 你也能够写出来？
-我全部用DIV，用了DIV之后，然后接下来的话，我用那个CSS，把样式给它弄得漂漂亮亮的。 你可以是可以，但是，你这个东西不利于SEO。 你回头那个爬虫在爬你的页面的时候，它根本不知道你这个页面是啥，它就只只知道什么？ 只知道你的页面是由一个方块组成的，各种各样的方块，但是具体的每一个方块是啊干嘛？
-它不知道。 所以说不能这个样子。 这边的话，就是比如你标题，标题就应该用是不是这个 H 一？ 比如你段落，段落是不是就是应该是用 P？
-你需要用一些这个语义化，这样子的话可以帮助爬虫爬取更多的有效信息。 ，第三个，提升用户体验，例如 title alt 可以解释名称或者解释图片信息这里所说的话就不是说语义化标签了，而是里面的一些属性。 ，比如说的这个图片，这个知识点应该是知道的。 比如说这个图片，图片这边是不是有个 alt？
-这 alt 的话是什么？ 这种图片，没有渲染出来的时候，是不是替代文本？ ，这些的话其实也有利于你的这个 SEO ，然后也有利于提升你的用户体验。 OK，然后这样便于团队开发和维护，方便其他设备解析。
-其实这个其实是。 ，我想讲的一个这个重点，你看我这边是不是专门有一个章节叫做无障碍网页？ 看到没有？ 其实我主要是想讲这个东西，所以单独把这一块提出来啊这里的话为什么需要语义化？
-这个的话你应该也是能够答得出来的？ 其实主要是什么？ 主要是这个，是不是有利于SEO？ 让你把剩下的，然后把它也写出来，基本上你的这个回答就非常的棒了然后接下来这边再来看一下什么？
-再来看一下这个 HTML 五常用的这个语义元素，这个的话，有的应该是知道的。 就 HTML 五新增了一些语义化元素，被称之为什么？ 被称之为切片元素。 下面分析有哪些，比如这边 header ，然后加 nav、 main、 article、 section、 aside、 footer。
-你看这些是不是全部是新增的语义化元素？ ？ 比如说你的这个头部，头部你就该用什么？ 是不是就该用 header？
-到时候那个，爬虫爬的时候，它爬到这里，你这个东西就是什么？ 是不是就是网站的头部？ 与之相对的这个 footer，这个是不是就是它的这个脚部？ ？
-就页尾部分嘛。
-然后接下来这边的话，这个 nav nav 是不是导航栏？
-然后加这个 main main，你要注意，你看这边写的有 main 定义文档的主要内容，该内容在文档中应该是独一无二的，看到没有？
-应该是独一无二的！
-然后像还有 article 、section 、aside ，这个的话你可以自己呃看一下，反正它就是 HTML 五新增的一堆语义化标签啊
-OK，大约有一百多个 HTML 语义元素可供选择。 以下是常用的语义元素。 但你这边的话，你如果就是想看就是更多的这个介绍的话，你可以在这边，我这边是不是给了一个链接？ 你这边可以把它打开，就这里。
-这里它就会对这个所有的这个标签进行这个介绍，比如这个黑的标签是干嘛的，它的语义是什么？ Link 标签？
-然后 Style、Title 这些，它就有具体的这个介绍，比如 Footer ，比如你这边还可以再点击过去，再来看它，比如它传达的语义是什么？
-你可以在这个页面来看到。 OK，好，下一个，下一个的话是这个无障碍网页。 其实我重点是想讲这个东西。 无障碍网页，什么叫做无障碍网页？
-这个可能第一次听。 什么叫做无障碍？ 那我看网页还有障碍吗？ ，其实是的。
-你看，下面分析，这个是 W 3C 在九七年的时候发起的一项叫做什么？ WAI，它全称叫做 Web，然后，Sense ，Accessibility，然后 Interactive，这个计划，这个计划它是干什么的？ 它有一个很重要的指标，就是的残障人士，你能不能阅读？ ，就是写的这个网页，你如果你的一个网页或者说你的网站，如果残障人士能够很方便的使用，那你这个才能称得上一个什么？
-易用的或者易访问的网站。 ，你注意，在国外的话是很重视这些的，国内的话可能不重视，在国外的话他很重视这一块的。 ，因为它讲究那个，比如说人权，那些就残障人士，他们也要就是能够很轻松的能够访问的这个网页。 所以说，在 HTML 五里面，它对这个无障碍这个方面，它就进行了这个加强。
-它加入了什么？ 加入了这个无障碍属性，无障碍属性。 它主要就是针对什么？ 针对于比如你视觉缺陷、失聪啊或者行动不便的这些残这个残障人士，特别比如像盲人。
-盲人他眼睛是看不到的？ ，那有的就会觉得很奇怪了。 当然，我最开始也有这个疑问：他眼睛都看不到，他怎么上网？ 他怎么看网页？
-其实他可以干嘛？ 他可以通过一个东西叫做屏幕阅读器，这个东西，这个东西它可以把那个就是网页把它读出来，他可以直接把这个网页读出来。 当然，有的又会觉得网页还能读出来啊！ 当然，他这边指的这个网页肯定就是一那种就是偏新闻类的。
-就是那种偏新闻内容的这种网页，这种的话，你把那个新闻内容是不是练出来？ 可以，当然就不是指那种电商了。 电商你那个读出来是不是也没有太大意思？ ，OK，好，然后这个 HTML 五的这个无障碍属性，它就可以让这个屏幕阅读器能够识别网页里面的内容，比如像新闻啊这些？
-可以让这个盲人也能够无障碍的这个阅读我这边的话有一个关于这个无障碍的这个说明，也是 MDN 的。 你这边的话可以看一下，我这边已经打开了，看到没有？ 这边无障碍无障碍性最常用于描述什么？ 就是这边，描述设施或设施帮助残疾人，如轮椅。
-它这个翻译的啥哟？ ，我看一下，它这边，是看这儿？ 看这儿？ 这边意味着什么？
-尽可能让。 更多的人能够使用你的是微博站点？ 更多的人就是指什么？ 指一些就是残障人士，明白没有？
-就是这个。 你这边的话，你可以把这个网页看一下，这个网页也不长，看到没有？ 就一点点，你可以把它看一下然后接下来的话，他这边的话，既然他要做这个无障碍属性，他还发起了一个是不是 WAI 这个计划？ 他这边的话就增加了一些无障碍的属性。
-那下面分析常见的无障碍属性。 ，比如说这边 WAI 这个 area，它是这个 W 三 C 编写的这个规范，它里面就定义了什么？ 定义了一些常这个常见的无障碍属性，主要有三个特性。 下面分析，一个是角色，就是你在构建你的这个你在写你的网页的时候，你要加入一些这个角色，比如这边 role 等于一个 navigation，那到时候这个屏幕阅读器在阅读的时候，它就会告诉这个盲人，这个是一个什么？
-这个是个导航栏。 ？ 这边 though 等于一个这个 complementary ，就是加上这些角色的这个属性，加上这个角色信息。
-然后接下来还有什么？
-还有属性，你给就是通过定义一些属性，比如这边 area required 等于 true，意味着这个元素它是必填的。
-然后还有这个 area 这个 label 这个 lead by ，等于一个这个 label，允许元素上设置一个这个 id
-可以添加这些属性，还有就是什么？ 还有就是添加这个状态，比如这个 area disabled 等于这个 true，也就是说这个屏幕阅读器会把这个表单禁止输入。 这些东西可能很陌生？ 为什么很陌生？
-因为你平时没用？ 就这么简单。 为什么会对一个东西陌生？ 因为平时没用，用的少，或者说没用，所以对这个东西很陌生。
-但是这个东西，我希望什么？ 就是能够知道。
-## 首先，你知道什么叫做无障碍网页这个概念？
-我希望你能够知道，你能够说得出来。 第二个就是简单的人说出，什么叫做无障碍属性，这个你能够说得出来？ ，特别国外的话特别重视这一点啊然后这边下面分析，这段很重要，这段很重要，下面分析，关于这个就是这个 WAI area 这个属性，这个是不是就是刚说的这个无障碍属性？ 他们的话是不会对你的 Web 页面有任何影响的。
-所以你不用担心，我这边我写了无障碍属性，我本来这个页面写的就我的这个结构，写的漂漂亮亮的。 现在你要让我加些这些属性，乱七八糟的，它这边它不会对你的页面有任何影响，它只会什么？ 它只会就是暴露一些更多的信息，就是让一些其他的设备，比如刚刚所说的什么，这屏幕阅读器？ 让一些其他的设备更加了解你的网页，明白没有？
-你看这边，它不会影响你网页的结构以及 DOM 的。 尽管这些属性，它可以作为 CSS 选择器，注意，它是可以作为 CSS 选择器的哟。 但是它不会影响你的 DOM 结构，网页结构，这些不会影响的啊然后更多的这个无障碍属性，这边还是这个参阅这个 MDN，在这边，在这边，就是这里，这个 WAI area ，basical。 这个无障碍属性，好，这边可以给观察一下。
-它下面有一个例子，就是，在这边，这边有个例子，比如这个，这个是没有加这个无障碍属性的？ 但是这个的话，其实已经做了什么了？ 是已经做了语义化了？ 已经做的很好了，但是，它还不够完美。
-为什么？ 因为你这个残障人士读你这个页面还是读不出来，还是读不出来？ 那你这边的话就可以添加什么？ 添加一些，你看这边是不是添加了这个角色？
-看到没有？ role等于navigation。 这边 role 等于一个 search，那加这边 role 等于一个 article，是不是给这个 HTML 的结构加上了什么？ 是不是加上了角色？
-这个就是无障碍属性啊！
-然后接下来这边，你看这边，是不是添加了这个 aria label？
-Search through site content，这边 OK，下来可以把这个看一下这个就是关于这个无障碍属性，大致就介绍这么多。 主要目的是作为了解，就是从听都没听过到现在，知道有这么一个东西？ ，好，那这边的话，这个真题解答下面分析，说说这个 HTML 语义化的这个理解，这个就很简单了？ ，你这边就把上面写的那几点，你把它把它回答起来就可以了。
-这边其实主要就是什么，是不是有利于 SEO？ 那接下来这边还有方便其他设备解析，以有意义的方式来渲染这个网页。 ，然后便于团队开发和维护啊这道题还是很简单的。 OK，好，这就是本篇所介绍的这个语义化下来可以自己再看一看，本篇到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo_index.html`**
-
-```markup
+```html
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8"/>
-  <title>IconFont Demo</title>
-  <link rel="shortcut icon" href="//img.alicdn.com/imgextra/i2/O1CN01ZyAlrn1MwaMhqz36G_!!6000000001499-73-tps-64-64.ico" type="image/x-icon"/>
-  <link rel="icon" type="image/svg+xml" href="//img.alicdn.com/imgextra/i4/O1CN01EYTRnJ297D6vehehJ_!!6000000008020-55-tps-64-64.svg"/>
-  <link rel="stylesheet" href="https://g.alicdn.com/thx/cube/1.3.2/cube.min.css">
-  <link rel="stylesheet" href="demo.css">
-  <link rel="stylesheet" href="iconfont.css">
-  <script src="iconfont.js"></script>
-  <!-- jQuery -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/7bfddb60-08e8-11e9-9b04-53e73bb6408b.js"></script>
-  <!-- 代码高亮 -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/a3f714d0-08e6-11e9-8a15-ebf944d7534c.js"></script>
+  <meta charset="UTF-8">
+  <title>语义化页面骨架</title>
 </head>
 <body>
-  <div class="main">
-    <h1 class="logo"><a href="https://www.iconfont.cn/" title="iconfont 首页" target="_blank">&#xe86b;</a></h1>
-    <div class="nav-tabs">
-      <ul id="tabs" class="dib-box">
-        <li class="dib active"><span>Unicode</span></li>
-        <li class="dib"><span>Font class</span></li>
-        <li class="dib"><span>Symbol</span></li>
+  <header>
+    <h1>站点名称</h1>
+    <nav>
+      <ul>
+        <li><a href="/">首页</a></li>
+        <li><a href="/docs">文档</a></li>
+        <li><a href="/about">关于</a></li>
       </ul>
-      
-    </div>
-    <div class="tab-container">
-      <div class="content unicode" style="display: block;">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe63e;</span>
-                <div class="name">search</div>
-                <div class="code-name">&amp;#xe63e;</div>
-              </li>
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe618;</span>
-                <div class="name">箭头</div>
-                <div class="code-name">&amp;#xe618;</div>
-              </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="unicode-">Unicode 引用</h2>
-          <hr>
+    </nav>
+  </header>
 
-          <p>Unicode 是字体在网页端最原始的应用方式，特点是：</p>
-          <ul>
-            <li>兼容性最好，支持 IE6+，及所有现代浏览器。</li>
-            <li>支持按字体的方式去动态调整图标大小，颜色等等。</li>
-            <li>但是因为是字体，所以不支持多色。只能使用平台里单色的图标，就算项目里有多色图标也会自动去色。</li>
-          </ul>
-          <blockquote>
-            <p>注意：新版 iconfont 支持多色图标，这些多色图标在 Unicode 模式下将不能使用，如果有需求建议使用symbol 的引用方式</p>
-          </blockquote>
-          <p>Unicode 使用步骤如下：</p>
-          <h3 id="-font-face">第一步：拷贝项目下面生成的 <code>@font-face</code></h3>
-<pre><code class="language-css"
->@font-face {
-  font-family: 'iconfont';
-  src: url('iconfont.eot');
-  src: url('iconfont.eot?#iefix') format('embedded-opentype'),
-      url('iconfont.woff2') format('woff2'),
-      url('iconfont.woff') format('woff'),
-      url('iconfont.ttf') format('truetype'),
-      url('iconfont.svg#iconfont') format('svg');
-}
-</code></pre>
-          <h3 id="-iconfont-">第二步：定义使用 iconfont 的样式</h3>
-<pre><code class="language-css"
->.iconfont {
-  font-family: "iconfont" !important;
-  font-size: 16px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取字体编码，应用于页面</h3>
-<pre>
-<code class="language-html"
->&lt;span class="iconfont"&gt;&amp;#x33;&lt;/span&gt;
-</code></pre>
-          <blockquote>
-            <p>"iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-          </blockquote>
-          </div>
-      </div>
-      <div class="content font-class">
-        <ul class="icon_lists dib-box">
-          
-          <li class="dib">
-            <span class="icon iconfont icon-search"></span>
-            <div class="name">
-              search
-            </div>
-            <div class="code-name">.icon-search
-            </div>
-          </li>
-          
-          <li class="dib">
-            <span class="icon iconfont icon-jiantou"></span>
-            <div class="name">
-              箭头
-            </div>
-            <div class="code-name">.icon-jiantou
-            </div>
-          </li>
-          
-        </ul>
-        <div class="article markdown">
-        <h2 id="font-class-">font-class 引用</h2>
-        <hr>
+  <main>
+    <article>
+      <header>
+        <h2>文章标题</h2>
+        <p>发布时间：2026-12-05</p>
+      </header>
+      <p>文章正文第一段。</p>
+      <section>
+        <h3>小节标题</h3>
+        <p>小节内容。</p>
+      </section>
+    </article>
 
-        <p>font-class 是 Unicode 使用方式的一种变种，主要是解决 Unicode 书写不直观，语意不明确的问题。</p>
-        <p>与 Unicode 使用方式相比，具有如下特点：</p>
-        <ul>
-          <li>兼容性良好，支持 IE8+，及所有现代浏览器。</li>
-          <li>相比于 Unicode 语意明确，书写更直观。可以很容易分辨这个 icon 是什么。</li>
-          <li>因为使用 class 来定义图标，所以当要替换图标时，只需要修改 class 里面的 Unicode 引用。</li>
-          <li>不过因为本质上还是使用的字体，所以多色图标还是不支持的。</li>
-        </ul>
-        <p>使用步骤如下：</p>
-        <h3 id="-fontclass-">第一步：引入项目下面生成的 fontclass 代码：</h3>
-<pre><code class="language-html">&lt;link rel="stylesheet" href="./iconfont.css"&gt;
-</code></pre>
-        <h3 id="-">第二步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;span class="iconfont icon-xxx"&gt;&lt;/span&gt;
-</code></pre>
-        <blockquote>
-          <p>"
-            iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-        </blockquote>
-      </div>
-      </div>
-      <div class="content symbol">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-search"></use>
-                </svg>
-                <div class="name">search</div>
-                <div class="code-name">#icon-search</div>
-            </li>
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-jiantou"></use>
-                </svg>
-                <div class="name">箭头</div>
-                <div class="code-name">#icon-jiantou</div>
-            </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="symbol-">Symbol 引用</h2>
-          <hr>
+    <aside>
+      <h2>相关推荐</h2>
+      <ul>
+        <li><a href="/post/1">推荐阅读一</a></li>
+        <li><a href="/post/2">推荐阅读二</a></li>
+      </ul>
+    </aside>
+  </main>
 
-          <p>这是一种全新的使用方式，应该说这才是未来的主流，也是平台目前推荐的用法。相关介绍可以参考这篇<a href="">文章</a>
-            这种用法其实是做了一个 SVG 的集合，与另外两种相比具有如下特点：</p>
-          <ul>
-            <li>支持多色图标了，不再受单色限制。</li>
-            <li>通过一些技巧，支持像字体那样，通过 <code>font-size</code>, <code>color</code> 来调整样式。</li>
-            <li>兼容性较差，支持 IE9+，及现代浏览器。</li>
-            <li>浏览器渲染 SVG 的性能一般，还不如 png。</li>
-          </ul>
-          <p>使用步骤如下：</p>
-          <h3 id="-symbol-">第一步：引入项目下面生成的 symbol 代码：</h3>
-<pre><code class="language-html">&lt;script src="./iconfont.js"&gt;&lt;/script&gt;
-</code></pre>
-          <h3 id="-css-">第二步：加入通用 CSS 代码（引入一次就行）：</h3>
-<pre><code class="language-html">&lt;style&gt;
-.icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.15em;
-  fill: currentColor;
-  overflow: hidden;
-}
-&lt;/style&gt;
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;svg class="icon" aria-hidden="true"&gt;
-  &lt;use xlink:href="#icon-xxx"&gt;&lt;/use&gt;
-&lt;/svg&gt;
-</code></pre>
-          </div>
-      </div>
-
-    </div>
-  </div>
-  <script>
-  $(document).ready(function () {
-      $('.tab-container .content:first').show()
-
-      $('#tabs li').click(function (e) {
-        var tabContent = $('.tab-container .content')
-        var index = $(this).index()
-
-        if ($(this).hasClass('active')) {
-          return
-        } else {
-          $('#tabs li').removeClass('active')
-          $(this).addClass('active')
-
-          tabContent.hide().eq(index).fadeIn()
-        }
-      })
-    })
-  </script>
+  <footer>
+    <p>版权声明</p>
+  </footer>
 </body>
 </html>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
+对照这份骨架看每个元素的位置：`header` 与 `footer` 既可以作为页面级的头尾，也可以作为 `article` 内部的头尾，示例里就各用了一次。`nav` 放在 `header` 里面，表示这是站点的导航。`main` 包住页面的主要内容，里面左侧是 `article`，右侧是 `aside`。`article` 内部再用 `section` 分出小节，让文章有层次。
+
+MDN 上可以查到一百多个 HTML 元素的语义说明，不需要全部记住，记住常用切片元素的角色，其余用到时查文档即可。写页面时先问自己「这块内容在语义上是什么」，再选标签，而不是先想「这块要摆成什么样子」，这是语义化思维和 div 思维的分水岭。
+
+## 四、main 的唯一性与 section、article 的边界
+
+`main` 有一条硬性约定：它在文档中应当是独一无二的。一个页面只应该有一个对用户可见的主体内容区。原因很好理解，`main` 的作用是告诉浏览器与读屏软件「从这里开始是页面主体」，如果页面上有三个 `main`，这个信号就失效了，跳转功能也不知道该跳到哪一块。
+
+与 `main` 相比，`article` 和 `section` 可以出现多次，但它们的边界容易混淆。简单的区分方式是：`article` 强调独立完整，可以单独拿出去而不影响理解，比如一篇博客、一条评论、一个卡片式的商品；`section` 强调主题分区，通常需要一个标题来表明这个分区讲什么。如果一个 `section` 只是为了套样式而存在，没有标题也没有主题含义，那它就是普通容器，用 `div` 反而更合理。判断依据是内容语义，不是要不要样式。
+
+还有一个常见的误用是把 `section` 当 `div` 用，页面里到处套 `section`。这样做并没有增加语义，反而让文档结构变得难以理解。语义化的原则是只在语义确实匹配时才用对应标签，宁可用中性容器，也不要张冠李戴。
+
+## 五、反例与正例：全 div 页面与语义化页面
+
+先看一个全 div 的反例，外观可以通过样式做出来，但结构里没有任何语义信息：
+
+```html
+<body>
+  <div class="top">
+    <div class="logo">站点名称</div>
+    <div class="menu">
+      <div class="item"><a href="/">首页</a></div>
+      <div class="item"><a href="/docs">文档</a></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="post">
+      <div class="title">文章标题</div>
+      <div class="content">文章正文内容。</div>
+    </div>
+    <div class="side">
+      <div class="side-title">相关推荐</div>
+      <div class="side-item">推荐阅读一</div>
+    </div>
+  </div>
+  <div class="bottom">版权声明</div>
+</body>
+```
+
+这段代码能正常显示，样式写好之后与语义化版本长得一模一样。问题在于：爬虫不知道 `.top` 是页面头部，不知道 `.title` 是标题，不知道 `.side` 是侧栏，读屏软件也不知道哪个区域可以跳过。所有信息都藏在类名里，而类名只对人类约定生效，机器无法理解。
+
+再看语义化版本，结构完全对应，机器可读性却完全不同：
+
+```html
+<body>
+  <header>
+    <p>站点名称</p>
+    <nav>
+      <ul>
+        <li><a href="/">首页</a></li>
+        <li><a href="/docs">文档</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <article>
+      <h1>文章标题</h1>
+      <p>文章正文内容。</p>
+    </article>
+    <aside>
+      <h2>相关推荐</h2>
+      <p>推荐阅读一</p>
+    </aside>
+  </main>
+  <footer>
+    <p>版权声明</p>
+  </footer>
+</body>
+```
+
+两段代码对比可以看出，语义化不是多写几个标签，而是把「这块内容是什么角色」这件事从类名里搬到标签上。类名仍然是需要的，用来挂样式，但语义不再依赖类名表达。这样一来，即使以后改了类名，机器读到的含义也不会丢失。
+
+需要说明的是，语义化不等于不用 `div`。`div` 依然是页面里使用最多的容器，负责布局与样式包装。判断标准很清晰：如果这块内容在语义上有明确角色，就用对应的语义标签；如果它只是一个纯展示的包装层，没有独立含义，就用 `div`。
+
+## 六、无障碍网页：WAI 计划与屏幕阅读器
+
+语义化的价值不止于 SEO，更往前一步是无障碍网页。这一块的背景是 W3C 在 1997 年发起的 WAI 计划，全称 Web Accessibility Initiative，目标是让残障人士也能方便地使用网页。一个网站如果残障人士无法正常访问，就谈不上真正的易用。
+
+无障碍针对的残障类型包括视觉缺陷、听觉缺陷、行动不便等。最典型的场景是盲人使用网页。很多人第一次听到会疑惑：眼睛看不见，怎么上网？答案是屏幕阅读器。屏幕阅读器是一种辅助软件，它会把网页内容转换成语音读出来，盲人通过听来浏览页面。这种场景在新闻资讯类站点最有价值，因为新闻的主体是文字；电商页面读出来意义有限，但同样需要让关键信息可被朗读，比如商品名、价格、按钮文字。
+
+屏幕阅读器读页面的依据是什么？正是页面的结构语义。如果页面用 `header`、`nav`、`main`、`article` 组织，读屏软件可以按区域跳转，告诉用户「接下来是导航区」「接下来是文章正文」。如果页面全是 `div`，读屏软件只能按 DOM 顺序把所有文字从头读到尾，用户无法快速定位，体验极差。这就是语义化与无障碍的直接联系。
+
+HTML5 在无障碍方面做了加强，引入了一批无障碍属性，让屏幕阅读器能识别更细的角色与状态。这些属性主要由 WAI-ARIA 规范定义，全称 Web Accessibility Initiative 的 Accessible Rich Internet Applications 规范，可以理解为给网页补充可访问性信息的一套标准。
+
+## 七、WAI-ARIA：角色、属性、状态三类
+
+ARIA 提供的能力可以归成三类：角色、属性、状态。
+
+角色用 `role` 属性声明，告诉辅助设备这个元素扮演什么角色。比如 `role="navigation"` 表示这是一个导航区域，`role="complementary"` 表示这是补充内容区，`role="article"` 表示这是一篇文章，`role="search"` 表示搜索区域。
+
+```html
+<header role="banner">
+  <nav role="navigation" aria-label="主导航">
+    <a href="/">首页</a>
+    <a href="/docs">文档</a>
+  </nav>
+</header>
+```
+
+属性用来补充描述元素的性质或关系。比如 `aria-required="true"` 表示这个表单控件是必填项，`aria-labelledby` 指向一个元素的 id，用那个元素的文本来作为当前元素的标签。
+
+```html
+<form role="search">
+  <label id="search-label" for="keyword">站内搜索</label>
+  <input id="keyword" type="search" aria-labelledby="search-label" aria-required="true">
+  <button type="submit">搜索</button>
+</form>
+```
+
+状态用来表示元素当前所处的状态。比如 `aria-disabled="true"` 表示这个控件当前是禁用状态，屏幕阅读器会把它读成不可用；`aria-expanded="false"` 表示一个可展开区域当前处于收起状态。
+
+```html
+<button type="button" aria-expanded="false" aria-disabled="false">
+  展开筛选条件
+</button>
+```
+
+把三类整理成对照表：
+
+```text
+类别     作用                        常见取值
+role     声明元素角色                 navigation、complementary、search、article、banner
+属性     描述性质或关系               aria-label、aria-labelledby、aria-required、aria-describedby
+状态     描述当前状态                 aria-disabled、aria-expanded、aria-checked、aria-hidden
+```
+
+这些属性平时很少见，原因很简单，平时没用过。后面做项目时如果涉及无障碍验收，或者要做面向公共服务的站点，这套属性会直接被要求使用。
+
+## 八、ARIA 属性逐条拆解
+
+先看 `role`。它是三类里最基础的，作用是给元素分配一个语义角色。当页面因为某些原因不能用原生语义标签时，可以用 `role` 补上。比如一个用 `div` 搭的导航区域，可以加 `role="navigation"`。不过要注意，原生语义标签已经有了角色时，再加同名 `role` 是冗余的，直接用 `nav` 更清晰。
+
+再看 `aria-label` 与 `aria-labelledby`。`aria-label` 直接给一个字符串作为可读标签，适合图标按钮这类没有可见文字的元素；`aria-labelledby` 则是引用另一个元素的 id，把那个元素的文本作为标签，适合页面上已经有可见标题的情况。两者同时出现时，`aria-labelledby` 的优先级更高。
+
+```html
+<button type="button" aria-label="关闭弹窗">×</button>
+
+<section aria-labelledby="section-hot">
+  <h2 id="section-hot">热门文章</h2>
+  <p>这里列出近期阅读量较高的文章。</p>
+</section>
+```
+
+接着是 `aria-required` 与 `aria-disabled`。它们分别对应表单的必填与禁用语义。这里有个工程细节需要想清楚：`aria-required="true"` 只是把「必填」这个信息暴露给辅助设备，它本身不会阻止表单提交，真正的校验仍然要靠 `required` 属性或脚本逻辑。同理，`aria-disabled="true"` 只是告知状态，不会自动让按钮失去点击能力，需要配合 `disabled` 属性或者样式与事件控制。把 ARIA 属性当成「语义补充」，而不是「功能开关」，这是使用时最容易搞错的地方。
+
+`aria-hidden` 用来把装饰性内容从无障碍树里隐藏。比如装饰性的图标、纯视觉分隔符，不需要被读出来，可以加 `aria-hidden="true"`。但要注意，不能把承载重要信息的元素整体标成隐藏，否则读屏用户会直接漏掉内容。
+
+## 九、ARIA 不改变视觉渲染，但会进入无障碍树
+
+关于 ARIA，有一个必须讲清楚的结论：这些属性不会对页面产生任何视觉影响。加上 `role="navigation"` 不会改变任何样式，加上 `aria-disabled="true"` 也不会让按钮变灰。它们唯一的作用是把更多信息暴露给辅助设备，例如屏幕阅读器，让这些设备更了解页面结构。
+
+这个特性带来两个好处。第一，改造风险低。给现有页面补 ARIA 属性不需要重新调样式，不用担心破坏视觉布局。第二，职责分离。视觉表现由 CSS 负责，结构与语义由 HTML 与 ARIA 负责，两者互不干扰。
+
+不过有一条需要留意：ARIA 属性虽然不影响渲染，但它可以作为 CSS 属性选择器使用。也就是说，你可以通过 `[aria-expanded="true"]` 这样的选择器来写样式，从而把无障碍状态与视觉状态关联起来。这不是矛盾，前者说的是「属性本身不带样式」，后者说的是「你可以主动用 CSS 去读取这个属性」。
 
 ```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
+.menu-button[aria-expanded="true"] .arrow {
+  transform: rotate(180deg);
 }
-
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* tabs */
-.nav-tabs {
-  position: relative;
-}
-
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
-}
-
-#tabs {
-  border-bottom: 1px solid #eee;
-}
-
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
-}
-
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
-}
-
-.tab-container .content {
-  display: none;
-}
-
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
-}
-
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.main .logo a {
-  font-size: 160px;
-  color: #333;
-}
-
-.helps {
-  margin-top: 40px;
-}
-
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
-
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.icon_lists li {
-  width: 100px;
-  margin-bottom: 10px;
-  margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
-  height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
-}
-
-.icon_lists .icon:hover {
-  font-size: 100px;
-}
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
-}
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/q.html`**
+从机制上看，ARIA 属性会被浏览器放进无障碍树，屏幕阅读器读取的正是这棵无障碍树，而不是直接读视觉渲染结果。所以只要属性写对，视觉上完全看不出变化，读屏体验却会明显改善。这一点也可以回答面试里的追问：ARIA 是给机器读的，不是给人看的。
 
-```markup
-<!--
- * @author: DYZ
- * @Date: 2021-03-10 14:00:39
- * @LastEditors: DYZ
- * @LastEditTime: 2021-03-10 16:50:10
- * @FilePath: \2nd\demo.html
- * @Description: 
--->
+还要补一句更早的结论：原生语义标签优于 ARIA。如果页面已经用了 `nav`、`main`、`article` 等标签，它们的角色已经确定，通常不需要再叠加 `role`。只有当原生标签不足以表达语义，或者需要用状态属性描述交互控件时，才需要 ARIA 出场。把两者理解成「基础语义 + 补充语义」的关系，比把它们当成两套并列方案更准确。
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <style>
-    /* 选择父级元素对应的子级元素中的第一个，并且得是p */
-    /* p:first-child {
-      color: red;
-    } */
-    /* div p {
+## 十、从语义化到无障碍：一份改造清单
 
-    } */
-  </style>
-</head>
-<body>
-  <!-- <p>body 第一个p</p>
-  <p>body 第二个p</p>
+把前面的内容落成可以执行的步骤，接手一个页面时可以按这份清单逐条检查：
 
-  <div>
-    <div></div>
-    <p>div的第一个p</p>
-  </div> -->
+```text
+语义化与无障碍改造清单
+1. 页面顶部补上 <!DOCTYPE html> 与 lang 属性
+2. 用 header / nav / main / footer 替换对应的 div 结构
+3. 确认页面只有一个 main，且包住主体内容
+4. 标题层级按 h1 到 h3 递进，不跳级、不多个 h1
+5. 每张内容图片补充有意义的 alt，装饰图片用空 alt
+6. 图标按钮补充 aria-label，表单控件绑定 label
+7. 自定义下拉、折叠面板补充 aria-expanded 等状态属性
+8. 装饰性元素加 aria-hidden 避免被读出
+9. 用键盘 Tab 走一遍页面，确认焦点顺序与可见性
+10. 用读屏工具听一遍关键流程，确认信息不丢失
+```
 
-  <!-- 1. 选择器 -->
-  <!-- id -->
-  <!-- css 选择器只要匹配的，都会被选择。 使用id原则，id唯一 -->
+这份清单的前五项属于基础语义化，后五项属于无障碍增强。只做前五项，页面在 SEO 与可维护性上已经达标；把后五项也补上，才算真正覆盖无障碍。
 
-  <!-- DOM (document Object Model)遍历方式，DFS deep first Search -->
-  <!-- <div id="app"></div>
-  <div id="app"></div> -->
-  <!-- class -->
-  <!-- <div class="item"></div> -->
-  <!-- 标签 -->
-  <!-- <div></div>
-  <p>1</p> -->
-  <!-- 属性 -->
-  <!-- <div title="app"></div> -->
+需要提醒的是，语义化改造不是一次性的。页面迭代时新加区块，很容易又写回一堆 `div`，所以更稳妥的做法是把清单变成团队的代码评审项，每次提交涉及页面结构时对照检查。这样语义化才不会随迭代退化。
 
-  <!-- 伪类 :hover :first-child -->
+## 十一、面试作答模板与追问
 
-  <!-- 通配符 * -->
-  <!-- <div>1</div>
-  <p>2</p>
-  <span>3</span> -->
+把答案组织成四段，长度适中，逻辑完整。
 
- <!-- 权重 -->
- <!-- important  无穷大 -->
- <!-- 行间样式  1000-->
- <!-- id      100-->
- <!-- class 属性 伪类 10 -->
- <!-- 标签 伪元素 1 -->
- <!-- 通配符 0 -->
- 
- <!-- 10进制 逢十进一   -->
- <!-- 256进制 浏览器初期 -->
- <!-- 65536 2^16 -->
+第一段给定义：语义元素是标签本身带有含义，比如 `h1` 是一级标题，`p` 是段落。语义化就是根据内容含义选择匹配的标签。
 
-  <!-- <style>
-    /* class 为 wrapper 下面的 第一个class 为 demo的元素 */
-    /* demo1 10 10 10 30 */
-    .wrapper .demo:first-child {
-      background-color: tomato;
-    }
-    /* demo1 20 */
-    .wrapper .demo1 {
-      background-color: yellow;
-    }
-    /* demo2 20 */
-    .wrapper .demo2 {
-      background-color: pink;
-    }
-    /* demo3  100*/
-    #demo3 {
-      background-color: red;
-    }
-    /* demo123 20 */
-    .wrapper .demo {
-      width: 200px;
-      height: 200px;
-      background-color: aqua;
-    }
-    /* demo123 10 */
-    .wrapper * {
-      background-color: blueviolet;
-    }
-    
-  </style>
-  <div class="wrapper">
-    <div id="demo1" class="demo demo1">demo1</div>
-    <div id="demo2" class="demo demo2">demo2</div>
-    <div id="demo3" class="demo demo3">demo3</div>
-  </div> -->
+第二段讲意义：结构清晰，没有 CSS 也能呈现合理结构；利于 SEO，爬虫能准确识别标题、正文、导航；提升用户体验，`alt` 与 `title` 等属性补充信息；便于团队维护，也方便其他设备解析。
 
-  <!-- third -->
-<style>
-  /* div {
-    width: 100px;
-    height: 100px;
-    background-color: red;
-    padding: 10px 20px 5px;
-    border: 3px solid #caf;
-    margin-left: 100px;
-  } */
-  div {
-    box-sizing: border-box;
-    width: 100px;
-    height: 100px;
-    /* padding: 50px; */
-    border: 10px solid #caa;
-    background: red;
-    margin: 10px;
+第三段讲 HTML5 切片元素：列举 `header`、`nav`、`main`、`article`、`section`、`aside`、`footer`，说明各自角色，强调 `main` 在文档中应当唯一。
+
+第四段讲无障碍：W3C 在 1997 年发起 WAI 计划，目标是让残障人士也能使用网页；盲人借助屏幕阅读器听网页；HTML5 结合 WAI-ARIA 提供角色、属性、状态三类无障碍属性，例如 `role="navigation"`、`aria-required="true"`、`aria-disabled="true"`；这些属性不影响页面视觉表现，只把信息暴露给辅助设备。
+
+四段讲完，这道题就已经超出绝大多数候选人的回答深度。可能的追问方向包括：`alt` 与 `title` 的区别，答 `alt` 是图片替代文本，图片不显示或读屏时使用，`title` 是补充提示，鼠标悬停时显示；ARIA 会不会影响样式，答不影响视觉渲染，但可以作为属性选择器的依据；为什么不能到处用 `section`，答没有主题与标题的分区用 `section` 不增加语义，反而不如 `div` 清晰。
+
+## 十二、真实组件拆解：选项卡的无障碍写法
+
+切片元素解决的是页面级结构，遇到选项卡、折叠面板这类交互组件时，原生标签不够用了，需要 ARIA 补角色与状态。以选项卡为例，一个完整的无障碍写法长这样：
+
+```html
+<div class="tabs" role="tablist" aria-label="内容分类">
+  <button type="button" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" tabindex="0">产品介绍</button>
+  <button type="button" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">规格参数</button>
+  <button type="button" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">用户评价</button>
+</div>
+
+<div role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+  <p>产品介绍内容。</p>
+</div>
+<div role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+  <p>规格参数内容。</p>
+</div>
+<div role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+  <p>用户评价内容。</p>
+</div>
+```
+
+这段结构里有几个关键点。外层容器声明 `role="tablist"`，表示这是一组选项卡；每个按钮声明 `role="tab"`；`aria-selected` 表示当前选中的是哪一项；`aria-controls` 把选项卡与对应内容面板关联起来；内容面板声明 `role="tabpanel"`，并用 `aria-labelledby` 指回选项卡，这样读屏软件能读出「这是某个选项卡对应的内容区」。未选中的选项卡设置 `tabindex="-1"`，让键盘的 Tab 键只在当前选中项上停留，切换靠方向键完成。
+
+交互逻辑部分同样要配合这些语义：
+
+```js
+function initTabs(root) {
+  const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+  const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+
+  function activate(index) {
+    tabs.forEach((tab, i) => {
+      const selected = i === index;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.setAttribute("tabindex", selected ? "0" : "-1");
+      panels[i].hidden = !selected;
+    });
+    tabs[index].focus();
   }
-  
-</style>
-  <!-- 左border + 左padding + content +右padding + 右border --> 
-  <!-- ie盒子模型 -->
-  <!-- width = border padding  + content ()-->
-  <div></div>
-   
-  <!-- BFC (block format context 块级格式化上下文)-->
 
-  <!-- 什么是书 -->
-  <!-- BFC 能做什么事 -->
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => activate(i));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") activate((i + 1) % tabs.length);
+      if (event.key === "ArrowLeft") activate((i - 1 + tabs.length) % tabs.length);
+    });
+  });
 
-  <!-- 功能性角度 -->
-  <!-- bfc 能包裹浮动元素 -->
-  <!-- bfc 亲兄弟明算账 -->
-  
-</body>
-</html>
+  activate(0);
+}
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/index.html`**
+这段代码只做两件事：切换时同步 `aria-selected`、`tabindex` 与面板的 `hidden`，以及支持左右方向键切换。注意它没有改任何视觉样式，箭头旋转、选中下划线这些效果交给 CSS 用属性选择器去读取 `aria-selected`。这就是「语义归语义、样式归样式」的分工方式。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <style>
-    body {
-      background: #f0f0f0;
-    }
-    .content {
-      width: 400px;
-      height: 190px;
-      background-color: #fff;
-      transition: all .2s linear;
-    }
-    .content:hover {
-      box-shadow: 0 15px 30px rgb(0 0 0 / 10%);
-      transform: translate3d(0,-2px,0);
-    }
-    .content > div {
-      float: left;
-    }
-    .left-pic {
-      width: 190px;
-      height: 190px;
-    }
-    .left-pic > img {
-      /* 定宽不定高， 定高不定宽 */
-      width: 190px;
-    }
-    .right-content {
-      width: 190px;
-      height: 190px;
-      padding-left: 20px;
-    }
-    .title {
-      font-size: 16px;
-      margin-top: 29px;
-      color: #414141;
-    }
-    .desc {
-      color: #989898;
-      margin-top: 8px;
-      font-size: 13px;
-    }
+## 十三、常见混淆点辨析：语义化、SEO、无障碍的边界
 
-    .price {
-      margin-top: 28px;
-    }
-    .price-off {
-      color: #f1393a;
-      font-size: 16px;
-      margin-right: 15px;
-    }
+这三个词经常被混着说，实际各有侧重，面试里能分清会显得理解更扎实。
 
-    .all-price {
-      color: #989898;
-      font-size: 13px;
-      text-decoration: line-through;
-    }
+语义化讲的是标签选择与结构表达。它的产出是一份机器可读的 DOM 结构：标题是标题，段落是段落，导航是导航。它是手段，不是目的。
 
-    .login-btn {
-      width: 124px;
-      height: 31px;
-      line-height: 31px;
-      text-align: center;
-      background-color: #f1393a;
-      color: #fff;
-      margin-top: 15px;
-    }
-    
-  </style>
-</head>
-<body>
-  <div class="content">
-    <div class="left-pic">
-      <img src="./mouse.jpg">
-    </div>
-    <div class="right-content">
-      <div class="title">小米鼠标，超级好用</div>
-      <div class="desc">量子力学，核战发电</div>
-      <div class="price">
-        <span class="price-off">999元</span>
-        <span class="all-price">1000元</span>
-      </div>
-      <div class="login-btn">登陆后抢购</div>
-    </div>
-  </div>
-</body>
-</html>
-```
+SEO 讲的是搜索引擎如何抓取、理解与排序页面。语义化是 SEO 的基础之一，但不是全部。SEO 还涉及页面标题、描述、关键词、链接结构、内容质量、抓取效率等因素。语义化只能保证爬虫读得懂结构，不能保证排名靠前。
 
-## 技术图示
+无障碍讲的是让不同能力的用户都能使用网页。语义化结构能显著改善无障碍体验，因为读屏软件按结构导航；但无障碍还包括键盘可操作、对比度、字幕、表单标签、焦点管理这些超出语义化范围的内容。ARIA 是补充手段，不是替代品。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+把三者的关系说成一句话：语义化是基础，SEO 与无障碍是它在两个方向上的收益。语义化写得好，两个方向都受益；但两个方向各有额外要求，不能认为做了语义化就同时做好了 SEO 与无障碍。
 
-*exam2.jpg*
+还有几个容易混淆的细节。`alt` 属于语义信息，不是 SEO 专属技巧；它的首要目的是图片无法显示与读屏场景下的替代文本，对 SEO 的好处是顺带产生的。`role` 不等于加样式，它只写进无障碍树；想让视觉状态跟着变，需要 CSS 读取属性。`aria-*` 不等于功能，它只表达状态，真正的校验与禁用仍要由属性与脚本实现。把这几条记住，遇到追问就不容易答偏。
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+## 十四、落地时的三个判断问题
 
-*exam3.jpg*
+写页面时遇到「这个标签该不该换」的犹豫，可以按三个问题依次判断，通常几秒钟就能有结论。
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+第一个问题是：这块内容在页面上是不是一个独立完整的单元，单独拿出去还能看懂？如果是，用 `article`；如果不是，继续往下问。比如一条评论、一篇帖子、一张商品卡片都符合，而页面里的一个装饰条不符合。
 
-*mouse.jpg*
+第二个问题是：这块内容是不是一个带主题的分区，而且能写出一个标题？如果是，用 `section`，并把标题放进标题标签；如果只是一层布局包装，继续往下问。比如「用户评价」这个分区可以写标题，用 `section`；而为了做左右两栏套的一层壳，不需要标题，也不表达主题，用 `div`。
 
-## 相关资料
+第三个问题是：这块内容有没有更具体的语义标签可以直接对应？头部用 `header`，导航用 `nav`，主体用 `main`，侧栏用 `aside`，尾部用 `footer`，列表用 `ul` 或 `ol`，日期用 `time`，图片用 `img`。能对应上就用，对应不上再退回 `div`。
 
-- 语义化.md
-- 语义化.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+这三个问题的顺序其实是一条从粗到细的筛选链：先看独立性，再看主题性，最后看具体标签。它的好处是把「凭感觉选标签」变成「按条件推理」，团队里不同人写出来的结构也会更一致。
+
+另外还有一个组织层面的建议：把常用的语义骨架写成团队模板，新建页面时直接从模板复制，比每次从空白文件开始写更容易保持结构统一。模板里把 `header`、`main`、`aside`、`footer` 的骨架和标题层级都摆好，开发只需要往里填内容，语义化就成了默认行为而不是额外负担。
+
+## 常见坑
+
+- 把语义化理解成「不用 div」。语义化是有选择地使用匹配标签，纯布局包装仍然用 `div`。
+- 页面里出现多个 `main`，或者 `main` 里面又嵌了 `main`，破坏了主体区域的唯一性。
+- 标题层级混乱，页面有多个 `h1`，或者从 `h2` 直接跳到 `h4`，结构对机器不友好。
+- 把 `section` 当 `div` 用，到处套 `section`，却没有标题也没有主题分区。
+- 认为 `aria-required` 会触发必填校验，实际它只是语义标注，校验仍要靠 `required` 或脚本。
+- 把装饰性图片的 `alt` 写成「图片」两个字的占位文本，读屏时会重复念出无意义内容。
+- 把承载重要内容的元素整体标成 `aria-hidden="true"`，导致读屏用户完全拿不到信息。
+- 只答 SEO 一点就结束，忽略结构清晰、用户体验、无障碍与 WAI-ARIA 这几层。
+
+## 面试官会问什么
+
+**问：`alt` 和 `title` 有什么区别？**
+
+答：`alt` 是图片的替代文本，图片无法显示时显示它，读屏软件也会读它，属于必需的语义信息。`title` 是补充说明，鼠标悬停时以提示框形式显示，读屏软件可能读也可能不读。内容图片应当写有意义的 `alt`，纯装饰图片可以写空 `alt`。
+
+**问：为什么语义化有利于 SEO？**
+
+答：爬虫依赖标签理解页面结构。全用 `div` 时，爬虫只能看到一堆没有语义的块；用 `h1`、`article`、`nav`、`footer` 后，它知道哪部分是标题、哪部分是正文、哪部分是导航与推荐，能更准确地提取页面主题与权重分配。标题、正文、链接的语义越明确，页面越容易被正确收录与排序。
+
+**问：什么情况下需要用 ARIA，什么情况下不需要？**
+
+答：原生标签已经表达语义时不需要，比如 `nav` 本身就代表导航，不需要再写 `role="navigation"`。原生标签不足以表达时，或者需要描述交互控件的状态时，才用 ARIA，比如自定义折叠面板需要 `aria-expanded` 表示当前展开状态，图标按钮需要 `aria-label` 提供可读名称。
+
+**问：ARIA 属性会影响页面渲染吗？**
+
+答：不会影响视觉渲染。它们的作用是把信息写入无障碍树，供屏幕阅读器这类辅助设备读取。但 ARIA 属性可以作为 CSS 属性选择器的依据，所以可以通过样式主动让视觉状态跟随语义状态，比如根据 `aria-expanded` 的值旋转箭头。
+
+**问：无障碍网页只是给盲人用的吗？**
+
+答：不只是。无障碍覆盖视觉、听觉、行动等多类残障场景，例如听力障碍者需要字幕与文字替代，行动不便者需要键盘可操作。语义化结构、键盘可达性、清晰的表单标签同时也能提升普通用户的使用体验，比如在弱网环境、屏幕反光、临时单手操作时同样受益。
+
+**问：语义化在实际项目里怎么落地，怎么防止退化？**
+
+答：把标签选择纳入代码评审，页面结构改动时对照语义化清单检查：骨架是否用切片元素，标题层级是否递进，图片是否有合适的 `alt`，交互控件是否有可读名称与状态。再配合自动化检查工具扫描无障碍问题，可以避免新功能把旧的语义结构破坏掉。
+
+## 总结
+
+语义化这件事可以从三个层次来记。最基础的一层是标签选择：根据内容角色选择 `h1`、`p`、`ul`、`nav`、`main` 等标签，让机器能读懂结构。中间一层是收益理解：结构清晰、利于 SEO、提升体验、便于维护协作，四点可以撑起面试的主要篇幅。最高一层是无障碍：W3C 在 1997 年发起 WAI 计划，屏幕阅读器依靠结构和 ARIA 属性读出页面；ARIA 分为角色、属性、状态三类，只影响无障碍树不影响视觉渲染。
+
+落到实践，写页面时先想内容是什么，再想用什么标签，最后才想怎么摆样式。改页面时对照清单检查骨架、标题层级、`alt`、可读名称与状态属性。做到这两点，语义化就从一句面试答案变成了日常习惯。如果再往前一步，把无障碍检查纳入日常自测，用键盘完整走一遍页面、用读屏工具听一遍关键流程，会发现很多平时注意不到的问题，比如焦点顺序混乱、按钮没有可读名称、表单缺少标签。这些问题修起来通常只需要几行属性，收益却是让更多人能够正常使用页面。更进一步，把语义与无障碍当作设计阶段就要考虑的事，而不是上线前补的检查项，页面结构与交互模型会更早稳定下来，后面返工的量反而更小。语义化写起来并不复杂，难的是在每次新增内容时都坚持按语义选标签、按角色补属性，这份坚持最终会体现在页面被机器理解的程度与可维护性上。团队协作时也可以把语义规范写进组件约定里，新组件按统一骨架实现，评审时只检查偏离项，效率比逐页排查高得多。长期来看，这份规范会成为团队资产，新成员照着它写出的页面天然符合语义与无障碍要求，不需要反复口头强调，也减少了因为人员流动带来的结构退化，让页面质量长期保持稳定，也让后续的样式改造与交互升级都更省力。
 
 ---
 

@@ -1,989 +1,496 @@
 ---
 disableNunjucks: true
-title: "CSS层叠继承规则总结"
+title: "CSS 层叠与继承：!important、权重记分法与继承关键字"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "02 CSS"]
 ---
 
-# CSS层叠继承规则总结
-> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 18 分钟 ｜ **篇目**：1674 / 2037
+# CSS 层叠与继承：!important、权重记分法与继承关键字
 
-**导语**：面试真题——「请简述 CSS 中的层叠规则」。本篇是"CSS 属性计算过程"四步法的第 2、3 步展开：**层叠冲突**怎么裁决（重要性→专用性→源码次序）、**继承**怎么走（四个继承关键字 + 就近原则）。前置建议先听属性计算过程那篇，两篇是配套的。
+> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 19 分钟
 
-## 本篇路线
+CSS 的全称 Cascading Style Sheets 里，Cascading 就是层叠。面试题「请简述 CSS 的层叠规则」看似在问一句口诀，实际要考的是冲突裁决顺序、权重怎么算、!important 该不该用，以及继承的四个关键字和就近原则。这篇把层叠与继承两个主题彻底拆开，配大量可以直接运行的代码和可对照的演算例子。
 
-- 回顾：属性计算四步——确定声明值 → 解决层叠冲突 → 用继承 → 用默认值
-- 层叠三因素：importance / specificity / source order，按重量级排列
-- !important 的地位与"尽量别用"的理由；专用性（权重）四位记分法与例题演算
-- 权重相同时看源码次序——"层叠"二字的本义；被覆盖的声明并未消失
-- 继承四关键字 inherit/initial/unset/revert + 继承的就近原则
+## 你将学到
 
-## 正文
+- 层叠与继承在 CSS 属性计算流程中的位置。
+- 层叠裁决的三把尺子：重要性、专用性、源码次序，谁先谁后。
+- !important 的作用、合理使用场景与副作用。
+- 专用性权重的千位、百位、十位、个位记分法，以及组合符不记分等细节。
+- 权重相同时源码次序如何决定胜者，被划掉的声明是否真的没生效。
+- inherit、initial、unset、revert 四个继承关键字的准确含义。
+- 继承的就近原则，以及「一旦被选中就轮不到继承」的规则。
 
-### 一、回顾：属性计算四步
+## 一、先看全貌：层叠与继承在属性计算里的位置
 
-每个元素拥有**所有** CSS 属性（哪怕你只写了一个 color），每个属性都要经过计算得到最终值，步骤：① **确定声明值**；② **解决层叠冲突**；③ 无声明值则**使用继承**；④ 继承也拿不到则**使用默认值**。本篇展开第②③步。
+CSS 的全称是 Cascading Style Sheets，翻译成中文是层叠样式表。这里的 Cascade 指层叠，是整套样式系统的核心机制。它要回答的问题是：当多个样式规则都说要给同一个属性设值，到底听谁的？
 
-### 二、层叠三因素：重要性 → 专用性 → 源码次序
+先回顾属性计算的大框架。每个元素身上拥有所有 CSS 属性，哪怕你只写了一个 color，其他属性也都有值。每个属性都要经过计算得到最终值，流程可以概括为四步：第一步确定声明值，第二步解决层叠冲突，第三步在没有声明值时使用继承，第四步继承也拿不到时使用默认值。
 
-CSS 全称 Cascading Style Sheets——**层叠样式表**，cascade（层叠）正是它的灵魂。多个声明冲突时按三个因素裁决，**重量级从高到低**：
+这篇聚焦的是其中第二步和第三步。第二步层叠冲突，负责在多个声明之间裁决出唯一的胜出值，它要比较重要性、专用性和源码次序。第三步继承，负责在没有声明值时把值从祖先传递给后代，它涉及四个继承关键字和就近原则。
 
-1. **重要性（importance）**：`!important` 让一条规则永远压过其他规则。实验：`p { color: red }` 与 `p { color: blue !important }` 冲突，最终蓝色，red 被划掉。**但建议万不得已才用**——典型场景是覆写组件库的默认样式；它破坏层叠的正常工作方式，调试也困难；
-2. **专用性（specificity，即权重）**：都没有 !important 时看权重——**选择器能匹配的元素越少，专用性越高**。元素选择器一选一片所以最低，类更高，ID 唯一更高；能赢过 ID 的只剩 style 和 !important；
-3. **源码次序（source order）**：前两者都打平时，**写在后面的赢**——"层叠"的本义就是把前面的盖掉。
+把两者放在一起看，顺序很清楚：有声明值时先按层叠规则决出胜者，只有完全没有声明值时才会走到继承。这也解释了一个常见疑问：为什么父元素的样式有时候「传」不到子元素？原因往往不是继承失效，而是子元素自己命中了某条规则，哪怕权重只有 1 的元素选择器，也会直接参与层叠并压过继承。选中优先于继承，这是理解全文的基调。
 
-### 三、权重记分法与演算
+下面按层叠、权重、源码次序、继承、就近原则的顺序逐一展开，每一段都给出可以复制运行的示例。
 
-权重用"千位/百位/十位/个位"记分：
+## 二、层叠的三把尺子：重要性、专用性、源码次序
 
-| 位 | 选择器 | 每个记 1 |
-|---|---|---|
-| 千位 | 内联 style | +1000 |
-| 百位 | ID 选择器 | +100 |
-| 十位 | 类选择器、属性选择器、伪类 | +10 |
-| 个位 | 元素选择器、伪元素 | +1 |
+当多个声明争夺同一个属性时，CSS 按照三个因素依次比较，可以把它想象成三把重量级不同的尺子，从上到下逐级使用，上一级分出胜负就不再往下比较。
 
-**通用选择器与组合符（+、>、~、空格）不记分**。演算三例：`h1` → 1；`#app` → 100；`div p::after` → 1+1+1=3；`li a[href]` → 1+1+10=12；`.test li a.x` → 10+1+1+10=22。冲突时**比较总值，大者胜**。注意：权重只在"多个选择器都**选中**了同一元素"时才有意义——都没选中就轮不到权重出场（见第五节）。
+第一把尺子是重要性，对应 !important。带 !important 的声明比普通声明更重，哪怕它的选择器权重很低，也能压过普通声明。只有双方都带 !important 或者都不带时，才继续比较下一把尺子。
 
-### 四、权重相同与被层叠的真相
+第二把尺子是专用性，也叫特异性，日常更多被称为权重，对应英文 specificity。它衡量选择器能够多精确地匹配元素。选择器匹配的元素越少、越具体，专用性就越高。ID 选择器比类选择器具体，类选择器比元素选择器具体。
 
-`p{color:red}` 与 `p{color:blue}` 权重同为 1，最终蓝色——**后者在源码里更靠后**。还有个易被忽视的真相：**多个匹配的规则都会应用到元素上**，只是输家被层叠掉了——DevTools 里被划掉的 red 声明其实曾被应用，一条删除线标记它的败局。
+第三把尺子是源码次序，对应英文 source order。当前两把尺子都打平，比如两条规则都没有 !important、权重也相同，那么写在后面的规则胜出，因为它把前面的声明覆盖掉了。
 
-### 五、继承：四个关键字与就近原则
+可以用一句口诀记住它们的顺序：重要性大于专用性，专用性大于源码次序。英文说法是 importance、specificity、source order。
 
-无声明值时走继承。CSS 为继承提供四个值：
+来看一个三把尺子同时有候选声明的页面：
 
-| 值 | 含义 |
-|---|---|
-| inherit | **继承父元素**的值 |
-| initial | 用**浏览器默认样式表**中该元素的值；默认样式没设则自然继承 |
-| unset | 重置为**自然值**：可继承属性表现为 inherit，否则表现为 initial |
-| revert | 恢复到用户自定义样式所定的值（用得少，了解即可） |
-
-重点记前两个。继承还有**就近原则**：`<div id="one"> <div id="two"> <p>` 中 one 设红、two 设蓝，都没选中 p——p 继承**更近的 two** 的蓝色。最后防一个学晕点：一旦某个选择器**选中**了 p（哪怕权重只有 1），就**没有继承什么事了**——选中 > 继承，永远；只有"没人选中"时才比继承链上的远近。
-
-### 六、答题模板
-
-「请简述 CSS 层叠规则」就答三因素——**重要性、专用性（权重）、源代码次序**，再补一句它在属性计算四步中的位置（确定声明值 → 解决层叠冲突 → 继承 → 默认值），配合继承的就近原则，即成完整答案。
-
-## 本篇要点
-
-- 层叠裁决三因素按序：**!important > 权重 > 源码次序**；权重是"百位 ID、十位 类/属性/伪类、个位 元素/伪元素"的加法，组合符不记分
-- **!important 万不得已才用**（覆写组件库默认样式），破坏层叠且难调试
-- **同权重看源码次序**，后者胜；被覆盖的声明**仍被应用过**，DevTools 划掉即败局标记
-- 继承四值：**inherit 父值 / initial 浏览器默认 / unset 自然值（可继承则 inherit 否则 initial）/ revert 少用**
-- 继承**就近原则**：无选择器命中时继承链上最近的生效；**一旦选中，选中必胜继承**——权重只在选中者之间比较
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-， ，本篇的话，下面分析 CSS 里面的这个层叠和继承的这个规则。 ，这里的话，这个也是一道面试真题，请简述一下 CSS 中层叠规则。 ，但是我建议你在听本篇之前，最好先把这个 CSS 属性的计算过程，把本篇先听一下，听了之后再来听现在讲的本篇。 ，这两节课其实是有那么一点关联的。
-那么，在这个 CSS 属性计算过程这个课里面，讲过，每一个元素它干嘛？ 它是不是都有这个所有的属性？ 哪怕我比如说我给一个段落，我只设一个 color，你看上去我只设置了一个属性 color，但其实，所有的属性它都有。
-然后每一个属性都会通过一系列的计算得到什么？
-得到最终的值。 这个计算是怎么计算的？ ，大致分为这么四个步骤。
-## 首先，第一个就是确定声明值； 第二个就是解决这个冲突问题，层叠冲突问题
-然后接下来如果没有声明值，那我接下来能够使用继承，我就使用继承啊
-如果继承我也拿不到值，那最终我使用什么？ 最终我使用默认值。 这个就是，本篇里面讲的啊这四步。 那其中的话，第二步和第三步。
-那里面的话就有一些这个需要注意的这个知识点。 说本篇的话，主要就是围绕这两步，一个是层叠冲突，一个是这个继承。 ，这两个里面有一些什么东西？ 那首先来看这个层叠冲突。
-的这个 CSS CSS 全称就叫做 Cascading Style Sheets，看到没有？ 取这个首字母，CSS，它翻译成中文是不是就是层叠样式表？ 那这里的话，那这个 cascade 就是这个层叠这个概念，它就是非常重要的。 这个层叠这个概念非常重要然后接下来的话，这个层叠，它这个如何就是决定最终层叠，然后选择哪一个这个样式，它取决于什么？
-取决于这个三个因素，哪三个因素？
-## 首先就是重要性 importance ，然后加这个专用性
-啊 specificity，然后最后就是一个这个 source order，源代码的这个秩序，从上往下，上面这个最重要。
-然后接下来，如果上面这个没有，然后下面看这个，这个没有，然后接下最后才是他说了算，明白没有？
-他这个是按重量级来排的啊那现在首先来看这个重要性。 那在 CSS 里面有一个特别的语法，可以让你的这个一个规则。 始终是优于其他规则的，叫做什么？ 叫做感叹号 important 。
-比如说这边，举个例子。 比如说这边的话，设置一个 p，然后接下来的话，这边设置这个 p，比如说这里这个 p 我设置一个这个 corner， corner 是一个 read 。
-然后接下来的话，我这边我再来设置一个 p，然后接下来这边 corner， corner 是一个
-blue，然后接下来这个的话，我加上一个什么？ 加上一个 important，加上一个 important 之后，那说明你这个这条样式它的这个重要性是非常重要的。 所以说这边的话，一刷新，你会发现最终的话，这个段落呈现的是什么？ 呈现的是蓝色，并且这个红色这条，我看一下在哪个位置，它应该是有被划掉。
-要选择中，看到没有？ 这里。 红色这个 color red 是不是就被划掉了？ 为什么？
-因为你这个加了这个 important，这个就是重要性，使用这个感叹号 important。 但是这个的话，一般建议你干嘛？ 建议你不要去使用它，除非你万不得已，你要去改一些，就是比如说组件库，你后面会学到这个组件库，组件库里面有一些这个默认的样式，你要去改，改呢又改不了。 那这里的话，你就可能会想到使用这个这个 important，去就是强调你样式的这个重要性。
-那这个时候你可能会使用，如一般来讲，就是在你自己写样式的时候，能够这个避免的话，就不要去使用它。 为什么？ 因为你这个改变了正这个层叠正常的这个工作方式，而且在这个调试的时候也比较困难。 所以这个东西这个 important ，首先你要知道有这么一个东西，但是你要知道这个东西是避免使用的，然后接下来第二个，那如果在都没有写这个 important 的情况下。
-这边，都不写这个感叹号，important。 那在这种情况下，就谁说了算？ 那就是这个专用性，其实就是什么？ 就是这个权重，看权重。
-什么叫做专用性？ 所谓专用性就是衡量你的这个选择器，它能匹配多少元素。 如果它能匹配的元素越少，那么它的专用性就越高，那么它的权重。 也就越高。
-那这边下面分析，比如说这边元素选择器具有很低的专用性，为什么？ 很简单，因为元素选择器是不是你一选，比如我写个 p，是不是这个页面所有的 p 都被选中了？
-然后接下来类选择器具有更高的专用性，也就是说类的话比这个元素选择器它的这个权重要高一些，所以它可以战胜元素选择器啊
-比如这边来写个例子吧。 比如这边的话，给个 class test 好，然后接下来这边呢就是点 test 好，那接下来的话最终还是什么色？ 说最终还是蓝色？ 为什么？
-因为类选择其他的这个权重更高一些啊然后接下来的话，ID选择器它就有更高的专用性，它可以战胜类选择器。 为什么？ 因为ID是唯一的？ ID是唯一的。
-那能够战胜 ID 选择器的方法就是这个 style，或者是这个 important。 ，一般来讲的话，这个选择器它的这个专用性可以用什么？ 可以用不同的这个值来进行这个衡量。 这个我相信有的应该是知道的，就是可以用这个千位、千位、百位、十位、个位来衡量。
-比如的元素选择器是不是就是个位？
-然后的这个 ID 选择器是不是就是千位？
-那这边下面分析ID是百位，ID是百位，说错了然后接下来这边来看一下，首先千位，千位，如果你声明就是你写样式是在什么？ 是在 style 属性里面，就是怎么写的？ 你这样子来写的，你直接给我这样子写的 style 里面。 那既然我这边 color 是一个绿色，那它的这个权重就是最高的，为什么？
-它是千位？ 它是千位，相当于有一千的权重。 那这边的话，最终呈现什么？ 是不是呈现这个绿色？
-最终呈现这个绿色！ 如果是这个，它就是这个千位加一分。
-然后，如果是这个百位，百位的话就是什么？
-就是这个 ID 选择器，它就是在这个百位。
-然后，接下来这边这个十位，十位就是什么？
-你看十位就有点多了。 十位的话，类选择器是十位。
-然后，接下来属性的话是也是十位
-然后，接下来这个尾类也是这个十位
-就是各加一分。 那接下来这个位，个位的话就是元素选择器和伪元素，它是这个位。 这边来举个例子，比如说这边的话，把这个都加上，然后这边给个 ID，ID 比如叫做 op，那接下来这边通过 op 来设置这个样式比如这个 color，这个 color 是一个 yellow。 OK，你看我这边的话是不是？
-通过，这里写错了，这里应该是井号你看我这边，这边是不是通过 ID 来选择这种元素？ 是不是设置这个颜色？ 那接下来也通过这个标签选择器，设置这个颜色，也通过什么？ 也通过这个类选择器。
-那同时这边还设置了什么？ 是不是 style？ 那请问现在它的这个最终颜色应该是什么颜色？ 应该是什么颜色？
-那很明显，是不是就是应该是绿色？ 为什么？ 因为你这个 style 它这个权重最高？ 它相当于是一千，它相当于是一千。
-然后你这个 ID 选择器是不是相当于是一百？
-这个相当于是十，这个相当于是一？ 那谁最重？ 是不是肯定是它最重？ 所以这里的话，它就是什么？
-最终它就是不是绿色？ 那如果我把这一条我把它去掉，我把这一条去掉，我把这一条去掉之后，那接下来它就应该是呈现什么颜色？ ，谁的权重更高一些？ 是不是很明显？
-它的权重，这个 ID ID 是百位？ 它的权重要高一些，所以最终它就是什么？ 所以就是黄色，看到没有？ ，这个黄色有点不明显，我换一个，换一个灰色吧。
-那个黄色太耀眼了，换一个灰色刷新，你看它是不是就是灰色？ ，所以这个的话就是这个权重。 ，你注意通用选择器和一些复合选择器，比如加号、大于号、飘、空格啊这些的话，它是没有这个权重影响的，没有权重影响的啊那这边来举一下例子，比如这边，比如我的选择器写了个h一，那它千位是不是就是零？ 零零，然后个位是不是一？
-所以它最终得到的值就是多少？ 最终得到值就是一，得到值就是一，就是这个就是它的权重值。 最终是什么？ 最终是比较这个值。
-谁大就用谁的样式，明白没有？ 它就是这样子来解决冲突的，这样子来解决冲突就比这个值，哪个值大我就用哪个值，就用哪个值所对应的这个样式。 那比如这个，这个是不是 ID 选择器？ ID 选择器那就是什么？
-是不是百位记一个？ 所以接下来它是多少？ 是不是就是一百？ 看到没有？
-好了，接下来这个，这个的话是不是有一个这个元素选择器？ 元素选择器是不是就是个位？ 是不是一一个？
-然后加这个，这个是不是也是元素选择器？
-是不是又是得一分？
-然后接下来这边这个是什么？
-这个是不是尾元素？ 是不是又得一分？ 尾元素是不是也是个位？ 所以最终的话加起来就几分？
-是不是三分？ 最终它的权重值就是三，或者说得三分这边来看一下这个，这个的话，首先这个立立的话是什么？ 立的话是不是元素选择器？ 是不是得一分？
-然后加这个，这个是不是也是元素选择器？
-所以又得一分。 ，现在的话就是两分，两分，然后接下来这个，这个是什么？ 这个是不是属性选择器？ 属性选择器是什么？
-是不是十位？ 所以十位得一分。
-然后像这边这个是类选择器，类选择器，然后接下来是不是又是，类选择器在这里看到没有？
-又是十位，所以最终它的权重值是多少？ 最终权重值是二十二。 ，最终它的权重值是二十二，明白没有？ ，其实最终就是依靠这个权重值。
-这边来写一个，比如这边仍然是这个 p 。 比如说这边的话，设置这个，比如说这边给一个这个 div，给个 div 啊 div，然后下面这个 p 。 我这边我写个简单的哈比如说我这里，我这里的话设置这个 p color red那正常情况下？ 它是不是就是应该是红色？
-红色那接下来这边，我这边我比如在它上面来写，就 div，然后，它这个 div ，对 div 下面的这个 p，然后接下来的话，这边 color blue，看到没有然后讲这边，刷新一下，你看它就是什么颜色？ 这就变成蓝色了。 为什么？ 原因很简单，因为你这个的话，你这个几个元素选择器了。
-是不是两个元元素选择器？ 它的权重值就是多少？ 是不二？ 你这个是一，那我这边我怎么办？
-我这边可以这个样子，比如点 test 下面的这个 p，好，点 test 下面的 p，你看我这边的话是不是就是有一个这个十位上的这个权重了？ 所以我这个权重值加起来是多少？ 加起来是十一，而你这个加起来是二，所以最终它就呈现什么？ 最终它就呈现为，这个 test 写错了。
-这里应该是这个，OK，好，这边刷新，你看它最终就呈现为什么？ 是不是呈现为红色？ 看到没有？ ，所以它这个权重值就是这么来计算的，就是不同的这个选择器，它其实是有这个权重值的。
-那最终的话，把这个权重值干嘛？ 最终把这个权重值把它加起来，看谁的权重值高，谁的权重值高，那我就用谁了。 这个是这个，好，那接下来有一个问题。 那就是我权重值一样怎么办？
-比如说我这边权重值一样，比如这边来写一个，比如这个 p color red，然后接下来的话这边一个 p color blue。 OK，那你看这两个是不是都是元素选择器？ 权重值都是多少？ 是不是都是一？
-那我这个最终我用哪个？ ，我这边刷新，你会发现它最终是。 蓝色，为什么？ 原因很简单，因为你这个的话，权重值一样，那就取决于什么？
-取决于这个源代码的这个顺序，或者次序。 看这边，如果多个相互竞争的选择器具有相同的重要性和专用性，就前两个偏这个判断标准都是一样的，没办法通过前面两个判断标准来判断了。 那接下来就是使用啊第三个，第三个就是什么？ 源代码的这个次序，谁在后面，谁在后面我就用谁的，看到没有？
-所以刚才，写的这个例子是 blue 在后面？ 他就把它层叠掉了，不然为什么叫做层叠样式表？ 他就把它层叠掉了，看到没有？ ，就是这个样子的，就这个样子的！
-你看这个是不是就被层叠掉了？ 显示出这个 blue ，好，这边。 ，有一点需要注意，就是当多个 CSS 规则匹配相同元素时，它们都会被应用到该元素中，只不过后面因为层叠规则被层叠掉了而已。 ，这个是不是刚才看到了？
-它这个 p 它有没有给它设置 colorred ？ 它其实这边其实你看到它是不是设置了的？ 设置了，只不过它被层叠掉了，所以它这边有一个一杠，有一个一杠。 OK，好，这是关于这个层叠的这个规则。
-其实就是，其实就这么三个，根据这个重要性、专用性和源代码秩序来决定最终我用哪一个声明值啊然后接下来的话，这边如果没有声明值，没有声明值，然后接下来应该是走什么？ 你看这边应该是走什么？ 是不是走这个继承？ 使用这个继承。
-所以说下面分析这个继承，继承这个很简单，继承的话它就是。 ，某一些就是某个元素的一些值属性值，它会有子元素来继承。 比如说 color，那 color 的话，这个就是子元素它是会继承的。 CSS 的话，它为这个继承它提供了四个值，一个是这个 inherit，这个就代表就是我设置这个值是继承这个父元素的这个值，然后一个是这个 initial，initial 代表什么？
-initial 表示，下面分析，该值将应用到选定元素的属性值设置。 为与这个浏览器默认样式表中这个该元素设置的值一样，也就是说，浏览器它是不是有一个这个默认的这个样式值？ 那这个 initial 就是使用什么？ 使用这个浏览器的这个默认的这个样式值啊然后接下来如果浏览器默认样式没有设置值，然后接下来它就是什么？
-该属性就是自然继承的啊然后接下来这个 unset unset 的话是重置为自然值，什么叫做自然值？ 就是这个属性，属性是自然继承的。 它就是如果能够继承得到，它表现就和这个 inherit 是一样； 否则的话，它就是使用什么？ 它就使用那个浏览器默认值，就是这个 initial 。
-总之你记住，inherit 就是继承值，从父元素继承而来。 那叫 initial 就是什么？ 就是这个浏览器默认值啊然后加这边 revert，revert 的话，这边就是如果没有任何样式。 该属性恢复到它所拥有的值，也就是说会设置为自己定义样式所定义的属性。
-这个其实用的挺少的，这个 revert ，我不怎么用这个。 一般的话就是你了解这两个，一个 inherit，一个 initial ，这两个你把它了解一下。 一个这个是代表，我设置的值是继承父元素的。 这个代表什么？
-我设置的值是浏览器默认样式啊然后继承这边还有一个点。 什么点？ 那就是就近原则。 就近原则，什么叫做就近原则那我这边，就用这个，就用这个你看我这边，然后我把这个拿过来，格式化一下请问最终这个P，最终这个P，呈现什么颜色？
-想一想，最终这个 p 呈现什么颜色首先有没有选中这个 p？ 有没有选中这个 p？ 有没有选中这个 p 的选择器？ 是没有？
-没有一个选择器选中了这个 p 的，所以说这边，它就是不存在这个重叠冲突。 那这边就是使用什么？ 使用这个继承值。 继承值的话，这边的话设置的这个 div 这个 two 它是这个 blue，那设置的这个 one 是什么？
-是 red。 那这里就有一个就近原则。 ，我用谁的？ 那就是谁近我就用谁的。
-所以最终的话，我会用这个 DIV 的，会用这个 DIV 的。 这个 DIV 的话是 two，two 的话是不是 blue？ 所以最终的话，你看到，刷新看到没有？ 是不是 blue ？
-所以这个的话就是这个就近原则，因为 two 比 one 更加接近 p 。 所以最终的话，采用的是 two 的 color 值，段落呈现蓝色，呈现蓝色。 当然，你如果选中了，那肯定就是不是使用你选中的值？ 比如我这边让我选中了，比如这个 P，比如说这边 Color，比如说 Green，那你这边，肯定最终的话，它值就是什么？
-最终值是不是就是 Green？ 你不要学晕了，不要学晕了。 为什么是 Green ？ 有，它权重不是比它重吗？
-这个不是类选择器权重是十，你这个权重是一吗？ ，怎么这个生效了？ 你这两个没选中，大哥？ 你这两个东西没选中？
-这个是就是继承，继承是在就是你没有选中的情况下。 没有选中的情况下，我是不是我去看那个继承？ 看继承，然后这样谁进用谁的继承值？ 你这个选中了，那肯定是用他选中的喽？
-那如果多个选中了，是我才去看那个权重值？ ，不要整晕了哈这个是关于这个继承。 OK，好，所以说这边来回答一下这个真题，请简述一下CSS中层叠的规则。 那是不是就是上面那三个？
-是不是就这三个？ 重要性、专用性和这个源代码次序，你就把这三个，你把它这个回答上就可以了，？ OK，好，这个就是，这个就是这边要讲的这个关于CSS重叠和继承的这个规则，它其实是属于这个属性计算里面的一部分。 所以说我刚开始讲的时候我就说过，你要先去把这个听了，听了之后，然后叫你再来听本篇。
-它是属于这个的一部分。
-## 首先确定声明值，然后接下来解决是不是层叠冲突？
-解决层叠冲突里面是不是就包含了，是不是这三个？ 那这样如果没有声明值，那使用继承，继承里面，这样是不是有那个就近原则？ 那如果继承也拿不到值，那最终使用什么？ 是浏览器这个默认值了？
-OK，好，本篇就先到这里。 自己下来的话，把这个再看一看啊再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-css-master/frontend-interview-css-master/18. CSS3 遮罩/课堂代码/index.html`**
-
-```markup
+```html
 <!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        div {
-            width: 600px;
-            height: 300px;
-            /* border: 100px solid; */
-            margin: 50px auto;
-            background: url('./zelda.jpg') no-repeat center/cover;
-            /* 接下来我要设置遮罩 */
-            /* -moz-mask-image:url('./mask.png'); */
-            /* -webkit-mask-image: linear-gradient(transparent 10%, blue); */
-            /* -moz-mask-repeat:no-repeat; */
-            /* -moz-mask-position: center; */
-            /* -webkit-mask-size: cover; */
-            /* -webkit-mask-origin:content-box; */
-            /* -webkit-mask-clip: content-box; */
-            /* mask-mode: luminance; */
-
-            /* 设置倒影 */
-            /* 第一个值是倒影的位置（上下左右） */
-            /* 上 above 下 below 左 left 右 right */
-            /* 第二值是倒影距离 */
-            /* 第三个值是一个遮罩 */
-            -webkit-box-reflect: below 15px linear-gradient(transparent 10%, blue);
-        }
-    </style>
-</head>
-
-<body>
-    <div class="mask"></div>
-</body>
-
-</html>
-```
-
-**`frontend-interview-css-master/frontend-interview-css-master/17. 堆叠上下文/课堂代码/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        .box {
-            display: flex;
-        }
-
-        .parent {
-            width: 200px;
-            height: 100px;
-            background: #168bf5;
-            /* 虽然设置了z-index，但是没有设置position，z-index 无效，.parent还是普通元素，没有产生层叠上下文 */
-            z-index: 1;
-        }
-
-        .child {
-            width: 100px;
-            height: 200px;
-            background: #32d19c;
-            position: relative;
-            z-index: -1;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="box">
-        <div class="parent">
-            parent
-            <div class="child">child</div>
-        </div>
-    </div>
-</body>
-
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/q.html`**
-
-```markup
-<!--
- * @author: DYZ
- * @Date: 2021-03-10 14:00:39
- * @LastEditors: DYZ
- * @LastEditTime: 2021-03-10 16:50:10
- * @FilePath: \2nd\demo.html
- * @Description: 
--->
-
-<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>层叠三因素示例</title>
   <style>
-    /* 选择父级元素对应的子级元素中的第一个，并且得是p */
-    /* p:first-child {
+    p {
       color: red;
-    } */
-    /* div p {
+    }
 
-    } */
+    p {
+      color: blue;
+    }
+
+    .text {
+      color: green;
+    }
+
+    #main {
+      color: orange !important;
+    }
   </style>
 </head>
 <body>
-  <!-- <p>body 第一个p</p>
-  <p>body 第二个p</p>
-
-  <div>
-    <div></div>
-    <p>div的第一个p</p>
-  </div> -->
-
-  <!-- 1. 选择器 -->
-  <!-- id -->
-  <!-- css 选择器只要匹配的，都会被选择。 使用id原则，id唯一 -->
-
-  <!-- DOM (document Object Model)遍历方式，DFS deep first Search -->
-  <!-- <div id="app"></div>
-  <div id="app"></div> -->
-  <!-- class -->
-  <!-- <div class="item"></div> -->
-  <!-- 标签 -->
-  <!-- <div></div>
-  <p>1</p> -->
-  <!-- 属性 -->
-  <!-- <div title="app"></div> -->
-
-  <!-- 伪类 :hover :first-child -->
-
-  <!-- 通配符 * -->
-  <!-- <div>1</div>
-  <p>2</p>
-  <span>3</span> -->
-
- <!-- 权重 -->
- <!-- important  无穷大 -->
- <!-- 行间样式  1000-->
- <!-- id      100-->
- <!-- class 属性 伪类 10 -->
- <!-- 标签 伪元素 1 -->
- <!-- 通配符 0 -->
- 
- <!-- 10进制 逢十进一   -->
- <!-- 256进制 浏览器初期 -->
- <!-- 65536 2^16 -->
-
-  <!-- <style>
-    /* class 为 wrapper 下面的 第一个class 为 demo的元素 */
-    /* demo1 10 10 10 30 */
-    .wrapper .demo:first-child {
-      background-color: tomato;
-    }
-    /* demo1 20 */
-    .wrapper .demo1 {
-      background-color: yellow;
-    }
-    /* demo2 20 */
-    .wrapper .demo2 {
-      background-color: pink;
-    }
-    /* demo3  100*/
-    #demo3 {
-      background-color: red;
-    }
-    /* demo123 20 */
-    .wrapper .demo {
-      width: 200px;
-      height: 200px;
-      background-color: aqua;
-    }
-    /* demo123 10 */
-    .wrapper * {
-      background-color: blueviolet;
-    }
-    
-  </style>
-  <div class="wrapper">
-    <div id="demo1" class="demo demo1">demo1</div>
-    <div id="demo2" class="demo demo2">demo2</div>
-    <div id="demo3" class="demo demo3">demo3</div>
-  </div> -->
-
-  <!-- third -->
-<style>
-  /* div {
-    width: 100px;
-    height: 100px;
-    background-color: red;
-    padding: 10px 20px 5px;
-    border: 3px solid #caf;
-    margin-left: 100px;
-  } */
-  div {
-    box-sizing: border-box;
-    width: 100px;
-    height: 100px;
-    /* padding: 50px; */
-    border: 10px solid #caa;
-    background: red;
-    margin: 10px;
-  }
-  
-</style>
-  <!-- 左border + 左padding + content +右padding + 右border --> 
-  <!-- ie盒子模型 -->
-  <!-- width = border padding  + content ()-->
-  <div></div>
-   
-  <!-- BFC (block format context 块级格式化上下文)-->
-
-  <!-- 什么是书 -->
-  <!-- BFC 能做什么事 -->
-
-  <!-- 功能性角度 -->
-  <!-- bfc 能包裹浮动元素 -->
-  <!-- bfc 亲兄弟明算账 -->
-  
+  <p id="main" class="text">这段文字最终是什么颜色</p>
 </body>
 </html>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo_index.html`**
+逐条比较：四条规则都命中了这个 p。先看重要性，#main 这条带 !important，其他三条都不带，所以重要性这一关 #main 直接胜出，最终颜色是 orange。假如把 #main 的 !important 去掉，那么进入专用性比较：p 两条权重都是 1，.text 权重是 10，#main 权重是 100，#main 胜出，仍是 orange。假如把 #main 整条删掉，那么 .text 权重 10 胜出，颜色是 green。假如只剩两条 p 规则，权重相同，后写的 blue 胜出。
 
-```markup
+这个实验说明三把尺子是逐级生效的。很多初学者看到选择器写得多就觉得一定能赢，实际上只要对手带了 !important，再精确的选择器也可能落败；反之，双方都没有 !important 时，权重就是最关键的指标。
+
+实践中还有一个补充因素叫层叠层，也就是 @layer 规则，它会影响不同来源和不同层之间的优先顺序。日常面试和业务代码里，先把重要性、专用性、源码次序这三级掌握扎实，就已经能解释绝大多数现象。遇到极复杂的组件样式冲突，再去了解层叠层和来源优先级即可。
+
+## 三、!important 的用法和代价
+
+!important 是 CSS 里一种特殊的语法标记，写在声明值后面，让这条声明的重要性高于普通声明。课堂上演示的经典例子是两条 p 规则：
+
+```html
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8"/>
-  <title>IconFont Demo</title>
-  <link rel="shortcut icon" href="//img.alicdn.com/imgextra/i2/O1CN01ZyAlrn1MwaMhqz36G_!!6000000001499-73-tps-64-64.ico" type="image/x-icon"/>
-  <link rel="icon" type="image/svg+xml" href="//img.alicdn.com/imgextra/i4/O1CN01EYTRnJ297D6vehehJ_!!6000000008020-55-tps-64-64.svg"/>
-  <link rel="stylesheet" href="https://g.alicdn.com/thx/cube/1.3.2/cube.min.css">
-  <link rel="stylesheet" href="demo.css">
-  <link rel="stylesheet" href="iconfont.css">
-  <script src="iconfont.js"></script>
-  <!-- jQuery -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/7bfddb60-08e8-11e9-9b04-53e73bb6408b.js"></script>
-  <!-- 代码高亮 -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/a3f714d0-08e6-11e9-8a15-ebf944d7534c.js"></script>
+  <meta charset="UTF-8">
+  <title>!important 覆盖普通声明</title>
+  <style>
+    p {
+      color: red;
+    }
+
+    p {
+      color: blue !important;
+    }
+  </style>
 </head>
 <body>
-  <div class="main">
-    <h1 class="logo"><a href="https://www.iconfont.cn/" title="iconfont 首页" target="_blank">&#xe86b;</a></h1>
-    <div class="nav-tabs">
-      <ul id="tabs" class="dib-box">
-        <li class="dib active"><span>Unicode</span></li>
-        <li class="dib"><span>Font class</span></li>
-        <li class="dib"><span>Symbol</span></li>
-      </ul>
-      
-    </div>
-    <div class="tab-container">
-      <div class="content unicode" style="display: block;">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe63e;</span>
-                <div class="name">search</div>
-                <div class="code-name">&amp;#xe63e;</div>
-              </li>
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe618;</span>
-                <div class="name">箭头</div>
-                <div class="code-name">&amp;#xe618;</div>
-              </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="unicode-">Unicode 引用</h2>
-          <hr>
+  <p>这一段文字的颜色</p>
+</body>
+</html>
+```
 
-          <p>Unicode 是字体在网页端最原始的应用方式，特点是：</p>
-          <ul>
-            <li>兼容性最好，支持 IE6+，及所有现代浏览器。</li>
-            <li>支持按字体的方式去动态调整图标大小，颜色等等。</li>
-            <li>但是因为是字体，所以不支持多色。只能使用平台里单色的图标，就算项目里有多色图标也会自动去色。</li>
-          </ul>
-          <blockquote>
-            <p>注意：新版 iconfont 支持多色图标，这些多色图标在 Unicode 模式下将不能使用，如果有需求建议使用symbol 的引用方式</p>
-          </blockquote>
-          <p>Unicode 使用步骤如下：</p>
-          <h3 id="-font-face">第一步：拷贝项目下面生成的 <code>@font-face</code></h3>
-<pre><code class="language-css"
->@font-face {
-  font-family: 'iconfont';
-  src: url('iconfont.eot');
-  src: url('iconfont.eot?#iefix') format('embedded-opentype'),
-      url('iconfont.woff2') format('woff2'),
-      url('iconfont.woff') format('woff'),
-      url('iconfont.ttf') format('truetype'),
-      url('iconfont.svg#iconfont') format('svg');
-}
-</code></pre>
-          <h3 id="-iconfont-">第二步：定义使用 iconfont 的样式</h3>
-<pre><code class="language-css"
->.iconfont {
-  font-family: "iconfont" !important;
-  font-size: 16px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取字体编码，应用于页面</h3>
-<pre>
-<code class="language-html"
->&lt;span class="iconfont"&gt;&amp;#x33;&lt;/span&gt;
-</code></pre>
-          <blockquote>
-            <p>"iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-          </blockquote>
-          </div>
-      </div>
-      <div class="content font-class">
-        <ul class="icon_lists dib-box">
-          
-          <li class="dib">
-            <span class="icon iconfont icon-search"></span>
-            <div class="name">
-              search
-            </div>
-            <div class="code-name">.icon-search
-            </div>
-          </li>
-          
-          <li class="dib">
-            <span class="icon iconfont icon-jiantou"></span>
-            <div class="name">
-              箭头
-            </div>
-            <div class="code-name">.icon-jiantou
-            </div>
-          </li>
-          
-        </ul>
-        <div class="article markdown">
-        <h2 id="font-class-">font-class 引用</h2>
-        <hr>
+两条规则选择的都是 p，权重完全相同。按源码次序，后写的 blue 本来就会赢，但这里加了 !important，即使把带 !important 的规则挪到前面，它仍然会胜出。开发者工具里可以看到 color: red 那条被划掉，说明它输在了重要性这一级。
 
-        <p>font-class 是 Unicode 使用方式的一种变种，主要是解决 Unicode 书写不直观，语意不明确的问题。</p>
-        <p>与 Unicode 使用方式相比，具有如下特点：</p>
-        <ul>
-          <li>兼容性良好，支持 IE8+，及所有现代浏览器。</li>
-          <li>相比于 Unicode 语意明确，书写更直观。可以很容易分辨这个 icon 是什么。</li>
-          <li>因为使用 class 来定义图标，所以当要替换图标时，只需要修改 class 里面的 Unicode 引用。</li>
-          <li>不过因为本质上还是使用的字体，所以多色图标还是不支持的。</li>
-        </ul>
-        <p>使用步骤如下：</p>
-        <h3 id="-fontclass-">第一步：引入项目下面生成的 fontclass 代码：</h3>
-<pre><code class="language-html">&lt;link rel="stylesheet" href="./iconfont.css"&gt;
-</code></pre>
-        <h3 id="-">第二步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;span class="iconfont icon-xxx"&gt;&lt;/span&gt;
-</code></pre>
-        <blockquote>
-          <p>"
-            iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-        </blockquote>
-      </div>
-      </div>
-      <div class="content symbol">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-search"></use>
-                </svg>
-                <div class="name">search</div>
-                <div class="code-name">#icon-search</div>
-            </li>
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-jiantou"></use>
-                </svg>
-                <div class="name">箭头</div>
-                <div class="code-name">#icon-jiantou</div>
-            </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="symbol-">Symbol 引用</h2>
-          <hr>
+虽然 !important 看起来很好用，但一般建议非必要不使用，只在万不得已的场景下才用。最典型的场景是覆盖第三方组件库的默认样式。组件库内部把某个按钮的背景色写成了一个权重很高的选择器，或者带了 !important，你在业务页面里不想改组件库源码，只想局部覆盖，这时才考虑用 !important 或更高的权重去压。
 
-          <p>这是一种全新的使用方式，应该说这才是未来的主流，也是平台目前推荐的用法。相关介绍可以参考这篇<a href="">文章</a>
-            这种用法其实是做了一个 SVG 的集合，与另外两种相比具有如下特点：</p>
-          <ul>
-            <li>支持多色图标了，不再受单色限制。</li>
-            <li>通过一些技巧，支持像字体那样，通过 <code>font-size</code>, <code>color</code> 来调整样式。</li>
-            <li>兼容性较差，支持 IE9+，及现代浏览器。</li>
-            <li>浏览器渲染 SVG 的性能一般，还不如 png。</li>
-          </ul>
-          <p>使用步骤如下：</p>
-          <h3 id="-symbol-">第一步：引入项目下面生成的 symbol 代码：</h3>
-<pre><code class="language-html">&lt;script src="./iconfont.js"&gt;&lt;/script&gt;
-</code></pre>
-          <h3 id="-css-">第二步：加入通用 CSS 代码（引入一次就行）：</h3>
-<pre><code class="language-html">&lt;style&gt;
-.icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.15em;
-  fill: currentColor;
-  overflow: hidden;
-}
-&lt;/style&gt;
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;svg class="icon" aria-hidden="true"&gt;
-  &lt;use xlink:href="#icon-xxx"&gt;&lt;/use&gt;
-&lt;/svg&gt;
-</code></pre>
-          </div>
-      </div>
+为什么不要滥用 !important？原因有三点。第一，它破坏了层叠的正常工作方式。原本 CSS 的层叠是按照选择器精度和源码顺序有序裁决的，一旦有人用 !important 强行插队，后续想覆盖它就必须再用 !important，甚至叠加更高权重，最后页面里到处都是 !important，规则难以维护。第二，调试更困难。打开开发者工具看到一堆 !important，很难判断哪条真正生效，修改一处可能牵动全局。第三，它会让样式复用变脆弱。组件原本可被外部样式自然覆盖，一旦内部写了 !important，外部调用方就失去了通过普通声明定制外观的能力。
 
+实际项目里可以遵循一个原则：能用提高选择器精度解决的，就不用 !important；能用调整源码顺序解决的，也不用 !important；能通过层叠层管理的，也可以考虑层叠层。只有在覆盖第三方样式且无法改其源码、或者临时紧急修复时，才把 !important 作为最后手段，并在代码里写清原因，方便后续清理。
+
+还可以利用工具定位 !important 的来源。在开发者工具 Styles 面板里，带 !important 的声明会明确标出，右键属性可以查看它来自哪个文件哪一行。复查时如果发现某条 !important 已经没有必要，比如原本被覆盖的组件规则已经改掉，就应该及时移除，避免规则越积越多。
+
+## 四、专用性权重：千位百位十位个位的记分法
+
+没有 !important 参与时，层叠冲突交给专用性也就是权重来裁决。所谓专用性，是衡量选择器能匹配多少元素的指标。一个选择器能匹配的元素越少，说明它越具体，专用性就越高，权重也就越大。
+
+为什么元素选择器权重低？因为写一个 p，页面里所有 p 元素都会被选中，一选一大片。类选择器需要元素带上特定 class，范围缩小了，所以权重更高。ID 选择器在规范里要求页面内唯一，只指向一个元素，范围最小，所以权重更高。能压过单个 ID 选择器的，基本只剩内联 style 属性和 !important 了。
+
+为了比较大小，通常用千位、百位、十位、个位来给权重记分：
+
+| 位次 | 选择器类型 | 记分 |
+| --- | --- | --- |
+| 千位 | 内联 style 属性 | 每个记 1，相当于 1000 |
+| 百位 | ID 选择器 | 每个记 1，相当于 100 |
+| 十位 | 类选择器、属性选择器、伪类 | 每个记 1，相当于 10 |
+| 个位 | 元素选择器、伪元素 | 每个记 1，相当于 1 |
+
+除了上面四类，还有两类特殊的选择器不记分。第一类是通用选择器，也就是星号选择器，它匹配所有元素，权重记为 0。第二类是组合符，包括后代选择器的空格、子代选择器的右尖括号、相邻兄弟选择器的加号、通用兄弟选择器的波浪号，它们只表示元素之间的关系，本身不增加权重。
+
+需要纠正一个常见口误：这里说的百位、十位、个位是一种便于记忆的进位记法，并不代表真正的十进制算术，十个类选择器加起来不会自动变成一个 ID 选择器的权重。现代规范通常用三元组表示专用性，分别统计 ID 数量、类与属性与伪类数量、元素与伪元素数量，比较时按位比较。用千位百位十位个位来讲解只是为了方便心算和面试表达。
+
+还要注意一些容易混淆的归类。属性选择器如 [type="text"] 记在十位，和类选择器同级。伪类如 :hover、:focus、:first-child 记在十位。伪元素如 ::before、::after 记在个位，和元素选择器同级。内联样式写在 style 属性里，优先级最高，记在千位。
+
+## 五、权重计算实例：从简单选择器到复合选择器
+
+光看规则容易记混，下面用几个常见选择器做演算，把每一位拆开算清楚。
+
+第一个例子，单个元素选择器 h1。没有内联，没有 ID，没有类与伪类，个位有 1 个元素，所以权重是 0、0、0、1，按千位百位十位个位读作 0001，简写成 1。
+
+第二个例子，单个 ID 选择器 #app。百位有 1 个 ID，其余为 0，权重是 0100，也就是 100。
+
+第三个例子，组合选择器 div p::after。div 是个位 1，p 是个位 1，::after 是伪元素也记个位 1，加在一起个位是 3，所以权重是 0003。注意空格组合符本身不记分。
+
+第四个例子，属性选择器 li a[href]。li 个位 1，a 个位 1，[href] 是属性选择器记十位 1，权重是 1 加 1 加 10 等于 12，写作 0012。
+
+第五个例子，复合类选择器 .test li a.x。.test 记十位 1，li 记个位 1，a 记个位 1，.x 记十位 1，合计 10 加 1 加 1 加 10 等于 22，写作 0022。
+
+下面这段完整页面可以直观看出权重高低的胜负：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>权重记分法演练</title>
+  <style>
+    p {
+      color: red;
+    }
+
+    .content p {
+      color: blue;
+    }
+
+    .content p.note {
+      color: green;
+    }
+
+    #intro {
+      color: orange;
+    }
+
+    #intro.note {
+      color: purple;
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <p id="intro" class="note">权重比较练习</p>
+  </div>
+</body>
+</html>
+```
+
+演算一下各条规则的权重。p 是 0001。.content p 是 0011。.content p.note 是 0021。 #intro 是 0100。 #intro.note 是 0110。最高的是 #intro.note 的 0110，所以文字最终是 purple。如果把最后一条删掉，#intro 的 0100 就会胜过其他规则，变成 orange。可以看到一个类选择器加在 ID 选择器上，权重会比单独的 ID 更高，因为百位相同，比较十位。
+
+再来看一个容易被忽略的例子，内联样式与 ID 选择器的对决：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>内联样式压过 ID 选择器</title>
+  <style>
+    #hero {
+      color: yellow;
+    }
+
+    div#hero {
+      color: gray;
+    }
+
+    #hero.title {
+      color: orange;
+    }
+  </style>
+</head>
+<body>
+  <div id="hero" class="title" style="color: green">内联样式示例</div>
+</body>
+</html>
+```
+
+这里 #hero 权重 0100，div#hero 权重 0101，#hero.title 权重 0110，但内联 style 记在千位，权重 1000，远远高于它们，所以最终文字是绿色。如果把内联样式删掉，就轮到 #hero.title 以 0110 胜出，显示橙色；再删掉它，div#hero 以 0101 胜出显示灰色；最后只剩 #hero 显示黄色。
+
+还有一个细节需要说明：权重并不是「谁写得多谁赢」。比如一个由三个类选择器组成的选择器权重是 0030，另一个只有一个 ID 的选择器权重是 0100，前者仍然输给后者，因为百位先比较。只有同一份声明的权重相同时才轮到源码次序，不要把选择器长度和权重混为一谈。
+
+## 六、权重相同与源码次序：被划掉的声明去哪了
+
+当重要性相同、权重也完全相同时，胜负由源码次序决定，写在后面的规则覆盖前面的规则。这正是「层叠」两个字的直接体现，像叠纸一样一层盖一层，后面的盖住前面的。
+
+经典例子是两条完全相同的选择器：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>权重相同看源码次序</title>
+  <style>
+    p {
+      color: red;
+    }
+
+    p {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <p>后写的蓝色生效</p>
+</body>
+</html>
+```
+
+两条 p 规则权重都是 0001，都没有 !important，最终蓝色生效，因为蓝色规则写在后面。如果调换两条规则的顺序，让 blue 在前 red 在后，最终就是红色。
+
+这里有一个经常被误解的真相：多条规则同时命中元素时，并不是败者规则被忽略了。实际上多个匹配的规则都会参与到元素样式的计算过程中，只是最终层叠裁决时，败者的声明被胜者盖住。开发者工具里那条带删除线的 color: red，正是被层叠掉的记录，它标记的是「这条声明输掉了本次竞争」，而不是「浏览器根本没看它」。
+
+理解这个真相有什么用？一是能正确解释为什么改变规则顺序就会改变样式，因为层叠顺序变了；二是能理解为什么继承和层叠不是互斥的，所有命中的声明都参与了计算，最后只有胜出值成为该属性的声明结果；三是调试时看到删除线不用慌，它只是告诉你输给了哪条规则，悬停可以看到具体是被谁的权重、重要性或顺序压过。
+
+源码次序在涉及 @import 引入的样式时也要注意。通过 @import 引入的样式表，在源码顺序里按照 @import 语句出现的位置参与排序，而不是简单按引入了多少行来算。多个样式表通过 link 引入时，后面的 link 中的规则顺序更靠后。因此引入外部样式表时，重置样式通常放在前面，业务样式放在后面，这样业务样式才能覆盖重置。
+
+对于同等权限的选择器，业务代码也可以利用源码次序做渐进覆盖，比如先写基础按钮样式，再写 .btn-danger 变体样式，变体放在后面自然覆盖基础样式。但要避免依赖文件加载顺序来碰运气，大型项目里最好通过明确的类名或层叠层来控制顺序，免得打包合并后顺序变化导致样式错乱。
+
+## 七、继承：四个关键字 inherit、initial、unset、revert
+
+处理完层叠冲突，如果一个属性根本没有任何声明值，就进入继承阶段。继承是 CSS 为某些属性提供的自然传递机制，CSS 还专门提供了四个关键字，用于显式控制属性的继承行为。
+
+第一个关键字是 inherit。它的含义是显式继承父元素的计算值。任何属性都可以写 inherit，即使是默认不可继承的属性，比如给子元素写 border: inherit，它就会从父元素那里拿到相同的边框值；给 span 写 margin: inherit，它会拿到父元素的 margin 值。这是强制继承的开关。
+
+第二个关键字是 initial。它的含义是把属性设置为 CSS 规范中定义的初始值。这里需要澄清一个常见误解：initial 不是取浏览器默认样式表给这个元素的值。比如给 div 写 display: initial，最终 display 会变成 inline，因为 display 属性的规范初始值是 inline，而不是浏览器默认样式给 div 的 block。再比如给 p 写 margin: initial，结果是 0，因为 margin 的初始值是 0，而不是浏览器默认样式给 p 的上下 1em。面试时这一点容易答错，要特别留意。
+
+第三个关键字是 unset。它是一个条件开关：如果该属性默认是可继承属性，unset 的表现等同于 inherit，从父元素拿值；如果该属性默认不可继承，unset 的表现等同于 initial，回到规范初始值。可以把它记成「自然值」：让属性恢复到没有作者声明时的默认行为。
+
+第四个关键字是 revert。它的含义是回退，把属性值回退到浏览器默认样式或者用户样式层面。在作者样式里写 revert，会撤销当前作者来源的声明影响，回到用户代理样式或者用户自定义样式。课堂上提到这个关键字用得比较少，了解即可，实际业务里主要使用 inherit 和 initial，unset 偶有用到。
+
+用一张表收束四个关键字的含义：
+
+| 关键字 | 含义 |
+| --- | --- |
+| inherit | 强制继承父元素的计算值 |
+| initial | 使用属性在规范中定义的初始值 |
+| unset | 可继承属性表现如 inherit，不可继承属性表现如 initial |
+| revert | 回退到浏览器默认样式或用户样式的取值 |
+
+下面用代码观察这四个关键字的效果：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>四个继承关键字演示</title>
+  <style>
+    .parent {
+      color: #e5484d;
+      border: 2px solid #168bf5;
+      padding: 12px;
+    }
+
+    .child-inherit {
+      color: inherit;
+      border: inherit;
+    }
+
+    .child-initial {
+      color: initial;
+      display: initial;
+    }
+
+    .child-unset-color {
+      color: unset;
+    }
+
+    .child-unset-display {
+      display: unset;
+    }
+
+    .child-revert {
+      color: revert;
+    }
+  </style>
+</head>
+<body>
+  <div class="parent">
+    <p class="child-inherit">inherit 演示</p>
+    <p class="child-initial">initial 演示</p>
+    <p class="child-unset-color">unset 作用于可继承属性</p>
+    <p class="child-unset-display">unset 作用于不可继承属性</p>
+    <p class="child-revert">revert 演示</p>
+  </div>
+</body>
+</html>
+```
+
+第一个 p 写了 color: inherit 和 border: inherit。color 本来就是可继承属性，显式 inherit 后拿到父元素的 #e5484d；border 本来不可继承，但写了 inherit 后也会获得父元素的 2px 实线蓝色边框。
+
+第二个 p 写了 color: initial 和 display: initial。color 的初始值通常是黑色，所以它不继承父元素的红色，显示黑色；display 的初始值是 inline，所以这个 p 变成了行内元素，和前后 p 排在同一行附近，这可能出乎意料，但正好验证了 initial 用的是规范初始值。
+
+第三个 p 写了 color: unset。color 可继承，所以 unset 表现如 inherit，文字仍然跟随父元素的红色。第四个 p 写了 display: unset。display 不可继承，所以 unset 表现如 initial，p 的 display 变成 inline，这也是 unset 在不可继承属性上的效果。
+
+第五个 p 写了 color: revert。在作者样式里 revert 会回退到浏览器默认样式，color 会回到默认的黑色。如果浏览器默认样式给该元素设置了颜色，则采用那个值。
+
+这些关键字在业务里常用于组件隔离。比如一个组件内部不希望继承外部的文字颜色或字距，可以显式写 unset 或 initial 重置，避免外部样式意外渗透进来。要强制让某个不可继承属性跟随父元素，比如让子元素的边框与父元素一致，inherit 就非常实用。
+
+## 八、继承的就近原则与选中优先规则
+
+如果没有任何声明值，也没有显式关键字，可继承属性就会沿着祖先链向上寻找值。这时起作用的是就近原则：离当前元素最近的祖先元素如果有该属性的声明值，就继承最近祖先的值。
+
+用一个嵌套结构的例子来看：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>继承的就近原则</title>
+  <style>
+    #one {
+      color: red;
+    }
+
+    #two {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <div id="one">
+    <div id="two">
+      <p>这段文字继承谁的颜色</p>
     </div>
   </div>
-  <script>
-  $(document).ready(function () {
-      $('.tab-container .content:first').show()
-
-      $('#tabs li').click(function (e) {
-        var tabContent = $('.tab-container .content')
-        var index = $(this).index()
-
-        if ($(this).hasClass('active')) {
-          return
-        } else {
-          $('#tabs li').removeClass('active')
-          $(this).addClass('active')
-
-          tabContent.hide().eq(index).fadeIn()
-        }
-      })
-    })
-  </script>
 </body>
 </html>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
+外层 div#one 设了红色，内层 div#two 设了蓝色，p 自己没有写 color。p 最近的祖先是 #two，所以从 #two 继承到蓝色，外层的红色被更近的祖先覆盖。这就是继承的就近原则。
 
-```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
-}
+再考虑一个更微妙的场景：假如给 p 本身也写了一条规则，哪怕权重只有 1，结果会怎样？
 
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>选中优先于继承</title>
+  <style>
+    #one {
+      color: red;
+    }
 
-/* tabs */
-.nav-tabs {
-  position: relative;
-}
+    #two {
+      color: blue;
+    }
 
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
-}
-
-#tabs {
-  border-bottom: 1px solid #eee;
-}
-
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
-}
-
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
-}
-
-.tab-container .content {
-  display: none;
-}
-
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
-}
-
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.main .logo a {
-  font-size: 160px;
-  color: #333;
-}
-
-.helps {
-  margin-top: 40px;
-}
-
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
-
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.icon_lists li {
-  width: 100px;
-  margin-bottom: 10px;
-  margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
-  height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
-}
-
-.icon_lists .icon:hover {
-  font-size: 100px;
-}
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
-}
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
+    p {
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <div id="one">
+    <div id="two">
+      <p>被直接选中的段落</p>
+    </div>
+  </div>
+</body>
+</html>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/index.css`**
+最终文字是绿色。原因在于 p 自己命中了元素选择器规则，有了声明值，第一步收集到 green，第二步没有冲突，直接使用声明值，根本不会进入继承步骤。继承只在完全没有声明值时才会发生，所以一只权重为 1 的元素选择器也能战胜整条继承链上的高权重规则。
 
-```css
-* {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-body {
-    margin: 0;
-}
-.content {
-    width: 1226px;
-    height: 460px;
-    margin: 0 auto;
-    /* background-color:  #fca; */
-    position: relative;
-}
+这一点是面试里非常高频的追问。很多人背了「就近原则」后误以为继承也要比较权重，其实继承不参与权重比较。正确的表述是：选择器直接选中元素的声明永远优先于继承来的值；只有当没有任何声明选中该属性时，才轮到继承，此时在祖先链上按离元素的远近取最近的那个计算值。
 
-.bg {
-    width: 100%;
-}
-.bg>img {
-    width: 100%;
-}
+还需要注意继承值的来源限制。p 继承的是父元素最终计算后的 color，这个计算值可能是父元素自己声明的，也可能是父元素从更上层继承的。不管经过多少层传递，一旦某个祖先有声明，它就作为那个祖先的计算值往下传，直到遇到下一个有直接声明的后代。
 
-.left-list {
-    width: 234px;
-    height: 420px;
-    padding: 20px 0;
-    /* background: #fac; */
-    /* rgb red, green blue alpha（透明度） */
-    /* background-color: rgba(105,101,101,.6); */
-    background-color: #69656599;
-    position: absolute;
-    top: 0;
-    left: 0;
-}
+对于不可继承属性，即使祖先写了高权重规则，也不会传递下来。比如父元素写 font-weight 是不继承的？实际上 font-weight 是可继承的。可以用 margin 举例，父元素写 margin: 40px，子元素 p 的 margin 不会变成 40px，而是在没有任何声明时回到默认值，比如浏览器默认样式给 p 的上下 margin 或属性初始值 0。
 
-.list-item {
-    height: 42px;
-    line-height: 42px;
-    color: #fff;
-    padding-left: 30px;
-    font-size: 14px;
-}
-.icon {
-    float: right;
-    margin-right: 24px;
-}
-.list-item:hover {
-    background: #ff6700;
-    cursor: pointer;
-}
-.detail-content {
-    width: 992px;
-    height: 460px;
-    background-color: #fff;
-    position: absolute;
-    top: 0;
-    left: 234px;
-    color: #000;
-    border: 1px solid #000;
-    display: none;
-}
-.list-item:hover .detail-content {
-    display: block;
-}
-```
+## 九、可继承属性与不可继承属性清单
 
-## 技术图示
+要准确回答继承相关问题，需要知道哪些属性能继承。可以把常见属性分成两类。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+默认可继承的属性主要影响文本、字体和列表排版。常见的有 color、font-family、font-size、font-style、font-variant、font-weight、line-height、letter-spacing、word-spacing、text-align、text-indent、text-transform、white-space、direction、visibility、cursor、list-style 相关属性以及 quotes 等。这些属性的共同特点是它们描述文字的呈现，设计上希望祖先设定一次，后代文字自动延续。
 
-*exam2.jpg*
+默认不可继承的属性主要是盒模型和布局相关。常见的有 margin、padding、border、width、height、min-width、max-width、min-height、max-height、background、display、position、top、right、bottom、left、float、clear、overflow、z-index、opacity、transform、vertical-align 等。这些属性属于每个盒子自身，设计上要求独立计算，否则布局会失去控制。
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+有一类属性比较特殊，比如 text-decoration 在文本装饰传播上有其历史行为，但通常仍按不可继承属性对待；inherit 关键字可以显式强制继承任意属性。另外 CSS 变量的继承比较特别，自定义属性默认会继承，这一点在组件主题切换里常被利用。面试时如果被问到，说出常见的文本类属性可继承、盒模型类属性不可继承即可，不必穷举。
 
-*exam3.jpg*
+还可以从规范角度解释为什么这样设计。文本样式是环境性的，整篇文档应该有一致的字体和颜色基线，所以允许沿树向下传递。盒模型是局部性的，每个元素都要明确自己的尺寸和位置，如果父元素的 width 自动传给子元素，所有后代都会被撑成同宽，布局无法表达。正是这种差异，导致继承既有默认集合，也提供了 inherit 关键字用来按需覆盖默认行为。
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+## 十、层叠规则面试答题模板
 
-*mouse.jpg*
+面试题「请简述 CSS 的层叠规则」可以按下面的结构作答。
 
-## 相关资料
+开头先把层叠定位到属性计算流程中：每个元素都有所有 CSS 属性，属性值按确定声明值、解决层叠冲突、使用继承、使用默认值的顺序计算，层叠冲突是第二步，用来在多个冲突声明中选出胜者。
 
-- CSS单位总结.md
-- CSS层叠继承规则总结.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+主体讲三个比较因素：第一是重要性，!important 声明的优先级最高；第二是专用性也就是权重，ID 选择器记百位、类与属性与伪类记十位、元素与伪元素记个位，内联 style 记千位，通用选择器和组合符不记分；第三是源码次序，前两者都相同时，写在后面的规则胜出。层叠比较时按重要性、专用性、源码次序的顺序逐级比较。
+
+补充细节：!important 虽然优先级最高，但一般不建议滥用，常见于覆盖第三方组件库默认样式的无奈场景，滥用会破坏层叠秩序并难以调试。被覆盖的声明并不是没有生效，而是所有匹配的声明都参与了计算，最后胜出值覆盖败者，开发者工具里的删除线就是被层叠掉的标记。
+
+如果面试官继续问继承，可以接着说：没有声明值时会尝试继承，常见可继承的是文本类属性，布局和盒模型属性通常不可继承。CSS 提供 inherit、initial、unset、revert 四个关键字，分别对应继承父值、规范初始值、按是否可继承自动选择、回退到浏览器默认或用户样式。继承遵循就近原则，并且一旦某个选择器直接选中了元素，就使用声明值而不是继承值。
+
+如果追问权重相同的例子，可以举出两条 p 规则 color 分别为红蓝、后写的蓝生效，然后说明 DevTools 里红色被划掉。如果追问 !important 和权重谁能赢，可以答带 !important 的声明在重要性这一级就已经胜出，权重再高也只在双方重要性相同时才参与比较。
+
+## 常见坑
+
+- 把层叠顺序记反，以为先比权重再看 !important。正确的顺序是重要性优先，其次专用性，最后源码次序。
+- 认为 !important 可以随便使用，结果整个项目到处是 !important，后续样式无法正常覆盖。只在覆盖第三方样式等必要场景下使用，并说明原因。
+- 把 initial 理解成浏览器默认样式。initial 使用的是规范定义的初始值，例如 div 设置 display: initial 会变成 inline，而不是保持 block。
+- 把 unset 理解成统一继承。它对可继承属性表现像 inherit，对不可继承属性表现像 initial，是两种行为的自动切换。
+- 误以为继承也参与权重比较，认为祖先权重高就能压过子元素自己的低权重声明。只要子元素被直接选中，哪怕是元素选择器，也优先使用声明值，继承只在完全无声明时发生。
+- 权重计算时把组合符或通用选择器算进去。空格、大于号、加号、波浪号和星号都不增加权重。
+- 认为权重可以按十进制进位，十个类选择器等于一个 ID 选择器。权重按各级数量分别比较，不会发生进位。
+- 以为被删除线划掉的声明完全没有生效。所有匹配声明都参与了层叠过程，只是败者的值没有成为最终值。
+
+## 面试官会问什么
+
+**问：请简述 CSS 的层叠规则。**
+
+答：当多个声明作用于同一个属性时，按三个因素依次裁决。第一是重要性，带 !important 的声明胜出；第二是专用性也就是权重，内联样式相当于千位，ID 选择器相当于百位，类选择器、属性选择器、伪类相当于十位，元素选择器、伪元素相当于个位，通用选择器和组合符不记分，权重高者胜出；第三是源码次序，重要性相同且权重相同时，写在后面的规则胜出。层叠冲突属于 CSS 属性计算过程的第二步。
+
+**问：!important 有什么作用？应该怎么用？**
+
+答：!important 写在声明值后面，用来提高该声明的重要性，使其在层叠比较中压过普通声明，即使对方的选择器权重更高也不影响。但一般应尽量避免使用，因为它会破坏正常的层叠顺序，后续想覆盖就得继续叠加 !important，调试也更困难。常见合理场景是覆盖第三方组件库的默认样式，或者临时紧急修复，使用时最好注明原因。
+
+**问：CSS 权重怎么计算？举几个例子。**
+
+答：可以用千位、百位、十位、个位来记：内联 style 记千位，ID 记百位，类、属性选择器、伪类记十位，元素和伪元素记个位，通用选择器和组合符不记分。举例来说，h1 权重是 1，#app 是 100，div p::after 是 3，li a[href] 是 12，.test li a.x 是 22。比较时按位从高到低比，权重相同再看源码次序。
+
+**问：继承的四个关键字分别是什么意思？**
+
+答：inherit 显式继承父元素的计算值，对任何属性都生效；initial 把属性设为规范定义的初始值，注意不是浏览器默认样式表给该元素的值；unset 在可继承属性上表现如 inherit，在不可继承属性上表现如 initial；revert 回退到浏览器默认样式或用户样式层面的取值。日常用得最多的是 inherit 和 initial。
+
+**问：继承的就近原则怎么理解？如果子元素自己写了低权重选择器会怎样？**
+
+答：就近原则是指没有声明值时，元素沿祖先链向上找到离自己最近的有声明值的祖先，继承那个祖先的计算值。但如果元素自己被任何选择器选中并声明了该属性，哪怕只是权重为 1 的元素选择器，也会直接使用这个声明值，不会进入继承步骤。也就是说，直接选中优先于继承，只有完全没有任何声明时才比较继承链的远近。
+
+**问：权重相同时由什么决定？被覆盖的声明还有效吗？**
+
+答：权重相同时看源码次序，后写的规则覆盖先写的规则，因为层叠像一层层覆盖上去。被覆盖的声明并不是完全没参与计算，所有命中元素的声明都会参与元素样式的计算，最终层叠裁决出唯一胜出值；开发者工具里被划掉的声明只是表示它在层叠竞争中失败，便于排查冲突来源。
+
+## 总结
+
+CSS 层叠与继承的核心可以浓缩成一条流程：有声明看层叠，无声明看继承。层叠按重要性、专用性、源码次序三级比较，!important 优先但慎用，权重用千位百位十位个位记分，注意通用选择器和组合符不记分，权重相同由源码先后决定，被覆盖的声明只是落败而非消失。
+
+继承用于完全没有声明值的情况，默认可继承的是文本与字体相关属性，盒模型与布局属性通常不可继承。四个关键字各自负责不同语义：inherit 强制取父值，initial 取规范初始值，unset 按属性是否可继承自动选择，revert 回退到用户代理或用户样式层面。继承遵循就近原则，但一旦元素被任意选择器直接选中，声明值优先，继承不再参与。
+
+答题时把层叠与继承放回属性计算四步流程中，再说清三把尺子、四个关键字和选中优先原则，配合可运行的代码和 DevTools 里的删除线现象，就能把这道面试题讲得有结构也有细节。
 
 ---
 
-⬅️ 上一篇：[CSS属性计算过程](/2026/12/05/duiyi/1673-interview-m02-007/) ｜ 下一篇：[import指令](/2026/12/05/duiyi/1675-interview-m02-009/) ➡️ ｜ 返回模块 ｜ 所属合集
+⬅️ 上一篇：[CSS 属性计算过程：从声明值到默认值的四个步骤](/2026/12/05/duiyi/1673-interview-m02-007/) ｜ 下一篇：[@import 指令与 link 的区别：CSS 引入方式的四个考点](/2026/12/05/duiyi/1675-interview-m02-009/) ➡️ ｜ 返回模块 ｜ 所属合集

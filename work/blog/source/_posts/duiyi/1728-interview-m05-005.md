@@ -1,972 +1,549 @@
 ---
 disableNunjucks: true
-title: "WebSQL"
+title: "WebSQL：openDatabase、事务与 SQL 增删改查全流程"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "05 浏览器"]
 ---
 
-# WebSQL
-> **合集**：笔面试专题 ｜ **模块**：05 浏览器 ｜ **阅读**：约 29 分钟 ｜ **篇目**：1728 / 2037
+# WebSQL：openDatabase、事务与 SQL 增删改查全流程
 
-**导语**：浏览器离线存储之一——WebSQL。**先泼冷水：它已不是 HTML5 规范的一部分，是独立规范，且已基本废弃、不再维护**。本篇只为了解：**三大核心方法（openDatabase / transaction / executeSql）+ 一套 SQL 增删改查**。学过任何关系型数据库的话，本篇可以放松听。
+> **合集**：笔面试专题 ｜ **模块**：05 浏览器 ｜ **阅读**：约 26 分钟
 
-## 本篇路线
+浏览器的离线存储里有一项叫 WebSQL，它让前端可以用 SQL 语句直接操作浏览器内置的数据库。这个技术如今已经基本废弃，但面试聊起浏览器存储方案时偶尔会被提到，而且它的事务、建表、增删改查这一套流程，对理解数据库操作很有帮助。本文从它的定位讲起，把三个核心方法和一套完整 CRUD 示例走一遍，最后说明它为什么被时代淘汰。
 
-- **地位**：浏览器离线存储常见五种——Cookie、Web Storage、**WebSQL、IndexedDB**、File System；**WebSQL 已被踢出 HTML5 规范、独立成规范、基本废弃**——讲它只为"别人提时你别没听过"
-- **最大特点**：**用 SQL 操作浏览器里的数据库**——数据库分关系型/非关系型，关系型用的就是 SQL；**学过 MySQL 等任何关系型数据库 → 零难度**；Safari/Chrome/Opera 支持；控制台 → Application → Storage → WebSQL 可查看
-- **三个核心方法**：
-  1. **openDatabase(数据库名, 版本号, 描述, 大小, 创建后回调)**——**数据库不存在会自动新建**（和 MongoDB 一个脾气）；示例：`openDatabase('mydb', '1.0', 'test db', 2*1024*1024)` 约 2M
-  2. **transaction(回调)**：创建**事务**；**事务 = 操作数据的一连串动作构成整体，要么全部成功、要么全部失败，失败回滚到最初状态**（转账例子：我扣 100 你加 100，第二步断电 → 回滚，不能我少了你没多）
-  3. **executeSql(SQL 语句)**：执行具体 SQL
-- **事务对象 tx**：db.transaction 的回调**自动传入 tx（SQLTransaction 对象，类似事件对象）**——后续所有操作都基于它
-- **建表**：`tx.executeSql('create table if not exists stu (stu_id unique, stu_name)')`——**unique = 主键，唯一不重复**（学号唯一，姓名/年龄都可能重复）
-- **插入**：`executeSql('insert into stu (stu_id, stu_name) values (1, "xx")')`；**动态值**：`executeSql('insert into stu ... values (3, ?)', [stuName])`——**第二个参数是参数数组，? 占位**
-- **大坑：事务回滚连锁**——**前面语句失败（如重复插入已有主键），后面全部不执行**；实测：插 id=1、2 的老语句没注释，导致插 id=3 的李四失败——注释掉前面的再跑
-- **读取**：新开事务，**executeSql 完整四个参数：SQL 语句 + 参数数组 + 成功回调(tx, results) + 失败回调**——**results（SQLResultSet 对象）.rows 包含所有数据，rows.length 条数，rows.item(i) 取第 i 条**；展示用 innerHTML（后面都是花活）
-- **删除**：`delete from stu where stu_id = 1`；**修改**：`update stu set stu_name = '王羲之' where stu_id = 3`——**坑：字段名写错（name → stu_name）不报预期错误**
-- **废弃的两个原因（官方说法）**：①**采用 SQLite 的 SQL 方言作为标准不可接受**（与标准 SQL 有出入）②**它更像关系型数据库，而潮流是非关系型——IndexedDB 才是 W3C 强推的方案**（下篇讲）
-- 官方文档一上来就是警告：**not being maintained（不再维护）+ does not have cross browser support（无跨浏览器支持）**；MDN 文章也标注已废弃
+## 你将学到
 
-## 正文
+- WebSQL 在浏览器离线存储五兄弟中的位置，以及它的废弃状态。
+- 三个核心方法：`openDatabase`、`transaction`、`executeSql` 各自的职责。
+- `openDatabase` 的五个参数分别代表什么，为什么不存在会自动新建。
+- 事务的概念，以及转账例子为什么必须用事务。
+- `executeSql` 的四个参数和 `results.rows` 的读取方式。
+- 建表时 `unique` 的作用，插入时静态值与问号占位符两种写法。
+- 为什么前一条语句失败会导致后面所有语句都不执行。
+- WebSQL 被 W3C 废弃的两个官方理由。
 
-### 一、定位：了解即可
+## 一、定位：浏览器离线存储里的 WebSQL
 
-浏览器离线存储五兄弟里，WebSQL 已经**退出 HTML5 规范、独立成规范、基本废弃**。为什么还讲？——**别人说这个词的时候，你不至于一脸茫然**。它的最大特点：**用 SQL 操作浏览器内的数据库**。学过 MySQL/SQL Server？那本篇你闭着眼都能懂。
+浏览器离线存储常见的有五种：Cookie、Web Storage（localStorage 与 sessionStorage）、WebSQL、IndexedDB、File System。前面两种在前面的内容里已经展开过，本篇的主角是排在第三位的 WebSQL。
 
-打开 DevTools → Application → Storage → WebSQL，就能看到浏览器里的库。
+要先给一个明确的结论：WebSQL 现在已经不是 HTML5 规范的一部分了，它被单独拆出来成为一个独立规范，而且处在不再维护的状态，基本可以认定为废弃技术。那为什么还要讲它？理由很简单，为了解。别人在讨论浏览器存储方案时提到 WebSQL，你至少知道它是什么、长什么样、为什么被淘汰，不至于完全没听过这个词。
 
-### 二、三大核心方法
+它最大的特点是用 SQL 来操作浏览器里的数据库。学过任何一款关系型数据库，比如 MySQL、SQL Server，看到它都会觉得眼熟。数据库大致分为关系型和非关系型，关系型用的查询语言就是 SQL，WebSQL 走的正是这条路。所以如果你接触过 SQL，本篇几乎没有理解门槛；就算没学过数据库，这里用到的也只是最基础的建表、插入、查询、更新、删除五条语句，跟着走一遍就能看懂。
+
+## 二、开发工具里查看 WebSQL 数据库
+
+在动手写代码之前，先认识一下它在哪里能看到。打开 Chrome，按 F12 进入开发者工具，切到 Application 面板，左边栏找到 Storage 这一项。
+
+展开 Storage 之后，能看到几个分类：Local Storage 对应 localStorage，Session Storage 对应 sessionStorage，IndexedDB 是后续会讲到的另一个数据库方案，WebSQL 就是我们本篇讲的这一项。刚打开一个空白页面时，WebSQL 点开是空的，因为还没有任何代码创建过数据库。
+
+实际项目里创建过数据库后，这里会列出数据库名，展开还能看到里面有哪些表、表里有哪些数据，甚至可以手动删除某个数据库。调试时如果发现插入的数据没生效，第一步就该来这里确认数据库和表到底有没有建出来、记录条数对不对。
+
+需要注意的是，WebSQL 只在实现了它的浏览器里才会出现在这个面板中，比如 Chrome、Safari、Opera 都有，而 Firefox 从来没有支持过这个规范。
+
+## 三、三个核心方法：openDatabase、transaction、executeSql
+
+WebSQL 的整套 API 围绕三个方法展开，记住这三个就抓住了主干。
+
+第一个是 `openDatabase`。从字面就能理解，打开一个数据库。如果传入的数据库不存在，它会顺手把数据库创建出来，这个行为和现在很多数据库一致，比如 MongoDB 里打开一个不存在的库也会自动新建。
+
+第二个是 `transaction`。翻译成中文是事务，作用是在数据库实例上创建一个事务对象。后面所有针对数据库的操作，都要放进事务的回调里，由回调自动传入一个 `SQLTransaction` 对象来完成。
+
+第三个是 `executeSql`。字面意思是执行 SQL，它挂在事务对象上，接收一条具体的 SQL 语句并执行。建表、插入、查询、更新、删除，全部通过它发出。
+
+三者的调用关系可以先用一段最小代码感受一下：
 
 ```js
-// ① 打开（不存在则新建），返回 db 实例
+// 第一步：打开数据库，不存在则自动创建
 const db = openDatabase('mydb', '1.0', 'test db', 2 * 1024 * 1024);
 
-// ② 创建事务，回调自动传入 tx（SQLTransaction 对象）
-db.transaction(tx => {
-  // ③ 执行 SQL
-  tx.executeSql('create table if not exists stu (stu_id unique, stu_name)');
+// 第二步：开启一个事务，回调里自动拿到事务对象 tx
+db.transaction(function (tx) {
+  // 第三步：在事务里执行 SQL
+  tx.executeSql('create table if not exists stu (stu_id unique, stu_name text)');
 });
 ```
 
-**事务**必须理解：**一连串数据库操作构成整体，要么全成功、要么全失败回滚**。经典例子——转账：我扣 100、你加 100，第二步执行时断电了？没有事务的话我少了 100 你却没多；**有事务就回滚到最初状态**。
+这段结构在后面所有示例里都会重复出现。打开数据库得到 `db`，在 `db` 上调用 `transaction` 得到事务 `tx`，在 `tx` 上调用 `executeSql` 发 SQL。三者一层套一层，逻辑非常直白。
 
-### 三、增删改查全流程
+## 四、数据库打开：参数含义与自动建库
 
-**建表**：`stu_id unique`——unique 即主键，**学生学号唯一，姓名年龄都可能重复**。
-
-**插入与动态值**：
+重点拆一下 `openDatabase` 的参数。它最常见的写法传四个或五个参数：
 
 ```js
-tx.executeSql('insert into stu (stu_id, stu_name) values (1, "张三")');
-tx.executeSql('insert into stu (stu_id, stu_name) values (?, ?)', [3, stuName]);
+const db = openDatabase(
+  'mydb',                  // 数据库名称
+  '1.0',                   // 版本号
+  'test db',               // 数据库描述
+  2 * 1024 * 1024          // 数据库大小，约 2MB
+);
 ```
 
-**大坑亲历**：表里已有 id=1、2 的记录，代码里建表+插 1+插 2+插 3 全保留——**插 1、2 因主键冲突失败，事务回滚，插 3 的也跟着不执行**。解法：把已执行过的旧语句注释掉，只插新的。
+第一个参数是数据库名称，比如这里的 `mydb`，今后在开发者工具里看到的就是这个名字。第二个参数是版本号，写字符串形式的 `1.0`。第三个参数是描述信息，随便写一句介绍即可，调试时方便辨认。第四个参数是数据库大小，示例里用 `2 * 1024 * 1024`，表示大约两兆字节的配额。
 
-**读取**（executeSql 的完整形态）：
+第五个参数可以传一个回调，在数据库创建完成后执行。它通常用于在数据库刚建好的那一刻做初始化，比如建表。
+
+如果名字对应的数据库不存在，这个方法会直接新建一个，所以第一次运行代码之后，开发者工具的 WebSQL 列表里就会出现 `mydb`。方法会返回数据库实例，后续调用都基于这个实例展开。刷新页面时如果代码里又执行了一遍 `openDatabase`，它会打开已有的数据库，不会把数据清掉。
+
+值得一提的是，早期在 Chrome 里打开新数据库时列表可能不会立刻出现小箭头，刷新一下页面才能看到内部结构；如果开发过程中想彻底重来，可以在开发者工具的 WebSQL 一栏里右键清除，或者点击清除网站数据，把这一项勾上之后重新运行。
+
+## 五、事务：一连串操作要么全成要么全败
+
+`openDatabase` 返回实例之后，接下来就要调用它的 `transaction` 方法。这个方法接收一个回调函数，回调执行时会自动传入一个 `SQLTransaction` 对象，也就是前面代码里的 `tx`。
+
+事务是什么？一句话解释：操作数据的一连串动作构成一个整体，要么全部成功，要么全部失败。假设需要执行五步操作，这五步只要有任何一步失败，前面已经成功的步骤也要撤销，回到最开始的状态，不能出现做了一半的局面。
+
+这个对象和事件对象有点类似，都是自动传入回调的。在它身上调用 `executeSql` 就能执行 SQL，事务内部的后续操作全部基于这个对象。打印一下 `tx` 会看到它是一个 `SQLTransaction` 类型的对象。
+
+为什么要有事务？这里先给一个概念，下一节用转账例子把它讲透。事务的价值不在于让操作更快，而在于保证数据不会停留在「一半对一半错」的中间状态。
+
+## 六、转账例子：为什么需要事务
+
+设想一个最简单的场景：我给你转账一百块钱。这个动作拆开看，其实就是两步数据库操作。第一步，从我的账户里减去一百；第二步，往你的账户里加上一百。
+
+正常情况下两步都成功，我的余额少了一百，你的余额多了一百，转账完成。现在考虑异常情况：第一步扣款成功之后，系统突然断电，或者机器故障，导致第二步加钱没有执行。
+
+如果没有事务保护，最终落库的结果就是我的账户少了一百，而你的账户并没有多出一百，钱凭空消失了。这在金融场景里是绝对不能接受的。
+
+有了事务，结果就完全不同。事务会保证这一连串操作要么同时成功，要么同时失败。第一步成功、第二步失败时，系统会触发回滚，把第一步已经生效的修改撤销，我的账户恢复到扣款之前的状态。这样数据始终是自洽的。
+
+学过 MySQL 或者 SQL Server 的人对事务应该很熟悉。在 WebSQL 里，事务就是通过 `db.transaction` 显式开启的，回调里的所有 SQL 语句共享同一个事务边界。
+
+## 七、executeSql 的完整四个参数
+
+前面两次调用 `executeSql` 都只传了一个 SQL 字符串，实际上它的完整签名有四个参数。按顺序分别是：
+
+1. SQL 语句字符串，第一条必传。
+2. 参数数组，用于替换语句里的问号占位符，没有参数时传空数组。
+3. 执行成功后的回调，接收事务对象和结果集对象两个参数。
+4. 执行失败后的回调，接收事务对象和错误对象两个参数。
+
+最小的建表调用只传第一个参数就够了；插入动态值时会用到第二个参数；查询时通常需要第三个参数来读取结果，也可以同时传第四个参数用于处理错误。
 
 ```js
-db.transaction(tx => {
-  tx.executeSql('select * from stu', [], (tx, results) => {
-    console.log(results.rows.length);        // 条数
-    for (let i = 0; i < results.rows.length; i++) {
-      console.log(results.rows.item(i).stu_name);
+db.transaction(function (tx) {
+  tx.executeSql(
+    'select * from stu where stu_name = ?',
+    ['张三'],
+    function (tx, results) {
+      console.log('查询成功，共 ' + results.rows.length + ' 条');
+    },
+    function (tx, error) {
+      console.log('查询失败：' + error.message);
     }
-  }, err => { /* 失败回调 */ });
+  );
 });
 ```
 
-**results.rows 是所有查询结果**，item(i) 取第 i 条——后面渲染页面都是花活，核心就这一行。
+这里四个参数都用上了：SQL 语句里用问号做占位，第二个参数传入具体值，第三个参数拿到结果，第四个参数在出错时打印错误。把四个位置记牢，后面所有操作的写法都是从这四个参数排列组合出来的。
 
-**删除 / 修改**：
+## 八、建表：create table if not exists 与 unique
+
+数据库打开之后，第一件正事是建表。关系型数据库里的数据存在二维表中，WebSQL 也是一样。建表的 SQL 写法：
+
+```text
+create table if not exists stu (stu_id unique, stu_name text)
+```
+
+逐段读一遍。`create table` 是创建表；`if not exists` 表示如果这张表不存在才创建，避免重复运行时因为表已经存在而报错，这是很实用的一句防御；`stu` 是表名，接下来括号里是字段定义。
+
+这里定义了两个字段：`stu_id` 表示学号，后面跟了关键字 `unique`；`stu_name` 表示姓名，类型是文本。`unique` 的含义是唯一约束，这个字段在表里不允许重复，扮演主键的角色。
+
+为什么学号要加唯一约束，姓名却不加？想一下班级里的学生就知道：学号一定是唯一的，每个学生一个号，不可能重复；姓名却可能有重名，班级里出现两个同名的人完全正常。再比如年龄这个字段，重复概率更高，也不适合做唯一约束。所以一张学生表里只需要把学号设为唯一即可，其他字段不需要。
+
+在事务回调里写建表的代码很简单：
 
 ```js
-tx.executeSql('delete from stu where stu_id = 1');
-tx.executeSql("update stu set stu_name = '王羲之' where stu_id = 3");
+db.transaction(function (tx) {
+  tx.executeSql('create table if not exists stu (stu_id unique, stu_name text)');
+});
 ```
 
-（改的时候字段名写错成 name，怎么都不生效——**表里是 stu_name**。）
+执行保存之后，开发者工具的 WebSQL 里就能看到 `stu` 这张表了。刚建好的表是空的，没有任何数据。
 
-### 四、为什么被废弃
+## 九、插入数据：静态 SQL 与问号占位符
 
-官方给了两个理由：①**SQLite 的 SQL 方言不足以作为标准**（与标准 SQL 有出入）；②**它本质是关系型数据库，而业界潮流是非关系型——IndexedDB 才是 W3C 强推的方案**（后续篇章讲）。官方文档开头就是警告：**已停止维护、无跨浏览器支持**。所以：**知道有这东西、知道三大方法、知道事务概念——足够了**。
+表建好之后开始插入数据。静态插入就是把值直接写进 SQL 字符串：
 
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-，啊本篇的话，就来看一下浏览器离线存储里面的一个叫做 Web SQL 的东西。 在前文的话，说过，浏览器离线存储的话，常见的有 Cookie、有 Web Storage ，然后有这个 Web SQL 、 Indexed DB、 File System。 那么前面两个就 Cookie 和 Web Storage 的话，Cookie 的话后面在网络部分，袁会讲。 Weibo Storage 的话，后面网络部分袁也会说。
-但 Weibo Storage 的话，之前其实是学习过的？ ，那我这边的话就不再花时间了。 那这边的话就直接来看这个 Weibo SQL但本篇的话，你听本篇的话，其实可以完全的放松。 为什么？
-因为现在的话，这个 Weibo SQL 它已经就基本上慢慢被废弃掉了。 你看我这边第一句话，Weibo SQL 数据库。 它现在已经不是什么？ 已经不是，HTML五规范的一部分了，它是一个独立的规范，它被抛出来了，但是现在的话也基本上就没有维护了，已经没有维护了，所以说就基本上已经被废弃掉了。
-那既然被废弃掉了，那这边为什么还要讲？ ，这边的话其实就是让做一个简单的这个了解，不至于别人一说这个东西你听都没听过，那这个也有点说不过去。 所以你看本篇的话，你看我这个教案也很短，看到没有？ ，就简单的过一下，就是使用这个 Web SQL，如何进行一个这个数据的这个操作啊那这边下面分析，Web SQL 数据库已经不是 H 五规范的一部分，它是一个独立的规范，就已经被抛出来了，现在已经被慢慢废弃掉了。
-它最大的特点是什么？ 它最大的特点是使用这个 Circle。 使用 Circle 来操作这个浏览器里面的这个一个数据库。 你如果之前你学过，就是关系型数据库的这个，就任何关系型数据库，你对这个东西都不陌生。
-知道的数据库分为什么？ 分为关系型和非关系型。 那么操作这个关系型数据库的话，用的就是什么？ 用的是不是就是这个 Circle 语言？
-所以你如果就是学过任何一款关系型数据库。 那么这个 Web SQL 对于你来讲的话，没有任何的这个难度，直接就上手了。 但有的话，可能就是压根就还没有学习过这个任何的这个数据库，那也没关系。 那这边，简单来看一下然后现在最新版的像 Safari 、 Chrome 、这个 Opera ，这些浏览器的话都已经支持这个 Web SQL，看到没有？
-在哪里可以看到？ 在这个地方这边开了一个空白的页面，然后你这边的话点击这个检查，把这个控制台打开。 控制台打开这边是不是有这个一系列的这个选项卡？ 以前你用的多了，可能就是元素，看一下你的这个 HTML 元素，然后接下来的话这边控制台，看一下这个 JS 调一下错。
-那这边它有个什么？ 有一个应用。 如果你对应的是英语的话，那这边的话应该是叫做 application，啊 application然后接下来你点击一下。 点击了之后，然后接下来你看这个位置，这个位置是不是就是有一个存储？
-有一个存储，存储你看就包含了本地存储空间，这个就是什么？ 这个就是那个 local storage，然后会话存储空间，这就是 session storage然后接下来的话，这个 indexed DB ，这个后续篇章来说然后像本篇说的是什么？ 是这个 Web SQL？ 那它现在的话它是空的，你点过来。
-是不是什么都没有？ 这边有一个了解详情，什么都没有。 这个了解详情的话，你可以点击去看一下。 当然，这个的话需要那个，需要这个翻墙，需要搭梯子啊，这是这个在哪里找啊然后接下来接下来的话，在这个 Weibo SQL 里面有三个核心方法，哪三个核心方法？
-第一个的话叫做 open database。 你从这个单词你都知道它是什么意思？ Open是不是打开？ Database 数据库，也就是说打开数据库。
-那这个方法的话，其实不光光是打开数据库。 你如果比如说你打开的数据库没有，你想都想到它应该它是个方法？ 方法你肯定要传参？ 你要打开哪个数据库？
-然后你传的那个参，如果这个数据库没有，它会干嘛？
-它会新建，它会新建一个。 这个的话，就和现在很多现在流行的这个数据库，比如 MongoDB 这些都是一样的，像 MongoDB 里面也是，你要打开的这个数据库没有，它就会给你新建一个； 你要打开的一张表，没有，它也会给你新建一个。 ，好，第二个，第二个是什么？ 第二个的话是这个 try 这个 transaction transaction，翻译成中文是什么？
-翻译成中文是事务，事务。 ，然后可以就是让控制一个事务，以及基于这种情况执行提交或者回滚。 那么事务这个东西的话，对于学过这个 Circle 的来讲，啊是很熟悉的。 当然这边有的没有学过这个事务，那我简单介绍一下什么叫做事务。
-事务的话就是指的你在操作数据，然后一连这个一连串行为。 也就是操作数据的这个一连串动作构成一个整体，看到没有？ 比如说我要操作一连串数据，分为一二三四五五个步骤，五个步骤的话，然后要么全部成功，要么全部失败。 你不能说就是第一个成功了，然后第二个失败了，不能这样子。
-要么全部成功，要么全部失败。 全部成功，然后称之为这个事务，就成功了。 只要有一个失败，那它就回滚。 回滚到什么？
-回滚到最初没有执行的这个状态，那这个是很重要的，很重要的。 为什么？ 那我举个最简单的例子，比如我给你转钱？ 我给你转一百块钱。
-那正常的情况下的话，是不是就是转钱这个动作其实并不复杂？ 对，这个行为其实并不复杂，它就是什么？ 就是我的账户减去一百，你的账户是不是增加一百？ 那是不是就是我给你转了一百块钱？
-但你想象这么一个场景，比如我在给你转钱的时候。 ，我这边扣钱，先扣钱，扣了一百。
-然后接下来你在你的账户正要增加这个一百块钱的时候，那突然断电了，或者这个ATM机爆炸了？
-总之的话就是后面那个操作步骤就没有成功执行。 那么这个事怎么办？ 你想想，如果没有事务这个东西的话，那是不是最终形成的结果就是我的账户少了一百块钱，但是你的账户又没有增加？ ，所以说有了这个事务，有了这个事务，它就会保证这个一连串的这个动作，要么同时成功，要么同时失败。
-那像刚才的话，第一步成功了，但是第二步没有成功？ 它就会干嘛？ 它就会执行一个叫做回滚的东西，回滚就是回滚到，我给你就是我的账户扣钱之前的这个状态，看到没有？ ，这就是事务，简单介绍一下。
-当学过这个MySQL，或者其他这个MySQL Server啊这些。 就是你只要学过这个 circle 这个语言？ 你只要学过这个 circle，对这个事物应该是比较熟悉的。 但这里面的话，就是后面的这个事物的话，更多的就是创建一个事物对象，在事物对象里面进行一个操作啊。
-一会儿来看，一会儿来看了你就知道了那下一个下一个的话是这个 execute SQL，这个的话就是填入具体的这个 circle 语句了，就是执行。 这个具体的 Circle 语句来进行一个查询啊这是关于这个 Web SQL。
-## 首先一个简单的介绍完了之后，就来简单的来看一下它的这个使用啊
-放轻松，放轻松。 这本篇的话，你不用参照实操都可以，知道吧？ 你不用参照，你就看我操作，大致过一遍都行啊那这边下面分析。
-## 首先第一步，第一步的话是打开数据库，用的是 Open Database
-就这个方法，这个方法刚才上面是不是提到了的然后接下来这边，这边的话， open database，这边是不是传了几个参数？ 下面分析这边， my db 一点零，然后接下来 test db，然后加这边的话，这个应该是大小？ ，那接下来这边的话，这里写的有啊五个参数，首先的话，这边第一个，第一个的话是数据库名称，那我的数据库名称是不是叫做 my db？ 那第二个，第二个的话是版本号，第三个，第三个的话是这个描述文件。
-就你对你的数据库一个描述，这个随便写然后接下来的话，这边第四个，第四个就是你的数据库的大小。 那我这边二乘以幺零二四乘以幺零二四，就差不多是两兆左右。
-然后最后的话是一个这个回调创建之后的回调那这边呢就把这句话，把这个代码把它拿过来我刚才打开的就是这个文件，打开的就是这个文件
-这个文件可以看到，现在是一个空白的。
-然后接下来的话，我在这边加入 script，好，把这句话放过来，放过来之后，然后接下来这边保存一下，保存一下之后，然后接下来来到这边，你看，是不是现在就有这么一个 my db 了？
-怎么还有一个 stu ？ ，我看一下，这边没对，这边没对，这边的话不应该有这个把这个删了。 删了，重新来。 这边的话，可以就是清除网站数据，把这些东西就都可以清除掉。
-你可以什么？ 你可以只只打勾这个 Web SQL，把它清除掉清除了，清除了，它怎么删不掉呢再来试一次现现在可以了，现在可以了 OK，好，现在可以了可以了之后，然后接下来的话，这边干嘛了？ 这边重新刷新。 你可以看到现在这边是不是没有小箭头的？
-没有小箭头然后接下来这边的话，刷新一下然后接下来这边是不是小箭头出现了？ 出现了之后，然后接下来这边来看一下，是不是有了？ ，你看现现在的话就没有那张表了。 那张表的话应该是我之前在备课的时候啊创建的现在的话是不是一个空的数据库就创建好了？
-好，然后接下来的话，这边继续。 这步很简单？ ，打开数据库，如果没有的话，那就是创建然后接下来的话，下一步，下一步的话，你就可以执行什么？ 执行 database 点 transaction。
-transaction 是什么？ transaction 是不是刚才说的就是控制一个事务？ 它这边呢其实就是创建一个事务，就是创建一个事务。 那事务里面装的就是什么？
-装的就是你一连串。 是不是这个数对数据库的操作？ 那这边下面分析，好，这边的话，open database 返回一个这个 db，就是你数据库的实例，然后在这个数据库的实例上面调用什么？ 调用 transaction，调用这个方法，这个方法接受一个什么？
-接受一个回调函数？ 接受一个回调函数，好，回调函数，然后接下来这里面的话会传入一个这个参数，好，那这样这边一步来啊那接下来的话，这边 DB DB 点什么？ Transaction？ 写对没有？
-Transaction ，少个 S？ ，Transaction 好，调这个方法这个方法接收一个什么？ 接收一个回调函数。 那在这个回调函数里面，你就可以定义你一系列的这个操作。
-那这边它接收一个参数，那这边的话就打印一下。 先不着急。 先打一下，看一下这玩意儿是啥然后在这边保存一下，保存了之后，然后过来搂一眼这边的话是不是就是一个 SQL transaction 对象？ 看到没有？
-可以看到这个这玩意儿是一个对象。 把这边复制一下。 这边的话，TX 是一个是一个这个 SQL transaction。 对象后面的所有操作都干嘛？
-都基于此对象？ 这个很好理解，这个就好比你以前你那个事件的话，是不是有个事件对象，是不是自动传入到那个事件处理函数？ 自动传入的，那这个也是一样，这个 SQL tries action 对象它是自动传入的。 那后期的话，就是在这个对象的基础上调它的各种方法。
-来做一个操作啊那接下来的话，这边首先做什么？
-## 首先的话，下面分析哈
-回到这边，这边的话，首先创建一个表，看到没有把这个我就直接拿过来了。 这边好，把这个折起来这个也很简单，TXT X刚才看了是不是这个SQL出来是X型对象？
-然后调它一个方法，这个方法叫做Execute SQL
-也非常很直观，叫做什么 execute 是不是执行，SQL 是不是执行这个 circle？ 那后面的话就完全就是 circle 了，看到没有？ 这个你一旦你学过这个 My Circle ，或者 Circle Server，只要你学过那个 circle 语言，那你后面这个东西你是完全看得懂的。 但如果从来没有接触过数据库的，那你看这个的话可能稍微有点吃力。
-那这边的话你看一下，其实 circle 也不难，也不难。 这边就是什么？ Create table。 ，create是不是创建table是创建一张表？
-因为关系型数据库，它这边里面是一张的这个二维表。
-然后if not exists就是创建一张表，如果这个表不存在，那这边，就是创建一个什么？
-创建一个stu，就创建一个学生表。 那学生表的话有什么？ 学生表的话有这个stu id，就是有这个学生的这个学号。
-然后还有什么？
-还有这个 stu name，stu name。 OK，那这个 stu id 后面有一个什么？ 有一个这个 unique，unique 代表什么？ 代表它是一个主键，它是一个主键，也就是说它是唯一的。
-你这个表里面不会有重复的？ 比如说你一个班级，班级里面有学生，那学生有什么东西是唯一的？ 有什么是唯一的？ 是不是他们的学号？
-他们的学号一定是唯一的。 你说他们的名字能唯一吗？ ，你一个班上有可能有重名的？ 那你如果后面有一些其他的字段，比如说学生的年龄，那他就更不可能是唯一的了？
-那这边就定义两个字段就可以了，一个学生的ID，一个学生的名字。 那学生I这个ID它是唯一的，所以这边的话把它定义成主键，unique。 OK，好，然后执行这一步之后，它就会创建一个表。 这边保存一下，保存一下之后，然后将这边。
-回到这里，你看这张表是不是就有了？ stu这张表，当然这张表的话现在是空的，没有任何的数据那接下来的话就要开始插入数据了。 那这边的话就是仍然是这个对象，然后仍然是什么？ 仍然是 execute sql，然后里面就填写什么？
-里面就填写你的这个 circle 语句。 这边呢就是 insert 插入到哪里？ ，insert into插入到哪里？ 插入到stu这张表里面然后接下来哪些字段？
-stu id，还有一个什么字段？ stu name？ 插入这两个字段。
-然后接下来的话，它的values，它的值是什么？
-它的值的话，学生的学号，比如从一号开始。
-然后接下来学生的姓名，比如说？
-你看，你即使你没有学过这个circle，那你这里的话应该也是看得懂的？ 它就是它这个表面意思，是不是就是表面意思？ insert into插入到这个stu里面？
-然后接下来这个value value是值，一插入到这个stu id，然后接下来是这个stu name？
-那这边再来插入一个，好，然后接下来这边的话二，然后接下来这边的话比如说张三。 张三，OK，好，那这样这边保存一下，保存了之后，然后叫这边过来搂一眼，是不是就有了？ 看一下是不是就有了？ STU ID 一二，然后叫这边姓名，张三，这是关于这个插入数据然后接下来它插入数据的话，也可以干嘛？
-也可以动态的值来这个插入，什么意思我这边直接把这个复制过来。 比如有些时候这边呢是变量，但这个变量的话，肯定就是用通过其他的方式拿到的？ 比如这边插入一个李四，李四，李四的话十九岁啊然后在这边复制一份儿，复制一份儿，然后接下来你这边再进行插入的时候，那你这边的话这个值，他没有年年龄？ 这个例子没有年龄然后看这边，这边这个学号是不是就是应该是三号？
-然后接下这个名字，名字的话就应该是啥？
-名字的话，这边的话你就打一个什么？ 打一个问号，打英文的问号，打一个问号然后接下这边跟上第二个参数，的这个 execute s q l，它第一个参数接收什么？ 接收一条 search 语句。 第二个参数接收什么？
-接收一个参数数组。 看到没有？ 那这边的话就可以把什么？ 把这个 stu name 是把这个变量传入进去。
-它这边呢就会插入这个李四你这边保存一下，保存一下，然后接着你这边的话，你过来看一下，你可以看到现在是不是没有插入？ 没有插入，为什么？ ，原因很简单，因为你这边的话，就这个表，这个表现在是不是已经有学号一和二的？ 那你这个保存了之后，它是不是重新会执行这两条数据？
-这两条这个代码？ 它重新执行这两行代码的话，你一和二是不是已经有了？ 说这里的话，它会失败。 这里它会失败。
-那失败的话，记不记得前面讲过这个事务？ 事务的话，只要失败，它就会干嘛？ 是不是就会回滚？ 就会回滚。
-所以第三条它也就不会执行。 所以这边应该做的什么？ 应该做的就是把这两条注释掉。 看到没有？
-把这两条把它注释掉！ 你不，因为你已经有这个ID为一和二的这个学生。 你如果再插入的话，它是会失败的！ 所以这边要把它注释掉。
-那只插入什么？ 只插入ID为三的，好保存。 保存之后，然后在这边看一下，是不是李四就插入了？ 李四就插入了！
-所以这边一定要注意哈这边给你写一下，因为是一个事务，否则不会成功，否则不会成功，因为这里是一个事务。 是一个事物，物是哪个物？ ，务实的务？ 因为这里是一个事物，前面失败了，会导致后面也不执行了，就后面也失败，后面也失败。
-所以你可以看到，刚才这两条没有注释的时候，是不是这边这个？
-## 最后一条的这个插入语句，它是失败了的？
-OK，好，这是关于插入然后接下来下面分析这个读取。 ，读取的话，你看这边是不是打开了一个这个新的事物那这边把这个写一下，来到的这个代码这儿那接下来这边的话就把这个就把这个事物把它注释掉，这个是插入数据，现在不需要再插入数据了。 这个是插入数据，插入数据好，然后接下来这边下面分析读取数据，读取数据好，读取数据的话，这边新开一个事务，这边 DB 点 transaction transaction 然后在这边接收一个回调函数。 回调函数里面接受一个参数，这个参数是 SQL transaction。
-OK，好，然后接下来这边你要读取，读取它仍然是干嘛？ 其实仍然是执行 SQL 语句，所以这边的话是一样的，就是执行这个 execute SQL。 看到没有？ 这个方法其实它接收什么？
-接收四个参数。 刚才最多是什么？ 最多是不是两个参数？ 第一个参数是什么？
-第一个参数是不是就是啊你的 SQL 语句？ 第二个参数是不是你要传的参？ 刚刚看到这个，这个参数传到这个问号，它还接收第三个和第四个。 第三个是什么？
-第三个是你执行完这个 circle 语句后的回调。 第四个的话是你失败的这个回调。 这边在这儿看一下，我在这儿记得有看到没有？ 它完整其实完整是四个参数。
-前面只用了第一次只用了一个，后面是不是用了两个？ 但其实后面还有两个参数。 ，一个是执行这个 circle 语句后的回调，另一个是什么？ 另一个是这个错误的回调，错误的回调。
-好了，这边直接来一遍，直接来看一下这里的话就执行 circle 语句，那这边呢就是 select 星号 from 这个 stu ，这个的话就是代表查询出所有的数据，查询出所有的数据查询出所有的数据之后，然后加第二个参数。 第二个参数传的参数没有，没有就写个空数组然后接下来这边的话，这个方形，这是成功后的回调，然后还有失败后的回调。 失败后的回调，你这边的话没有，因为知道它肯定是成功的那这边就写第三个。 第三个的话，它这边的话接收两个参数，又是这个啊 t x，然后接下来的话这边 results，OK那接下来这边。
-分别打印一下 txt 以及 results，好保存一下。 保存了之后，然后接下来过来 no year。 ，DB.点 transaction is not function，这边他说 is not function，大概率是这个单词写错了然后保存一下。 OK，好，然后第一个参数是不是就是还是你的那个 SQL transaction？
-空对象第二个，第二个的话是叫做 SQL result set，看到没有？ 它也是个对象，这个对象就包含了什么？ 包含了你执行那一条 circle 语句的一个结果。
-然后里面有一个什么？
-里面有一个这个 rows，看到没有？ rows 里面是不是就包含了你所有的数据？ ，那你这边的话就可以直接这边点 rows，保存一下。 ，这边是不是就拿到了？
-拿到这个数据了啊那这个明白了的话，那我这边写的这个代码你也就看得懂了。 在这里，你看这边的话，就是首先定义了一个变量n，n等于一个它的这个肉食，然后加这边还定一个i人家然后接下来这边的话就是单纯的写了一个这个p标签，然后里面记录什么？ 查询记录条数n，n的话是不是就是你这个resource？ 点肉食，答它的一个长度然后接下来的话，在 h term 里面新增了一个这个 div ，把这个写一下吧，写一下。
-看着代码多，其实一点都不难。 这边让我新增了一个 div ，status？ 刚才的话已经看到这个肉食，肉食是什么？ 肉食是不是这个对象？
-是不是这个对象？ 对，它有认识属性，看到没有？ 认识是三所以说在这边。 在这边， y 一个 y 一个 len 等于一个 results 点 those 点这个 lens ，其实这个要不要都无所谓？
-这个没有必要。 那这边不要这个变量，不要这个变量，要这个变量来干嘛呢这边呢就是 msg，然后等于一个，这边就直接用这个字符串模板，好，然后这边一个 p。 一个p，好，然后接着这边查询到的数据条数一共有然后，不是这个，然后接下来的话这边是不是应该是results点rows点认识，然后条然后接下来的话这边。 document点这个 query selector，然后这边的话是井号 status，是不是拿到上面那个 div，拿到那个 div，然后接下它的什么？
-它的 inner html 加等于一个 msg保存一下，保存一下，然后接下这边是不是就有了？
-然后把查询到的数据把它拿出来，那这边的话就是一个 for 循环
-for y 一个 i 等于零，i 小于，是不是应该是小于这个长度？ 但你这边的话就又要去获取一遍它的这个长度。 但这个时候就显示出拿一个变量来存的好处了？ 但这边的话代码又不复杂，那这边就再获取一次小于它的这个认识，然后加这边 i 加加。
-过来，好过来之后，然后接下来的话这边 m s g。 这边的话就是等于，我就把这个拿过来，这个有点长，把这个拿过来，这个也不难，看到没有？ 就是找到什么？ 是不是找到它这边 result 点 rows，然后接下来这边它的这个 item i i 的话是不是现是零？
-是不是就是第零项？ 第零项是不是就第一项？ 第一项，然后接下来 name，然后这个例子没有 age，把这个 age 删掉，然后叫这边的话是叫做什么？ 是 stu。
-lem然后加完了之后，完了之后，然后加这边干嘛？ 这边的话，设置一下，把这个 msg 给这个 div ，给这个 div，OK，保存，是不是出来了？ 这里就出来了。 其实核心就是什么？
-核心是不是就是通过 results 点 rows，是不是拿到你所有的这个查询到的这个数据？ ？ 其实就这个后面的话，都是一些花里胡哨的东西？ 只是为了让你的数据更好的展示而已。
-OK，这是关于这个读取数据然后接下来的话，下一个，下一个的话是删除数据。 那删除数据的话，这边就是也是执行circle，看到没有？ 这边就是 delete from stu，然后接下来用这个 where id 等于一。 但你如果没有学过这个 circle 的，你不要着急。
-后面有专门的那个 My Circle 的那个，你后面看了那个之后，你回头再来看这个，简单的很，简单的很，很简单。 ，这边的话就是执行，然后也可以干嘛？ 也可以这个动态的，那这边，来试一下。 这边的话，读就不要它读了，读就不要它读了。
-这边呢就删除一个，删除操作，这个动态的我也就不演示了，是一样的那这边就是这个，这儿应该是什么？ 这儿是不是应该是 s t u i d 等于一？ 那回头的话，也就是说哪里是不是这一条线节会被删除掉？ ，那这边保存一下，保存，保存了之后，然后接着这边是不是就删除了？
-就删除掉了啊然后最后是修改，修改的话也是同样是使用这个。 Circle，使用Circle这边的话就是update，更新什么？ 更新这个stu这个表，然后加这边设置这个名字，比如设置成王羲之。 Where，Where什么？
-就是你要设置哪条数据？ 设置ID为三的这个数据。 我相信你即使没有学过这个Circle，你看这个其实大大就多多少少还是能够看得懂？ 应该是能够看得懂的。
-好了，接下来这边来试一下更新操作这个动态的。 动态的仍然就是不演示了啊，把这个删除就注释掉这边呢更新。 OK，好，这边呢把只需要把这个把这个改成 ST UI D，它现在是什么？ 现在是李四？
-现在是李四然后在这边保存一下，保存了之后，然后， ST UI D，这边怎么没有？ 我看是不是哪里写错了？ ，这里的话应该是什么？ 是不 s t u name？
-因为它不存在 name 字段，它存在的是 s t u name 字段。 再来，这会儿应该就没问题了。 说王羲之？ 就修改成功了这个的话就是本篇，整个的一个内容。
-本来说简单讲一下，结果还是讲了半个多小时 然后接下来最后总结一下，总结一下，就目前的话，这个 Web SQL 它已经不再是 W3C 的这个推荐规范了。 这个我今天一上课我就说过了？ 因为官方的话它已经不再维护了。 什么原因？
-有两个原因。
-## 首先第一个就是这里面的这个 Circle 它采用的是什么？
-采用的是这个 SQLite，采用的是 SQLite 里面的 Circle。 它作为一个标准是不可接受的，就是 SQL Lite 里面的这个 circle 和的标准 circle ，可能有有一定的这个区别。 但这个的话，我本身我没有接触过，这个的话本身没有接触过。 但它既然它官方这么写了的话，那我这边的话猜测到就是这个 SQL Lite，它应该是和标准的这个 SQL 有一定的出入的，因为它写的是 SQL 方言的嘛第二个，第二个就是什么？
-第二个就是。 这个 Weibo SQL，它使用的是这个 Circle，它更像是一个什么？ 更像是一个关系型数据库。 看到没有？
-更像是一个关系型数据库。 那现在流行的是什么？ 现在流行的是非关系型数据库，就是像比如说 Index DB 这种。 这个的话，后续篇章来说。
-这个 Index DB，它的话就更像是一个什么？ 更像是一个 Low Circle 的数据库。 它也是目前 W 三 C 强推的数据库方案。 这个在刚才的话也看到了，在这里是不是 Indexed DB？
-有这个好，然后所以说这边对这个 Web SQ 这个 L 就不做过多的这个介绍了。 你如果就是有兴趣的话，我觉得你应该没有兴趣。 谁会对一个已经废弃的东西有兴趣？
-然后这边的话贴就是贴了两个这个链接，一个就是刚才开的这个
-就这个，这个段你看这边，首先就给你来一个 warning，看到没有？
-## 首先就给你来一个警告
-The Web SQL，然后这个 specification就是规范的意思，is not being maintained，已经没有被维护了。 这个 maintain 是维护的意思，and does not have这个 cross browser support，这个 support，也就是不再具有什么？ 就没有什么，跨浏览器支持，看到没有？ ，一来就给你一个警告！
-然后还有个链接，还有个链接是 CSS DN 上面的一篇文章啊
-我这边我也把它打开了，就这篇文章。 这篇文章的话，它就是对你的这个，就是对这个 Web SQL 啊做了一个详细的这个介绍。 但是它这边的话也给你写了，是不是已废弃？ 但它的介绍的话，其实主要是包含什么？
-主要是包含这个 Circle 啊这些的话，你看它这个内容这么多？ 它其实主要是 Circle 的语法。 ，你只要学过SQL，你这些东西你都不陌生的，知道吧？ ，都不陌生的。
-啊，这个就是关于这个Web SQL，就介绍这么多。 OK，好，本篇就先到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-browser-master/frontend-interview-browser-master/06. IndexedDB/IndexedDB课堂代码/db.js`**（共 251 行，截取前 250 行）
-
-```javascript
-
-/**
- * 
- * @param {*} dbName 数据库名称
- * @param {*} version 数据库的版本
- */
-function openDB(dbName, version = 1) {
-    return new Promise((resolve, reject) => {
-        // var db; // 存储数据库对象
-        // 打开数据库，如果没有就是创建操作
-        var request = indexedDB.open(dbName, version);
-
-        // 数据库打开或者创建成功的时候
-        request.onsuccess = function (event) {
-            db = event.target.result;
-            console.log("数据库打开成功");
-            resolve(db);
-        }
-
-        // 打开失败
-        request.onerror = function () {
-            console.log("数据库打开失败");
-        }
-
-        // 数据库发生更新的时候
-        // 1. 版本号更新  2. 添加或者删除了表（对象仓库）的时候
-        // 当我们第一次调用 open 方法时，会触发这个事件
-        // 我们在这里来初始化我们的表
-        request.onupgradeneeded = function (event) {
-            console.log("数据库版本更新");
-            db = event.target.result;
-            // 创建数据仓库（表）
-            var objectStore = db.createObjectStore("stu", {
-                keyPath: "stuId", // 这是主键
-                // autoIncrement: true // 实现自增
-            });
-            // 创建索引，有了索引之后，查询速度大大增快（类比新华字典）
-            objectStore.createIndex("stuId", "stuId", { unique: true });
-            objectStore.createIndex("stuName", "stuName", { unique: false });
-            objectStore.createIndex("stuAge", "stuAge", { unique: false });
-        }
-    })
-}
-
-/**
- * 关闭数据库
- * @param {object} db 数据库实例
- */
-function closeDB(db) {
-    db.close();
-    console.log("数据库已关闭");
-}
-
-/**
-* 删除数据库
-* @param {object} dbName 数据库名称
-*/
-function deleteDBAll(dbName) {
-    console.log(dbName);
-    let deleteRequest = window.indexedDB.deleteDatabase(dbName);
-    deleteRequest.onerror = function (event) {
-        console.log("删除失败");
-    };
-    deleteRequest.onsuccess = function (event) {
-        console.log("删除成功");
-    };
-}
-
-
-/**
- * 
- * @param {*} db 数据库实例
- * @param {*} storeName 数据仓库实例（表）
- * @param {*} data 要添加的数据
- */
-function addData(db, storeName, data) {
-    var request = db.transaction([storeName], "readwrite")
-        .objectStore(storeName)
-        .add(data);
-
-    request.onsuccess = function () {
-        console.log("数据写入成功");
-    }
-
-    request.onerror = function () {
-        console.log("数据写入失败")
-    }
-}
-
-/**
- * 通过主键来读取数据
- * @param {*} db 数据库实例对象
- * @param {*} storeName 数据仓库（表）实例对象
- * @param {*} key 主键
- */
-function getDataByKey(db, storeName, key) {
-    return new Promise((resolve, reject) => {
-        var request = db.transaction([storeName])
-            .objectStore(storeName)
-            .get(key);
-
-        request.onsuccess = function () {
-            resolve(request.result)
-        }
-
-        request.onerror = function () {
-            console.log("数据查询失败");
-        }
-    })
-}
-
-/**
- * 通过主键来读取数据
- * @param {*} db 数据库实例对象
- * @param {*} storeName 数据仓库（表）实例对象
- */
-function getAllData(db, storeName) {
-    return new Promise((resolve, reject) => {
-        var request = db.transaction([storeName])
-            .objectStore(storeName)
-            .getAll();
-
-        request.onsuccess = function () {
-            resolve(request.result)
-        }
-
-        request.onerror = function () {
-            console.log("数据查询失败");
-        }
-    })
-}
-
-/**
- * 通过游标（指针）来查询所有的数据
- * @param {*} db 
- * @param {*} storeName 
- */
-function cursorGetData(db, storeName) {
-    return new Promise((resolve, reject) => {
-        // var list = []; // 用于存放所有的数据
-        var request = db.transaction([storeName], "readwrite")
-            .objectStore(storeName)
-            // .openCursor(); // 创建一个指针（游标）
-
-        request.onsuccess = function (event) {
-            var cursor = event.target.result;
-            // 查看游标（指针）有没有返回一条数据
-            if (cursor) {
-                list.push(cursor.value);
-                // cursor.continue(); // 移动到下一条数据
-            } else {
-                resolve(list)
-            }
-        }
-    })
-}
-
-/**
- * 根据索引来查询数据（只会返回一条）
- * @param {*} db 
- * @param {*} storeName 
- * @param {*} indexName 索引名称
- * @param {*} indexValue 索引值
- */
-function getDataByIndex(db, storeName, indexName, indexValue) {
-    return new Promise((resolve, reject) => {
-        var request = db.transaction([storeName], "readwrite")
-            .objectStore(storeName)
-            .index(indexName)
-            .get(indexValue);
-
-        request.onsuccess = function (event) {
-            resolve(event.target.result);
-        }
-    })
-}
-
-/**
- * 根据索引和游标来查询数据
- * @param {*} db 
- * @param {*} storeName 
- * @param {*} indexName 索引名称
- * @param {*} indexValue 索引值
- */
-function getDataByIndex(db, storeName, indexName, indexValue) {
-    return new Promise((resolve, reject) => {
-        // var list = []; // 存储所有满足条件的数据
-        var request = db.transaction([storeName], "readwrite")
-            .objectStore(storeName)
-            .index(indexName)
-            .openCursor(IDBKeyRange.lowerBound(indexValue));
-
-        request.onsuccess = function (event) {
-            var cursor = event.target.result;
-            if (cursor) {
-                list.push(cursor.value);
-                cursor.continue();
-            } else {
-                resolve(list);
-            }
-        }
-    })
-}
-
-/**
- * 通过索引和游标分页查询记录
- * @param {object} db 数据库实例
- * @param {string} storeName 仓库名称
- * @param {string} indexName 索引名称
- * @param {string} indexValue 索引值
- * @param {number} page 页码
- * @param {number} pageSize 查询条数
- */
-function cursorGetDataByIndexAndPage(
-    db,
-    storeName,
-    indexName,
-    indexValue,
-    page,
-    pageSize
-) {
-    return new Promise((resolve, reject) => {
-        // var list = []; // 用于存储当前页的分页数据
-        // var counter = 0; // 创建一个计数器
-        // var isPass = true; // 是否要跳过数据
-        var request = db.transaction([storeName], "readwrite")
-            .objectStore(storeName)
-            // .openCursor(); // 创建一个指针（游标）对象（目前是指向第一条数据）
-        request.onsuccess = function (event) {
-            var cursor = event.target.result;
-            // 接下来有一个很重要的判断，判断是否要跳过一些数据
-            if (page > 1 && isPass) {
-                isPass = false;
-                // cursor.advance((page - 1) * pageSize); // 跳过数据
-                return;
-            }
-            if (cursor) {
-                list.push(cursor.value);
-                counter++;
-                if (counter < pageSize) {
-                    cursor.continue();
-                } else {
-                    cursor = null;
-                    resolve(list);
-                }
-            } else {
-                resolve(list)
-            }
-        }
-    })
-// …（原文过长，此处省略）
-}
+```js
+db.transaction(function (tx) {
+  tx.executeSql('insert into stu (stu_id, stu_name) values (1, "张三")');
+  tx.executeSql('insert into stu (stu_id, stu_name) values (2, "李四")');
+});
 ```
 
-**`frontend-interview-browser-master/frontend-interview-browser-master/14. IndexedDB实现跨标签页通信/课堂代码/index2.html`**
+`insert into` 表示插入到某张表，后面括号里写要填的字段，`values` 后面括号里写对应的值，顺序要一一对应。这里插入了两条记录，学号分别是 1 和 2，姓名分别是张三和李四。保存后去开发者工具里看，表里就会多出这两条。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
+如果值来自变量，就不能直接拼字符串了，而是用问号占位符加参数数组的写法。这也是 `executeSql` 第二个参数真正发挥作用的地方：
 
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>页面二</title>
-    <style>
-        table{
-            border: 1px solid;
-            border-collapse: collapse;
-        }
-        table td{
-            border: 1px solid;
-        }
-    </style>
-</head>
+```js
+const stuName = '李四';
 
-<body>
-    <h1>学生表</h1>
-    <table id="tab">
-        <!-- <tr>
-            <td>学号</td>
-            <td>姓名</td>
-            <td>年龄</td>
-        </tr>
-        <tr>
-            <td>1</td>
-            <td>謝傑</td>
-            <td>18</td>
-        </tr>
-        <tr>
-            <td>2</td>
-            <td>张三</td>
-            <td>19</td>
-        </tr> -->
-    </table>
-    <script src="./db.js"></script>
-    <script>
-
-        function render(arr){
-            let tab = document.querySelector("#tab");
-            tab.innerHTML = `
-                <tr>
-                    <td>学号</td>
-                    <td>姓名</td>
-                    <td>年龄</td>
-                </tr>
-            `;
-            let str = arr.map(item=>{
-                return `
-                    <tr>
-                        <td>${item.stuId}</td>
-                        <td>${item.stuName}</td>
-                        <td>${item.stuAge}</td>
-                    </tr>
-                `
-            }).join("");
-            tab.innerHTML += str;
-        }
-
-        async function renderTable(){
-            let db = await openDB("stuDB",1);
-            let stuInfo = await getDataByKey(db, "stu");
-            render(stuInfo);
-
-            setInterval(async function(){
-                let stuInfo2 = await getDataByKey(db, "stu");
-                if(stuInfo2.length !== stuInfo.length){
-                    stuInfo = stuInfo2;
-                    render(stuInfo);
-                }
-            }, 1000);
-        }
-        renderTable()
-    </script>
-</body>
-
-</html>
+db.transaction(function (tx) {
+  tx.executeSql(
+    'insert into stu (stu_id, stu_name) values (?, ?)',
+    [3, stuName]
+  );
+});
 ```
 
-**`frontend-interview-browser-master/frontend-interview-browser-master/14. IndexedDB实现跨标签页通信/课堂代码/db.js`**
+SQL 里的两个问号按顺序被数组里的 `3` 和 `stuName` 替换。这种写法除了方便，还能避免手动拼接字符串带来的引号转义问题和 SQL 注入风险。问号必须是英文问号，数组的元素个数要和问号个数对应，顺序也要一致。
 
-```javascript
-/**
- * 打开数据库
- * @param {object} dbName 数据库的名字
- * @param {string} storeName 仓库名称
- * @param {string} version 数据库的版本
- * @return {object} 该函数会返回一个数据库实例
- */
-function openDB(dbName, version = 1) {
-    return new Promise((resolve, reject) => {
-        var db; // 存储创建的数据库
-        // 打开数据库，若没有则会创建
-        const request = indexedDB.open(dbName, version);
+## 十、事务回滚连锁：一条失败后面全部不执行
 
-        // 数据库打开成功回调
-        request.onsuccess = function (event) {
-            db = event.target.result; // 存储数据库对象
-            console.log("数据库打开成功");
-            resolve(db);
-        };
+这里有一个实际开发中很容易踩的坑，第一次操作时几乎必然遇到。
 
-        // 数据库打开失败的回调
-        request.onerror = function (event) {
-            console.log("数据库打开报错");
-        };
+假设代码里先插入了学号 1 和 2 两条记录并已经执行成功，表里已经有了 1 和 2。然后把这三条插入语句留在同一个事务里一起重新运行，结果是第三条插入学号 3 的李四失败了，表里没有任何新增记录。
 
-        // 数据库有更新时候的回调
-        request.onupgradeneeded = function (event) {
-            // 数据库创建或升级的时候会触发
-            console.log("onupgradeneeded");
-            db = event.target.result; // 存储数据库对象
-            var objectStore;
-            // 创建存储库
-            objectStore = db.createObjectStore("stu", {
-                keyPath: "stuId", // 这是主键
-                autoIncrement: true // 实现自增
-            });
-            // 创建索引，在后面查询数据的时候可以根据索引查
-            objectStore.createIndex("stuId", "stuId", { unique: true });
-            objectStore.createIndex("stuName", "stuName", { unique: false });
-            objectStore.createIndex("stuAge", "stuAge", { unique: false });
-        };
-    });
-}
+原因要从唯一约束和事务两头看。学号 1 和 2 已经存在，重新执行前两条插入时会触发唯一约束冲突而失败。由于它们和第三条在同一个事务里，前面失败会导致整个事务回滚，后面的语句也不会继续执行，所以学号 3 那条同样没有插进去。
 
-/**
- * 新增数据
- * @param {object} db 数据库实例
- * @param {string} storeName 仓库名称
- * @param {string} data 数据
- */
-function addData(db, storeName, data) {
-    var request = db
-        .transaction([storeName], "readwrite") // 事务对象 指定表格名称和操作模式（"只读"或"读写"）
-        .objectStore(storeName) // 仓库对象
-        .add(data);
+解决办法说出来很简单：把已经执行过的那两条旧插入语句注释掉，只保留新的一条再运行。代码注释掉之后，事务里只剩插入学号 3 这一条，它就能顺利执行，数据也进去了。
 
-    request.onsuccess = function (event) {
-        console.log("数据写入成功");
-    };
+```js
+db.transaction(function (tx) {
+  // 学号 1 和 2 已经在表里了，重复插入会触发唯一约束失败
+  // tx.executeSql('insert into stu (stu_id, stu_name) values (1, "张三")');
+  // tx.executeSql('insert into stu (stu_id, stu_name) values (2, "李四")');
 
-    request.onerror = function (event) {
-        console.log("数据写入失败");
-    };
-}
-
-/**
- * 通过主键读取数据
- * @param {object} db 数据库实例
- * @param {string} storeName 仓库名称
- * @param {string} key 主键值
- */
-function getDataByKey(db, storeName, key) {
-    return new Promise((resolve, reject) => {
-        var transaction = db.transaction([storeName]); // 事务
-        var objectStore = transaction.objectStore(storeName); // 仓库对象
-        var request = objectStore.getAll(); // 通过主键获取数据
-
-        request.onerror = function (event) {
-            console.log("事务失败");
-        };
-
-        request.onsuccess = function (event) {
-            // console.log("主键查询结果: ", request.result);
-            resolve(request.result);
-        };
-    });
-}
+  tx.executeSql(
+    'insert into stu (stu_id, stu_name) values (?, ?)',
+    [3, '李四']
+  );
+});
 ```
 
-**`frontend-interview-browser-master/frontend-interview-browser-master/14. IndexedDB实现跨标签页通信/课堂代码/index.html`**
+这个现象背后正是事务的特性：一个事务是一个整体，任何一步出错都会让整个事务回滚，后续步骤不再执行。理解这一点后，看到「代码明明写了但数据没进去」时，第一反应就该是检查同事务里前面有没有语句失败。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
+## 十一、查询：按主键、按条件、遍历 rows
 
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>页面一</title>
-</head>
+插入有了数据，接着是读取。读取同样通过 `executeSql` 完成，关键在成功回调里拿到结果集对象。
 
-<body>
-    <h1>新增学生</h1>
-    <div>
-        <span>学生学号：</span>
-        <input type="text" name="stuId" id="stuId">
-    </div>
-    <div>
-        <span>学生姓名：</span>
-        <input type="text" name="stuName" id="stuName">
-    </div>
-    <div>
-        <span>学生年龄：</span>
-        <input type="text" name="stuAge" id="stuAge">
-    </div>
-    <button id="addBtn">新增学生</button>
-    <script src="./db.js"></script>
-    <script>
-        let btn = document.querySelector("#addBtn");
-        let stuId = document.querySelector("#stuId");
-        let stuName = document.querySelector("#stuName");
-        let stuAge = document.querySelector("#stuAge");
-        openDB("stuDB", 1)
-            .then((db)=>{
-                btn.onclick = function(){
-                    addData(db,"stu",{
-                        "stuId" : stuId.value,
-                        "stuName" : stuName.value,
-                        "stuAge" : stuAge.value,
-                    });
-                    stuId.value = stuName.value = stuAge.value = "";
-                }
-            })
-    </script>
-</body>
-
-</html>
+```js
+db.transaction(function (tx) {
+  tx.executeSql(
+    'select * from stu',
+    [],
+    function (tx, results) {
+      console.log('事务对象', tx);
+      console.log('结果集对象', results);
+      console.log('记录条数', results.rows.length);
+    },
+    function (tx, error) {
+      console.log('查询失败：' + error.message);
+    }
+  );
+});
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.16__js第一课《只用js在浏览器中完成三角形》/day-5/demo1.html`**
+回调的第一个参数仍然是 `SQLTransaction` 对象 `tx`，和前面遇到的一样。第二个参数是 `SQLResultSet` 对象，也就是这次查询的结果集。打印出来能看到它是个对象，展开后里面有一个 `rows` 属性。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <style>
-    body {
-      width: 500px;
-      /* border: 2px solid #fac; */
-    }
-    body > div {
-      float: left;
-    }
-  </style>
-</head>
-<body>
-  <script>
-    // 利用js实现在页面中插入5个 100*100 红色的div
+`results.rows` 是一个类数组的行列表，包含查询返回的所有记录。`results.rows.length` 表示一共有多少条记录，取第几条用 `results.rows.item(i)`，参数是从 0 开始的索引，`item(0)` 就是第一条，`item(1)` 是第二条，以此类推。
 
-      
-    for(var i=0;i<5; i++) {
-      var div = document.createElement('div');
-    // 2. 添加样式
-      div.style.color="#fff";
-      div.style.width = '100px';
-      div.style.height = '100px';
-      div.style.backgroundColor = 'red';
-      div.style.marginBottom = '10px';
-    // 新的：给元素添加内容
-      div.innerHTML = '123';
-    // 3.添加到body中
-      document.body.appendChild(div);
-    }
-    // 1. 创建元素
-    // var div = document.createElement('div');
-    // // 2. 添加样式
-    //   div.style.color="#fff";
-    //   div.style.width = '100px';
-    //   div.style.height = '100px';
-    //   div.style.backgroundColor = 'red';
-    //   div.style.marginBottom = '10px';
-    // // 新的：给元素添加内容
-    //   div.innerHTML = '123';
-    // // 3.添加到body中
-    //   document.body.appendChild(div);
+想要加条件查询，只要改 SQL 里的 `where` 子句：
 
-      function create(val) {
-        var div = document.createElement('div');
-      // 2. 添加样式
-        div.style.width = '100px';
-        div.style.height = '100px';
-        div.style.backgroundColor = 'red';
-        div.style.marginBottom = '10px';
-        div.innerHTML = val;
-      // 3.添加到body中
-        document.body.appendChild(div);
+```js
+db.transaction(function (tx) {
+  tx.executeSql(
+    'select * from stu where stu_id = ?',
+    [3],
+    function (tx, results) {
+      if (results.rows.length > 0) {
+        const row = results.rows.item(0);
+        console.log(row.stu_id, row.stu_name);
       }
-      
-  </script>
-</body>
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.16__js第一课《只用js在浏览器中完成三角形》/day-5/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-</head>
-<body>
-  <!-- js 第一堂 -->
-  <script>
-      // 原始值，与引用值。
-
-      // 引用值的特点： 大小可变，引用的地址。
-      // 原始值： 大小不变
-
-      // 引用值：对象（{}, [],)
-      // 原始值：1, '123', null, undefined, true,
-      // 栈内存操作。
-      var a = '123';  // 0x00001  '123'
-      a = 1;  // 0x00002 1
-
-      var b = {};  // 0x00003 {}
-      //     b.name = '小丁'// 0x0004 name: '小丁'
-
-      // js: 万物皆对象
-      // null, undefined。
-
-      // undefined 对应是原始值的空
-      // null      对应的是引用值的空
-     
-      // console.log(typeof null); // object
-      
-      // 3600 除以 3600 得到的商 是小时 
-      // 秒，不够一小时的秒， 秒 / 3600 = 整数（小时） 。。。。余数（不够一小时的秒）
-      // 取余运算。timer 对 3600 取余
-      var timer = 3932;   // 这个代表秒数
-      var hour = parseInt(timer/3600);    // 根据上面的timer  求出 小时
-      // 4/5=0....4  4%5
-      // 不够一小时的秒，看看够多少分钟
-      // 332
-      var minute = parseInt((timer % 3600) / 60);   // 根据上面的timer  求出 分钟
-      // 不够一小时，并且不够一分钟，
-      var second = timer%60; // 根据上面的timer 求出 秒
-      console.log(hour + "小时" + minute + "分" + second + "秒"); // 这里输出（1小时5分32秒
-
-  </script>
-</body>
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.16__js第一课《只用js在浏览器中完成三角形》/day-5/demo2.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-</head>
-<body>
-  <script>
-    for(var i=0; i<10; i++) {
-      console.log(i*100+10000);
     }
-  </script>
+  );
+});
+```
+
+这里按学号查询，取结果的第一条，通过 `row.stu_id` 和 `row.stu_name` 访问字段。SQL 里的列名要和建表时一致，大小写不敏感但拼写必须对。
+
+## 十二、把查询结果渲染到页面
+
+结果集拿到之后，渲染到页面并不复杂，核心仍然只是 `results.rows` 和 `item(i)`。假设页面里有一个 id 为 status 的 div，可以在成功回调里拼出 HTML 字符串塞进去：
+
+```js
+db.transaction(function (tx) {
+  tx.executeSql('select * from stu', [], function (tx, results) {
+    const len = results.rows.length;
+    let msg = '<p>查询到的数据条数一共有 ' + len + ' 条</p>';
+
+    for (let i = 0; i < len; i++) {
+      const row = results.rows.item(i);
+      msg += '<div>学号：' + row.stu_id + '，姓名：' + row.stu_name + '</div>';
+    }
+
+    document.querySelector('#status').innerHTML += msg;
+  });
+});
+```
+
+这段代码先把条数拼到一段提示里，然后用 for 循环从 0 遍历到 `len - 1`，每一项调用 `results.rows.item(i)` 取出整行，再取 `stu_id` 和 `stu_name` 拼进字符串，最后一次性写入页面的容器。
+
+真正和数据库相关的只有 `executeSql` 和读取 `results.rows` 那几句，其余都是字符串拼接和 DOM 操作，习惯之后就是普通的页面渲染逻辑。把条数存进变量 `len` 再循环，比每次判断都重新读取 `results.rows.length` 更清晰，也避免了重复取值。
+
+对应的 HTML 结构只需要一个容器：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>WebSQL 读取示例</title>
+</head>
+<body>
+  <h1>学生表</h1>
+  <div id="status"></div>
+  <script src="./websql-demo.js"></script>
 </body>
 </html>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.16__js第一课《只用js在浏览器中完成三角形》/day-5/demo.html`**
+## 十三、删除与更新：where 条件与字段名
 
-```markup
+删除记录同样是一条 SQL，条件写在 `where` 后面。想删掉学号为 1 的学生：
+
+```js
+db.transaction(function (tx) {
+  tx.executeSql('delete from stu where stu_id = 1');
+});
+```
+
+执行后表里学号 1 那条记录就消失了。`delete from 表名 where 条件` 是标准写法，如果不写 `where`，整张表的数据都会被删掉，这一点和所有关系型数据库一样危险，写的时候一定要确认条件带上。
+
+更新记录用 `update`：
+
+```js
+db.transaction(function (tx) {
+  tx.executeSql("update stu set stu_name = '王羲之' where stu_id = 3");
+});
+```
+
+意思是把 `stu` 表里学号为 3 的那条记录的 `stu_name` 字段改成「王羲之」。当时表里学号 3 的姓名是李四，执行后名字就更新了。
+
+这里有个小坑值得单独提一句：改名字时如果把字段写成 `name`，语句不会报你预期的错，而是悄无声息地不生效，因为表里的字段名明明是 `stu_name`，不存在 `name` 这个字段。遇到更新没反应，第一件事就是核对 `set` 后面的列名有没有拼错。动态值同样可以用问号占位：
+
+```js
+const newName = '王羲之';
+
+db.transaction(function (tx) {
+  tx.executeSql(
+    'update stu set stu_name = ? where stu_id = ?',
+    [newName, 3]
+  );
+});
+```
+
+## 十四、为什么被废弃：官方警告与两条理由
+
+功能看起来挺完整，为什么 WebSQL 会被淘汰？官方文档一上来就给了一段警告，大意是这个规范已经不再被维护，并且不具备跨浏览器支持。MDN 上的介绍文章也明确标注它处于废弃状态。也就是说，浏览器厂商不再打算继续投入，Firefox 从未支持过它，其他浏览器虽然实现过，但也只是维持现状。
+
+官方给出的废弃原因主要有两条。第一条，WebSQL 采用的是 SQLite 的 SQL 方言，把它直接作为 Web 标准不可接受，因为 SQLite 方言和标准 SQL 之间存在出入，标准不应该绑定到某一个具体实现上。第二条，WebSQL 本质上是一个关系型数据库，而行业潮流正在往非关系型数据库靠，标准组织希望推动的是 IndexedDB 那种更贴近键值模型和对象存储的方案。IndexedDB 上支持事务、下支持海量数据，被视为更合适的浏览器端数据库。
+
+历史也验证了这个选择。WebSQL 停留在实验和遗留地位，不再出现在新的规划里；IndexedDB 成为浏览器端存储结构化数据的标准方案，得到主流浏览器的一致支持。对学习者来说，结论很清晰：知道 WebSQL 是什么、知道它三个方法和事务的概念就够了，新项目不要选它。
+
+顺便说一句，它的 API 设计对理解后面的 IndexedDB 也有帮助。两者都围绕事务展开，差别在于 WebSQL 用 SQL 字符串操作表格，IndexedDB 用对象仓库、索引和游标操作对象。
+
+## 十五、完整示例：一个学生管理页面
+
+把前面所有片段合到一个可运行页面里，方便对照。页面包含建表、插入、查询渲染、删除、更新五个动作的按钮，每一步都是独立的事务，方便单独测试。
+
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>WebSQL 学生管理</title>
   <style>
-    p {
-      width: 0px;
-      height: 0px;
-      /* border: 100px solid #fac; */
-      /* border是复合属性 */
-      /* border-top, border-left, border-bottom border-right */
-      border-top: 100px solid transparent;
-      border-left: 100px solid transparent;
-      border-bottom: 100px solid #acf;
-      border-right: 100px solid transparent;
-    }
-    .item {
-
-    }
-
-    #app {
-
-    }
-    /* 选择页面中 div 元素， 给他添加下面的这些属性 */
-
-    /* 基础前端，如何利用一个元素画一个三角形 */
+    button { margin-right: 8px; }
+    #status { margin-top: 12px; line-height: 1.8; }
   </style>
 </head>
 <body>
-  <!-- 画三角形 -->
-  <!-- <div></div> -->
-
-  <script>
-    // 利用js选择页面中的元素，给他们添加样式。
-    // DOM document OBject Model 文本对象模型
-    // html中的元素到js中，变成 DOM对象
-
-    // 利用js操作html元素，
-
-    // tagName 标签名字，根据标签名获取元素，返回结果有一个，有多个 采取类数组（类似数组的数据结构）的方式进行存储。
-    // var divs = document.getElementsByTagName('div');
-    // var div = divs[0];
-    //1. 把页面中的第一个div元素取出来了
-     
-    // 1. 创建一个div元素
-    // 根据标签名创建元素
-    var div = document.createElement('div');
-    // 2.给div设置样式。
-
-    // div.style.width = '100px';
-    // div.style.height = '100px';
-    // div.style.backgroundColor="#fac";
-      div.style.width = '0px';
-      div.style.height = '0px';
-      div.style.borderTop = '100px solid transparent'; //border-top  borderTop
-      div.style.borderLeft = '100px solid transparent';
-      div.style.borderBottom = '100px solid #acf';
-      div.style.borderRight = '100px solid transparent';
-    // background-color 变成 backgroundColor 小驼峰
-
-    // 3.把这个div元素放到页面中, 把div放到页面当中
-    document.body.appendChild(div);
-    // console.log(document.getElementsByTagName('body')[0]);
-    // 
-
-
-    // 队伍，12345
-
-    // var arr = [1,2,3]
-    // var a = arr[0]
-    // document.getElementById();
-    // document.getElementsByClassName();
-    // console.log(divs);
-
-    
-
-    // var obj = {
-    //   imgURL: 'xxx.jpg',
-    //   price: '123',
-    //   title: '睡衣',
-    //   desc: '冬冷夏热的睡衣',
-    //   addr: '有医保的线上'
-    // }
-    // obj.imgURL;
-    // obj.price;
-    // obj.desc;
-    // obj.addr;
-
-  </script>
+  <h1>学生表</h1>
+  <button id="btnCreate">建表</button>
+  <button id="btnInsert">插入一条</button>
+  <button id="btnQuery">查询全部</button>
+  <button id="btnDelete">删除学号1</button>
+  <button id="btnUpdate">改名学号3</button>
+  <div id="status"></div>
+  <script src="./websql-demo.js"></script>
 </body>
 </html>
 ```
 
-## 相关资料
+对应的脚本文件 `websql-demo.js` 如下，所有操作都基于同一个数据库实例，打开一次即可：
 
-- 浏览器的渲染流程.md
-- 浏览器的组成部分.md
-- 浏览器离线存储概述.md
-- WebSQL.md
-- 浏览器缓存.md
-- 笔记.md
-- WebSQL.md
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_08.%20%E6%B5%8F%E8%A7%88%E5%99%A8%E7%9A%84%E7%BC%93%E5%AD%98_%E6%B5%8F%E8%A7%88%E5%99%A8%E7%BC%93%E5%AD%98Demo_.vscode_settings~d73a1d61.json)
-- [settings.json](../../materials/frontend-interview-browser-master_frontend-interview-browser-master_08.%20%E6%B5%8F%E8%A7%88%E5%99%A8%E7%9A%84%E7%BC%93%E5%AD%98_%E6%B5%8F%E8%A7%88%E5%99%A8%E7%BC%93%E5%AD%98Demo_.vscode_settings~d73a1d61.json)
-- 2022.07.14__浏览器和网络知识笔面试学习指导.mp4（音视频，未随站发布）
+```js
+const db = openDatabase('mydb', '1.0', 'student demo', 2 * 1024 * 1024);
+const statusEl = document.querySelector('#status');
+
+document.querySelector('#btnCreate').onclick = function () {
+  db.transaction(function (tx) {
+    tx.executeSql('create table if not exists stu (stu_id unique, stu_name text)');
+    statusEl.innerHTML += '<p>建表完成</p>';
+  });
+};
+
+document.querySelector('#btnInsert').onclick = function () {
+  db.transaction(function (tx) {
+    tx.executeSql(
+      'insert into stu (stu_id, stu_name) values (?, ?)',
+      [Date.now() % 100000, '王五']
+    );
+    statusEl.innerHTML += '<p>插入完成</p>';
+  });
+};
+
+document.querySelector('#btnQuery').onclick = function () {
+  db.transaction(function (tx) {
+    tx.executeSql('select * from stu', [], function (tx, results) {
+      let msg = '<p>共 ' + results.rows.length + ' 条记录</p>';
+      for (let i = 0; i < results.rows.length; i++) {
+        const row = results.rows.item(i);
+        msg += '<div>' + row.stu_id + '：' + row.stu_name + '</div>';
+      }
+      statusEl.innerHTML += msg;
+    });
+  });
+};
+
+document.querySelector('#btnDelete').onclick = function () {
+  db.transaction(function (tx) {
+    tx.executeSql('delete from stu where stu_id = 1');
+    statusEl.innerHTML += '<p>删除完成</p>';
+  });
+};
+
+document.querySelector('#btnUpdate').onclick = function () {
+  db.transaction(function (tx) {
+    tx.executeSql("update stu set stu_name = '王羲之' where stu_id = 3");
+    statusEl.innerHTML += '<p>更新完成</p>';
+  });
+};
+```
+
+这段示例把五个动作拆开成五个事务，这样每个按钮单独测试时不会互相牵连，也不会因为前面某条重复插入失败而把后面的操作一起回滚。实际业务里如果多个步骤需要原子性，就应该放在同一个事务里，并处理好失败场景。
+
+## 十六、WebSQL 与后来者的简单对比
+
+把 WebSQL 放到浏览器存储的版图里看，它和后来的 IndexedDB 有几个清晰的差别：
+
+| 对比维度 | WebSQL | IndexedDB |
+|---|---|---|
+| 数据模型 | 关系型二维表，用 SQL 操作 | 对象仓库，存键值对和对象 |
+| 查询方式 | 写 SQL 语句 | 主键、索引、游标、范围查询 |
+| 事务 | 有，通过 transaction 开启 | 有，通过 transaction 开启并指定仓库与模式 |
+| 同步还是异步 | 异步回调 | 异步请求与事件回调 |
+| 跨浏览器支持 | 只有部分浏览器实现 | 主流浏览器统一支持 |
+| 标准状态 | 已废弃、不再维护 | 标准的浏览器本地数据库方案 |
+
+从表里能看到，两者的异步回调和事务模型是一脉相承的，差别主要集中在数据模型上。WebSQL 的写法对会 SQL 的开发者更顺手，但它把一个具体的数据库方言绑进浏览器，标准化的阻力太大，最终让位给了 IndexedDB。
+
+## 十七、回调嵌套的写法与 Promise 封装
+
+WebSQL 的 API 全部走回调。查一次数据要在 `transaction` 的回调里再套 `executeSql` 的成功回调，如果需要按结果做下一步操作，回调就会继续往里嵌。步骤一多，代码缩进越来越深，就变成了常说的回调地狱。
+
+可以把常用操作封装成返回 Promise 的函数，调用端用 async 与 await 拉平：
+
+```js
+function queryAll(db, sql, args) {
+  return new Promise(function (resolve, reject) {
+    db.transaction(
+      function (tx) {
+        tx.executeSql(
+          sql,
+          args || [],
+          function (tx, results) {
+            const rows = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              rows.push(results.rows.item(i));
+            }
+            resolve(rows);
+          },
+          function (tx, error) {
+            reject(error);
+          }
+        );
+      },
+      function (error) {
+        reject(error);
+      }
+    );
+  });
+}
+
+async function renderStudents(db) {
+  const rows = await queryAll(db, 'select * from stu', []);
+  let msg = '<p>共 ' + rows.length + ' 条</p>';
+  for (let i = 0; i < rows.length; i++) {
+    msg += '<div>' + rows[i].stu_id + '：' + rows[i].stu_name + '</div>';
+  }
+  document.querySelector('#status').innerHTML = msg;
+}
+```
+
+封装后的 `queryAll` 把结果集里的行逐个取出来放进普通数组再 resolve，调用方拿到的不再是那个需要 `item(i)` 的 `SQLResultSetRowList`，而是真正能直接遍历的数组。执行失败时通过 reject 把错误抛出来，配合 `try / catch` 就能处理。
+
+这种封装思路在后面学习 IndexedDB 时同样适用。IndexedDB 的请求对象也是事件回调模型，社区里也有不少把它包成 Promise 的工具库，这正是回调转 Promise 这条路的延伸。
+
+## 十八、现代项目里该用什么
+
+把视角拉回现在。如果新项目需要在浏览器本地存结构化数据，首选是 IndexedDB，或者基于它的封装库；如果只是存少量键值对，localStorage 与 sessionStorage 就够了；对容量要求不大、只是临时缓存，还可以考虑 Cache Storage 这类方案。
+
+WebSQL 的正确位置是历史知识点和面试谈资。知道它是浏览器端用 SQL 操作数据库的探索，知道它的三个方法和事务模型，知道它因为 SQLite 方言绑定和关系型模型而被标准放弃，就足够了。它和 IndexedDB 在事务、异步回调上的相似之处还可以作为过渡，帮助理解后来的键值仓库与游标模型。
+
+## 常见坑
+
+- **重复执行插入语句**：唯一列的值已经存在时，再插一次会触发约束失败，而且会连带整个事务回滚，后面的语句也不执行。要么注释掉旧语句，要么用新的主键值。
+- **字段名写错**：更新时把 `stu_name` 写成 `name`，不会给出明显报错，但更新不生效。改之前先核对建表时的列名。
+- **忘记 `where` 条件**：删除和更新语句没有 `where` 会作用于整张表，实测时务必先把条件写清楚。
+- **问号写成了中文全角**：占位符必须是英文 `?`，否则不会被识别成参数位置。
+- **参数数组与问号数量不匹配**：两个问号就传两个元素，顺序按 SQL 中问号出现的顺序对应。
+- **把整个应用的数据都放在一个事务里**：前半段一条语句失败会导致整批操作回滚，调试时先把各操作拆开成独立事务逐个验证。
+- **以为它还在被维护**：官方文档明确写着不再维护且没有跨浏览器支持，新项目不要选用 WebSQL。
+
+## 面试官会问什么
+
+**问：WebSQL 是什么？现在还常用吗？**
+
+答：WebSQL 是曾经出现在浏览器端的一类本地数据库 API，可以用 SQL 语句操作浏览器内置数据库。它如今已经不属于 HTML5 规范，成为一个独立的、不再维护的规范，基本可以认为废弃。Firefox 从未支持，Chrome、Safari、Opera 实现过。现在浏览器端结构化存储的标准方案是 IndexedDB。
+
+**问：WebSQL 的三个核心方法是什么？**
+
+答：`openDatabase` 打开数据库，数据库不存在时自动创建并返回数据库实例；`transaction` 在实例上开启一个事务，回调会自动传入 `SQLTransaction` 对象；`executeSql` 是事务对象上的方法，接收 SQL 语句、参数数组、成功回调和失败回调，用来执行具体的 SQL。
+
+**问：什么是事务？为什么 WebSQL 一定要在事务里执行 SQL？**
+
+答：事务是把一连串数据库操作打包成一个整体，要么全部成功，要么全部失败，失败就回滚到执行前的状态。转账就是典型例子：扣款成功但加钱失败时，如果没有事务，钱就丢了；有事务就会把扣款回滚。WebSQL 的所有 SQL 都挂在事务对象上执行，保证一组操作的一致性。
+
+**问：`executeSql` 的四个参数分别是什么？查询结果怎么取？**
+
+答：第一个是 SQL 字符串，第二个是替换问号占位符的参数数组，第三个是成功回调，第四个是失败回调。成功回调接收 `(tx, results)`，`results` 是 `SQLResultSet` 对象，`results.rows.length` 是总条数，`results.rows.item(i)` 按索引取第 i 条记录。
+
+**问：什么情况下前面一条 SQL 失败会让后面的语句也不执行？**
+
+答：同在一个事务里的语句是一个整体。比如前面插入的学号已经存在，触发唯一约束失败，事务就会失败并回滚，后面同一事务里的语句不会执行。排查时看同事务里的前序语句是否失败，把已经执行过的语句注释掉或者拆到单独事务里。
+
+**问：WebSQL 为什么被废弃？**
+
+答：官方给出的原因有两个。一是它使用 SQLite 的 SQL 方言，把这个方言当作 Web 标准不可接受，和标准 SQL 有出入；二是它本质是关系型数据库，而行业趋势更偏向非关系型，标准组织推动的是 IndexedDB。官方文档也直接标注不再维护、缺乏跨浏览器支持。
+
+**问：移动端项目里遇到旧代码用 WebSQL，迁移时要注意什么？**
+
+答：先确认它在哪些端还在运行，主流移动端内核大多仍保留兼容实现，但不能再指望它继续演进。迁移方向是 IndexedDB，可以把表映射成对象仓库，唯一约束映射成 keyPath 或者唯一索引，SQL 条件查询改写成索引加游标。迁移期间保留读写兼容层，等数据全部迁过去再下掉旧代码。
+
+**问：WebSQL 和 IndexedDB 有什么共同点？**
+
+答：两者都提供事务，都是一组操作要么全部成功要么全部回滚；都是异步 API，不会阻塞页面主线程；都受同源限制，每个源只能访问自己创建的数据库；都支持存储较大的数据量，容量远超 Cookie 和 localStorage。差别主要在数据模型和查询语言上，WebSQL 用 SQL 操作二维表，IndexedDB 用对象仓库、索引和游标操作对象。
+
+## 总结
+
+WebSQL 的内容可以浓缩成一条流水线：`openDatabase` 打开数据库，`transaction` 开启事务并拿到 `tx`，`executeSql` 在事务里执行 SQL。建表用 `create table if not exists` 并给学号加 `unique`，插入用 `insert into`，查询用 `select` 并通过 `results.rows.length` 和 `item(i)` 读取，更新用 `update ... set ... where ...`，删除用 `delete from ... where ...`。
+
+贯穿始终的规则是事务：同一条流水线里的操作是一个整体，任何一步失败都会回滚，后续语句不再执行。静态值可以直接写进 SQL，动态值用问号占位符加参数数组传入。掌握这套用法，再去理解 IndexedDB 的键值仓库、索引和游标，会顺利很多。
+
+最后再强调一次它的历史定位：WebSQL 是浏览器端数据库的一次早期探索，代码写起来像在写后端，但标准化的困难让它停在半路。把它当作理解事务和异步回调的教具，而不是一个可以选型的技术。
 
 ---
 

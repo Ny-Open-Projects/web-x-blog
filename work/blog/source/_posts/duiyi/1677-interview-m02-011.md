@@ -1,911 +1,763 @@
 ---
 disableNunjucks: true
-title: "CSS3的媒介(media)查询"
+title: "CSS3 媒体查询：媒体类型、四种引入方式与响应式区间写法"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "02 CSS"]
 ---
 
-# CSS3的媒介(media)查询
-> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 15 分钟 ｜ **篇目**：1677 / 2037
+# CSS3 媒体查询：媒体类型、四种引入方式与响应式区间写法
 
-**导语**：CSS3 面试真题——**媒体查询实现 320~640px 区间样式**：语法公式 `@media 媒体类型 and (媒体特性)`。
+> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 18 分钟
 
-## 本篇路线
+同一个页面要在电脑、平板、手机上同时好看，只写一套固定宽度显然做不到。媒体查询就是浏览器提供的「先问终端长什么样，再决定用哪套样式」的机制：它把「终端判断」和「CSS 规则」结合在一起，让样式表能按屏幕类型和尺寸自动切换。这篇从媒体类型、四种引入写法、语法公式一直讲到区间判断和图片画廊 Demo，把面试里最常问的「小于多少像素写在哪」一次讲透。
 
-- 什么是媒体查询
-- 媒体类型与四种引入方式
-- 语法公式与常用特性
-- 图片响应式 Demo
-- 真题解答
+## 你将学到
 
-## 正文
+- 媒体查询解决的真正问题：多终端下写多套样式，并按条件切换。
+- 媒体类型的取值与常用项：all、screen、print，以及 CSS3 扩充的类型。
+- 引入媒体查询的四种方式：link 的 media 属性、style 的 media 属性、@import、@media 块。
+- @media 的语法公式：媒体类型加 media feature，以及多个特性用 and 连接。
+- max-width 与 min-width 的精确语义：一个是小于等于，一个是大于等于。
+- 区间写法：同时写 min-width 和 max-width 时边界值怎么取。
+- 真题套路：320px 到 640px 之间让 div 宽度变成 30% 的完整答案。
 
-### 一、什么是媒体查询
+## 一、媒体查询是什么：先查询终端，再套用样式
 
-**Media Query = 查询用户使用的媒体（终端）**。浏览终端越来越多（PC/平板/手机/电视），无法保证一套样式在所有屏幕都好看 → **写多套样式，先查询终端再决定用哪套**。
+媒体查询的英文是 Media Query，拆开看就是「媒体」加「查询」。媒体指的是用户用来浏览页面的终端设备，查询指的是在样式生效之前先判断当前终端符不符合某个条件。
 
-### 二、媒体类型与四种引入方式
+为什么要多这一步？因为今天的浏览终端实在太多了：台式机、笔记本、平板、手机、电视，还有各种尺寸的折叠屏。它们的屏幕宽度从三百多像素到三千多像素都有，同一套写死宽度的样式不可能在所有屏幕上都不出问题。比如给三张卡片写死 `width: 300px`，在电脑上正好排一排，在 375px 宽的手机上就会横向滚动，图片被挤到屏幕外面去。
 
-媒体类型：CSS2.1 就有 **all（全部）/ screen（屏幕）/ print（打印）**——CSS3 扩充了盲文/投影/语音合成器/TV 等，但**常用的就 screen 和 print**（screen 最多）。
+换一种思路就很自然：既然一套样式不够用，那就为不同终端各写一套样式。剩下的问题只有两个。第一个问题是「怎么判断当前是哪种终端」，第二个问题是「判断完之后怎么让对应那套样式生效」。媒体查询把这两个问题一次解决，写法的基本形态就是在样式规则外面套一层条件：
 
-四种引入方式：
+```css
+/* 默认样式：所有终端都会先用这一套 */
+.gallery-item {
+  width: 100%;
+}
+
+/* 带条件的样式：只有条件成立的终端才应用这一套 */
+@media screen and (min-width: 600px) and (max-width: 1000px) {
+  .gallery-item {
+    width: 50%;
+  }
+}
+
+@media screen and (min-width: 1000px) {
+  .gallery-item {
+    width: 33.33%;
+  }
+}
+```
+
+上面这段代码可以这样读：窄屏手机走默认的 `width: 100%`，每行一张图；600px 到 1000px 的平板走第二个媒体查询，每行两张图；大于 1000px 的桌面走第三个，每行三张图。三条规则互不干扰，全靠条件里写的宽度范围来分流。
+
+要注意一个顺序问题。默认样式在最后两个条件都不成立时才会是最终结果，而带条件的规则只有在条件成立时才参与样式计算。如果多个媒体查询同时命中，比如一个写 `min-width: 600px`、另一个写 `min-width: 900px`，那么后写的规则会在层叠里覆盖先写的规则。这一点和普通 CSS 的覆盖规则完全一致，媒体查询本身并不改变层叠的计算方式。
+
+## 二、媒体类型：all、screen 与 print
+
+媒体查询的第一部分叫媒体类型，用来说明「这条样式是给哪一类设备准备的」。CSS2.1 时代就已经有了媒体类型的雏形，常用值只有几个：
+
+| 媒体类型 | 含义 | 使用频率 |
+|---|---|---|
+| all | 所有媒体设备，默认值 | 最高 |
+| screen | 电脑屏幕、手机、平板等有屏设备 | 最高 |
+| print | 打印机、打印预览 | 中 |
+| braille | 盲文点字触觉设备 | 极少 |
+| projection | 投影设备 | 极少 |
+| speech | 语音合成器、屏幕阅读器 | 极少 |
+| tv | 电视类设备 | 极少 |
+
+CSS3 又扩充了一批类型，比如 handheld（手持设备）、tty（电传打字机）、embossed（盲文打印机），但真正在业务代码里会写的，基本只有 screen 和 print。screen 用得最多，因为绝大部分页面是给屏幕设备看的；print 用在打印样式上，比如把导航栏、悬浮按钮、广告位在打印时隐藏掉，把黑色背景换成白色：
+
+```css
+/* 浏览器里正常显示 */
+.aside-ad {
+  display: block;
+}
+
+/* 只有在打印预览或打印时生效 */
+@media print {
+  .aside-ad {
+    display: none;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+}
+```
+
+这里省略了媒体类型只写了 `@media print`，它等价于「媒体类型是 print 时生效」。如果只关心屏幕设备、不需要限定类型，常规写法就是 `@media screen and (...)`，screen 也可以省略不写，浏览器会默认按 all 处理。
+
+面试里问「媒体类型有哪些」，答出 all、screen、print 三个常用值，再补一句「CSS3 扩充了盲文、投影、语音合成器、电视等类型，但日常开发主要用 screen 和 print」就够了，不需要把整张表背下来。
+
+## 三、四种引入方式：link、style、@import 与 @media 块
+
+媒体查询可以写在 CSS 里，也可以写在 HTML 里，一共有四种引入方式，面试常考它们之间的区别。
+
+第一种是给 `<link>` 标签加 media 属性。这是 HTML 里最原始的写法：
 
 ```html
-<!-- 1. link + media 属性（常用） -->
-<link rel="stylesheet" href="index.css" media="screen and (max-width:600px)">
-<!-- 2. style 标签 + media 属性 -->
-<!-- 3. @import url("index.css") screen;（不推荐，了解） -->
+<link rel="stylesheet" href="base.css" media="screen and (min-width: 1000px)">
+<link rel="stylesheet" href="tablet.css" media="screen and (min-width: 600px) and (max-width: 1000px)">
+<link rel="stylesheet" href="mobile.css" media="screen and (max-width: 600px)">
 ```
 
-```css
-/* 4. @media 块（CSS3 新增，最常用） */
-@media screen and (max-width: 600px) { /* 样式 */ }
-```
+它的含义是：这份样式表只在 media 属性描述的条件成立时才参与页面渲染。这种写法的优点是结构清晰，不同终端对应独立的 CSS 文件，按需加载；缺点也很明显，文件一多，请求数就上去了，而且如果条件写错，很容易排查半天。
 
-### 三、语法公式与常用特性
+第二种是给 `<style>` 标签加 media 属性。用法和 link 完全一样，只不过样式直接写在 HTML 文档里：
 
-> **@media 媒体类型 and (媒体特性)**
-
-- **max-width: 480px** → 宽度**小于等于** 480 才生效（别记反！）；
-- **min-width: 480px** → 大于等于 480 生效；
-- 可连用：`and (min-width: 480px) and (max-width: 900px)` → 区间；
-- **device-width / device-height**：判断设备本身尺寸；
-- **not**：排除——`not print` 表示非打印机；
-- **未指明媒体类型 → 默认 all**。
-
-更多特性查 MDN。
-
-### 四、图片响应式 Demo
-
-三张图的画廊：**>1000px 每张占 33.33%（一排 3 张）；600~1000px 占 50%（一排 2 张）；<600px 占 100%（一排 1 张）**——盒子宽度全靠媒体查询按区间切换。
-
-### 五、真题解答
-
-> 视口宽度大于 320 且小于 640 时，div 宽度 30%：
-
-```css
-@media screen and (min-width: 320px) and (max-width: 640px) {
-  div { width: 30%; }
-}
-```
-
-## 本篇要点
-
-- 媒体查询 = **查询终端 → 应用对应样式**（多套样式的前提）
-- 类型常用 **screen/print**；引入四法，**@media 块最常用**
-- 公式：**@media 类型 and (特性)**；**max-width 是 ≤，min-width 是 ≥**
-- 区间写法：**and (min) and (max) 连用**
-- 真题套路：**screen + min + max + 具体样式**
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-，本篇的话，下面分析这个 CSS 三新增的这个媒介查询，也叫这个媒体查询，media query首先的话，还是来看这道面试真题。 这道面试真题问的是如何使用媒体查询实现什么？ 实现视口宽度大于三百二十像素，但是，小于六百六百四十像素的时候，这个 DIV。 这个元素宽度它是多少？
-是这个百分之三十，也就是说的这个整个四口浏览器的四口，它的这个宽度在三百二到六百四之间的时候，DIV的元素啊宽度是啊百分之三十。 那这个就是典型的考察这个C三里面的这个媒体查询？ ，所以说这边的话，下面分析什么是媒体查询。 那什么是媒体查询？
-媒体查询英文全称Media Query。 顾名思义就是什么？ 顾名思义就是查询用户他所使用的媒体。 什么叫做媒体？
-什么叫做查询他使用的媒体？ 说白了就是他使用的这个终端。 你的这个终端究竟是这个，比如说是电脑，还是什么？ 是打印机还是什么？
-我这边的话，我可以通过这个 Mary 这个 Media Query 此处查询，并且你比如说你是这个用的电脑？ 用的电脑，然后既然你用这个浏览器，你这个浏览器。 ，这个屏幕有多大？ 是撑满了的，还是多宽？
-我这边的话，我可以通过这个 media query ，此处进行一个这个查询。 为什么需要这个？ ，你看这边有这么一段话，就是现在网页的浏览终端是越来越多了？ ，以前的话，这个要上网，一说到上网，那肯定得要电脑，电脑，然后加上浏览器，在浏览器里面，才能这个浏览网页。
-但现在就不一样了！ 现在的话，你看这边有这个PC，平板电脑、手机、电视这些都可以上网，所以这边的话，无法保证什么？ 无法保证一个网站在不同这个屏幕尺寸下面，它看起来一模一样。 那怎么办？
-怎么办？ 那就要书写多套样式，明白不？ ，你得书写多套样式，比如说针对这个PC，它有一套样式啊；，针对于这个平板电脑。 它有一套样式，那针对于这个手机，它又有一套样式。
-那既然有不同的，有好几套样式，那这个就是查询这个它的这个终端是什么，这个是不是就变得很重要了？ 我首先我得查询到你用的是什么终端？ 你是用的PC还是用的平板电脑，还是用的是手机？ 你究竟用的是哪一个？
-我得先把这个查询到，查询到之后，然后这样我才知道是不是用哪一套样式？ 明白没有？ ，说为什么需要这个媒体查询？ 原因就在这里。
-OK，好，那这个 C 三里面，新增的这个 Media Query，它就是可以让一个页面适应这个不同的这个终端，其实就是应用这个不同的样式。 但前提的话，你得先查询到。 好了，这边下面分析，首先是关于这个 Media Type 它的一个这个设备类型，这个的话，其实在 CSS 2.1 的时候，它这边就已经支持这三种类型了，这个 Or。 代表全部 screen 代表屏幕，然后接下来这个 print print 的话代表就是这个打印模式，打印机模式。
-但是这个到了 C 三之后，它的这个设备类型就更多了，或者说媒体类型就更多了。 你看一下这边，还有这个什么盲人这个点字，看到没有？ 那接下来还有这个便携设备，这个是这个打印机，然后这个是投影设备，这个是电脑显示器，这个是这个应该是做演讲的 speech？ ，这边写的是语音音频合成器，然后加 TV，看到没有？
-它支持的这种媒体类型就非常多了。 当然，虽然列了这么多，但常用的其实也就这三种，也就这三种。 这个 or screen ，这个 print，其实用的最多的就这个啊 screen。 OK，这是第一个，就是这个媒体的这个类型可以写哪些？
-第二个是什么？ 第二个就是关于这个媒体类型如何去引用。 怎么引用呢这边的话我介绍了四种方式：通过 link 标签、插眉儿，然后 curl import，以及这个 C 三新增的这个 curl media。 那一个来看。
-## 首先是 link，link 这个非常熟悉
-link 这个方法的话，是不是引入这个外部 CSS ？ 那这边下面分析。 ，这边的话它引入了一个 CSS，叫做 index 点 CSS你看在后面。 后面是不是新增了一个属性 media 等于 screen？
-什么意思？ 也就是说，我的这个 index 点 CSS 只有你当前的这个媒体是这个电脑屏幕的时候，我是不是才引入这个样式？ 包括这边，这边的话引入这个 print 点 CSS，但是呢后面写了一个 media 点啊 media 等于一个这个 print，也就是说，当你使用的这个媒体是这个 print，也就是说是打印机。 ，或者是打印模式的时候，那我是不是才引入这个 CSS 样式？
-看到没有？ ，刚才说了，这个媒体查询它最大的作用就是什么？ 是不是就是查询你的这个设备？ 查询了设备之后，然后接下来根据你的这个不同的设备，我是不是引入不同的 CSS 样式？
-看到没有？ ，这是 link。
-然后第二种，第二种是这个插米尔插米尔的话，这个呃见的要少一些啊
-这个和 link 方式比较相似，也是通过这个 media 属性。 你看这边，media 等于这个 screen，是不是也是通过这个 media 属性来指定你的这个媒体类型然后接下来第三种，第三种的话是 url import ，在的 CSS 从这个 CSS 二点一开始，它引入了一种叫做 url import 的方式来引入的这个样式。 那这边，你引入样式的时候，然后接下来这边的话，你就可以加一个这个媒体类型，比如你看我这边。 tr import，然后加 URL，然后加这边是 index 点 CSS，说明我要引入什么？
-我是不是要引入 index 点 CSS 这个样式表文件？ 但是，是在什么的时候？ 是在我的这个媒体是这个电脑屏幕的时候，看到没有？ 所以我这边呢是把这个媒体类型啊直接加到最后。
-你也可以在这个 style 标签里面使用这个 tr import ，写法是一样的，看到没有？ ，也是放到最后。 ，当然听过我那个之前讲那个 import 这个指令的那节课的这个知道，这个的话是不推荐？ 这个是不推荐的啊，所以作为了解然后接下来第四个，第四个就是通过什么？
-通过这个 tr media 的方式。
-## 注意，这个是 CSS 三新给你增加的，tr media
-一会儿也是重点讲这个，这个的话就称之为媒体查询了。 它的话也有两种方式，一种是就在这个样式。 文件中，就是这边 `tr media`，然后接下来的话，这边写你的媒体类型。 媒体类型完了之后，然后接下来一对这个大括号里面就写这个具体的这个样式。
-也就是说，这里面所写的样式是针对谁？ 是不是针对于你的这个媒体是 screen 的时候？ 是 screen 的时候，应用这些样式。 当然，你也可以在 style 里面写，看到没有？
-`tr media`，那加这里的话，媒体类型，然后加这里面写对应的这个 CSS 样式。 ，OK，虽然介绍了四种，但是最常见的就是第一种和第四种。 其实第四种用的最多，经常你看那个就是要做这个媒体查询，其实都是用的这个第四种啊这是关于这个媒体的这个类型，这个是关于啊引入啊引引用这个方法如何引入然后接下来的话，下面分析这个媒体查询的具体这个语法了。 那就直接看哪种了，就看这种形式的，看这种形式的它的一个具体的语法，具体的语法的话是什么？
-## 首先 media，然后接下来的话是你的判断条件，其实就是什么？
-就是你的媒体类型。
-然后接下来加上什么？
-加上你具体的 CSS 。 比如下面分析，要看这个 link link 的话，你看这边 media，然后加等于这个 screen，这个是不是刚才看到了的？ 刚才这个 link 这儿 media 等于一个这个 screen，但是它后面还多了一块儿，看到没有？ 还多了一块儿 and max width ，是六百像素。
-也就是说，这个它的这个最最大宽度是多少？ 是不是六百像素？ 就是也就是说，小于六百像素以下。
-## 首先，你必须是屏幕，电脑屏幕，并且你当前的这个宽度小于六百像素以下，那我就干嘛？
-我就应用这个样式，看到没有？ 这是link的方式。
-然后，如果是media，media其实差不多的啊
-这边，首先就是你的这个媒体类型screen and。 ，and什么？ and你的这个max size，那是这个六百，其实就是和上面是一样的，就是小于六百像素的时候就不能大于，最大就只能六百像素，是不是就是小于六百像素？ 并且是电脑屏幕，那我就应用这个样式。
-好了，具体的话这边可以写些什么值？ 具体这些可以写些什么值呢这边我有个表，看到没有？ 这边有个表，你可以看一下，常见的比如说有size。 Height,啊, device这个device size，就是这个设备的宽度、设备的高度，还有一些其他的可以看一下。
-那有了这个媒体查询之后，那就可以很方便的根据什么？ 根据就是不同的终端设备写出不同的样式。 这个我刚才是不是已经说过了？ 我先查询你的终端，查询了之后，然后这样我根据不同的终端，我就写好几套样式。
-那到时候我查询到你的这个终端之后，然后像我应用不同的这个样式，是不是就OK了？ ，你看这边的话有一个公式：，char media媒体类型，and媒体特性，其实就是什么？ 就是上面这个，char media。
-## 首先这边是不媒体类型，and什么？
-就是你的媒体特性。 什么叫媒体特性？ 就是你这个媒体，我给它做一些更加细致的一些限制，比如它宽高在什么范围以内。 ，这样子的话，我就可以，比如说同样都是电脑屏幕，但是不同的这个尺寸，我还可以设置不同的这个样式，看到没有？
-比如举个例子，下面分析。 ，比如这边最大宽度，这个杠是看到了的，max-杠y是四百八，也就是说你必须是这个电脑屏幕，并且你的宽度是小于四百八的时候，你注意，不要弄混了哟。 你这边写的是max y是，也就最大宽度是四百八，那是不是就是不能大于它？ 说是小于四百八十像素是，这个样式生效，就是你这边写的这个样式啊生效。
-然后讲 min width，min width 是不是就最小宽度四百八？
-也就是说是不是要大于这个，大于等于这个四百八？ 样式生效。
-然后它可以就是嗯多个一起使用，比如你看我这边 and min width 四百八 and max width 九百，也就是什么？
-要大于等于四百八，那小于等于什么？ 是不是九百？
-然后接下来啊生效这个具体的这个样式，然后还可以什么？
-还可以就是这边比如这个设备宽度，比如 max device height 四百八，也就是说你的这个在这个智能设备上面，你的这个屏幕要小于等于这个四百八十像素，然后这样啊这一段样式它生效，看到没有？ 可以就通过这个啊 device height device width 来进行这个判断，然后接下来第五个。 Not not 的话就是排除，就是我这边的话，我的样式只要不是这个打印机 not 这个 print，只要不是打印机，并且的话这个小于等于四百八，那接下来这段样式就是不是生效？ 小于等于九，这边应该是写错了，这边应该是九百。
-OK，好，然后接下来这边第六个未指明 media type，就是我这边我这边是不是没有指明？ 之前是写了个，比如要么是 screen ，或者 or ，写了一个。 但我这边没有指明，没有指明的话，它默认值就是 or，是不是对所有设备是不是都生效？ 但前提的话，你是要小于等于，九百啊然后更多关于这个媒体查询，你可以看这个 MDN ，这边这个媒体查询，这边 MDN 上面也有这个具体的这个说明，我这边的话，我有一个 demo ，给观察一下。
-这个是以前上课的时候给学生写了一个 demo，先来看效果吧。 这个的话就是你看过这边是不是有三张图片？ 有三张图片然后接下来的话，我把这个宽度，注意，宽度慢慢的移动到一定值之后，看到没有？ 那现在的话，我一排就放几张图片了？
-是不是一排就放两张了然后这样我再来移动，再移动，你看现在的话一排是不是就只放什么？ 是不是只放一张图片了？ 看到没有？ 我一排就只放一张图片了，那这个的话就是究竟它是怎么布局的？
-就是你这个盒子的这个宽度究竟是多宽？ 取决于什么？ 是不是取决于这个屏幕的这个宽度？ 那这里就会用到什么？
-这里就会用到媒体查询！ 你看现在又是两张，然后接下来的话这边是不是三张？ 看到没有把这个代码看一下，把这个代码看一下。 这里，就直接看媒体查询这边。
-媒体查询这边，你看这边，都是十倍。
-首先，媒体类型都是十倍然后接下来，如果你这边 min width 啊是幺零幺 p x，也就是说你这边的话是大于一千像素了，大于一千像素，然后这样我每张图就只占什么？
-只占三分之一，所以我这边设置的是三十三点三三，看到没有？ 每张图占三分之一。 ，每张图占三分之一然后接下来的话，如果你现在是什么？ 小于一千，但是大于六百，就六百到一千之间。
-那我接下来的话，我就是宽度是百分之五十。 那我这边呢就稍微缩放一点儿，看到没有？ ，六百到一千之间，那我这个的话就是占百分之五十那接下来如果继续缩小，继续缩小。 也如果你小于六百，那我这个宽度就是多少？
-就是百分之百，就是百分之百。 看到没有？ ，这个的话其实就是，一个简单的这个媒体查询？ 你看一下这边语法，你看一下这边语法，那接下来再看一下这边具体的这个代码，是不是就对应上了？
-就对应上了。
-然后你回头的话，你再来看这道题，再来看这道题，小于三百二，大于三百二，小于六百四，让它变成三十，那这是不是就太简单了？
-那这边，我把这边格式调一下。 这边应该稍微过来一点，OK，就这样吧那这边是不是就是首先是 screen，然后接下来的话，这边要大于三百二，所以这边 min width 三百二，并且什么？ ，小于六百四，说 max width 六百四。
-然后接下来符合这个要求的话进来，然后设置这个 div 宽度百分之三十，是不是就完事儿了？
-这个就是关于这个媒体查询，媒体查询，下来的话把这个这部分看一下。
-然后把这个 MDN MDN 这个部分，你也把它看一下，本篇就先到这里，再见
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-css-master/frontend-interview-css-master/18. CSS3 遮罩/课堂代码/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        div {
-            width: 600px;
-            height: 300px;
-            /* border: 100px solid; */
-            margin: 50px auto;
-            background: url('./zelda.jpg') no-repeat center/cover;
-            /* 接下来我要设置遮罩 */
-            /* -moz-mask-image:url('./mask.png'); */
-            /* -webkit-mask-image: linear-gradient(transparent 10%, blue); */
-            /* -moz-mask-repeat:no-repeat; */
-            /* -moz-mask-position: center; */
-            /* -webkit-mask-size: cover; */
-            /* -webkit-mask-origin:content-box; */
-            /* -webkit-mask-clip: content-box; */
-            /* mask-mode: luminance; */
-
-            /* 设置倒影 */
-            /* 第一个值是倒影的位置（上下左右） */
-            /* 上 above 下 below 左 left 右 right */
-            /* 第二值是倒影距离 */
-            /* 第三个值是一个遮罩 */
-            -webkit-box-reflect: below 15px linear-gradient(transparent 10%, blue);
-        }
-    </style>
-</head>
-
-<body>
-    <div class="mask"></div>
-</body>
-
-</html>
-```
-
-**`frontend-interview-css-master/frontend-interview-css-master/17. 堆叠上下文/课堂代码/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        .box {
-            display: flex;
-        }
-
-        .parent {
-            width: 200px;
-            height: 100px;
-            background: #168bf5;
-            /* 虽然设置了z-index，但是没有设置position，z-index 无效，.parent还是普通元素，没有产生层叠上下文 */
-            z-index: 1;
-        }
-
-        .child {
-            width: 100px;
-            height: 200px;
-            background: #32d19c;
-            position: relative;
-            z-index: -1;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="box">
-        <div class="parent">
-            parent
-            <div class="child">child</div>
-        </div>
-    </div>
-</body>
-
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
-
-```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
-}
-
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* tabs */
-.nav-tabs {
-  position: relative;
-}
-
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
-}
-
-#tabs {
-  border-bottom: 1px solid #eee;
-}
-
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
-}
-
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
-}
-
-.tab-container .content {
-  display: none;
-}
-
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
-}
-
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.main .logo a {
-  font-size: 160px;
-  color: #333;
-}
-
-.helps {
-  margin-top: 40px;
-}
-
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
-
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.icon_lists li {
-  width: 100px;
-  margin-bottom: 10px;
-  margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
-  height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
-}
-
-.icon_lists .icon:hover {
-  font-size: 100px;
-}
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
-}
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo_index.html`**
-
-```markup
-<!DOCTYPE html>
+```html
 <html>
 <head>
-  <meta charset="utf-8"/>
-  <title>IconFont Demo</title>
-  <link rel="shortcut icon" href="//img.alicdn.com/imgextra/i2/O1CN01ZyAlrn1MwaMhqz36G_!!6000000001499-73-tps-64-64.ico" type="image/x-icon"/>
-  <link rel="icon" type="image/svg+xml" href="//img.alicdn.com/imgextra/i4/O1CN01EYTRnJ297D6vehehJ_!!6000000008020-55-tps-64-64.svg"/>
-  <link rel="stylesheet" href="https://g.alicdn.com/thx/cube/1.3.2/cube.min.css">
-  <link rel="stylesheet" href="demo.css">
-  <link rel="stylesheet" href="iconfont.css">
-  <script src="iconfont.js"></script>
-  <!-- jQuery -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/7bfddb60-08e8-11e9-9b04-53e73bb6408b.js"></script>
-  <!-- 代码高亮 -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/a3f714d0-08e6-11e9-8a15-ebf944d7534c.js"></script>
-</head>
-<body>
-  <div class="main">
-    <h1 class="logo"><a href="https://www.iconfont.cn/" title="iconfont 首页" target="_blank">&#xe86b;</a></h1>
-    <div class="nav-tabs">
-      <ul id="tabs" class="dib-box">
-        <li class="dib active"><span>Unicode</span></li>
-        <li class="dib"><span>Font class</span></li>
-        <li class="dib"><span>Symbol</span></li>
-      </ul>
-      
-    </div>
-    <div class="tab-container">
-      <div class="content unicode" style="display: block;">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe63e;</span>
-                <div class="name">search</div>
-                <div class="code-name">&amp;#xe63e;</div>
-              </li>
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe618;</span>
-                <div class="name">箭头</div>
-                <div class="code-name">&amp;#xe618;</div>
-              </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="unicode-">Unicode 引用</h2>
-          <hr>
-
-          <p>Unicode 是字体在网页端最原始的应用方式，特点是：</p>
-          <ul>
-            <li>兼容性最好，支持 IE6+，及所有现代浏览器。</li>
-            <li>支持按字体的方式去动态调整图标大小，颜色等等。</li>
-            <li>但是因为是字体，所以不支持多色。只能使用平台里单色的图标，就算项目里有多色图标也会自动去色。</li>
-          </ul>
-          <blockquote>
-            <p>注意：新版 iconfont 支持多色图标，这些多色图标在 Unicode 模式下将不能使用，如果有需求建议使用symbol 的引用方式</p>
-          </blockquote>
-          <p>Unicode 使用步骤如下：</p>
-          <h3 id="-font-face">第一步：拷贝项目下面生成的 <code>@font-face</code></h3>
-<pre><code class="language-css"
->@font-face {
-  font-family: 'iconfont';
-  src: url('iconfont.eot');
-  src: url('iconfont.eot?#iefix') format('embedded-opentype'),
-      url('iconfont.woff2') format('woff2'),
-      url('iconfont.woff') format('woff'),
-      url('iconfont.ttf') format('truetype'),
-      url('iconfont.svg#iconfont') format('svg');
-}
-</code></pre>
-          <h3 id="-iconfont-">第二步：定义使用 iconfont 的样式</h3>
-<pre><code class="language-css"
->.iconfont {
-  font-family: "iconfont" !important;
-  font-size: 16px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取字体编码，应用于页面</h3>
-<pre>
-<code class="language-html"
->&lt;span class="iconfont"&gt;&amp;#x33;&lt;/span&gt;
-</code></pre>
-          <blockquote>
-            <p>"iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-          </blockquote>
-          </div>
-      </div>
-      <div class="content font-class">
-        <ul class="icon_lists dib-box">
-          
-          <li class="dib">
-            <span class="icon iconfont icon-search"></span>
-            <div class="name">
-              search
-            </div>
-            <div class="code-name">.icon-search
-            </div>
-          </li>
-          
-          <li class="dib">
-            <span class="icon iconfont icon-jiantou"></span>
-            <div class="name">
-              箭头
-            </div>
-            <div class="code-name">.icon-jiantou
-            </div>
-          </li>
-          
-        </ul>
-        <div class="article markdown">
-        <h2 id="font-class-">font-class 引用</h2>
-        <hr>
-
-        <p>font-class 是 Unicode 使用方式的一种变种，主要是解决 Unicode 书写不直观，语意不明确的问题。</p>
-        <p>与 Unicode 使用方式相比，具有如下特点：</p>
-        <ul>
-          <li>兼容性良好，支持 IE8+，及所有现代浏览器。</li>
-          <li>相比于 Unicode 语意明确，书写更直观。可以很容易分辨这个 icon 是什么。</li>
-          <li>因为使用 class 来定义图标，所以当要替换图标时，只需要修改 class 里面的 Unicode 引用。</li>
-          <li>不过因为本质上还是使用的字体，所以多色图标还是不支持的。</li>
-        </ul>
-        <p>使用步骤如下：</p>
-        <h3 id="-fontclass-">第一步：引入项目下面生成的 fontclass 代码：</h3>
-<pre><code class="language-html">&lt;link rel="stylesheet" href="./iconfont.css"&gt;
-</code></pre>
-        <h3 id="-">第二步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;span class="iconfont icon-xxx"&gt;&lt;/span&gt;
-</code></pre>
-        <blockquote>
-          <p>"
-            iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-        </blockquote>
-      </div>
-      </div>
-      <div class="content symbol">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-search"></use>
-                </svg>
-                <div class="name">search</div>
-                <div class="code-name">#icon-search</div>
-            </li>
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-jiantou"></use>
-                </svg>
-                <div class="name">箭头</div>
-                <div class="code-name">#icon-jiantou</div>
-            </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="symbol-">Symbol 引用</h2>
-          <hr>
-
-          <p>这是一种全新的使用方式，应该说这才是未来的主流，也是平台目前推荐的用法。相关介绍可以参考这篇<a href="">文章</a>
-            这种用法其实是做了一个 SVG 的集合，与另外两种相比具有如下特点：</p>
-          <ul>
-            <li>支持多色图标了，不再受单色限制。</li>
-            <li>通过一些技巧，支持像字体那样，通过 <code>font-size</code>, <code>color</code> 来调整样式。</li>
-            <li>兼容性较差，支持 IE9+，及现代浏览器。</li>
-            <li>浏览器渲染 SVG 的性能一般，还不如 png。</li>
-          </ul>
-          <p>使用步骤如下：</p>
-          <h3 id="-symbol-">第一步：引入项目下面生成的 symbol 代码：</h3>
-<pre><code class="language-html">&lt;script src="./iconfont.js"&gt;&lt;/script&gt;
-</code></pre>
-          <h3 id="-css-">第二步：加入通用 CSS 代码（引入一次就行）：</h3>
-<pre><code class="language-html">&lt;style&gt;
-.icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.15em;
-  fill: currentColor;
-  overflow: hidden;
-}
-&lt;/style&gt;
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;svg class="icon" aria-hidden="true"&gt;
-  &lt;use xlink:href="#icon-xxx"&gt;&lt;/use&gt;
-&lt;/svg&gt;
-</code></pre>
-          </div>
-      </div>
-
-    </div>
-  </div>
-  <script>
-  $(document).ready(function () {
-      $('.tab-container .content:first').show()
-
-      $('#tabs li').click(function (e) {
-        var tabContent = $('.tab-container .content')
-        var index = $(this).index()
-
-        if ($(this).hasClass('active')) {
-          return
-        } else {
-          $('#tabs li').removeClass('active')
-          $(this).addClass('active')
-
-          tabContent.hide().eq(index).fadeIn()
-        }
-      })
-    })
-  </script>
-</body>
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <style>
-    body {
-      background: #f0f0f0;
+  <meta charset="utf-8">
+  <title>media 属性写法</title>
+  <style media="screen and (max-width: 600px)">
+    .banner {
+      height: 120px;
+      font-size: 14px;
     }
-    .content {
-      width: 400px;
-      height: 190px;
-      background-color: #fff;
-      transition: all .2s linear;
-    }
-    .content:hover {
-      box-shadow: 0 15px 30px rgb(0 0 0 / 10%);
-      transform: translate3d(0,-2px,0);
-    }
-    .content > div {
-      float: left;
-    }
-    .left-pic {
-      width: 190px;
-      height: 190px;
-    }
-    .left-pic > img {
-      /* 定宽不定高， 定高不定宽 */
-      width: 190px;
-    }
-    .right-content {
-      width: 190px;
-      height: 190px;
-      padding-left: 20px;
-    }
-    .title {
-      font-size: 16px;
-      margin-top: 29px;
-      color: #414141;
-    }
-    .desc {
-      color: #989898;
-      margin-top: 8px;
-      font-size: 13px;
-    }
-
-    .price {
-      margin-top: 28px;
-    }
-    .price-off {
-      color: #f1393a;
-      font-size: 16px;
-      margin-right: 15px;
-    }
-
-    .all-price {
-      color: #989898;
-      font-size: 13px;
-      text-decoration: line-through;
-    }
-
-    .login-btn {
-      width: 124px;
-      height: 31px;
-      line-height: 31px;
-      text-align: center;
-      background-color: #f1393a;
-      color: #fff;
-      margin-top: 15px;
-    }
-    
   </style>
 </head>
 <body>
-  <div class="content">
-    <div class="left-pic">
-      <img src="./mouse.jpg">
-    </div>
-    <div class="right-content">
-      <div class="title">小米鼠标，超级好用</div>
-      <div class="desc">量子力学，核战发电</div>
-      <div class="price">
-        <span class="price-off">999元</span>
-        <span class="all-price">1000元</span>
-      </div>
-      <div class="login-btn">登陆后抢购</div>
-    </div>
+  <div class="banner">移动端横幅</div>
+</body>
+</html>
+```
+
+这种写法现在很少见，因为给 style 标签加 media 和直接在样式内部写 @media 效果相同，后者更便于维护。
+
+第三种是在 CSS 文件顶部用 `@import` 引入另一份样式表，并在后面带上媒体查询条件：
+
+```css
+@import url("tablet.css") screen and (min-width: 600px) and (max-width: 1000px);
+@import url("desktop.css") screen and (min-width: 1000px);
+```
+
+这是 CSS2.1 时代就有的写法，媒体查询被扩展到了 @import 上。但实际项目中不推荐使用，原因有两个：其一，浏览器解析到 @import 时才知道还要再下载一份 CSS，这个下载是被串行化的，会拖慢首屏渲染；其二，性能优化规范普遍要求避免使用 @import。所以它只需要「了解，知道有这种写法」即可，面试时提一句「@import 配合媒体查询可以实现按条件加载样式表，但会影响并行下载，通常不推荐」是个不错的加分点。
+
+第四种是 `@media` 块，也就是在 CSS 文件里直接写条件样式块，这是 CSS3 新增的语法，也是现在最主流、最推荐的写法：
+
+```css
+/* 默认给手机写样式 */
+.container {
+  width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* 平板 */
+@media screen and (min-width: 600px) {
+  .container {
+    width: 90%;
+    margin: 0 auto;
+    padding: 16px;
+  }
+}
+
+/* 桌面 */
+@media screen and (min-width: 1000px) {
+  .container {
+    width: 960px;
+    margin: 0 auto;
+    padding: 20px 0;
+  }
+}
+```
+
+四种方式对比下来：link 的 media 属性适合大站点按端拆文件，style 的 media 属性和 @import 基本退出主流，@media 块最灵活、便于和基础样式写在一起。面试答题时把四种方式都点出来，再说明 @media 块最常用、@import 不推荐即可。
+
+## 四、语法公式：@media 媒体类型 and (媒体特性)
+
+把 @media 块拆开看，它的语法公式是：
+
+```text
+@media 媒体类型 and (媒体特性) { 样式规则 }
+```
+
+具体到写法上有几个细节必须弄清楚。
+
+第一，媒体类型写在最前面，可以是 screen、print，也可以省略。省略时等价于 all，也就是不限设备类型。
+
+第二，媒体特性必须放在圆括号里。括号里是一个键值对，键是特性名，比如 width、height、orientation、resolution，值是阈值，比如 600px。初学者最常见的低级错误是漏掉括号，写成 `@media screen and max-width: 600px`，这样浏览器直接不认整块规则。
+
+第三，媒体类型和媒体特性之间用 and 连接。and 在这里是逻辑与，表示两个条件必须同时成立。不能写成逗号，也不能省略。如果只想起作用在某个媒体类型上，比如只在屏幕上生效，那就是 `@media screen and (max-width: 600px)`。
+
+第四，多个媒体特性之间也用 and 连接，每个特性各自带一对括号。比如同时限制最小宽度和最大宽度：
+
+```css
+@media screen and (min-width: 480px) and (max-width: 900px) {
+  .card {
+    width: 45%;
+  }
+}
+```
+
+第五，值必须带单位。`min-width: 480` 是无效的，必须写 `min-width: 480px`。只有 0 可以省略单位。
+
+如果想把公式记牢，可以对照一个具体例子来背：
+
+```css
+@media screen and (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+}
+```
+
+翻译成中文就是：当前是屏幕设备（screen），并且（and）视口宽度小于等于 600 像素（max-width: 600px）时，body 的字号取 14px。读得懂这句话，就写得出这句公式。
+
+## 五、媒体特性：max-width 与 min-width 的精确语义
+
+媒体特性是媒体查询里真正决定「什么时候生效」的部分。面试里考得最狠的就是 max-width 和 min-width 的方向，很多人会记反。
+
+先给结论：
+
+- `max-width: 480px` 表示视口宽度小于等于 480px 时才生效。
+- `min-width: 480px` 表示视口宽度大于等于 480px 时才生效。
+
+为什么容易记反？因为 max 听起来像「最大限制」，很多人会理解成「小于 480px 时限制一下」，但把小于等于和小于搞混。正确的记法是：max-width 是给宽度设一个上限，宽度只能在这个上限以下；min-width 是给宽度设一个下限，宽度必须在这个下限以上。两种情况都包含边界值。
+
+写几个例子验证：
+
+```css
+/* 窗口宽度 <= 600px 时，导航变成竖排 */
+@media screen and (max-width: 600px) {
+  .nav {
+    flex-direction: column;
+  }
+}
+
+/* 窗口宽度 >= 1000px 时，侧边栏显示出来 */
+@media screen and (min-width: 1000px) {
+  .sidebar {
+    display: block;
+  }
+}
+
+/* 600px < 宽度 < 1000px 区间，用两条媒体查询也能表达 */
+@media screen and (max-width: 999.98px) and (min-width: 600.01px) {
+  .sidebar {
+    display: none;
+  }
+}
+```
+
+第三个例子只是演示思路，实际项目里更常见的写法是配合默认值：先给默认样式，再用 `min-width` 一步步往上加。这样写结构清晰，不会出现区间边界取整带来的缝隙。
+
+除了 width，媒体特性里还有这些日常会遇到的：
+
+| 特性 | 含义 | 示例 |
+|---|---|---|
+| width / height | 视口宽度与高度 | (width: 375px) |
+| max-width / min-width | 视口最大、最小宽度 | (min-width: 768px) |
+| device-width | 设备屏幕物理宽度的 CSS 像素值 | (device-width: 375px) |
+| device-height | 设备屏幕物理高度 | (device-height: 667px) |
+| orientation | 视口是横屏还是竖屏 | (orientation: landscape) |
+| resolution | 设备像素比 | (min-resolution: 2dppx) |
+
+其中 orientation 取值是 portrait（竖屏）和 landscape（横屏），判断依据是 height 与 width 的大小关系，而不是设备本身能不能旋转；resolution 用的是 dppx、dpi 等单位，用来区分普通屏和高清屏。完整的特性列表可以查 MDN 的媒体查询文档，面试不需要背全，记住 width 系列就够应付绝大多数题。
+
+## 六、区间写法：什么时候用 and 连两条特性
+
+面试真题里最常见的场景是「某个宽度区间内改样式」，这需要同时给出下界和上界。答案是把 min-width 和 max-width 用 and 连起来：
+
+```css
+@media screen and (min-width: 320px) and (max-width: 640px) {
+  .box {
+    width: 30%;
+  }
+}
+```
+
+这两条特性是各自独立判断的：min-width 管下界，max-width 管上界，中间用 and 串起来，语义就是「视口宽度大于等于 320px 并且小于等于 640px」。
+
+这里有两个边界需要面试时主动说清楚：
+
+其一，min-width 和 max-width 都是闭区间，等于边界值时条件也成立。所以 320px 和 640px 都会被这条查询命中。
+
+其二，如果同时存在相邻的两个媒体查询，边界值会出现重叠。比如：
+
+```css
+@media screen and (max-width: 640px) {
+  .box { width: 30%; }
+}
+
+@media screen and (min-width: 640px) {
+  .box { width: 50%; }
+}
+```
+
+当视口正好是 640px 时，两条规则同时命中，后写的 `width: 50%` 胜出。如果希望区间严格不重叠，就要把其中一边写成 `641px` 或者用小数 `640.01px`。工程里更推荐前一小节说的单向上限写法，比如移动优先用 `min-width: 640px` 覆盖，桌面优先用 `max-width: 639px` 覆盖，从根源上避开重叠。
+
+## 七、真题解答：320px 到 640px 之间 div 宽度 30%
+
+把上面的语法拼起来，这道题的完整答案是：
+
+```css
+@media screen and (min-width: 320px) and (max-width: 640px) {
+  div {
+    width: 30%;
+  }
+}
+```
+
+答题步骤可以拆成四步讲：第一步确认媒体类型是 screen；第二步写宽度下界 `min-width: 320px`；第三步写宽度上界 `max-width: 640px`；第四步在括号里写要生效的规则 `div { width: 30%; }`。四步对应四个要素，面试官问「为什么这么写」，逐条解释即可。
+
+把这段 CSS 嵌进一个能直接打开的页面看看实际效果：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>320 到 640 区间宽度变 30%</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    .demo {
+      margin-bottom: 16px;
+    }
+
+    .target {
+      height: 60px;
+      background: #409eff;
+      color: #ffffff;
+      line-height: 60px;
+      text-align: center;
+    }
+
+    .tip {
+      color: #606266;
+      font-size: 14px;
+    }
+
+    @media screen and (min-width: 320px) and (max-width: 640px) {
+      .target {
+        width: 30%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo">
+    <div class="target">蓝色盒子</div>
+  </div>
+  <p class="tip">拖动浏览器窗口，宽度在 320px 到 640px 之间时，蓝色盒子宽度变成 30%。</p>
+</body>
+</html>
+```
+
+这段页面可以直接放到浏览器里打开，然后用开发者工具的设备模拟模式切换宽度验证。窗口宽度 500px 时蓝色盒子只有父容器的三成宽；拉到 700px 时媒体查询失效，盒子恢复默认的整行宽度；缩到 300px 时同样失效，因为低于了下界 320px。
+
+这个验证动作本身就是排错方法：怀疑媒体查询没生效时，先把条件改成两个极端值，看看到底是条件写错还是样式被覆盖。
+
+## 八、完整 Demo：图片画廊的三档响应式
+
+实战里媒体查询最典型的应用是响应式图片画廊。需求是这样的：三张图排一行，在宽屏桌面上每张占容器宽度的 33.33%，一排显示三张；在平板宽度下每张占 50%，一排两张；在手机宽度下每张占 100%，一排一张。
+
+先写 HTML 结构：
+
+```html
+<div class="gallery">
+  <div class="gallery-item">
+    <img src="photo-1.jpg" alt="风景一">
+  </div>
+  <div class="gallery-item">
+    <img src="photo-2.jpg" alt="风景二">
+  </div>
+  <div class="gallery-item">
+    <img src="photo-3.jpg" alt="风景三">
+  </div>
+</div>
+```
+
+再用媒体查询控制宽度：
+
+```css
+.gallery {
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.gallery-item {
+  float: left;
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.gallery-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 600px 到 1000px 区间：每行两张 */
+@media screen and (min-width: 600px) and (max-width: 1000px) {
+  .gallery-item {
+    width: 50%;
+  }
+}
+
+/* 大于 1000px：每行三张 */
+@media screen and (min-width: 1000px) {
+  .gallery-item {
+    width: 33.33%;
+  }
+}
+```
+
+解释一下为什么默认样式写在 `.gallery-item` 本身上，而不是写进一个 `max-width: 599px` 的媒体查询里。这正是移动优先的思路：默认样式给最小屏幕，宽度 100%，然后随着宽度增加用 `min-width` 逐级覆盖成 50% 和 33.33%。这样做的好处是，不需要为「手机」单独写一个媒体查询，减少了重复条件，也避免了区间边界的重叠。
+
+如果反过来按桌面优先写，会是另一套形态：默认宽度写 33.33%，然后平板用 `max-width: 1000px` 改成 50%，手机用 `max-width: 600px` 改成 100%。两种写法效果相同，区别在于后写规则的覆盖顺序和移动设备的下载量。项目里选定一种口径保持全站一致就好。
+
+三档断点的数值不是天上掉下来的，而是根据内容来定的：这张卡片一排摆三张会不会太挤、文字会不会折行。常见断点参考值有 320px、480px、600px、768px、1000px、1200px，它们只是参考，不是标准。面试时如果被问「断点怎么定」，回答「根据布局内容决定，常用 600px、768px、1000px 等档位，并用移动优先的 min-width 覆盖」是合适的。
+
+## 九、device-width 与 width：设备宽度不等于视口宽度
+
+媒体特性里还有一组 `device-width` 和 `device-height`，它们描述的是设备屏幕本身的物理尺寸，单位是 CSS 像素，和视口宽度的区别在于是否受缩放、浏览器窗口大小影响。
+
+简单说，`width` 指的是当前视口（也就是页面可视区域）的宽度，拖动浏览器窗口它会跟着变；`device-width` 指的是设备屏幕的分辨率宽度，跟窗口怎么拖没关系（在移动端它等于屏幕宽除以设备像素比）。桌面浏览器上 device-width 等于整个屏幕的宽度，而不是窗口宽度。
+
+```css
+/* 视口宽度小于等于 480px，窗口拖窄也会触发 */
+@media screen and (max-width: 480px) {
+  .menu {
+    display: none;
+  }
+}
+
+/* 设备宽度小于等于 480px，只看设备本身的屏幕尺寸 */
+@media screen and (max-device-width: 480px) {
+  .menu {
+    display: none;
+  }
+}
+```
+
+在移动端开发里，如果页面没有写 viewport meta，浏览器会按 980px 的虚拟视口渲染页面，这时 `width` 是 980px 而 `device-width` 才是手机真实的屏幕宽度，两个特性会给出不同结果。加了 `<meta name="viewport" content="width=device-width, initial-scale=1">` 之后，视口宽度等于设备宽度，两者才基本一致。
+
+现在业界基本不再用 device-width 做响应式断点，因为它不跟着窗口变化，对可缩放窗口的桌面浏览器没有意义。面试问到就答「device-width 是设备屏幕宽度，width 是当前视口宽度，响应式布局统一用 width 系列」。
+
+## 十、not 关键字与省略媒体类型时的默认值
+
+媒体查询除了 and 之外还支持 not，用来对整条查询取反：
+
+```css
+/* 除打印之外的所有媒体：页面背景保持深色 */
+@media not print {
+  body {
+    background: #1e1e1e;
+  }
+}
+
+/* 屏幕且宽度不小于 600px 时取消某个样式 */
+@media not screen and (max-width: 600px) {
+  .mobile-only {
+    display: none;
+  }
+}
+```
+
+这里要特别注意 not 的作用范围。`not` 只能出现在媒体查询的最前面，而且它取反的是整个查询，不是紧跟着的某个特性。`@media not screen and (max-width: 600px)` 的意思是「不满足『screen 且宽度小于等于 600px』」，而不是「不是 screen 并且宽度小于等于 600px」。如果要表达后者的意思，就得拆成两条或者用其他组合。
+
+还有一个容易忽略的默认值：省略媒体类型时，浏览器按 all 处理。
+
+```css
+/* 这三条写法等价，都作用于所有媒体类型 */
+@media (max-width: 600px) { .a { color: red; } }
+@media all and (max-width: 600px) { .a { color: red; } }
+@media screen and (max-width: 600px) { .a { color: red; } }
+
+/* 但这条只作用于打印设备 */
+@media print { .a { color: #000; } }
+```
+
+第三行和第一行在绝大多数场景下等价，因为页面通常只在屏幕上看；严格来说 print 媒体类型下 `screen and (...)` 不成立，而 `(max-width: 600px)` 成立。所以写「只在屏幕上生效」的条件时带上 screen，写「所有设备都按宽度适配」时可以省略。
+
+## 十一、把媒体查询和视口 meta 配合起来
+
+移动端做响应式，光有媒体查询不够，页面头部还得有 viewport meta：
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+```
+
+这行 meta 做了一件事：告诉移动浏览器「布局视口的宽度等于设备宽度，初始缩放为 1」。不加这行时，手机会按 980px 左右的宽度来排版页面，媒体查询里的 `max-width: 600px` 永远不会成立，页面看起来就像桌面站点缩小的样子。
+
+加上之后，375px 宽的手机上视口宽度就是 375px，媒体查询才能按照真实设备宽度工作。三个参数的意思分别是：
+
+- `width=device-width`：布局视口宽度取设备宽度。
+- `initial-scale=1.0`：页面初始缩放比例为 1。
+- `maximum-scale` 与 `user-scalable`：控制用户能否缩放，无障碍规范通常不建议禁用缩放。
+
+完整的移动优先页面骨架可以写成这样：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>移动优先页面骨架</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .header {
+      height: 48px;
+      background: #222222;
+      color: #ffffff;
+      line-height: 48px;
+      padding: 0 12px;
+    }
+
+    .main {
+      padding: 12px;
+    }
+
+    .card {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: #f5f7fa;
+      border-radius: 4px;
+    }
+
+    @media screen and (min-width: 600px) {
+      .main {
+        padding: 20px;
+      }
+
+      .card {
+        width: 50%;
+        display: inline-block;
+        vertical-align: top;
+      }
+    }
+
+    @media screen and (min-width: 1000px) {
+      body {
+        font-size: 16px;
+      }
+
+      .main {
+        width: 960px;
+        margin: 0 auto;
+      }
+
+      .card {
+        width: 33.33%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">站点标题</div>
+  <div class="main">
+    <div class="card">卡片一</div>
+    <div class="card">卡片二</div>
+    <div class="card">卡片三</div>
   </div>
 </body>
 </html>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/index.css`**
+这套骨架把前面讲的所有点都串起来了：默认样式面向小屏，两档 `min-width` 依次放大布局，媒体查询块都带语言标注，边界值是一个点而不是区间。面试里能写出这样一份结构完整的例子，比背定义有说服力得多。
 
-```css
-* {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-body {
-    margin: 0;
-}
-.content {
-    width: 1226px;
-    height: 460px;
-    margin: 0 auto;
-    /* background-color:  #fca; */
-    position: relative;
-}
+## 十二、用 JavaScript 读取媒体查询命中结果
 
-.bg {
-    width: 100%;
-}
-.bg>img {
-    width: 100%;
-}
+媒体查询虽然是 CSS 语法，但 JS 里也有一套对应的 API，调试时非常好用。`window.matchMedia()` 接收一条媒体查询字符串，返回一个 MediaQueryList 对象，它的 `matches` 属性表示当前是否命中：
 
-.left-list {
-    width: 234px;
-    height: 420px;
-    padding: 20px 0;
-    /* background: #fac; */
-    /* rgb red, green blue alpha（透明度） */
-    /* background-color: rgba(105,101,101,.6); */
-    background-color: #69656599;
-    position: absolute;
-    top: 0;
-    left: 0;
-}
+```js
+const query = window.matchMedia('(max-width: 640px)');
 
-.list-item {
-    height: 42px;
-    line-height: 42px;
-    color: #fff;
-    padding-left: 30px;
-    font-size: 14px;
-}
-.icon {
-    float: right;
-    margin-right: 24px;
-}
-.list-item:hover {
-    background: #ff6700;
-    cursor: pointer;
-}
-.detail-content {
-    width: 992px;
-    height: 460px;
-    background-color: #fff;
-    position: absolute;
-    top: 0;
-    left: 234px;
-    color: #000;
-    border: 1px solid #000;
-    display: none;
-}
-.list-item:hover .detail-content {
-    display: block;
+console.log(query.matches);
+
+query.addEventListener('change', (event) => {
+  console.log('媒体查询命中状态变化：', event.matches);
+});
+```
+
+这段脚本会打印当前视口是否小于等于 640px，并在窗口跨过 640px 边界时触发一次回调。前面 `@media` 里写的条件，去掉 `@media` 和花括号，原样放进 matchMedia 的字符串参数里即可。
+
+用它来做一件事：验证自己写的媒体查询条件是不是写反了。把 `max-width` 改成 `min-width` 分别打印，看看哪个方向符合预期，比在 CSS 里反复改样式快得多。另一个用途是配合 JS 做条件逻辑，比如宽度小于 640px 时不初始化某个图表插件：
+
+```js
+const isNarrow = window.matchMedia('(max-width: 640px)').matches;
+
+if (isNarrow) {
+  console.log('窄屏模式，不渲染复杂图表');
+} else {
+  console.log('宽屏模式，初始化图表');
 }
 ```
 
-## 技术图示
+注意这只是读取同一套条件的命中结果，不改变 CSS 层叠，真正控制样式还是靠 CSS 本身。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+## 十三、媒体查询的三个变体：横竖屏、高清屏与打印
 
-*exam2.jpg*
+除了按宽度切换布局，媒体查询还能根据屏幕方向、像素密度和输出设备做判断，这三种条件在实际项目里出现得不少。
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+先看横竖屏。orientation 特性的取值只有两个：portrait 表示竖屏（高度大于宽度），landscape 表示横屏（宽度大于高度）。它判断的是视口的长宽关系，不是手机有没有旋转：
 
-*exam3.jpg*
+```css
+/* 竖屏手机：导航放底部，内容上下排列 */
+@media screen and (orientation: portrait) {
+  .layout {
+    display: block;
+  }
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+  .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+  }
+}
 
-*mouse.jpg*
+/* 横屏：导航放左侧，内容左右排列 */
+@media screen and (orientation: landscape) {
+  .layout {
+    display: flex;
+  }
 
-## 相关资料
+  .nav {
+    width: 160px;
+  }
+}
+```
 
-- CSS3的媒介(media)查询.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+第二类是高分辨率屏幕适配，也就是常说的 Retina 屏。用 `min-resolution` 配合 dppx 单位或者 `-webkit-min-device-pixel-ratio` 可以判断设备像素比，常用于给二倍屏换二倍图：
+
+```css
+.hero {
+  background-image: url("hero.png");
+  background-size: cover;
+}
+
+@media screen and (min-resolution: 2dppx),
+       screen and (-webkit-min-device-pixel-ratio: 2) {
+  .hero {
+    background-image: url("hero@2x.png");
+  }
+}
+```
+
+这里媒体查询之间用的是逗号，逗号表示逻辑或，只要其中一个条件成立整块就生效，和 and 的逻辑与正好相反。这也是媒体查询语法里一个常被忽略的细节：多个查询用逗号分隔表示任意命中，单个查询内部用 and 表示同时满足。
+
+第三类是打印样式，前面第二节简单提过，这里把常用做法集中写出来：
+
+```css
+@media print {
+  /* 隐藏交互元素 */
+  .nav,
+  .footer,
+  .back-to-top,
+  .aside-ad {
+    display: none;
+  }
+
+  /* 去掉阴影和圆角，省墨 */
+  .card {
+    box-shadow: none;
+    border-radius: 0;
+    border: 1px solid #999999;
+  }
+
+  /* 每页分页处断开 */
+  h2,
+  h3 {
+    page-break-after: avoid;
+  }
+
+  a::after {
+    content: " (" attr(href) ")";
+    font-size: 12px;
+    color: #666666;
+  }
+}
+```
+
+打印样式里 `a::after` 把链接地址跟在文字后面的写法很实用，纸张上点不了链接，读者只能看到文字本身，把 href 打印出来才算完整信息。
+
+把三个变体合起来看，媒体查询的条件不只是宽度，它是一套完整的终端描述语言：类型（screen、print）、尺寸（width、height）、方向（orientation）、清晰度（resolution）、色彩偏好（prefers-color-scheme）。面试问到「除了宽度还能按什么判断」，能举出横竖屏和高清屏两个例子就很充分了。
+
+最后补一个媒体查询的书写顺序习惯。把条件从窄到宽排列，基础样式写在最前面，后面每一档只写 `min-width`，可以让读代码的人顺着文件从上往下就看清布局是怎么逐级展开的。反过来把大屏条件写前面、再逐个用 `max-width` 收窄，改动时容易漏掉中间某一档，尤其当项目里有多个样式文件时，覆盖关系会变得难以追踪。定好顺序之后，新增加的断点只需要追加在文件末尾，不需要回头调整前面的条件。
+
+## 常见坑
+
+- 把 max-width 和 min-width 方向记反。`max-width: 600px` 是小于等于 600px 生效，`min-width: 600px` 是大于等于 600px 生效。
+- 媒体特性忘了写圆括号。写成 `@media screen and max-width: 600px` 整块不生效。
+- 数值忘了带单位。`min-width: 480` 是无效声明，必须写 `480px`。
+- 相邻两个区间都把边界值包含进去，导致 600px 时两条规则同时命中，后面的覆盖前面的。
+- 移动端页面没写 viewport meta，导致媒体查询里的宽度条件按 980px 布局视口计算，窄屏规则怎么都不触发。
+- 用 device-width 写响应式断点，窗口缩放时条件不变化，桌面端完全失效。
+- 在 `@import` 里塞媒体查询并当成常规做法，影响并行下载，拖慢首屏。
+- 以为 `not` 只否定紧邻的那个特性，实际否定的是整条媒体查询。
+- 媒体查询当然也要遵守层叠顺序：条件成立不代表优先级高，后写的同权重规则照样覆盖前面的。
+
+## 面试官会问什么
+
+**问：媒体查询是什么，为什么会出现？**
+
+答：媒体查询用来先判断用户使用的浏览终端，再决定应用哪套样式。因为终端类型和屏幕尺寸差异太大，一套固定样式没法在所有设备上正常显示，所以需要先查询终端条件，再让对应样式生效。它把媒体类型和媒体特性作为条件写进 CSS，实现多套样式按条件切换。
+
+**问：媒体查询有哪几种引入方式？**
+
+答：四种。第一，link 标签的 media 属性；第二，style 标签的 media 属性；第三，CSS 里用 `@import url(...) screen and (...)` 带条件引入；第四，CSS3 新增的 `@media` 块，也是最常用的方式。@import 因为影响并行下载不推荐使用。
+
+**问：@media 的语法是什么，媒体类型有哪些？**
+
+答：语法公式是 `@media 媒体类型 and (媒体特性) { 样式 }`。媒体类型常用的有 all、screen、print，CSS3 还扩充了盲文、投影、语音合成器、tv 等类型，日常开发主要用 screen 和 print。省略媒体类型时默认按 all 处理。
+
+**问：max-width 和 min-width 分别表示什么，哪个包含等于？**
+
+答：max-width 表示视口宽度小于等于该值时生效，min-width 表示视口宽度大于等于该值时生效，两者都是闭区间，都包含边界值。写区间时用 `and (min-width: 320px) and (max-width: 640px)` 组合。
+
+**问：写一个在 320px 到 640px 之间让 div 宽度为 30% 的媒体查询。**
+
+答：
+
+```css
+@media screen and (min-width: 320px) and (max-width: 640px) {
+  div {
+    width: 30%;
+  }
+}
+```
+
+条件部分是两个闭区间特性用 and 连接，媒体类型 screen 写在最前面。
+
+**问：页面要做移动端响应式，除了媒体查询还需要注意什么？**
+
+答：需要加上 `<meta name="viewport" content="width=device-width, initial-scale=1.0">`，否则移动浏览器会按约 980px 的布局视口渲染，宽度类媒体查询的条件不会按真实屏幕宽度成立。另外推荐用移动优先的 `min-width` 写法，避免区间重叠。
+
+## 总结
+
+媒体查询的本质是给样式加一层终端条件，公式只有一条：`@media 媒体类型 and (媒体特性) { 样式 }`。媒体类型记住 all、screen、print；引入方式有四类，link 的 media 属性、style 的 media 属性、@import 带条件、以及最常用的 @media 块。媒体特性里最容易考的是 max-width 和 min-width 的闭区间方向，两段连起来就能表达宽度区间，真题答案就是 screen 加 min-width 320px 加 max-width 640px 加 `div { width: 30%; }`。
+
+真正要形成手感，把图片画廊 Demo 和移动优先骨架自己敲一遍，再把窗口从 1200px 拖到 320px，盯着样式切换的断点看几遍。看到蓝色盒子在 640px 和 320px 准时切换宽度，这一题就不会再丢分了。
 
 ---
 

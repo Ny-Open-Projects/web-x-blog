@@ -1,841 +1,696 @@
 ---
 disableNunjucks: true
-title: "CSS渲染性能优化"
+title: "CSS 渲染性能优化：选择器、书写规范与重排控制"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "02 CSS"]
 ---
 
-# CSS渲染性能优化
-> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 10 分钟 ｜ **篇目**：1682 / 2037
+# CSS 渲染性能优化：选择器、书写规范与重排控制
 
-**导语**：真题——**如何优化 CSS 渲染性能**。先立意识（功能做完 ≠ 收工），再给八条琐碎但必背的优化点。
+> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 20 分钟
 
-## 本篇路线
+「如何优化 CSS 渲染性能」是一道看起来散、答起来碎的题：选择器怎么选、属性怎么缩写、@import 为什么少用、什么算重排，每个点单独拿出来都不难，难的是讲成一条完整的逻辑线。这篇先建立「功能写完不等于收工」的意识，再把源码里那八条零散的优化点归到选择器、书写、加载、渲染四个层面，每条配可对比的代码，最后给一个能直接背的答题模板。
 
-- 优化的意义与数据
-- 选择器四条
-- 书写与 lint
-- import 与重排
-- 答题模板
+## 你将学到
 
-## 正文
+- 为什么要做 CSS 性能优化：加载耗时与用户流失的对应关系。
+- 四条选择器优化规则：ID 优先、避免深嵌套、慎用属性选择器、前缀与标准写法顺序。
+- 书写层面的优化：缩写属性、避免 filter 与 expression、选择器合并、精灵图。
+- 能用 CSS 就不用 JS 的思路，以及 CSSLint 在协作与性能上的双重价值。
+- @import 为什么会阻断并行下载，为什么推荐使用 link 标签。
+- 重排与重绘的区别，以及用 transform 替代 margin 的做法。
+- 继承属性不重复声明与文件压缩，面试答题模板怎么组织。
 
-### 一、意义（谷歌/亚马逊研究）
+## 一、优化的意义：功能做完不等于收工
 
-| 加载时间 | 体验 |
+很多同学做项目的心态是「功能跑通就行」，样式能显示、按钮能点、页面不报错就交差了。但真实项目里，性能直接决定用户留不留得住。谷歌和亚马逊都做过关于加载时间与用户体验关系的研究，结论大致可以整理成一张表：
+
+| 加载时间 | 用户体验 |
 |---|---|
-| 0.1~1s | 非常好 |
-| 1~5s | 还能等 |
-| 5~8s | 开始流失 |
-| 8~10s | 大概率走人 |
+| 0.1 到 1 秒 | 非常好，操作丝滑 |
+| 1 到 5 秒 | 还能等，但已经开始分心 |
+| 5 到 8 秒 | 开始流失，用户会尝试刷新或离开 |
+| 8 到 10 秒 | 大概率直接走人，甚至不再回来 |
 
-优化越好，用户体验越好——**功能做完就该考虑优化**。
+这张表的含义非常直接：页面每慢一秒，用户就少一批。在移动网络场景下，这个规律会更明显，因为带宽和延迟都比桌面端差。所以优化不是「有空再说」的附加项，而是一开始写代码时就应该带着的意识：能写得更快，就别写慢。
 
-### 二、选择器四条
+面试里可以先把这个意识点出来，再进入具体的技术条目。先讲为什么，再讲怎么做，比一上来就报菜名更有条理。
 
-1. **ID 选择器最高效**（唯一，直达）——别叠加标签名（`p#id` 会先查所有 p 再过滤，两次查找）；
-2. **避免深层嵌套**（div div div p 一层层找）；
-3. **不用属性选择器**（匹配极慢）——`[id=xxx]` 不如 `#xxx`；
-4. 浏览器**前缀置前、标准样式置后**（渐进增强）。
+## 二、先把渲染链路想清楚：CSS 性能从哪来
 
-### 三、书写与 lint
+要理解后面那些优化点为什么成立，得先知道浏览器拿到 CSS 之后都做了什么。简化后的链路大致是三步：
 
-- 值尽量缩写；避免耗性能属性（**filter**、expression 表达式）；选择器合并；背景图优化（**精灵图**）；
-- **能用 CSS 就不用 JS**——圆角、移动效果 CSS 都能做；
-- 遵守 **CSSLint 规则**（禁 @import、属性简写、0 不带单位）——价值有二：**团队协作风格统一** + 规则本身利于渲染性能。
+第一步，解析 HTML 生成 DOM 树，解析 CSS 生成 CSSOM 树。CSS 是阻塞渲染的资源，浏览器必须等 CSSOM 构建完才能进入下一步，所以 CSS 文件的大小和数量会直接影响首次渲染时间。
 
-### 四、import 与重排
+第二步，DOM 树和 CSSOM 树合并成渲染树，然后计算每个元素的位置和大小，这一步叫布局，也叫重排。
 
-- **不用 @import 引 CSS**——它**影响并行下载**：下载解析完才知道还有下一个要下；
-- **避免过分重排**（重排 = 重新计算布局位置大小，耗时）：宽高/padding 是重排属性——能用就少用或替代，如**盒子间隔用 transform 代替 margin**；
-- **依赖继承**：可继承的属性别重复写。
+第三步，把渲染树上的节点绘制出来，这一步叫绘制，也叫重绘。
 
-### 五、答题模板
+再往后，如果某个属性的变化只影响视觉效果、不影响布局，只需重绘；如果会改变元素的几何信息，就得重新布局、重新排版整棵渲染树的相关部分，代价大得多。选择器的匹配效率也主要作用于第二步：浏览器要给 DOM 树上的每个元素找到匹配的 CSS 规则，选择器越复杂，匹配的开销越大。
 
-ID 选择器高效 → 避免深嵌套/属性选择器 → 缩写/避免 filter → 能 CSS 不 JS → 遵守 lint（协作+性能）→ 弃 @import → 防重排（transform 代 margin）→ 依赖继承 + 文件压缩。
+理解这条链路之后，后面每一个优化点都可以归位：选择器和书写规范对应「减少匹配与计算开销」，@import 和文件体积对应「缩短拿到 CSSOM 的时间」，transform 替代 margin 对应「避免触发重排」。
 
-## 本篇要点
+## 三、选择器优化第一条：ID 选择器最高效
 
-- 优化直接决定**用户体验**（秒级流失曲线）
-- **ID 最快**；深嵌套/属性选择器是坑
-- **能用 CSS 不用 JS**；CSSLint = 协作 + 性能双赢
-- **@import 影响并行下载**——用 link
-- 重排耗性能：**transform 代替 margin**
+四条选择器优化规则里，第一条是最突出的：ID 选择器是最高效的。
 
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-，本篇的话，下面分析关于这个 CSS 渲这个渲染性能的这个优化。 这里话也是有一道这个真题，总结一下如何提升或者优化 CSS 的这个渲染性能这个性能优化的话，其实是一个老生常谈这个老生常谈的这个话题了。 ，为什么这么说？ 因为比如说你在做这个项目的时候。
-当你的这个项目的这个功能都已经全部做出来了，那接下来下一步就应该干嘛？ 下一步是不是就应该考虑优化这个性能了？ ？ 很多就是有很多，他不重视这个这一点儿，觉得我项目都做出来了，做完了，完事儿了，收工了呗？
-其实不是。 一般来讲的话，你的这个项目，功能做完了，然后接下来下一步就要考虑，我这个项目还能不能进行优化？ 为什么要进行优化？ 因为你优化的越好。
-那这个用户体验也就越好！ 你看这边，你看这边，网站优化的这个目的，或者目标，就是为了什么？ 减少网站的加载时间，提高响应速度！ 你看这边有一张图，一个这个三角形的图，这个是来自于这个谷歌和亚马逊的这个研究表明，这不是说随便画了一张图在这儿。
-如果你的这个。 页面哈是在零点一到一秒之间，那接下来用户给用户的体验是非常好的。 那接下来如果超过了一秒钟，他也还能够等待； 如果超过五秒钟，超过五秒钟，五到八秒，其实用户就已经受不了。 除非他是必须要用你这个网站，必须用你这个网站，比如说要交费啊或者干什么的，必须用你这个网站。
-然后如果是超过这个八到十秒的话，那很有可能这个用户就已经走掉了
-完全就走掉了！ 说这个网站优化是否优化的很好，这个直接影响了什么？ 直接影响了你的用户体验，看到没有？ 直接用影响了你的这个用户体验！
-当网站的优化，那是各个方面，就是性能优化这方面的这个知识，它是比较零散的，比较零散的。 比如CSS里面可以做一系列的优化，那就是后期比如JS。 ，JS写代码，那JS里面也有一系列的这个优化的手段那这边的话，因为是在讲这个CSS的这个面试题，那这边呢就先来看一下关于CSS里面能够做什么样的这个优化啊那接下来这边性能优化是来自方方面面的，这个我刚才已经说了，就这方面的这个知识它比较零散，比较琐碎。 那下面分析，首先第一个，使用这个ID选择器，非常的。
-高效，为什么？ 因为 I 这个 ID 是唯一的，看到没有？ ID 是唯一的。
-然后你不需要干嘛？
-不需要既指定 I G D 这个 ID，又指定这个标签名，看到没有？ 比如你像这个样子，这样子其实就不怎么好。 你这样子直接指定一个 ID 就可以了。 为什么？
-因为你指定个 ID， ID 是唯一的，它是不是直接就去查找这个对应 ID 的这个元素？ 你这边指定了这个，你先指定一个 p，它是先干？ 是不是先去查找所有的 p？
-然后接下来再查找那个 p 里面 id 为这个的字，它相当于是不是它查找要查找两次？
-所以你看这个的话效率要高一些那接下来第二个，避免深层次的这个漏的，也就是说你看这边 div 下面的 div 下面的 div 下面的 p ，然后这样我设置样式，那它在这里就会涉及到什么？ 是不是我一层的去查找？ ，那接下来你像这样直接像这样子写，就，反正就是尽量要避免，就是深层次的这个嵌套。
-然后下一个，不要使用属性选择器，比如这个，这就是一个典型的属性选择器？
-它的这个匹配速度是非常慢的，更不要这样子写 p，然后现在 i d 等于 i d 一，你本来 i d 就是什么？ 本来 i d 是不是就是唯一的？ 你是不是直接写 i d 就可以了？ 你这样子写，相当于又变成一个什么？
-是变成一个属性选择器了？ 本来一个 i d 选择器就完事儿了，效率也非常高。 你强行要把它变成一个属性选择器了。 ，好，然后下一个，通常将浏览器前缀置于这个前面，这个的话就是做那个就是渐进增强的时候？
-然后加这边将这个前这个浏览器前缀置于这个前面，标准样式置于这个后面，这些都是一些一些小技巧啊这里的话推荐参阅这个 CSS 这个优化方案，这里有个这个网址，可以把这个看一下。 打开就是这个 CSS 规范优化方案！ 你看它这里面就提供了很多，比如这个值，值尽量用这个缩写，看到没有？ 比如这边 padding ，上下是六 px ，左右是十二 px。
-如果上下左右都一样，那我是不是直接写一个值就可以了？ 那接下来还有就是避免耗性能的属性，比如说像这个 filter ，或者这个表达式，expression ，这些都是比较消耗性能的。 ，然后接下来选择器合并，然后背景图优化，背景图优化那里面肯定有一个那个精灵图，精灵图其实也是就是性能优化的一个手段啊，还有一些其他的，可以看一下。 这边如果能用 CSS 可以做到，就不要使用 G 这个 JS，这个也是我给学生反复强调的。
-如果你发现有个功能能够用 CSS 做到，那你就用 CSS ，不要用去用这个 JS。 现在 CSS 已经很强大了。 ，以前你比如说你要做一个这个圆角，你还得用什么？ 你还得用图片，得用图片。
-那现在的话，通过 CSS 是不是就可以实现这个圆角？ 以前的话，我想做一个那种就是移动的这个效果，以前的话就得通过这个 JS，那现在这个 CSS 是不是也可以实现了？ ？ 所以能够用 CSS 做到，就不要用这个 JS 。
-那接下来后面还有一些，自己看一下回到这边。 ，遵守 CSS lint 规则，什么叫做 lint ？ ，lint 的话是要就是一种就是，你书写 CSS 的这个编码规范，就他给你制定了一系列的这个规则。 ，除了 CSS lint，其实还有 JS lint，可能 JS lint 更有名一些。
-知道的更多一些，但是 CSS 也有这个 lint，这个东西是什么？ 这个东西就是一系列的规则。 ，你看这边，比如说，import 禁止使用这个 import 。
-然后接下来的话，这边哎，比如说这里，shorthand 简写样式属性啊
-然后像这边，比如这个 zero 尤里茨零后面不要加单位，看到没有？
-它就给你制定了这么一些规则。 回头你在写这个，你在写你的这个 CSS 的时候，你就要遵循这些规则，明白不？ 你要遵循这些规则。 ，你要是不遵循规则的话，它就会有一个这个有个那种警告在那儿。
-那遵循这个规则的好处在于什么？ 那首先第一个就是协作，协作就是保证就是您就比如整个团队，比如你到时候开发一个大型项目的时候，肯定是一个团队开发。 那写的这个 CSS 就都是一样的？ 比如零都不加单位，然后这样的话都不用那个 import ，然后这样，比如说这个样式都会使用这个简写的样式。
-就不会五花八门的，比如你的 CSS 是一种风格，我的 CSS 是一种风格，看到没有？ 第二个就是什么？ 第二个就是你遵守这种规则，这些规则的话肯定是，对于你的这个 CSS 的这个渲染性能是不是有帮助的？ 肯定是有帮助的。
-比如说你看这边刚才就有那么一条，在这边，这里是选择器合并？ ，选择去合并，可以节省这个很多字节和宝贵的这个时间。 所以说你这边让你遵循这个 lint 的规则，其实就是有助于提升你的渲染性能？ ，好，说到这边 lint ，这边给了个链接，可以去看一看关于它这个 CSS 的 lint 有具体有些什么样的这个规则然后接下来第六个，不要使用这个 import ，这个在我另外一节课就是那个 import 指令里面，我讲过这个 import，它就是引入这个 CSS 的。
-它和那个 link 一样，是引入 c 这个 CSS 样式的，但是呢不推荐使用。 为什么？ 你看这边，它会影响浏览器的并行下载。 ，如果听了那个 import 指令的，就听了那节课的，就是应该对这个很熟悉。
-没有听的可以把那节课听一下。 所以这边不推荐使用这个 import 的。 为什么？ 因为它会影响这个并行下载。
-我下载一个 CSS 文件解析之后，我才会知道，有另外一个 CSS。 需要下载，这个时候才会去下载啊然后接下来避免过分的这个重排。 什么叫重排？ 所谓重排就是浏览器需要重新计算这个布局的这个位置和大小，那这个是比较消耗时间的。
-这个其实是属于这个浏览器里面的一部分知识，有重排和重绘。 那常见的这个重排元素，你看这边是不是列举出来了？ ？ 比如宽、高。
-padding，这些，这些都是常见的这个重排元素。 当然，它只是说避免过分的使用，没有叫你不用。 你像这些属性，平时在写的时候，是不是还是挺常见的？ ，没有说不用。
-但是你这边的话，你想一想，比如如果能够少写或者用其他属性来代替的，那你可以用这个其他属性来代替。 比如说这边举个例子，比如这边 margin，比如我想两个 div 之间稍微有一些这个就是隔开，那一般是不是会想到使用这个 margin？ 那现在有一种写法就是什么？ 不用 margin，为什么？
-因为它是这个会引起这个重排。 那我可以通过什么？ 我可以通过这个 transform，transform 里面的这个 transform 来进行一个这个啊移动，从而实现这个两个盒子间隔。 看到没有？
-好。
-然后接下来第八个，依赖这个继承，某些属性可以继承，那么就没有必要再写一遍啊
-这个也很好理解？ 。 所以你看，就是整个这个渲染性能优化这一块儿，它就是比较的琐碎，就是一些很琐碎的这个知识，包括后面我讲那个JS性能优化也是，都是非常琐碎零散的一些那接下来这边这个总结，总结的话你就自己总结一下，比如说这边使用ID选择器？ 避免深层次的选择器的嵌套，避免使用属性选择器。
-你把刚才上面讲的，把它写出来。 那接下来把这个。 把这个是不是也可以把它加上？ 这下面还有，比如文件尽量去做这个压缩？
-然后像规范的这个代码格式、这个命名规则要一致，那怎么一致？
-我怎么做到代码格式和命名规则一致？ 是不是就是使用那个 CSS lint ？ ，好，这个就是关于 CSS 渲染性能优化。 OK，好，本篇就先到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
+原因在于 ID 在页面上是唯一的，浏览器可以把它映射到一个唯一的标识上，匹配时基本是直达目标，不需要遍历整棵 DOM 树去找。相比之下，类选择器、标签选择器都要经过更广泛的匹配过程。所以理论上，能把选择器收敛到 ID 的场合，匹配成本是最低的。
 
 ```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
+/* 写法一：标签名加 ID */
+p#intro {
+  color: #333333;
 }
 
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* 写法二：直接用 ID */
+#intro {
+  color: #333333;
 }
 
-/* tabs */
-.nav-tabs {
-  position: relative;
+/* 写法三：标签名加类名 */
+p.intro {
+  color: #333333;
 }
 
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
+/* 写法四：单独的类名 */
+.intro {
+  color: #333333;
+}
+```
+
+从性能角度，写法二比写法一快。因为 `p#intro` 会让浏览器先找出所有的 p 元素，再筛选其中 id 为 intro 的那个，等于做了两次查找；而 `#intro` 一步定位。同理，`p.intro` 比 `.intro` 多做了一次标签筛选。所以给选择器加限定词不是更精确，而是更慢。
+
+这里要补充一个现代浏览器的背景：现在的浏览器引擎对选择器匹配做了大量优化，而且大部分选择器的匹配耗时都在微秒级，实际项目里一般感受不到差别。但面试的标准答案仍然按上面这套口述，它考察的是你知不知道「限定条件越多，匹配步骤越多」这个原理。工程实践里也不用为了性能把类名改成 ID，那样会破坏样式复用，通常只建议「不要给 ID 或类选择器乱加多余的前缀限定」。
+
+## 四、选择器优化第二条：避免深层嵌套
+
+第二个规则是避免过深的嵌套选择器。典型反例是 `div div div p` 这种写法，浏览器匹配时要一层一层往上找祖先元素，层级越深，查找成本越高，而且一旦中间的 DOM 结构微调，选择器就失效了。
+
+```css
+/* 不推荐：四层嵌套 */
+.page .container .content .article .title {
+  font-size: 20px;
+  color: #222222;
 }
 
-#tabs {
-  border-bottom: 1px solid #eee;
+/* 推荐：单类名扁平写法 */
+.article-title {
+  font-size: 20px;
+  color: #222222;
+}
+```
+
+为什么浏览器要从右往左匹配选择器？因为最右边那一段通常能最快筛掉不匹配的元素。比如 `.page .container .title` 在匹配某个 `.title` 元素时，先看自己身上有没有 title 类，有的话再往父级找 container、再找 page。嵌套越深，每个候选元素要向上追溯的层级越多。当这种深层选择器在样式表里写了很多条，浏览器每次遇到一个元素都要为每条可能的规则重复判断，累加起来就是开销。
+
+另外，深层嵌套还会带来维护成本：`.page .container .content .article .title` 的权重远高于单个 `.article-title`，想覆盖它得写更长的选择器，最后样式表越来越难改。现在主流的做法是扁平化命名，比如 BEM 风格：`.article__title`、`.article__body`、`.article__meta`，一个类名说清楚归属，权重统一，性能上也更省。
+
+```css
+/* BEM 扁平命名示例 */
+.card {
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
 }
 
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
+.card__title {
   font-size: 16px;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
+  font-weight: bold;
 }
 
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
+.card__body {
+  font-size: 14px;
+  color: #606266;
 }
 
-.tab-container .content {
-  display: none;
+.card__footer {
+  text-align: right;
+}
+```
+
+需要提醒的是，**不是所有嵌套都要展开**。使用后代选择器来限定作用范围是合理场景，比如第三方组件里的 `.my-widget .btn`，真正要避免的是五层六层这种没有必要的长链条。面试时答「不要写太深的嵌套，能用单个类名解决就不用后代选择器」即可。
+
+## 五、选择器优化第三条：慎用属性选择器
+
+第三条规则是尽量不用属性选择器，因为属性选择器的匹配速度很慢。属性选择器指的是用方括号按属性或属性值查找的写法：
+
+```css
+/* 属性选择器：需要在大量元素上逐个检查属性 */
+input[type="text"] {
+  border: 1px solid #cccccc;
 }
 
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
+[id="submit-btn"] {
+  background: #409eff;
 }
 
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
+/* 更快的等价写法 */
+.text-input {
+  border: 1px solid #cccccc;
 }
 
-.main .logo a {
-  font-size: 160px;
-  color: #333;
+#submit-btn {
+  background: #409eff;
+}
+```
+
+为什么属性选择器慢？浏览器为了匹配 `[type="text"]`，需要遍历页面上所有元素，读取它们的 type 属性再比较字符串。如果页面有几千个节点，每个属性选择器都要过一遍，而且可能还有通配符形式的 `[class^="icon-"]`，需要做前缀判断，字符串匹配本身也比就直接检查类名哈希要重。而类名和 ID 在浏览器内部有专门的索引结构，查起来快得多。
+
+所以对应的优化建议是：能用类名或 ID 表达的，就不要用属性选择器。`input[type="text"]` 换成 `.text-input`，`[id="submit-btn"]` 直接换成 `#submit-btn`，效果相同性能更好。有些场景确实只能用属性选择器，比如不知道具体属性值、需要匹配前缀或者存在性判断，这种情况下保留即可，只是不要把它当主要手段大量使用。
+
+## 六、选择器优化第四条：前缀在前，标准写法在后
+
+第四条是一个容易忽略但确实存在的规则：浏览器前缀的样式要写在前面，标准属性要写在后面。
+
+```css
+.card {
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
+}
+```
+
+这样写的逻辑是渐进增强和层叠覆盖：老版本浏览器可能不认标准的 `border-radius`，但认得带 -webkit- 前缀的版本，就会用第一行；新版本浏览器两行都认，第二行的标准写法覆盖前面的前缀写法，最终以标准为准。如果反过来把前缀写在后面，新浏览器里前缀可能被解析成厂商私有属性，出现意料之外的行为，维护时也很难判断最终生效的是哪一行。
+
+```css
+/* 错误顺序：标准写法在前，前缀在后 */
+.card {
+  border-radius: 4px;
+  -webkit-border-radius: 4px;
+}
+```
+
+这个点经常和「CSS 兼容性」的题目一起考。答题时说清楚「前缀写法放前面、标准写法放后面，保证标准写法最终生效，同时向下兼容旧浏览器」就够了。再补一句「现在的项目里这种前缀一般交给构建工具自动补全」，会显得对工程实际有了解。
+
+```css
+/* 现代项目里通常由 PostCSS 插件自动生成 */
+.card {
+  border-radius: 4px;
+  user-select: none;
+  display: flex;
 }
 
-.helps {
-  margin-top: 40px;
+/* 构建后可能得到包含前缀的产物 */
+.card {
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  display: -webkit-box;
+  display: flex;
 }
+```
 
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
+## 七、书写层面的优化：缩写、合并、降级与精灵图
 
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
+选择器之外，属性书写方式本身也影响渲染。源码里给了好几条，归到一起看更容易记。
 
-.icon_lists li {
-  width: 100px;
-  margin-bottom: 10px;
+第一条，值能缩写就缩写，属性能合并就合并：
+
+```css
+/* 不推荐：逐个属性写 */
+.box {
+  margin-top: 10px;
   margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
-  height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
-}
-
-.icon_lists .icon:hover {
-  font-size: 100px;
-}
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
+  margin-bottom: 10px;
   margin-left: 20px;
-  padding-left: 4px;
+  padding-top: 5px;
+  padding-right: 15px;
+  padding-bottom: 5px;
+  padding-left: 15px;
 }
 
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
+/* 推荐：简写与合并 */
+.box {
+  margin: 10px 20px;
+  padding: 5px 15px;
 }
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/q.html`**
+复合属性不仅让文件更短、传输更快，解析时也减少声明数量。同类还可以用 `background` 一次写完颜色、图片、位置，用 `font` 一次写完字号、行高、字体族，用 `border` 一次写完宽度、线型、颜色。不过要注意简写会把没写的子属性重置为默认值，写的时候得确认没有误伤，比如只写 `background: #fff` 会把之前设置的背景图清掉。
 
-```markup
-<!--
- * @author: DYZ
- * @Date: 2021-03-10 14:00:39
- * @LastEditors: DYZ
- * @LastEditTime: 2021-03-10 16:50:10
- * @FilePath: \2nd\demo.html
- * @Description: 
--->
+第二条，避免使用会拖慢渲染的属性。源码里点名了两个：filter 和 expression 表达式。filter 会对元素应用模糊、阴影、色彩矩阵等滤镜，计算开销大，如果配合动画或者大面积区域使用，帧率容易掉；expression 是 IE 时代在 CSS 里写 JS 表达式的写法，会让样式计算反复执行脚本，现在早已被废弃，遇到旧代码里出现应该删掉。
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <style>
-    /* 选择父级元素对应的子级元素中的第一个，并且得是p */
-    /* p:first-child {
-      color: red;
-    } */
-    /* div p {
+```css
+/* 慎用：大面积高强度 filter */
+.hero {
+  filter: blur(12px) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
+}
 
-    } */
-  </style>
-</head>
-<body>
-  <!-- <p>body 第一个p</p>
-  <p>body 第二个p</p>
-
-  <div>
-    <div></div>
-    <p>div的第一个p</p>
-  </div> -->
-
-  <!-- 1. 选择器 -->
-  <!-- id -->
-  <!-- css 选择器只要匹配的，都会被选择。 使用id原则，id唯一 -->
-
-  <!-- DOM (document Object Model)遍历方式，DFS deep first Search -->
-  <!-- <div id="app"></div>
-  <div id="app"></div> -->
-  <!-- class -->
-  <!-- <div class="item"></div> -->
-  <!-- 标签 -->
-  <!-- <div></div>
-  <p>1</p> -->
-  <!-- 属性 -->
-  <!-- <div title="app"></div> -->
-
-  <!-- 伪类 :hover :first-child -->
-
-  <!-- 通配符 * -->
-  <!-- <div>1</div>
-  <p>2</p>
-  <span>3</span> -->
-
- <!-- 权重 -->
- <!-- important  无穷大 -->
- <!-- 行间样式  1000-->
- <!-- id      100-->
- <!-- class 属性 伪类 10 -->
- <!-- 标签 伪元素 1 -->
- <!-- 通配符 0 -->
- 
- <!-- 10进制 逢十进一   -->
- <!-- 256进制 浏览器初期 -->
- <!-- 65536 2^16 -->
-
-  <!-- <style>
-    /* class 为 wrapper 下面的 第一个class 为 demo的元素 */
-    /* demo1 10 10 10 30 */
-    .wrapper .demo:first-child {
-      background-color: tomato;
-    }
-    /* demo1 20 */
-    .wrapper .demo1 {
-      background-color: yellow;
-    }
-    /* demo2 20 */
-    .wrapper .demo2 {
-      background-color: pink;
-    }
-    /* demo3  100*/
-    #demo3 {
-      background-color: red;
-    }
-    /* demo123 20 */
-    .wrapper .demo {
-      width: 200px;
-      height: 200px;
-      background-color: aqua;
-    }
-    /* demo123 10 */
-    .wrapper * {
-      background-color: blueviolet;
-    }
-    
-  </style>
-  <div class="wrapper">
-    <div id="demo1" class="demo demo1">demo1</div>
-    <div id="demo2" class="demo demo2">demo2</div>
-    <div id="demo3" class="demo demo3">demo3</div>
-  </div> -->
-
-  <!-- third -->
-<style>
-  /* div {
-    width: 100px;
-    height: 100px;
-    background-color: red;
-    padding: 10px 20px 5px;
-    border: 3px solid #caf;
-    margin-left: 100px;
-  } */
-  div {
-    box-sizing: border-box;
-    width: 100px;
-    height: 100px;
-    /* padding: 50px; */
-    border: 10px solid #caa;
-    background: red;
-    margin: 10px;
-  }
-  
-</style>
-  <!-- 左border + 左padding + content +右padding + 右border --> 
-  <!-- ie盒子模型 -->
-  <!-- width = border padding  + content ()-->
-  <div></div>
-   
-  <!-- BFC (block format context 块级格式化上下文)-->
-
-  <!-- 什么是书 -->
-  <!-- BFC 能做什么事 -->
-
-  <!-- 功能性角度 -->
-  <!-- bfc 能包裹浮动元素 -->
-  <!-- bfc 亲兄弟明算账 -->
-  
-</body>
-</html>
+/* 替代方案：静态阴影用 box-shadow，图片模糊直接导出模糊图 */
+.hero-cover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+}
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/index.html`**
+第三条，选择器能合并就合并。多个选择器共用同一套声明时，写成一个列表，减少规则条数：
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="./font/iconfont.css">
-    <link rel="stylesheet" href="./index.css">
-</head>
-<body>
-    <!-- 此技无它，唯（惟）手熟尔 -->
-    <!-- 唯一，惟一 -->
+```css
+/* 合并前 */
+h1 { margin: 0; color: #222222; }
+h2 { margin: 0; color: #222222; }
+h3 { margin: 0; color: #222222; }
 
-    <div class="content">
-        <ul class="left-list">
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">1111111111111111111111111111111111</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">222222222222222222222222222</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4444444444444444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4443453453454444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4444234234234444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">44488888888844</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4412312344444444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4449999944444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">6666666444444444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">77777777777444444444444</div>
-            </li>
-            
-        </ul>
-        <div class="bg">
-            <img src="https://cdn.cnbj1.fds.api.mi-img.com/mi-mall/7ba16ae1893689b362837c1143e3bd3b.jpeg?thumb=1&w=1226&h=460&f=webp&q=90">
-        </div>
-    </div>
-</body>
-</html>
+/* 合并后 */
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: #222222;
+}
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo_index.html`**
+第四条，背景图优化，典型手段是精灵图（CSS Sprite）。把页面上多个小图标拼成一张大图，用 `background-position` 控制显示哪一块，这样多个图标只需要一次 HTTP 请求，而不是每个图标各请求一次。现在有了字体图标和 SVG 之后精灵图用得少了，但在老项目和图标资源较多的场景里依然有效。
 
-```markup
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8"/>
-  <title>IconFont Demo</title>
-  <link rel="shortcut icon" href="//img.alicdn.com/imgextra/i2/O1CN01ZyAlrn1MwaMhqz36G_!!6000000001499-73-tps-64-64.ico" type="image/x-icon"/>
-  <link rel="icon" type="image/svg+xml" href="//img.alicdn.com/imgextra/i4/O1CN01EYTRnJ297D6vehehJ_!!6000000008020-55-tps-64-64.svg"/>
-  <link rel="stylesheet" href="https://g.alicdn.com/thx/cube/1.3.2/cube.min.css">
-  <link rel="stylesheet" href="demo.css">
-  <link rel="stylesheet" href="iconfont.css">
-  <script src="iconfont.js"></script>
-  <!-- jQuery -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/7bfddb60-08e8-11e9-9b04-53e73bb6408b.js"></script>
-  <!-- 代码高亮 -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/a3f714d0-08e6-11e9-8a15-ebf944d7534c.js"></script>
-</head>
-<body>
-  <div class="main">
-    <h1 class="logo"><a href="https://www.iconfont.cn/" title="iconfont 首页" target="_blank">&#xe86b;</a></h1>
-    <div class="nav-tabs">
-      <ul id="tabs" class="dib-box">
-        <li class="dib active"><span>Unicode</span></li>
-        <li class="dib"><span>Font class</span></li>
-        <li class="dib"><span>Symbol</span></li>
-      </ul>
-      
-    </div>
-    <div class="tab-container">
-      <div class="content unicode" style="display: block;">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe63e;</span>
-                <div class="name">search</div>
-                <div class="code-name">&amp;#xe63e;</div>
-              </li>
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe618;</span>
-                <div class="name">箭头</div>
-                <div class="code-name">&amp;#xe618;</div>
-              </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="unicode-">Unicode 引用</h2>
-          <hr>
-
-          <p>Unicode 是字体在网页端最原始的应用方式，特点是：</p>
-          <ul>
-            <li>兼容性最好，支持 IE6+，及所有现代浏览器。</li>
-            <li>支持按字体的方式去动态调整图标大小，颜色等等。</li>
-            <li>但是因为是字体，所以不支持多色。只能使用平台里单色的图标，就算项目里有多色图标也会自动去色。</li>
-          </ul>
-          <blockquote>
-            <p>注意：新版 iconfont 支持多色图标，这些多色图标在 Unicode 模式下将不能使用，如果有需求建议使用symbol 的引用方式</p>
-          </blockquote>
-          <p>Unicode 使用步骤如下：</p>
-          <h3 id="-font-face">第一步：拷贝项目下面生成的 <code>@font-face</code></h3>
-<pre><code class="language-css"
->@font-face {
-  font-family: 'iconfont';
-  src: url('iconfont.eot');
-  src: url('iconfont.eot?#iefix') format('embedded-opentype'),
-      url('iconfont.woff2') format('woff2'),
-      url('iconfont.woff') format('woff'),
-      url('iconfont.ttf') format('truetype'),
-      url('iconfont.svg#iconfont') format('svg');
-}
-</code></pre>
-          <h3 id="-iconfont-">第二步：定义使用 iconfont 的样式</h3>
-<pre><code class="language-css"
->.iconfont {
-  font-family: "iconfont" !important;
-  font-size: 16px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取字体编码，应用于页面</h3>
-<pre>
-<code class="language-html"
->&lt;span class="iconfont"&gt;&amp;#x33;&lt;/span&gt;
-</code></pre>
-          <blockquote>
-            <p>"iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-          </blockquote>
-          </div>
-      </div>
-      <div class="content font-class">
-        <ul class="icon_lists dib-box">
-          
-          <li class="dib">
-            <span class="icon iconfont icon-search"></span>
-            <div class="name">
-              search
-            </div>
-            <div class="code-name">.icon-search
-            </div>
-          </li>
-          
-          <li class="dib">
-            <span class="icon iconfont icon-jiantou"></span>
-            <div class="name">
-              箭头
-            </div>
-            <div class="code-name">.icon-jiantou
-            </div>
-          </li>
-          
-        </ul>
-        <div class="article markdown">
-        <h2 id="font-class-">font-class 引用</h2>
-        <hr>
-
-        <p>font-class 是 Unicode 使用方式的一种变种，主要是解决 Unicode 书写不直观，语意不明确的问题。</p>
-        <p>与 Unicode 使用方式相比，具有如下特点：</p>
-        <ul>
-          <li>兼容性良好，支持 IE8+，及所有现代浏览器。</li>
-          <li>相比于 Unicode 语意明确，书写更直观。可以很容易分辨这个 icon 是什么。</li>
-          <li>因为使用 class 来定义图标，所以当要替换图标时，只需要修改 class 里面的 Unicode 引用。</li>
-          <li>不过因为本质上还是使用的字体，所以多色图标还是不支持的。</li>
-        </ul>
-        <p>使用步骤如下：</p>
-        <h3 id="-fontclass-">第一步：引入项目下面生成的 fontclass 代码：</h3>
-<pre><code class="language-html">&lt;link rel="stylesheet" href="./iconfont.css"&gt;
-</code></pre>
-        <h3 id="-">第二步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;span class="iconfont icon-xxx"&gt;&lt;/span&gt;
-</code></pre>
-        <blockquote>
-          <p>"
-            iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-        </blockquote>
-      </div>
-      </div>
-      <div class="content symbol">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-search"></use>
-                </svg>
-                <div class="name">search</div>
-                <div class="code-name">#icon-search</div>
-            </li>
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-jiantou"></use>
-                </svg>
-                <div class="name">箭头</div>
-                <div class="code-name">#icon-jiantou</div>
-            </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="symbol-">Symbol 引用</h2>
-          <hr>
-
-          <p>这是一种全新的使用方式，应该说这才是未来的主流，也是平台目前推荐的用法。相关介绍可以参考这篇<a href="">文章</a>
-            这种用法其实是做了一个 SVG 的集合，与另外两种相比具有如下特点：</p>
-          <ul>
-            <li>支持多色图标了，不再受单色限制。</li>
-            <li>通过一些技巧，支持像字体那样，通过 <code>font-size</code>, <code>color</code> 来调整样式。</li>
-            <li>兼容性较差，支持 IE9+，及现代浏览器。</li>
-            <li>浏览器渲染 SVG 的性能一般，还不如 png。</li>
-          </ul>
-          <p>使用步骤如下：</p>
-          <h3 id="-symbol-">第一步：引入项目下面生成的 symbol 代码：</h3>
-<pre><code class="language-html">&lt;script src="./iconfont.js"&gt;&lt;/script&gt;
-</code></pre>
-          <h3 id="-css-">第二步：加入通用 CSS 代码（引入一次就行）：</h3>
-<pre><code class="language-html">&lt;style&gt;
+```css
 .icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.15em;
-  fill: currentColor;
-  overflow: hidden;
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  background-image: url("sprite.png");
+  background-repeat: no-repeat;
 }
-&lt;/style&gt;
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;svg class="icon" aria-hidden="true"&gt;
-  &lt;use xlink:href="#icon-xxx"&gt;&lt;/use&gt;
-&lt;/svg&gt;
-</code></pre>
-          </div>
-      </div>
 
-    </div>
-  </div>
-  <script>
-  $(document).ready(function () {
-      $('.tab-container .content:first').show()
+.icon-home {
+  background-position: 0 0;
+}
 
-      $('#tabs li').click(function (e) {
-        var tabContent = $('.tab-container .content')
-        var index = $(this).index()
+.icon-user {
+  background-position: -24px 0;
+}
 
-        if ($(this).hasClass('active')) {
-          return
-        } else {
-          $('#tabs li').removeClass('active')
-          $(this).addClass('active')
+.icon-cart {
+  background-position: -48px 0;
+}
+```
 
-          tabContent.hide().eq(index).fadeIn()
-        }
-      })
-    })
-  </script>
+第五条，能用 CSS 实现的就不动用 JS。圆角、渐变、阴影、三角箭头、过渡动画、悬浮效果，这些 CSS 都能胜任，如果改用 JS 监听事件再加样式，不仅多了一层脚本开销，还容易引入事件绑定和重排的问题。源码里给的理由很直接：CSS 能做的效果，交给渲染引擎做更高效。
+
+```html
+<!-- 用 CSS 画小三角，而不是切图或用 JS 插入 -->
+<style>
+  .tooltip {
+    position: relative;
+    padding: 8px 12px;
+    background: #303133;
+    color: #ffffff;
+    border-radius: 4px;
+  }
+
+  .tooltip::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    bottom: -6px;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid #303133;
+  }
+</style>
+<div class="tooltip">纯 CSS 画出的气泡提示</div>
+```
+
+## 八、CSSLint 与规范：协作和性能双赢
+
+CSSLint 是一套 CSS 代码检查工具，它内置了一批规则，用来发现写得不好或者有性能隐患的代码。源码里点了三条典型规则，也点出了一个容易忽略的观点：遵守 lint 规则有两方面价值，一是团队协作时风格统一，二是这些规则本身就有性能意义。
+
+```css
+/* CSSLint 常见检查项示例 */
+
+/* 1. 禁止使用 @import */
+/* 报错：Don't use @import */
+
+/* 2. 尽量使用属性简写 */
+.test {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+/* 3. 0 值不带单位 */
+.box {
+  margin: 0;
+  padding: 0;
+}
+```
+
+为什么要用 lint 工具？第一，团队里每个人写 CSS 的习惯不一样，有人喜欢把颜色写成大写，有人喜欢到处加 `!important`，没有规则约束时代码风格会越来越乱，review 时争论的都是琐碎问题。第二，很多 lint 规则直接对应性能或正确性问题，比如禁止 @import 是在避免串行下载，强制属性简写是在减少文件体积和解析成本，`0` 不带单位是在避免无效声明。第三，规则可以放进构建流程里自动化执行，人不需要记住每一条，工具帮你把关。
+
+面试时如果被问「CSSLint 有什么用」，按「协作统一风格加规避性能隐患」两点答，再举出禁止 @import、属性简写、零值不带单位这几个具体规则就很好。
+
+## 九、@import 为什么影响并行下载
+
+源码里把「不用 @import 引入 CSS」单独列成一条，理由是它影响并行下载。这一点值得展开讲讲。
+
+当 HTML 里用多个 link 标签引入样式表时，浏览器解析到每个 link 就可以同时发起下载请求，几份 CSS 并行下载，总体耗时接近最慢的那一份：
+
+```html
+<!-- 并行下载：两个请求同时发出 -->
+<link rel="stylesheet" href="reset.css">
+<link rel="stylesheet" href="app.css">
+```
+
+而用 @import 时情况变成串行。浏览器先下载包含 @import 的那份 CSS，解析到这行才知道还有下一份要下，再去发起第二个请求；如果那个文件里还有 @import，就继续串行排队：
+
+```css
+/* app.css */
+@import url("reset.css");
+@import url("components.css");
+
+/* 接下来才是正文样式 */
+body {
+  margin: 0;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+```
+
+链路变成「下载 app.css，解析，发现 @import，下载 reset.css，解析，发现 @import，下载 components.css，解析，终于开始渲染」，每一步都要等上一步完成。哪怕每个文件只有几 KB，多个网络往返叠加起来也会明显拖慢首次渲染，在弱网环境下尤其明显。
+
+```html
+<!-- 等价但更快的写法：改用 HTML 的 link 标签 -->
+<link rel="stylesheet" href="reset.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="app.css">
+```
+
+对应的优化建议是：用 link 替代 @import，把样式合并成更少的文件，在构建阶段做打包合并，线上只留一两个大的 CSS 文件。顺带一提，页面导语里如果引入 CSS 用的是 `@import url(...)` 这种写法，也应该改成 link。
+
+## 十、重排与重绘：为什么推荐 transform 代替 margin
+
+CSS 渲染性能里最常被问的一对概念是重排与重绘。
+
+重排，也叫回流，英文 reflow，指的是元素的几何属性发生变化，浏览器需要重新计算元素的尺寸和位置，重新排版。触发重排的属性包括 width、height、margin、padding、border、display、position、font-size、line-height 等等。一旦发生重排，受影响区域内的所有元素位置都可能要重新计算，甚至牵连整棵渲染树。
+
+重绘，英文 repaint，指的是元素的外观变化但不影响布局，比如 color、background-color、outline、visibility。重绘比重排轻，因为不需要重新算位置和大小。
+
+源码里给了一个非常具体的建议：避免过分重排，能用 transform 替代 margin 的地方就替代。典型场景是鼠标悬停时卡片上浮或者按钮位移，很多人会写过这样的代码：
+
+```css
+/* 不推荐：hover 改 margin 触发重排 */
+.card {
+  margin-top: 0;
+  transition: margin-top 0.3s ease;
+}
+
+.card:hover {
+  margin-top: -8px;
+}
+```
+
+这段代码的问题是 margin 属于布局属性，过渡过程中每一帧 margin 都在变，浏览器每一帧都要重新计算元素位置，触发重排。如果页面上同时有几十张卡片在做这个动画，掉帧会很明显。
+
+换成 transform 之后：
+
+```css
+/* 推荐：hover 改 transform，只触发合成，不重排 */
+.card {
+  transform: translateY(0);
+  transition: transform 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+}
+```
+
+transform 只影响元素的视觉呈现，不改变它在文档流中的占位，浏览器通常可以把它交给合成线程处理，只需要做图层位移和合成，不需要重新计算布局。视觉上和改 margin 几乎一样，性能开销却相差一个量级。
+
+同理，元素间距的动画也可以这样处理：
+
+```css
+/* 不推荐 */
+.item + .item {
+  margin-left: 12px;
+}
+
+.list-expanded .item {
+  margin-left: 24px;
+  transition: margin-left 0.3s;
+}
+
+/* 推荐 */
+.item + .item {
+  margin-left: 12px;
+}
+
+.list-expanded .item {
+  transform: translateX(12px);
+  transition: transform 0.3s;
+}
+```
+
+需要说清楚的是，transform 不改变布局占位，所以它只适合做「视觉上挪一下」的效果；如果确实需要改变元素占位、让后面的元素跟着移动，那只能改 margin 或 width，这时重排是不可避免的。区分「视觉位移」和「布局位移」，按需选择，才是正确的口径。
+
+另外，opacity 的变化同样只触发重绘或合成，不会触发重排，所以淡入淡出动画用 opacity 比用 visibility 更平滑。如果一个元素的动画同时涉及位置、大小和透明度，优先选 transform 加 opacity 的组合，这是做交互动效的通用建议。
+
+## 十一、依赖继承，少写重复声明
+
+CSS 属性分可继承和不可继承两类。字体族 font-family、字号 font-size、颜色 color、行高 line-height、文字对齐 text-align 这些文字类属性默认会从父元素继承到子元素。利用继承可以省掉大量重复声明。
+
+```css
+/* 不推荐：每个元素重复写字体和颜色 */
+.card-title {
+  font-family: "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  color: #333333;
+}
+
+.card-body {
+  font-family: "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  color: #333333;
+}
+
+/* 推荐：在父级声明一次，子元素只写差异 */
+.card {
+  font-family: "Microsoft YaHei", sans-serif;
+  color: #333333;
+}
+
+.card-title {
+  font-size: 16px;
+}
+
+.card-body {
+  font-size: 14px;
+}
+```
+
+好处有两个。一来文件更短，同样的字体族少写了很多遍。二来后期要换字体或者改主题色时，只需要改父级一处，子元素自动跟着变，维护成本低得多。需要提醒的是继承也有代价：如果子元素不需要继承某个属性，覆盖它会带来额外的权重和声明，所以通用的继承属性放在合适的容器上即可，不要无脑扔到根元素导致所有元素都要覆盖。
+
+## 十二、文件体积与加载：压缩、合并与加载方式
+
+除了选择器和书写，CSS 文件怎么传给浏览器同样影响渲染性能。
+
+第一，压缩。去掉注释、空白、换行，缩短颜色值和类名，能把 CSS 体积减少三四成。生产环境用压缩工具处理，开发环境保留可读版本：
+
+```text
+/* 压缩前：可读但体积大 */
+.header {
+  background-color: #ffffff;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* 压缩后：体积更小 */
+.header{background-color:#fff;padding:12px 0}
+```
+
+第二，合并。减少请求数是经典优化手段，把多个 CSS 文件在构建阶段合并成一个，配合 CDN 分发，减少 DNS 查询和连接建立的开销。不过合并也要把握度，全部合成一个大文件会让首屏不需要的样式也被下载，现代构建工具一般按路由或页面拆包，首屏关键样式内联、其余异步加载。
+
+第三，放在 head 里并尽量早。CSS 是渲染阻塞资源，放在 head 里能让浏览器尽早发现并下载，避免页面先闪一下无样式内容再突然变化。这也是为什么推荐用 link 而不是把样式塞在 body 底部或者用 JS 动态插入。
+
+第四，开启 Gzip 或者 Brotli 压缩传输，配合 HTTP 缓存和文件指纹，让静态样式只在首次访问时下载，后续直接命中缓存。
+
+```html
+<!-- 一个结构比较规范的样式加载方式 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>样式加载示例</title>
+  <!-- 关键样式直接内联，首屏立即可用 -->
+  <style>
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    .above-fold {
+      min-height: 100vh;
+      background: #f5f7fa;
+    }
+  </style>
+  <!-- 其余样式用 link 并行加载 -->
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="above-fold">首屏内容</div>
 </body>
 </html>
 ```
 
-## 技术图示
+这几个手段和前面的选择器优化并不冲突：体积是传输层面的消耗，选择器和重排是执行层面的消耗，面试时分开讲清楚层次，回答会显得有结构。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+## 十三、完整对照：优化前后的样式文件
 
-*exam2.jpg*
+把前面讲到的点落到一个具体文件上，看看改造前后的差别。
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+优化前的写法：
 
-*exam3.jpg*
+```css
+@import url("reset.css");
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+div div div p {
+  margin-top: 0px;
+  margin-right: 0px;
+  margin-bottom: 0px;
+  margin-left: 0px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+  color: #333333;
+}
 
-*mouse.jpg*
+input[type="text"] {
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-style: solid;
+  border-color: #cccccc;
+}
 
-## 相关资料
+#submit-btn {
+  background-color: #409eff;
+  filter: blur(0px);
+}
 
-- CSS渲染性能优化.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+.list-item:hover {
+  margin-top: -4px;
+  transition: margin-top 0.3s;
+}
+
+.title {
+  font-family: "Microsoft YaHei", sans-serif;
+  color: #222222;
+}
+
+.desc {
+  font-family: "Microsoft YaHei", sans-serif;
+  color: #222222;
+}
+```
+
+优化后的写法：
+
+```css
+/* 1. 去掉 @import，改由 link 引入 reset.css */
+
+/* 2. 深层后代选择器改扁平类名，去掉零值单位，合并属性 */
+.article-body {
+  margin: 0;
+  padding: 0;
+  color: #333333;
+}
+
+/* 3. 属性选择器改类名，边框简写 */
+.text-input {
+  border: 1px solid #cccccc;
+}
+
+/* 4. 去掉无意义的 filter: blur(0px) */
+#submit-btn {
+  background-color: #409eff;
+}
+
+/* 5. hover 位移改 transform，避免重排 */
+.list-item {
+  transform: translateY(0);
+  transition: transform 0.3s;
+}
+
+.list-item:hover {
+  transform: translateY(-4px);
+}
+
+/* 6. 公共字体族提到父级继承，合并共用声明 */
+.article-body {
+  font-family: "Microsoft YaHei", sans-serif;
+}
+
+.title,
+.desc {
+  color: #222222;
+}
+```
+
+逐条对照：@import 删掉，改由 HTML link 并行引入；四层嵌套的 `div div div p` 改成 `.article-body`；零值去掉单位；六个边框属性合并成 `border`；属性选择器换成类名；无意义的 filter 删除；hover 改 margin 改成改 transform；重复的字体族提升到父级继承；两个选择器共用 color 合并成一条规则。改造之后的文件体积更小，选择器更浅，没有重排隐患，也更利于维护。
+
+注意这里我把 `.article-body` 规则写了两段，实际项目当然要合并成一段，示例里分开是为了对应不同的优化点，方便对照着看。真正写的时候按一份完整的规则组织即可。
+
+## 十四、答题模板：把八条串成一条线
+
+面试官问「如何优化 CSS 渲染性能」，可以按下面的顺序组织回答，一层一层往下说：
+
+第一层是意识与加载：先说明优化影响用户体验，加载时间越长流失越多；加载上要减少 CSS 文件体积、压缩合并、尽量不要用 @import 因为它会影响并行下载，改用 link 标签。
+
+第二层是选择器：ID 选择器最高效；避免深层嵌套的后代选择器，推荐扁平类名；慎用属性选择器，访问属性比访问类名慢；浏览器前缀写在前面、标准写法写在后面。
+
+第三层是书写：属性能缩写就缩写，选择器能合并就合并；避免 filter 这类高开销属性以及废弃的 expression；能用 CSS 实现的效果不要用 JS；遵守 CSSLint 规则，既统一团队风格也规避性能问题。
+
+第四层是渲染：理解重排和重绘的区别，避免频繁重排；能用 transform 替代 margin 的位置变化就用 transform；利用属性继承减少重复声明；背景图标用精灵图减少请求。
+
+最后一句话收口：这些优化点单看都很琐碎，但按「加载、选择器、书写、渲染」四层记，就成了一条完整的线索。面试时能把四层都说到，比只记住三五个零散知识点要稳得多。
+
+如果面试官追问「这些优化怎么验证有没有效果」，可以回答用开发者工具来量：在 Network 面板看 CSS 文件的请求数量、体积和瀑布流，确认有没有串行下载和未压缩的大文件；在 Performance 面板录制一段交互动画，看主线程有没有频繁触发布局计算，火焰图里 Recalculate Style 和 Layout 的频率就是重排的证据；在 Rendering 面板打开 Paint flashing，能直观看到哪些区域在频繁重绘。先量再改，改完再量，这样汇报优化成果时才有数据支撑，而不是凭感觉说「应该快了不少」。
+
+另外需要补充一句口径：前面这些优化点里，有一部分在现代浏览器上收益已经很小，比如选择器复杂度和文件里的零值单位，面试时作为知识点答出来即可，不必在项目里为此大改类名。真正能稳定拉开差距的是加载体积和渲染链路这两块：减少阻塞渲染的 CSS、避免 @import 串行下载、动画用 transform 和 opacity 而不是改 margin 和 left、避免频繁读取 offsetTop 这类会强制同步布局的属性。把「知识点完整」和「工程上抓大放小」都说清楚，答案才不会显得像是背题库。
+
+## 常见坑
+
+- 以为选择器优化能带来天翻地覆的性能提升。现代浏览器已经做了大量优化，这些规则更多是规范和原理层面的考点，实际收益通常很小。
+- 给 ID 或类选择器加多余前缀，比如 `p#intro`、`div.box`，既没必要又增加匹配步骤。
+- 为了性能把类名统一换成 ID，破坏了样式复用和层叠设计，改了性能却毁了架构。
+- 把所有样式都合并成一个超大的 CSS 文件，首屏加载不必要的内容，反而拖慢首次渲染。
+- 用 @import 在 CSS 顶部层层引入，看起来模块清晰，其实把并行下载变成了串行下载。
+- 随手写 filter: blur(0) 或者 expressions 这类无效高开销属性，以为没影响，实际会增加计算。
+- 用 margin、height、left 做 hover 动画，帧率掉下来才想起重排这回事。
+- 忽视 transform 不改变布局占位这一点，把本该影响布局的改动硬改成 translate，导致后续元素错位。
+- 只关注 CSS，忘了 link 标签写在 head 里、开启压缩传输这些加载层面的优化。
+
+## 面试官会问什么
+
+**问：如何优化 CSS 渲染性能？**
+
+答：可以分四层说。加载层面：压缩合并 CSS，开启传输压缩，避免使用 @import，因为它会阻塞并行下载，改用 link 标签引入。选择器层面：ID 选择器最高效，避免深层嵌套的后代选择器，慎用属性选择器，厂商前缀写在标准写法前面。书写层面：使用属性简写，合并选择器，避免 filter、expression 等高开销写法，能用 CSS 完成的不借助 JS，遵守 CSSLint 规范。渲染层面：理解重排与重绘，避免频繁重排，用 transform 替代 margin 做位移，利用继承减少重复声明，小图标用精灵图减少请求。
+
+**问：为什么 ID 选择器最快？**
+
+答：ID 在页面里是唯一的，浏览器可以直接定位到对应元素，不需要像其他选择器那样层层筛选。而且写 `#intro` 比 `p#intro` 快，因为后者要先找出所有 p 元素再按 ID 过滤一次，多了一步查找。
+
+**问：为什么不推荐使用 @import？**
+
+答：@import 会导致串行下载。浏览器要先下载并解析一份 CSS，发现里面的 @import 之后才知道还有下一份文件要下载，再发起请求，多个文件会一个接一个地加载，影响并行下载，拖慢页面渲染。改成 HTML 里的 link 标签引入，浏览器就能并行下载多个样式表。
+
+**问：什么是重排和重绘，怎么减少重排？**
+
+答：重排是元素的几何属性变化后浏览器重新计算位置和尺寸、重新布局的过程，比如改 width、height、margin、padding、font-size 会触发；重绘是只改外观不影响布局，比如改 color、background-color。减少重排的思路包括：用 transform 替代 margin 做位移，避免在动画里修改布局属性，用 opacity 代替 visibility 做淡入淡出，批量修改样式而不是逐条改，以及对固定尺寸的元素提前设置宽高。
+
+**问：CSSLint 有什么用？**
+
+答：CSSLint 是一套 CSS 代码检查工具，一方面帮助团队统一代码风格，减少无意义的风格争论；另一方面它内置的规则本身就有性能意义，比如禁止使用 @import、要求属性简写、要求零值不带单位等。把规则接入构建流程之后，规范和性能把关都能自动化完成。
+
+**问：为什么能用 CSS 实现的效果不要用 JS？**
+
+答：CSS 实现的效果由浏览器渲染引擎直接处理，不需要额外的脚本执行、事件监听和 DOM 操作，开销更小，也更容易跟随浏览器的优化；而 JS 操作样式往往会触发更多重排重绘，还会增加代码复杂度。像圆角、渐变、阴影、过渡动画、纯 CSS 图标，都建议直接用 CSS 写。
+
+## 总结
+
+CSS 渲染性能优化这条题，考点表面是八条零散的技巧，底层只有一条线：从「拿到 CSS」到「把像素画出来」的每一步都少做无用功。加载层面压缩体积、用 link 替代 @import 争取并行下载；选择器层面用 ID、扁平类名、避开属性选择器让匹配更快；书写层面缩写合并、远离高开销属性、遵守 CSSLint 让规则更精简；渲染层面理解重排重绘，用 transform 代替 margin，让属性继承减少重复。
+
+复习时把第十三节的改造对照自己默写一遍，能不看原文说出每个改动的理由，这道题就从「知道一些点」变成「有体系」了。
 
 ---
 

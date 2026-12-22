@@ -1,946 +1,508 @@
 ---
 disableNunjucks: true
-title: "webpack scope hoisting"
+title: "Webpack Scope Hoisting：作用域提升的原理与前提"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "07 工程化"]
 ---
 
-# webpack scope hoisting
-> **合集**：笔面试专题 ｜ **模块**：07 工程化 ｜ **阅读**：约 8 分钟 ｜ **篇目**：1771 / 2037
+# Webpack Scope Hoisting：作用域提升的原理与前提
+> **合集**：笔面试专题 ｜ **模块**：07 工程化 ｜ **阅读**：约 8 分钟
 
-**导语**：面试题——**介绍 Webpack Scope Hoisting**。全称作用域提升，Webpack 内置优化：把多个模块合并进同一函数环境，减少函数调用、降低体积。
+这是一道常见的面试题：请介绍 Webpack 的 Scope Hoisting。它全称叫作用域提升，是 Webpack 的内置优化手段。这一篇从默认打包行为讲起，说清楚它要解决什么问题、做了什么、有什么收益、什么情况下用不上，最后给你一段可以直接背的面试标准答法。
 
-## 本篇路线
+## 你将学到
 
-- 默认行为：函数隔离
-- 两个问题：体积与效率
-- 作用域提升做什么
-- 面试标准答法
-- 前提条件与两种降级
+- Scope Hoisting 这个名字怎么拆开理解
+- 开发环境默认打包时，Webpack 为什么把每个模块包进独立函数
+- 函数包裹带来的两个代价：体积增加和效率降低
+- 作用域提升具体做了什么，为什么写代码完全不受影响
+- 面试时怎么有条有理地回答这道题
+- 作用域提升生效的三个前提条件
+- 遇到不能处理的情况时，Webpack 的两种降级模式
 
-## 正文
+## 一、先把名字拆开看
 
-### 一、默认行为
+Scope Hoisting 这个词看着唬人，拆开就很好懂。
 
-开发环境打包时，Webpack 把**每个模块放进独立函数**里隔离作用域（ webpack runtime 的 module 包裹）。这没有错，但有两个代价：
+Scope 是作用域，Hoisting 是提升。合起来就是作用域提升。听到这个名字，你大概就能猜到它和作用域有关，是把某种东西往上提。
 
-1. **体积增加**：每个函数的包裹代码都占尺寸，真实工程模块极多；
-2. **效率降低**：最高效是「从头到尾没有函数」——每次函数调用都要创建执行上下文、入执行栈，AO/GO 一堆开销。代码重用离不开函数，但函数越少越好。
+提的是什么？是模块的作用域。先把这个印象放在脑子里，看完默认打包行为之后，你会立刻明白"提升"提的到底是什么、提到哪里去。
 
-### 二、作用域提升做什么
+它是 Webpack 的内置优化，不需要你装插件、不需要你配置，生产环境打包时自动就开了。这一点很重要，因为面试时如果你说"要手动开启某个插件"，方向就错了。
 
-**写代码完全不受影响**——该分模块分模块。打包（生产环境）时 Webpack 自动把多个模块**合并到同一函数环境**执行，作用域不再隔离——这就是作用域提升。名字冲突等细节（重命名）它会处理。
+从名字到定位，一句话记住：Scope Hoisting 是 Webpack 内置的、针对模块的、生产环境自动开启的作用域优化。
 
-### 三、面试标准答法
+## 二、开发环境默认的打包行为
 
-> Scope Hoisting 是 Webpack 的内置优化，针对模块，**生产环境打包时自动开启**。未开启时每个模块的代码放在独立函数中隔离作用域；开启后把多个模块合并到一个函数环境执行（自动处理命名冲突）。好处：**减少函数调用、提升运行效率、降低打包体积**。
+要理解优化，得先看不优化时是什么样。
 
-### 四、前提条件
+开发环境打包时，Webpack 会把每个模块放进一个独立的函数里。这是它的 runtime 机制，用函数把模块包起来，实现作用域隔离。这么做的目的很正当：每个模块有自己的作用域，模块之间的变量不会互相污染，你在一个模块里定义的变量不会跑到另一个模块里去。
 
-遇到不好处理的情况不能提升：
+这个做法本身没有错，甚至可以说必须这么做，因为模块化的核心就是作用域隔离。前面学模块化的时候，你追求的正是"每个模块互不干扰"，函数包裹就是实现这个隔离的手段。
 
-- 模块被**多个模块引用**；
-- **动态导入**（运行时才知依赖什么）；
-- **非 ES Module**——CommonJS 本身是动态的。
+但任何方案都有代价。把每个模块都包进一个函数，在真实工程里会带来两个问题。模块越多，这两个问题越明显。而一个完整工程的模块数量，多得不得了。
 
-### 五、两种降级模式
+下面这段代码模拟两个模块被函数包裹后的样子：
 
-| 模式 | 行为 |
-|---|---|
-| **concated（阻止）** | 完全照旧：一个模块一个函数 |
-| **root** | 把不好处理的模块合并成**一个单独的函数** |
+```js
+function moduleRandom() {
+  const makeRandom = function () {
+    return Math.random();
+  };
+  return makeRandom;
+}
 
-哪种情况用哪种模式，Webpack 内部有规范（如 eval 情况）——面试不问这么细，平时开发零感知（全自动）。
+function moduleMain(randomFn) {
+  let sum = 0;
+  for (let i = 0; i < 20; i += 1) {
+    sum += randomFn();
+  }
+  return sum;
+}
 
-## 本篇要点
-
-- Scope Hoisting = **作用域提升**，Webpack 内置、生产环境自动开启
-- 未开启：一模块一函数（隔离）；开启：多模块合并一个函数环境
-- 收益：**减少函数调用 + 降低打包体积**
-- 不能提升：多模块引用 / 动态导入 / 非 ESM
-- 降级两模式：阻止（照旧）与 root（单独合并）
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-来说一下这个 Webpack Scope Hoisting 这个，它其实就是一道面试题。 他会问你，请你介绍一下这个 Webpack Scope Hoisting，或者说这个到底是干嘛用的？ 其实这个东西还是比较简单的。 它是它的全称叫做 Webpack 作用域优化，其实这个单词，里面稍微翻译一下，你能得到这个答案。
-Scope 什么意思？ 作用域？ Hoisting ，就是提升。 表示的是 WePack 作用域提升，这是什么东西？
-它其实就是一个 WePack 的优化手段。 简单来说的话，就是，在使用这个 WePack 打包的时候，比方说这里呢有一个小的 Demo 程序，安装的东西呢也很简单，就安装了一个 WePack 一个 WePack 列。
-然后，我配置了一下这个两个命令，一个是生产环境打包，一个是开发环境打包在默认情况下，如果说你是一个开发环境打包的话，比方说来 run dev，是不是开发环境打包？
-那么这个打包完成之后，下面分析它打包结果。 ，这个结果，之前啊学习的时候都已经看到过了。 它其实就是把每一个模块放到一个函数里边？ 这样子隔离作用域？
-这是一个函数，这第 index 是第二，yes 这个模块，然后另外一个模块，你看这里有两个模块，一个是 module 得到一个随机数。 ，导出一个函数。 另外，入口模块，这里呢使用这个函数，循环二十次，每次循环呢得到一个随机数，非常简单。
-然后打包结果里边，它就会把这两个模块分开，一个是的入口模块，一个函数？
-不用去看里边了，它是不是一个函数？ 是个函数吧。
-然后，这个是 module？
-另外一个模块还会把它放到一个函数里边，这是它的打包结果。 那么这样子一来，其实没有什么问题。 说有什么问题，没有什么问题。 你就应该这样做，隔离作用域。
-但是，在运行的时候会产生两个问题。 一个问题，函数太多了，那势必会增加打包结果的代码？ 你看，两个函数，你首先得这么一坨得写吧？ 这些东西都得写，这些都会占用文件的尺寸，会增加的代代码的最终打包结果的尺寸，这是一个。
-第二个问题，会影响，或多或少会影响那个。 执行效率为什么？ 因为其实最高的执行效率是什么？ 就没有函数，就从头的执行到尾。
-当然这是不可能的？ 因为要追求那个代码重重用，所以函数肯定得得有，但是函数越少越好，不要有整那么多函数。 每一次函数调用，之前学根据之前学过的知识，都会有哪些事情要做？ 是不是要有一个就是执行站？
-会添创建执行上下文，然后把执行上下文呢添加到执行站。 执行上下文里边又有 a o v o 一大堆东西，所以说，要提高执行效率的话，函数不能避免。 但是，可以在打包的时候，尽量优化的代码，减少函数的生成。 那么，这是如果说把它每一个模块放到一个函数里边，那么就会造成这两个问题啊：一个就是代码尺寸会增加，第二个呢是运行效率呢会有点低。
-因为知道，在真实的开发里边，一个工程、一个完整的工程模块那多得不得了？ 做过一些项目了，就是之前的无忧的一些项目，那这个项目里边你看这个模块是不是特别多？ 就是这么一个道理。 因此，这一块要优化，怎么优化？
-其实，就需要就可完全可以，在打包，就我不影响写代码，写代码你该咋写，该分模块分模块，该写函数写函数。 只是在打包的时候，让 WePack 呢自动帮优化。 其实，什么也不用干，啥也不用干，WePack 自动帮完成了。 ，就是它在打包的时候，它会把这些模块呢合并到一起，就是这个意思。
-合并到一起了之后，它们的作用域是不是就不再隔离了？ 那么就相当于是把作用域提升到了一个作用域里边，这就叫做作用域提升那么什么情况下 WePack 会干这样的事儿？ 非常简单，你只要生产环境打包就可以了。 比方说现在，因为最终代码写完之后要放到服务器，是不是都会进行生产环境打包？
-所以，这里运行是啊 npm run build生产环境打包完成之后，你看一下这个代码，这代码呢就首先它有一些压缩混淆，变变成一行了。 这一一也就那个不是一行，其实只有一行，你看这，是不是只有一行？ ，只是这里排不下了啊把它格式化一下，保存格式化一下。 看这儿，是不是刚才个代码？
-得到一个随机数的函数变成了 n，然后，循环二十次，输出这个每次输出一个随机数，会发现这个函数和打印这个随机数的代码是不是放到一起了？ 这就是作用与提升，就这么简单，其他的也没啥了。 因此，你这一块面试题怎么回答？ 我给观察一下。
-Scop Hosting呢是为Py的内置优化，它针对模块的优化，在生产环境大包的时候呢会自动开启，在没有开启的时候，为Py呢会在会把每一个模块的代码放到一个独立的函数环境里边，就之前看的每一个模块，它会把它用函数来进行隔离，保证作用域相互不影响。 而这个作用域提升的作用，看刚刚相反，它是把多个模块的代码呢合并到一个环函数环境里边执行，就像这儿。 是不是跑到一个函数环境里边去了？ ，当然，他会做一些处理，包括那些名字冲突了怎么办？
-他会给你重新命名，他都会进行处理。 那么这样做的好处是为了减少函数的调用，少了一些函数调用的函数少了，自然运行效率就提升了。 同时，也降低了打包体积。 但是这个，它的启用是有一些前提条件的。
-如果说遇到一些比较特殊的情况，比方说像某些模块被多次被其他很多模块都在使用。 那么这个时候它就不好处理了，它还或者是你用了动态导入，动态导入了，因为，它也不知道你到时候什么情况下会有依赖，什么情况下会导入什么模块儿，因为动态导入的时候，知道要动态导入的时候，这个还可以写一个变量？ 所以它这个就不好不不是很好办了。 ，还有一些时候，还有一些就是那种非 ES module，就是那个用 Common JS 的方式来进行导入导出。
-因为用这种方式的话，会本身就是动态的？ 因为知道 Common 基础本身就是动态的，所以说它也会有这样的一个问题。 那么这个时候，它就会做一些其他处理，就不能用这种方式了。 那么具体来说，它到底是怎么处理？
-什么情况下做什么处理？ 面试他不会问到，因为这一块呢就细节又非常细了。 如果说有兴趣的，可以看这个文档。 ，这个文档里边它描述的很详细，就这一块。
-看这一块，他告诉你，这他也如果说遇到这样的，如果说他遇到不好处理的情况，他会有两种模式，一种呢叫做 prevent，叫阻止，阻止模式。 阻止模式的话，那就比较简单了，它就是完全跟之前一样，一个模块，一个函数。 还有一种模式，叫做 root， root 模式，在这啊 root 模式 root 模式呢是把那些这些模块呢把它合并到一起，放到一个单，放到一个函数环境里边。 比方说这里呢有。
-有这么一些模块，这么一些模块。 ，他突然发现了这些这三个模块不好处理，比方说他你是用那个动态导入的，或者是这三个模块被多个被其他多个模块使用，那么这个时候，它不是很好处理的，不是很好处理怎么办？ ，它也不会。 如果说使用 root，如果说使用那个 prevent 模式的话，那么它就会一个模块一个函数； 但是如果说使用那个入层模式的话，那么它就会把这三个模块合并成一个函数。
-单独的函数来进行打包。 那么具体用哪一种模式的话，它下边有有规范，不是规范，它下边有这个它的做法。 如果说非 ES6的模块，它使用这个模式，等等，你可以自己看一下。 比方说使用 EVA 的话，它会使用这种模式，等等。
-这一块呢就不再多说了，因为这一块只是为了解决一个面试题，跟平时开发没有任何关系，因为它都是自动完成的，就说一下这个。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-webpack-particular-master/frontend-webpack-particular-master/5. 性能优化/5-8. tree shaking/webpack.config.js`**
-
-```javascript
-const { CleanWebpackPlugin } = require("clean-webpack-plugin");
-const DeepScope = require("webpack-deep-scope-plugin").default;
-const MiniCss = require("mini-css-extract-plugin");
-const Purgecss = require("purgecss-webpack-plugin");
-const path = require("path");
-const globAll = require("glob-all");
-const srcAbs = path.resolve(__dirname, "src"); //得到src的绝对路径
-const htmlPath = path.resolve(__dirname, "public/index.html");
-const paths = globAll.sync([`${srcAbs}**/*.js`, htmlPath]);
-
-module.exports = {
-  mode: "production",
-  module: {
-    rules: [{ test: /\.css$/, use: [MiniCss.loader, "css-loader"] }]
-  },
-  plugins: [
-    new CleanWebpackPlugin(),
-    new DeepScope(),
-    new MiniCss(),
-    new Purgecss({
-      paths
-    })
-  ]
-};
+const randomFn = moduleRandom();
+console.log(moduleMain(randomFn));
 ```
 
-**`frontend-webpack-particular-master/frontend-webpack-particular-master/5. 性能优化/5-6. 自动分包/资料.html`**（共 251 行，截取前 250 行）
+原本只是"一个生成随机数的函数"加"一段循环打印的代码"两个模块，打包后变成了两个函数各包一层。多出来的函数壳就是代价的来源。
 
-```vue
-<!DOCTYPE html><html><head>
-      <title>&#x8BFE;&#x4EF6;</title>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      
-      <link rel="stylesheet" href="file:///c:\Users\kevin\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.5.2\node_modules\@shd101wyy\mume\dependencies\katex\katex.min.css">
-      
-      
+## 三、代价之一：打包体积增加
 
-      
-      
-      
-      
-      
-      
-      
+第一个代价是体积。
 
-      <style>
-      /**
- * prism.js Github theme based on GitHub's theme.
- * @author Sam Clarke
- */
-code[class*="language-"],
-pre[class*="language-"] {
-  color: #333;
-  background: none;
-  font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-  text-align: left;
-  white-space: pre;
-  word-spacing: normal;
-  word-break: normal;
-  word-wrap: normal;
-  line-height: 1.4;
+每个函数包裹都是要占尺寸的。函数声明的关键字、花括号、参数、调用时的那层壳，这些代码全都要写进最终的打包文件里。两个模块就多两层壳，一百个模块就多一百层。
 
-  -moz-tab-size: 8;
-  -o-tab-size: 8;
-  tab-size: 8;
+在玩具项目里你可能觉得这点体积无所谓。但真实工程里模块数量极大，每层壳累积起来就是一笔可观的开销。打包结果里那些看起来"不是你写的代码"，很大一部分就是这些包裹结构。
 
-  -webkit-hyphens: none;
-  -moz-hyphens: none;
-  -ms-hyphens: none;
-  hyphens: none;
+所以第一个问题可以概括成：函数多了，包裹代码就多，最终文件的尺寸就上去了。这是纯物理层面的增加，和你的业务代码写得好不好没关系。
+
+## 四、代价之二：执行效率降低
+
+第二个代价更隐蔽，是执行效率。
+
+什么情况下执行效率最高？从头到尾一条直线跑下来，中间一个函数都不调用。没有函数调用，就没有那些额外的开销。
+
+但代码重用离不开函数，你不可能真的不写函数。所以现实的目标是：函数可以有，但越少越好。
+
+为什么函数调用有开销？每一次函数调用，都要创建执行上下文、把它压入执行栈，执行上下文里还有一系列东西要准备。这些动作都是实打实的成本。模块被包成函数之后，模块之间的调用关系就变成了函数之间的调用，调用次数一多，开销就累积起来了。
+
+前面学执行栈和执行上下文的时候，你已经知道一次调用背后会发生什么。把这个知识接过来，就能理解为什么"少一层函数调用"在性能上是实打实的收益。
+
+下面这段代码对比了直接内联和函数调用两种写法：
+
+```js
+function inlineVersion() {
+  let total = 0;
+  for (let i = 0; i < 20; i += 1) {
+    total += Math.random();
+  }
+  return total;
 }
 
-/* Code blocks */
-pre[class*="language-"] {
-  padding: .8em;
-  overflow: auto;
-  /* border: 1px solid #ddd; */
-  border-radius: 3px;
-  /* background: #fff; */
-  background: #f5f5f5;
+function wrappedVersion() {
+  const makeRandom = function () {
+    return Math.random();
+  };
+  let total = 0;
+  for (let i = 0; i < 20; i += 1) {
+    total += makeRandom();
+  }
+  return total;
 }
 
-/* Inline code */
-:not(pre) > code[class*="language-"] {
-  padding: .1em;
-  border-radius: .3em;
-  white-space: normal;
-  background: #f5f5f5;
+console.log(inlineVersion(), wrappedVersion());
+```
+
+两个函数算的是同一件事。inlineVersion 把逻辑摊平在循环里，wrappedVersion 每次循环都要调一次 makeRandom。这就是"多一层函数调用"的直观样子，循环次数一大，差别就会累积。
+
+## 五、作用域提升做了什么
+
+有了前面的铺垫，作用域提升就很好解释了。
+
+它做的事是：打包的时候，把多个模块合并到同一个函数环境里执行，让这几个模块的作用域不再是彼此隔离的。
+
+注意一个关键点：写代码完全不受影响。你该怎么分模块还怎么分，该写函数还写函数，源码层面一个字都不用改。优化发生在打包阶段，Webpack 在生成最终代码时帮你把模块合并。
+
+合并之后，原本分属不同函数的作用域被提到一个共同的函数环境里，这就是"作用域提升"这个名字的由来。提的不是某个变量，而是把多个模块的作用域往上合并成一个。
+
+合并时会遇到一个自然的问题：不同模块里可能有同名的变量，直接放到一个作用域不就冲突了吗？Webpack 会处理这个，它会给冲突的名字重新命名，保证合并之后行为不变。这一点你不用手动操心，但面试时被问到"名字冲突怎么办"，要能答出"工具会重命名处理"。
+
+生产环境打包完成后，你会看到最终代码被压缩混淆成一行，原本的两个模块代码被放到了一起：生成随机数的函数和循环的代码在同一个函数环境里。这就是作用域提升的产物。
+
+下面这段代码模拟合并之后的样子：
+
+```js
+function mergedScope() {
+  const makeRandom = function () {
+    return Math.random();
+  };
+  let sum = 0;
+  for (let i = 0; i < 20; i += 1) {
+    sum += makeRandom();
+  }
+  return sum;
 }
 
-.token.comment,
-.token.blockquote {
-  color: #969896;
+console.log(mergedScope());
+```
+
+原本 moduleRandom 和 moduleMain 两个模块的函数壳被合成了一个 mergedScope。两个模块的代码在同一个函数里，调用关系从"跨函数调用"变成了"同一个函数内部的直接调用"，前面的两层代价都得到了缓解。
+
+## 六、收益小结
+
+把作用域提升带来的好处归拢一下，就两条，但每条都很硬。
+
+第一，减少函数调用。模块合并之后，很多原本跨函数的调用变成同一个函数内部的直接执行，函数调用次数下降，执行上下文的创建和入栈开销跟着下降，运行效率提升。
+
+第二，降低打包体积。少了那些函数包裹的壳代码，最终文件变小。模块越多，省下来的越可观。
+
+这两条正好对应前面讲的两个代价。优化手段和它要解决的问题是一一对应的：因为函数壳增加体积，所以合并掉壳；因为函数调用影响效率，所以减少调用。这样记，收益就不会背串。
+
+再看一遍那句定位：Scope Hoisting 是 Webpack 内置优化，针对模块，生产环境自动开启，未开启时一模块一函数隔离作用域，开启后多模块合并到一个函数环境，好处是减少函数调用、提升运行效率、降低打包体积。这就是完整的因果链。
+
+## 七、面试标准答法
+
+面试时被问到这道题，按下面的结构答，条理最清楚。
+
+第一句，定位：Scope Hoisting 是 Webpack 的内置优化，针对模块，生产环境打包时自动开启。
+
+第二句，对比未开启的情况：没有开启时，Webpack 会把每个模块的代码放到独立的函数里隔离作用域，保证模块之间互不影响。
+
+第三句，说开启后做了什么：开启之后，它把多个模块的代码合并到一个函数环境里执行，作用域不再隔离，同名的处理它会重命名。
+
+第四句，说收益：这样做的好处是减少函数调用、提升运行效率，同时降低打包体积。
+
+第五句，补一句前提：但它的启用有条件，模块被多个模块引用、用了动态导入、或者用了非 ES Module 的导入导出时，就不好直接提升，Webpack 会走降级处理。
+
+这五句从定位到对比、到做法、到收益、到前提，层层递进。能完整说出来，这道题就稳了。如果面试官追问降级细节，再接后面两节。
+
+## 八、前提条件之一：模块被多个模块引用
+
+作用域提升不是万能的，有些情况它没法直接合并。第一种情况是模块被多个模块引用。
+
+想象一下，有一个公共模块被 A、B、C 三个模块同时引用。如果要把它合并进调用方，得决定合并进谁。合进 A，B 和 C 怎么办？复制三份又会造成重复。这种一对多的引用关系，让"简单合并"变得不好处理。
+
+遇到这种情况，Webpack 不能简单粗暴地把模块摊平，得走别的处理方式。这是第一种不能提升的典型场景。
+
+理解这一条的关键在于想清楚合并的前提：只有当模块的引用关系足够简单、能干净地内联进去时，合并才成立。引用关系一复杂，合并就会带来重复或者语义变化，工具就不做了。
+
+## 九、前提条件之二：动态导入
+
+第二种情况是动态导入。
+
+动态导入的特点是：运行时才知道到底要导入什么模块。它可能带一个变量，根据条件决定导入哪一个。既然运行时才确定，打包时就没法静态分析出完整的依赖关系。
+
+而作用域提升恰恰依赖静态分析。要把模块合并进一个函数环境，必须打包时就知道谁是依赖、谁被依赖、代码长什么样。动态导入把这个前提破坏了，依赖是活的、不确定的，自然没法提前合并。
+
+所以用了动态导入的地方，作用域提升会让路。这不是工具的缺陷，而是"静态能做的事动态做不了"这个根本限制决定的。
+
+## 十、前提条件之三：非 ES Module
+
+第三种情况是非 ES Module，也就是用 CommonJS 方式写的导入导出。
+
+为什么 CommonJS 不行？因为它本身是动态的。CommonJS 的 require 可以在任意地方调用，可以带变量，甚至可以根据条件决定要不要加载。它的依赖关系在运行时才完全确定，和 ES Module 那种静态的 import 声明完全不同。
+
+ES Module 的 import 必须写在顶层、路径是静态字符串，这些限制反而让工具能在打包时把依赖分析得明明白白。这正是作用域提升需要的：静态、确定的模块结构。
+
+所以你会看到一个有趣的现象：写 ES Module 的代码，优化能顺畅进行；写 CommonJS 的代码，优化就得绕着走。这不是玄学，根源就在两种模块规范对"依赖何时确定"的设计差异上。
+
+## 十一、两种降级模式
+
+遇到上面三种不好处理的情况，Webpack 并不是直接放弃优化，而是有降级方案。文档里描述了两种模式。
+
+第一种叫阻止模式。名字就说明了行为：遇到不好处理的模块，完全照旧，一个模块一个函数。也就是退回没有做作用域提升时的默认状态。这种模式下，那几个麻烦模块保持隔离，其他能合并的照常合并。
+
+第二种叫 root 模式。它把那些不好处理的模块合并成一个单独的函数。比如有三个模块因为动态导入或一对多引用而不好处理，root 模式不把它们各自包成三个函数，而是合到一起放进一个单独的函数环境里。相比阻止模式，它多做了一步合并，但又不敢把它们混进主函数环境，所以用一个独立的函数兜住。
+
+具体什么情况用哪种模式，Webpack 内部有规范，比如非 ES Module 的情况怎么处理、用了相关机制的情况怎么处理，文档里写得比较细。面试一般不会问到这个颗粒度，因为平时开发完全是自动的、零感知。
+
+你要记住的层次是：能提升的直接提升；不能提升的，要么阻止、保持一模块一函数，要么 root、把麻烦模块合进一个单独函数。两种降级都是为了让优化在复杂情况下还能部分生效，而不是一刀切全放弃。
+
+下面这段用数据表把三种去向列清楚：
+
+```js
+const strategies = [
+  { case: "模块被多个模块引用", mode: "阻止或 root" },
+  { case: "动态导入", mode: "阻止或 root" },
+  { case: "非 ES Module", mode: "阻止或 root" },
+  { case: "普通 ES Module 依赖", mode: "直接合并提升" }
+];
+
+strategies.forEach(function (item) {
+  console.log(item.case + "：" + item.mode);
+});
+```
+
+把这张表记下来，面试被追问降级时能说出个所以然。但也要清楚，这是加分项，不是必答题，核心还是前面那段标准答法。
+
+## 十二、开发零感知的一个解释
+
+这一篇反复说"平时开发零感知，全自动"，这里把这句话落实一下，免得你只记住了口号。
+
+零感知的意思是：你不需要为了这个优化去改任何源码，也不需要改配置。你写 ES Module、正常分模块、正常 import，开发环境照常打包调试，生产环境执行 `npm run build` 时，Webpack 自动把该合并的模块合并。
+
+你在生产包里看到的现象是：代码被压缩混淆，很多名字变了，原本分着的模块代码挨到了一起。这些变化都是打包产物层面的，你的源码始终是那个模块清晰、职责分明的样子。
+
+这就体现了构建工具优化的理想状态：开发时保持代码的可维护性，产出时自动换成运行时更高效的形态，两者互不牺牲。你既不用为了性能把代码写成一团，也不用为了清晰而忍受低效的产物。
+
+理解这一点，你就能回答"作用域提升要不要我手动开启"这类问题了：不用，生产环境默认就开，它属于 Webpack 自动帮你做的事。
+
+## 十三、为什么静态分析是关键
+
+前面说动态导入和非 ES Module 不能提升，根源都在"静态分析"这四个字上。这里把它展开讲透，你就明白前提条件不是死记硬背的条条框框，而是从原理推出来的必然结果。
+
+作用域提升要做的合并，本质是打包时把几个模块的代码拼到一起，重新安排它们的声明和引用。要做到这一点，工具必须在打包那一刻就准确知道三件事：这个模块依赖谁、谁依赖这个模块、模块里的声明叫什么名字。这三件事都确定，才敢动手拼。
+
+ES Module 恰好满足这个要求。它的 import 声明必须写在模块顶层，不能包在条件里，导入的路径是写死的字符串而不是运行时拼出来的变量。这种"死板"反而是优点，工具扫一遍源码就把依赖图建好了，合并起来心里有底。
+
+CommonJS 和动态导入正好相反。require 可以写在 if 里、可以带变量、可以在循环里按条件调用。工具的静态扫描看不出运行时到底会加载谁，依赖图是残缺的。在这种不确定上做合并，很可能改变程序行为，所以工具选择不做。
+
+一句话总结：能被静态分析的模块才能提升，依赖越动态，越没法提升。三个前提条件都是从这一条推出来的，记住这条，前提就不用背了。
+
+下面这段代码对比了静态依赖和动态依赖的样子：
+
+```js
+import { helper } from "./helper.js";
+
+function staticUse() {
+  return helper(1, 2);
 }
 
-.token.cdata {
-  color: #183691;
+function dynamicUse(flag) {
+  if (flag) {
+    return require("./helper.js").helper(1, 2);
+  }
+  return null;
 }
 
-.token.doctype,
-.token.punctuation,
-.token.variable,
-.token.macro.property {
-  color: #333;
-}
+console.log(typeof staticUse, typeof dynamicUse);
+```
 
-.token.operator,
-.token.important,
-.token.keyword,
-.token.rule,
-.token.builtin {
-  color: #a71d5d;
-}
+staticUse 的以来在顶层就写死了，工具一眼看全。dynamicUse 的 require 藏在条件里、是否加载看 flag，工具没法在打包时定论。这就是静态和动态依赖最直观的差别。
 
-.token.string,
-.token.url,
-.token.regex,
-.token.attr-value {
-  color: #183691;
-}
+## 十四、亲手在生产包里验证
 
-.token.property,
-.token.number,
-.token.boolean,
-.token.entity,
-.token.atrule,
-.token.constant,
-.token.symbol,
-.token.command,
-.token.code {
-  color: #0086b3;
-}
+光学概念不如亲眼看一下。这里给你一个可操作的观察方法，验证作用域提升到底有没有发生。
 
-.token.tag,
-.token.selector,
-.token.prolog {
-  color: #63a35c;
-}
+做一个最小工程：一个入口模块，一个被导入的模块，被导入的模块导出一个函数，入口里循环调用这个函数。先配一个开发环境的打包命令，跑出来看结果，每个模块都在自己的函数里，两段代码分着放。
 
-.token.function,
-.token.namespace,
-.token.pseudo-element,
-.token.class,
-.token.class-name,
-.token.pseudo-class,
-.token.id,
-.token.url-reference .token.variable,
-.token.attr-name {
-  color: #795da3;
-}
+再配一个生产环境的打包命令，跑出来看结果。生产包会被压缩混淆成一行，你把这一行格式化开，会看到那个导出函数和循环调用的代码挨在了一起，不再各自被一层函数包着。这就是作用域提升把两个模块合并到同一函数环境的证据。
 
-.token.entity {
-  cursor: help;
-}
+观察的时候认准两个特征：一是模块的函数壳少了，二是原本的调用关系变成了同一环境里的直接引用。看到这两点，就说明提升生效了。
 
-.token.title,
-.token.title .token.punctuation {
-  font-weight: bold;
-  color: #1d3e81;
-}
+下面这段是一个最小工程里被导入模块和入口模块的写法：
 
-.token.list {
-  color: #ed6a43;
-}
-
-.token.inserted {
-  background-color: #eaffea;
-  color: #55a532;
-}
-
-.token.deleted {
-  background-color: #ffecec;
-  color: #bd2c00;
-}
-
-.token.bold {
-  font-weight: bold;
-}
-
-.token.italic {
-  font-style: italic;
-}
-
-
-/* JSON */
-.language-json .token.property {
-  color: #183691;
-}
-
-.language-markup .token.tag .token.punctuation {
-  color: #333;
-}
-
-/* CSS */
-code.language-css,
-.language-css .token.function {
-  color: #0086b3;
-}
-
-/* YAML */
-.language-yaml .token.atrule {
-  color: #63a35c;
-}
-
-code.language-yaml {
-  color: #183691;
-}
-
-/* Ruby */
-.language-ruby .token.function {
-  color: #333;
-}
-
-/* Markdown */
-.language-markdown .token.url {
-  color: #795da3;
-}
-
-/* Makefile */
-.language-makefile .token.symbol {
-  color: #795da3;
-}
-
-.language-makefile .token.variable {
-  color: #183691;
-}
-
-.language-makefile .token.builtin {
-  color: #0086b3;
-}
-
-/* Bash */
-.language-bash .token.keyword {
-  color: #0086b3;
-}
-
-/* highlight */
-pre[data-line] {
-  position: relative;
-  padding: 1em 0 1em 3em;
-}
-pre[data-line] .line-highlight-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background-color: transparent;
-  display: block;
-  width: 100%;
-}
-
-pre[data-line] .line-highlight {
-  position: absolute;
-  left: 0;
-  right: 0;
-  padding: inherit 0;
-  margin-top: 1em;
-  background: hsla(24, 20%, 50%,.08);
-  background: linear-gradient(to right, hsla(24, 20%, 50%,.1) 70%, hsla(24, 20%, 50%,0));
-  pointer-events: none;
-  line-height: inherit;
-  white-space: pre;
-}
-
-pre[data-line] .line-highlight:before, 
-pre[data-line] .line-highlight[data-end]:after {
-  content: attr(data-start);
-  position: absolute;
-  top: .4em;
-  left: .6em;
-  min-width: 1em;
-  padding: 0 .5em;
-  background-color: hsla(24, 20%, 50%,.4);
-  color: hsl(24, 20%, 95%);
-  font: bold 65%/1.5 sans-serif;
-  text-align: center;
-  vertical-align: .3em;
-  border-radius: 999px;
-  text-shadow: none;
-…（原文过长，此处省略）
+```js
+export function makeNumber() {
+  return Math.floor(Math.random() * 100);
 }
 ```
 
-**`frontend-webpack-particular-master/frontend-webpack-particular-master/3. css工程化/3-8. PostCss/资料.html`**（共 251 行，截取前 250 行）
+```js
+import { makeNumber } from "./number.js";
 
-```vue
-<!DOCTYPE html><html><head>
-      <title>&#x8BFE;&#x4EF6;</title>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      
-      <link rel="stylesheet" href="file:///c:\Users\kevin\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.5.2\node_modules\@shd101wyy\mume\dependencies\katex\katex.min.css">
-      
-      
-
-      
-      
-      
-      
-      
-      
-      
-
-      <style>
-      /**
- * prism.js Github theme based on GitHub's theme.
- * @author Sam Clarke
- */
-code[class*="language-"],
-pre[class*="language-"] {
-  color: #333;
-  background: none;
-  font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-  text-align: left;
-  white-space: pre;
-  word-spacing: normal;
-  word-break: normal;
-  word-wrap: normal;
-  line-height: 1.4;
-
-  -moz-tab-size: 8;
-  -o-tab-size: 8;
-  tab-size: 8;
-
-  -webkit-hyphens: none;
-  -moz-hyphens: none;
-  -ms-hyphens: none;
-  hyphens: none;
+function runTenTimes() {
+  let total = 0;
+  for (let i = 0; i < 10; i += 1) {
+    total += makeNumber();
+  }
+  return total;
 }
 
-/* Code blocks */
-pre[class*="language-"] {
-  padding: .8em;
-  overflow: auto;
-  /* border: 1px solid #ddd; */
-  border-radius: 3px;
-  /* background: #fff; */
-  background: #f5f5f5;
-}
-
-/* Inline code */
-:not(pre) > code[class*="language-"] {
-  padding: .1em;
-  border-radius: .3em;
-  white-space: normal;
-  background: #f5f5f5;
-}
-
-.token.comment,
-.token.blockquote {
-  color: #969896;
-}
-
-.token.cdata {
-  color: #183691;
-}
-
-.token.doctype,
-.token.punctuation,
-.token.variable,
-.token.macro.property {
-  color: #333;
-}
-
-.token.operator,
-.token.important,
-.token.keyword,
-.token.rule,
-.token.builtin {
-  color: #a71d5d;
-}
-
-.token.string,
-.token.url,
-.token.regex,
-.token.attr-value {
-  color: #183691;
-}
-
-.token.property,
-.token.number,
-.token.boolean,
-.token.entity,
-.token.atrule,
-.token.constant,
-.token.symbol,
-.token.command,
-.token.code {
-  color: #0086b3;
-}
-
-.token.tag,
-.token.selector,
-.token.prolog {
-  color: #63a35c;
-}
-
-.token.function,
-.token.namespace,
-.token.pseudo-element,
-.token.class,
-.token.class-name,
-.token.pseudo-class,
-.token.id,
-.token.url-reference .token.variable,
-.token.attr-name {
-  color: #795da3;
-}
-
-.token.entity {
-  cursor: help;
-}
-
-.token.title,
-.token.title .token.punctuation {
-  font-weight: bold;
-  color: #1d3e81;
-}
-
-.token.list {
-  color: #ed6a43;
-}
-
-.token.inserted {
-  background-color: #eaffea;
-  color: #55a532;
-}
-
-.token.deleted {
-  background-color: #ffecec;
-  color: #bd2c00;
-}
-
-.token.bold {
-  font-weight: bold;
-}
-
-.token.italic {
-  font-style: italic;
-}
-
-
-/* JSON */
-.language-json .token.property {
-  color: #183691;
-}
-
-.language-markup .token.tag .token.punctuation {
-  color: #333;
-}
-
-/* CSS */
-code.language-css,
-.language-css .token.function {
-  color: #0086b3;
-}
-
-/* YAML */
-.language-yaml .token.atrule {
-  color: #63a35c;
-}
-
-code.language-yaml {
-  color: #183691;
-}
-
-/* Ruby */
-.language-ruby .token.function {
-  color: #333;
-}
-
-/* Markdown */
-.language-markdown .token.url {
-  color: #795da3;
-}
-
-/* Makefile */
-.language-makefile .token.symbol {
-  color: #795da3;
-}
-
-.language-makefile .token.variable {
-  color: #183691;
-}
-
-.language-makefile .token.builtin {
-  color: #0086b3;
-}
-
-/* Bash */
-.language-bash .token.keyword {
-  color: #0086b3;
-}
-
-/* highlight */
-pre[data-line] {
-  position: relative;
-  padding: 1em 0 1em 3em;
-}
-pre[data-line] .line-highlight-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background-color: transparent;
-  display: block;
-  width: 100%;
-}
-
-pre[data-line] .line-highlight {
-  position: absolute;
-  left: 0;
-  right: 0;
-  padding: inherit 0;
-  margin-top: 1em;
-  background: hsla(24, 20%, 50%,.08);
-  background: linear-gradient(to right, hsla(24, 20%, 50%,.1) 70%, hsla(24, 20%, 50%,0));
-  pointer-events: none;
-  line-height: inherit;
-  white-space: pre;
-}
-
-pre[data-line] .line-highlight:before, 
-pre[data-line] .line-highlight[data-end]:after {
-  content: attr(data-start);
-  position: absolute;
-  top: .4em;
-  left: .6em;
-  min-width: 1em;
-  padding: 0 .5em;
-  background-color: hsla(24, 20%, 50%,.4);
-  color: hsl(24, 20%, 95%);
-  font: bold 65%/1.5 sans-serif;
-  text-align: center;
-  vertical-align: .3em;
-  border-radius: 999px;
-  text-shadow: none;
-…（原文过长，此处省略）
-}
+console.log(runTenTimes());
 ```
 
-**`frontend-webpack-particular-master/frontend-webpack-particular-master/1. webpack核心功能/1-2. webpack的安装和使用/资料.html`**（共 251 行，截取前 250 行）
+这两个文件打包后，开发包里是两个独立的函数包裹，生产包里会看到 makeNumber 的逻辑和循环被放进了同一环境。你自己跑一遍，把两次的产物对比一下，对作用域提升的理解会直接从概念变成事实。
 
-```vue
-<!DOCTYPE html><html><head>
-      <title>&#x8BFE;&#x4EF6;</title>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      
-      <link rel="stylesheet" href="file:///c:\Users\kevin\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.5.0\node_modules\@shd101wyy\mume\dependencies\katex\katex.min.css">
-      
-      
+## 十五、和 Tree Shaking 的分工
 
-      
-      
-      
-      
-      
-      
-      
+面试时经常把作用域提升和另一个优化放在一块问，就是 Tree Shaking。这里把它们的关系说清楚，免得答串。
 
-      <style>
-      /**
- * prism.js Github theme based on GitHub's theme.
- * @author Sam Clarke
- */
-code[class*="language-"],
-pre[class*="language-"] {
-  color: #333;
-  background: none;
-  font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-  text-align: left;
-  white-space: pre;
-  word-spacing: normal;
-  word-break: normal;
-  word-wrap: normal;
-  line-height: 1.4;
+两者都是生产环境的模块级优化，但解决的问题不同。Tree Shaking 解决的是"用不到的代码要不要留着"，它把没有被引用的导出摇掉，让最终包里只留下真正用到的代码。作用域提升解决的是"模块之间的函数壳和调用能不能少"，它把多个模块合并进同一函数环境。
 
-  -moz-tab-size: 8;
-  -o-tab-size: 8;
-  tab-size: 8;
+一个管"删掉没用的"，一个管"合并有用的"。方向不同，但都依赖静态分析，都依赖 ES Module 那套确定的依赖结构，所以经常被一起提起。
 
-  -webkit-hyphens: none;
-  -moz-hyphens: none;
-  -ms-hyphens: none;
-  hyphens: none;
+理解了分工，回答"这两个优化有什么区别"就有底了：一个减体积靠剔除死代码，一个减体积靠合并函数壳；一个主要影响包里留了什么，一个主要影响包里代码怎么组织。
+
+下面这段代码展示一段 Tree Shaking 会处理、作用域提升也会参与的代码：
+
+```js
+export function used() {
+  return "used";
 }
 
-/* Code blocks */
-pre[class*="language-"] {
-  padding: .8em;
-  overflow: auto;
-  /* border: 1px solid #ddd; */
-  border-radius: 3px;
-  /* background: #fff; */
-  background: #f5f5f5;
+export function unused() {
+  return "this one can be removed";
 }
 
-/* Inline code */
-:not(pre) > code[class*="language-"] {
-  padding: .1em;
-  border-radius: .3em;
-  white-space: normal;
-  background: #f5f5f5;
+function callUsed() {
+  return used();
 }
 
-.token.comment,
-.token.blockquote {
-  color: #969896;
-}
-
-.token.cdata {
-  color: #183691;
-}
-
-.token.doctype,
-.token.punctuation,
-.token.variable,
-.token.macro.property {
-  color: #333;
-}
-
-.token.operator,
-.token.important,
-.token.keyword,
-.token.rule,
-.token.builtin {
-  color: #a71d5d;
-}
-
-.token.string,
-.token.url,
-.token.regex,
-.token.attr-value {
-  color: #183691;
-}
-
-.token.property,
-.token.number,
-.token.boolean,
-.token.entity,
-.token.atrule,
-.token.constant,
-.token.symbol,
-.token.command,
-.token.code {
-  color: #0086b3;
-}
-
-.token.tag,
-.token.selector,
-.token.prolog {
-  color: #63a35c;
-}
-
-.token.function,
-.token.namespace,
-.token.pseudo-element,
-.token.class,
-.token.class-name,
-.token.pseudo-class,
-.token.id,
-.token.url-reference .token.variable,
-.token.attr-name {
-  color: #795da3;
-}
-
-.token.entity {
-  cursor: help;
-}
-
-.token.title,
-.token.title .token.punctuation {
-  font-weight: bold;
-  color: #1d3e81;
-}
-
-.token.list {
-  color: #ed6a43;
-}
-
-.token.inserted {
-  background-color: #eaffea;
-  color: #55a532;
-}
-
-.token.deleted {
-  background-color: #ffecec;
-  color: #bd2c00;
-}
-
-.token.bold {
-  font-weight: bold;
-}
-
-.token.italic {
-  font-style: italic;
-}
-
-
-/* JSON */
-.language-json .token.property {
-  color: #183691;
-}
-
-.language-markup .token.tag .token.punctuation {
-  color: #333;
-}
-
-/* CSS */
-code.language-css,
-.language-css .token.function {
-  color: #0086b3;
-}
-
-/* YAML */
-.language-yaml .token.atrule {
-  color: #63a35c;
-}
-
-code.language-yaml {
-  color: #183691;
-}
-
-/* Ruby */
-.language-ruby .token.function {
-  color: #333;
-}
-
-/* Markdown */
-.language-markdown .token.url {
-  color: #795da3;
-}
-
-/* Makefile */
-.language-makefile .token.symbol {
-  color: #795da3;
-}
-
-.language-makefile .token.variable {
-  color: #183691;
-}
-
-.language-makefile .token.builtin {
-  color: #0086b3;
-}
-
-/* Bash */
-.language-bash .token.keyword {
-  color: #0086b3;
-}
-
-/* highlight */
-pre[data-line] {
-  position: relative;
-  padding: 1em 0 1em 3em;
-}
-pre[data-line] .line-highlight-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background-color: transparent;
-  display: block;
-  width: 100%;
-}
-
-pre[data-line] .line-highlight {
-  position: absolute;
-  left: 0;
-  right: 0;
-  padding: inherit 0;
-  margin-top: 1em;
-  background: hsla(24, 20%, 50%,.08);
-  background: linear-gradient(to right, hsla(24, 20%, 50%,.1) 70%, hsla(24, 20%, 50%,0));
-  pointer-events: none;
-  line-height: inherit;
-  white-space: pre;
-}
-
-pre[data-line] .line-highlight:before, 
-pre[data-line] .line-highlight[data-end]:after {
-  content: attr(data-start);
-  position: absolute;
-  top: .4em;
-  left: .6em;
-  min-width: 1em;
-  padding: 0 .5em;
-  background-color: hsla(24, 20%, 50%,.4);
-  color: hsl(24, 20%, 95%);
-  font: bold 65%/1.5 sans-serif;
-  text-align: center;
-  vertical-align: .3em;
-  border-radius: 999px;
-  text-shadow: none;
-…（原文过长，此处省略）
-}
+console.log(callUsed());
 ```
 
-## 相关资料
+unused 从没被导入，Tree Shaking 会把它从产物里剔掉。used 被入口调用，它的代码会被保留，并且可能和入口代码一起被作用域提升合并。两个优化各管一摊，配合着让产物又小又快。
 
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- [HTTPσìÅΦ««.pdf](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_30%E6%9C%9F_01.level%20one_10.%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93_2022.10.09_%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93%E5%92%8C%E5%B7%A5%E7%A8%8B%E5%8C%96%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_HTTP%CF%83%C3%AC%C3%85%CE%A6%C2%AB%C2%AB~0141bb97.pdf)
-- [资料.pdf](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_30%E6%9C%9F_01.level%20one_10.%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93_2022.10.09_%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93%E5%92%8C%E5%B7%A5%E7%A8%8B%E5%8C%96%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_%E8%B5%84%E6%96%99~d7d8b62e.pdf)
-- [资料.pdf](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_30%E6%9C%9F_01.level%20one_10.%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93_2022.10.09_%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93%E5%92%8C%E5%B7%A5%E7%A8%8B%E5%8C%96%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_%E8%B5%84%E6%96%99~4aad53dc.pdf)
-- [资料.pdf](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_30%E6%9C%9F_01.level%20one_10.%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93_2022.10.09_%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93%E5%92%8C%E5%B7%A5%E7%A8%8B%E5%8C%96%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_%E8%B5%84%E6%96%99~a84c9203.pdf)
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- 资料.md
-- [package-lock.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_05.%20webpack%20scope%20hoisting_demo_package-lock~f530421e.json)
-- [package.json](../../materials/frontend-interview-engineering-master_frontend-interview-engineering-master_05.%20webpack%20scope%20hoisting_demo_package~fdc2cf6f.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-10.%20%E6%8A%BD%E7%A6%BBcss%E6%96%87%E4%BB%B6_package-lock~52c50b15.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-10.%20%E6%8A%BD%E7%A6%BBcss%E6%96%87%E4%BB%B6_package~9828d3bc.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-2.%20%E5%88%A9%E7%94%A8webpack%E6%8B%86%E5%88%86css_package-lock~c099807c.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-2.%20%E5%88%A9%E7%94%A8webpack%E6%8B%86%E5%88%86css_package~d11da3be.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-5.%20css%20module_package-lock~aea45b4e.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-5.%20css%20module_package~f634605a.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-6.%20%E9%A2%84%E7%BC%96%E8%AF%91%E5%99%A8less_package-lock~baeddcc6.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-6.%20%E9%A2%84%E7%BC%96%E8%AF%91%E5%99%A8less_package~af97caab.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-7.%20%E5%9C%A8webpack%E4%B8%AD%E4%BD%BF%E7%94%A8less_package-lock~7ba9ebda.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-7.%20%E5%9C%A8webpack%E4%B8%AD%E4%BD%BF%E7%94%A8less_package~f9beb6a9.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-8.%20PostCss_package-lock~e51f1ba3.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-8.%20PostCss_package~2415f22a.json)
-- [package-lock.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-9.%20%E5%9C%A8webpack%E4%B8%AD%E4%BD%BF%E7%94%A8postcss_package-lock~54eaa9ce.json)
-- [package.json](../../materials/frontend-webpack-particular-master_frontend-webpack-particular-master_3.%20css%E5%B7%A5%E7%A8%8B%E5%8C%96_3-9.%20%E5%9C%A8webpack%E4%B8%AD%E4%BD%BF%E7%94%A8postcss_package~37ee9627.json)
-- [settings.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E5%89%8D%E7%AB%AF%E4%B8%89%E9%98%B6%E6%AE%B5%E5%A4%A7%E5%8E%82%E7%AC%94%E9%9D%A2%E8%AF%95%E4%B8%93%E9%A2%98%E7%9B%B4%E6%92%AD%E5%9B%9E%E6%94%BE_%EF%BC%88%E7%AC%AC%E4%B8%80%E6%89%B9%EF%BC%892022.06.22-08.12%E4%B8%89%E9%98%B6%E6%AE%B5%E7%9B%B4%E6%92%AD_2022.07.26_%E5%B7%A5%E7%A8%8B%E5%8C%96%E7%AC%94%E9%9D%A2%E8%AF%95%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_2022.07.26_%20%E5%B7%A5%E7%A8%8B%E5%8C%96%E7%AC%94%E9%9D%A2%E8%AF%95%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_easy-webpack_.vscode_settings~71c66c1e.json)
-- [settings.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E5%89%8D%E7%AB%AF%E4%B8%89%E9%98%B6%E6%AE%B5%E5%A4%A7%E5%8E%82%E7%AC%94%E9%9D%A2%E8%AF%95%E4%B8%93%E9%A2%98%E7%9B%B4%E6%92%AD%E5%9B%9E%E6%94%BE_%EF%BC%88%E7%AC%AC%E4%B8%80%E6%89%B9%EF%BC%892022.06.22-08.12%E4%B8%89%E9%98%B6%E6%AE%B5%E7%9B%B4%E6%92%AD_2022.07.26_%E5%B7%A5%E7%A8%8B%E5%8C%96%E7%AC%94%E9%9D%A2%E8%AF%95%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_2022.07.26_%20%E5%B7%A5%E7%A8%8B%E5%8C%96%E7%AC%94%E9%9D%A2%E8%AF%95%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_easy-webpack_.vscode_settings~71c66c1e.json)
-- [package-lock.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E5%89%8D%E7%AB%AF%E4%B8%89%E9%98%B6%E6%AE%B5%E5%A4%A7%E5%8E%82%E7%AC%94%E9%9D%A2%E8%AF%95%E4%B8%93%E9%A2%98%E7%9B%B4%E6%92%AD%E5%9B%9E%E6%94%BE_%EF%BC%88%E7%AC%AC%E4%B8%80%E6%89%B9%EF%BC%892022.06.22-08.12%E4%B8%89%E9%98%B6%E6%AE%B5%E7%9B%B4%E6%92%AD_2022.07.26_%E5%B7%A5%E7%A8%8B%E5%8C%96%E7%AC%94%E9%9D%A2%E8%AF%95%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_2022.07.26_%20%E5%B7%A5%E7%A8%8B%E5%8C%96%E7%AC%94%E9%9D%A2%E8%AF%95%E5%AD%A6%E4%B9%A0%E6%8C%87%E5%AF%BC_%E8%B5%84%E6%96%99_easy-webpack_package-lock~7f0e96c6.json)
-- 2022.07.26__工程化笔面试题指导.mp4（音视频，未随站发布）
+## 十六、命名冲突是怎么处理的
+
+合并多个模块到一个函数环境，绕不开一个技术细节：同名声明怎么办。这里把 Webpack 的处理思路讲清楚，因为面试被问到"合并到同一作用域不会冲突吗"时，这就是答案。
+
+假设模块甲里有个变量叫 count，模块乙里也有个变量叫 count，两者互不相干，原本各自在自己的函数作用域里。合并之后它们进了同一个函数环境，如果还都叫 count，就冲突了。
+
+Webpack 的做法是重命名。它给其中一些声明换一个不冲突的名字，保证合并后每个声明都唯一。你最终在生产包里看到那些被压缩成一两个字母的变量名，一部分就是压缩器做的，一部分就是这类重命名处理的结果。
+
+关键是：这个重命名由工具自动完成，会同步改掉所有引用这个声明的地方，所以合并后程序行为不变。你不用、也不可能手动去改，源码里的名字该叫什么还叫什么。
+
+下面这段代码模拟两个模块合并时的重命名：
+
+```js
+function mergeWithRename() {
+  const countFromModuleA = 10;
+  const countFromModuleB = 20;
+  return countFromModuleA + countFromModuleB;
+}
+
+console.log(mergeWithRename());
+```
+
+原本两个模块各有自己的 count，合并后一个叫 countFromModuleA、一个叫 countFromModuleB，各归各的，相加结果不受影响。真实的重命名策略比这复杂，但思路就是这样：给冲突的名字换一个唯一的名字，同时更新所有引用。
+
+## 十七、eval 场景为什么特殊
+
+文档里提到，某些场景比如用 eval，会走特定的降级处理。这里说清楚原因，让你知道降级不是随机选的，而是有依据。
+
+eval 的问题在于它会执行字符串形式的代码，而字符串里可能引用当前作用域的变量。工具做静态分析时，看不到字符串里到底引用了谁，也就没法确定这个模块对作用域的依赖是否干净。在不确定引用关系的情况下做作用域提升，可能改变 eval 代码的行为。
+
+所以遇到这类场景，工具倾向于保守处理，走降级模式而不是硬合并。这个例子再次印证了那条主线：静态分析得越清楚，越敢提升；动态成分越多，越要退让。
+
+面试时一般不会被追问到 eval 这个颗粒度，但如果你能顺口说出"用了 eval 这类动态执行代码的情况会走降级，因为静态分析不确定引用"，会显得你真读过文档、理解到原理层面了。
+
+## 十八、开发环境与生产环境的差异
+
+最后把两个环境的差异归拢一下，这是理解"为什么优化只在生产做"的钥匙。
+
+开发环境追求的是调试体验。代码要能对应到源码，报错位置要准，改一行能快速看到效果。所以开发打包保留模块的独立函数结构，代码没被压成一团，方便你定位问题。这时候不做作用域提升，无所谓性能那点开销，因为本地跑，快不快差别不大。
+
+生产环境追求的是运行效率和体积。代码要小、要快、要难被直接读懂。所以生产打包开启作用域提升，把能合并的模块合并，再配合压缩混淆，产出又小又高效的包。这时候模块的可读性已经不是目标，用户也不需要读你的源码。
+
+两个环境目标不同，打包策略自然不同。作用域提升属于"面向产出的优化"，所以在生产环境登场。这也解释了为什么你在开发时观察不到合并现象，不是它没工作，而是那个阶段本来就不该它工作。
+
+下面这段用一个对照表把差异列出来：
+
+```js
+const envCompare = [
+  { env: "开发", goal: "调试体验", scopeHoisting: "不开", codeShape: "模块独立、可读" },
+  { env: "生产", goal: "效率与体积", scopeHoisting: "自动开启", codeShape: "合并压缩、高效" }
+];
+
+envCompare.forEach(function (row) {
+  console.log(row.env + "：" + row.goal + "，作用域提升" + row.scopeHoisting);
+});
+```
+
+把这张表记住，你就明白"为什么我 dev 的时候看不到效果"这个问题了。不是配置错了，是环境本来就不一样。
+
+## 十九、用一个比喻记住整篇
+
+面试紧张的时候，条理容易乱。这里给一个能串起整篇的比喻，帮你把要点挂在一根线上。
+
+把打包想成搬家。默认打包是每件物品单独装一个箱子，箱子本身占地方，开箱也要花动作。箱子就是函数壳，占地方对应体积增加，开箱对应函数调用的开销。模块越多，箱子越多，浪费在箱子上的空间和拆箱时间就越多。
+
+作用域提升就是把好几件的东西倒进同一个大箱子，省掉了小箱子本身，也省掉了一次次开箱的动作。这就是减少体积、提升效率。但有些东西不能随便混装：一件东西好几个地方都要用，不好决定放进哪个箱子；一件东西到时候才确定要不要、是什么，没法提前装箱；还有的东西包装方式特殊，不适合混装。这些对应三个前提：多模块引用、动态导入、非 ES Module。
+
+不能混装的怎么办？要么保持原样各自装箱，对应阻止模式；要么把这几件特殊的单独放进一个大箱子，对应 root 模式。
+
+搬家这个比喻把定位、代价、做法、收益、前提、降级全串起来了。面试前在脑子里过一遍这个比喻，答起来就不容易漏点。
+
+## 二十、答完之后的追问准备
+
+标准答法说完，面试官常顺着往下追两问，这里备好，免得卡壳。
+
+第一类是"它和运行时性能到底什么关系"。你的回答落在函数调用开销上：每次调用要创建执行上下文、入执行栈，合并后跨函数调用变少，这些开销就少。不要泛泛说"更快"，要点到执行上下文这一层，才显得你真懂。
+
+第二类是"有没有可能合并反而出问题"。你的回答落在前提上：正因为某些情况合并会改变行为或没法静态分析，工具才设了前提并降级处理。所以正常情况下合并是安全的，不安全的情况被排除在外了。
+
+备好这两问，你就从"背了一段答案"变成"理解了一个设计"。面试区分度往往就在这层追问上，标准答案大家都背得出，能接住追问的才是真懂。
+
+下面这段把追问要点整理成速查：
+
+```js
+const interviewNotes = [
+  "性能关系：减少函数调用，减少执行上下文创建与入栈",
+  "体积关系：减少函数包裹的壳代码",
+  "安全性：有前提约束，不能静态分析的情况走降级",
+  "前提：多引用、动态导入、非 ES Module"
+];
+
+interviewNotes.forEach(function (note) {
+  console.log(note);
+});
+```
+
+把这几条记牢，无论面试官从哪个角度切进来，你都有东西可说。
+
+最后提醒一句节奏：面试时先给出那段完整的标准答法，把定位、对比、做法、收益、前提一口气说完，再停下来等追问。不要一上来就钻进降级模式或者 eval 的细节，那样容易让回答显得抓不住重点。细节是加分项，得建立在主干清楚的前提上。先把主干讲稳，再展示你读过文档的厚度，这才是好的答题节奏。
+
+如果面试官继续追"那你在项目里关注过这个优化吗"，可以如实说：平时开发零感知，真正会注意它，是在分析打包产物体积、或者排查某些模块合并后行为异常的时候。这时候回想起三个前提条件，往往就能定位到是不是某个动态导入或公共模块让优化走了降级。把原理落到排障场景里，是这题最有说服力的收尾。
+
+## 二十一、一个串起全篇的提问清单
+
+收尾之前，用一串自问自答把整篇过一遍。能把这些问题都答上来，这道题就真的拿下了。
+
+一问它是什么：Webpack 内置的、针对模块的、生产环境自动开启的作用域优化。
+
+二问不做时什么样：每个模块被放进独立函数隔离作用域，模块间互不污染。
+
+三问有什么代价：函数壳增加体积，函数调用增加执行上下文创建和入栈的开销。
+
+四问做了什么：把多个模块合并到同一函数环境，处理同名冲突，减少函数调用、降低体积。
+
+五问有什么前提：多模块引用、动态导入、非 ES Module 不好提升。
+
+六问怎么降级：阻止模式一模块一函数，root 模式把麻烦模块合成一个单独函数。
+
+七问为什么要静态分析：合并要打包时确定依赖和声明，动态依赖做不到，这是前提的根源。
+
+这七问从是什么一路问到为什么，覆盖了面试官可能的追问路径。平时自己复盘时按这个清单过一遍，比反复背那段标准答法更有效，因为每一问都连着原理。
+
+## 常见坑
+
+第一，把作用域提升说成需要装插件或手动开启。它是 Webpack 内置优化，生产环境自动开启，这是定位性错误，面试时说出来直接减分。
+
+第二，把它理解成改变你的源码结构。源码完全不受影响，你该怎么分模块还怎么分，优化只发生在打包阶段。
+
+第三，忘了说前提。只讲收益不讲前提，回答不完整。模块被多引用、动态导入、非 ES Module 这三种情况让优化不好直接进行，要提一句。
+
+第四，把阻止模式和 root 模式记反。阻止是完全照旧、一模块一函数；root 是把不好处理的模块合并成一个单独的函数。一个是"不合并"，一个是"单独合并"。
+
+第五，把名字里的 Hoisting 和 JavaScript 里的变量提升混为一谈。这里提升的是模块作用域，把多个模块合并到同一函数环境，和变量声明提升到作用域顶部是两回事，只是借用了同一个词。
+
+## 面试官会问什么
+
+问：请介绍一下 Webpack 的 Scope Hoisting。
+答：它是 Webpack 内置的优化，针对模块，生产环境自动开启。未开启时每个模块被放进独立函数隔离作用域；开启后把多个模块合并到一个函数环境执行，自动处理命名冲突。好处是减少函数调用、提升运行效率、降低打包体积。但有前提：模块被多个模块引用、动态导入、非 ES Module 这三种情况不好提升，会走降级模式。
+
+问：为什么不开启时要把每个模块包进函数？
+答：为了作用域隔离，保证模块之间变量不互相污染，这是模块化的基础。但代价是每个函数壳增加打包体积，函数调用也带来执行上下文创建和入栈的开销。
+
+问：作用域提升为什么能提升性能？
+答：它把多个模块合并到同一个函数环境，很多原本跨函数的调用变成函数内部的直接执行，函数调用次数下降，执行上下文创建和入栈的开销跟着下降。同时少了函数包裹的壳代码，体积也变小。
+
+问：哪些情况下作用域提升不能直接生效？
+答：三种。模块被多个模块引用，合并进谁都不合适；动态导入，运行时才知道依赖什么，没法静态分析；非 ES Module 即 CommonJS，本身是动态的。这三种情况会走降级。
+
+问：降级模式有哪两种，分别怎么做？
+答：阻止模式完全照旧，一个模块一个函数；root 模式把不好处理的那些模块合并成一个单独的函数。具体哪种情况用哪种由 Webpack 内部规范决定，平时开发零感知。
+
+## 总结
+
+Scope Hoisting 这道题的答法可以浓缩成一条因果链。默认打包时，Webpack 把每个模块包进独立函数做作用域隔离，这是模块化的需要，但带来体积增加和效率降低两个代价。作用域提升就是为解决这两个代价而生：生产环境自动开启，把多个模块合并到同一函数环境，减少函数调用、降低打包体积，同名的处理它会重命名。
+
+它生效有三个前提：模块被多引用、动态导入、非 ES Module 这三种情况不好直接合并。遇到时会降级，要么阻止模式保持一模块一函数，要么 root 模式把麻烦模块合进一个单独函数。
+
+回答这道题的节奏是：先定位，再讲未开启的样子，再讲开启后做了什么，再讲收益，最后补前提。五句说完，这道题就完整了。平时开发你完全不用管它，生产打包自动完成，这也是构建优化该有的样子：源码保持清晰，产物自动高效。
 
 ---
 

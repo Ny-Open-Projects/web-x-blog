@@ -1,779 +1,411 @@
 ---
 disableNunjucks: true
-title: "SEO"
+title: "SEO 基础：TDK 写法与内部外部优化"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "01 HTML"]
 ---
 
-# SEO
-> **合集**：笔面试专题 ｜ **模块**：01 HTML ｜ **阅读**：约 12 分钟 ｜ **篇目**：1663 / 2037
+# SEO 基础：TDK 写法与内部外部优化
+> **合集**：笔面试专题 ｜ **模块**：01 HTML ｜ **阅读**：约 20 分钟
 
-**导语**：面试题——**SEO 中的 TDK**。顺带捋一遍内部优化六招与外部优化。
+前端面试里问 SEO，最常见的切入点是「说说 TDK 是什么」。这道题本身不难，能拉开差距的是把内部优化的六个要点说全，并且知道每一条背后的原因：搜索引擎怎么抓取、怎么过滤隐藏内容、为什么不给 iframe 里的内容高权重。这篇从 SEO 的定义讲到 TDK 的三个标签与字数规范，再把内外部优化的每一条拆开讲，最后给出一个可以直接对照检查的 head 写法。
 
-## 本篇路线
+## 你将学到
 
-- SEO 是什么
-- TDK 详解（附字符规范）
-- 内部优化六招
-- display:none 与 iframe 的坑
-- 外部优化
+- SEO 的含义，以及搜索引擎抓取、索引、排序三个环节与前端的关系
+- TDK 分别对应哪三个标签，各自的作用与规范长度
+- title 的关键词取舍、英文横杠分隔的用法
+- description 与 keywords 的实际写法与搜索引擎态度
+- 内部优化的六条要点：TDK、语义化、alt、谨慎 display:none、重要内容靠前、少用 iframe
+- 外部优化的构成：友情链接与外链
+- 用查看源码、抓取视图、关键词工具做自检的方法
+- SEO 落地的常见误区与合规边界
 
-## 正文
+## 一、SEO 是什么：搜索排名背后的逻辑
 
-### 一、SEO 是什么
+SEO 全称 Search Engine Optimization，中文叫搜索引擎优化。它的目标很朴素：让搜索引擎更容易理解你的网站，从而在用户搜索相关关键词时，把你的页面排在更靠前的位置，排名越靠前，带来的自然流量越多。
 
-**Search Engine Optimization 搜索引擎优化**——让搜索引擎更容易理解你的网站 → **排名越靠前 → 流量越多**（国内搜索引擎确实存在给钱提权，但不给钱也有正当优化手段）。
+付费推广确实可以买排名，但自然排名仍然有正当的优化手段，也就是本篇要讲的内容。理解这些手段之前，先简单看一下搜索引擎的工作环节：
 
-### 二、TDK（面试题本体）
+```text
+抓取：爬虫顺着链接访问页面，把 HTML 内容拿回来
+索引：解析页面内容，提取标题、正文、链接、结构信息，存入索引库
+排序：用户搜索关键词时，按相关性、质量、权重等信号对索引结果排序
+```
 
-| 字母 | 标签 | 规范 |
-|---|---|---|
-| **T** | `<title>` 页面标题 | 不超过 **80 字符**；词间**英文横杠**分隔 |
-| **D** | `<meta name="description">` 页面摘要 | 不超过 **150 字符**；与页面内容相关；就是搜索结果里的**简介** |
-| **K** | `<meta name="keywords">` 关键词 | 一般**不超过 3 个**、不过长；**英文逗号**分隔 |
+前端能影响的主要是前两个环节。抓取环节看页面能不能被爬到、内容是否在 HTML 里、有没有被拦截；索引环节看抓取到的信息是否清晰、有没有被过滤。排序环节由搜索引擎的算法决定，前端能做的是通过清晰的结构与合理的元信息，让页面更容易被正确理解。
 
-实测：京东源代码的 description 正是搜索结果里的简介文字。
+由此可以得到一条很重要的结论：SEO 做的不是「骗」搜索引擎，而是「帮」搜索引擎准确理解页面。所有优化手段都要围绕这个目标，任何试图欺骗算法的做法最终都会被降权甚至惩罚。
 
-### 三、内部优化六招
+## 二、TDK 三要素与字数规范
 
-1. 合理的 **TDK**；
-2. **语义化 HTML**（符合 W3C，别全 div——爬虫只知道一堆方块）；
-3. **非装饰性图片加 alt**（替代文本利于 SEO 与体验）；
-4. **谨慎使用 display:none**——搜索引擎**会过滤掉**隐藏内容，再重要也没用；
-5. **重要内容放 HTML 前面**——爬虫从上往下爬；
-6. **少用 iframe**——搜索引擎**不抓取 iframe 内容**（iframe 是标签不是框架，别与 Vue/React 框架混淆）。
+TDK 是 SEO 最常考的考点，三个字母分别对应三个标签：
 
-### 四、外部优化
+```text
+T = Title       页面标题        <title>内容</title>
+D = Description 页面描述        <meta name="description" content="...">
+K = Keywords    关键词          <meta name="keywords" content="...">
+```
 
-**友情链接 + 外链**——别人站访问时可能经链接跳到你这里，提升权重。
+三者的规范整理成对照表：
 
-更多细节参阅 CSSDN 等博文（同样分内/外部）。
+```text
+字母   标签                          作用                        规范
+T      <title>                       页面标题，搜索结果主标题    不超过 80 字符，词间用英文横杠分隔
+D      <meta name="description">     页面摘要，搜索结果简介      不超过 150 字符，与页面内容相关
+K      <meta name="keywords">        页面关键词                  一般不超过 3 个，不过长，用英文逗号分隔
+```
 
-## 本篇要点
+规范背后的道理要说清楚。`title` 是搜索结果里最显眼的一行蓝色标题，同时也是浏览器标签页上显示的文字，搜索引擎把它当作页面主题最强的信号，所以要短而准确，超出长度会被截断。`description` 是搜索结果标题下方那两行灰色简介，它不直接决定排名，但会影响用户是否点击，写得好相当于提高点击率；长度超出也会被截断。`keywords` 在早期搜索引擎里是重要信号，后来因为被滥用，权重已经极低，甚至被部分搜索引擎忽略，面试按规范答即可，实际项目里不要把希望寄托在它上面。
 
-- **TDK = Title / Description / Keywords**
-- title 80 字符、description 150 字符、keywords ≤3 个
-- 内部六招：TDK / 语义化 / alt / **慎 display:none** / 重要靠前 / **少 iframe**
-- **搜索引擎不抓 iframe、过滤 display:none**
-- 外部 = 友链外链
+有一个实际验证方法：打开京东或任意电商站点，查看页面源代码，找到 `description` 的内容，再去搜索引擎里搜这个商品，搜索结果的简介文字基本就是那段 `description` 的原文。同样可以对照 `title`，搜索结果的主标题就是页面 `title`。这种对照能让人很快理解 TDK 的落点，而不是停留在背标签名的层面。
 
-## 实录原文
+## 三、title 的写法：长度、分隔符与关键词
 
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
+`title` 是 TDK 里权重最高的一项，写的时候有几个细节值得注意。
 
-好，本篇的话，来聊一下这个 SEO 。
-## 首先的话，这边还是引入了一道这个经典的这个面试题，请描述一下 SEO 下面的这个 TDK
-什么是 TDK ？ 可能有的听都没听过，什么 TDK ？ 那这边，就聊这个 SEO，顺带就把这个面试题下面分析。 那首先第一个点，第一个点就是什么是？
-SEO，可能有的就是都没听过SEO的概念，但有的是听过的。 这个SEO的话，它的英文全称叫做这个Search Engine，Optimization，翻译成中文是什么？ 翻译成中文就是搜索引擎优化。 因为知道，就是在上网的时候，比如说要获取什么信息，是不是一般都是通过搜索引擎去搜索的？
-很少的话是，我直接输入这个网址。 ，当然，比如说你平时在电商上面啊买东西，你可能是直接输这个京东、淘宝，啊输这个网址。 但是，一般情况下，比如说你想搜索一些信息的时候，你是就是直接是在搜索引擎里面搜索。 我比如我举个例子，比如说我这边的话，我打开我的这个搜索引擎，比如就用百度，啊就用百度然后接下来这边我搜索一个，比如说动漫，动漫。
-看到没有这边的话是不是动漫相关的这些网站？ 动漫相关的网站是不是就都出来了？ 所以说我一般的话是在搜索引擎里面进行搜索。 那这个SEO是干嘛的？
-SEO的话，就是当你的这个SEO做的更好之后，它就是这个SEO的话，它是针对搜索引擎啊进行优化，让这个搜索引擎能够更容易的理解。 你的这个网站，那搜索引擎越能理解你的网站，那你的网站就会排到越前面。 那你的网站排到越前面，那你获取到的这些流量是不是也就越多？ ？
-你看，比如说我这边的话，我搜索动漫之后，比如说你看这个网站是不是就排到了这个前面？ 那意味着什么？ 意味着它的点击率是不是肯定会更高一些？ ？
-那像这个是排在这个后面的。 那接下来你再往后面走，比如说你排到后面的，比如说第四页、第五页、第六页，越往后面走，那你的这个排名越低，那你的这个点击率是不是也就越低？ ？ 所以说这边总结一下，就是这个 SEO，你把这个 SEO 做的越好，那就有利于你的这个网站啊获取这个流量，明白没有？
-就是这么一个意思然后接下来第二个就是如何进行这个 SEO 的这个优化工作。 怎么进行？ ，我刚才的话，我用的是百度来演示的。 那有的说，百度你要提升它的这个排名，我想让这个用户搜索直接把我的排到第一个，这个还不简单吗？
-给钱？ 直接给钱就可以了。 确实，像这个国内，国内的，比如像百度搜索引擎，它确实存在这么一些问题，比如你给钱可以提升这个排名，但是，在不给钱的情况下面，其实也是。 有那么一些优化手段的，通过一些优化手段，可以提升整个网站，比如说首页啊这些页面的这个权重，从而让的页面能够比其他就是没有做这个 SEO 优化的这个网站啊排名要靠前一些那接下来就来看一下这个 SEO 它的一个优化手段。
-优化手段的话，这边大致分为两种，一个是内部优化，一个是外部优化。 那下面分析这个内部优化。 内部优化就是首先第一个合理的 title description keywords，这个其实就是上面面试题所说些啊所说的什么？ TDK，看到没有？
-其实就是这三个单词的 TDK，就这三个单词的缩写。 那这三个单词究竟是啥？ 这三个单词其实你写网页的时候你是遇到过的。 比如说下面分析这边，你看这边，这边是不是就是有抬头？
-看到没有？ ，你的 head 里面是不是就有 title ？ 这个就是什么？ 是不是你页面的标题？
-那有会说，这个 title 啊倒是有，那这个我没看到。 description 和 keywords，那这个东西的话，只是我这儿没写，只是我这儿没写。 你这边让你随便打开一个网站，比如说这边的话，开一个，比如说京东，开一个京东然后接下来的话，这边显示网页源代码，你看这边有没有 description，有没有？ 是不是肯定？
-这边 meta name 等于 description，那 content 是不是等于这儿？ 而且你会发现这一块内容刚好就是什么？ 刚好就是你这个搜索引擎在抓取在抓取你这个页面的时候，它是不是这边会有一个这个简介？ 看到没有？
-京东，专业综合网上购物商城，然后加这边，四千零二十万种商品，囊括这些，刚好对应的就是什么？ 对应的是不是就是这边 description？ ，他这边四千零那个咋还没有？ ，我看一下，他那个，怎么感觉还有点不一致？
-囊括家电手机，这里囊括家电手机这边是接上了？ 那他这个四千零二十万这个没找到。 ，然后前面专业综合网上购物商城，这里看到没有？ ，那它这边可能是动态的，这边使用JS插入了一些这个东西，但大致是不是都是一样的？
-大致都是一样的，所以你就会发现这个description就是什么？ 是不是就是你这个搜索引擎搜索的时候，这边会出现一个这个简介？ 包括其他的，比如刚才搜索了什么？ 搜索了那个动漫？
-在这边动漫。 ，比如说，这个，这个，那它就应该是写在哪里了？ 是不是 description 里面？ 比如这个，它就应该写在是不是 description 里面这边再来看一下。
-比如把这个打开，打开之后，然后将这边直接，查看源代码。 看到没有？ 看啥动漫网？ 为广大动漫迷第一时间提供！
-你看这边是不是对上的？ 看到没有？ 是不是对上的？ ，所以说这个就是 description。
-然后还有一个是什么？
-还有一个是这个 keywords，这个一般也是要设置的。 这个就是什么？ 这个是不是就是关键词？ 关键词！
-你这关键词刚才搜索的是动漫，所以说你这个关键词里面是不是含有动漫？ 看到没有？ 这边动漫，然后接着这边动漫，你的关键词里面有动漫，所以这边搜索的话是不是就出来了？ ，所以说这边的话，这个 TDK，明白是什么没有？
-这边再来看一下，首先 title。 Title就是什么？ 是不是你网页的标题？
-然后网页标题一般不要超过八十个字符啊
-然后接下来词语间要用英文这个杠隔开啊
-然后接下来这边 description 这个是你网页的内容的这个摘要，也就是说你网页的一个简介，一般不超过什么？
-不超过一百五十个字符。
-然后描述内容要和页面内容相关
-然后这一部分内容会显示在什么？
-是搜索引擎。 把你的这个网站搜索出来之后，然后会显示在，会显示在是不是这个地方？ 这边的话是显示的是标题，这边显示的就是你的 description 啊然后接下来的话，这边 keywords，keywords 就是什么？ 是不关键词？
-一般不要超过三个，不要过长，然后用英文逗号分隔。 这个其实就是 TDK。 所以这边的话，你看你第一道面试题，就这边这道面试题。 所以你就能回答了？
-请描述下 SEO 中的这个 TDK，那 TDK 你现在就知道是什么了？ T 是 Title，D 是 Description，然后接下来 K 是这个 Keywords，好，然后接下来继续往下面看。 ，刚这里内部优化，第一个啊合理的这个 TDK，第二个就是什么？ 第二个就是语义化 HTML 这个代码，你要符合什么？
-符合 W 3 C 的这个规范。 什么叫做语义化？ 就是你这边在写这个网页的时候，你不要全部都用 DIV，你整个网页全部给我用 DIV，那到时候那个爬虫爬到你这个页面之后，它就只知道什么？ 只知道你这个页面，里面是由一个盒子组成的。
-但具体这个页面是干什么的，它不知道，不知道。 所以这边的话，在写这个页面的时候，尽量要让这个页面干嘛？ 语义化，语义化，比如说这个是我的头部，那我就用这个，比如 header。 ，是我的这个就是页脚，我用 footer； 是我的导航栏，我用这个 n a v？
-这样子的话，你这个整个网页即使脱除了这个，就是没有 c s s，那你的这个结构也是很清晰的。 ，这个语义化，它这个优点，你可以参阅就是语义化那一章，那章专我就是专门做了一个小节来讲这个语义化然后接下来的话，第三点。 非装饰性图片必须加这个 alt ，这个 alt 就是什么？ alt 的话是不是就是你图片没有显示出来的时候，它的一个这个替换的这个文本？
-代替的一个文本啊这是这个 alt 标签。
-然后对于不显示的这个对象，谨慎使用 display none
-为什么？ ，因为这个搜索引擎它会把你这个 display none 的这个内容，它把它过滤掉，就哪怕你这个内容很重要。 ！ 但是由于你 display 弱了，它这个爬虫在爬的时候，它就直接把这个东西就给你过滤掉了。
-所以这个要谨慎使用然后接下来下一个，重要的内容，重要的内容，把这个 HTML 代码放在前面。 为什么？ 因为那个搜索引擎，那个爬虫在爬的时候，它也是从上往下爬，它有个顺序？ 所以你这边把这个重要的内容放在前面，保证就是重要的内容，就是它一定会被抓取到。
-然后第六个少用这个 iframe，iframe 的话就翻译成中文叫做框架。 但经常有的把这个框架和就是后面学习的什么 Vue React 的一种框架，给混淆了。 这个框架就是单纯的是就是你可以链接这个外链，可以链接就是比如说链接一个这个你这个它是一个标签，iframe 是个标签，然后这样你可以用一个这个 src 可以链接其他的网站。 ，它这个翻译成中文，因为 iframe 刚好就是框架的意思，所以有的地方就翻译成框架。
-经常就把这两个就搞混了。 它和那个什么 Vue 框架那种就搞混了。 这个框架的话，就仅仅是个标签而已。 OK，好，Vue 为什么要少用它？
-原因很简单，你看我这儿写的有，就是搜索引擎它是不会抓取你这个 iframe 里面的这个内容的，明白没有？ ，以前的话，有的喜欢用这个 iframe。 来写这个网页，因为觉得很方便。 我可以把我的网站分成好几个网页，然后最后通过 iframe 它整合到一个网页里面，很方便。
-但是这个的话，对这个搜索引擎就非常的不友好，因为搜索引擎它干嘛？ 它不会抓取 iframe 里面的内容。
-然后还有很多这个优化的这个细节，杂七杂八的，我就没有全部罗列出来了
-我这边罗列了那么几条，然后你可以就可以参阅一下这篇博文。 ，这个是 CSS DN 上面这个， CSS DN 上面，别人写了一篇博文，写的挺好的，可以把这个把这篇博文把它看一下。 你看它这边是不是也是分为这个内部优化和外部优化？
-然后加内部优化就挺多的，就挺多的
-可以把这篇博文把它看一下然后外部优化，外部优化就很简单的，外部优化就是指什么？ 就是指你放一些这个友情链接和外链。 ，这样子的话，它就可以干嘛？ 就是别人在访问这个，就是在访问就是其他网站的时候，然后加通过友情链接，有可能就会跳转到你的这个页面上。
-你看这边写的有，就是可以提升你网站的这个权重。 高质量的外链会给你就是提供，会提升你网站的这个权重啊。
-然后还有就是什么？
-还有就是向这个各大搜索引擎这个登录入口，提交你的这个网站。 就这个百度也有。 百度的话，你像那个就是搜索引擎入口，你进那个百度，然后这边找一下。 这个我以前弄过，叫做百度叫百度什么来着？
-这边查一下，向百度提交网站，它专门有一个，这百度提交入口，然后哦不是这个，不是这个。 它有一个这个提交入口，看一下，这边儿，站长平台，对，百度站长平台，百度站站长平台，就这个，就这个。
-然后你要把你的网站你要提交给这个百度，提交了之后，到时候然后别人在这个百度搜索引擎搜索的时候，才有可能搜索到你的这个网站啊
-前提是你的网站优化要做好一些。 权重高一些，人家能够搜索到，所以这边的话你就是要提交一下，明白没有啊这就是关于这个外部优化。 OK，好，本篇的话也很简单？ 就是说了一下这个SEO，然后接下来回头的话，你看这道题，SEO，请简述一下SEO中的这个TDK，那是不是很简单了？
-是不是就上面说的这个？ 是不是就这个？ ？ 当然你到时候面试的时候，你这边不用写那么多。
-你把这 TDK 分别是什么？ 你把它写出来，大致写一下。 这就是这个关于这个 SEO 这部分，下来的话可以把那篇博客看一下啊本篇就先到这里，拜拜。
+第一是长度。课程给的规范是不超过 80 字符，实际写的时候还要考虑显示截断，重要的词放在最前面，这样即使被截断也不影响核心信息。字符数统计建议按实际字数控制，中文一个字算一个字符，英文一个字母算一个字符。
 
-## 配套源码
+第二是分隔符。课程强调词间用英文横杠分隔，例如「小米手机 - 官方旗舰店 - 型号报价」，而不是用逗号、竖线或者空格乱堆。原因在于横杠对搜索引擎更友好，能清晰表达「主词 - 副词 - 补充」的层次关系。如果站点有统一的标题模板，通常写成「页面主题 - 站点名称」或「页面主题 - 栏目名称 - 站点名称」，全站保持一致，让搜索引擎能识别站点结构。
 
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
+第三是关键词取舍。`title` 里不要堆砌关键词，重复同一个词反而会被视为作弊嫌疑。正确的做法是一个核心词加两三个相关的修饰词，每个词只出现一次，语序通顺。举例来说：
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo_index.html`**
+```html
+<!-- 反例：关键词堆砌，可读性差，还有作弊嫌疑 -->
+<title>手机 手机 手机 手机价格 手机报价 手机多少钱 手机商城</title>
 
-```markup
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8"/>
-  <title>IconFont Demo</title>
-  <link rel="shortcut icon" href="//img.alicdn.com/imgextra/i2/O1CN01ZyAlrn1MwaMhqz36G_!!6000000001499-73-tps-64-64.ico" type="image/x-icon"/>
-  <link rel="icon" type="image/svg+xml" href="//img.alicdn.com/imgextra/i4/O1CN01EYTRnJ297D6vehehJ_!!6000000008020-55-tps-64-64.svg"/>
-  <link rel="stylesheet" href="https://g.alicdn.com/thx/cube/1.3.2/cube.min.css">
-  <link rel="stylesheet" href="demo.css">
-  <link rel="stylesheet" href="iconfont.css">
-  <script src="iconfont.js"></script>
-  <!-- jQuery -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/7bfddb60-08e8-11e9-9b04-53e73bb6408b.js"></script>
-  <!-- 代码高亮 -->
-  <script src="https://a1.alicdn.com/oss/uploads/2018/12/26/a3f714d0-08e6-11e9-8a15-ebf944d7534c.js"></script>
-</head>
-<body>
-  <div class="main">
-    <h1 class="logo"><a href="https://www.iconfont.cn/" title="iconfont 首页" target="_blank">&#xe86b;</a></h1>
-    <div class="nav-tabs">
-      <ul id="tabs" class="dib-box">
-        <li class="dib active"><span>Unicode</span></li>
-        <li class="dib"><span>Font class</span></li>
-        <li class="dib"><span>Symbol</span></li>
-      </ul>
-      
-    </div>
-    <div class="tab-container">
-      <div class="content unicode" style="display: block;">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe63e;</span>
-                <div class="name">search</div>
-                <div class="code-name">&amp;#xe63e;</div>
-              </li>
-          
-            <li class="dib">
-              <span class="icon iconfont">&#xe618;</span>
-                <div class="name">箭头</div>
-                <div class="code-name">&amp;#xe618;</div>
-              </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="unicode-">Unicode 引用</h2>
-          <hr>
+<!-- 正例：一个核心词加补充信息，层次清楚 -->
+<title>手机报价与参数对比 - 型号大全 - 站点名称</title>
+```
 
-          <p>Unicode 是字体在网页端最原始的应用方式，特点是：</p>
-          <ul>
-            <li>兼容性最好，支持 IE6+，及所有现代浏览器。</li>
-            <li>支持按字体的方式去动态调整图标大小，颜色等等。</li>
-            <li>但是因为是字体，所以不支持多色。只能使用平台里单色的图标，就算项目里有多色图标也会自动去色。</li>
-          </ul>
-          <blockquote>
-            <p>注意：新版 iconfont 支持多色图标，这些多色图标在 Unicode 模式下将不能使用，如果有需求建议使用symbol 的引用方式</p>
-          </blockquote>
-          <p>Unicode 使用步骤如下：</p>
-          <h3 id="-font-face">第一步：拷贝项目下面生成的 <code>@font-face</code></h3>
-<pre><code class="language-css"
->@font-face {
-  font-family: 'iconfont';
-  src: url('iconfont.eot');
-  src: url('iconfont.eot?#iefix') format('embedded-opentype'),
-      url('iconfont.woff2') format('woff2'),
-      url('iconfont.woff') format('woff'),
-      url('iconfont.ttf') format('truetype'),
-      url('iconfont.svg#iconfont') format('svg');
-}
-</code></pre>
-          <h3 id="-iconfont-">第二步：定义使用 iconfont 的样式</h3>
-<pre><code class="language-css"
->.iconfont {
-  font-family: "iconfont" !important;
-  font-size: 16px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取字体编码，应用于页面</h3>
-<pre>
-<code class="language-html"
->&lt;span class="iconfont"&gt;&amp;#x33;&lt;/span&gt;
-</code></pre>
-          <blockquote>
-            <p>"iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-          </blockquote>
-          </div>
-      </div>
-      <div class="content font-class">
-        <ul class="icon_lists dib-box">
-          
-          <li class="dib">
-            <span class="icon iconfont icon-search"></span>
-            <div class="name">
-              search
-            </div>
-            <div class="code-name">.icon-search
-            </div>
-          </li>
-          
-          <li class="dib">
-            <span class="icon iconfont icon-jiantou"></span>
-            <div class="name">
-              箭头
-            </div>
-            <div class="code-name">.icon-jiantou
-            </div>
-          </li>
-          
-        </ul>
-        <div class="article markdown">
-        <h2 id="font-class-">font-class 引用</h2>
-        <hr>
+两段标题看起来都在说手机，但第一段明显是堆砌，搜索引擎和用户都不喜欢；第二段说明了页面内容范围，用户一眼就知道点进去能看到什么。
 
-        <p>font-class 是 Unicode 使用方式的一种变种，主要是解决 Unicode 书写不直观，语意不明确的问题。</p>
-        <p>与 Unicode 使用方式相比，具有如下特点：</p>
-        <ul>
-          <li>兼容性良好，支持 IE8+，及所有现代浏览器。</li>
-          <li>相比于 Unicode 语意明确，书写更直观。可以很容易分辨这个 icon 是什么。</li>
-          <li>因为使用 class 来定义图标，所以当要替换图标时，只需要修改 class 里面的 Unicode 引用。</li>
-          <li>不过因为本质上还是使用的字体，所以多色图标还是不支持的。</li>
-        </ul>
-        <p>使用步骤如下：</p>
-        <h3 id="-fontclass-">第一步：引入项目下面生成的 fontclass 代码：</h3>
-<pre><code class="language-html">&lt;link rel="stylesheet" href="./iconfont.css"&gt;
-</code></pre>
-        <h3 id="-">第二步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;span class="iconfont icon-xxx"&gt;&lt;/span&gt;
-</code></pre>
-        <blockquote>
-          <p>"
-            iconfont" 是你项目下的 font-family。可以通过编辑项目查看，默认是 "iconfont"。</p>
-        </blockquote>
-      </div>
-      </div>
-      <div class="content symbol">
-          <ul class="icon_lists dib-box">
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-search"></use>
-                </svg>
-                <div class="name">search</div>
-                <div class="code-name">#icon-search</div>
-            </li>
-          
-            <li class="dib">
-                <svg class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-jiantou"></use>
-                </svg>
-                <div class="name">箭头</div>
-                <div class="code-name">#icon-jiantou</div>
-            </li>
-          
-          </ul>
-          <div class="article markdown">
-          <h2 id="symbol-">Symbol 引用</h2>
-          <hr>
+第四是唯一性。同一站点不同页面的 `title` 应当不同。如果全站几百个页面都用同一个标题，搜索引擎会认为这些页面内容重复，影响收录。列表页、详情页、分类页各有各的标题模板，这是最基本的站内规范。
 
-          <p>这是一种全新的使用方式，应该说这才是未来的主流，也是平台目前推荐的用法。相关介绍可以参考这篇<a href="">文章</a>
-            这种用法其实是做了一个 SVG 的集合，与另外两种相比具有如下特点：</p>
-          <ul>
-            <li>支持多色图标了，不再受单色限制。</li>
-            <li>通过一些技巧，支持像字体那样，通过 <code>font-size</code>, <code>color</code> 来调整样式。</li>
-            <li>兼容性较差，支持 IE9+，及现代浏览器。</li>
-            <li>浏览器渲染 SVG 的性能一般，还不如 png。</li>
-          </ul>
-          <p>使用步骤如下：</p>
-          <h3 id="-symbol-">第一步：引入项目下面生成的 symbol 代码：</h3>
-<pre><code class="language-html">&lt;script src="./iconfont.js"&gt;&lt;/script&gt;
-</code></pre>
-          <h3 id="-css-">第二步：加入通用 CSS 代码（引入一次就行）：</h3>
-<pre><code class="language-html">&lt;style&gt;
-.icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.15em;
-  fill: currentColor;
-  overflow: hidden;
-}
-&lt;/style&gt;
-</code></pre>
-          <h3 id="-">第三步：挑选相应图标并获取类名，应用于页面：</h3>
-<pre><code class="language-html">&lt;svg class="icon" aria-hidden="true"&gt;
-  &lt;use xlink:href="#icon-xxx"&gt;&lt;/use&gt;
-&lt;/svg&gt;
-</code></pre>
-          </div>
-      </div>
+## 四、description 与 keywords 的实操
 
-    </div>
+先看 `description`。它的作用是在搜索结果里给用户看一段简介，虽然不直接决定排名，但决定点击率。写法原则如下：
+
+- 长度控制在 150 字符以内，超出被截断；
+- 内容必须与页面正文相关，不能写与页面不符的诱导文字；
+- 包含一两个核心关键词，自然出现，不要重复堆砌；
+- 用完整的句子或者短语描述页面能提供什么，而不是把关键词罗列一遍。
+
+```html
+<!-- 反例：与页面内容无关，纯粹堆词 -->
+<meta name="description" content="手机，手机价格，手机报价，手机参数，手机评测，手机大全">
+
+<!-- 正例：说明页面内容，自然带出关键词 -->
+<meta name="description" content="汇总主流手机型号的报价与参数对比，包含处理器、内存、电池、屏幕等规格参数与近期价格区间，方便选购时横向比较。">
+```
+
+再看 `keywords`。规范是一般不超过 3 个，用英文逗号分隔，不要写太长。需要明确一点：`keywords` 的权重在现代搜索引擎里已经很低，部分搜索引擎干脆不读取。所以面试按规范答，实际项目里可以正常写两三个词，但不要指望它带来排名。下面这种就是典型的反例：
+
+```html
+<!-- 反例：关键词过长、数量过多，用中文逗号分隔 -->
+<meta name="keywords" content="手机，手机价格，手机报价，手机参数，手机评测，手机商城，手机购物，手机优惠，手机团购">
+
+<!-- 正例：三个上下的关键词，英文逗号分隔 -->
+<meta name="keywords" content="手机报价,手机参数,型号对比">
+```
+
+另外，这三个标签还能配合 `robots` 元信息控制抓取行为。比如不希望某个页面被收录，可以加 `noindex`；不希望爬虫顺着页面里的链接继续爬，可以加 `nofollow`。这类标签属于控制手段，不是优化手段，用之前要确认业务需求，误用了会让正常页面不被收录。
+
+## 五、内部优化之一：语义化与合理结构
+
+前文讲语义化时说过，它有利于 SEO；放到这一篇里，它是内部优化的第二条。核心思路是：搜索引擎依赖标签理解页面结构，结构与内容含义匹配，信息提取就准确。
+
+反例是整页都用 `div` 加类名，外观再好看，爬虫也只能看到一堆没有语义的块。正例是用 `header`、`nav`、`main`、`article`、`h1`、`p`、`footer` 组织页面，让标题是标题、正文是正文、导航是导航。两段结构对比如下：
+
+```html
+<!-- 反例：结构里没有任何语义，全靠类名表达 -->
+<div class="page-head">
+  <div class="site-name">站点名称</div>
+  <div class="nav">
+    <div class="nav-item"><a href="/">首页</a></div>
+    <div class="nav-item"><a href="/list">全部商品</a></div>
   </div>
-  <script>
-  $(document).ready(function () {
-      $('.tab-container .content:first').show()
-
-      $('#tabs li').click(function (e) {
-        var tabContent = $('.tab-container .content')
-        var index = $(this).index()
-
-        if ($(this).hasClass('active')) {
-          return
-        } else {
-          $('#tabs li').removeClass('active')
-          $(this).addClass('active')
-
-          tabContent.hide().eq(index).fadeIn()
-        }
-      })
-    })
-  </script>
-</body>
-</html>
+</div>
+<div class="page-body">
+  <div class="article">
+    <div class="title">标题</div>
+    <div class="text">正文内容</div>
+  </div>
+</div>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
-
-```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
-}
-
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* tabs */
-.nav-tabs {
-  position: relative;
-}
-
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
-}
-
-#tabs {
-  border-bottom: 1px solid #eee;
-}
-
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
-}
-
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
-}
-
-.tab-container .content {
-  display: none;
-}
-
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
-}
-
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.main .logo a {
-  font-size: 160px;
-  color: #333;
-}
-
-.helps {
-  margin-top: 40px;
-}
-
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
-
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.icon_lists li {
-  width: 100px;
-  margin-bottom: 10px;
-  margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
-  height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
-}
-
-.icon_lists .icon:hover {
-  font-size: 100px;
-}
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
-}
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
+```html
+<!-- 正例：标签本身表达结构，爬虫可直接识别 -->
+<header>
+  <p>站点名称</p>
+  <nav>
+    <ul>
+      <li><a href="/">首页</a></li>
+      <li><a href="/list">全部商品</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <article>
+    <h1>标题</h1>
+    <p>正文内容</p>
+  </article>
+</main>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/index.html`**
+正例里有一个细节：`h1` 全页最好只有一个，作为页面主标题，其余层级用 `h2` 到 `h6` 递进。标题层级清晰，搜索引擎能判断页面主题与各部分的关系；层级混乱或者全页没有标题，则会让权重信号变弱。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="./font/iconfont.css">
-    <link rel="stylesheet" href="./index.css">
-</head>
+语义化的另一层价值在于链接的可读性。锚文本是链接可见的文字，搜索引擎会参考锚文本判断目标页面的主题。如果用「点击这里」「查看更多」这类无意义文字，等于浪费了一个权重信号；用「手机报价列表」「查看全部型号」这类描述性文字，既方便用户也方便搜索引擎。这条技巧成本极低，收益却稳定。
+
+## 六、内部优化之二：图片 alt 与替代文本
+
+图片的 `alt` 属性有三重作用：图片加载失败时显示替代文本、读屏软件读出图片内容、搜索引擎理解图片主题。课程把「非装饰性图片加 alt」列为内部优化的第三条，原因就在这里。
+
+图与 `alt` 的写法有讲究。内容型的图片，比如商品主图、文章配图、示意图，要写准确描述内容的 `alt`；装饰型图片，比如背景花纹、分隔线，`alt` 留空，避免读屏念出无意义的文字；功能型图片，比如图标按钮，`alt` 要说明它的功能，例如「搜索」而不是「放大镜图片」。最后这一点在可访问性上也能用 `aria-label` 补充，但 `alt` 依然是基础。
+
+```html
+<!-- 反例：alt 写关键词堆砌，或者写了与图片无关的文字 -->
+<img src="/img/shoe.jpg" alt="运动鞋 跑步鞋 球鞋 男鞋 女鞋">
+<img src="/img/shoe.jpg" alt="">
+
+<!-- 正例：描述图片内容，简洁准确 -->
+<img src="/img/shoe.jpg" alt="黑色缓震跑步鞋侧面展示">
+```
+
+另外两个可以顺带做的细节：图片文件名尽量用有意义的英文或拼音加横杠，不要用 `IMG_0001.jpg` 这种无意义命名；图片尺寸别过大，配合懒加载可以提升页面打开速度，而加载速度也是搜索排名会参考的体验指标。这些不属于面试必答，但在真实项目里对 SEO 有帮助。
+
+## 七、内部优化之三：display:none 与隐藏内容的坑
+
+课程明确把「谨慎使用 `display:none`」列为内部优化要点，原因是搜索引擎会过滤掉被隐藏的内容。也就是说，你用 `display:none` 藏起来的关键文字，在爬虫眼里很可能等于不存在。
+
+这条规则背后的逻辑是反作弊。早期有些站点把大量关键词堆在一个隐藏的 `div` 里，用户看不见，爬虫能看到，借此误导搜索排名。搜索引擎为了对付这种手段，对隐藏内容做了过滤与降权处理。即便你隐藏内容不是为了作弊，比如为了折叠面板、移动端适配、选项卡切换而隐藏，也要清楚搜索引擎可能不把这些内容当作有效内容。
+
+```html
+<!-- 反例：把核心内容用 display:none 藏起来，指望爬虫照单全收 -->
+<div style="display: none">
+  这里是大量关键词与隐藏的正文内容
+</div>
+
+<!-- 正例：核心内容正常渲染，交互用可访问的方式控制显示 -->
+<section>
+  <h2>商品详情</h2>
+  <p>这里是完整的商品详情正文，默认可见。</p>
+</section>
+```
+
+那折叠面板、选项卡这类必须隐藏部分内容的场景怎么办？实践中有几种折中做法：把重要的正文默认展开，次要信息放进折叠区；用 `hidden` 属性或动态添加类名来控制，而不是把核心文案永久藏起来；对于移动端和 PC 端不同布局，尽量让同一份内容在两种布局里都能读到，而不是一端隐藏。课程的口径是「谨慎使用」，不是「绝对不能用」，判断标准是这份内容对用户是否重要、是否必须被搜到。
+
+还有一类隐藏形式容易被忽略：把文字做成图片、把文字颜色设成与背景相同、把文字定位到屏幕之外。这些做法在搜索引擎眼里同样属于隐藏或作弊，风险更高。SEO 的底线是「用户能看到的内容，爬虫也能看到」，任何制造两者差异的做法都应当避免。
+
+## 八、内部优化之四：iframe 为什么不利于抓取
+
+课程把「少用 `iframe`」列为内部优化要点，原因是搜索引擎不抓取 `iframe` 里的内容，或者对其权重处理非常弱。这里要先澄清一个概念：`iframe` 是 HTML 的框架元素，用来在一个页面里嵌入另一个页面，它和 Vue、React 这类前端框架完全是两回事，不要因为名字里都有 frame 就混在一起。
+
+```html
+<!-- 反例：把正文放进 iframe，页面主体在爬虫看来接近空白 -->
+<main>
+  <iframe src="/content/product-detail.html" title="商品详情"></iframe>
+</main>
+
+<!-- 正例：正文直接写在当前文档里，iframe 只用于真正需要独立嵌入的第三方内容 -->
+<main>
+  <article>
+    <h1>商品详情</h1>
+    <p>这里是直接写在页面里的正文内容。</p>
+  </article>
+</main>
+```
+
+为什么 iframe 里的内容难以被当作主页面内容处理？因为对被嵌入的文档而言，它是一个独立的文档，有独立的 URL 与结构，`iframe` 只是宿主页面里的一个窗口。搜索引擎即使能发现被嵌入的地址，也会把它当作另一个页面来处理，而不是宿主页面的一部分。宿主页面在抓取时看到的主体内容就很少，主题相关性自然弱。再加上 `iframe` 会带来额外的请求、布局与体验问题，实际项目里除第三方支付、地图、视频嵌入这类必须场景，正文尽量不用 `iframe` 承载。
+
+如果确实需要嵌入第三方内容，给 `iframe` 加上 `title` 属性，说明嵌入内容的用途，这对无障碍与语义都有好处，也让爬虫知道这个框里大概是什么。同时注意不要用 `iframe` 去加载自家站点的整站导航或主内容区，那会同时伤害 SEO 与体验。
+
+## 九、内部优化之五：重要内容靠前与链接结构
+
+课程内部优化的第五点是「重要内容放 HTML 前面」。原因很直接：爬虫解析页面是从上往下读的，越靠前的内容被赋予的权重往往越高，同时抓取深度也优先照顾靠前的部分。
+
+实践中有几个具体做法。页面主标题、核心正文放在 DOM 里靠前的位置，侧栏推荐、友情链接、版权信息放在后面。如果视觉设计要求侧栏在视觉上靠左，可以用 CSS 布局调整视觉顺序，但要尽量保持 DOM 顺序与内容重要性一致。特别是不要把整页导航塞在最前面的一大堆链接里，把真正的正文推到很深的位置。
+
+```html
+<!-- 反例：导航与推荐链接堆在最前面，正文被推到很后面 -->
 <body>
-    <!-- 此技无它，唯（惟）手熟尔 -->
-    <!-- 唯一，惟一 -->
-
-    <div class="content">
-        <ul class="left-list">
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">1111111111111111111111111111111111</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">222222222222222222222222222</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4444444444444444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4443453453454444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4444234234234444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">44488888888844</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4412312344444444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">4449999944444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">6666666444444444444</div>
-            </li>
-            <li class="list-item">
-                手机 电话卡 
-                <i class="iconfont icon-jiantou icon"></i>
-                <div class="detail-content">77777777777444444444444</div>
-            </li>
-            
-        </ul>
-        <div class="bg">
-            <img src="https://cdn.cnbj1.fds.api.mi-img.com/mi-mall/7ba16ae1893689b362837c1143e3bd3b.jpeg?thumb=1&w=1226&h=460&f=webp&q=90">
-        </div>
-    </div>
+  <div class="links"><a href="/a">链接一</a><a href="/b">链接二</a><a href="/c">链接三</a></div>
+  <div class="content"><h1>正文标题</h1><p>正文内容</p></div>
 </body>
-</html>
+
+<!-- 正例：正文与标题靠前，导航与附加链接放后面 -->
+<body>
+  <main>
+    <article>
+      <h1>正文标题</h1>
+      <p>正文内容</p>
+    </article>
+  </main>
+  <nav>
+    <a href="/a">链接一</a>
+    <a href="/b">链接二</a>
+  </nav>
+</body>
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.12__html css第三课《讲demo和测试题》/preCompiler/question.html`**
+链接结构同样属于内部优化。一是站内链接要能形成清晰的层级，首页、栏目页、详情页逐层可达，爬虫顺着链接就能把整站爬完；二是链接文字要有意义，用描述性的锚文本；三是尽量用标准的 `<a href>`，不要用 `div` 加点击事件模拟链接，因为爬虫不会把点击事件当作链接；四是控制页面链接总数，一页塞几百个链接会分散权重，也让爬虫难以判断哪些重要。
 
-```markup
-<!--
- * @author: DYZ
- * @Date: 2021-03-12 10:02:10
- * @LastEditors: DYZ
- * @LastEditTime: 2021-03-12 10:33:05
- * @FilePath: \today\question.html
- * @Description: 
--->
+还要注意 URL 的可读性。短、包含关键词、有层次结构的 URL 更友好，例如 `/phone/list.html` 比 `/page?id=123&from=abc` 更清晰。如果使用动态参数，尽量保持稳定，不要给同一内容生成多个不同 URL，否则可能造成重复内容问题，需要在服务器端用重定向或者 `canonical` 标签指明主版本。
 
+## 十、外部优化：友情链接与外链
+
+内部优化把页面自身整理好，外部优化解决另一个问题：其他网站对我们站点的引用，也就是外链。课程给的外部优化很具体：友情链接与外链。原理是，当别的站点通过链接指向你的页面时，搜索引擎把这种引用当作一种信任背书，理解成「这个页面被别的站点认可」，从而对权重有帮助。
+
+友情链接换链是早期常见的做法，几个站点彼此在页面上放置对方链接。要点是相关性高、质量好：行业相关的站点互换链接更有意义，质量差、内容杂的站点链接反而可能被视为低质量关联。数量上也要克制，页面底部堆几十个无关友链，既影响用户体验，也容易触发权重稀释。
+
+外链的获取方式更广：在行业社区分享有用的内容、在技术专栏发布原创文章并链接回原文、被其他站点引用推荐等。核心是内容本身值得被引用，靠内容吸引来的外链质量高、稳定性好。买链接、群发链接、隐藏链接这些手段风险很高，搜索引擎的识别能力越来越强，一旦被判定为作弊，前面所有优化都会被抵消。
+
+还要记住外部优化的两个属性标签：正常外链不加特殊属性，搜索引擎会把它计入权重；广告链接、付费链接或者用户可编辑的链接，可以加 `rel="nofollow"`，表示「这个链接不是我的背书，不要传递权重」；`nofollow` 在国内的实践多用于评论区与广告位，避免垃圾链接回流。理解 `nofollow` 的语义，比背概念更有用。
+
+## 十一、完整 head 示例与自检方法
+
+把前面的内容落到一份可以直接对照的 `head` 上：
+
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+
+  <title>手机报价与参数对比 - 型号大全 - 站点名称</title>
+  <meta name="description" content="汇总主流手机型号的报价与参数对比，包含处理器、内存、电池、屏幕等规格参数与近期价格区间，方便选购时横向比较。">
+  <meta name="keywords" content="手机报价,手机参数,型号对比">
+
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.com/phone/list.html">
+
+  <meta property="og:title" content="手机报价与参数对比">
+  <meta property="og:description" content="主流手机型号报价与参数对比，横向比较更直观。">
+  <meta property="og:image" content="https://example.com/img/phone-cover.jpg">
 </head>
 <body>
-  <script>
-    // 预解析
-    // 全局 GO
-    // 变量声明提升
-    // 函数声明整体提升
-    
-    // 函数
-    // 1. 在函数执行前期，生成AO对象
-    // 2. 变量声明和形参
-    // 3. 形参实参相统一
-    // 4. 函数声明整体提升
-    
-
-var name = 'duyi';
-(function () {
-    if (typeof name === 'undefined') {
-      var name = 'web';
-    } else {
-      name = 'js'
-    }
-    console.log(name);
-})();
-
-
-
-
-
-
-
-var a = 1;
-console.log(a);
-function test(a) {
-  console.log(a);
-  var a = 123;
-  console.log(a);
-  function a() {}
-  console.log(a);
-  var b = function() {}
-  console.log(b);
-  function d() {}
-}
-var c = function (){
-  console.log("I am at C function");
-}
-console.log(c);
-test(2);
-
-  </script>
+  <header>
+    <h1>手机报价与参数对比</h1>
+    <nav>
+      <ul>
+        <li><a href="/">首页</a></li>
+        <li><a href="/phone/list.html">手机大全</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <article>
+      <p>挑选手机时常遇到的困惑是型号多、参数杂，这篇页面把常见型号的报价与核心参数整理成表格，方便逐项比较。</p>
+      <img src="/img/phone-demo.jpg" alt="三款主流型号手机并排展示">
+    </article>
+  </main>
+  <footer>
+    <p>版权声明与备案信息</p>
+  </footer>
 </body>
 </html>
 ```
 
-## 技术图示
+这份示例里除了 TDK，还加了 `viewport`、`robots`、`canonical` 与开放图谱标签。它们不是必须背的考点，但真实项目里很常见：`viewport` 影响移动端展示与移动搜索体验；`robots` 控制收录与抓取；`canonical` 声明主版本 URL，处理重复内容；开放图谱标签影响社交平台分享时的卡片展示。了解它们的存在，遇到相关名词不会陌生。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+自检方法有三步。第一步，打开页面查看源代码，确认 `title`、`description`、`keywords` 是否出现在 `head` 里，内容是否与页面相关，长度是否合适。第二步，用搜索引擎搜站点名或页面标题，对照搜索结果里显示的标题与简介，看是否与预期一致，不一致往往说明标签写错了或者页面没被收录。第三步，用浏览器开发者工具或者抓取模拟工具查看页面渲染后的 DOM，重点确认核心内容是否真的在 HTML 里，而不是全部靠脚本后置渲染；如果正文完全依赖客户端渲染，搜索引擎可能抓不到内容，需要服务端渲染或者静态化配合。
 
-*exam2.jpg*
+## 十二、SEO 的边界与常见误区
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+SEO 有不少流传很广但并不正确的做法，这里澄清几条。
 
-*exam3.jpg*
+第一条误区是关键词堆砌。在 `title`、`description`、正文里反复塞同一个词，短期内可能被注意到，长期一定被识别为作弊，轻则降权重则不收录。正确的做法是每个位置自然出现一次，把篇幅留给真实内容。
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+第二条误区是隐藏文字。把关键词做成白色字、一像素字、屏幕外绝对定位，这些手段属于典型的作弊手法。课程强调谨慎使用 `display:none`，本质是提醒不要把内容藏起来给爬虫看。
 
-*mouse.jpg*
+第三条误区是认为做了 TDK 就万事大吉。TDK 只是基础，页面内容质量、结构语义、链接关系、加载速度、移动端适配都会影响表现。优化是一个系统工程，单点技巧效果有限。
 
-## 相关资料
+第四条误区是频繁改动标题。页面已经有稳定排名后，频繁改 `title` 会让搜索引擎重新评估页面主题，排名可能短期波动。需要改的时候一次改好，避免反复。
 
-- SEO.md
-- SEO.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+第五条误区是把 SEO 与用户体验对立起来。实际上两者目标一致：用户想看结构清晰、内容真实、加载快、移动端友好的页面，搜索引擎也偏好这样的页面。凡是只为搜索引擎做、对用户没有价值的操作，长期看都不成立。
+
+从合规角度看，优化也要遵守基本边界：不冒充他人站点、不制造虚假信息、不利用技术手段欺骗搜索算法。课程里提到的所有手段，TDK、语义化、`alt`、内容靠前、少用 iframe、外链建设，都是光明正大的常规做法，不需要走任何灰色路线。
+
+## 十三、抓取与收录层面的常见控制手段
+
+除了内容与结构，站点还有几项基础配置直接影响搜索引擎能否顺利抓取、是否正确收录。这些配置不常出现在面试八股里，但在实际排查「页面为什么没被收录」时，几乎每次都会用到。
+
+第一项是 `robots.txt`。它放在站点根目录，用来告诉爬虫哪些路径允许抓、哪些不允许。语法很直白：`User-agent` 指定生效的爬虫，`Disallow` 指定禁止抓取的路径，`Allow` 指定例外。常见错误是把整站写成 `Disallow: /` 用于测试，上线时忘了删掉，结果整站从索引里消失；或者把 CSS、JS 目录也屏蔽掉，爬虫拿不到样式与脚本，无法判断页面在移动端的展示效果。
+
+第二项是站点地图 `sitemap.xml`。它把站点里希望被收录的页面地址集中列出来，附带最近修改时间，方便爬虫发现新内容。对于层级较深、链接入口较少的页面，站点地图尤其有用。站点地图只是提示，不保证收录，页面本身的质量仍是前提。
+
+第三项是重定向方式。页面地址变更时，旧地址应当 301 永久重定向到新地址，把原来的权重传递过去；临时活动页用 302 可以理解，但不要用 302 或前端跳转替代长期的地址迁移。用 JavaScript 做跳转对爬虫不友好，服务端返回 301 才是明确信号。
+
+第四项是 `canonical` 标签。同一份内容如果有多个可访问地址，例如带参数、带大小写差异、带移动端与桌面端两个域名，可以在页面 `head` 里用 `link rel="canonical"` 指明主版本地址，避免搜索引擎把多个地址当作重复内容各自分散权重。
+
+```html
+<link rel="canonical" href="https://example.com/phone/list.html">
+```
+
+第五项是移动端适配。搜索引擎对移动体验有单独评估，页面要在小屏上可用：设置 `viewport`，字体大小可读，可点击元素间距足够，没有横向滚动，没有遮挡内容的弹层。常见做法是响应式布局，同一套 HTML 通过媒体查询适配不同宽度，既避免维护两套页面，也避免重复内容问题。
+
+## 十四、页面速度与体验指标
+
+课程内部优化六条里没有单独提速度，但在真实项目中，加载速度对搜索表现与用户体验都有影响，这里补充说明。
+
+页面速度优化的几个低成本手段，前端都能直接做。图片使用现代格式并按显示尺寸输出，不要用一张几千像素的大图缩成小缩略图；首屏之外的图片延迟加载；CSS 与关键脚本放在合理位置，避免阻塞渲染；合并与压缩静态资源；使用缓存与 CDN。这些做法对 SEO 的间接收益是降低跳出率、提升页面可交互速度。
+
+```html
+<!-- 首屏图片直接加载并声明尺寸，避免布局抖动 -->
+<img src="/img/cover.webp" width="640" height="360" alt="产品封面展示图">
+
+<!-- 首屏之外的图片延迟加载 -->
+<img src="/img/detail-1.webp" width="640" height="360" alt="细节展示一" loading="lazy">
+<img src="/img/detail-2.webp" width="640" height="360" alt="细节展示二" loading="lazy">
+```
+
+声明图片的宽高还有一个容易忽略的好处：避免布局抖动。浏览器在图片加载前就知道它占多大位置，页面不会因为图片突然撑开而整体跳动，这一项也属于用户体验指标的组成部分。核心原则是：结构优先、内容真实、体验稳定，这三件事与搜索引擎的目标是一致的，不需要为了某个算法指标去做损害用户的取舍。
+
+## 常见坑
+
+- 把 T、D、K 对应的标签记错，把 keywords 当成 title 的替代，或者漏掉 `name` 属性写成 `<meta description="...">`。
+- `title` 里堆砌关键词，或者全站所有页面共用同一个标题，导致重复内容问题。
+- `description` 写成关键词列表而不是简介，或者与页面正文无关，误导点击。
+- `keywords` 用中文逗号分隔，或者塞八九个词，超出规范。
+- 把核心正文用 `display:none` 隐藏，指望搜索引擎照常收录，结果被过滤掉。
+- 把页面主体放在 `iframe` 里，宿主页面被抓取时几乎没有内容。
+- 导航与推荐链接堆在最前面，正文被推到很后面，权重分配不利。
+- 认为 `alt` 是 SEO 的专属技巧，忽视它首先是无障碍与图片替代文本。
+- 用 `div` 加点击事件模拟链接，爬虫拿不到真正的链接关系。
+
+## 面试官会问什么
+
+**问：SEO 中的 TDK 分别指什么，有什么规范？**
+
+答：T 是 `title`，页面标题，不超过 80 字符，词间用英文横杠分隔；D 是 `description`，页面描述，不超过 150 字符，要与页面内容相关，会显示在搜索结果里作为简介；K 是 `keywords`，关键词，一般不超过 3 个，用英文逗号分隔，不要过长。三者的共同目标都是让搜索引擎准确理解页面主题。
+
+**问：内部优化有哪些要点？**
+
+答：课程总结为六条：合理的 TDK；语义化的 HTML 结构，符合规范而不是全用 `div`；非装饰性图片加 `alt`；谨慎使用 `display:none`，因为搜索引擎会过滤隐藏内容；重要内容放在 HTML 前面，爬虫从上往下读；少用 `iframe`，搜索引擎基本不抓取其中的内容。此外还可以补充链接结构与 URL 规范。
+
+**问：为什么不建议用 `display:none` 藏内容？**
+
+答：早期有人把大量关键词藏在隐藏元素里，用户看不见而爬虫能看到，从而操纵排名。搜索引擎为了反作弊会过滤隐藏内容，所以你真正想被收录的内容如果被隐藏，也可能等于不存在。折叠面板这类交互场景要谨慎处理，核心内容应当默认可见。
+
+**问：为什么 iframe 对 SEO 不友好？**
+
+答：`iframe` 嵌入的是一个独立文档，有自己的 URL 与文档结构，宿主页面抓取时看到的只是这个框架引用，而不是里面的正文。搜索引擎要么抓不到里面的内容，要么把它当作另一个独立页面处理，不会把权重算给宿主页面的主题。所以正文应直接写在当前文档里。
+
+**问：外部优化指什么？**
+
+答：外部优化主要是外链与友情链接。其他站点链接到你，相当于给你的页面做推荐，搜索引擎会把它视为信任信号，对权重有正向作用。友链要相关、质量要好、数量要克制；外链更看重内容质量带来的自然引用。广告或付费链接应当加 `rel="nofollow"` 声明不传递权重。
+
+**问：`keywords` 现在还有用吗？**
+
+答：按规范仍然要写，不超过三个、英文逗号分隔。但现代搜索引擎对它的权重极低，部分搜索引擎已经忽略它，甚至因为滥用而把它当作反作弊观察点之一。实际项目里正常写两三个即可，不要把排名寄托在它身上，重点应放在 `title`、内容质量与结构上。
+
+## 总结
+
+SEO 这一篇可以按一条链路记住：搜索引擎抓取、索引、排序，前端能做的是让页面更容易被抓取、被正确理解。TDK 是入门考点，`title` 80 字符、`description` 150 字符、`keywords` 不超过三个，分别对应搜索结果的主标题、摘要与关键词声明。内部优化六条是重点：TDK、语义化结构、图片 `alt`、谨慎 `display:none`、重要内容靠前、少用 `iframe`，每条背后都有抓取与过滤机制支撑。外部优化则靠友链与自然外链积累信任。
+
+把这些落到日常，写页面前先想清楚页面主题与关键词，再写 `head`，再按语义组织正文，让用户看到的内容与爬虫看到的内容一致。SEO 没有神秘捷径，稳定的排名来自清晰的页面、真实的内容与长期积累的信任。排查问题时也按固定顺序推进：先看能否被抓取，再看是否被收录，最后才看排名表现。把抓取、收录、排序三层分开看，绝大多数「页面搜不到」的问题都能在十分钟内定位到具体环节。常见的定位路径是：先确认 `robots.txt` 没有屏蔽该路径，再确认页面返回的是正常状态码而不是跳转或错误页，然后看页面源代码里核心内容是否存在，最后才去搜索控制台查看收录与索引状态。排查结束后把结论记进文档，下次遇到同类问题可以直接对照，不必从头试一遍。文档里保留当时的页面快照与标签写法，日后改版时还能作为基准比对。
 
 ---
 

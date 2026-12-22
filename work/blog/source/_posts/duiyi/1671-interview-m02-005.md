@@ -1,839 +1,892 @@
 ---
 disableNunjucks: true
-title: "定位总结"
+title: "CSS 定位全解：五种 position 与绝对定位参考点"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "02 CSS"]
 ---
 
-# 定位总结
-> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 24 分钟 ｜ **篇目**：1671 / 2037
+# CSS 定位全解：五种 position 与绝对定位参考点
+> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 22 分钟
 
-**导语**：CSS 定位总结——覆盖三道经典面试题：**position 属性介绍 / position 有哪些值各自用法 / 相对、绝对、固定定位的区别**。先分清一个概念：**定位是定位、布局是布局**；再逐个吃透五种定位方案的特性与参考点，**绝对定位的参考点（页面左上角 vs 首屏窗口、bottom 的特殊性）是面试题套面试题的重灾区**。
+定位是 CSS 面试的又一座大山，常见问题包括 position 有哪些值、各自怎么用、相对定位与绝对定位与固定定位有什么区别。真正拉开差距的是参考点：绝对定位在没有定位祖先时到底相对谁，bottom 为什么和 top 表现不一样，页面滚动后又该怎么算。这篇先把定位与布局的概念分开，再逐个拆解 static、relative、absolute、fixed、sticky 五种方案，重点讲透参考点规则和子绝父相。
 
-## 本篇路线
+## 你将学到
 
-- **定位 ≠ 布局**：布局针对整个页面（两栏/三栏），**定位针对某一个元素**（把它定在哪里）
-- **五种定位方案**：static / relative / absolute / fixed / sticky（CSS3 新增）
-- **static**：标准流，不受 top/bottom/left/right 影响
-- **relative**：不脱标、**偏移方向与设置值相反**（left:50 向右移）、作用=微调+子绝父相参考
-- **absolute**：脱标、参考**离自己最近的定位了的祖先元素**、**display 变 block**、参考点是页面左上角而 **bottom 参考浏览器首屏**
-- **fixed**：特殊的绝对定位，脱标、位置不随滚动变（两侧广告）
-- **sticky**：父元素 overflow 必须 visible、父元素要够高、**必须设 top/right/bottom/left 阈值之一才生效**（Can I Use 查兼容）
+- 定位与布局的本质区别，以及五种 position 取值的定位方案
+- 相对定位的偏移方向、不脱标与子绝父相两大作用
+- 绝对定位脱标后 display 块级化与宽度收缩的表现
+- 绝对定位的参考点规则：定位祖先的 padding box 与初始包含块
+- bottom 参考首屏高度的经典校招题推导过程
+- 固定定位 fixed 与粘性定位 sticky 的适用场景与生效条件
+- 面试题答题模板、五种方案对比表与常见坑
 
-## 正文
+## 一、定位与布局的区别
 
-### 一、静态定位 static
+学定位之前先把两个概念分开：布局是布局，定位是定位。
 
-就是标准流：块级元素独占一行、行内元素共享一行，**不受 top、bottom、left、right 影响**。div 一个占一行，两个 span 共享一行——没什么好说的。
+布局针对整个页面，解决的是页面宏观结构问题：页面要两栏还是三栏，侧边栏固定在左还是右，内容区占多大比例，栅格怎么划分。布局的属性有浮动、弹性盒、网格、表格布局这些。
 
-### 二、相对定位 relative
+定位针对某一个元素，解决的是单个元素放在页面哪个位置的问题：弹窗要盖在屏幕正中间，返回顶部按钮要固定在右下角，角标要贴在头像右上角，下拉菜单要挂在导航项下面。定位的属性是 `position` 加上 `top`、`right`、`bottom`、`left` 四个偏移属性。
 
-**相对于自己原来的位置偏移，不脱离标准流**。三个 div（one/two/three，宽高 100），给 two 设 `position: relative; left: 50px; top: 50px`——**它往右下偏移**。
+这两套体系经常配合使用。一个页面先用 flex 或 grid 搭好整体框架，再用绝对定位把装饰性的角标、悬浮的弹窗定位到指定位置。如果把两者混为一谈，就会问出「用定位怎么做三栏布局」这种别扭的问题，答起来也别扭。
 
-**为什么方向"反着"**：设置的 left/top 指的是**它之前在标准流里那个位置**到现在的距离——left:50 就是"原位置在你左边 50px"，所以盒子往右移 50。**记住：显示的偏移方向和设置方向是反的**。
-
-**两个必须记住的点**：
-
-1. **相对定位不脱离标准流**（原位置还占着，后面的元素不动）
-2. **作用有两个**：①微调元素上下左右；②**给绝对定位当参考——子绝父相**（父元素 relative 不脱标，子元素 absolute 随便定位都参考它）
-
-### 三、绝对定位 absolute
-
-**把位置写死（left/top/right/bottom），相对"离自己最近的、定位了的祖先元素"偏移**。使用后**脱离标准流**：把 two 从 relative 改成 absolute，three 立刻上移补位——像水流，挡着的木头拿走了自然冲过去。
-
-**细节一：脱标后 display 变成 block**。验证：span 是行内元素默认不能设宽高，给它加 `position: absolute; left: 50px; top: 50px` 再设宽高 100——**宽高生效了**，说明 display 已变 block。
-
-**细节二：参考点（重点）**：
-
-- 没有定位了的祖先时，用 top/left 定位 → **参考点是页面左上角，不是浏览器窗口左上角**
-- **用 bottom 描述 → 参考浏览器首屏窗口的下沿，不是页面左下角**
-
-**爱立信 2014 校招题**：浏览器窗口高 600，页面已卷动 200px，div 宽高 100、`position: absolute; bottom: 200px; left: 200px`，画出盒子位置。易错点：①以为参考页面左下角；②以为参考当前视口左下角但**忘了页面已经卷动 200**。正解：bottom 参考的是**首屏窗口**的下沿往上 200——卷动不影响它（盒子滚到哪都钉在首屏那个位置）。
-
-**细节三：最近的定位祖先**。one(200) > two(100) > three(50) 层层嵌套且都 absolute：three 的参考点是 **two**（离它最近的定位了的盒子，**注意是祖先元素不是父级**）。把 two 的定位去掉（改用 margin 偏移）：three 的参考点立刻变成 one——**你没定位，就不配当参考点**。
-
-**子绝父相的原理**：父元素 relative（不脱标，页面结构不变），子元素 absolute 参考父元素 **border 内侧的左上角**——这是标准套路。
-
-### 四、固定定位 fixed
-
-**看作一种特殊的绝对定位**：同样脱标，特殊在**位置固定**——页面无论怎么滚动，盒子不动。典型应用：网页两侧广告。`position: fixed; left: 200px; bottom: 200px` + body 高 5000px 实验：随便滚，盒子始终钉在原地。
-
-### 五、粘性定位 sticky（CSS3 新增）
-
-兼容性到 **Can I Use（caniuse.com）** 查，现在大部分浏览器已支持。规则：
-
-- **父元素的 overflow 必须是 visible**（hidden/auto 父元素没法滚）
-- **父元素高度不能低于 sticky 元素的高度**
-- 父元素没设定位 → 相对 **viewport（视口）**定位；否则参考定位了的父元素（和 absolute 一致）
-- **必须设定一个阈值（top/right/bottom/left 四者之一）才生效**
-
-实验：body 高 5000px，nav 导航栏 `position: sticky; top: 20px`。不设阈值：正常滚走；设了 20：**往下滚到距顶还有 20px 时吸住不动**，继续滚超过阈值区域后恢复随页面走；往回滚到阈值处又定住。导航吸顶就是这个方案。
-
-## 本篇要点
-
-- **定位针对单个元素，布局针对整个页面**——别混
-- **五种**：static 标准流 / relative 不脱标可偏移 / absolute 脱标 / fixed 脱标钉死 / sticky 阈值吸附
-- **relative 偏移方向与设置相反**；作用=微调+子绝父相
-- **absolute**：脱标、display 变 block、参考**最近定位祖先**（无则页面左上角）、**bottom 参考首屏窗口下沿**（校招题陷阱）
-- **fixed**：特殊绝对定位，不随滚动
-- **sticky 三条件**：父 overflow visible、父够高、**必须给阈值**；未设定位父元素参考 viewport
-- 答面试题：报五种方案名+各自特点即可
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-本篇的话，下面分析这个定位。
-## 首先的话，还是这边嗯经典的这个面试题，我这边罗列了几道
-## 首先第一个，介绍下 pos 这个 position 属性啊
-然后第二个 position 属性它有哪些值？
-然后各自的用法是什么？
-然后接下来这边相对定位、绝对定位、固定定位，它们有什么区别？
-那么这么几道面试题的话，考察的都是一个东西。 这就是这个定位，所以说这边的话，专门拿一节课，来讲一讲这个CSS里面的定位。
-首先有一个概念，我希望能够分清楚，因为我之前在教学的时候，我经常发现有的分不清楚，就是什么？
-就是关于这个定位和布局，他老是要搞混。 你其实定位是定位，布局是布局，两者之间其实区别还是很明显的，我觉得。 为什么这么说？ 因为你这个布局它是针对什么？
-它是针对整个页面来讲的？ 针对整个页面来讲，比如说我怎么来布局我的页面？ 两栏布局还是三栏布局，还是怎么着布局？ 针对于我整个页面来说，而这个定位它是针对什么？
-它是针对某一个元素来说的。 我某一个元素，比如说我定位，我把它这个位置给它定在哪里？ ，说这两个东西这个区别，这个是有根本上的这个区别的，不应该搞混的然后接下来下面分析关于在这个 CSS 中它的这个定位方案。 目前来讲的话，一共有五种，五种定位方案，哪五种？
-第一个是 static 静态定位，然后接下来 relative 相对定位，absolute 绝对定位，然后 fixed 固定定位，以及 CSS 三新增的这个 sticky。 那个连线定位，好，那一个来看。 那首先第一个，第一个的话是这个静态定位。 那这个静态定位就很简单了，静态定位就是什么？
-就是根据这个标准流来的。 标准流中，的块级元素它是独占一行，内嵌元素它是共享一行，或者说行内元素。 那这个静态定位，就是就是这么一个这么一个这个规则。 静态定位这个元素，它不受到这个 top、 bottom、 left、 right 的这个影响。
-比如说这边，来写一个。 比如说这边，好，比如说我这边我写个 div，然后接下来的话，这边 style，然后 div 宽一百，高一百，然后整个颜色， background color red ，然后接下来这边的话，刷新一下。 看到没有？ 它是不是一个块级元素？
-它是个块级元素然后接下来的话，我下面我下面，我再写两个 span，一二三，然后四五六，然后这里刷新。 那这两个就是什么？ 这两个是不是就是行内元素？ 它们是不是共享一行的？
-这个其实就是静态定位，这个没什么好说的然后接下来的话是这个相对定位，relative 相对定位。 什么叫做相对定位？ 所谓相对定位，就是相对于自己原来的位置进行定位。 它有个特点，它的特点是不脱离标准流，就它还是在标准流里面。
-但是它会相对于这个自己的这个位置进行一定的这个偏移。 那这边下面分析例子。 我这边这个我直接把代码拿过来。 这个例子它也这代码量也不多，我直接拿过来。
-然后这里，然后这边把这个代码大致搂一眼，下面分析，这边是不是有三个div， one two three三个div然后接下来的话，这边每一个div是不是宽一百，高一百，然后有一个这个轮廓？
-然后接下来这边行高也是一百，然后接下来text align center，那也就是说这里面的文字是不是这个呃水平垂直居中然后接下来点 two，点 two 的话是不是设置这个盒子？
-设置它是什么？ 设置它是相对定位，left 五十，top 五十。 那你这边设了 left 的值和 top 值之后，它就会往它这个相反的方向进行偏移。 比如你这边设置了 left 五十，它就会往这个右边偏移五十。
-你这边设置 top 五十，它就会往这个 bottom 往下偏移五十。 ，有的就会觉得很奇怪，我这边明明设置了 left 和 top。 它怎么跟我反方向进行偏移？ 其实这个很好理解。
-这个的话，你设置的 left 和 top 指的是什么？ 指的是它这个之前这个在标准流的这个位置。 这边先来看效果。 这边刷新，看到没有？
-我的这个 two 是跑到这儿来了？
-然后接下来它原先在标准流里面的位置，是不是就是应该是这个位置？
-是不是应该是这个位置？ ，那也就是说，我现在的话，我这个相对定位我发生偏移了。 偏移了的话，那我之前的位置是什么？ 之前的位置就是 left ，这本篇是不 left，然后接下来 top 是不各自五十啊？
-所以这边的话就是这个啊相对定位，你要记住，就是这边 left 和 top 它这个方向是相反的，就这边的话它显示的这个方向和你这边设置的方向是反着的。 第二个就是什么？ 第二个这个一定要记住，就是相对定位它是不脱离标准流的。 ，这个很重要！
-子觉父相，这个应该有的应该是听说过的。 说这边的话，相对定位它是不脱离标准六然后可以看到对 to 设置 left 五十，top 五十。 由于是相对这个位置进行偏移，所以它往右下进行移动？ 它相对哪个位置？
-就相对于这个位置，它相对于这个位置进行偏移，所以它是往右下。
-然后的相对定位这个作用有两个，第一个是什么？
-第一个就是我微调元素，有些时候我稍微比如说微调一下这个元素的上下左右，那你可以用这个相对定位稍微调一下。 第二个，第二个其实是最重要的，第二个是干嘛？ 第二个是做绝对定位的这个参考，子绝父相，子绝父相，也就是说我这边我要设置子元素绝对定位的话。 我复元素，我相对定位，因为为什么？
-因为复元素它不脱标，它不脱离标准流？ ，好，这是关于相对定位然后接下来来看这个绝对定位。 什么叫做绝对定位？ 绝对定位的话，说白了就是我把位置给你指定好，你就定位到那个位置？
-我给你写 left 是多少，top 是多少，right 是多少，bottom 是多少？ 我把这个位置给你写死了，写死了之后，然后接下来。 你就根据我这个位置进行这个定位，那这就叫做绝对定位。 那绝对定位的话，它这边有个特点，它是相对于离自己最近的，并且什么？
-并且定了位的元素，看到没有？ 离自己最近的，并且的话是定了位的元素，进行一个这个偏移。
-然后使用这个绝对定位的这个使用绝对定位后，它会干嘛？
-它会脱标。 也就是说会脱离标准流，然后设置了这个 margin 这些也会失效。 那这边来试一下，就把刚才的这个代码，刚才的代码你把这个改成什么？ 改成 absolute ，绝对定位然后接下来这边刷新一下，你看一下这边的话，首先观察一个现象，这个 three 这个盒子它干嘛了？
-它是不是跑到上面去了？ 为什么？ 为什么跑到上面去了？ 因为你 two 这个盒子它脱标了。
-它没有在标准流里面了。 它既然没有在标准流里面，然后接下来这个对于这个税这个盒子来讲，上面是不是空了？ 是没东西了？ 所以它自然而然就会往上走，就像那个水流一样。
-你本来有一块木头在那儿挡着的，你水流再怎么冲，然后接下来有块木头在那儿挡着，然后我有一个这个东西，它就过不去。 但是我现在要把那个木头拿走了，它是不是自然而然这个东西就过去了？ 它就上去了。 ，这就是绝对定位。
-## 首先，第一点你要记住，它是脱标的，它会脱离标准流然后接下来下面分析一些细节上面的问题
-这边脱标，这个已经说了第二个就是绝对定位后的盒子，它的 display 属性会变成这个 block。 ，这个我怎么证明？ ，这个非常好证明。 比如说我这边，我写一个 span我写一个 span然后现在回头的话，我这边我设置一下，我这边稍微那个写点东西我这边我这边的话给这个 span 我设置一个 outline e p h 四收力的？
-然后现在我设置一下它的宽高，宽一百，高一百然后回头这边下面分析刷新
-你看的行内元素是不是默认是不能干嘛的？ 是不能设置宽高的？ 好了，这里对它进行一个绝对定位，position absolute left 五十，然后 top 五十这边是不是设置了这个绝对定位了那接下来回头你这边你再来看一下刷新，看到没有？ 这边因为设置了这个 left 五十，top 五十，所以它这个整个 span 跑到这儿来了。
-然后接下来你还会惊讶的发现什么？
-设置的这个宽高是不是已经生效了？ ，那行内元素本来是不能设置宽高的，但是你这边宽高生效了！ 宽高生效了，说明什么？ 说明就是这里是不是 display 属性会变为 block？
-会变为 block 啊这边，当然我这边是用这个 a 标签举的例子，其实是一样的那接下来下一个，下一个就是要来研究一下关于这个绝对定位它的这个参考点的这个问题。 刚才在介绍这个绝对定位的时候，怎么说的？ 说绝对定位它的参考点，它是相对于离自己最近的，并且定了位的元素进行偏移那接下来回到这边，那这边先来看，它没有就是，就是离这个父元素是定了位的。 那这个时候它的参考点是什么？
-它这个时候的参考点就是页面的左上角。
-## 注意哦
-你这边的话，它的参考点这个 top，它就是页面左上角，页面的左上角，而不是什么？ 而不是浏览器的左上角。
-然后接下来，如果是使用 bottom 来进行描述，那它是什么？
-它是浏览器首屏窗口的这个角，而不是什么？ 而不是页面，不是页面的这个左下角，啊这边呢有道这个面试题。 ，你看面试题里面套面试题这边呢有套面试题，这是二零一四年这个爱立信的一套啊校招题，下面分析。 它这里其实就是考察这个绝对定位这个参考点的，浏览器窗口高六百，高六百，然后接下来页面整个页面就是这个，这个是我整整个一张网页？
-然后这个页面已经卷动了两百像素了
-那现在有一个这个 div 标签，宽高一百，然后这样有一个 border，好，然后这样这边的话 position absolute bottom 两百，看到没有？ bottom 两百，left 两百。 那请在图中画出盒子的位置，并标出必要的尺寸。 那这边的话，如果你没有搞清楚的话，那你很有可能认为，这个盒子应该在哪个位置？
-有的可能会觉得在这个位置？ 有的说， bottom ， bottom 那就应该是。 在这个位置，但是 bottom，下面分析 bottom 它是什么？ 是不是它是以这个浏览器首屏窗口的尺寸？
-## 注意这边还有个点，还有个细节，首屏窗口尺寸，首屏
-我这边已经干嘛了？ 我这边是不是已经这个卷动了两百了？ 已经卷动了，所以说你这标在这个位置也不对！ 你说这个浏览器窗口，左下角，你标在这个位置也不对，为什么？
-因为我已经卷动两百了。 已经卷动两百了的话，哦，它有 lift？ 它有 lift，那你标在这个位置，标在这个位置也不对，为什么？ 因为它已经卷动两百了，说它应该是大概是在这个位置左右，明白没有？
-也就是说不会在这个位置，而是应该是在这个位置这边下面分析，看到没有？ ，这个题目的这个答案是不是就是在这个位置？ 就是在这个位置。 所以这边关于这个参考点。
-你一定要注意，来这边，来代码，来证明一下？ ，怎么来证明？ 怎么证明？ ，比如说我这个样子，我这样子来证明。
-比如说我这边给一个 body，body 我首先高给个五千，给个五千，我让我的这个让我的这个可以滚动？ 可以滚动之后，然后接下来这边让此处设置一个 div。 设置一个 div 之后，然后接下来这边 div，宽一百，高一百，然后接下来的话，这边给一个这个背景颜色，red然后接下来的话，绝对定位 left 两百，然后 bottom 两百那这样这边，刷新，刷新你看是不是在这个位置？ 在这个位置然后接下来的话，我这边。
-我转动，我现在是不是在滑动？ ，我这边已经在滑动页面了然后现在我这边刷新，刷新，你看我的这个盒子，它有没有跑到这儿来？ 有没有跑到这儿来？ 没有吧？
-它还是在哪个位置？ 是不是还是在这个位置？ 为什么？ 因为这边的话，你这边这边滑动了这个页面，然后接下来它的这个参考点是什么？
-参考点是你这个首屏的这个角。 手平的这个角，这边的话，两百手平的这个角。 当你滑动的时候，它这边的这个角会往上走。 那这样它大概还是什么？
-说还是参考的是这个角？ 你看我现在刷新，刷新是不是？ ，这个盒子还是在这个位置。 说这边的话，就是这道题，考察的这个绝对定位参考点，OK。
-但一般来讲的话，这个绝对定位的话，不会就是平白无故的。 ，让一个这种根元素，就是让一个这种根元素，我就直接让它绝对定位。 一般不会，一般是什么？ 一般是子觉父相。
-在前面是不是也提到了？ 在前面讲那个相对定位的时候，在这里啊也提到了，是不是子觉父相？ 它拿来做什么？ 它拿来做是不是绝对定位的这个参考？
-那这边下面分析，这边的话。 假设哦，这里还有个知识点，还有个知识点就是关于这边这个定位。 你注意，就是这边定位的话，它这边的话这个定位它是这个点，这个点，看到没有这个什么意思？ 就是刚才说过，是不是子绝父相呀那这样，比如说我这边的话，有有一个这个外层的这个盒子。
-有个盒子。 盒子的话，它本身有什么？ 它有这个自己的内容，然后有 padding，然后有这个 border，然后外面是 margin。
-然后接下来里面的子元素在做这个定位的时候，由于我外层的这个盒子，外层的这个盒子，我写了它是相对定位，所以说我里面的这个盒子的话，它的参考点的话就变成了什么？
-变成了这个盒子，而不再是针对什么？ 而不再是像刚才一样，是这个页面左上角的这个参考点。 而变成了什么？ 而变成了你的这个，这个负元素负元素的这个左上角，并且是什么？
-并且是这个在这个 border 的内部，也就是这个位置，看到没有？ 在这个位置，所以这边一定要记住，就是绝绝对定位的参考点永远是离自己最近的，并且定了位的负极元素的这个左上角。 我这边，我举了个例子，把这个例子下面分析我把这边把它拿过来，然后，好，我把这个 CSS 代码拿过来，然后放到这边，格式化一下这边还是先把代码看一下。
-## 首先的话，这边最外层是一个什么？
-是不是 one？
-然后接下来 two，然后接下来 three，也就三个 DIV 层层嵌套那接下来首先这个 one one 是最大的
-宽高这个两百，那它设了什么？ 它是不是设了这个绝对定位？
-然后接下来这个 two two 的话是一百，也设了什么？
-也设了这个绝对定位然后接下来的话这个 three three 的话是五十，也设了绝对定位那接下来下面分析这个 three three 的话，它的这个参考点，这边下面分析，这边刷新，你会发现，这边 one two three？ 层次非常分明，这个是 one，然后加这个红色的这个。 是 two，然后接下来这个是 three。 那 three 的话，它这边的话，这个参考点就是谁？
-是不是这个？ 看到没有？ 是不是就是 two 这个盒子？ 为什么？
-因为这个 two 这个盒子是离它最近的，并且定了位的这个盒子。 看到没有？ ，就是这边写的有离自己最近的，并且定了位的父级元素。 这里不应该叫做父级元素，这个应该叫做啊祖先元素。
-祖先元素？ 必须是要定了位的祖先元素，然后并且是离自己最近的。 因为这边的话，这个 two 就这个盒子是不是离它要近一些？ 虽然你外层这个也定了位，但是我里面这个盒子定了位了，那就应该以谁？
-是不是以里面这个盒子为参考点？ 那假设我现在我把这个 two，我把这个给它，我看我这边举的这个例子我是怎么写的？ ，我这边用的是 margin，就还是让它有些偏离。 就我把这个定位我给它去掉，去掉之后我用 margin，我还是让它偏离一下那这样这边下面分析，刷新。
-OK，你看这里，这里的话，你看我这边 three 这个盒子参考点就是谁了？ 是不是就是它了？ 就是你这个 one 这个盒子的这个左上角，而不再是你这个 two 这个盒子了，不再是你了。 为什么？
-因为你没有定位。 你没有定位，就这么简单，明白没有？ ，这个就是关于这个参考点。 子觉父相，为什么子觉父相？
-因为一般的话就是，父元素做这个相对定位，相对定位，然后接下来你子元素随便怎么定位，你是不是在我父元素以我父元素的左上角为这个参考点？ ，一般是这样写的，就比如说你这边这个 one，那这边会设置什么？ 设置它是这个啊 relative。 relative 它是什么？
-它是这个相对定位。 相对定位它有一个好处就是什么？ 它是不是它不脱标？ 它是不脱离这个标准流的。
-它不脱离标准流，然后接下来的话，我这个里面的这个子元素，你随便怎么绝对定位，都是一这个就是参照点都是谁？ 是不是都是这个点？ 都是这个点，就这么简单。 OK，这是关于这个绝对定位然后接下来的话，第四个，第四个是固定定位。
-那么这个固定定位的话，其实可以把它看作是什么？ 看作是一种特殊的绝对定位，特殊的绝对定位。 那既然它是特殊的绝对定位，自然而然它脱不脱标？ 脱不脱标？
-说肯定也是会脱标，因为绝对定位是不是就会脱标？ ？ 所以它也是会脱标的。 那为什么它特殊在哪里？
-为什么说它是特殊的这个绝对定位？ ，因为它就是它的这个位置它是固定的。 ，固定的，也就是说你对一个盒子进行固定定位之后，无论你这个页面如何进行这个滚动，你盒子位置是不会改变的。 就经常做那个网页两边的那个广告，还记得不？
-就是网页经常两边是不是有广告？ 这边有广告，这边有广告。 无论你怎么滚动这个页面，这广告是不是都在那儿？ 这个就是用固定定位。
-我这边下面分析一个，比如说我这边。 div好，然后接下来的话，我这边div宽一百，高一百，然后接下来的话，position fixed好，然后接下来这边left两百，bottom两百好，然后接下来这边刷新，盒子？ width fixed。 Top两百，好，等一下，这边的话，先把这个 body body 高设成五千，让它可以滚动，然后宽一百，没设颜色？
-这边，背光的 red， OK，好，然后加这边刷新，你看这个盒子现在是不是在这个位置？ 你看我这边滚动，你看注意，看右边的这个进度条，不是进度条，就是滚动条，你看看到没有？ 就无论我怎么这个滚动这个页面。 你看这个盒子是不是始终在这个位置？
-这个的话就叫做固定定位，它也是会脱离标准流的啊这是前面四种这个定位然后接下来第五种，第五种是这个 CSS 三新增加的，这叫什么？ 这个叫做 Sticky 连性定位。 连性定位的话，现在的话目前这个大部分这个浏览器都已经支持了。
-这个在哪儿看？ 这个在一个叫做 Can I Use 的这个网站。 你可以看 Can I use .com ？ 你可以在这个网站上。
-你比如查询这个 sticky，你这边可以查。 你看这边是不是就出来了？ 以后你要查某一个，比如说新的这个属性，或者新的特性，它的这个支持度怎么样？ 你就可以在这个 Can I use 上面进行查询那现在回到这边，下面分析这个 sticky，这个粘性定位。
-粘性定位的话，这个它是怎么做？ ，这边呢有几个点要注意一下。
-首先，粘性定位的话，父元素的 overflow 必须是 visible，不能是 hidden 或者是这个 auto，因为你设置成这个 hidden 的话，你这个父元素它就没办法滚动了
-## 首先是要让它可以滚动，父元素可以滚动
-第二个就是父元素的高度不能低于 sticky 这个 sticky 元素的这个高度，然后这样父元素没有设置这个定位。 则相对于 viewport 就四口进行这个定位，否则以定位的父元素为参考点。 那这个是不是和那个绝对定位是一样的？ 也就是说白了，就是我那个参考点是离我最近的那个定了位的，这个父元素然后接下来这边这个是，这个是新增加的，你要设定一个什么？
-设定一个阀值，设定一个这个阀值。 这个阀值是 top、 right、 bottom、 left。 四个阀值其中之一，才可以使这个粘性定位生效。 那这边下面分析一个粘性定位的例子，看一个这个例子就明白了。
-比如我这边，我把这个，我把它拿过来，OK，好，格式化一下，好，然后接下来的话，这边刷新，好，现在的话这边，这边呢是不是有一个这个标题，然后导航然后这接下来这个。 这个也很长，我这个是设置了播，我看，设置了 body，等一下，我把这儿先去掉吧，先把这儿去掉，OK，好，然后刷新，好，然后接下来的话，现在的话，你看我这个页面，现在是不能滚动的，现在是不是就是这个样子啊然后接下来的话，这边来写这个，来写这个 CSS，首先的话，我这边一个 body。 body，然后接下来这边高是一个五千，为什么？ 因为我这边是为了让我的页面可以滚动然后接下来的话，nav，nav是不是我的导航栏？
-就这个然后接下来这边设置 display flex，弹性盒子，然后 justify content 是一个 start，在起始轴，然后宽是百分之百，然后接下来 position 是一个什么？ sticky。 看到没有？ 我这边是不是就设置这个子元素？
-设置子元素是这个定位，是不是这个 sticky然后接下来下面分析现在的效果。 现在的话刷新，现在是这个样子的，现在这个样子的然后接下来的话我这边继续，接下来的话这个 nav nav 下面的这个 h3 ，我这边 outline epx。 收力的，井号让它是一个白色，然后接下来 background color 井号，我这边设置一个三，然后接下来的话，这边给这个字体颜色也设了一个白色，然后 text align 是一个 center ，然后给了一个 padding 十，好，然后接下来这边下面分析刷新，好，现在的话我这边是不是有这个导航然后将我这边往上面滑动，往这边，我看一下，这边的话设置这个 body 五千，然后 nav，然后这边是第，这边没有设置阀值，是不是？ 忘记设置阀值了这边呢给个阀值，比如说二十然后这样这边刷新一下，刷新注意，我现在话我滑动。
-看到没有？ 看到什么效果了？ 看到什么效果了我这边我把这个取消一下。 你对比一下，自己对比一下。
-我这边让我先不设置粘性定位，不设置粘性定位是不是就正常的？ 就该划走就划走，看到没有？ 该划走就划走，这个是没有设置粘性定位当我这边的话，我对这个子元素设置了粘性定位，并且设置了一个什么？ 设置一个阀值二十那接下来这边刚开始是干嘛的？
-刚开始是不是可以正常滑？ 你看这边是不是可以正常滑？ 当你滑了什么？ 滑到距离上面还有二十像素的时候，你看这边，你看这边还有二十像素的时候，它这边就干？
-是不是就不再能够滑动了？ 就不再能够滑动了。 看到没有？ ，你看这个就是粘性定位当这边的话继续滑动，继续滑动，滑动到超过二十的时候，那你这边的话，又重新，又重新就是，和上面是一起的。
-就是恢复成之前的那个状态？
-然后当我往上面滑的时候，一旦滑到这个阀值二十的时候，你看它这边是不是就定位定到这个位置了这个就是的粘性定位，粘性定位
-OK，好，然后，这边就真题解答了。 那你现在的话，你回头再来看这道题。 position有哪些值？ 各自的用法如何？
-那现在是不是就很简单了？ 几种定位方案是不是一共五种？ 五种：static、relative、absolute，然后 fixed 和 sticky。 那你把每一种这个定位方案它是干嘛的？
-比如说这个静态定位是它的特点是什么？ 相对定位特点是什么？ 绝对定位特点是什么？ 各自反正每种这个定位的这个特点，回答一下就可以了，本篇的话就是讲了一下这个关于这个定位。
-进行了一个总结，下来的话把这个定位看一看，特别是那个粘性定位，因为它是 CSS 三新增加的，很多可能没用过，下来的话可以自己试一试本篇就先到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-css-master/frontend-interview-css-master/18. CSS3 遮罩/课堂代码/index.html`**
-
-```markup
+```html
 <!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        div {
-            width: 600px;
-            height: 300px;
-            /* border: 100px solid; */
-            margin: 50px auto;
-            background: url('./zelda.jpg') no-repeat center/cover;
-            /* 接下来我要设置遮罩 */
-            /* -moz-mask-image:url('./mask.png'); */
-            /* -webkit-mask-image: linear-gradient(transparent 10%, blue); */
-            /* -moz-mask-repeat:no-repeat; */
-            /* -moz-mask-position: center; */
-            /* -webkit-mask-size: cover; */
-            /* -webkit-mask-origin:content-box; */
-            /* -webkit-mask-clip: content-box; */
-            /* mask-mode: luminance; */
-
-            /* 设置倒影 */
-            /* 第一个值是倒影的位置（上下左右） */
-            /* 上 above 下 below 左 left 右 right */
-            /* 第二值是倒影距离 */
-            /* 第三个值是一个遮罩 */
-            -webkit-box-reflect: below 15px linear-gradient(transparent 10%, blue);
-        }
-    </style>
-</head>
-
-<body>
-    <div class="mask"></div>
-</body>
-
-</html>
-```
-
-**`frontend-interview-css-master/frontend-interview-css-master/17. 堆叠上下文/课堂代码/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        .box {
-            display: flex;
-        }
-
-        .parent {
-            width: 200px;
-            height: 100px;
-            background: #168bf5;
-            /* 虽然设置了z-index，但是没有设置position，z-index 无效，.parent还是普通元素，没有产生层叠上下文 */
-            z-index: 1;
-        }
-
-        .child {
-            width: 100px;
-            height: 200px;
-            background: #32d19c;
-            position: relative;
-            z-index: -1;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="box">
-        <div class="parent">
-            parent
-            <div class="child">child</div>
-        </div>
-    </div>
-</body>
-
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
-
-```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
-}
-
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* tabs */
-.nav-tabs {
-  position: relative;
-}
-
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
-}
-
-#tabs {
-  border-bottom: 1px solid #eee;
-}
-
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
-}
-
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
-}
-
-.tab-container .content {
-  display: none;
-}
-
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
-}
-
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.main .logo a {
-  font-size: 160px;
-  color: #333;
-}
-
-.helps {
-  margin-top: 40px;
-}
-
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
-
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.icon_lists li {
-  width: 100px;
-  margin-bottom: 10px;
-  margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
-  height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
-}
-
-.icon_lists .icon:hover {
-  font-size: 100px;
-}
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
-}
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/index.css`**
-
-```css
-* {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-body {
-    margin: 0;
-}
-.content {
-    width: 1226px;
-    height: 460px;
-    margin: 0 auto;
-    /* background-color:  #fca; */
-    position: relative;
-}
-
-.bg {
-    width: 100%;
-}
-.bg>img {
-    width: 100%;
-}
-
-.left-list {
-    width: 234px;
-    height: 420px;
-    padding: 20px 0;
-    /* background: #fac; */
-    /* rgb red, green blue alpha（透明度） */
-    /* background-color: rgba(105,101,101,.6); */
-    background-color: #69656599;
-    position: absolute;
-    top: 0;
-    left: 0;
-}
-
-.list-item {
-    height: 42px;
-    line-height: 42px;
-    color: #fff;
-    padding-left: 30px;
-    font-size: 14px;
-}
-.icon {
-    float: right;
-    margin-right: 24px;
-}
-.list-item:hover {
-    background: #ff6700;
-    cursor: pointer;
-}
-.detail-content {
-    width: 992px;
-    height: 460px;
-    background-color: #fff;
-    position: absolute;
-    top: 0;
-    left: 234px;
-    color: #000;
-    border: 1px solid #000;
-    display: none;
-}
-.list-item:hover .detail-content {
-    display: block;
-}
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/demo.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <!-- 文档流 -->
-    <!-- 页面元素的排布方式 -->
-    <!-- block, 独占整行，可以改变大小 -->
-    <!-- inline, 一个挨着一个，不可改变大小-->
-    <!-- inline-block 不独占整行，还可以改变大小-->
-    <!-- 正常的文档流：不同特性的元素，不同排列方式。 -->
-    <!-- 脱离文档流 -->
-    <style>
-        .road {
-            width: 200px;
-            border: 2px solid #000;
-        }
-        .car {
-            width: 100px;
-            height: 100px;
-            margin-bottom: 20px;
-            background-color: #fac;
-        }
-        .fly {
-            position: absolute;
-            top: 100px;
-            left: 100px;
-            /* float: left; */
-            /* 浮动元素，脱离文档流，但是无法盖住文字（不脱离文字流） */
-            /* z-inde 只用于定位 */
-            background: #efa;
-        }
-    </style>
-    <!-- <div class="road">
-        <div class="car fly">fly car1</div>
-        <div class="car">car2</div>
-        <div class="car">car3</div>
-        <div class="car">car4</div>
-    </div> -->
-
-    <!-- 定位的使用，绝对定位，相对定位，定位原则 -->
-    <!-- 父子局 -->
-    <style>
-        .father-1 {
-            width: 300px;
-            height: 300px;
-            background: #fac;
-            margin-bottom: 30px;
-        }
-        .son {
-            width: 100px;
-            height: 100px;
-            background: #cfa;
-        }
-        .b-1 {
-            width: 100px;
-            height: 100px;
-            background: #cfa;
-            /* float: left; */
-            position: absolute;
-            top: 0;
-            left: 0;
-            /* 绝对定位：脱离文档流，相对离自己最近的有定位的父级进行定位 */
-        }
-        .b-2 {
-            width: 300px;
-            height: 300px;
-            background: #fac;
-        }
-        .father-2 {
-            border: 10px solid lime;
-            /* 参照物 */
-            position: relative;
-            /* 保留原来位置，相对原来位置进行定位 */
-            /* relative 就是给 absolute 使用的 */
-        }
-    </style>
-    <div class="father-1">
-        <div class="son"></div>
-    </div>
-
-    <!-- 兄弟局 -->
-    <div class="father-2">
-        <div class="b-1"></div>
-        <div class="b-2"></div>
-    </div>
-</body>
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
   <style>
-    body {
-      background: #f0f0f0;
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
     }
+
+    .page {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 16px;
+    }
+
     .content {
-      width: 400px;
-      height: 190px;
-      background-color: #fff;
-      transition: all .2s linear;
-    }
-    .content:hover {
-      box-shadow: 0 15px 30px rgb(0 0 0 / 10%);
-      transform: translate3d(0,-2px,0);
-    }
-    .content > div {
-      float: left;
-    }
-    .left-pic {
-      width: 190px;
-      height: 190px;
-    }
-    .left-pic > img {
-      /* 定宽不定高， 定高不定宽 */
-      width: 190px;
-    }
-    .right-content {
-      width: 190px;
-      height: 190px;
-      padding-left: 20px;
-    }
-    .title {
-      font-size: 16px;
-      margin-top: 29px;
-      color: #414141;
-    }
-    .desc {
-      color: #989898;
-      margin-top: 8px;
-      font-size: 13px;
+      position: relative;
+      padding: 24px;
+      background: #f8fafc;
     }
 
-    .price {
-      margin-top: 28px;
+    .badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 12px;
     }
-    .price-off {
-      color: #f1393a;
-      font-size: 16px;
-      margin-right: 15px;
-    }
-
-    .all-price {
-      color: #989898;
-      font-size: 13px;
-      text-decoration: line-through;
-    }
-
-    .login-btn {
-      width: 124px;
-      height: 31px;
-      line-height: 31px;
-      text-align: center;
-      background-color: #f1393a;
-      color: #fff;
-      margin-top: 15px;
-    }
-    
   </style>
 </head>
 <body>
-  <div class="content">
-    <div class="left-pic">
-      <img src="./mouse.jpg">
+  <div class="page">
+    <aside class="sidebar">侧边栏布局</aside>
+    <main class="content">
+      内容区布局
+      <span class="badge">NEW</span>
+    </main>
+  </div>
+</body>
+</html>
+```
+
+页面的两栏结构由 grid 负责，这是布局；内容区右上角的红色角标由 `position: absolute` 加 `top`、`right` 负责，这是定位。两者各司其职，互不代替。
+
+## 二、静态定位 static
+
+`position: static` 是所有元素的默认值，也就是标准流定位。它遵循正常的文档流规则：块级元素独占一行，行内元素共享一行，元素位置由它在 HTML 中的顺序和盒模型尺寸决定。
+
+静态定位有两个关键特点：元素按标准流排列，并且 `top`、`right`、`bottom`、`left` 以及 `z-index` 对静态定位元素无效。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    .block {
+      width: 100px;
+      height: 100px;
+      background: #ef4444;
+      position: static;
+      top: 100px;
+      left: 100px;
+    }
+
+    .inline {
+      display: inline;
+      padding: 4px 8px;
+      background: #bfdbfe;
+    }
+  </style>
+</head>
+<body>
+  <div class="block">块级 div</div>
+  <span class="inline">行内 span 一</span>
+  <span class="inline">行内 span 二</span>
+</body>
+</html>
+```
+
+虽然 `.block` 写了 `top: 100px; left: 100px`，但它依然是静态定位，这两个声明完全不会生效，红色方块仍然从页面左上角正常排布。两个 `span` 共享一行紧挨着排列，也不能通过 width 和 height 改变尺寸。这就是标准流的样子。
+
+静态定位看起来平淡，但它是理解相对定位和绝对定位的基准。后面的偏移方向、参考点计算，都建立在「元素原本在标准流里的位置」这个概念上。
+
+## 三、相对定位 relative 的偏移规则
+
+`position: relative` 相对元素自己在标准流中的位置进行偏移，并且不脱离标准流。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    .box {
+      width: 100px;
+      height: 100px;
+      border: 1px solid #334155;
+      line-height: 100px;
+      text-align: center;
+      background: #f1f5f9;
+    }
+
+    .two {
+      position: relative;
+      top: 50px;
+      left: 50px;
+      background: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="box one">one</div>
+  <div class="box two">two</div>
+  <div class="box three">three</div>
+</body>
+</html>
+```
+
+页面里三个 100px 盒子纵向排列。给第二个盒子设置 `position: relative; top: 50px; left: 50px;` 之后，刷新可以看到：
+
+- 第二个盒子向右移动了 50px，向下移动了 50px；
+- 第一个盒子位置不变；
+- 第三个盒子仍然留在原来第二个盒子下方的位置，没有跟着往上补位。
+
+第三点说明相对定位不脱离标准流。第二个盒子在标准流里的原始位置仍然占着 100px 高度，所以第三个盒子的纵坐标还是 200px。如果第二个盒子下移 50px，它下半部分会和第三个盒子重叠。
+
+为什么 `left: 50px` 反而向右移？这是初学者最容易犯迷糊的地方。可以把 `left` 理解为「元素必须偏移到原位置左边 50px 的位置」，也就是它自己在原位置的基础上往左留出 50px 的距离，实际视觉效果就是盒子向右移动了 50px。同理 `top: 50px` 表示元素上边缘距离原位置的上边往下 50px，视觉上向下移动。记忆口诀是：设置的 left/top 是往哪个方向推开原位置，盒子就反方向移动。
+
+```css
+.move-right {
+  position: relative;
+  left: 30px;  /* 视觉向右 */
+  top: 20px;   /* 视觉向下 */
+}
+
+.move-left {
+  position: relative;
+  right: 30px; /* 视觉向左 */
+  bottom: 20px; /* 视觉向上 */
+}
+```
+
+同时设置 `left` 和 `right` 时，在从左到右书写的文档里 `left` 生效，`right` 被忽略；同时设置 `top` 和 `bottom` 时 `top` 生效。百分比偏移值相对包含块的宽度或高度计算。相对定位元素偏移后仍然参与兄弟元素布局，这一点和绝对定位完全不同。
+
+## 四、相对定位的两个作用
+
+相对定位的日常用途可以归为两类。
+
+第一类是微调元素位置。比如按钮图标和文字基线差了两个像素，下拉面板需要稍微往右挪一点，表单提示需要往下移 4px，这些场景用 `position: relative; top: 2px` 动一下，不需要改动父容器布局，也不会影响兄弟元素的位置。
+
+```css
+.icon-text {
+  position: relative;
+  top: 1px;
+}
+
+.tooltip-offset {
+  position: relative;
+  left: 8px;
+}
+```
+
+第二类是给绝对定位提供参考点，也就是常说的子绝父相。父元素设置 `position: relative`，它不脱离标准流，页面结构不受影响，同时成为后代绝对定位元素的包含块。子元素设置 `position: absolute` 后就可以相对父元素定位到任意角落。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    .card {
+      position: relative;
+      width: 260px;
+      height: 140px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #e0f2fe;
+    }
+
+    .card__title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    .card__corner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 4px 10px;
+      border-radius: 0 12px 0 12px;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card__title">卡片标题</div>
+    <div class="card__corner">角标</div>
+  </div>
+</body>
+</html>
+```
+
+`.card` 设了 `position: relative` 但不设置任何偏移值，它照常待在标准流里；`.card__corner` 设绝对定位后，`top: 0; right: 0` 就贴合到 `.card` 的右上角。如果 `.card` 不设 relative，角标会跑到页面右上角去。这就是为什么「子绝父相」几乎是定位布局的默认套路。
+
+相对定位还有两个隐含作用：当给相对定位元素设置非 auto 的 `z-index` 时，它会创建层叠上下文；绝对定位元素也会以它作为参考点。这些在后面的层叠章节里还会遇到。
+
+## 五、绝对定位 absolute 的脱标与块级化
+
+`position: absolute` 是面试重点，它的核心行为是让元素脱离文档流，并相对离它最近的定位祖先进行偏移。
+
+先用简化版代码观察脱标效果：三个盒子同样是 100px 宽高，第二个从 relative 改为 absolute，并去掉偏移值。此时第二个盒子会脱离标准流，第三个盒子立刻上移补位。
+
+```css
+.box {
+  width: 100px;
+  height: 100px;
+  border: 1px solid #334155;
+  line-height: 100px;
+  text-align: center;
+  background: #f1f5f9;
+}
+
+.two-absolute {
+  position: absolute;
+  top: 120px;
+  left: 20px;
+  background: #fca5a5;
+}
+```
+
+上移效果就像水流中的木桩被拔走，后面的水自然冲过来。绝对定位元素不仅不占标准流位置，它的高度也不参与父元素高度计算，所以父元素同样会高度塌陷，需要清浮动或给父元素定高、形成 BFC 来包含它。
+
+绝对定位还会让元素的 `display` 计算值块级化。行内元素加上绝对定位后，即使没有写 `display: block`，也能设置宽高和上下内边距。
+
+```html
+<span class="inline-absolute">行内元素绝对定位</span>
+```
+
+```css
+.inline-absolute {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  width: 160px;
+  height: 80px;
+  background: #34d399;
+}
+```
+
+原本 `span` 是行内元素，宽高声明无效；设置绝对定位后宽高立即生效，说明它的展示类型已经变成块级盒子。浏览器这么做的逻辑是：绝对定位元素要独立占据一块区域并参与定位计算，行内模型无法满足，所以强制块级化。
+
+绝对定位元素没有设置宽度时，宽度规则也从「撑满父容器」变成「收缩适应」。如果同时设置了 `left` 和 `right`，元素宽度由这两个偏移值共同决定；只设 `left` 不设宽度时，宽度收缩到内容宽度。这和相对定位保留原布局宽度完全不同。
+
+```css
+.abs-stretch {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 10px;
+  height: 60px;
+  background: #a78bfa;
+}
+```
+
+这段样式让元素在包含块内左右各留 20px，宽度自动拉伸到剩余空间。弹窗遮罩、全宽提示条常用这种写法。
+
+## 六、绝对定位的参考点规则
+
+绝对定位的偏移值取决于它的包含块。规则是：绝对定位元素相对离它最近的、定位了的祖先元素的内边距盒（padding box）进行偏移；如果找不到任何定位祖先，就相对初始包含块定位。
+
+先看没有定位祖先的情况：
+
+```css
+.absolute-no-ancestor {
+  position: absolute;
+  left: 100px;
+  top: 50px;
+  width: 80px;
+  height: 80px;
+  background: #f97316;
+}
+```
+
+页面上只有一个绝对定位元素，它没有任何祖先设置 `position: relative`、`absolute`、`fixed` 或 `sticky`。此时它的包含块是初始包含块，尺寸等于视口大小，原点位于页面文档的左上角，所以 `left: 100px; top: 50px` 把它的左上角放在距离页面左边 100px、顶部 50px 的位置。
+
+这里有两个容易混淆的表述。第一个是「相对页面左上角还是浏览器窗口左上角」。初始包含块的原点位于文档左上角，页面没有滚动时它和视口左上角重合；一旦页面向下滚动，绝对定位元素会跟着文档一起滚走，它相对页面文档的坐标不变，相对当前视口的名次变了。所以只能说它的包含块以文档原点为起点，不能用「固定在浏览器窗口左上角」来理解，那是 fixed 的行为。
+
+第二个是使用 `bottom` 偏移时的特殊表现。当绝对定位没有定位祖先，且用 `bottom` 描述位置时，参照的是初始包含块的下沿，也就是首屏高度对应的位置，而不是整张长页面的最底部。这就是经典校招题的考点，下一节详细算一遍。
+
+当存在定位祖先时，参考点变为该祖先 padding box 的左上角。padding box 位于 border 之内、content 之外，所以子元素 `top: 0; left: 0` 会贴在 border 内边缘，而不是覆盖父元素边框，也不会被父元素的 padding 推入内容区。
+
+```css
+.parent-box {
+  position: relative;
+  width: 300px;
+  height: 200px;
+  padding: 20px;
+  border: 10px solid #334155;
+  background: #e2e8f0;
+}
+
+.child-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60px;
+  height: 60px;
+  background: #ef4444;
+}
+```
+
+运行后，红色小方块贴在父容器 border 内侧的左上角，不会压在深色边框上，也不会从 20px 内边距之后开始。如果写成 `top: 50%; left: 50%`，百分比参照的也是 padding box 的宽高，而不是 content box。这是绝对定位百分比居中与 padding、border 叠加时经常算错的地方。
+
+## 七、bottom 与首屏参考的校招真题
+
+来看一道经典题：浏览器窗口高度 600px，页面总高度远大于窗口且已经向下滚动 200px。页面中有一个 DIV，宽高都是 100px，样式为 `position: absolute; left: 200px; bottom: 200px;`。请在图中画出盒子位置并标出必要尺寸。
+
+要解这道题，必须把坐标拆成两层：文档坐标与视口坐标。
+
+第一步确定包含块。这个 DIV 没有定位祖先，包含块是初始包含块。初始包含块的原点在文档左上角，尺寸等于视口尺寸，所以高度是 600px，也就是说初始包含块的下沿在文档纵坐标 y 等于 600px 处。
+
+第二步用 `bottom: 200px` 计算盒子的文档坐标。`bottom` 表示盒子下边缘距离包含块下沿 200px，所以盒子下边缘在 y = 600 - 200 = 400px，盒子高 100px，上边缘在 y = 400 - 100 = 300px。`left: 200px` 表示盒子左边缘距离包含块左沿 200px，横坐标为 200px。
+
+第三步把文档坐标换算成滚动 200px 后的视口坐标。页面滚动 200px 后，文档纵坐标 y 对应的视口纵坐标是 y - 200。所以盒子在视口里出现在顶部往下 300 - 200 = 100px，底部在 400 - 200 = 200px 处。如果画在一张标有当前视口的图上，盒子左上角位于视口左边缘 200px、上边缘 100px 的位置。
+
+常见错误有三种。第一种把 `bottom: 200px` 理解成距离页面底部 200px，如果页面总高 5000px，盒子会被算到 4800px 附近，完全错误，因为包含块默认是初始包含块而不是整个文档高度。第二种把它当成相对当前视口下沿定位，忽略页面已经滚动了 200px，这会得到不同的结果。第三种把它和 fixed 混为一谈，以为滚动时盒子不动，实际上绝对定位元素跟着文档滚动，它的文档纵坐标固定是 300px，滚动越往后它在视口里越靠上。
+
+```css
+.quiz-box {
+  position: absolute;
+  left: 200px;
+  bottom: 200px;
+  width: 100px;
+  height: 100px;
+  background: #ef4444;
+}
+```
+
+可以在本地用这段代码验证。给 `body` 设置 `height: 5000px`，页面滚动 200px 后打开控制台读取 `.quiz-box.getBoundingClientRect().top`，会看到大约是 100px，与上面的推导一致。注意浏览器视口高度若与本机不同，要先设置固定高度的视口再验证。
+
+如果给这个 DIV 外面再包一个 `position: relative` 的容器，它的包含块就变成那个容器，`bottom: 200px` 参照容器下沿，前面的首屏计算立刻失效。这再次说明参考点完全由最近的定位祖先把持。
+
+## 八、最近定位祖先与层层嵌套案例
+
+包含块取「离自己最近的、定位了的祖先元素」。注意两个限定词：必须是祖先元素，不一定是直接父元素；必须是定位了的，普通 `position: static` 祖先不参与。
+
+看三层嵌套结构：外层 `.one` 宽高 200px，中间 `.two` 宽高 100px，内层 `.three` 宽高 50px，三者都设置绝对定位，各自偏移都设为 `top: 0; left: 0`。
+
+```html
+<div class="one">
+  <div class="two">
+    <div class="three"></div>
+  </div>
+</div>
+```
+
+```css
+.one,
+.two,
+.three {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.one {
+  width: 200px;
+  height: 200px;
+  background: #bfdbfe;
+}
+
+.two {
+  width: 100px;
+  height: 100px;
+  background: #fca5a5;
+}
+
+.three {
+  width: 50px;
+  height: 50px;
+  background: #86efac;
+}
+```
+
+结果层级非常分明：`.three` 的参考点是 `.two`，因为它向上找定位祖先，第一个遇到的就是 `.two`，而不是最外层的 `.one`。`.two` 的参考点是 `.one`。三个盒子各自贴在自己的参考点左上角。
+
+现在把 `.two` 的定位去掉，改用 margin 把它偏移 30px：
+
+```css
+.two {
+  width: 100px;
+  height: 100px;
+  margin: 30px 0 0 30px;
+  background: #fca5a5;
+}
+```
+
+再次查看，`.three` 的参考点变成了 `.one`。原因很直接：`.two` 现在没有定位，不具备成为包含块的资格，`.three` 继续往上找，下一个定位祖先是 `.one`。这就是「你没定位，就不配当参考点」。
+
+还有一种比定位更隐蔽的包含块创建方式：祖先元素设置 `transform`、`perspective`、`filter`、`contain: layout` 或 `will-change` 相关属性时，也会为后代绝对定位和固定定位元素创建包含块，即使祖先 `position: static`。实际项目里常见场景是父容器用了 `transform: translateY(...)` 做动效，结果里面的 `position: fixed` 弹窗不再相对视口固定，而是相对这个父容器定位。遇到这种问题，要么把弹窗挂到 body 下，要么检查祖先链上有没有 transform。
+
+```css
+.transformed-parent {
+  transform: translateY(0);
+  /* 该元素会成为后代 fixed 元素的包含块 */
+}
+```
+
+## 九、子绝父相与 padding、border 细节
+
+子绝父相是定位最常见的组合：父元素 `position: relative`，子元素 `position: absolute`。父元素相对定位后不脱标，仍然占据原来的布局位置，页面结构不受影响；子元素相对父元素的 padding box 定位，可以方便地贴到父元素的四个角、居中对齐或铺满父容器。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    .card {
+      position: relative;
+      width: 320px;
+      height: 180px;
+      padding: 24px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .card__cover {
+      width: 100%;
+      height: 64px;
+      border-radius: 8px;
+      background: #dbeafe;
+    }
+
+    .card__badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 12px;
+    }
+
+    .card__mask {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: rgb(15 23 42 / 45%);
+      color: #ffffff;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .card:hover .card__mask {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card__cover"></div>
+    <span class="card__badge">热卖</span>
+    <div class="card__mask">查看详情</div>
+  </div>
+</body>
+</html>
+```
+
+这张卡片里有两个绝对定位子元素。`.card__badge` 用 `top: 12px; right: 12px` 贴在右上角；`.card__mask` 用 `inset: 0` 铺满父容器的 padding box，因为父容器 padding 是 24px，inset 0 覆盖的是包含 padding 的区域，所以遮罩能完整覆盖卡片内容区与内边距，但不会盖住 1px 边框。如果你希望遮罩连边框也盖住，可以让遮罩相对更外层的容器定位，或者把边框改成 `box-shadow` 实现。
+
+子绝父相的另一个细节是绝对定位子元素默认会叠在父元素内容上方。父元素内部的文字、普通块级子元素会被绝对定位子元素覆盖，除非它们也参与定位并设置了更高的 `z-index`。做角标时通常希望角标盖在图片上，这正是想要的效果。
+
+```css
+.label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 12px;
+  padding: 2px 8px;
+  background: #0ea5e9;
+  color: #ffffff;
+  border-radius: 4px;
+}
+```
+
+这段样式让标签在父容器里垂直居中并靠左 12px，是子绝父相的又一典型用法。注意 `top: 50%` 参照父容器 padding box 高度，再配合 `translateY(-50%)` 回拉自身一半高度。
+
+## 十、固定定位 fixed
+
+`position: fixed` 可以看作一种特殊的绝对定位。它同样脱离标准流，同样会块级化、宽度收缩，特殊之处在于它的包含块通常是视口，元素位置相对于浏览器窗口固定，页面怎么滚动盒子都停在视口同一位置。
+
+典型应用是固定在页面两侧的广告、右下角的返回顶部按钮、顶部固定导航栏、底部固定操作栏。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 5000px;
+      background: linear-gradient(#f8fafc, #cbd5e1);
+    }
+
+    .to-top {
+      position: fixed;
+      right: 32px;
+      bottom: 32px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      line-height: 48px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgb(37 99 235 / 35%);
+    }
+
+    .side-ad {
+      position: fixed;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 120px;
+      height: 240px;
+      border-radius: 8px;
+      background: #f59e0b;
+    }
+  </style>
+</head>
+<body>
+  <div class="side-ad">侧边广告</div>
+  <div class="to-top">顶部</div>
+</body>
+</html>
+```
+
+`body` 高度设为 5000px 让页面可以滚动，两个 fixed 元素无论怎么滚都停留在视口对应位置。返回顶部按钮用 `right: 32px; bottom: 32px` 钉在右下角；侧边广告用 `left: 24px; top: 50%` 加 transform 垂直居中。
+
+使用 fixed 有两个容易踩的坑。
+
+第一，祖先元素有 `transform`、`perspective`、`filter`、`backdrop-filter`、`contain: paint` 等属性时，fixed 元素的包含块会变成这个祖先，导致它不再相对视口固定，而是相对祖先滚动。这是很多轮播图组件、动画容器里弹窗定位错乱的原因。
+
+第二，fixed 元素脱离文档流，会覆盖在普通内容上方。顶部固定导航栏需要给下方内容预留 `padding-top` 或 `margin-top`，否则首屏内容会被导航栏盖住。底部固定操作栏同理，要给页面底部留出安全距离。
+
+```css
+.fixed-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: #0f172a;
+  color: #ffffff;
+  z-index: 10;
+}
+
+.page-content {
+  padding-top: 56px;
+}
+```
+
+当页面需要多个 fixed 层叠加时，别忘了设置 `z-index` 明确层级，导航栏、遮罩、弹窗、轻提示的层级顺序一般按从低到高递增。
+
+## 十一、粘性定位 sticky 的生效条件
+
+`position: sticky` 是 CSS 3 新增的定位方式，常说成粘性定位或磁性定位。它结合了相对定位与固定定位的特点：在滚动到阈值之前，元素表现得像普通相对定位元素跟着文档流走；当元素滚动到设定的阈值位置时，它会像固定定位一样吸附住；继续滚动超出父容器范围后，它会被父容器边界带走。
+
+sticky 的兼容性可以通过 Can I Use 网站查询，现代浏览器基本已经支持，Safari 较老版本需要加 `-webkit-sticky` 前缀，实际项目用 autoprefixer 处理即可。
+
+让 sticky 正常生效需要满足几个条件：
+
+1. 必须设置至少一个非 auto 的阈值属性，也就是 `top`、`right`、`bottom`、`left` 中至少一个，最常用的是 `top: 0` 或 `top: 20px`。没有阈值时元素无法知道在什么位置吸附，表现和普通相对定位一样。
+2. 元素的父容器高度必须大于元素自身高度，要有足够的可滚动空间。如果父容器高度和 sticky 元素一样高，元素根本滚不出参考区，就看不到吸附效果。
+3. 滚动必须发生在祖先滚动容器里，通常是页面视口或某个 `overflow: auto` 的容器。如果祖先元素设置了 `overflow: hidden` 且祖先本身不滚动，sticky 元素会被限制在这个祖先内，无法相对页面视口吸附。因此常见错误是整个页面主体包了一层 `overflow-x: hidden`，导致 sticky 失效。
+4. sticky 元素的定位范围被父容器约束，它不会脱离父容器跑出去。当父容器底部滚过 sticky 元素时，sticky 元素会跟着父容器一起被推走。
+
+另外在 flex 布局里，如果 sticky 元素作为 flex 子项被 `align-items: stretch` 拉成和父容器等高，它也没有可吸附的移动空间，可以给这个子项设置 `align-self: flex-start` 让它只占自身高度。
+
+```css
+.sticky-block {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+```
+
+## 十二、sticky 吸顶导航实现
+
+最常见的 sticky 用例是长页面吸顶导航。页面滚动时导航条跟随滚动到接近视口顶部，到达阈值后固定吸住，下面内容继续滚过导航下方。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 3000px;
+      background: #f8fafc;
+      font-family: sans-serif;
+    }
+
+    .hero {
+      height: 240px;
+      background: #1e3a8a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .section {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .tabs {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 6px 18px rgb(15 23 42 / 12%);
+    }
+
+    .tabs button {
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 6px;
+      background: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .article {
+      padding: 20px;
+      border-radius: 10px;
+      background: #ffffff;
+      line-height: 1.9;
+      color: #334155;
+    }
+
+    .article p {
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">页面顶部区域</div>
+  <div class="section">
+    <div class="tabs">
+      <button type="button">概览</button>
+      <button type="button">目录</button>
+      <button type="button">评论</button>
     </div>
-    <div class="right-content">
-      <div class="title">小米鼠标，超级好用</div>
-      <div class="desc">量子力学，核战发电</div>
-      <div class="price">
-        <span class="price-off">999元</span>
-        <span class="all-price">1000元</span>
-      </div>
-      <div class="login-btn">登陆后抢购</div>
+    <div class="article">
+      <p>正文第一段，页面滚动时观察上方导航栏在接近顶部 20px 处吸附住。</p>
+      <p>正文第二段，继续滚动，导航条保持固定，内容从导航下方滚过。</p>
+      <p>正文第三段，导航条的吸附范围被它的父容器 section 约束。</p>
+      <p>正文第四段，当父容器底部快滚出视口时，导航条会被父容器带着一起离开。</p>
+      <p>正文第五段，用来把页面撑高，方便观察吸顶效果。</p>
+      <p>正文第六段，实际项目里通常把 tabs 多复制几段或者加上更多内容。</p>
+      <p>正文第七段，sticky 的 top 20px 表示元素上边缘距离视口顶部 20px 时吸附。</p>
+      <p>正文第八段，滚动回顶部时导航条恢复原来的位置，一切复原。</p>
     </div>
   </div>
 </body>
 </html>
 ```
 
-## 技术图示
+这个例子里 `.tabs` 位于 `.section` 内部，设置了 `position: sticky; top: 20px;`。页面刚打开时导航条在 hero 区域下方正常排布；向下滚动到导航条顶部距离视口顶部 20px 时，它开始吸住不动，滚动条继续往下，正文从它下方滚过；当 `.section` 的底部接近视口，`.tabs` 会被 `.section` 的下边界推走，跟随页面离开。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+如果去掉 `top: 20px` 阈值，`.tabs` 不会吸顶，只会随页面正常滚走。如果把页面某个祖先加上 `overflow: hidden`，`.tabs` 也吸不住，因为它的滚动上下文被限制在那个离屏的祖先里。验证时可以在开发者工具里依次注释声明，直接观察效果变化。
 
-*exam2.jpg*
+sticky 除了吸顶导航，还常用于吸底操作栏、侧边目录跟随、表头吸顶、聊天输入框固定在底部等场景。使用时把握一个原则：sticky 元素被它的父容器约束，父容器有多高，它能在里面滑动的范围就有多大，不要指望它脱离父容器永远钉在屏幕上。
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+## 十三、五种定位方案对比
 
-*exam3.jpg*
+把五种定位方案放在一张表里，用位置参考、是否脱标、使用场景三个维度对比。
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+| 定位方案 | 是否脱离标准流 | 偏移参考点 | 常见用途 |
+| --- | --- | --- | --- |
+| `static` | 否 | 无，偏移属性无效 | 默认标准流排版 |
+| `relative` | 否 | 元素自身原来的位置 | 微调元素、给绝对定位当参考 |
+| `absolute` | 是 | 最近定位祖先的 padding box，无则初始包含块 | 角标、遮罩、弹层、精确放置 |
+| `fixed` | 是 | 视口，特殊情况为 transform 祖先 | 固定导航、悬浮按钮、侧边广告 |
+| `sticky` | 否（滚动中呈现吸附） | 滚动容器与阈值 | 吸顶导航、吸底操作栏、表头固定 |
 
-*mouse.jpg*
+再补充几个横向维度的区别。
 
-## 相关资料
+在偏移属性上，static 的 top、right、bottom、left 全部无效；relative 的偏移是在原位置基础上移动且不改变兄弟元素位置；absolute 和 fixed 的偏移直接决定元素相对于包含块的位置；sticky 的偏移属性充当吸附阈值。
 
-- CSS单位总结.md
-- 定位总结.md
-- CSS层叠继承规则总结.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+在宽度行为上，relative 保持原有宽度规则（块级占满、行内不可设宽）；absolute 与 fixed 会块级化并收缩适应，可以用左右同时设置来拉伸宽度；sticky 保持原来的块级或行内块行为。
+
+在随页面滚动方面，static 和 relative 正常随文档滚动；absolute 也随文档滚动，只是它的初始位置相对文档原点确定；fixed 相对视口不动；sticky 在阈值前随文档、到达阈值后吸附、超过父容器后跟随父容器离开。
+
+在层叠级别方面，relative、absolute、fixed、sticky 都是定位元素，`z-index` 对它们生效；static 元素设置 `z-index` 不生效，除非它是 flex 或 grid 的子项。
+
+## 十四、层叠顺序与 z-index
+
+定位元素经常需要处理遮挡关系，`z-index` 就是控制层叠顺序的属性。
+
+基本规则是：`z-index` 只对定位元素生效，也就是 `position` 不为 `static` 的元素，以及 flex、grid 容器的直接子项。给普通静态定位元素写 `z-index: 999` 没有任何效果。
+
+第二个规则是 `z-index` 只在同一个层叠上下文里比较。根元素会创建根层叠上下文，除此之外，设置 `position` 为非 static 且 `z-index` 不为 auto 的元素会创建新的层叠上下文；`opacity` 小于 1、`transform` 不为 none、`filter`、`will-change` 等属性也会创建层叠上下文。子元素即使设置了很大的 `z-index`，也无法越过父级层叠上下文里排在它上面的元素。
+
+```css
+.header {
+  position: relative;
+  z-index: 20;
+}
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+}
+
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+```
+
+这套层级关系是页面浮层的常规编号方式：普通内容默认层级，下拉菜单高于导航，固定导航高于普通内容，遮罩高于导航，弹窗高于遮罩，轻提示再高于弹窗。给每一层定好档位，避免大家随手写 999、9999。
+
+```css
+.float-card {
+  position: absolute;
+  z-index: -1;
+}
+```
+
+负的 `z-index` 会让定位元素排到普通内容后面。如果它的父元素没有创建层叠上下文，它甚至可能排到父元素背景后面导致不可见。使用负值时一定要确认父级是否形成了层叠上下文，否则容易写出「弹层突然消失」的诡异 bug。
+
+## 十五、面试题解析与答题模板
+
+第一道题：请介绍 position 属性。答题时先说作用：position 用于控制元素在页面中的定位方式，配合 top、right、bottom、left 偏移属性决定元素位置。然后列出五种取值：static 静态定位、relative 相对定位、absolute 绝对定位、fixed 固定定位、sticky 粘性定位。最后点明它属于定位体系，和负责页面整体框架的布局体系（浮动、flex、grid）不是一回事。
+
+第二道题：position 有哪些值，各自用法是什么。按五种方案逐个说要点即可：static 是默认标准流，偏移属性不生效；relative 相对自身原位置偏移且不脱标，主要用于微调和子绝父相；absolute 脱离标准流，相对最近定位祖先的 padding box 定位，没有定位祖先时相对初始包含块，会块级化并收缩宽度；fixed 是特殊绝对定位，相对视口固定，页面滚动时位置不变；sticky 是 CSS3 新增，滚动到设定的阈值时吸附，必须在 top、right、bottom、left 中设置阈值，且父元素要有足够滚动空间。
+
+第三道题：相对定位、绝对定位、固定定位有什么区别。可以从四个维度回答：第一是脱标，relative 不脱标，absolute 和 fixed 脱标；第二是参考点，relative 相对自身原位置，absolute 相对最近定位祖先的 padding box 或初始包含块，fixed 相对视口；第三是滚动表现，relative 和 absolute 随页面滚动，fixed 固定在视口不动；第四是用途，relative 用于微调与提供参考点，absolute 用于层内精确定位，fixed 用于悬浮于视口的元素。最后补一句 sticky 介于相对与固定之间，按阈值吸附，体现知识完整度。
+
+第四道题：绝对定位的参考点是什么。先给主线：找离自己最近的定位祖先，以它的 padding box 为参考；找不到就以初始包含块为参考。再补两个加分细节：第一，初始包含块尺寸等于视口大小且原点在文档左上角，用 bottom 时参照的是初始包含块下沿，不是整个文档底部；第二，祖先有 transform 等属性时即使没有 position 也会创建包含块。能主动说出这两点，答案会明显高一个档次。
+
+## 常见坑
+
+- 把定位和布局混为一谈，认为定位是用来搭页面整体框架的属性。
+- 给 `position: relative` 元素写 `left: 50px`，以为会往左移，实际视觉是往右移。
+- 以为相对定位偏移后原位置不占空间，忘了它仍然保留标准流占位。
+- 给绝对定位元素设置 `width: 100%` 却没设置左右偏移或父级宽度，忽略绝对定位的百分比宽度参照包含块而不是父元素内容区。
+- 认为绝对定位始终相对浏览器窗口，页面滚动后仍把它当成视口定位来算。
+- 把绝对定位的 `bottom` 理解成相对整张页面底部，而不是初始包含块或定位祖先的下沿。
+- 子元素绝对定位但父元素忘了加 `position: relative`，结果子元素跑到页面左上角或视口角落。
+- 父元素有 padding 时以为绝对定位子元素 `top: 0; left: 0` 会落在内容区起点，实际落在 padding box 起点。
+- 祖先元素使用了 `transform` 做动画，里面的 `fixed` 元素突然不再固定于视口。
+- sticky 忘了写 top、bottom、left、right 中的阈值，元素完全不吸附。
+- 祖先容器设置了 `overflow: hidden` 或高度不够，导致 sticky 吸顶失效。
+- 给 `position: static` 的普通元素设置 `z-index: 999`，没有任何效果。
+- 在 flex 布局中给 sticky 子项保持默认 `align-items: stretch`，子项被拉满父高度没有滑动空间，吸附不生效。
+
+## 面试官会问什么
+
+**问：position 属性有哪些取值？**
+
+答：五种：static（静态定位，默认标准流）、relative（相对定位，相对自身原位置偏移且不脱标）、absolute（绝对定位，脱离标准流，相对最近定位祖先定位）、fixed（固定定位，相对视口固定不随滚动变化）、sticky（粘性定位，CSS3 新增，滚动到阈值位置时吸附）。
+
+**问：相对定位和绝对定位有什么区别？**
+
+答：相对定位不脱离标准流，偏移是相对自身原位置，偏移后原位置仍然占位，设置 left 视觉上向右、top 视觉上向下，常用来微调元素或给绝对定位做参考；绝对定位脱离标准流，不占原位置空间，相对最近定位祖先的 padding box 定位，无定位祖先时相对初始包含块，元素会块级化并能设置宽高，后续元素会补位。
+
+**问：绝对定位和固定定位有什么区别？**
+
+答：两者都脱离标准流，区别在包含块与滚动表现。绝对定位的包含块是最近定位祖先，没有则初始包含块，它随文档滚动，文档坐标固定但视口位置会变；固定定位的包含块通常是视口，滚动页面时位置不变。要注意祖先元素有 transform、filter 等属性时，固定定位的包含块也会变成该祖先，出现不固定的现象。
+
+**问：绝对定位的参考点规则是什么？没有定位祖先时相对谁？**
+
+答：先向上查找最近的已定位祖先元素，以它的 padding box 左上角为参考点，百分比偏移也相对 padding box 尺寸。如果找不到任何定位祖先，就相对初始包含块定位，初始包含块的原点在页面文档左上角，尺寸等于视口大小。所以没有定位祖先时用 top 和 left 是以文档原点起算，用 bottom 参照的是首屏高度对应的下沿，而不是页面最底部。
+
+**问：页面滚动 200px 后，绝对定位 bottom: 200px 的盒子怎么算位置？**
+
+答：假设视口高 600px、盒子高 100px、无定位祖先。初始包含块原点在文档顶部、高 600px，bottom: 200px 让盒子下边缘落在文档 y 等于 400px 处，上边缘在 y 等于 300px 处。页面滚动 200px 后，盒子随文档滚动，在视口中的上边缘位置是 300 - 200 = 100px。绝对不能按整页底部算，也不能按滚动后的当前视口底部算。
+
+**问：sticky 粘性定位的生效条件是什么？**
+
+答：`position: sticky` 必须配合 top、right、bottom、left 中至少一个非 auto 的阈值；父元素高度必须大于 sticky 元素高度，才有滑动吸附空间；滚动需要发生在祖先滚动容器里，祖先如果设置了 overflow hidden 且自身不滚动会限制 sticky 吸附；sticky 元素的活动范围受父容器约束。常见失效原因就是没写阈值、父元素高度不够、祖先 overflow hidden 或 flex 子项被 stretch 拉满。
+
+## 总结
+
+定位这条线抓住三块就能融会贯通。第一块是五种方案的定位：static 标准流、relative 相对自身原位置且不脱标、absolute 脱标相对最近定位祖先、fixed 相对视口固定、sticky 到达阈值吸附。第二块是参考点：绝对定位找最近的定位祖先，取 padding box；没有就以初始包含块为参考，原点在文档左上角、高度为首屏高度，这也是 bottom 校招题的解题关键；祖先的 transform 等属性也会创建包含块。第三块是子绝父相与层叠：父相不脱标提供参考，子绝精确摆放；z-index 只对定位元素和弹性网格子项生效，比较范围看层叠上下文。
+
+面试时按五值、三区别、参考点、sticky 条件的顺序准备，再牢记 padding box 与首屏参考两个易错点，定位类问题基本不会再丢分。
 
 ---
 

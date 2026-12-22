@@ -1,872 +1,653 @@
 ---
 disableNunjucks: true
-title: "堆叠上下文"
+title: "堆叠上下文：层叠等级、层叠顺序与六类实战示例"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "02 CSS"]
 ---
 
-# 堆叠上下文
-> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 35 分钟 ｜ **篇目**：1683 / 2037
+# 堆叠上下文：层叠等级、层叠顺序与六类实战示例
 
+> **合集**：笔面试专题 ｜ **模块**：02 CSS ｜ **阅读**：约 24 分钟
 
-# 堆叠上下文、层叠等级与层叠顺序
+「简述什么是层叠上下文、层叠等级、层叠顺序」是一道区分度很高的 CSS 题：背得出定义的人多，能在嵌套结构里判断谁盖住谁的人少。很多人写 `z-index: 9999` 却发现元素还是被压在下面，根子就出在层叠上下文和比较规则没搞懂。这篇把三维概念、三种创建方式、七层层叠顺序、三条比较规则和六个实战示例串起来，最后给一份可以直接说出口的答题口径。
 
-经典真题：简述什么是层叠上下文、层叠等级、层叠顺序。
+## 你将学到
 
-## 三维概念
+- 层叠上下文的三维模型：x、y、z 三轴，z 轴指向观察者。
+- 创建层叠上下文的三种方式：根元素、定位加 z-index、CSS3 新属性。
+- 层叠等级与层叠顺序的区别：一个是概念等级，一个是具体的七层图。
+- 七层层叠顺序从底到顶：背景边框、负 z-index、块盒、浮动盒、行内盒、z-index 0 或 auto、正 z-index。
+- 比较规则：同一上下文内按顺序与 z-index；跨上下文往上找父级；完全相同则后来居上。
+- 六个典型示例：99 被 1 盖住、relative 不加 z-index、z-index: 0 的差别、负值反转、父子嵌套综合、flex 影响。
+- 面试答题口径与常见的判断误区。
 
-平时看的 HTML 文档是平面的，但元素实际存在于**三个维度**：x 轴水平、y 轴垂直、**z 轴由屏幕内指向观察者**。层叠上下文就是 HTML 中的三维概念：**一个元素含有层叠上下文，它在 z 轴上就"高人一等"，离屏幕观察者更近**。通俗说：两个元素重叠时，谁盖住谁？
+## 一、三维视角：层叠上下文到底是什么
 
-## 创建层叠上下文的三种方式
+平时我们看到的是一个平面的 HTML 文档：元素在页面上从左到右横着排（x 轴），从上到下竖着排（y 轴）。但实际上元素活在三个维度里，第三个维度是 z 轴，方向从屏幕内指向屏幕外的观察者，也就是朝着你的脸。
 
-1. **根元素 html** 天生就是层叠上下文（根层叠上下文）——什么都没设置时，整个文档只有这一个；
-2. **普通元素**：同时满足 `position` 非 static **且** 设置了 `z-index`（值不为 auto）；
-3. **CSS3 新属性**（后面详述）：transform、filter、opacity<1、mix-blend-mode 非 normal 等。
+当两个元素在平面上重叠时，谁盖住谁就看它们在 z 轴上谁更靠近观察者。层叠上下文就是 HTML 里的这样一个三维概念：一个元素如果拥有层叠上下文，它在 z 轴上就高人一等，离观察者更近，相对其他元素更容易盖在别人上面。通俗地说，层叠上下文是一个「层级归属标记」，有它的元素和没有它的元素，在 z 轴的排序里有完全不同的参与方式。
 
-## 最快示例
+要强调的是，z 轴不是靠随便写 z-index 数值大就能比较的。一个元素能不能用 z-index 大幅度往前挤，取决于它是不是处在层叠上下文里、以及它处在哪一层。理解这一点需要先知道两件事：怎么创建层叠上下文，以及层叠顺序那张图长什么样。
 
-两个 div，第二个 margin-top: -100px 产生重叠——默认**后来居上**：都在根层叠上下文里，后面的 two 盖住 one。给 one 设置 `position: relative; z-index: 1`，one 产生层叠上下文、高人一等——红色盖住了蓝色。
+## 二、创建层叠上下文的三种方式
 
-## 层叠等级 vs 层叠顺序
+源码把创建层叠上下文的方式归成三类，记住这三类就能覆盖绝大多数场景。
 
-- **层叠等级（stacking level）**：偏概念——同一层叠上下文中，等级越大越靠前；
-- **层叠顺序（stacking order）**：具体规则，真正决定等级的东西。CSS 2.1 时代从低到高（图从下往上）：
+第一类，根元素 html 天生就是层叠上下文，也叫根层叠上下文。页面什么都不设置的时候，整棵文档树只有这一个层叠上下文，所有元素都在它里面，按正常规则来排序。
 
-> 层叠上下文的背景/边框 → z-index 为负 → 块盒 → 浮动盒 → 行内盒 → z-index: auto / 0 → z-index 为正
-
-**关键理解**：不是 z-index 设多大都行——你若处于"块盒"这一层，z-index 设多大都越不过上面几层；反过来 z-index 为负的元素永远在背景之上、块盒之下。只有**处于同一层**时，才比 z-index 数值大小。
-
-## 比较规则总结
-
-1. 两元素**在同一个层叠上下文**中 → 按层叠顺序图比，同层再比 z-index；
-2. **不在同一个层叠上下文** → 比较它们**各自所处的层叠上下文**的等级（"重复现象"：省级领导的小保姆都比县级领导的秘书等级高——比的是领导，不是秘书）；
-3. 等级、顺序都相同 → **后来居上**，DOM 中靠后的在上。
-
-## 六个实战示例
-
-**例一（重复现象）**：one（z-index:1）和 two（z-index:2）各自产生层叠上下文；它们的子元素一个 z-index:99、一个 z-index:1——99 却被 1 盖住！因为两个子元素不在同一层叠上下文（各自往上找找到 one / two），比较的是 one 和 two 的等级，two 更大，**子元素 z-index 再大也没用**。
-
-**例二**：box1、box2 只设 relative 没设 z-index → **不产生层叠上下文**，child1、child2 仍同处根层叠上下文，直接比 z-index。
-
-**例三**：给 box1、box2 加上 `z-index: 0` → 各自成层叠上下文，children 不可比了；两父元素等级相同 → 规则三，后面 box2 的 child 在上。
-
-**例四**：box 普通元素，img 设了 z-index: -1 → img 往上找找到根层叠上下文，按层叠顺序图，z-index 为负在块盒之下 → box 盖住图片。**反转**：给 box 也加上定位和很大的 z-index → box 自己成了层叠上下文，img 所处的层叠上下文变成 box——**box 现在处于"层叠上下文的背景/边框"那一层，z-index 设多大，img 都在它的内容之上**。
-
-**例五（综合）**：parent（relative + z-index）产生层叠上下文，child1（z-index 大）盖 child2；child2 的两个子元素（child2-1 z-index:9、child2-2）都处于 child2 这个层叠上下文——**child2 的 z-index 是 -1 也不影响**：子元素永远在父层叠上下文的背景之上，比的是 child2-1 和 child2-2 之间的 z-index；child1 打开后仍在最顶层。
-
-**例六（CSS3 的影响）**：parent 设了 z-index 但没定位 → 普通元素，child（z-index 负值）按规则被 parent 盖住；**给最外层容器设 `display: flex`** → 规则变化：**父元素为 flex、子元素 z-index 不为 auto 时，该子元素成为层叠上下文**——child 往上找找到的是 parent，parent 从普通元素变成层叠上下文（处于背景层），child 反而盖住了 parent。CSS3 中 transform 非 none、filter 非 none、opacity 非 1、mix-blend-mode 非 normal 都会产生类似影响。
-
-## 答题口径
-
-层叠上下文：HTML 的三维概念，具备它的元素在 z 轴上离观察者更近；触发条件三条（根元素 / 定位+z-index / CSS3 新属性）。层叠等级：概念，等级越高越靠前。层叠顺序：具体规则图，真正决定等级；同层才比 z-index 数值。跨层叠上下文比较父级等级，全相同则后来居上。把六个示例自己写一遍，这题就稳了。
-
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-好，本篇的话，下面分析这个知识点：层叠上下文。 ，首先的话，这边的话还是一道这个经典真题。 这里的话，他问你，请简述什么是层叠上下文，以及什么？ 以及这个什么是层叠等级，还有什么是层叠顺序？
-你看这边的话，涉及到让你简述这边是好几个这个概念那这边的话，一个来看。 那首先的话来看这个层叠上下文，在介绍这个层叠上下文之前的话，首先要介绍一下这个 HTML 文档中一个这个三维的这个概念。 这个的话，其实在之前讲这个变形的时候，你如果听过我这个变形，就是在讲这个三 D 变形的时候，这个是介绍过的。 这个说的是什么？
-就是平时的话，从这个设备终端，看的这个 HTML 文档，它都是一个什么？ 都是一个平面的。 ，比如说举个例子，比如说我这边的话，打开了这个淘宝？ 淘宝的话，你看这边，当我浏览这个淘宝的这个首页的时候，它就是一个HTML文档？
-那这边的话，看上去它是一个平面的？ 但是，实际上，实际上实际上的话，HTML文档中的这个元素，它是存在于三个维度中的，哪三个维度？ 有一个X轴。 有一个 Y 轴，还有一个什么？
-还有一个 Z 轴，看到没有？ 还有个 Z 轴。 X 轴的话，它表示的是水平位置； 而这个 Y 轴的话，表示的是这个垂直位置； 而这个 Z 轴， Z 轴的话，它就表示啊屏幕由内向外的这个位置。 这边的话，我有一张图，有张图，你看这个图就非常好理解。
-这个的话是 X 轴，这个是 Y 轴然后接下来的话，这边。 这边是不是就是Z轴？ 面向就是离这个就是面向这个屏幕观察者的，面向这个屏幕观察者。 OK，好，然后这边的话，要讨论的这个层叠上下文，它就是HTML中一个什么？
-一个三维的这个概念。 如果一个这个元素它含有这个层叠上下文，那么它在这个Z轴上面，它就高人一等。 ，那它最终的表现是什么？ 最终的表现就是它离的这个屏幕观察者更近。
-其实再说通俗一点就是什么？ 就是你两个元素，比如说折叠了？
-然后谁盖住谁？
-一般来讲的话，你离这个屏幕观察者更近的，它是不是会盖住这个离屏幕观察者更远的？ 所以主要就是讨论一个，你这个元素就是重叠的时候谁盖住谁？ OK啊那现在的话，下面分析，这边，这个我如果想让一个元素更加靠前，那我干嘛？ 我就给它创建一个层叠上下文。
-那具体的创建方法有哪些？ ，下面分析。
-首先的话，这边有三种，第一个的话就是 HTML 中的这个根元素，就 HTML 那个标签，它本身就是一个层叠上下文啊
-称之为什么？ 称之为这个根这个层叠上下文，OK。 ，正常情况下的话，就是你如果没有其他元素，没有设置任何的这个层叠上下文的话，那这个整个文档里面就一个层叠上下文，就是什么？ 就是这个 HTML 跟层叠上下文。
-OK，好，然后如果我要手动设置的话，比如说我是一个普通元素，普通元素我要手动设置，怎么设置？
-## 首先的话，我要给它设置定位，定位的话就是这个 position 属性
-当知道这个 position 属性，它有五个。 有五个。 那这里的话就是非 static ，也就是说非静态定位。 因为我默认是不是就是静态定位？
-所以这里的话，首先第一个条件，你这边的话要设置定位，定位的值是非 static。
-然后接下来第二个条件要设置什么？
-要设置 z index ，要设置这个值。 当你啊具备这两个条件的时候，那这个普通元素的话，它也会啊产生一个层叠上下文。 看到没有？ ，它也会产生一个层叠项，这个上下文。
-然后接下来第三个，第三个就是什么？
-第三个就是的这个 CSS 三，CSS 三里面有一些这个新属性，这些新属性的话也可以产生这个层叠上下文。 那这边的话，一会儿下面分析，？ OK，好，那接下来的话，这边赶紧来试验一下。 我这边呢举了一个很简单的例子，比如说我这边的话有两个 DIV，这边来看一下两个 div，一个是 div one，一个是 div two然后接下来的话，我这边让此处设置这个样式然后接下来就直这个样式很简单，我就直接把它拷贝过去。
-这边的话给了一个 style，来简单看一下。 这边的话，这个 div 宽两百，高两百。
-然后接下来 one 是 red，然后接下来 two 是有一个这个 blue然后接下来第二个这个呃第二个 div 我设置了一个 margin top，只不过我设置的是一个负值
-负一百，那此时的话，两个 DIV 是不是就会产生一个折叠现象那这边下面分析，好，这边打开，打开之后，你看一下，那现在的话，默认就是谁盖住谁，是不是第二个这个 DIV 盖住第一个 DIV？ 第二个盖住第一个，为什么？ 原因很简单，你这边的话，现在的话。 现在的话，他们两个这个 DIV 对于他们两个来讲的话，他们你没有设置这个层叠上下文。
-那现在的话，他们就是处于什么？ 处于这个根层叠上下文，就是这个 HTML ，就这个 HTML 根层叠上下文里面然后接下来这两个的话，那现在它的这个层叠的顺序就是什么？ 就是哪个在后面，就哪个就盖住谁？ 你看这个 two two 的话，是不是在这个 one 后面？
-所以说它就满足什么？ 后来居上原则，就后面的元素会盖住前面的元素。 ，这个很好理解吧？
-然后接下来的话，我这边我做一件事情，我做什么事情？
-我这边的话，我给这个 one 设置了一个 position relative，是不是设置了一个定位？
-然后同时的话，我设置了一个什么？
-设置了一个 z 栏 index那不得了。 那你这边的话，你这个万这个元素，它就会产生一个什么？ 它就会产生一个层叠上下文？ 它产生一个层叠上下文。
-根据刚才所讲的，你产生这个层叠上下文，这边产生了这个，如果一个元素含有层叠上下文，它就什么？ 它就是在 Z 轴上面高人一等。 最终表现就是什么？ 就是它离屏幕观察者更近。
-那既然它离屏幕观察者更近了，那就应该是谁盖住谁？ 是不是应该红色的这个 div 盖住这个蓝色的 div那这边此处试一下这边的话把它打开，这边这样子，可以实时的看到这个效果这边给红色的啊设置一个 position relative，然后设置个 z index，给个一根据刚才所讲的，当你设置了这两个属性之后。 让我的这个 one one 的话，是不是就是有这个层叠上下文？ 具备这个层叠，它就会生成一个层叠上下文。
-那它的话就会比你的这个普通元素是不是高人一等？ 高人一等那接下来这边保存。 你看这边的话，是不是就是红色的这个盖住了蓝色的这个？ 看到没有？
-你看这个的话，就是一个层叠上下文，一个这个最快速的一个示例。 OK。 ，看上去的话，是不是还是挺简单的那这个东西真的就这么简单吗？ ，其实不是，其实不是。
-这里面的话，其实还会涉及到一些深层次的概念。 那这边下面分析。 那这里的话还会涉及到什么？ 一个就是层叠等级，另外一个是层叠顺序。
-OK，这两个东西，这两个概念，一个来看。
-## 首先的话，这个层叠等级，层叠等级的话，这个英这个英语叫做
-这个 stacking level，它是什么？ 它是一个偏概念的东西。 它指的是什么？ 它指的是如果两个元素，两个元素在同一个层叠上下文中，两个元素如果在同一个层叠上下文中，然后，层叠等级越大，你的这个元素等级越高，它就干嘛？
-它就越靠前。 看到没有？ 它是一个偏概念，一个偏概念的这个描述那接下来这里就会有个问题，什么问题？ 你说这边层叠这个层叠等级越大的元素越靠前，我怎么知道它层叠等级大不大？
-有的说这个，我设置就好了吗？ 我设置那个 z 栈 index， z 栈 index，然后接下来的话，我这边给它设置，设置的值越大，它的等级就越大。 ，这个呢确实是，你可以通过 z index。 来设置这个层叠等级，但是，它这个层叠等级其实更多的是通过什么？
-通过层叠顺序来体现的，知道吧？ ，不是说你光设置一个层叠这个层叠等级，我把那个值 z index 设置大一点儿，它这个等级就很高，不是？ 这里还有一个很关键的东西叫做层叠顺序，层叠顺序的话，这边叫做 stacking order，它就是一个具体的规则了。 那这边下面分析，在这个 CSS 二点一的这个年代，注意是 CSS 二点一，就是这边先不讨论 CSS 三，先不讨论 CSS 三。
-那的这个层叠顺序遵循什么？ 遵循下面这张图，你看一下。
-## 首先的话，这个层叠上下文这个背景，它是在最下面的
-然后接下来 z-index 为这个负，好，然后接下来的话，这边的话是这个
-block ，块儿盒，然后接下来这边浮动的这个盒子，然后接下来的话，这个行内盒，然后接下来 z index auto ，然后接下来 z index 零，然后接下来 z index 为正。 你看这边的话，是不是会有这么几个这个不同的这个顺序？ 说不是说简单的我把这个 z index 值设置的越大，它的等级就越高。 你比如说你现在的话处于这个层级哪个层级，就是这边的话你是属于这个 background。
-设置这个背景。 那你如果现在是处于这个层级的话，你把那个 z index，你无论设置为多大，你都不可能超过这个层级。 看到没有？ 比如说我在这个层级，我在这个层级，这个层级，我哪怕我把这个 z index 我设置为负的，而且很小很小。
-然后这边的话，我现在处于这个层级，我把这个 z index 设置的很大很大，但是你都不可能跨越它，知道吧？
-说真真正正决定这个层。 这个层这个层叠等级的，它是什么？ 它是层叠顺序！ 我再说一遍，就是决定你层这个层叠等级究竟是大还是小，它是靠什么来决定的？
-靠层叠顺序来这个决定的！ 当然，你如果这个层叠顺序，比如说我现在就在同一层，现在都在这一层，看到没有？ 都在这一层，那都在这一层的话，那就是根据什么了？ 说根据你这个 z 栏 index 的值？
-值越大。 它等级越高，明白吧？ OK，这边呢是关于这个层叠等级和层叠顺序，一个是概念，一个是具体的规则。 层叠等级是概念？
-等级越高，它越靠前，而这个层叠顺序它就是具体的规则了。 究竟谁在最下面，谁在第二层，谁在第三层，是不是有个具体的规则？ OK，好，那接下来这边来看一下。 刚才的话讨论的是什么？
-讨论是两个元素，它如果在同一个层叠上下文里面。 现在的话，两个处于同一个层叠上下文中。 那接下来这边比较的话，就是按照这个层叠顺序来比较那这里的话还有一种情况，什么情况？ 如果我两个元素不在同一个层叠上下文中，我两个元素压根就没有在这个两就是同一个层叠上下文中，那这个时候怎么比较？
-这个时候比较的就是他们所在的层叠上下文的这个层叠等级，也就是所谓的重复现象。 重复什么意思？ 就是比如说，一会儿我会举例子，我一会儿会举例子。 这里边我举了一个生活中的例子，下面分析。
-假设的话，有一个这个官员A，他是这个省级领导，他是省级的。 另外一个什么？ 另外一个领导他是县级的，一个省级领导，一个县级领导省级领导下面他有一个秘书，他有一个保姆； 县级领导他也有一个秘书，也有一个保姆。 那请问，那我这边的话，我这个A一A杠一和B杠一虽然都是秘书，但是你觉得这两个有没有可比性？
-是完全没有可比性？ 我一个是省级的，一个你这个是县级的？ 那我这个秘书，我这个秘书肯定是比你的这个秘书，这个B杠一是不是要大？ 甚至我这边的话，我这个省级的这个保姆，我的一个小保姆，我的等级都比你的这个县级领导的这个秘书等级要高得多。
-看到没有？ ，所以它比的就是他们所处的这个层叠上下文的层叠等级。 一会儿举个例子，就知道了，好不好？ OK，好。
-然后关于现在的话，这个概念，概念的话就讲完了
-那接下来的话，这边就来看一些这个实战的这个示例。 ，通过这些实战的示例的话，来加深对这个层叠上下文的一个理解。 那在讲这个实战示例之前的话，这边的话先来做一个总结。 那这边的话就是这个层叠上下文它的这个等级究竟是如何进行判断的？
-## 首先看比较的两个元素是否在同一个层叠上下文中，看到没有？
-## 首先比较好，如果是，如果是
-那如果是的话，那就是谁的这个层叠等级大，谁就在上面。 那我怎么看这个层叠等级大？ 是不是根据上面的这个层叠顺序图？ 根据这个层叠顺序图啊那接下来如果两个元素没有在同一个层叠上下文中，那我比较什么？
-是不是比较它的这个层叠上下文的这个层叠等级？ ，比较这个层叠上下文的层叠等级。 ，一会儿会举例子啊然后接下来，如果两个元素它的这个层叠这个层叠等级也相同，层叠顺序也相同，也就是说什么都相同，那这个时候就是什么？ 这个时候就是后来居上，后来居上，就是 DOM 结构中后面的元素它的这个层叠等级在前面的元素之上。
-OK，这边呢就是做了这么一个总结。 你回头的话，每次你做这个层叠上下文的这个题的时候。 你可以把这个就是这一块儿，自己拿出来再看一看，那接下来的话，就要开始来写这个例子了，写一点这个实际的例子，来加深这个印象。 OK，好，那我这边，这个示例一，我就先把这个，我直接把HTML结构我把它拿过来。
-HTML结构，好，拿过来，拿过来之后，这边看一下，这边有两个盒子，一个one，一个这个two。
-然后接下来两个盒子里面又分别有什么？
-有这个纸盒子，纸就是它们的纸元素。 纸元素的话，然后接下来的话，这边的话设置了 z index 是九十九，这边的话设置 z index 是一。 那很明显，它的 z index 九十九要比它是不是大得多？ ？
-当然你现在的话没有设置这个定位，还没有任何意义这边把这边的这个代码把它补全。 OK，好，这边，首先 div。 div的话，宽给个两百，高给个两百，好，然后接下来的话，这边的话，点万是谁？ 点万是不是这个大盒子？
-就这就是这边第一个，第一个部分点万的话，我这边我给了它一个半光的 color red然后接下来的话，这边 position relative，然后 z 栏 index 一啊，我这边的话直接把它拿过来吧。 我这边就不敲了，这边拿过来，直接拿过来分析把它拿过来，拿过来之后，下面分析。
-## 首先的话，这边先不考虑这个 item，把东西弄简单一点？
-先不考虑 item那接下来这边下面分析，来到的浏览器，这边保存一下。 OK，那现在的话就是什么？ 现在就是简简单单的有一个 div one。 那这个是不是的 div one？
-有一个 div two，那这个是不是的 div 这个 div two ？
-然后接下来一个 one，一个 two 啊
-然后接下来他们的话， one 和 two 有没有这个层叠上下文？
-有没有？ 有？ 有。 为什么？
-你这个 one 你设置了定位，然后设置了 z-index然后接下来这个 two 也设置了定位，设置了 z-index。 OK那接下来第二个问题。 它们俩的这个层叠上下文，就这两个，这个层叠上下文和这个层叠上下文，谁的等级高？ 谁的等级高？
-是不是很明显？ 这个 two 的等级高？ 为什么？ 因为它的这个 z index 值为二，你的 z index 值是多少？
-是不是一？ 一，OK，好。
-然后接下来的话，把这个注释打开把这个注释打开
-这里的话，万下面有个子元素。 Two下面也有一个子元素两个子元素的话都是什么？
-## 首先都是定位了的？
-都是定位的了然后接下来这边呢都设置了 z- index，都设置了 z- index那接下来的话，这边下面分析，我这边一保存，你这边看一下，one 下面的这个盒子是什么？ 是这个 black，也就是说是一个这个黑色的盒子，黑色，但是它是这个宽高一百，一百two two 的话，它这边的话。 ，也是一个宽高是一百。 ，你看一下现在谁盖住谁，谁盖住谁，是不是很明显？
-这个 two 下面的这个子元素盖住了什么？ 是不是盖住了 one 下面的子元素？ ，明明我这个 one 下面的这个子元素，我 z index 是九十九？ 比你这个大得多，为什么是你盖住我？
-而不是说我这个黑色的盖住粉色的？ ，偏偏是粉色的盖住黑色的，回头的话来看，反复来找，好，这边来看，首先的话，他们两个是否处于同一个层叠上下文？ 有没有在同一个层叠上下文？ 有没有？
-你这边你回头看一下有没有？ 是不没有？ 对于这个 item 来讲，它所处的这个层叠上下文，它往上找是不是找到这个 one？ 这个 item 它所处的层叠上下文往上找是不是找到这个 two ？
-他们没有处在同一个层叠上下文。 那么，如果不处在同一个层叠上下文，比较什么？ 是比较的是他们所处的层叠上下文的层叠等级？ 也就是最终比较的是这个 one 和 two 的层叠等级。
-那 one 和 two 的层叠等级谁大？ 你看一下，是很明显这个 two 要大？ 这个 two 要大。 ，所以说最终的话，无论你这个子元素，无论你的这个子元素，你的 z index 有多大，那不好意思，你所处的这个层叠上下文，层叠上下文就比这个另外一个子元素它所处的层叠上下文等级要低。
-说无论你多大，你都是被这个第二个是不是压着的？ 看到没有？ 被第二个压着的，这个就是所讲的这里。 这里，所谓的重复现象，看到没有？
-重复现象啊这是第一个实例。 OK，好，那接下来的话，这边下面分析第二个实例把这个边的话还是重新拿过来啊把这儿拿过来，格式化一下然后接下来这边的话，把这个样式把它拿过来然后这里。 把拿过来，OK，格式化一下那接下来这个的话，来观察一下。
-首先的话，这边仍然是 box 一下面有一个 child 一，box 二下面有一个 child 二上去的话看一下这个 CSS 结构
-CSS 结构的话，这个 box 一、box 二都设置了什么？ 都设置了 relative 。 但是虽然设置了 relative，但是有没有设置 z-index？ 有没有设置？
-说没有设置 the index ？ 没有设置 the the index，他们会不会生成这个层叠上下文？ 是不会生成？ 那么对于这个壳的一和壳的二来讲，他们俩是不是处于同一个层叠上下文？
-## 注意，你这边的话，你可以把视频暂停了，自己思考一下，是不是处于同一个层叠上下文？
-是不是？ 你不要看着这边，这个嵌套它在这个 box 一下面。 这个在 box 二下面，但是你 box 一和 box 二，你刚压根儿就没有产生层叠上下文。 说 child 一、child 二，他们仍然是什么？
-仍然是处于同一个层叠上下文。 哪个层叠上下文？ 就是的这个 HTML，根层叠上下文。 OK，好，那他们处于这个同一个层叠上下文的话，那比较就是比较什么？
-是比较这个 z index ？ 比较 z index， z index 值谁大？ 谁就在上面？ 所以说应该是这个盒子，就宽两百高一百的在上面，然后宽一百高两百的在下面那这边下面分析，这边你保存，你看是不是这个盒子在上面，这个盒子在下面？
-OK，好，然后接下来的话，下一步下一道题，下道题四例三，四例三的话，就把上面的这个CSS。 稍作修改，稍微做一个修改。 给这边 box 一和 box 二，代码？ 这边的话，添加这两行代码。
-你注意，添加了这两行代码之后，结果就不一样了。 ，这个 relative 本身就有？ OK，那就添加了一个什么？ 添加了 z- index 等于零这个时候，当你一添加之后，然后接下来来分析一波。
-那现在的话。 这个对于 child 一来讲，它所处的这个层叠上下文是不是就是 box 一了？
-然后对于这个 child 二来讲，它所处的这个层叠上下文就是什么？
-是不是就是这个 box 二？ 那它现在就是什么？ 它现在就是不在同一个层叠上下文下面？ 那如果不在同一个层叠上下文，这边下面分析，不在同一个层叠上下文，比较的是什么？
-比较的是层叠上下文的什么？ 是不是层叠等级？ 陈列等级，也就是说他们的这个副元素，也就是 box 一和 box 二的陈列等级。 那 box 一和 box 二它们的这个陈列等级是不是都是什么？
-是不是都是一样的？ ？ 你看这边的话设置都是设置一样的。 那这个时候怎么搞？
-这个时候咋办？ 这个时候的话，那就应该是这边第三条了。 当两个元素陈列等级相同，顺序也相同的时候，干嘛？ 是不是后来居上？
-后面的元素的这个层叠等级在前面的元素之上。 那看谁在后面？ 谁在后面？ 是 box 二在后面？
-box 二在后面的话，那就是应该是谁在上面？ 是不是这个？ 这个宽一百高两百的？ 是不是它在上面？
-是不是啊那这边下面分析，这边保存，看到没有？ 是不是就是第二个跑到上面去了？ 就跑到上面去了！ 这边的话是这个例子。
-你每个例子我讲完之后，你如果就是稍微有点没反应过来，你可以自己把这个视频暂停一下，暂停一下之后，然后来看一看。
-然后接下来结合什么？
-结合这边的这个总结，OK，结合这边的总结，再看一看然后接下来再看下一个，再看下一个，下一个是这个，下一个的话有个这个图片我这边还是仍然把这个 HTML 结构拿过来，然后把这个 CSS 拿过来，好，放到这个位置然后接下来的话，这边仍然来分析一波，来分析一波这边的话，box box 下面有一个什么？ 有一个 image，但是对于 box 来讲，它只设置了定位？ 只设置了定位，没有设置什么。 没有设置这个 in z index，那你这个 box 就是一个什么？
-是不是就是一个普通元素而已？ 就是一个普通的这个会计元素啊然后接下来对于这个 item item 就是这个 image ，这个图片。 对于这个图片来讲，它设置了定位和 z index，那它是不是就是会有一个这个层叠上下文？ 但是对于这个 item 来讲的话，它要去找它所处的层叠上下文的话。
-会找到谁？ 是不是会找到这个 HTML？ 会找到这个 HTML，这个跟层叠上下文啊那接下来的话，现在的话是谁盖住谁？ 你这边的话，你的这个 box box 是一个普通的元素然后接下这边的话，你是设置了一个这个负一，设置了一个负一根据这边根据这边这个层叠顺序，那你这边，是不是就是你的这个 box 会盖住谁？
-是不是盖住这个 z index 为负的值的这个元素？ 好了，接下来这边下面分析。 ，保存，看到没有？ 是不是就是这个 box 会盖住这个图片？
-会盖住这个图片？ 但是我这边的话，我如果稍作修改，稍作修改，我这边的话 z index，我给这个 box 设置个 z index，比如说我给它设置很大，设置一个九。 九万九千九百九十九，设置的很大然后接下来的话，看上去的话，我这边一保存的话，那仍然是应该是它盖住它。 但是你这边你看一下是不是？
-那这边一保存，你看谁盖住谁？ 是不是这个图片盖住了这个 box？ ，这个就很奇怪了？ 为什么反而是这个图片盖住了 box ？
-原因很简单。 你这边的话，你现在给 box 设置了什么？ 设置了又设置了这个定位，又设置了这个 z index。 那这个 box 是不是会变成一个层级上下文，或者说产生一个层级上下文？
-那对于这个 image 元素来讲，它往上找的话，它找到它所处的层级上下文就不再是 HTML 根元素了，之前的话是 HTML 根元素。 之前是 H 这边根元素，但现在就不是了。 现在找到的是谁？ 现在找到的话，它是这个 box，找到是 box 。
-box 是它所处的这个层叠上下文。 那 box 是它所处的这个层叠上下文。 那接下来你这边仍然看这个图，仍然看这个图。 那你这个 box 的话就处于哪一层？
-是不是处于这一层？ 是不是处于这一层？ 刚才 box 是处于这一层？ 刚才我 box 是普通元素，所以刚才 box 是处于这一层。
-但是你现在的话，你给它设置了一个 z index 之后，它反而的话，对于这个 item 来讲，对于这个 image 来讲，它能找到的这个层里所处的层里上下文是不是就是它了？ 所以现在 box 就处于哪一层？ 就处于这一层了。 这一层的话，无论你的 z index 设置为多大，你是不是都不可能超过这一层？
-是不可能超过这一层？ 说这里的话，就是为什么你看到这个 box，我明明这边设置很大。 反而的话，就是还是在什么？ 还在这个图片下面，就是这个原因，明白吧？
-就是这个原因啊这边的话是这个示例然后这边继续然后接下来的话，示例六，下面分析这个示例六。 示例六的话，代码稍微长一点，但是一点都不难哈这边下面分析然后接下来的话，这里把这个 CSS 把它拿过来。 OK，好，然后接下来这边保存一下，这里保存一下，好，这边保存一下，好，保存了之后，然后接下来出现了是不是很多个这个相互重叠的这个DIY那接下来这边一层来看，首先的话这边有一个这个parents，然后接下来有个child一，有个child二。 ，那这边，先把什么？
-先把这个 child 二下面的子元素，先把它注释掉。 ，注释掉了之后，然后接下来这边有个 parent，有个 child 一、child 二。 那接下来来分析一波。 parent，首先来看 parent，parent 的话会不会生成层叠上下文？
-是会，因为你这边有定位有 z index。 那对于 child 一以及 child 二来讲，他们所处的层叠上下文就是谁？ 是不是就是这个 parent ？ 好了，child 一和 child 二。
-它是属于什么？ 是同一个层叠上下文下面，那同一个层叠上上下文下面，是不是 z index 值谁大，是不是谁就在上面？ 那很明显，这个 child 一它的 z index 值更大，它是不是就是应该是盖住这个 child 二？ ，你看这边，我比如说把这个 child 一注释掉，你看这边是不是 child 二？
-然后接下来把这个 child 一再打开，看到没有？
-它是不是把它盖住了？ OK那接下来这边我先还是把“child一”注释掉啊那接下来对于“child二”来讲，“child二”来讲的话，它下面是不是有一个“child这个二杠一”和“child二杠二”？ 把它打开，把它打开然后“child二杠一”和“二杠二”对于这两个盒子来讲，它们所处的这个层叠上下文是谁？ 是不是就是这个“child二”？
-“child二”就是它们两个，就这两个盒子，“二杠一”和“二杠二”。 它们所处的层叠上下文，那也就是说，峭的二杠一和二杠二，它们两个的话就是，处于同一个层叠上下文。 那同一个层叠上下文的话，那这边的话是不是就谁大谁在上面？ 那也就是说，你看这边很明显，是不是二杠一应该在二杠二的上面？
-那关键是这里，这里很有意思。 这边的话，峭的二是多少？ 峭的二是负一，然后这边是九。 那加这边是负的九？
-那难道说就是你的翘的二会在这个二杠二的上面吗？ 思考，思考，翘的二会在翘的二杠二上面吗？ ，不会，不会，为什么？ 因为对于这个二杠一和二杠二来讲，他们所处的是什么？
-他们所处的承连上下文是不是这个翘的二？ 也就是说，翘的二是处于哪个等级？ child二的话是处于，就是层叠顺序中，是不是这一块？ 这一块，所以你这边，无论你这个child二，你这个z index设置为是多少，那我这边，这个二杠一和二杠二，我都会在你的上面，而不可能跑到你的下面？
-那但是这两个元素的话，这两个元素的话，因为它们是处于同一个这个层叠上下文。 他们俩比的就是什么？ 这比的就是 Z index 啊那这边下面分析这边保存，看到没有？ 二杠一盖住二杠二，但是，无论是二杠一还是二杠二，他们都会干？
-是不是都在翘的二上面？ 在翘的二上面，因为你这翘的二是什么？ 是不是背景？ 背光的背景，它是处于刚才说了，它是处于这一层的？
-好好，然后接下来的话，我如果再把这个翘的一打开，请问翘的一应该是在哪个位置？ 你想一想，翘的一应该是在哪个位置？ 这个时候的话，这个翘的一、翘的一和翘的二，刚才比较的话，翘的一和翘的二谁在上面？ 是不翘的一在上面？
-那你既然这个翘的一在上面的话，那我把这个翘的一打开，那它也是在什么？ 是不是也是在最上面？ 也是在最上面？ OK，这个就是一个比较综合的这个示例。
-可以把这个示例自己再看一看，？ ，这个示例的话，就把刚才的上面的那几个知识点就都用到了啊然后接下来的话，最后，最后的话，把这个，把这个 CSS 三中这个属性对这个层叠上下文的影响。 ，把这个说一下。 刚才在讲这个层叠上下文的时候，回到前面，前面在讲这个层叠上下文的时候，在哪个位置？
-在讲那个深层层叠上下文。 ，在哪个位置？ 我看一下。 ，这里，这里，这边讲的是什么？
-是不是 CSS 二点一年代？ CSS 二点一的这个年代。 CSS 3 的话，它新增了很多属性。 那很多属性的话，它是对这个层叠上下文，它也是有影响的。
-那下面分析哪些？ 比如说这边父元素的 display 属性值为 flex，子元素的 z-index 属性值不为 auto 的时候，子元素它会变成一个层叠上下文元素然后接着这边 offset，它属性值不是一的时候，它会变成一个层叠上下文元素。 ，包括什么这个 transform 属性值不是 none ，然后这样还有这个 mix blend mode 不是这个 normal ，然后这样这个 filter 不是 none ，你看是不是就是 CSS 中很多属性它都会对这个层叠上下文有影响？ 那这边看一个就好了，看一个就好，就是知道，知道这么一个现象就好了。
-比如说这个，拿这个来举例首先把这个结构拿过来然后加这边的话，把这个代码拿过来这里，好，来下面分析，简单看一下这个代码。 这里的话有一个这个 box，box 下面有一个这个 parent，parent 下面有一个什么？ 是不是有一个这个 child然后接下来这边的话，对于这个 child 来讲，child 的话它本身啊这边设置了定位，设置了 z index然后接下来对于这个 parent 来讲，你设置了 z index，但是你没有设置什么？ 你有没有设置定位？
-这没有设置定位？ 没有设置定位，没有设置定位的话，那你这个 parent 就是一个什么？ 是不是就是一个普通的这个元素？ 普通的元素。
-那对于我这个 child 来讲，child 它现在所处的层叠上下文就应该是什么？ 它现在所处的这个层叠上下文是不是就是应该是 html？ 跟陈列上下文？ 跟陈列上下文，好，它在这个跟陈列上下文下面，然后这样它也在跟陈列上下文下面，好，然后这样两个进行比较的话，它是普通元素，它是这个 z index 为负值的，那是不是它应该在下面？
-它应该在上面？ 你看这个图，看的这个陈列顺序图，一个是普通的盒子，现在这个 parent 是不是就是普通的盒子？ 而这个 z index 就是那个 child。 Child的话是不是z index是负值？
-所以它的话就应该在什么？ 它是不是就是应该在上面？ Parent应该在上面？ 保存一下，下面分析是不是。
-你看一下，Parent是不是就在上面那接下来的话，我这边的话我做一个小小的修改。 什么小小的修改？ 我这边的话给点box，注意点box是谁？ 点box是这个盒子，也就是他们最外层的这个容器我设置一个display。
-为一个 flex，当我给它设置一个 display flex 的时候，好，那接下来这边下面分析，这边就变了，这边就变了。 来看这里，当父元素 display 为 flex 的时候，父元素谁 box 是不是设置了？
-然后子元素的 z-index 不为 auto 的时候，子元素就这个 parent，它的 z-index 是不为 auto那么这个时候子元素
-它就是，它变成了一个层叠上下文元素，什么意思？ 什么意思？ 也就是说，我现在的话，对于我这个“翘”的来讲，对于我这个“翘”的来讲，我往上找，往上找，找我所处的层叠上下文，就不再是找到这个 HTML 根元素了，找到的是谁？ 是不是找到的是 parent？
-parent 是我的什么？ 是我的这个层叠上下文，看到没有？ parent 是我的层叠上下文。 那么现在的话，parent就从刚才的一个普通元素变成了什么？
-就是刚才，刚才parent的话是不是在这一层？ 一个普通元素，它就变成了什么？ 它是不是变成了一个这个层叠上下文？ 变成了一个这个层叠上下文，变成了一个背景。
-OK，所以说我这边的话，我的这个俏的，是不是就是应该是在你的这个parent之上？ 那这边下面分析是不是。 ，这边保存，看到没有？ 那我这边我现在这个 child 是不是就在你这个 parent 之上了？
-所以说这个 CSS 三里面的一些属性，它确实确确实实也会干嘛？ 也会对的这个层叠上下文是不是产生影响？ ？ 也会产生影响这个的话就不一个看了。
-这个你有兴趣你自己下来啊做一下这个实验，我就不一个带着看了，OK那本篇的话，就介绍了关于这个层叠上下文、层叠等级以及层叠顺序。 那你这边在回答这道题的时候，是不是也就可以回答了？ ，首先层叠上下文的这个概念，什么是层叠上下文？ 就是这边，层叠上下文的话，它是有一个这个 x 轴、y 轴和 z 轴。
-你的这个层叠上下文，然后等级越高，是不是离这个屏幕观察者越近？
-然后层叠上下文的触发条件，这边三个啊
-首先的话，这个跟层叠上下文，然后普通元素设置 position 属性为非 static，然后有这个 z index，它就会创建一个层叠上下文然后加 z 这个 c 三中一些新属性也可以产生层叠上下文
-刚才是不是看了？
-然后接下来这个层叠等级，层叠等级的话，它是一个概念啊
-理论上来讲的话，就是等级越高，它就是。 ，越靠前？ 那等级我通过什么来评判等级？ 那这边是不是有个层叠顺序？
-通过这个层叠顺序。 当然，我如果我是在一个顺序里面，那是不是就是看这个 z index 的这个值？ OK，好，这个就是关于整个层叠上下文的这个内容。 下来的话可以自己再看一看，把刚才的那些示例自己再写一写，本篇就先到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-css-master/frontend-interview-css-master/17. 堆叠上下文/课堂代码/index.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        .box {
-            display: flex;
-        }
-
-        .parent {
-            width: 200px;
-            height: 100px;
-            background: #168bf5;
-            /* 虽然设置了z-index，但是没有设置position，z-index 无效，.parent还是普通元素，没有产生层叠上下文 */
-            z-index: 1;
-        }
-
-        .child {
-            width: 100px;
-            height: 200px;
-            background: #32d19c;
-            position: relative;
-            z-index: -1;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="box">
-        <div class="parent">
-            parent
-            <div class="child">child</div>
-        </div>
-    </div>
-</body>
-
-</html>
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/index.css`**
+第二类，普通元素同时满足 `position` 非 static 且设置了 `z-index`（并且值不为 auto）。注意这里有两个条件必须同时成立：光有定位没有 z-index 不行，光有 z-index 没有定位也不行（除了后面会讲到的 flex 和 grid 子项）。典型写法是：
 
 ```css
-* {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-body {
-    margin: 0;
-}
-.content {
-    width: 1226px;
-    height: 460px;
-    margin: 0 auto;
-    /* background-color:  #fca; */
-    position: relative;
-}
-
-.bg {
-    width: 100%;
-}
-.bg>img {
-    width: 100%;
-}
-
-.left-list {
-    width: 234px;
-    height: 420px;
-    padding: 20px 0;
-    /* background: #fac; */
-    /* rgb red, green blue alpha（透明度） */
-    /* background-color: rgba(105,101,101,.6); */
-    background-color: #69656599;
-    position: absolute;
-    top: 0;
-    left: 0;
-}
-
-.list-item {
-    height: 42px;
-    line-height: 42px;
-    color: #fff;
-    padding-left: 30px;
-    font-size: 14px;
-}
-.icon {
-    float: right;
-    margin-right: 24px;
-}
-.list-item:hover {
-    background: #ff6700;
-    cursor: pointer;
-}
-.detail-content {
-    width: 992px;
-    height: 460px;
-    background-color: #fff;
-    position: absolute;
-    top: 0;
-    left: 234px;
-    color: #000;
-    border: 1px solid #000;
-    display: none;
-}
-.list-item:hover .detail-content {
-    display: block;
-}
-```
-
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/font/demo.css`**（共 251 行，截取前 250 行）
-
-```css
-/* Logo 字体 */
-@font-face {
-  font-family: "iconfont logo";
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834');
-  src: url('https://at.alicdn.com/t/font_985780_km7mi63cihi.eot?t=1545807318834#iefix') format('embedded-opentype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.woff?t=1545807318834') format('woff'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.ttf?t=1545807318834') format('truetype'),
-    url('https://at.alicdn.com/t/font_985780_km7mi63cihi.svg?t=1545807318834#iconfont') format('svg');
-}
-
-.logo {
-  font-family: "iconfont logo";
-  font-size: 160px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* tabs */
-.nav-tabs {
-  position: relative;
-}
-
-.nav-tabs .nav-more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  line-height: 42px;
-  color: #666;
-}
-
-#tabs {
-  border-bottom: 1px solid #eee;
-}
-
-#tabs li {
-  cursor: pointer;
-  width: 100px;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  font-size: 16px;
-  border-bottom: 2px solid transparent;
+.box {
   position: relative;
   z-index: 1;
-  margin-bottom: -1px;
-  color: #666;
+}
+```
+
+第三类，CSS3 新增属性带来的一批创建条件，源码里明确点名了 transform、filter、opacity 小于 1、mix-blend-mode 非 normal，此外还有 flex 和 grid 子项设置 z-index 等：
+
+```css
+.layer-transform {
+  transform: translateZ(0);
 }
 
-
-#tabs .active {
-  border-bottom-color: #f00;
-  color: #222;
+.layer-opacity {
+  opacity: 0.99;
 }
 
-.tab-container .content {
-  display: none;
+.layer-filter {
+  filter: blur(0);
 }
 
-/* 页面布局 */
-.main {
-  padding: 30px 100px;
-  width: 960px;
-  margin: 0 auto;
+.layer-blend {
+  mix-blend-mode: multiply;
+}
+```
+
+这些新属性本身看上去和层级无关，但它们都会让元素创建层叠上下文。这一点非常重要，因为初学者经常只记「定位加 z-index」，结果遇到 flex 布局或者带 transform 的容器就判断失误。后面例六会专门讲这种情况。
+
+可以顺手记一个判断顺序：拿到一个元素要判断它有没有层叠上下文，先看它是不是 html；再看它有没有定位并且 z-index 不是 auto；最后看它有没有 transform、opacity、filter 等新属性，或者它是不是 flex 子项且 z-index 不为 auto。三条走一遍就有答案。
+
+## 三、层叠等级与层叠顺序：两个容易混的概念
+
+面试题里同时问了层叠等级和层叠顺序，这两个词听起来很像，含义却不同。
+
+**层叠等级**，英文 stacking level，是一个偏概念的说法：在同一个层叠上下文中，等级越大，元素越靠前，在 z 轴上离观察者越近。它表达的是「谁在谁前面」的相对关系。
+
+**层叠顺序**，英文 stacking order，是具体规则，是真正决定等级高低的那张顺序表。CSS 2.1 规范里给出了一个从下到上的排列，源码里的图可以转成下面这张表：
+
+| 从低到高（从下往上） | 层的内容 | 说明 |
+|---|---|---|
+| 第 1 层 | 层叠上下文的背景与边框 | 根元素或创建者的背景边框 |
+| 第 2 层 | z-index 为负的元素 | 数值越小越靠下 |
+| 第 3 层 | 普通流中非行内的块级子孙 | 普通块盒，比如 div |
+| 第 4 层 | 非定位的浮动元素 | float: left 或 right 的盒子 |
+| 第 5 层 | 普通流中的行内子孙 | 行内盒，比如文字、span |
+| 第 6 层 | z-index 为 auto 的定位元素或 z-index: 0 | 定位且没设 z-index |
+| 第 7 层 | z-index 为正的定位元素 | 数值越大越靠上 |
+
+关键理解就一句话：**不是 z-index 设多大都行**。如果元素处在「块盒」这一层，就算把 z-index 设成 999999，也越不过上面的浮动盒和行内盒那一层，因为层与层之间有先后顺序，只有处在同一层时才比较 z-index 数值。反过来，一个元素的 z-index 是负值，那它永远排在根或父级层叠上下文的背景之上、块盒之下，不可能靠修改别的属性让它跑到块盒之上，除非改变它的父上下文。
+
+把这七层背下来的口诀是「背景边框在底，负值其次，块盒之后浮动，浮动之后行内，行内之后零，最后一层正数」。真正做题时对照表格一层一层对号入座即可，不必硬背。
+
+## 四、比较规则：谁盖住谁的三条判断法
+
+知道了顺序表，还要知道拿谁跟谁比。源码给出了三条比较规则，可以当成做题的唯一依据。
+
+**规则一：两个元素在同一个层叠上下文中。** 直接按层叠顺序图比较，看它们各自落在哪一层；如果落在同一层，再比较 z-index 数值的大小；如果 z-index 也相同，看后来居上。
+
+**规则二：两个元素不在同一个层叠上下文中。** 比较它们各自所处的层叠上下文的等级，而不是比较两个元素自己的层叠等级。源码里给了一个比喻：省级领导的小保姆都比县级领导的秘书等级高，因为比的是领导，不是秘书。放到 DOM 里，就是往上找各自最近的产生层叠上下文的祖先，比这两个祖先谁更靠前。
+
+**规则三：等级、顺序都相同。** 这时由 DOM 顺序决定，HTML 里靠后的那个元素盖住靠前的那个，也就是「后来居上」。
+
+三条规则的顺序不能乱：先看是不是同一个上下文，跨上下文先去比父级上下文；同上下文再看层和数值；全都分不出时才用 DOM 顺序。很多看起来奇怪的层级现象，用规则二一解释就能明白。
+
+## 五、最快理解：两个 div 重叠的默认情况
+
+先用一个最小例子建立直觉。两个同样大小的 div，第二个设置 `margin-top: -100px` 向上移动，和第一个重叠。两个元素都处在根层叠上下文中，都是普通块级元素，按规则一比较：它们都在第 3 层块盒这一层，z-index 都是 auto 没法比数值，于是规则三生效，DOM 里靠后的 two 盖住了 one。
+
+```css
+.one {
+  width: 200px;
+  height: 200px;
+  background: #3498db;
 }
 
-.main .logo {
-  color: #333;
-  text-align: left;
-  margin-bottom: 30px;
-  line-height: 1;
-  height: 110px;
-  margin-top: -50px;
-  overflow: hidden;
-  *zoom: 1;
+.two {
+  width: 200px;
+  height: 200px;
+  margin-top: -100px;
+  background: #e74c3c;
+}
+```
+
+现在给 one 加上 `position: relative; z-index: 1`，情况立刻改变：one 产生了自己的层叠上下文，它的 z-index 是 1，two 是普通块盒没有定位，两者在同一个根层叠上下文中比较时，one 处在第 7 层（正 z-index），two 在第 3 层（块盒），所以 one 盖住了 two，蓝色跑到了红色上面。
+
+这个例子演示了两件事：默认情况下不写定位时就是「后来居上」；给前面的元素加定位和 z-index 能把它抬到后面元素之上。后面的六个实例都是这个逻辑的变体。
+
+## 六、实例一：为什么 z-index 99 被 z-index 1 盖住
+
+这是最能体现「跨上下文比父级」的例子。两个父级 one 和 two，分别设置 relative 和 z-index，各自成为层叠上下文，各自内部放一个子元素 child：
+
+```css
+.one {
+  position: relative;
+  z-index: 1;
+  width: 200px;
+  height: 200px;
+  margin-top: -100px;
+  background: #3498db;
 }
 
-.main .logo a {
-  font-size: 160px;
-  color: #333;
+.two {
+  position: relative;
+  z-index: 2;
+  width: 200px;
+  height: 200px;
+  margin-top: -100px;
+  background: #e74c3c;
 }
 
-.helps {
-  margin-top: 40px;
-}
-
-.helps pre {
-  padding: 20px;
-  margin: 10px 0;
-  border: solid 1px #e7e1cd;
-  background-color: #fffdef;
-  overflow: auto;
-}
-
-.icon_lists {
-  width: 100% !important;
-  overflow: hidden;
-  *zoom: 1;
-}
-
-.icon_lists li {
+.child-one {
+  position: relative;
+  z-index: 99;
   width: 100px;
-  margin-bottom: 10px;
-  margin-right: 20px;
-  text-align: center;
-  list-style: none !important;
-  cursor: default;
-}
-
-.icon_lists li .code-name {
-  line-height: 1.2;
-}
-
-.icon_lists .icon {
-  display: block;
   height: 100px;
-  line-height: 100px;
-  font-size: 42px;
-  margin: 10px auto;
-  color: #333;
-  -webkit-transition: font-size 0.25s linear, width 0.25s linear;
-  -moz-transition: font-size 0.25s linear, width 0.25s linear;
-  transition: font-size 0.25s linear, width 0.25s linear;
+  background: #2ecc71;
 }
 
-.icon_lists .icon:hover {
-  font-size: 100px;
+.child-two {
+  position: relative;
+  z-index: 1;
+  width: 100px;
+  height: 100px;
+  background: #f1c40f;
 }
-
-.icon_lists .svg-icon {
-  /* 通过设置 font-size 来改变图标大小 */
-  width: 1em;
-  /* 图标和文字相邻时，垂直对齐 */
-  vertical-align: -0.15em;
-  /* 通过设置 color 来改变 SVG 的颜色/fill */
-  fill: currentColor;
-  /* path 和 stroke 溢出 viewBox 部分在 IE 下会显示
-      // normalize.css 中也包含这行 */
-  overflow: hidden;
-}
-
-.icon_lists li .name,
-.icon_lists li .code-name {
-  color: #666;
-}
-
-/* markdown 样式 */
-.markdown {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.highlight {
-  line-height: 1.5;
-}
-
-.markdown img {
-  vertical-align: middle;
-  max-width: 100%;
-}
-
-.markdown h1 {
-  color: #404040;
-  font-weight: 500;
-  line-height: 40px;
-  margin-bottom: 24px;
-}
-
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
-  color: #404040;
-  margin: 1.6em 0 0.6em 0;
-  font-weight: 500;
-  clear: both;
-}
-
-.markdown h1 {
-  font-size: 28px;
-}
-
-.markdown h2 {
-  font-size: 22px;
-}
-
-.markdown h3 {
-  font-size: 16px;
-}
-
-.markdown h4 {
-  font-size: 14px;
-}
-
-.markdown h5 {
-  font-size: 12px;
-}
-
-.markdown h6 {
-  font-size: 12px;
-}
-
-.markdown hr {
-  height: 1px;
-  border: 0;
-  background: #e9e9e9;
-  margin: 16px 0;
-  clear: both;
-}
-
-.markdown p {
-  margin: 1em 0;
-}
-
-.markdown>p,
-.markdown>blockquote,
-.markdown>.highlight,
-.markdown>ol,
-.markdown>ul {
-  width: 80%;
-}
-
-.markdown ul>li {
-  list-style: circle;
-}
-
-.markdown>ul li,
-.markdown blockquote ul>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-.markdown>ul li p,
-.markdown>ol li p {
-  margin: 0.6em 0;
-}
-
-.markdown ol>li {
-  list-style: decimal;
-}
-
-.markdown>ol li,
-.markdown blockquote ol>li {
-  margin-left: 20px;
-  padding-left: 4px;
-}
-
-// …（原文过长，此处省略）
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.15__html css第四课《讲demo和测试题》/demo.html`**
+只看数字会很困惑：child-one 的 z-index 是 99，child-two 是 1，结果黄色盖住了绿色。原因在于两个子元素分别处在 one 和 two 这两个不同的层叠上下文里。按规则二，不能拿 99 和 1 比，要往上找各自所处的层叠上下文：child-one 往上找找到 one，child-two 往上找找到 two。one 的 z-index 是 1，two 的 z-index 是 2，two 的上下文排在更前，所以 two 里的所有内容，包括 child-two，都整体盖在 one 里的所有内容之上。这就是源码里说的「重复现象」，比的是领导而不是秘书。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <!-- 文档流 -->
-    <!-- 页面元素的排布方式 -->
-    <!-- block, 独占整行，可以改变大小 -->
-    <!-- inline, 一个挨着一个，不可改变大小-->
-    <!-- inline-block 不独占整行，还可以改变大小-->
-    <!-- 正常的文档流：不同特性的元素，不同排列方式。 -->
-    <!-- 脱离文档流 -->
-    <style>
-        .road {
-            width: 200px;
-            border: 2px solid #000;
-        }
-        .car {
-            width: 100px;
-            height: 100px;
-            margin-bottom: 20px;
-            background-color: #fac;
-        }
-        .fly {
-            position: absolute;
-            top: 100px;
-            left: 100px;
-            /* float: left; */
-            /* 浮动元素，脱离文档流，但是无法盖住文字（不脱离文字流） */
-            /* z-inde 只用于定位 */
-            background: #efa;
-        }
-    </style>
-    <!-- <div class="road">
-        <div class="car fly">fly car1</div>
-        <div class="car">car2</div>
-        <div class="car">car3</div>
-        <div class="car">car4</div>
-    </div> -->
+面试时把这个例子讲出来，就已经证明真正理解了规则二。判断口诀是：遇到 z-index 特别大却被小的盖住，先往上找它的父级上下文，再比父级的 z-index。
 
-    <!-- 定位的使用，绝对定位，相对定位，定位原则 -->
-    <!-- 父子局 -->
-    <style>
-        .father-1 {
-            width: 300px;
-            height: 300px;
-            background: #fac;
-            margin-bottom: 30px;
-        }
-        .son {
-            width: 100px;
-            height: 100px;
-            background: #cfa;
-        }
-        .b-1 {
-            width: 100px;
-            height: 100px;
-            background: #cfa;
-            /* float: left; */
-            position: absolute;
-            top: 0;
-            left: 0;
-            /* 绝对定位：脱离文档流，相对离自己最近的有定位的父级进行定位 */
-        }
-        .b-2 {
-            width: 300px;
-            height: 300px;
-            background: #fac;
-        }
-        .father-2 {
-            border: 10px solid lime;
-            /* 参照物 */
-            position: relative;
-            /* 保留原来位置，相对原来位置进行定位 */
-            /* relative 就是给 absolute 使用的 */
-        }
-    </style>
-    <div class="father-1">
-        <div class="son"></div>
-    </div>
+## 七、实例二与实例三：relative 不加 z-index 的差别
 
-    <!-- 兄弟局 -->
-    <div class="father-2">
-        <div class="b-1"></div>
-        <div class="b-2"></div>
-    </div>
-</body>
-</html>
+实例二：box1 和 box2 都只设 `position: relative`，没有设置 z-index（也就是 z-index 为 auto）。按创建条件，定位加 z-index 不为 auto 才产生层叠上下文，只定位不写 z-index 不产生层叠上下文。所以两个 box 都还在根层叠上下文里，分别放一个 child1 和 child2，两个子元素也都在根上下文里，直接按规则一比 z-index 数值。
+
+```css
+.box1 {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  background: #3498db;
+}
+
+.box2 {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-top: -100px;
+  background: #e74c3c;
+}
+
+.child1 {
+  position: relative;
+  z-index: 10;
+  width: 100px;
+  height: 100px;
+  background: #2ecc71;
+}
+
+.child2 {
+  position: relative;
+  z-index: 5;
+  width: 100px;
+  height: 100px;
+  background: #f1c40f;
+}
 ```
 
-**`资料-保存自资料资料.pdf/领跑课堂/2021.03.10__html css第二课《讲demo和测试题》/2nd/q.html`**
+这里 child1 的 z-index 10 大于 child2 的 5，所以 child1 在 child2 上面，两者都在根上下文里直接比较，不涉及父级。
 
-```markup
-<!--
- * @author: DYZ
- * @Date: 2021-03-10 14:00:39
- * @LastEditors: DYZ
- * @LastEditTime: 2021-03-10 16:50:10
- * @FilePath: \2nd\demo.html
- * @Description: 
--->
+实例三：给 box1 和 box2 都加上 `z-index: 0`。此时两个 box 各自成为层叠上下文，两个子元素落在不同的上下文里，不能直接比较了。按规则二，往上找各自所属的上下文，box1 和 box2 的 z-index 都是 0，等级相同；接着按规则三，DOM 中靠后的 box2 在上面，因此 box2 的 child2 盖住 box1 的 child1，哪怕 child1 的 z-index 是 10。
 
+```css
+.box1 {
+  position: relative;
+  z-index: 0;
+  width: 200px;
+  height: 200px;
+  background: #3498db;
+}
+
+.box2 {
+  position: relative;
+  z-index: 0;
+  width: 200px;
+  height: 200px;
+  margin-top: -100px;
+  background: #e74c3c;
+}
+```
+
+实例二和实例三之间只差了一行 `z-index: 0`，结果完全反过来。这个对比非常值得记住：relative 加不加 z-index 决定的是「要不要另立山头」，一旦另立山头，内部的 z-index 再大也只能在这个山头内部排序。
+
+## 八、实例四：z-index 为负的元素什么时候在最底下
+
+实例四演示负 z-index 的行为。一个普通块元素 box 包着一张图片 img，img 设置 `position: relative; z-index: -1`。img 往上找，最近的层叠上下文是根层叠上下文，于是两个元素都在根上下文中比较：box 是普通块盒，处在第 3 层；img 是负 z-index，处在第 2 层，位于块盒之下。结果是 box 盖住了图片，图片看起来被蓝色方块压在下面。
+
+```css
+.box {
+  width: 200px;
+  height: 200px;
+  background: #3498db;
+}
+
+.box img {
+  position: relative;
+  z-index: -1;
+  width: 100px;
+  height: 100px;
+}
+```
+
+接下来做反转：给 box 也加上定位和一个很大的 z-index，比如 `position: relative; z-index: 10`。这时 box 自己成了层叠上下文，img 往上找时，找到的最近层叠上下文变成了 box。注意规则二，img 和 box 的关系不再是两个元素在根上下文里比较，而是 img 属于 box 这个上下文内部。img 位于 box 的背景之上还是之下？box 的背景和边框永远在它自己上下文的最底层，也就是第 1 层，img 即使是负 z-index 也处在第 2 层，还是排在背景之上，所以图片反而显示出来了，盖在了蓝色的背景上。至于 box 和外部其他元素怎么比，比的是 box 自己的 z-index 10。
+
+```css
+.box {
+  position: relative;
+  z-index: 10;
+  width: 200px;
+  height: 200px;
+  background: #3498db;
+}
+```
+
+这个例子最反直觉的地方是：z-index 为负的元素并不是永远在父元素下面，它只在「它的最近层叠上下文不是父元素」时才能跑到父元素下面；一旦父元素自己成为层叠上下文，父元素的背景始终是所有子孙的底。
+
+## 九、实例五：多层嵌套的综合判断
+
+把前面几个规则合在一起。parent 设 `position: relative; z-index: 1`，是一个层叠上下文；它里面有两个子元素 child1 和 child2，child1 的 z-index 比较大，child2 的 z-index 是 -1，child2 里还有两个子元素 child2-1（z-index: 9）和 child2-2。
+
+判断谁盖住谁分三步。第一步，child1 和 child2 都在 parent 这个层叠上下文里比较：child1 是正 z-index，在上；child2 是负 z-index，在下；所以 child1 盖住 child2 以及 child2 里面的所有内容。第二步，child2 里面的 child2-1 和 child2-2 相比，它们都在 child2 的上下文里？这里要注意：child2 自己虽然 z-index 是负的，但它设了定位和 z-index，所以它也是层叠上下文。但这不影响 child2-1 和 child2-2 的互相比较，它们两个一个 z-index 9、一个没设，按规则 child2-2 是普通块盒在第 3 层，child2-1 在第 7 层，child2-1 盖住 child2-2。第三步，child2 的 z-index 是负的会不会导致它的子元素整个跑到 parent 的背景下？不会，因为 parent 的背景在上文已经说过，永远在 parent 上下文的最底层，child2 即使 z-index 为负，也是排在 parent 的背景之上、其他块盒之下的层级，child2 的子元素跟着 child2 整体排在那一层。child1 打开后仍然在最顶层，因为它在 parent 里是正 z-index 那一层。
+
+```css
+.parent {
+  position: relative;
+  z-index: 1;
+  width: 240px;
+  height: 240px;
+  background: #ecf0f1;
+}
+
+.child1 {
+  position: relative;
+  z-index: 2;
+  width: 120px;
+  height: 120px;
+  background: #3498db;
+}
+
+.child2 {
+  position: relative;
+  z-index: -1;
+  width: 160px;
+  height: 160px;
+  margin-top: -60px;
+  background: #e74c3c;
+}
+
+.child2-1 {
+  position: relative;
+  z-index: 9;
+  width: 80px;
+  height: 80px;
+  background: #2ecc71;
+}
+
+.child2-2 {
+  width: 80px;
+  height: 80px;
+  background: #f1c40f;
+}
+```
+
+这个示例的考点是「整体性」：一个层叠上下文里的所有子孙打包成一个整体参与它所在层级的排序，内部再怎么比较，也越不出这个整体的层级。只要记住这一句，再复杂的嵌套都能拆成「先比外层上下文，再看内部」两步。
+
+## 十、实例六：CSS3 属性与 flex 带来的规则变化
+
+实例六演示新属性对层叠上下文的影响。外层 parent 只设了 z-index 但没有定位，所以它只是一个普通元素而不是层叠上下文；child 设置 `position: relative; z-index: -1`。child 往上找层叠上下文找到根，于是 child 是负 z-index 第 2 层，parent 是普通块盒第 3 层，parent 盖住 child，child 看不见。
+
+```css
+.parent {
+  width: 240px;
+  height: 240px;
+  background: #3498db;
+}
+
+.child {
+  position: relative;
+  z-index: -1;
+  width: 120px;
+  height: 120px;
+  background: #2ecc71;
+}
+```
+
+接着给最外层容器设置 `display: flex`。此时规则发生变化：父元素是 flex 容器，子元素如果 z-index 不为 auto，即使没有定位，该子元素也会成为层叠上下文（这是 CSS Flexible Box Layout 规范规定的，比 CSS 2.1 时代更宽的条件）。child 因为有 z-index: -1，成了层叠上下文，child 往上找时找到的是 parent 吗？不完全对，这里发生两件事：第一，child 自己成了层叠上下文，它内部的元素归属它管理；第二，parent 因为 flex 子项的关系，它的层级参与方式改变。按源码的说法，child 往上找找到 parent，parent 从普通元素变成层叠上下文（处在背景层），child 反而盖住了 parent。实际判断时抓住核心：flex 子项 + z-index 不为 auto = 创建层叠上下文，这会改变 child 和 parent 的背景边框层的相对关系。
+
+```css
+.outer {
+  display: flex;
+  width: 240px;
+  height: 240px;
+  background: #ecf0f1;
+}
+
+.parent {
+  width: 240px;
+  height: 240px;
+  background: #3498db;
+}
+
+.child {
+  position: relative;
+  z-index: -1;
+  width: 120px;
+  height: 120px;
+  background: #2ecc71;
+}
+```
+
+同样的现象在 CSS3 的 transform 非 none、filter 非 none、opacity 非 1、mix-blend-mode 非 normal 的属性上也会出现：任何让元素创建层叠上下文的属性，都会重新划分「谁是父级、谁在内部」的关系。面试时能说出「给容器加 transform 或者 opacity 会导致层叠行为变化，出现 z-index 失效」的排查线索，会显得很老练。实际项目里遇到「加了动画之后层级突然不对」，第一反应就该是检查动画有没有引入 transform 或 opacity，把容器变成了新的层叠上下文。
+
+## 十一、把六个示例放到一个可运行页面里
+
+下面这个页面把前三个实例放在一起对比，打开之后可以直接看到三种写法的覆盖结果，改一改注释里的属性就能复现后面的实例。
+
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <meta charset="utf-8">
+  <title>堆叠上下文示例</title>
   <style>
-    /* 选择父级元素对应的子级元素中的第一个，并且得是p */
-    /* p:first-child {
-      color: red;
-    } */
-    /* div p {
+    * {
+      box-sizing: border-box;
+    }
 
-    } */
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Microsoft YaHei", sans-serif;
+      background: #ffffff;
+    }
+
+    .section {
+      margin-bottom: 30px;
+    }
+
+    .section h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: #606266;
+    }
+
+    .stage {
+      position: relative;
+      width: 260px;
+      height: 220px;
+    }
+
+    /* 示例一：99 被 1 盖住 */
+    .one {
+      position: relative;
+      z-index: 1;
+      width: 160px;
+      height: 160px;
+      background: #3498db;
+      color: #ffffff;
+      padding: 8px;
+    }
+
+    .two {
+      position: relative;
+      z-index: 2;
+      width: 160px;
+      height: 160px;
+      margin-top: -100px;
+      margin-left: 60px;
+      background: #e74c3c;
+      color: #ffffff;
+      padding: 8px;
+    }
+
+    .child-one {
+      position: relative;
+      z-index: 99;
+      width: 80px;
+      height: 80px;
+      margin-top: 40px;
+      background: #2ecc71;
+    }
+
+    .child-two {
+      position: relative;
+      z-index: 1;
+      width: 80px;
+      height: 80px;
+      margin-top: 40px;
+      background: #f1c40f;
+    }
+
+    /* 示例二：两个 relative 都不设 z-index */
+    .flat-one {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      background: #3498db;
+    }
+
+    .flat-two {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin-top: -100px;
+      margin-left: 60px;
+      background: #e74c3c;
+    }
+
+    .flat-child-1 {
+      position: relative;
+      z-index: 10;
+      width: 80px;
+      height: 80px;
+      margin-top: 40px;
+      background: #2ecc71;
+    }
+
+    .flat-child-2 {
+      position: relative;
+      z-index: 5;
+      width: 80px;
+      height: 80px;
+      margin-top: 40px;
+      background: #f1c40f;
+    }
   </style>
 </head>
 <body>
-  <!-- <p>body 第一个p</p>
-  <p>body 第二个p</p>
+  <div class="section">
+    <h3>示例一：父级 z-index 1 与 2，子级 99 被 1 盖住</h3>
+    <div class="stage">
+      <div class="one">
+        one
+        <div class="child-one"></div>
+      </div>
+      <div class="two">
+        two
+        <div class="child-two"></div>
+      </div>
+    </div>
+  </div>
 
-  <div>
-    <div></div>
-    <p>div的第一个p</p>
-  </div> -->
-
-  <!-- 1. 选择器 -->
-  <!-- id -->
-  <!-- css 选择器只要匹配的，都会被选择。 使用id原则，id唯一 -->
-
-  <!-- DOM (document Object Model)遍历方式，DFS deep first Search -->
-  <!-- <div id="app"></div>
-  <div id="app"></div> -->
-  <!-- class -->
-  <!-- <div class="item"></div> -->
-  <!-- 标签 -->
-  <!-- <div></div>
-  <p>1</p> -->
-  <!-- 属性 -->
-  <!-- <div title="app"></div> -->
-
-  <!-- 伪类 :hover :first-child -->
-
-  <!-- 通配符 * -->
-  <!-- <div>1</div>
-  <p>2</p>
-  <span>3</span> -->
-
- <!-- 权重 -->
- <!-- important  无穷大 -->
- <!-- 行间样式  1000-->
- <!-- id      100-->
- <!-- class 属性 伪类 10 -->
- <!-- 标签 伪元素 1 -->
- <!-- 通配符 0 -->
- 
- <!-- 10进制 逢十进一   -->
- <!-- 256进制 浏览器初期 -->
- <!-- 65536 2^16 -->
-
-  <!-- <style>
-    /* class 为 wrapper 下面的 第一个class 为 demo的元素 */
-    /* demo1 10 10 10 30 */
-    .wrapper .demo:first-child {
-      background-color: tomato;
-    }
-    /* demo1 20 */
-    .wrapper .demo1 {
-      background-color: yellow;
-    }
-    /* demo2 20 */
-    .wrapper .demo2 {
-      background-color: pink;
-    }
-    /* demo3  100*/
-    #demo3 {
-      background-color: red;
-    }
-    /* demo123 20 */
-    .wrapper .demo {
-      width: 200px;
-      height: 200px;
-      background-color: aqua;
-    }
-    /* demo123 10 */
-    .wrapper * {
-      background-color: blueviolet;
-    }
-    
-  </style>
-  <div class="wrapper">
-    <div id="demo1" class="demo demo1">demo1</div>
-    <div id="demo2" class="demo demo2">demo2</div>
-    <div id="demo3" class="demo demo3">demo3</div>
-  </div> -->
-
-  <!-- third -->
-<style>
-  /* div {
-    width: 100px;
-    height: 100px;
-    background-color: red;
-    padding: 10px 20px 5px;
-    border: 3px solid #caf;
-    margin-left: 100px;
-  } */
-  div {
-    box-sizing: border-box;
-    width: 100px;
-    height: 100px;
-    /* padding: 50px; */
-    border: 10px solid #caa;
-    background: red;
-    margin: 10px;
-  }
-  
-</style>
-  <!-- 左border + 左padding + content +右padding + 右border --> 
-  <!-- ie盒子模型 -->
-  <!-- width = border padding  + content ()-->
-  <div></div>
-   
-  <!-- BFC (block format context 块级格式化上下文)-->
-
-  <!-- 什么是书 -->
-  <!-- BFC 能做什么事 -->
-
-  <!-- 功能性角度 -->
-  <!-- bfc 能包裹浮动元素 -->
-  <!-- bfc 亲兄弟明算账 -->
-  
+  <div class="section">
+    <h3>示例二：两个 relative 都不设 z-index，子级直接比 10 和 5</h3>
+    <div class="stage">
+      <div class="flat-one">
+        <div class="flat-child-1"></div>
+      </div>
+      <div class="flat-two">
+        <div class="flat-child-2"></div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
 ```
 
-## 技术图示
+第一个舞台里，one 和 two 的 z-index 分别是 1 和 2，two 的层级更高，所以 two 整体盖在 one 上，child-one 的 z-index 99 再大也翻不出去，被 child-two 的黄色压住。第二个舞台里两个父元素都没设 z-index，不产生层叠上下文，两个子元素同在根上下文，直接比 10 和 5，绿色盖过黄色。把第二个舞台里 `.flat-one` 和 `.flat-two` 各加上 `z-index: 0`，刷新页面就能看到结果反转，黄色跑到绿色上面，这就是实例三。
 
-![exam2.jpg](/images/duiyi/83d9bbed0b51.jpg.jpg)
+再试着把 `.one` 的 z-index 删掉，会发现 one 不再产生层叠上下文，child-one 和 two 在根上下文里直接比较，child-one 的 99 大于 two 的 2，绿色又跑到红色上面去了。动手改这几行属性，比看文字描述有感觉得多。
 
-*exam2.jpg*
+## 十二、面试答题口径
 
-![exam3.jpg](/images/duiyi/2ce2b41d8076.jpg.jpg)
+把全文压缩成一段可以直接背的话：
 
-*exam3.jpg*
+层叠上下文是 HTML 中的三维概念，元素存在于 x、y、z 三个维度，z 轴由屏幕内指向观察者。拥有层叠上下文的元素在 z 轴上离观察者更近，会在层叠显示上优先。创建层叠上下文有三种方式：根元素 html 天生是；定位为 absolute 或 relative 且 z-index 不为 auto 的元素；CSS3 的 transform、filter、opacity 小于 1、mix-blend-mode 非 normal 等属性，以及 flex 子项设置 z-index 的情况。
 
-![mouse.jpg](/images/duiyi/071096b3d0af.jpg.jpg)
+层叠等级是概念上同一层叠上下文中元素在 z 轴上的前后等级，等级越大越靠前；层叠顺序是具体规则，从下到上依次是：层叠上下文的背景和边框、负 z-index、块盒、浮动盒、行内盒、z-index 为 auto 或 0 的定位元素、正 z-index。同一层叠上下文里按这张顺序图比较，同一层再比 z-index 数值；不在同一个层叠上下文里，则比较它们各自所属的层叠上下文的等级，也就是往上找到各自的父级上下文再比；如果等级和顺序都相同，则按 DOM 顺序后来居上。
 
-*mouse.jpg*
+答完这一段，可以补一句「需要注意 z-index 再大也不能越过不同层，负 z-index 也不会跑到父元素的背景之下」，然后等面试官追问示例。
 
-## 相关资料
+## 十三、z-index 不生效时的排查清单
 
-- 层叠上下文.md
-- [小米导航BANNER.psd](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_%E5%B0%8F%E7%B1%B3%E5%AF%BC%E8%88%AABANNER~d81fd83e.psd)
-- [settings.json](../../materials/frontend-interview-css-master_frontend-interview-css-master_17.%20%E5%A0%86%E5%8F%A0%E4%B8%8A%E4%B8%8B%E6%96%87_%E8%AF%BE%E5%A0%82%E4%BB%A3%E7%A0%81_.vscode_settings~8808d999.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
-- [iconfont.json](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_%E9%A2%86%E8%B7%91%E8%AF%BE%E5%A0%82_2021.03.15_html%20css%E7%AC%AC%E5%9B%9B%E8%AF%BE%E3%80%8A%E8%AE%B2demo%E5%92%8C%E6%B5%8B%E8%AF%95%E9%A2%98%E3%80%8B_font_iconfont~38b64d23.json)
+理解了规则之后，回头看看项目里最常遇到的「z-index 不生效」问题，可以整理成一张排查清单。面试时如果被问到「z-index 设置无效怎么办」，按这张清单作答会很有条理。
+
+**第一条：检查元素有没有形成定位。** 在 CSS 2.1 的规则里，z-index 只对定位元素生效，`position` 为 static 时写 z-index 等于没写。不过要注意 flex 和 grid 的子项例外，子项的 z-index 即使不定位也会生效并创建层叠上下文。
+
+```css
+/* 错误：z-index 对 static 元素无效 */
+.box {
+  z-index: 10;
+}
+
+/* 修正：加上定位 */
+.box {
+  position: relative;
+  z-index: 10;
+}
+```
+
+**第二条：检查父级是不是层叠上下文，且父级层级不够。** 这是最常见的原因。子元素 z-index 写得再大，如果父元素形成的层叠上下文层级比对手低，子元素整体都会被压住。修法有两种：把父元素的 z-index 调高，或者把子元素从父上下文里提出来（用 portal 挂到 body 上，或者把父上下文合并掉）。源码里实例一讲的就是这个现象。
+
+**第三条：检查有没有新属性意外创建了层叠上下文。** 父元素上随手加的 `opacity: 0.9`、`transform: translateZ(0)`、`filter: blur(0)`、`will-change: transform`、`isolation: isolate` 都会创建新的层叠上下文。排查时在开发者工具里逐项取消勾选，找到是哪个属性改变了层级结构。
+
+**第四条：检查元素是不是在层叠顺序的较低层。** 比如负 z-index 的元素天然排在块盒下面，块盒里的元素天然排在浮动元素下面，这个不是设立上下文的问题，而是元素本身处在较低层。修法是把定位和正 z-index 加上，或者改变它在 DOM 里的层级位置。
+
+**第五条：检查父元素的 overflow 和裁剪。** 如果父元素设置了 `overflow: hidden`，子元素飞出去的 z-index 再高也只是被裁掉，看起来像层级不够。这类问题不是层叠规则能解决的，需要调整结构或者把浮层提到裁剪容器之外。
+
+下面把常见的「修法」写成一段对照代码：
+
+```css
+/* 弹层被压在页面内容下面：排查父级层叠上下文 */
+.page-section {
+  position: relative;
+  z-index: 1;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 100;
+  /* 如果 .tooltip 在 .page-section 内部，它最多只能和 .page-section 的层级同进同退 */
+}
+
+/* 修法一：提高父级层级 */
+.page-section {
+  z-index: 10;
+}
+
+/* 修法二：把浮层挂到 body 下，脱离原来的父上下文 */
+.modal-root {
+  position: fixed;
+  z-index: 1000;
+}
+```
+
+这里再补一个细节：`position: fixed` 的元素本身就会创建层叠上下文，而且它的包含块视口有关，通常比普通定位元素更容易「跳出去」。做全屏弹层时把节点挂到 body 下并设置 fixed 加高 z-index，是最省心的做法。另外也可以用 `isolation: isolate` 显式地给某个容器划出一个独立的层叠上下文，比如给组件根元素设上，让组件内部的 z-index 升降不会影响到外部布局，这是组件化项目里隔离层级冲突的常用技巧。
+
+```css
+.widget {
+  isolation: isolate;
+}
+```
+
+还有一类常见场景是 hover 时弹出下拉菜单，结果菜单被相邻的卡片挡住。原因一般是卡片本身设了 position 和 z-index，而菜单在卡片的上下文里。修法是在 hover 时提高卡片自己的 z-index（保证它在兄弟卡片中排到最前），而不是只调菜单的 z-index。
+
+```css
+.card {
+  position: relative;
+  z-index: 1;
+}
+
+.card:hover {
+  z-index: 10;
+}
+
+.card-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 999;
+}
+```
+
+这段代码的解释是：菜单在卡片上下文内部，999 只能在卡片内部排序；卡片跟兄弟卡片比较时，hover 把卡片的 z-index 提高，整个卡片连同菜单一起浮到别的卡片之上。
+
+最后补充一个容易混淆的区分：层叠上下文和 BFC 块级格式化上下文是两个不同层面的概念。BFC 管的是布局，规定内部块级盒子怎么排列以及如何隔离外边距；层叠上下文管的是绘制顺序，规定元素在 z 轴上谁先画谁后画。有些属性会同时创建两者，比如根元素、float、position 为 absolute 的定位元素；有些属性只创建其中一个，比如 overflow: hidden 创建 BFC 但不创建层叠上下文，transform 创建层叠上下文但不创建 BFC，opacity 小于 1 也是只创建层叠上下文。面试里如果两个概念一起被问，把这句话说出来，能避免被追问时混淆。
+
+## 常见坑
+
+- 以为 z-index 数值大就一定能盖住别人，忽略跨层叠上下文时要先比父级上下文。
+- 记错创建条件，只设 position: relative 不写 z-index 并不会创建层叠上下文。
+- 忽略 CSS3 属性和 flex 子项也会创建层叠上下文，加一个 opacity 或 transform 就把层级结构改了。
+- 把 z-index 为负理解为「比父元素还靠下」，实际上它永远在父级上下文的背景之上。
+- 混淆层叠等级和层叠顺序的含义，答题时说不清哪个是概念哪个是规则。
+- 把层叠顺序中的浮动盒和行内盒位置记反。顺序是块盒、浮动盒、行内盒，行内内容盖在浮动之上。
+- 用 DOM 顺序当第一比较依据，实际上它只是同层同数值时的兜底规则。
+- 忘了层叠上下文具有整体性：内部所有子孙打包成整体参与外层比较。
+
+## 面试官会问什么
+
+**问：什么是层叠上下文、层叠等级和层叠顺序？**
+
+答：层叠上下文是 HTML 的三维概念，元素在 x、y、z 三维空间中，z 轴指向观察者，拥有层叠上下文的元素在 z 轴上更靠近观察者。层叠等级是概念上同一层叠上下文内元素在 z 轴上的前后等级，等级越大越靠前。层叠顺序是具体的规则，从底到顶依次为：上下文背景边框、负 z-index、块盒、浮动盒、行内盒、z-index 为 auto 或 0、正 z-index。
+
+**问：怎么创建一个层叠上下文？**
+
+答：三种方式。第一根元素 html 天生是层叠上下文；第二元素 position 非 static 且 z-index 不为 auto；第三 CSS3 新属性，比如 transform 非 none、filter 非 none、opacity 小于 1、mix-blend-mode 非 normal，以及 flex 或 grid 的子项 z-index 不为 auto 等。
+
+**问：两个不在同一个层叠上下文中的元素，怎么判断谁在上面？**
+
+答：不能直接比较它们自己的 z-index，要往上找各自所属的层叠上下文，比较这两个上下文的等级。就像省级领导的小保姆比县级领导的秘书等级高，比的是领导不是秘书。父级上下文等级高的那一方，它内部的所有子孙都整体盖在另一方的子孙之上。
+
+**问：为什么 z-index 设了很大还是被盖住？**
+
+答：常见原因有两个。一是元素所在的是普通层叠上下文，被父级上下文整体压住了，父级的 z-index 比对方的父级低。二是元素没有形成定位或者 z-index 写在非定位元素上不生效。排查时网上找到它的最近层叠上下文祖先，比较祖先的等级，而不是盯住元素自己的数值。
+
+**问：z-index 为负的元素一定在父元素下面吗？**
+
+答：不一定。如果父元素自己创建了层叠上下文，那么父元素的背景和边框是这个上下文的最底层，负 z-index 元素仍然在父元素背景之上；只有当负 z-index 元素的最近层叠上下文不是父元素时，它才可能被父元素的普通块盒盖住，因为它处在块盒那一层的下面。
+
+**问：加了动画或者 transform 之后层级变了，可能是什么原因？**
+
+答：transform 非 none、opacity 小于 1、filter 非 none 等属性会让元素创建新的层叠上下文，改变了它和子孙的层级归属关系，原来基于根上下文比较的 z-index 现在变成了新的父上下文内部排序，自然会出现层级变化。排查时检查动画或过渡里有没有动这些属性。
+
+## 总结
+
+这道题的知识骨架是「一个概念、三种创建方式、七层层叠顺序、三条比较规则、六个示例」。层叠上下文负责划定范围，层叠顺序负责排出层次，比较规则负责在嵌套时找到正确的比较对象。最核心的一句是规则二：跨上下文时比的是父级上下文，元素自己的 z-index 只在同一个上下文内部才有效。把这句话写在草稿纸上，做题时先圈出每个元素的最近层叠上下文，再按层号和数值逐个比较，基本不会判断错。
+
+复习时把第十一节的页面打开，把示例一的 z-index 来回改几次，再把示例二加上 `z-index: 0` 看反转，比背定义有效得多。面试能边画图边把示例一讲清楚，这道题就能拿满分。
 
 ---
 

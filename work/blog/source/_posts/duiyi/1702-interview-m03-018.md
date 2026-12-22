@@ -1,995 +1,638 @@
 ---
 disableNunjucks: true
-title: "深浅拷贝"
+title: "JavaScript 深浅拷贝：五种浅拷贝与三种深拷贝实现"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "03 JavaScript"]
 ---
 
-# 深浅拷贝
-> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 30 分钟 ｜ **篇目**：1702 / 2037
+# JavaScript 深浅拷贝：五种浅拷贝与三种深拷贝实现
 
-**导语**：高频面试题——「深拷贝和浅拷贝的区别是什么？如何实现？」。先立概念：**浅拷贝=基本类型拷值、引用类型拷地址（新旧对象共享同一块内存）；深拷贝=堆中重新分配内存，完全隔离**。浅拷贝**五种方式**、深拷贝**三种方式**（含 JSON 方式的致命缺陷与手写递归全流程）。
+> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 28 分钟
 
-## 本篇路线
+「深拷贝和浅拷贝的区别是什么，分别怎么实现」几乎是前端面试必考题。这篇先把概念钉牢：浅拷贝复制基本类型的值、复制引用类型的地址，深拷贝在堆中重新分配内存做到完全隔离；然后逐一验证五种浅拷贝方式和三种深拷贝方式，重点手写递归版的每一行判断。
 
-- **概念**：**浅拷贝**——基本类型拷值，引用类型拷**地址（指针/内存地址）**→ 新旧对象**共享同一块内存**，改一个另一个跟着变；**深拷贝**——**堆中重新分配内存**，完全隔离，互不影响
-- **浅拷贝五法（面试尽量多答）**：
-  1. **直接赋值** `stu2 = stu`——变量存的是地址，赋值即地址赋值；改 stu2.name 张三 → stu 也是张三（栈区变量 → 堆区对象，两个变量指同一堆）
-  2. **Object.assign(目标, 源1, 源2…)**：把所有可枚举属性从源分配到目标，**同名键后面的覆盖前面的**；`stu2 = Object.assign({}, stu)`——**仍是浅拷贝**（name 拷了值，stuInfo 引用类型拷了地址：改 stu2.stuInfo.number=2 两边都变）
-  3. **ES6 扩展运算符** `{...stu}`——**同样是浅拷贝**（加引用类型成员验证即穿帮）
-  4. **数组 slice() / concat()**：slice 不传参=从头截到尾、concat 不传参=拼接空数组——都能快速复制数组；**数组里有对象时同样只拷地址**（改 arr2[3].name 所有副本都变）
-  5. **jQuery $.extend**：**深浅两用**——**三参数版第一个参数是布尔：true=深拷贝、false/不传=浅拷贝**；第二参数目标对象、第三参数被拷贝对象（浅拷贝时省略第一个参数）
-- **深拷贝三法**：
-  1. **JSON.parse(JSON.stringify(stu))**——好用但**致命缺陷：函数会丢！**（JSON 是纯数据格式，不允许函数——对象里有 sayHello 方法，拷完就没了）
-  2. **jQuery `$.extend(true, {}, stu)`**——方法不丢 + 引用隔离
-  3. **原生 JS 手写递归 deepClone**（前提：递归这关过了）：
+## 你将学到
+
+- 用栈区与堆区的模型解释为什么浅拷贝会互相影响
+- 直接赋值、Object.assign、扩展运算符三种对象浅拷贝的共性与差异
+- 数组 slice 与 concat 复制数组时为什么仍然是浅拷贝
+- jQuery $.extend 如何通过第一个布尔参数切换深浅拷贝
+- JSON.parse 加 JSON.stringify 的深拷贝写法与函数丢失缺陷
+- 原生递归 deepClone 的完整分支：数组、null、RegExp、Date、普通对象
+- 如何用测试用例验证深浅拷贝是否真的隔离
+- 面试答题的完整结构与常见追问
+
+## 一、为什么深浅拷贝是高频面试题
+
+这道题看起来只是背方法，实际考的是对 JavaScript 数据类型的理解。原始类型存在栈里，拷贝就是拷贝一份值，改副本不影响原值；对象、数组、函数等引用类型变量里存的是地址，真正的内容在堆里，拷贝变量只是拷了地址，两个变量指向同一块堆内存。
+
+理解了这一点，就能推出来为什么 JSON 方式的深拷贝会丢函数，为什么扩展运算符看起来能复制对象却还是浅拷贝，为什么数组里塞了对象之后 slice 出来的副本一改就串。面试官连续追问两三层，问的其实都是同一个内存模型，而不是让你背五个 API 名字。
+
+## 二、用栈与堆的模型看懂拷贝
+
+先在纸上画出变量和对象的关系：
+
+```text
+栈区                         堆区
++--------+                 +----------------------+
+| stu    | ---地址 0x1001-->| { name: "细节",       |
++--------+                 |   age: 18 }          |
+                           +----------------------+
+
+浅拷贝 stu2 = { ...stu } 之后：
+
++--------+                 +----------------------+
+| stu    | ---地址 0x1001-->| { name: "细节",       |
++--------+                 |   stuInfo: 0x2001 }  |
+                           +----------|-----------+
+                                      |
++--------+                            v
+| stu2   | ---地址 0x2002-->  +------------------+
++--------+                   | { number: 1 }    |
+                             +------------------+
+
+两个顶层对象已经分开，但 stuInfo 指向同一块堆内存。
+```
+
+把这段图记住，后面所有现象都能解释：直接赋值时连顶层对象都没新建，两个变量写着同一个地址；扩展运算符和 Object.assign 新建了顶层对象，所以改 `stu2.name` 不影响 `stu`；但嵌套的 `stuInfo` 仍然是同一个地址，所以改 `stu2.stuInfo.number` 会连带修改原对象，这就是浅拷贝。
+
+深拷贝的目标是让每一层嵌套对象都拥有新的堆地址：
+
+```text
+深拷贝之后：
+
+stu  ---> 0x1001 { name: "细节", stuInfo: 0x2001 }
+                        |
+stu2 ---> 0x3002 { name: "细节", stuInfo: 0x5002 }
+                                          |
+                                        0x2001 { number: 1 }
+                                        0x5002 { number: 1 }
+```
+
+两个 stuInfo 落在不同的堆地址上，无论怎么改副本都不会影响原对象。
+
+## 三、浅拷贝与深拷贝的定义
+
+浅拷贝：只拷贝基本类型的值，遇到引用类型拷贝的是引用地址也就是指针，新旧对象共享同一块内存，修改新对象的引用类型属性，旧对象会跟着变化。
+
+深拷贝：在堆中重新分配内存，把原对象所有层级的所有属性都新建拷贝，新对象和原对象完全隔离，修改新对象对旧对象没有任何影响。规范一点的描述是深拷贝产生的对象图不包含任何原对象或者原对象图上的对象。
+
+判断一份拷贝是浅还是深，用一句话测试：改副本里嵌套的对象属性，看原对象是否变化。变了就是浅拷贝，没变才是深拷贝。
+
+## 四、浅拷贝方式一：直接赋值
+
+最容易被忽略的浅拷贝就是直接赋值：
+
+```js
+const stuOrigin = { name: "细节", age: 18 };
+const stuRef = stuOrigin;
+
+stuRef.name = "张三";
+console.log(stuOrigin.name);
+console.log(stuRef === stuOrigin);
+```
+
+输出是张三和 true。变量 `stuRef` 里存的是 `stuOrigin` 的地址副本，两者指向同一个堆对象，所以 `===` 为 true，任何一边的属性修改都会反映到另一边。严格来说这甚至不算「拷贝对象」，只是拷贝了地址，但面试列举浅拷贝方式时把它作为第一种很常见，因为它能最直接地说明引用类型的赋值语义。
+
+## 五、浅拷贝方式二：Object.assign
+
+`Object.assign` 的作用是把所有可枚举属性的值从一个或多个源对象分配到目标对象，并返回目标对象。基本用法与同名覆盖规则：
+
+```js
+const targetObj = { gender: "female" };
+
+const merged = Object.assign(targetObj, {
+  name: "张三",
+  age: 18,
+  gender: "male",
+});
+
+console.log(merged);
+console.log(targetObj === merged);
+```
+
+后面的对象同名属性会覆盖前面的，所以 gender 最终是 male。第一个参数是目标对象，方法和属性会被合并进去并直接修改原目标对象。实际做拷贝时为了不影响原对象，通常传一个空对象作为目标：
+
+```js
+const studentInfo = {
+  name: "细节",
+  age: 18,
+  stuInfo: { number: 1 },
+};
+
+const copiedStudent = Object.assign({}, studentInfo);
+
+copiedStudent.name = "张三";
+copiedStudent.stuInfo.number = 2;
+
+console.log(studentInfo.name);
+console.log(studentInfo.stuInfo.number);
+console.log(copiedStudent.stuInfo.number);
+```
+
+第一行输出原对象的 name 仍然是细节，说明基本类型 name 被独立拷了一份；后两行输出都是 2，说明 stuInfo 这个引用类型只拷了地址，副本和原对象共享同一个嵌套对象，这就是浅拷贝的证据。结论要记住：Object.assign 做对象合并时是浅拷贝。
+
+## 六、浅拷贝方式三：ES6 扩展运算符
+
+扩展运算符可以展开可迭代对象里的元素。数组场景下：
+
+```js
+const arrBase = [1, 2, 3];
+const arrMerged = [3, 4, 5, 6, ...arrBase];
+
+console.log(arrMerged);
+```
+
+`...arrBase` 会把 1、2、3 依次取出来放到新数组里，结果合并成 3、4、5、6、1、2、3。对象字面量里也可以展开对象：
+
+```js
+const profile = {
+  name: "细节",
+  age: 18,
+  stuInfo: { number: 1 },
+};
+
+const profileCopy = { ...profile };
+
+profileCopy.name = "张三";
+profileCopy.stuInfo.number = 2;
+
+console.log(profile.name);
+console.log(profile.stuInfo.number);
+console.log(profileCopy === profile);
+```
+
+顶层属性 name 改完原对象不变，说明顶层确实新建了一个对象；但 stuInfo.number 两边都变成 2，说明嵌套对象仍然共享地址，所以扩展运算符同样是浅拷贝。它和 Object.assign 的差别主要是语法更简洁、可读性更好，拷贝深度上没有区别。
+
+## 七、浅拷贝方式四：数组 slice 与 concat
+
+数组的 `slice` 本意是截取区间，不传参数时从开头截到结尾；`concat` 本意是拼接数组，不传参数时相当于拼接一个空数组，两者都能快速复制出一个新数组：
+
+```js
+const listA = [1, 2, 3];
+const listB = listA.slice();
+const listC = listA.concat();
+
+listB[0] = 100;
+listC[1] = 200;
+
+console.log(listA);
+console.log(listB);
+console.log(listC);
+```
+
+对基本类型元素的修改互不影响，看起来像是复制成功了。但数组里如果放的是对象：
+
+```js
+const listWithObj = [1, 2, 3, { name: "细节", age: 18 }];
+const listCopy = listWithObj.slice();
+
+listCopy[3].name = "张三";
+
+console.log(listWithObj[3].name);
+console.log(listWithObj[3].age);
+```
+
+输出两边都变成张三。原因是 slice 和 concat 只复制了数组这一层，数组元素如果是对象，复制进去的仍然是对象地址。所以这两种方法都是浅拷贝，使用前提是明确数组里没有引用类型元素，或者引用类型允许共享。
+
+## 八、浅拷贝方式五：jQuery 的 $.extend
+
+项目里如果引入了 jQuery，可以用 `$.extend` 做深浅拷贝。它接收多个参数：
+
+```text
+$.extend([deep], target, source1, source2, ...)
+第一个参数可选，布尔值：true 表示深拷贝，false 或不传表示浅拷贝
+第二个参数是目标对象
+第三个及之后的参数是被拷贝的源对象
+```
+
+浅拷贝写法省略第一个布尔参数或者传 false：
+
+```js
+const sourceStudent = {
+  name: "细节",
+  stuInfo: { number: 1 },
+};
+const targetStudent = {};
+
+$.extend(targetStudent, sourceStudent);
+targetStudent.stuInfo.number = 100;
+
+console.log(sourceStudent.stuInfo.number);
+```
+
+在浏览器里通过 script 标签引入 jQuery 后运行，输出 100，说明嵌套对象被共享，省略布尔参数的 $.extend 是浅拷贝。注意这里如果调用 `$.extend(sourceStudent)` 只传一个参数，会把属性合并到 jQuery 自身或者第一个对象上，拷贝时要显式传一个空对象作为目标更清晰。
+
+## 九、五种浅拷贝方式对比
+
+把五种方式放在一张表里：
+
+| 方式 | 示例 | 层级 | 适用场景 |
+|---|---|---|---|
+| 直接赋值 | `const b = a` | 只复制地址 | 仅需要传递引用，不产生副本 |
+| Object.assign | `Object.assign({}, a)` | 顶层新建，嵌套共享 | 合并对象默认值、拷贝扁平配置 |
+| 扩展运算符 | `{ ...a }` | 顶层新建，嵌套共享 | 写起来最短的扁平对象拷贝 |
+| 数组 slice 与 concat | `arr.slice()` `arr.concat()` | 顶层新建，元素对象共享 | 复制元素为基础类型的数组 |
+| jQuery $.extend | `$.extend({}, a)` | 省略 true 时为浅拷贝 | 老项目已有 jQuery 的合并需求 |
+
+面试回答时能主动说出这五种，并补一句「它们都只处理第一层，遇到嵌套对象要小心」，就已经比只答 Object.assign 和扩展运算符完整很多。
+
+## 十、深拷贝的定义
+
+深拷贝和浅拷贝的核心差别在内存分配：深拷贝会在堆中为副本重新分配内存，把原对象所有层级的属性全部新建拷贝，两个对象完全隔离，修改副本任何深度都不会影响原对象。
+
+实现深拷贝有三条常见路径，分别适合不同场景：JSON 序列化写法最简单但有功能缺陷，jQuery 的 $.extend 加 true 可以保留方法，原生 JS 手写递归最灵活但需要理解递归和类型判断。
+
+## 十一、深拷贝方式一：JSON.parse 与 JSON.stringify
+
+思路是先序列化成字符串，再反序列化回新对象：
+
+```js
+const studentBase = {
+  name: "细节",
+  age: 18,
+  stuInfo: { number: 1 },
+  sayHello: function () {
+    console.log("hello");
+  },
+};
+
+const studentJsonCopy = JSON.parse(JSON.stringify(studentBase));
+
+studentJsonCopy.stuInfo.number = 1000;
+
+console.log(studentBase.stuInfo.number);
+console.log(studentJsonCopy.stuInfo.number);
+```
+
+嵌套对象的修改没有互相影响，说明实现了深拷贝。但再看方法有没有保留：
+
+```text
+原对象有 sayHello 方法
+JSON 拷贝后的副本 sayHello 是 undefined
+```
+
+原因是 JSON 本身是一种纯数据格式，不允许出现函数，stringify 序列化时会直接忽略对象里的函数属性，parse 回来自然就没有了。所以 JSON 方式只适合纯数据对象，比如接口返回的配置、表单提交的普通字段，一旦对象里有方法、undefined 值、Symbol 键或者循环引用，就会出现丢失或者抛出错误。另外 RegExp 会被序列化成空对象，Date 会变成字符串，使用时必须确认对象的形态。
+
+## 十二、深拷贝方式二：jQuery 的 $.extend 传 true
+
+回到 jQuery 的三参数调用，第一个参数传 true 就切换为深拷贝：
+
+```js
+const personSource = {
+  name: "细节",
+  stuInfo: { number: 1 },
+  sayHello: function () {
+    console.log("hello");
+  },
+};
+
+const personDeep = $.extend(true, {}, personSource);
+
+personDeep.stuInfo.number = 1000;
+
+console.log(personSource.stuInfo.number);
+console.log(personDeep.sayHello !== undefined);
+```
+
+输出原对象仍然是 1，并且副本保留了 sayHello 方法。`$.extend(true, {}, source)` 的内部逻辑是递归合并，遇到源对象的嵌套对象会继续创建新的目标对象，遇到函数等普通属性直接赋值，因此方法不丢且引用隔离。需要留意的是，如果源对象里有 Date、RegExp 这类特殊内置对象，不同版本 jQuery 的处理细节可能有差异，简单数据对象比较稳。
+
+## 十三、原生手写 deepClone：完整实现
+
+不使用 JSON、也不依赖 jQuery 时，原生 JS 实现深拷贝就要老老实实写递归。完整代码如下：
 
 ```js
 function deepClone(target) {
   let result;
-  if (typeof target === 'object') {
+
+  if (typeof target === "object") {
     if (Array.isArray(target)) {
       result = [];
-      for (const i in target) {
-        result.push(deepClone(target[i]));   // ← 递归！数组里套对象直接 push 还是浅拷贝
+      for (const key in target) {
+        result.push(deepClone(target[key]));
       }
-    } else if (target === null) {            // null 的 typeof 也是 object
+    } else if (target === null) {
       result = null;
     } else if (target.constructor === RegExp) {
       result = target;
     } else if (target.constructor === Date) {
       result = target;
     } else {
-      result = {};                           // 普通对象
-      for (const i in target) {
-        result[i] = deepClone(target[i]);    // ← 递归
+      result = {};
+      for (const key in target) {
+        result[key] = deepClone(target[key]);
       }
     }
   } else {
-    result = target;                         // number/boolean/string 等直接赋值
+    result = target;
   }
+
   return result;
 }
 ```
 
-- **手写步骤总结**：**先判是否对象 → 数组单独判（Array.isArray）→ null 单独判（typeof null 也是 'object'）→ 正则/Date 直接赋值 → else 遍历对象属性逐个递归 deepClone**
-- **验证**：deepClone 后改 stu2.stuInfo.number=1000 → stu 不变；数组 arr2[3].name=张三 → arr 不变；**这个函数可以直接放进自己的工具库**
-- **面试答法**：先答概念区别，再列浅拷贝五法、深拷贝三法
+逐段拆解这个函数：
 
-## 正文
+第一层判断 `typeof target === "object"`。如果是原始类型，比如 number、string、boolean、undefined、symbol、function 里的非 object 情况，直接进入 else，把 target 原样赋给 result 返回。注意函数 typeof 是 function，不属于 object 分支，也会直接赋值返回，这意味着对象里的方法会被保留为同一个函数引用，一般满足需求。
 
-### 一、概念
+进入 object 分支后，先判断数组。`Array.isArray(target)` 是可靠判断数组的方法，不能只靠 typeof，因为数组的 typeof 也是 object。数组分支新建空数组，用 for in 遍历下标，每一项都递归调用 deepClone 再 push 进去。这里必须递归，如果写成 `result.push(target[key])`，数组里嵌套的对象还是会共享地址。
 
-**浅拷贝**：只拷贝基本类型的值；遇到引用类型，拷贝的是**引用地址（指针）**——**新旧对象共享同一块内存**，改新对象的属性旧对象也变。
+接着单独判断 `target === null`。因为 typeof null 的结果是 object，如果不先处理，进入 else 分支去读取 `target.constructor` 时会抛出类型错误。null 的拷贝结果就是 null 本身。
 
-**深拷贝**：**在堆中为副本重新分配内存**，把原对象的所有属性（含嵌套）全部新建拷贝——**两个对象完全隔离**，互不影响。
+然后判断 `target.constructor === RegExp` 和 Date。正则和日期在这里直接赋值返回，也就是共享同一个引用。课程里这样写是为了简化，如果要求完全隔离，可以改成新建实例，比如正则用 `new RegExp(target.source, target.flags)`，日期用 `new Date(target.getTime())`。
 
-### 二、浅拷贝的五种方式
+最后进入普通对象分支，新建空对象，用 for in 遍历所有可枚举属性，每个属性递归 deepClone 后挂到结果对象上，返回结果。for in 会沿原型链遍历，如果不想拷贝原型属性可以加上 `Object.prototype.hasOwnProperty.call(target, key)` 判断。
 
-**① 直接赋值**——变量背后存的是地址：
+## 十四、验证手写 deepClone
 
-```js
-const stu = { name: '细节' };
-const stu2 = stu;             // 地址赋值
-stu2.name = '张三';
-console.log(stu.name);        // 张三 —— 一起变了
-```
-
-**② Object.assign**——把所有可枚举属性从多个源对象分配到目标对象，**同名键后者覆盖前者**：
+先测对象：
 
 ```js
-const stu2 = Object.assign({}, stu);        // 拷贝了一份
-stu2.stuInfo.number = 2;                    // 但引用类型拷的是地址
-// stu.stuInfo.number 也变成 2 —— 浅拷贝！
+const stuSource = {
+  name: "细节",
+  stuInfo: { number: 1 },
+};
+
+const stuCloned = deepClone(stuSource);
+stuCloned.stuInfo.number = 1000;
+
+console.log(stuSource.stuInfo.number);
+console.log(stuCloned.stuInfo.number);
+console.log(stuCloned === stuSource);
 ```
 
-**③ ES6 扩展运算符**——`{...stu}` 展开可迭代成员；**加个 stuInfo 引用类型成员再改，同样两边一起变——也是浅拷贝**。
-
-**④ 数组的 slice() 与 concat()**——slice 不传参从头截到尾、concat 不传参等于拼了个空数组，都能快速复制数组；**数组里存对象时同样只拷地址**（改 arr2[3].name，所有副本的第三项都变）。
-
-**⑤ jQuery $.extend**——**深浅两用的存在**：
+输出原对象为 1，副本为 1000，两者不相等，嵌套对象完全隔离。再测数组里嵌对象：
 
 ```js
-$.extend(true, {}, stu)   // 三参数：true=深拷贝
-$.extend({}, stu)         // 不传 true = 浅拷贝
+const arrSource = [1, 2, 3, { name: "细节", age: 18 }];
+const arrCloned = deepClone(arrSource);
+
+arrCloned[3].name = "张三";
+arrCloned[3].age = 28;
+
+console.log(arrSource[3].name);
+console.log(arrCloned[3].name);
 ```
 
-面试时**能多答一点就多答一点**。
+原数组里的对象仍然是细节和 18，副本变成张三和 28。把这两个测试保留下来，以后改 deepClone 时先跑一遍，能快速发现回归问题。这个函数本身可以直接收进自己的工具库。
 
-### 三、深拷贝的三种方式
+## 十五、手写递归的边界与增强方向
 
-**① JSON.parse(JSON.stringify(stu))**——序列化再反序列化，引用完全隔离。**但缺陷致命：函数会丢**——JSON 是纯数据格式不允许函数，对象里的 sayHello 方法拷完就消失了。
+课程里的 deepClone 能覆盖普通对象、数组、null、正则、日期这几类考试常见情况，但现代前端业务还会遇到更复杂的对象图，了解边界有助于面试追问时展开：
 
-**② jQuery $.extend(true, {}, stu)**——方法保留、引用隔离，一步到位。
+第一，循环引用。如果对象自己引用自己，比如 `const a = {}; a.self = a;`，上面代码会无限递归导致栈溢出。解决方法是使用 WeakMap 记录已经拷贝过的对象，遇到重复引用直接返回缓存。下面是一个增强版本：
 
-**③ 原生 JS 手写递归**（完整代码见上方要点）。**核心就两层判断**：
+```js
+function deepCloneWithCache(target, cache = new WeakMap()) {
+  if (typeof target !== "object" || target === null) {
+    return target;
+  }
 
-- **数组用 Array.isArray 单独判**（数组的 typeof 也是 object），逐项 `push(deepClone(item))`——**必须递归，直接 push 套在里面的对象还是浅拷贝**
-- **null 单独判**（`typeof null === 'object'`），正则和 Date（constructor 判断）直接赋值
-- 普通对象遍历属性逐个 `deepClone` 递归；基本类型直接赋值
+  if (cache.has(target)) {
+    return cache.get(target);
+  }
 
-验证：`deepClone` 之后改副本的 stuInfo.number=1000、改 arr2[3].name=张三——**原对象纹丝不动**。这个函数可以直接收进自己的工具库。
+  if (target instanceof Date) {
+    return new Date(target.getTime());
+  }
 
-**面试总结**：概念区别一句话 + 浅拷贝五种 + 深拷贝三种（记得提 JSON 方式丢函数的缺陷）——这道题就闭环了。
+  if (target instanceof RegExp) {
+    return new RegExp(target.source, target.flags);
+  }
 
-## 实录原文
+  if (target instanceof Map) {
+    const mapCopy = new Map();
+    cache.set(target, mapCopy);
+    target.forEach((value, key) => {
+      mapCopy.set(deepCloneWithCache(key, cache), deepCloneWithCache(value, cache));
+    });
+    return mapCopy;
+  }
 
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
+  if (target instanceof Set) {
+    const setCopy = new Set();
+    cache.set(target, setCopy);
+    target.forEach((value) => {
+      setCopy.add(deepCloneWithCache(value, cache));
+    });
+    return setCopy;
+  }
 
-，本篇的话，下面分析这个深浅拷贝。 这里的话有一道题：深拷贝和浅拷贝它们的区别是什么？
-然后如何实现？
-也就是说，深拷贝有哪些方式？ 浅拷贝有哪些方式那首先的话，在介绍就是深拷贝和浅拷贝各自有哪些方式之前，先把这个深浅拷贝的这个概念。 把它明确一下，好，什么叫做浅拷贝？ 浅拷贝顾名思义就是它拷贝的是什么？
-拷贝的是值，就是这边看一下，只是拷贝了基本类型的这个数据，就比如说如果你是基本数据，这个基本类型的数据，我拷贝数据，那你如果是引用类型，引用类型我拷贝的是什么？ 我拷贝的就是你的地址，就这个引用地址，其实专业一点叫做什么？ 叫做指针，就我拷贝它的。 内存地址，也就是说，你无论是新对象还是旧对象，它们其实是什么？
-其实是共享同一块儿内存的。 那既然共享同一块内存，那我比如说我修改新对象的某一个属性，那旧的对象是不是也会跟着修改？ ？ 因为他们指向同一个地址，这就是所谓的浅拷贝。
-那什么叫做深拷贝？ 深拷贝就是指的是，你看。 在堆中会重新分配内存，看到没有？ ，我会重新分配内存，也就是说新对象和旧对象他们是完全什么？
-完全隔离开的，完全隔离开的！ 也就是说不会共享同一个这个地址。 那既然不会共享同一个地址的话，那你修改新对象，它对这个旧的对象是没有任何的影响。 看到没有？
-这里，这边看一下，把原对象所有属性都进行新建拷贝，以保证深拷贝的对象的引用。 ，引用图不包含任何原有对象或对象图上的任何对象，也就是说两个是完全隔离开的，？ ，这就是关于这个深拷贝和浅拷贝的这个概念完了之后，接下来就来看一下关于这个浅拷贝有哪些方法。 那首先第一个，第一个的话是最常见的，就是什么？
-就是直接复制，直接复制。 比如说这边，来举个例子。 比如这边 y 一个 s t u 等于一个这边的话 name，好，那接下来这边 y 一个 s t u 二等于一个 s t u，那这里的话它就是把什么？ 把这个 s t u 这个对象，因为这个变量背后其实存储的是一个地址，它就把这个地址赋值给这个 s t u 二，那这两个对象哈其实指向的是同一个内存空间。
-然后接下来你这边你修改这个 s t u 二点
-name 等于个这个张三，那接下来的话，两个就都改了。 这个需要我画个图，好，还是画个图吧。 可能有的搞不清楚这个，就是的内存地址的话，比如说这边它分为栈和堆？ 有这个栈区，这个的话是栈。
-稍微等一下，我这样子写字稍微有点慢，这个叫做栈那这样还有个什么？ 是不是还有一个堆？ 还有一个对应好，比如说这边 ST U，比如说这边 ST U？ 它这里存储的是什么？
-存储的是这边的一个地址。 比如说这边有个这个 name，这个 name ，这个画图简直 name 对应的是什么？ 对应的，对应的是不是那个细节？ 我就简写了。
-x j 对应了这个，那它是不是会有一个这个内存地址？
-然后它的话就指向这个地址，看到没有？
-然后你这边赋值的话，相当于就是什么？
-这边赋值把 s t u s t u 它有一个地址，然后这样把这个地址赋给了这个 s t u 二，把这个地址赋给了 s t u 二，所以说 s t u 二干嘛？ 也指向这个地址？ 所以说你这边的话，你比如说。 你打印，比如这边 log log 这个 s t u 点 name，你会发现这个 s t u 也就变成张三了。
-改明明改的是什么？ 是 s t u 二？ ，这边刷新一下，说他也变成张三了？ ，把这个，这是首先第一种方式，前拷贝的第一种方式，直接复制然后接下来的话，这边下面分析第二种。
-第二种的话是通过这个 object 这个 object 点 assign 方法。 这个方法的话就是什么？
-## 首先来看一下这个方法是干什么的
-该方法用于将所有可枚举属性的值从一个或多个源对象分配到目标对象。 这个什么意思？ 也就是说，你看我这边，我这边 object 点 assign 这边的话就是这个是我的目标对象，stu。
-然后接下来的话，它这边的话
-这后面是不是也是对象？ 这个是第二个对象，这个是第三个对象。 那既然这些对象它们的这个属性值就会被分配到它上面？ 比如说这边，来举个例子嘛我把这个注释了。
-这里是第一个，这个是浅拷贝，浅拷贝。 ，浅拷贝的第一个，浅拷贝的第一个就是直接复制然后接着这边第二个，第二个的话是使用 object 点 assign 方法先来看一下这个方法的这个基本使用，方法的基本使用怎么用？ 这边的话，我这边 object。 点 assign，点 assign，好接收。
-首先第一个参数是你的目标对象，比如我这个目标对象上面就一个属性，性别然后接下来这边我再接收一些其他的对象，比如说我这边的话 age，十八然后接下来这边的话有 gender，然后 male，看到没有？
-那回头，它就会把后面这些对象它的属性值合并到你的。 目标对象上面，比如这边接收一下，var一个这个obj等于好，然后接下来这边log一下obj，好，这边来看一下，刷新，看到没有？ 是不是合并进去了？ 合并进去了。
-那如果比如说遇到同名的这个键值对，下面分析，比如我这边的话，我已经有一个edge了，edge的话，然后比如说是一个二十，那它是做一个什么样的处理？ ，这边刷新。 你会发现，它是后面对象的值会把前面的给覆盖掉？ 比如说这边的话，这个 age 这边，这边的话其实也已经有一个 gender 的，gender 的话，比如说是一个比如 female，female ，但是你后面的话，你合并的这个对象是不是有这个 male？
-它就会把它给覆盖掉，所以这边是不是还是 male？ OK，好，这是它的基本使用这个方法的话，可以干嘛？ 可以实现一个对象的拷贝？ 怎么拷贝？
-那很简单，来到的这个代码里面，好，使用这个方法，这个方法实现对象的拷贝怎么拷贝？ ，比如说我这边有个对象stu等于一个。 name，age，十八？ 好了，那接下来要对它进行拷贝，怎么拷贝？
-那很简单，我这边的话就直接 var 一个 stu2 等于一个 object 点 assign然后接下来这边放一个新对象，这个是不是个新对象然后接下来的话这边 stu 看到没有？ ，那接下来这边，打印一下 stu，stu2。 这边的话，刷新，是不是出来了？ 是不是拷贝了一份？
-但是你要注意，这种拷贝形式虽然能够拷贝，但是，它拷贝的是一个什么？ 它这边的话其实是一个浅拷贝，它是个浅拷贝。 好看这个例子，看这个例子，比如说这边，把这儿注释掉。 ，这边第三个，我先把这个放在这儿，格式化一下就是使用这个 object assign 方法，是一个浅拷贝，它是个浅拷贝，它会对这个值，比如这边是不是有个 name 值？
-name 值，它会对这个值啊进行一个拷贝，对这个进行一个拷贝。 但是如果遇到你的值里面又是一个引用类型的话，它拷贝的也是什么？ 也是这个地址这边来证明一下，这边的话，挖一个。 ，就还是这句话？
-还是这句话stu二好，然后接下来这边 log 一下，log 一下 stu，stu二。
-## 首先 log 一下，好，刷新，两个是不是出来了？
-两个出来了之后，然后接下来的话，你去改值，改值的话它没有影响。 比如说我这边的话，我对这个 stu二，stu二点 name。 我让它等于个什么？ 等于个张三然后接下来这边一刷新，这个第一个它是细节，第二个的话是张三，这个没影响。
-为什么？ 因为你这边的话，它是对这个值进行一个拷贝，但是这里你注意，这里的话它是对这个 ST U Infer 这个对象的地址进行拷贝。 所以说你比如说我这边，比如说我这边 ST U 二点 ST U Infer，然后点这个 number。 我给它改成什么？
-改成二，那你就会发现两个就都变了。 比如说这边展开，看到没有？ 是不是这个也变成二了？ 说它其实是一个什么？
-它其实是一个浅拷贝，这点的话一定要注意，一定要注意。 object 点 assign 它是一个浅拷贝，与这个 object 点 assign 类似的还有一个是什么？ 还有一个是这个 ES6 的扩展运算符。 ，这个的话，还是先看一下它如何来使用的。
-来到的这个代码里面，这是第三个，把这个注释掉。 第三个，好，ES6 的扩展运算符。 这扩展运算符怎么用？ 扩展运算符是这个ES6提供的一个新的这种语法，它就是可以把你就是可迭代的这个元素。
-全部给你展开！ 比如说，这边举个例子，挖一个这个 a r r 等于一个等于一个一、二、三，这是不是有个数组啊那这样这边再挖一个 a r r 二，等于个什么？ 比如三五三四五六然后接下来这边点点 a r r，看到没有？ 点点 a r r，它就会干嘛？
-它就会去把这里面的每一项取出来，把一取出来，把二取出来，把三取出来那接下来回头你这边你 log 一下 ar2，你就会发现它这边的话 ar2 就是什么？ 是不三四五六一二三？ 看到没有？ 啊，这是这个 ES6 的扩展运算符。
-那使用这个扩展运算符的话，也可以实现什么？ 也可以实现对象的拷贝。 比如举个例子。 举个例子，好，使用扩展运算符也可以实现对象的拷贝来举个例子，比如说哇一个还是stu，等于一个，有没有写好的？
-就它吧，懒得敲了 好，这边的话有这么一个对象然后现在我要进行一个拷贝，stu二等于它等于一个新对象。
-然后接下来这边点点stu，看到没有？
-这边它就会做什么事情？ 它这边就会把这个stu里面每一项取出来放到我的这个新对象里面。 那回头这边打印一下stu二，stu二，好，然后接下来这边刷新。 出来没有？
-是不是出来了然后接下来的话，这边稍微变一下。 这边首先打印两个，stu和stu二。 但是，我这边stu二点这个name，我把它变这个变一下，变成张三然后接下来这边下面分析，刷新。 ，你看这边的话，拷贝成功了，然后加这边改这个名字，是不是感觉上没有影响？
-但是这里的话，我要告诉你，它其实也是一个浅拷贝。 但是，但是使用这个扩展运算符，实际上也是什么？ 也是浅拷贝。 那我怎么证明？
-是不是和上面的方式是一样的？ 我把这个复制一份，复制一份我怎么来证明？ 是不是和上面一样？ 我加一个什么？
-是不是加一个这种对象类型？ number是一个一，就加一个就可以了然后接下来的话，我这边 stu二点stu infer点这个number等于个二然后回头这边下面分析，刷新，看到没有？ 是不是跟着一起变了？ 跟着一起变了，说明它在展开的时候也是对什么？
-它在展开的时候是不是也是对这个的值？ 这个的值，然后加这个，这个对应的值是一个地址，就直接把地址是不是拷贝了一份？ 所以说这个扩展运算符它也是什么？ 也是一个浅拷贝，一定要注意然后接下来下面下一个下一个的话就是关于这个数组，数组的这个 slice 和 concat 这两个方法应该是学过的？
-一个是 slice，slice 是截取。
-然后 concatenate concatenate 是拼接
-那这两个方法的话，都可以干嘛？ 都可以，就是我用来复，就是快速的拷贝一个数组。 我使用这个 concatenate 可以快速的拷贝一个数组，使用 slice 也可以快速的拷贝一个数组来来试一试。 比如说这边，这是第几个？
-第四个，第四个。 使用这个数组的这个 slice 和 concat 方法来快速的复制一份数组，但前提是你要知道这两个方法。 如果你不知道这两个方法的话，我建议你把视频暂停一下，你去那个 MDN 查一下这两个方法是怎么用的。 你首先要知道，好，这边 y 个 arr 等于一个一二三，OK那使用 slice，slice 怎么复制？
-很简单，我这边的话，arr 等于一个 arr 点 slice，就直接我不给它传参，不给它传参，它是不是就是从前第一个截取到最后一个那这样这边可以 log 一下 log arr 以及 arr，好，然后这样这边刷新。 ，是不是两个数组？ 两个数组，然后既然我对其中一个进行一个修改，比如 a r r 二，然后零等于个一百，好，然后接下来这边刷新，这边可以看到是不是变成一百了？ 变成一百了然后既然这边再使用那个，再使用这个 concat a r r 三等于个 a r r 那 concat 的话也是直接调这个 concat，它本意是拼接这个数组。
-但是我不给他传任何的数组，那他拿到的是不是就是只是这个原来的这个数组？ 没有任何的数组和它拼接，那他就是重新复制一份儿，给这个 ARR 三。 那这边打印一下 ARR 三，好，刷新，是不是出来了？ 出来了。
-然后接下来这边的话，把这个 ARR 三的这个第零项修改成一千，好，然后接着这边刷新
-是不是看上去没问题？ 我不仅对你的这个数组进行复制，观察上去也没有影响。 但是，它也是一个浅复制。 这边写一下。
-但是这两个方法也是就是浅拷贝，那怎么证明？ 是不是仍然加一个那个引用类型，是不是就知道了？ 把这个复制一份儿，把这个复制一份儿，然后把它注释掉然后接下来这边做一件什么事情？ 这边的话，给它加一个引用类型，比如说加个什么？
-加一个对象，加一个对象。
-然后加 name ，细节
-OK，好，然后加这边 ARR，然后这里的话是零一二三。 那接下来这边给这个三三，然后点 name。 复值复成张三，复成张三然后加这边刷新，好展开看一下，你会发现是所有的都变成张三了，看到没有然后比如说我这边的话，然后这里点 name ，比如再来一个，再来个属性，比如 age 十八然后接下来这边的话也是。 第三个元素点 age，改成这个二十八然后接下来的话，这边刷新，你看是不是所有的数组是不是都变成了二十八？
-说明什么？ 说明它这边在拷贝数组的时候，也是如果你这个是一个引用类型，也就是说是一个对象，它也是拷贝的是什么？ 是不是拷贝的是这个对象的什么？ 是不是地址？
-拷贝的是这个对象的地址，所以说这边的话，说明他们也是什么？ 是不是也是浅拷贝？ OK，这是第四个啊第五个，第五个，第五个是什么？ 第五个就是这个 jQuery，jQuery 中有一个叫做这个 donor 点 extend。
-extend 的方法可以实现深浅拷贝。
-## 注意，它既可以就是浅拷贝，也可以深拷贝，所以它可以实现深浅拷贝
-那比如说这边，举个例子，首先引入这个 jQuery ，找个 jQuery，这边的话 boot CDN，来到这边，找到 jQuery，然后。 引入一个，来到这边最上面，把 jQuery 引入之后，然后接下来这边，还是写个对象，就找一个那个，找一个这种，既有简单类型，有复杂类型的，就里面既有简单值也有引用值的然后这边，然后我用这个 jQuery 来进行一个这个拷贝，那这里的话就是直接调什么？ dollar。 到那儿点这个 extend，调这个方法调这个方法，然后首先传入就是传入一个，比如空对象。
-然后接下来传入什么？
-传入你要拷贝的这个对象。 要拷贝的对象是不是就是 stu？ 我这边的话最好这个样子，挖一个这个 clone clone obj 等于一个空对象。
-然后一会儿好打印这个
-这样子好，然后接下来这边 log 一下，log 一下 obj 以及这个 chrome obj这边刷新。 obj is not defined。 ，这边是 stu 这边刷新，是不是出来了？ 拷贝成功没有？
-成功了？ 成功了成功了的话，它这边的话其实。 还接收什么？ 还接收就是第三个参数，就是你这边的话可以给他传这个第三个参数。
-第三个参数，如果你传的是这个true，它就是什么？ 第一个参数，sorry，第一个参数。 就这边的话，第一个参数它是接收三个参数，该方法接收三个参数，三个参数。
-然后第一个，第一个就是呃是一个布尔值
-布尔值，然后 true 代表深拷贝，然后 false 代表浅拷贝。 浅拷贝，好，然后如果不传，不传，默认就是浅拷贝。
-然后接下来第二个，第二个就是什么？
-目标对象，就是你要拷贝？ 你要拷贝到哪个对象上面？ 称之为目标对象那接下来第三个，第三个就是被拷贝的。 被拷贝的对象，那这边被拷贝的是不是就是这个 stu ？
-所以，这边，第一个参数其实是省略了的，看到没有？ 其实是省略的怎么证明它是前拷贝？ 那简单的很，那就是按照刚才的，是不是直接 clone obj 点 stu info 点这个 number 给设置成个一百？
-然后接，拿到前面来，前面来设置，设置完了之后再打印
-如果两个一样，说明是不是就是浅拷贝？ 是不是一百？ 说明就是什么？ 是浅拷贝啊这里的话就是总结的，所有的这个浅拷贝的这个方法大致就这么多，一二三四五，一共五个。
-你在面试的时候能把这个，尽量就是能多答一点就多答一点啊这是浅拷贝那接下来下面分析这个深拷贝。
-接下来来看深拷贝
-那深拷贝的话，刚才已经说了，什么叫做深拷贝？ 深拷贝的话，是不是它会重新创建一个内存地址？ 就是新拷贝的对象不会去影响这个旧的对象。 下面分析有哪些方式？
-这边总结起来大致有这些方式。
-首先就是使用这个 JSON 点 parse JSON 点这个 stringify，使用这种方式啊
-这种方式这边下面分析。 比如说，拿个这个，就它？ ，这边第一种，第一种的话是这个 Json 点 Parse，然后 Json 点 String，然后 I F Y 这种方式首先你还是要知道这两个方法是干嘛的。 可视化一下。
-首先你还是需要知道这两个方法是干嘛的。 这个 JSON 点 string 是不是把一个对象转成字符串？ 转成字符串之后，然后接下来的话，我这边又把它干嘛？ 是转回来，看到没有那接下来这边来踹一踹，这边 y 一个这个，比如说 stu 二等于一个 JSON 点 parse，好，然后接下来这边 JSON 点 string i f y，然后把什么传进去？
-是把 stu 传进去那接下来这边 log 一下，看好不好使？ stu stu 二，搞替换一下然后接着这边刷新，是不是？ 拷贝成功了，拷贝成功了。
-然后接下来的话，这边，这边干嘛？
-来改一下 s t u 点 s t u infer 点 number 等于一个一百，一千嘛都可以改一下，好，刷新这边，这边是变成一千了，但是这边是没有任何变化？ 没有任何变化，那说明。 这两个就是 ST U Infer 这两个，它是不是这个同一个地址？ 说很明显不是？
-那你这边的话就实现了一个什么？ 实现了一个深拷贝。 这种方式看上去是不是很好用，也很简单？ 但是，这种方式有缺陷。
-但是这种方式有缺陷，什么缺陷？ 就这个 JSON 点 parse。 本来就本意上，本意上是用来处理什么？ JSON 数据的。
-那它本来是用来处理 JSON 数据的。 JSON 数据是不允许有这个函数的？ 因为 JSON 它是一段这个数据，它是一段数据，数据呢它是不允许有这个函数的。 那比如说我这边稍微改一下。
-我把这复制一下，我把这注释掉这边我稍微改一下，比如说我这边有一个方法，比如说叫做 say hello这边的话 log 一下，log 表 hello，OK那接下来这边来刷新一下，刷新，你会发现什么？ 你新拷贝的对象什么丢了？ 是不是这个 say hello 这个方法丢了？ 你看这个是旧的对象，旧的对象这边有这个 say hello 这个方法。
-但是你通过这个 JSON parse 这种方式去拷贝的话，你的这个方法是不是全部丢完了？ 就没了！ 所以这个的话是这种方式的这个缺陷这个一定要知道，这个一定要知道然后接下来的话，第二种方式，我这儿笔记也写的有第二种。 第二种就是使用这个 jQuery，使用 jQuery 。
-这边来试一下 jQuery，刚才是不是已经说过了？ ，那现在这边下面分析。 这边第二种，使用这个 jQuery 中的这个 donor extend 来拷贝，那就是刚才是不是没有传那个第一个参数？ 你把第一个参数传一下就可以了。
-我把刚才那个代码拿过来，就这个？ 就这个代码，好，把它拿过来，拿过来放到这里，把注释打开。 注释打开，还是加个方法吧。 ，把这个放到这儿，然后还是加个方法，加个这个方法，然后放到这里，放到这里格式化一下，格式化一下之后，然后接下来这边的话传入第一个参数，第一个参数是 q，代表我是要深拷贝啊然后像这边刷新一下。
-首先方法是不是没丢？ 这个这一点很好然后接下来这边这个是一，这个是一百，看到没有？ 是不是实现了一个深拷贝？ ，这里就实现了一个深拷贝。
-所以说，如果你是用这个 jQuery 的话，那你就可以使用这个 dollar 点 extend，这个方法可以快速的实现深浅拷贝。 但这个时候，有的会说，就是我，比如说我是用的原生 JS，我原生 JS 我这边我不会用到 jQuery，那我这边要深拷贝怎么办？ 你刚才说的那个 JSON Pointers，它又有缺陷？ 方法它拷贝不到，那怎么办？
-那如果是原生 JS，那你就只有老老实实写递归了。 ，这边第三个，第三个，如果是使用原生 JS，不用这个 jQuery，那么要实现这个。 对象的深拷贝就只有老老实实的写这个递归，就只有老老实实写递归了。 那前提是就是你要把这个把这个知识点递归，你要就是这一关要过了？
-你这会儿你告诉我，我都不知道什么叫递归，那你先去把递归搞懂，搞懂了，然后接下来再接着来看啊那我这边让此处写一下这边，假设有这么一个函数，就它，就它。 Ctrl C，然后拿过来然后接下来的话，这边要拷贝，要拷贝的话，然后这里的话，就是它会返回一个，比如说y一个，stu二等于，比如说写一个叫做。 deep clone，然后要传入什么？ 传入你要拷贝的对象。
-那回头这个函数它就会给我返回一个什么？ 返回一个拷贝的这个对象，那接下来就要开始书写什么？ 是不是书写这个的实现？ 那接下来这边来写。
-那这里的话，首先 function deep clone，接收一个什么？ 是不是接收一个这个参数？ target， target，好，把它删一下这里，好，target， target就是什么？ target就是要克隆的，要克隆的对象。
-OK，好，然后接下来的话，我这边首先。 我先画一个 result，啊 result，这个的话是什么？ 这个的话是最终克隆的对象，克隆的新的对象。 那也就是说，最终的话要干嘛？
-最终是不是要把这个对象返回的？ 你要返回给外部。 这边，return result，OK那接下来这边就要做，就是一步的判断了。 If type of this target, because target is to clone, right?
-If it is equal to a this object, if it is equal to object, then we here is not to do some processing, right? If not, else else else means that you here is not this object, then it is ordinary, such as number or boolean, right? Ah, enter. 进入此分支，说明当前的这个 target 是是什么？ 是诸如有 number ，然后 boolean？
-然后还有啥？
-还有这个比如说 string 之类的这个类型。 OK，那这些的话是简单数据类型。 那简单数据类型的话，这边干？ 是不是直接 result 等于一个这个 target，也就是说把这个 target 复制给这个 result，是不是就完事儿了那接下来如果进 if 进 if 的话，这边就要需要各种判断了。
-如果进入到 if，那么就需要啊各种判断啊需要各种判断。 那首先我这边 if。 我判断什么？ 判断它是否是数组。
-这边 array，它有一个方法叫做 is array，然后这样把这个 target 传进去。 传进去的话，然后这样，如果进入 if，那说明你这边的话，现在的这个值是一个什么？ 是不是个数组？ 是个数组，那接下来的话，我这边这个 result，我声明成一个什么？
-是不是新的数组？ 新的数组，然后接下来去遍历你的这个 target。 y一个i，然后in这个 target 去遍历它的每一项，然后接下来把每一项推入到哪里去？ 是不是推入到我的这个 result 里面？
-推入到这个 result 里面然后这里的话，你注意，这里有个处理。 这里的话是直接写这个 target i 吗？ 直接写 target i 吗？ ，你考虑一个场景，那假设比如说我要克隆的对象是这个样子的？
-就我这个是个数组？ 本身是个数组，然后里面是一个的对象，你怎么搞？ 那对象的话，你这样子直接推入进去，那是不是它还是浅拷贝？ 它还是浅拷贝，拷贝的是一个地址。
-说接下来这边就需要递归调用，再来什么？ 调用这个 deep clone，然后把这个传进去，把数组的每一项传进去。 所以这边的话就形成了一个递归，看到没有？ 所以你前提是你的递归一定这里这个逻辑，你要搞得清楚啊然后这个是判断，如果是数组，然后 l is if l is if l is if什么？
-你的这个 target 如果是全等于这个空，因为空的话，它 type of 是不是也是那个也是那个 object那这个的话很简单，这个就直接 result 等于个。 这个空好，然后接下来这边 else if 你的这个 target 点这个 constructor constructor 就它的构造器，如果是一个什么？ 如果是一个这个 reg exp，如果是一个这个正则，那正则的话这边也是什么？ 也是直接赋值等于一个 target ，包括什么？
-包括这是那个 date。 或者等于一个 date，等于 date，那它就是干嘛？ 它就是直接赋值。
-然后否则进 else，进 else，好，否则的话说明什么？
-是说明是个对象进入此分支，说明是一个对象。 那是一个对象，我就需要干嘛？ 我是不是这个 result，我就需要让它是一个什么？ 是不是个对象？
-是个对象之后，然后接下来的话去遍历每一项，其实就和这儿的逻辑是一样的了。 ，去遍历你的这个 target，就是每个属性然后接下来这边什么？ ，这边就不是 push 了，因为只有数组才有 push。 那这边，就是这个 result，这个 i。
-然后等于一个这个 deep clone，然后 target，看到没有？
-就是通过这种递归的形式啊来进行一个这个深拷贝，这个就写完了。 你下来的话，你自己把这看一下，其实就分为这么几步：首先判断它是否是数组，你要单独判断？
-然后判断它是否是这个 now，因为 now 也是 object ，是不是这个正则或者这个 date？
-然后接下来这边，这边的话是，那进入 else，说明是一个这个对象。 那对象的话，我就要去遍历它的每一个这个属性？ 把它的这个可迭代的属性拿出来，拿出来之后挨着 deep clone？ ，好，这边来测试一下。
-这边遍历了，遍啊不是，这边这个克隆了，克隆了之后，然后接下来这边来试一下。 克隆之后。
-然后 stu2 点 stu info 点这个 number 等于一个，比如说一千然后加这边 log 一下 stu stu2然后加这边刷新
-首先克隆是不是已经成功了？
-然后加这边这个是一，这个是一千，看到没有？
-是不是就搞定了？ ，这里就搞定了。 ，你这边？ 你那个数组也可以测试，比如说再来一个测试，比如说拿到那个数组，前面讲前拷贝的时候，这里，这里这个数组，好，复制一份儿，好，拿到这边下面，好，然后接下来这个 a r 二 a r 二是不是就是应该是等于一个这个 deep。
-clone，然后 a r r然后像这边 log 一下，log 这个 a r r 以及 a r r这边的话刷新，是不是？
-首先这个克隆是成功的，成功之后，然后像这边修改一个，比如说 a r r 二，a r r 二，然后第几个？
-第零一二三？ 第三个点 name 等于一个张三。 格式化一下，好，然后接下来这边的话，刷新、张三，是不是OK了？ OK了！
-你回头的话，你也可以直接把这个把这个函数，就是放到你的这个函数库里面，这里的话就是介绍一下这个关于深浅拷贝然后最后的话，那个面试题。 生前拷贝的区别如何实现？ 那这个是不是就很简单了？ 你回答一下什么是前拷贝，什么是生拷贝，然后把这个前拷贝常见的方法有哪些，生拷贝常见的方法有哪些？
-把它总结出来就可以了啊本篇就先到这里吧。 下来把这个知识点再看一看啊再见。
+  const result = Array.isArray(target) ? [] : {};
+  cache.set(target, result);
 
-## 配套源码
+  for (const key in target) {
+    if (Object.prototype.hasOwnProperty.call(target, key)) {
+      result[key] = deepCloneWithCache(target[key], cache);
+    }
+  }
 
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/22. 深浅拷贝/深浅拷贝.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-
-<body>
-    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script>
-        //  浅拷贝
-        // 1. 直接赋值
-        //    var stu = {
-        //        name : "xiejie"
-        //    }
-        //    var stu2 = stu;
-        //    stu2.name = "zhangsan";
-        //    console.log(stu.name);
-
-        // 2. Object.assign 方法
-        // Object.assign 方法的基本使用
-        // var obj = Object.assign({name:"xiejie", age : 20},{age : 18, gender : "female"},{gender: "male"})
-        // console.log(obj);
-
-        // 使用 Object.assign 方法实现对象的拷贝
-        // var stu = {
-        //     name : "xiejie",
-        //     age : 18
-        // }
-        // var stu2 = Object.assign({}, stu);
-        // console.log(stu2);
-
-        // 使用 Object.assign 方法是一个浅拷贝
-        // const stu = {
-        //     name: 'xiejie',
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1,
-        //         score: 100
-        //     }
-        // }
-        // var stu2 = Object.assign({}, stu);
-        // stu2.name = "zhangsan";
-        // stu2.stuInfo.No = 2;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 3. ES6 的扩展运算符
-        // var arr = [1, 2, 3];
-        // var arr2 = [3, 4, 5 ,6, ...arr];
-        // console.log(arr2);
-
-        // 使用扩展运算符也可以实现对象的拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18
-        // }
-        // var stu2 = { ...stu };
-        // stu2.name = "zhangsan";
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 但是使用扩展运算符实际上也是浅拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo : {
-        //         No : 1
-        //     }
-        // }
-        // var stu2 = { ...stu };
-        // stu2.name = "zhangsan";
-        // stu2.stuInfo.No = 2;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 4. 使用数组的 slice 和 concat 方法来快速的复制一份数组
-        // var arr = [1,2,3];
-        // var arr2 = arr.slice();
-        // var arr3 = arr.concat();
-        // arr2[0] = 100;
-        // arr3[0] = 1000;
-        // console.log(arr);
-        // console.log(arr2);
-        // console.log(arr3);
-
-        // 但是这两个方法也是浅拷贝
-        // var arr = [1,2,3,{name : "xiejie",age : 18}];
-        // var arr2 = arr.slice();
-        // var arr3 = arr.concat();
-        // arr2[3].name = "zhangsan";
-        // arr3[3].age = 28;
-        // console.log(arr);
-        // console.log(arr2);
-        // console.log(arr3);
-
-        // 5. jQuery 中有一个叫做 $.extend 的方法，可以实现深浅拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     }
-        // }
-        // var cloneObj = {};
-        // 该方法接收 3 个参数：1. 布尔值（true 代表深拷贝，false 代表浅拷贝，不传默认就是浅拷贝）
-        // 2. 目标对象
-        // 3. 被拷贝的对象
-        // $.extend(cloneObj, stu);
-        // cloneObj.stuInfo.No = 100;
-        // console.log(stu);
-        // console.log(cloneObj);
-
-
-        // 深拷贝
-
-
-        // 1. JSON.parse(JSON.stringify)
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     }
-        // }
-        // var stu2 = JSON.parse(JSON.stringify(stu));
-        // stu.stuInfo.No = 1000;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 但是这种方式有缺陷，JSON.parse 本意上是用来处理 JSON 数据的
-        // JSON 数据是不允许有函数的
-
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     },
-        //     sayHello(){
-        //         console.log("Hello");
-        //     }
-        // }
-        // var stu2 = JSON.parse(JSON.stringify(stu));
-        // stu.stuInfo.No = 1000;
-        // console.log(stu);
-        // console.log(stu2);
-
-        // 2. 使用 jQuery 中的 $extend 来拷贝
-        // var stu = {
-        //     name: "xiejie",
-        //     age: 18,
-        //     stuInfo: {
-        //         No: 1
-        //     },
-        //     sayHello() {
-        //         console.log("Hello");
-        //     }
-        // }
-        // var cloneObj = {};
-        // 该方法接收 3 个参数：1. 布尔值（true 代表深拷贝，false 代表浅拷贝，不传默认就是浅拷贝）
-        // 2. 目标对象
-        // 3. 被拷贝的对象
-        // $.extend(true, cloneObj, stu);
-        // cloneObj.stuInfo.No = 100;
-        // console.log(stu);
-        // console.log(cloneObj);
-
-        // 3. 如果是使用原生 js，那么要实现对象的深拷贝就只有老老实实的写递归了
-
-        var stu = {
-            name: "xiejie",
-            age: 18,
-            stuInfo: {
-                No: 1
-            },
-            sayHello() {
-                console.log("Hello");
-            }
-        }
-
-        /*
-         * target : 要克隆的对象
-         * [{},{}....]
-         */
-        function deepClone(target) {
-            var result; // 最终克隆的新的对象
-            if (typeof target === "object") {
-                // 如果进入到 if，那么就需要各种判断
-                if (Array.isArray(target)) {
-                    result = [];
-                    for (var i in target) {
-                        result.push(deepClone(target[i]));
-                    }
-                } else if (target === null) {
-                    result = null;
-                } else if (target.constructor === RegExp || target.constructor === Date) {
-                    result = target;
-                } else {
-                    // 进入此分支，说明是一个对象
-                    result = {};
-                    for (var i in target) {
-                        result[i] = deepClone(target[i]);
-                    }
-                }
-            } else {
-                // 进入此分支，说明当前的 target 是诸如 number、boolean、string 之类的类型
-                result = target;
-            }
-            return result;
-        }
-
-
-        var stu2 = deepClone(stu);
-        stu2.stuInfo.No = 1000;
-        console.log(stu);
-        console.log(stu2);
-
-
-        var arr = [1, 2, 3, { name: "xiejie", age: 18 }];
-        var arr2 = deepClone(arr);
-        arr2[3].name = "zhangsan";
-        console.log(arr);
-        console.log(arr2);
-    </script>
-</body>
-
-</html>
+  return result;
+}
 ```
 
-**`资料-保存自资料资料.pdf/js收官所需资料/2-javascript必会常用知识点/index.html`**
+第二，Map 和 Set。课程原版没有单独判断 Map 和 Set，它们会被当成普通对象遍历，而 Map 和 Set 的内部数据不可直接枚举，结果往往变成空对象，所以需要单独用 instanceof 分支处理。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <style>
-        /* div {
-            border: 1px solid black;
-            width: 200px;
-            height: 100px;;
-        } */
+第三，不可枚举属性和 Symbol 键。for in 只遍历可枚举字符串键，会漏掉 Symbol 属性与不可枚举属性。如果业务需要完整拷贝，可以改用 `Reflect.ownKeys(target)` 配合 `Object.getOwnPropertyDescriptor` 处理，不过面试手写时按课程版本回答即可，追问再补即可。
 
-        body {
-            height: 3000px;
-        }
+第四，现代浏览器提供了 `structuredClone` API，可以处理循环引用、Map、Set、Date 等，但不能拷贝函数和 DOM 节点。它适合纯数据深拷贝，不能替代全部场景。
 
-        #wrapper {
-            position: absolute;
-            top: 1500px;
-        }
-    </style>
-</head>
-<body>
-    <!-- <p>
-        <label for="demo">username:</label>
-        <input type="text" id='demo'>
-    </p>
+## 十六、面试答题模板
 
-    <input type="text" value='ccc' id='demo2'>
-    <input type="checkbox" checked='checked' id='demo3'>
+这道题建议按三段回答，结构清晰又不容易漏：
 
-    <div id='wrapper'></div> -->
+第一段，概念区别。浅拷贝只拷贝基本类型值，引用类型拷贝地址，新旧对象共享同一块内存；深拷贝在堆中重新分配内存，把所有层级的属性都拷贝出来，两个对象完全隔离。
 
+第二段，浅拷贝方式。直接赋值、Object.assign、ES6 扩展运算符、数组 slice 和 concat、jQuery $.extend 不传 true，一共五种，并补充它们都只处理第一层。
 
+第三段，深拷贝方式。JSON.parse 加 JSON.stringify 简单但会丢函数；jQuery $.extend 传 true 保留方法；原生 JS 递归 deepClone，按数组、null、正则、日期、普通对象的顺序分支，数组和对象内部继续递归。能顺手说出循环引用要用 WeakMap 解决，基本就覆盖了追问。
 
-    <div class="wrapper" id='ow'>
-        <p class='    demo   active   box    '>
-            <span class='   active   '></span>
-            <span class='demo  box'></span>
-        </p>
-        <p class='demo'>
-            <span class='   demo    active'></span>
-        </p>
-    </div>
-    <script>
+## 十七、递归基础：手写 deepClone 前的热身
 
-  
+课程里提到写递归深拷贝的前提是递归这一关已经过了。递归函数的结构其实只有两部分：基准条件决定什么时候停止调用自己，递归步骤把问题拆成规模更小的同类问题。用最简单的求和来复习：
 
+```js
+function sumArray(numbers) {
+  if (numbers.length === 0) {
+    return 0;
+  }
+  return numbers[0] + sumArray(numbers.slice(1));
+}
 
-
-        //一. 要说 DOCTYPE 渲染模式，其和最后页面被展示的效果有关系，那我们深入浅出一下吧
-
-        // 浏览器请求页面大致经历了哪些过程
-        // 1. 发送url，DNS查询，请求IP地址
-        // 2. TCP三次握手
-        // 3. 服务器响应内容
-        // 4. 按照成哥讲的js时间线理解js解析执行的过程就好
-        // 5. 渲染页面： DOM树 CSSDOM树，生成RENDER树，布局，渲染
-        // 6. TCP四次挥手
-
-
-        // 这一过程有很多部分参与，说一下浏览器的组成，和组成部分的功能。
-        // 这里着重说一下渲染页面这部分，有渲染引擎主要参与
-        // 细化一下来说其渲染的过程：.... 
-
-
-        // 在布局这块 是由不同渲染模式来定义不同的规则的
-        // 拿一个举例子  IE6怪异模式盒子模型 和 标准模式盒子模型    IE6怪异模式和标准模式的margin: 100 auto 0;
-        // 总结一下: 渲染的最后效果，由于采取模式的不同而产生了不同的效果
-        // 我们能大概了解了渲染模式是什么意思有什么样的作用。
-
-
-
-        // IE6怪异模式其实现在主流浏览器都已经不然兼容了（不去迎合了，被废弃掉了）但我们可以见到了解一下历史以及上述的过程吗。
-
-        // 为什么要有怪异模式和标准模式的区别-》向前兼容
-
-        // 如何控制显示页面的浏览器采取什么样的模式来渲染  DOCTYPE
-
-
-
-
-        // 二.
-
-        // Label 标签
-
-        // var oLabel = document.getElementsByTagName('label')[0];
-        // oLabel.onclick = function () {
-        //     console.log(this);
-        // }
-        // var oInput = document.getElementById('demo');
-        // oInput.onclick = function () {
-        //     console.log(this);
-        // }
-    
-
-        // 属性特性
-        // 特性天生就可以具有的如 id type class value checked  有映射关系 js对象->html标签
-        // 属性包含特性  非特性的属性 data cst log times等等    无映射关系 js对象->html标签
-        // setAttribute getAttribute 是属性就能赋值
-        // jq源码  attr prop底层原理就是这个
-
-
-
-
-
-        // 图片预加载 有充裕的能力时可以这么做
-        // 加载图片一点点出现，用户体验比较差
-
-        // var oImage = new Image();
-        // oImage.src = 'https://ss3.bdstatic.com/70cFv8Sh_Q1YnxGkpoWK1HF6hhy/it/u=2187922730,604631233&fm=27&gp=0.jpg';
-        // oImage.onload = function () {
-        //     document.body.appendChild(this);
-        // }
-
-        // 图片懒加载
-        // BOM中说了
-
-        // 淘宝 图片预加载+懒加载
-
-        // HTMLDivElement.prototype.checkSelf = function () {
-        //     if (!this.lock) {
-        //         if(this.offsetTop < window.innerHeight + window.pageYOffset) {
-        //             console.log('start')
-        //             this.lock = true;
-        //             var iSpeed = 0.01;
-        //             // var self = this;
-        //             setTimeout(function () {
-        //                 var oImage = new Image();
-        //                 oImage.src = 'https://ss3.bdstatic.com/70cFv8Sh_Q1YnxGkpoWK1HF6hhy/it/u=2187922730,604631233&fm=27&gp=0.jpg';
-        //                 oImage.onload = function () {
-        //                     wrapper.appendChild(this);
-        //                 }
-        //             }, 1500);
-
-        //         }
-        //     }
-
-        // }
-
-        // window.onscroll = function () {
-        //     wrapper.checkSelf();
-        // }
-
-
-        // Math.random() [0, 1)
-
-        //  12-36     36-12=24   24 * Math.random() -> [0, 24)  再加 12    12 + 24 * Math.random() -> [12, 36)
-
-        // var n = Math.random() * 100;
-        // if (n <= 1) {
-        //     console.log('one')
-        // }else if (n <= 10) {
-        //     console.log('two');
-        // }else if (n < 50) {
-        //     console.log('three');
-        // }else {
-        //     console.log('thank you')
-        // }
-
-
-
-        // 文档碎片
-        // docuemnt.createDocumentFragment();
-        
-        // 集中操作减少布局计算（重排）和绘制次数（重绘）
-        // 理想很丰满显示很骨干
-        // 其实可以采用字符串拼接的方式
-        // 操作DOM成本高，所以可以采用虚拟DOM来搞定
-        // 虚拟DOM简单原理
-
-
-        // 断点调试
-
-
-        // 封装className 
-        // document.getElementsByClassName()
-        document.getElementsByClassName = undefined;
-        Element.prototype.getElementsByClassName = Document.prototype.getElementsByClassName = document.getElementsByClassName || function (_className) {
-            // this DOM
-            // 如果 children不兼容的话这里也要通过childNodes来做一下兼容
-            var allDomArray = [].slice.call(document.getElementsByTagName('*'), 0);
-            var newDomArray = [];
-            function trimClassName (dom) {
-                var reg = /\s+/g;
-                // 把所有的空格变成一个先
-                var newClassStr = dom.className.replace(reg, ' ');
-                return newClassStr;
-            }
-
-            allDomArray.forEach(function (ele, index) {
-                var newClassStr = trimClassName(ele).trim();
-                var classNameArray = newClassStr.split(' ');
-                classNameArray.forEach(function (className, index) {
-                    if (className == _className) {
-                        newDomArray.push(ele);
-                    }
-                })
-            });
-            return newDomArray;
-        }
-
-
-
-
-    
-
-
-
-
-
-    </script>
-
-</body>
-</html>
+console.log(sumArray([1, 2, 3, 4]));
 ```
 
-**`资料-保存自资料资料.pdf/js收官所需资料/3-JavaScript运动/code/index.html`**（共 251 行，截取前 250 行）
+基准条件是数组为空时返回 0；递归步骤是取第一个元素，加上剩余数组的和。每次调用都会让数组长度减一，最终一定会到达基准条件。手写 deepClone 也是同一套思路：基准条件是遇到非对象、null、RegExp、Date 这些不需要继续展开的值直接返回；递归步骤是遍历数组或对象的每个属性，对每个属性再次调用 deepClone。
 
-```vue
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <style>
-        /* div {
-            width: 100px;
-            height: 100px;
-            background: orange;
-            position: absolute;
-            left: 500px;
-            top: 0px;
-        }
-        button {
-            margin-top: 150px;
-        }
-        span {
-            position: absolute;
-            left: 300px;
-            top: 0px;
-            width: 1px;
-            height: 100px;
-            background: black;
-        } */
-        /* .wrapper {
-            width: 400px;
-            height: 80px;
-            background: orange;
-            position: absolute;
-            left: -400px;
-            top: 200px;
-        }
-        .wrapper span {
-            width: 50px;
-            height: 80px;
-            background: red;
-            position: absolute;
-            right: -50px;
-            top: 0px;
-        } */
+理解递归的另一个关键是调用栈。每进入一层 deepClone 就会压入一个栈帧，保存当前的 result 和遍历到的 key，直到遇见基础类型开始逐层返回，再把这些返回值赋给上一层的数组项或对象属性。对象有循环引用时会无限压栈导致栈溢出，这也解释了为什么增强版要用 WeakMap 做事先记录。
 
+## 十八、JSON 方式的完整限制清单
 
-        div {
-            position: absolute;
-            left: 0px;
-            width: 100px;
-            height: 100px;
-            background: red;
-            opacity: 1;
-        }
-        #topDiv {
-            top: 200px;
-        }
-        #bottomDiv {
-            top: 400px;
-        }
-    </style>
-</head>
-<body>
-    <!-- <div></div>
-    <span></span>
-    <button id='btn'>run</button> -->
+JSON 序列化看似万能，实际上对不少 JavaScript 类型都有损。写一段代码逐个观察：
 
+```js
+const trickyValue = {
+  num: 1,
+  text: "str",
+  flag: true,
+  empty: null,
+  undef: undefined,
+  fn: function () {
+    return 1;
+  },
+  date: new Date("2026-01-01T00:00:00Z"),
+  reg: /abc/gi,
+};
 
-    <!-- <div class="wrapper">
-        <span></span>
-    </div> -->
-<!-- 
-    <div id='demo'></div> -->
+const serialized = JSON.stringify(trickyValue);
+const parsedBack = JSON.parse(serialized);
 
-    <!-- <div></div>
-    <div></div>
-    <div></div>
-    <div></div> -->
-
-    <div id='topDiv'></div>
-    <div id="bottomDiv"></div>
-    <script>
-        // js div
-        // width -> 100 400   height 100 400   left 0 200  top 200 300 opacity 1 0.5
-        // {width: 400, height: 400, left: 200, top: 300, opacity: 50}
-
-        var oTopDiv = document.getElementById('topDiv');
-        var oBottomDiv = document.getElementById('bottomDiv');
-        oTopDiv.onclick = function () {
-            startMove(this, {width: 400, height: 400, left: 200, top: 300, opacity: 50}, function () {
-                startMove(oBottomDiv, {width: 400, height: 400, left: 200, top: 300, opacity: 50}, function () {
-                    alert('over');
-                })
-            })
-        }
-        function getStyle (dom, attr) {
-            if (window.getComputedStyle) {
-                return window.getComputedStyle(dom, null)[attr];
-            }else {
-                return dom.currentStyle[attr];
-            }
-        }
-
-        function startMove (dom, attrObj, callback) {
-            clearInterval(dom.timer);
-            var iSpeed = null, iCur = null;
-            dom.timer = setInterval(function () {
-                var bStop = true;
-                for (var attr in attrObj) {
-                    // 'width' 'height' 
-                    if (attr == 'opacity') {
-                        iCur = parseFloat( getStyle(dom, attr) ) * 100;
-                    }else {
-                        iCur = parseInt( getStyle(dom, attr) );
-                    }
-                    iSpeed = (attrObj[attr] - iCur) / 7;
-                    iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-                    if (attr == 'opacity') {
-                       dom.style.opacity = (iCur + iSpeed) / 100; 
-                    }else {
-                       dom.style[attr] = iCur + iSpeed + 'px';
-                    }
-                    if (iCur != attrObj[attr]) {
-                        bStop = false;
-                    }
-                }
-                if (bStop) {
-                    clearInterval(dom.timer);
-                    typeof callback == 'function' && callback();
-                }
-            }, 30);
-        }
-
-        // var timer = null;
-        // var oDivArray = document.getElementsByTagName('div');
-
-        // oDivArray[0].onclick = function () {
-        //     startMove(this, 'width', 400);
-        // }
-
-        // oDivArray[1].onclick = function () {
-        //     startMove(this, 'height', 400);
-        // }
-        // oDivArray[2].onclick = function () {
-        //     startMove(this, 'borderWidth', 20);
-        // }
-
-        // oDivArray[3].onclick = function () {
-        //     startMove(this, 'opacity', 50);
-        // }
-
-
-
-        // function startMove (dom, attr, target) {
-        //     clearInterval(dom.timer);
-        //     var iSpeed = null, iCur = null;
-        //     dom.timer = setInterval(function () {
-        //         if (attr == 'opacity') {
-        //             iCur = parseFloat( getStyle(dom, attr) ) * 100;
-        //         }else {
-        //             iCur = parseInt( getStyle(dom, attr) );
-        //         }
-        //         iSpeed = (target - iCur) / 7;
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(dom.timer);
-        //         }
-        //         if (attr == 'opacity') {
-        //             dom.style.opacity = ( iCur + iSpeed ) / 100;
-        //         }else {
-        //             dom.style[attr] = iCur + iSpeed + 'px';
-        //         }   
-        //     }, 30)
-        // }
-
-
-        // for (var i = 0; i < oDivArray.length; i++) {
-        //     oDivArray[i].onmouseenter = function () {
-        //         startMove(this, 400);
-        //     }
-        //     oDivArray[i].onmouseleave = function () {
-        //         startMove(this, 100);
-        //     }
-        // }
-        // var oDiv = document.getElementById('demo');
-        // var oDiv = document.getElementsByClassName('wrapper')[0];
-        // oDiv.onmouseenter = function () {
-        //     startMove(this, 0);
-        // }
-        // oDiv.onmouseleave = function () {
-        //     startMove(this, -400);
-        // }
-
-        // oDiv.onclick = function () {
-        //     startMove(this, 50);
-        // }
-
-
-
-        //  function startMove (dom, target) {
-        //     clearInterval(dom.timer);
-        //     var iSpeed = null, iCur = null;
-        //     dom.timer = setInterval(function () {
-        //         iCur = parseInt( getStyle(dom, 'width') );
-        //         iSpeed = ( target - iCur ) / 7;
-        //         // .... 
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(dom.timer);
-        //         }else {
-        //             dom.style.width = iCur + iSpeed + 'px';
-        //         }
-        //     }, 30);
-        // }       
-
-
-
-
-
-        // function startMove (dom, target) {
-        //     clearInterval(timer);
-        //     var iSpeed = null, iCur = null;
-        //     timer = setInterval(function () {
-        //         iCur = parseFloat( getStyle(dom, 'opacity') ) * 100;
-        //         iSpeed = (target - iCur) / 7;
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(timer);
-        //         }else {
-        //             // 0 - 1    iCur * 100 target * 100 iSpeed * 100  iCur + iSpeed 0 - 100 /  100
-        //             dom.style.opacity = (iCur + iSpeed) / 100;
-        //         }
-        //     }, 30)
-        // }
-
-
-
-
-        // var oDiv = document.getElementsByTagName('div')[0];
-        // var oBtn = document.getElementById('btn');
-        // oBtn.onclick = function () {
-        //     // s = vt t s
-        //     startMove(oDiv, 300);
-        // }
-        // 物体的速度 距离目标点越近 就越小 当到达目标点时 速度减小为0
-        // function startMove (dom, target) {
-        //     clearInterval(timer);
-        //     var iSpeed = null;
-        //     timer = setInterval(function () {
-        //         iSpeed = (target - oDiv.offsetLeft) / 7;
-        //         // .... 
-…（原文过长，此处省略）
+console.log(serialized);
+console.log(parsedBack);
 ```
 
-## 技术图示
+序列化后的字符串里，`fn` 和 `undef` 两个键会直接消失，因为 JSON 只支持对象、数组、字符串、数字、布尔值和 null；日期会被转成 ISO 格式的字符串；正则会变成空对象 `{}`。解析回来后这些类型都无法还原为原样。对应的限制可以整理成表：
 
-![ad.gif](/images/duiyi/24249318b937.jpg.jpg)
+| 原类型 | JSON 拷贝后的结果 | 说明 |
+|---|---|---|
+| 普通对象 | 新对象 | 正常深拷贝，符合预期 |
+| 数组 | 新数组 | 正常深拷贝 |
+| 函数 | 属性消失 | JSON 不支持函数 |
+| undefined 属性 | 属性消失 | 序列化时忽略 |
+| Symbol 键 | 属性消失 | 序列化时忽略 |
+| Date | 字符串 | 丢失 Date 类型 |
+| RegExp | 空对象 | 丢失正则内容 |
+| NaN、Infinity | null | 变成 JSON 允许的值 |
+| 循环引用 | 抛出 TypeError | 不能序列化循环结构 |
 
-*ad.gif*
+所以 JSON 方式只适合确定是纯 JSON 数据的场景，比如存进 localStorage 前的配置、表单提交的普通字段。拿不准对象结构时，宁可自己写递归或者用 WeakMap 增强版。
 
-![img_01@1x.png](/images/duiyi/1fa4a9261d07.jpg.jpg)
+## 十九、手写 deepClone 的逐行执行轨迹
 
-*img_01@1x.png*
+为了看清递归怎么一层层展开，选一个同时含数组、普通对象和 null 的输入，手动走一遍调用过程：
 
-![img_01@2x.png](/images/duiyi/c2215be632ad.jpg.jpg)
+```js
+const trickyInput = {
+  title: "demo",
+  tags: ["a", "b"],
+  meta: { count: 2, extra: null },
+};
 
-*img_01@2x.png*
+const trickyOutput = deepClone(trickyInput);
+trickyOutput.meta.count = 99;
+trickyOutput.tags.push("c");
 
-## 相关资料
+console.log(trickyInput.meta.count);
+console.log(trickyInput.tags.length);
+console.log(trickyOutput.meta.count);
+console.log(trickyOutput.tags.length);
+```
 
-- 深浅拷贝.md
-- 更多知识.md
-- [-js必会常用知识点.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_2-javascript%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9_-js%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9~0fdf5a4e.pptx)
-- [-运动1.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_3-JavaScript%E8%BF%90%E5%8A%A8_-%E8%BF%90%E5%8A%A81~3426ad8c.pptx)
+调用 `deepClone(trickyInput)` 时：
 
----
+1. 传入的是普通对象，typeof 为 object，不是数组，不是 null，constructor 是 Object，进入最后的普通对象分支，新建 result 空对象。
+2. 遍历第一个键 title，值是字符串，递归 deepClone 后走非对象分支直接返回字符串，挂到 result.title。
+3. 遍历第二个键 tags，值是数组，递归进入数组分支，新建空数组，对 a 和 b 分别递归返回基础类型并 push，再到 push c 时只影响新数组。
+4. 遍历第三个键 meta，值是普通对象，递归新建对象，count 递归返回数字 2，extra 递归遇到 null 走 null 分支返回 null。
+5. 所有键遍历完成，逐层返回 result，得到和输入结构一致但地址完全独立的新对象。
+
+运行结果前三行分别是 2、2、99、3，原对象的 meta.count 和 tags 长度都没有变，证明嵌套层被正确隔离。把手动调用栈写出来，比盯着代码空想更容易发现自己漏掉哪一层递归。
+
+## 二十、Object.assign 合并多源对象的细节
+
+Object.assign 除了用于拷贝，更常用于配置合并，这里再补充几个与面试相关的行为：
+
+```js
+const defaultConfig = { theme: "light", size: "medium" };
+const userConfig = { theme: "dark", lang: "zh-CN" };
+const mergedConfig = Object.assign({}, defaultConfig, userConfig);
+
+console.log(mergedConfig);
+console.log(defaultConfig.theme);
+```
+
+输出里 theme 是 dark，因为后面的源覆盖前面的同名属性；defaultConfig 没有被修改，因为目标是第一个空对象。如果直接把 defaultConfig 当目标，原始默认配置就会被改掉，这是使用 Object.assign 时最容易犯的错。
+
+还要注意 Object.assign 只拷贝可枚举的自有属性到目标对象，并且遇到源里的引用类型只拷地址。如果配置里带嵌套对象，比如 `{ a: { b: 1 } }`，合并后改结果里的 a.b 仍然会影响原配置，这本质上还是浅拷贝。做嵌套配置合并时要么手写深合并，要么用专门的深合并工具。
+
+## 二十一、如何自己设计拷贝测试用例
+
+验证一个拷贝函数是否可靠，不要只测一个 name 字段，建议按下面五组用例检查：
+
+1. 基础类型字段：修改副本的字符串、数字属性，原对象应保持不变。
+2. 嵌套对象字段：修改副本里第二层、第三层对象，原对象任何一层都不应变。
+3. 数组里嵌套对象：修改副本数组中的对象元素，原数组元素不应改变。
+4. 特殊类型字段：传入包含日期、正则、函数、null 的对象，确认类型和内容都保留。
+5. 循环引用：对象引用自己时不应无限递归，应能返回结构完整的新对象，增强版用 WeakMap 处理。
+
+把这几组用 console.log 或断言库写成小测试，每次修改 deepClone 后跑一遍，比靠肉眼看代码可靠得多。尤其团队协作时，新增一个分支就补一个用例，能避免改好一个场景却弄坏另一个场景。
+
+## 二十二、深浅拷贝与数据不可变
+
+前端框架里经常强调不要直接修改状态对象，背后的原因和本篇的拷贝模型直接相关。以 React 的状态更新为例，判断是否需要重新渲染时比较的是引用地址，如果直接改原对象的属性，地址没变，框架可能认为状态没有变化而不触发更新；用扩展运算符或者 Object.assign 创建顶层新对象，再修改新对象，地址变化才能让更新生效。
+
+这也是为什么浅拷贝在日常业务里用得比深拷贝多：更新扁平状态时只需要顶层新对象，嵌套结构可以通过拆分 reducer 逐层更新，既避免深层递归的开销，也让状态变化路径清晰。真正需要深拷贝的场景集中在三类，一是把配置对象存起来做备份防止被其他代码改坏，二是把数据传给不受控的第三方库前做隔离，三是复制含临时可变字段的数据做历史快照。
+
+理解这个区别后，面试官追问「什么时候用深拷贝什么时候用浅拷贝」就有话可说了：不是越深越安全，浅拷贝成本低，深拷贝有递归和特殊类型处理成本，按是否需要隔离嵌套引用选择即可。
+
+## 二十三、面试白板手写的节奏建议
+
+如果面试要求现场手写 deepClone，时间通常只有五分钟左右，建议按下面的节奏走：
+
+1. 先用二十秒把主干写出来：声明 result，判断 typeof target 是否 object，不是就直接赋值返回。
+2. 写数组分支：Array.isArray 判断，新建数组，for in 遍历，push(deepClone(当前项))。
+3. 写 null 分支：放在读取 constructor 之前，直接返回 null。
+4. 写 RegExp 和 Date 分支：用 constructor 判断后返回当前 target。
+5. 写普通对象分支：新建空对象，for in 遍历，属性递归赋值。
+6. 最后补 return result，口头说明循环引用可以用 WeakMap 优化。
+
+写的时候边写边讲每一行为什么这样判断，比闷头写完再解释更有效。如果面试官追问「数组里套对象为什么还要递归」，可以回答不递归就只拷贝了第一层，里面的对象还是共享地址。如果追问「null 为什么要单独判」，回答 typeof null 是 object，不判的话访问 constructor 会报错。把这两个追问提前准备好，基本就能顺利通过。
+
+## 二十四、一句话记住判定与实现
+
+最后用三句话收口：判断深浅看改副本的嵌套属性会不会影响原对象；浅拷贝记住五种方式，顶层新建但嵌套共享；深拷贝记住三种方式，JSON 简便但丢函数，jQuery extend 传 true 保留方法，原生手写递归按数组、null、正则日期、普通对象逐层判断。
+
+把这三句话和前面的代码对应起来，面试时无论从概念问起还是从手写代码问起，都能顺着同一个内存模型讲清楚，不会出现概念和实现两张皮的情况。
+
+## 常见坑
+
+- **只看第一层就判定是深拷贝**：改 `obj.name` 不互相影响不代表深拷贝，必须改嵌套对象的属性验证。
+- **忘记 `typeof null === "object"`**：手写 deepClone 不单独判 null，访问 constructor 直接抛错。
+- **数组分支直接 push 元素**：不递归的话，数组里嵌套对象仍然是浅拷贝。
+- **JSON 拷贝带方法的对象**：函数会静默消失，Date 变字符串，RegExp 变空对象，循环引用直接抛错。
+- **jQuery extend 参数顺序写错**：第一个参数是布尔值 deep，第二个才是目标对象，漏了目标对象会把属性混到别处。
+- **slice 和 concat 以为能拷贝对象数组**：元素是对象时只拷地址，改副本会污染原数组。
+- **深拷贝死递归**：对象存在循环引用时必须用 WeakMap 缓存已拷贝节点。
+
+## 面试官会问什么
+
+**问：深拷贝和浅拷贝的区别是什么？**
+
+答：浅拷贝只复制基本类型的值，引用类型复制的是内存地址，新旧对象共享同一块堆内存，改一个会影响另一个；深拷贝在堆中重新分配内存，递归拷贝所有层级，两个对象完全隔离，互不影响。
+
+**问：浅拷贝有哪些实现方式？**
+
+答：直接赋值、Object.assign、ES6 扩展运算符、数组的 slice 和 concat、jQuery $.extend 的浅拷贝模式。其中 Object.assign 和扩展运算符会新建顶层对象，但嵌套引用类型仍然共享；slice 和 concat 对对象数组也是浅拷贝。
+
+**问：JSON.parse(JSON.stringify()) 有什么缺陷？**
+
+答：它是深拷贝，但 JSON 是纯数据格式，函数属性会丢失，undefined 属性会被丢弃，Date 会变成字符串，RegExp 会变成空对象，存在循环引用时直接报错。只适合纯数据对象。
+
+**问：手写 deepClone 的思路是什么？**
+
+答：先判断是否对象，不是对象直接返回；是对象后依次判断数组用 Array.isArray 新建数组并递归推入，null 直接返回 null，RegExp 和 Date 用 constructor 判断后处理，剩下普通对象新建空对象遍历属性递归赋值。遇到循环引用可以用 WeakMap 缓存已拷贝对象。
+
+**问：为什么数组的 typeof 也是 object，怎么区分数组和普通对象？**
+
+答：typeof 对数组返回 object，不能靠它判断。用 Array.isArray 最可靠，也可以用 Object.prototype.toString.call 判断类型标签。手写深拷贝时必须先单独处理数组分支，否则会按普通对象遍历，得到错误结构。
+
+## 总结
+
+本篇把深浅拷贝从内存模型到实现方式完整走了一遍。浅拷贝复制基本类型值和引用地址，新老对象共享嵌套内存，五种常见方式是直接赋值、Object.assign、扩展运算符、数组 slice 与 concat、jQuery $.extend 省略 true。
+
+深拷贝在堆中重新分配内存实现完全隔离，三种方式是 JSON 序列化、jQuery $.extend 传 true、原生递归手写。手写时按顺序判断是否为对象、是否数组、是否 null、是否 RegExp 或 Date，最后遍历普通对象属性递归拷贝；遇到循环引用、Map、Set 等边界时再用 WeakMap 和类型分支增强。掌握这些，这道高频题就能从容作答。
+
+实际业务里选择拷贝方式时，先看数据结构是不是纯 JSON，再看需不需要保留方法或者处理循环引用，最后再决定用浅拷贝、JSON、递归还是 structuredClone，必要时再补上 WeakMap 与类型分支处理边界情况。
 
 ⬅️ 上一篇：[WeakSet 和 WeakMap](/2026/12/05/duiyi/1701-interview-m03-017/) ｜ 下一篇：[函数柯里化](/2026/12/05/duiyi/1703-interview-m03-019/) ➡️ ｜ 返回模块 ｜ 所属合集

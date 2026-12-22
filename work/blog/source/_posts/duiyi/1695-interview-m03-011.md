@@ -1,721 +1,592 @@
 ---
 disableNunjucks: true
-title: "DOM 事件的传播机制"
+title: "DOM 事件传播机制：捕获、冒泡与事件委托"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "03 JavaScript"]
 ---
 
-# DOM 事件的传播机制
-> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 17 分钟 ｜ **篇目**：1695 / 2037
+# DOM 事件传播机制：捕获、冒泡与事件委托
 
-**导语**：面试题——**事件委托与冒泡原理**：IE 冒泡流 vs 网景捕获流、**DOM 标准三阶段**、addEventListener 第三参、事件委托两大优点。
+> **合集**：笔面试专题 ｜ **模块**：03 JavaScript ｜ **阅读**：约 19 分钟
 
-## 本篇路线
+事件委托几乎是前端面试的必问题，但很多人只能背出「利用冒泡」，再往下问冒泡和捕获的顺序、为什么捕获阶段不触发事件、addEventListener 第三个参数是什么，就答不上来了。本篇从浏览器发展史讲起，把冒泡流、捕获流、DOM 三阶段、addEventListener 的绑定方式一路讲到事件委托的两大优点，并给出可以直接在控制台复现的验证代码。读完你对事件流的理解会从记忆变成可推导。
 
-- 事件的起源与事件流之问
-- 冒泡流与捕获流
-- DOM 标准三阶段
-- addEventListener 与捕获
-- 事件委托两大优点
+## 你将学到
 
-## 正文
+- 事件为什么会出现在浏览器端，以及事件流问题的由来
+- IE 冒泡流与网景捕获流的传播方向差异
+- DOM 标准三阶段的划分，以及捕获阶段不触发事件的含义
+- addEventListener 第三个参数与事件阶段监听点的关系
+- event.target 与 event.currentTarget 的区别
+- 事件委托的实现方式、两大优点与不冒泡的例外
+- 阻止传播、阻止默认行为、移除监听的正确写法
 
-### 一、事件的起源与事件流之问
+## 一、事件从哪里来：一段浏览器简史
 
-事件最早出现在 IE3/网景2——**分担服务器运算负担**（拨号年代全在服务器算，效率极低；JS 让简单交互/计算在客户端完成）。
+事件并不是一开始就存在于网页里的。它最早出现在 IE3 和网景 2 时代，出现的动机非常朴素：**分担服务器端的运算负担**。
 
-第四代浏览器遇到有趣问题：**页面哪一部分"拥有"某个事件？** 同心圆点圆心——外圈难道没被点到？墙上挂画点画中人——也算点了画、点了墙？两家看法一致（都算），**实现却相反**。
+在那个拨号上网的年代，几乎所有交互与计算都放在服务器上完成。用户在页面上的每一次操作，都要把表单提交回服务器，服务器算完再把整页 HTML 发回来。这种模式效率极低，网络往返一次就要等好几秒。JavaScript 语言的加入让简单交互和计算可以在客户端完成，页面上的点击、输入、滚动这些动作需要有个统一的形式被程序感知，事件这个机制就随之出现了。
 
-### 二、冒泡流与捕获流
+事件出现之后，浏览器厂商遇到一个非常有趣的问题：**页面上的哪一部分「拥有」某个事件？**
 
-- **IE 冒泡流**：从**最具体元素**向上传播到最不具体——点 div：**div → body → html → document（现代浏览器到 window）**；
-- **网景捕获流**：相反，从**最不具体**到**最具体**。
+想象一个同心圆靶子，你点中了圆心，外圈的圆环算不算被点中了？再想象墙上挂了一幅画，你点中了画里的人，画框算不算被点到？墙算不算被点到？这个物理直觉问题在两家浏览器厂商那里得出了一致的观点：都算，外圈和墙都被点到了。但是他们的具体实现方向恰好相反，于是就有了两套事件流模型。
 
-实验：div/body/html/document/window 全绑 click → 点 div 依次全触发（冒泡顺序）；addEventListener 第三参传 **true** 以捕获方式绑定 → 顺序完全倒过来（window → … → div）。
+## 二、IE 的冒泡流：从最具体到最不具体
 
-### 三、DOM 标准三阶段
+IE 采用的事件传播模型叫冒泡流。它的方向是从最具体的元素开始，逐层向上传播到最不具体的节点。代码里写出来就是这样一个顺序：
 
-DOM 标准采取**捕获+冒泡全都要**：
-
-```
-捕获阶段：document → html → body → div   （不触发事件！）
-处于目标阶段：div 上事件发生并处理——这一算到冒泡阶段的一部分
-冒泡阶段：div → body → html → document   （事件在这里逐层触发）
+```text
+div -> body -> html -> document -> window
 ```
 
-> **整个捕获阶段不触发事件**；目标元素上的处理被计入冒泡阶段——所以事件不会"触发两次"。
+点击页面里的一个 div 时，事件先在 div 上触发，然后传到父元素 body，再传到 html，再传到 document。现代浏览器在早期标准之外还补充了 window 一层，所以完整的冒泡链路会一直走到 window 对象。
 
-### 四、addEventListener 与捕获
+这种设计非常符合直觉：你点了最里面的东西，外面包着它的容器也顺带「被点到了」。生活里也常见类似的连锁反应，所以冒泡流一推出就被广泛接受，也直接成为了后来事件委托的基础。
 
-`addEventListener("click", fn, true/false)`：第三参 true=捕获阶段监听、false（默认）=冒泡阶段监听——这是现代浏览器里干预事件流的唯一入口。
+## 三、网景的捕获流：方向调转过来
 
-### 五、事件委托两大优点
+网景采用的是相反的模型，叫捕获流。它的传播方向是从最不具体的节点开始，一层层向下找到最具体的元素。
 
-需求：ul 下 10 个 li 点击都输出 Hello World。
+```text
+window -> document -> html -> body -> div
+```
 
-**笨办法**：getElementsByTagName 拿全部 li 循环**逐个绑定**——绑 10 次；元素多了绑一百次，**事件越多页面效率越低**；且**后新增的 li 没有事件**。
+同样是点击 div，在捕获模型下，事件先经过 window，再到 document、html、body，最后才落到 div 上。两家的观点一致，实现方向却完全相反，这就是早期前端开发者最头疼的兼容问题来源。
 
-**事件委托**：事件绑在**父元素 ul** 上——点 li 冒泡到 ul 触发处理函数：
+如果现在要让页面上的元素都以冒泡方式响应点击，用默认绑定即可。如果想让某个监听在捕获阶段就跑，就要依赖下面要讲的添加监听方式。
 
-```javascript
-ul.onclick = function (e) {
-  if (e.target.tagName === "LI") {        // e.target = 实际点击的元素
+## 四、一个能在控制台复现的验证实验
+
+理论说再多不如亲手看一次触发顺序。准备一段最简的 HTML 结构，依次给 div、body、html、document、window 绑定点击监听，每个监听里只打印自己的名字。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>事件流实验</title>
+    <style>
+      div {
+        width: 200px;
+        height: 200px;
+        background: #4a90d9;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="box"></div>
+    <script>
+      var targets = [document.querySelector("#box"), document.body, document.documentElement, document, window];
+      var names = ["div", "body", "html", "document", "window"];
+
+      targets.forEach(function (el, index) {
+        el.addEventListener("click", function () {
+          console.log(names[index]);
+        });
+      });
+    </script>
+  </body>
+</html>
+```
+
+打开控制台点击蓝色方块，输出依次是 div、body、html、document、window。这就是冒泡顺序，从最具体的元素逐层向外。
+
+现在把 addEventListener 的第三个参数传成 true，也就是以捕获方式绑定，再刷新页面点一次。
+
+```js
+// 把上面的绑定改成捕获方式
+var labels = ["div", "body", "html", "document", "window"];
+var nodes = [document.querySelector("#box"), document.body, document.documentElement, document, window];
+
+nodes.forEach(function (el, i) {
+  el.addEventListener("click", function () {
+    console.log("捕获:", labels[i]);
+  }, true);
+});
+```
+
+输出顺序完全倒过来，变成 window、document、html、body、div。两个实验对照着看，冒泡和捕获的传播方向就彻底记住了。
+
+## 五、DOM 标准的三阶段划分
+
+两家厂商的模型冲突总不能一直拖着。DOM 标准最终给出的答案是：捕获和冒泡全都要。于是整个事件传播被划分成三个阶段。
+
+```text
+捕获阶段：document -> html -> body -> div   （不触发事件）
+处于目标阶段：div 上事件发生并处理，这一阶段被算作冒泡阶段的一部分
+冒泡阶段：div -> body -> html -> document   （事件在这里逐层触发）
+```
+
+这句话里最关键的一句是：**整个捕获阶段不触发事件**。也就是说，事件虽然要经过 document、html、body 这一串节点，但在捕获阶段不会在这些节点上执行监听函数。只有到了目标元素，事件才算真正发生。
+
+第二阶段的名字叫处于目标阶段，目标元素上的处理逻辑，标准把它算作冒泡阶段的一部分。这个细节解释了为什么事件不会在目标元素上「触发两次」。很多人误以为目标元素既属于捕获又属于冒泡，会执行两遍，实际上标准明确规定只算一次。
+
+## 六、为什么会有这个设计
+
+从工程角度看，这个三阶段设计解决了一个现实问题：捕获阶段提供了「先于目标阶段观察事件」的能力，冒泡阶段提供了「事件发生后向上传播」的能力。两者分工明确，各有用处。
+
+捕获阶段适合做全局拦截类的逻辑。比如在根节点上以捕获方式监听某个事件，可以在它到达具体业务组件之前做一些记录、埋点或者拦截判断。因为捕获阶段从外向内走，外层节点天然比内层节点更早获得机会。
+
+冒泡阶段适合做委托。事件从目标元素向上传播，外层容器可以统一处理内部众多子元素的交互，这就是后面事件委托的原理。理解了捕获与冒泡的时序差异，这两个场景就自然分开了。
+
+## 七、addEventListener 的第三个参数
+
+在标准落实之后，给元素添加事件监听的标准写法就是 addEventListener。它的第三个参数决定这个监听在哪个阶段被调用。
+
+```js
+var button = document.querySelector("#btn");
+
+function handleClick(event) {
+  console.log("点击了:", event.type);
+}
+
+button.addEventListener("click", handleClick, true);
+button.addEventListener("dblclick", handleClick, false);
+```
+
+参数的含义如下：
+
+- 第三个参数传 `true`，表示在捕获阶段监听。
+- 第三个参数传 `false`，或者省略不写，表示在冒泡阶段监听。
+- 这是现代浏览器里干预事件流时机的唯一入口，早期 IE 的 attachEvent 只有冒泡一种方式，所以用不到这个参数。
+
+默认值 false 意味着绝大多数监听都发生在冒泡阶段。这也是为什么平时很少感受到捕获阶段的存在，除非你主动传了 true。
+
+## 八、第三个参数也可以是选项对象
+
+浏览器标准后续对第三个参数做了扩展，除了布尔值，还可以传一个选项对象，把监听的行为配置得更细。
+
+```js
+var panel = document.querySelector("#panel");
+
+panel.addEventListener("click", function () {
+  console.log("只触发一次");
+}, {
+  capture: true,
+  once: true,
+  passive: false,
+});
+```
+
+- **capture**：等价于第三个参数传布尔值，指定监听阶段。
+- **once**：监听执行一次后自动移除，做只触发一次的引导操作时很方便。
+- **passive**：声明监听函数不会调用 preventDefault，有助于浏览器优化滚动性能，处理触摸与滚动事件时常用。
+
+如果只关心捕获与冒泡的区分，传布尔值就够了。选项对象是同一套机制上的扩展，面试里被问到可以补充说明，体现对标准的熟悉程度。
+
+## 九、onclick 与 addEventListener 的差别
+
+初学者经常混用 onclick 属性和 addEventListener，两者在重复绑定上的表现完全不同。
+
+```js
+var box = document.querySelector("#box");
+
+function first() {
+  console.log("第一次绑定");
+}
+
+function second() {
+  console.log("第二次绑定");
+}
+
+box.onclick = first;
+box.onclick = second;
+```
+
+这段代码点击后只会打印第二次绑定。因为 onclick 是一个属性，后赋值会把前一个覆盖掉，一个元素同一个事件类型只能通过这种方式挂一个处理函数。
+
+```js
+var box2 = document.querySelector("#box");
+
+function logA() {
+  console.log("监听 A");
+}
+
+function logB() {
+  console.log("监听 B");
+}
+
+box2.addEventListener("click", logA);
+box2.addEventListener("click", logB);
+```
+
+而 addEventListener 支持叠加多个监听，按注册顺序依次执行。同一个函数重复注册同一个事件、同样的阶段，标准规定只保留一次。需要移除时也必须用同一个函数引用，这一点后面还会讲。
+
+## 十、target 与 currentTarget 的区别
+
+在事件委托里，最容易搞混的两个属性是 event.target 和 event.currentTarget。源码里的委托正是靠前者判断真实点击位置的。
+
+```js
+document.querySelector("#list").addEventListener("click", function (event) {
+  console.log("target:", event.target.tagName);
+  console.log("currentTarget:", event.currentTarget.tagName);
+});
+```
+
+假设页面结构是一个 ul，里面放着若干 li，点击某个 li 时：
+
+- **event.target**：实际被点击的那个元素，在这个例子里是 li。
+- **event.currentTarget**：当前正在执行监听函数的元素，也就是绑定监听的那个 ul。
+
+两者在冒泡过程中会短暂相等（事件到达目标元素时），随后事件继续向外传播，currentTarget 会变成沿途经过的祖先节点，而 target 始终是最初的那个元素。事件委托的判断依据正是 target，因为只有它才代表用户真正点到了谁。
+
+## 十一、事件对象的其他关键属性
+
+除了 target 与 currentTarget，事件对象上还有几个和传播相关的属性值得记住。
+
+```js
+document.body.addEventListener("click", function (event) {
+  console.log(event.type);
+  console.log(event.eventPhase);
+  console.log(event.bubbles);
+  console.log(event.cancelable);
+});
+```
+
+- **type**：事件类型字符串，比如 click、mousedown、keydown。
+- **eventPhase**：当前所处阶段，1 是捕获阶段，2 是处于目标阶段，3 是冒泡阶段。
+- **bubbles**：这个事件是否会冒泡，click 是 true，focus 是 false。
+- **cancelable**：这个事件的默认行为是否可以被取消。
+
+eventPhase 在前面的实验代码里可以直接打印验证，点一下方块看看不同节点的打印值，会发现外层节点是 1 或 3，目标元素是 2。
+
+## 十二、阻止传播与阻止默认行为
+
+事件在传播过程中可以被拦截，但拦截的是两件不同的事，新手常把两者搞混。
+
+```js
+// 阻止事件继续传播，外层监听收不到
+document.querySelector("#inner").addEventListener("click", function (event) {
+  event.stopPropagation();
+  console.log("内层处理完毕，不再向外冒泡");
+});
+```
+
+```js
+// 阻止浏览器对该事件的默认行为，比如链接跳转、表单提交
+document.querySelector("#link").addEventListener("click", function (event) {
+  event.preventDefault();
+  console.log("链接不会跳转");
+});
+```
+
+两者的区别一句话说明：stopPropagation 管的是事件传播，preventDefault 管的是默认行为。stopPropagation 之后外层节点上的监听函数不会再执行；preventDefault 之后事件照样传播，外层监听照样能收到，只是浏览器不执行它原本要做的事。
+
+还有一个更彻底的 stopImmediatePropagation，它不仅阻止事件继续传播，还会阻止同一个元素上后续注册的其它监听执行。
+
+```js
+var btn = document.querySelector("#btn");
+
+btn.addEventListener("click", function (event) {
+  event.stopImmediatePropagation();
+  console.log("第一个监听执行");
+});
+
+btn.addEventListener("click", function () {
+  console.log("同元素的第二个监听不会执行");
+});
+```
+
+在事件委托的实现里，一般不要随意调用 stopPropagation，否则外层容器的委托监听会失效。需要阻止某个子元素的默认行为时，用 preventDefault 更安全。
+
+## 十三、事件委托：从十个 li 的点击需求说起
+
+理解了冒泡，事件委托就是它的直接应用。先看需求：页面上有一个 ul，里面有十个 li，点击每个 li 都要输出 Hello World。
+
+最直接的做法是拿到所有 li，循环逐个绑定。
+
+```js
+var list = document.querySelector("#list");
+var items = list.getElementsByTagName("li");
+
+for (var i = 0; i < items.length; i++) {
+  items[i].onclick = function () {
+    console.log("Hello World");
+  };
+}
+```
+
+这段代码能跑，但有两个明显问题。第一，绑定了十次。如果列表有一百项，就要绑一百次；事件绑定本身有开销，理论上如果绑了几百个元素就会影响开销，页面上的事件越多，效率越低。这是第一个缺点，绑定次数随元素数量线性增长。
+
+第二，如果后面通过代码动态新增了一个 li，这个新 li 上没有任何监听，点了不会有反应。这是第二个缺点，新增元素需要重新走一遍绑定逻辑，稍不注意就漏掉了。
+
+## 十四、事件委托的写法
+
+换一个思路：把监听绑在父元素 ul 上。点击 li 时事件会冒泡到 ul，在 ul 的处理函数里判断实际点击的是不是 li。
+
+```js
+var delegateList = document.querySelector("#list");
+
+delegateList.onclick = function (event) {
+  if (event.target.tagName === "LI") {
     console.log("Hello World");
   }
 };
 ```
 
-- **e.target** 拿到真实点击的元素，tagName 过滤掉点在 ul 空白处的情况；
-- **优点一：只绑一次，事件少效率高**；
-- **优点二：后新增的 li 也有事件**（绑定在 ul 上，冒泡照样到达）。
+这里就用到了上一节的 event.target。不管用户点到的是哪一个 li，事件都会冒泡到 ul，被 ul 上的这一个函数接住，然后通过 event.target.tagName 判断来源。如果点到了 ul 的空白区域，target 是 UL 本身，条件不成立就不会执行输出，正好过滤掉了误触。
 
-答题：事件委托（事件代理）**利用事件冒泡**；冒泡=事件从最具体元素向上传播到最不具体节点。
+更通用的写法是配合 closest，把「查找最近的匹配祖先」交给浏览器处理：
 
-## 本篇要点
+```js
+var menu = document.querySelector("#menu");
 
-- **IE 冒泡（具体→不具体）vs 网景捕获（反）**；现代浏览器冒泡可到 window
-- **DOM 三阶段：捕获（不触发）→ 目标（计入冒泡）→ 冒泡（触发）**
-- **addEventListener 第三参 true = 捕获**
-- 事件委托：**绑父元素 + e.target 判断来源**
-- 两优点：**少绑定高效率 / 新增元素自带事件**
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-本篇的话，下面分析就是 DOM 里面，关于这个事件的一个传播机制这里的话有道面试题，面试题是谈一谈事件委托以及这个冒泡的原理。 那这里就是典型的考察的是这个事件里面的这个知识。 ，无论是这个事件委托还是这个冒泡，它其实用到的都是什么？ 是不是都是冒泡？
-你后面的这个事件，这里这个事件委托，其实它的原理也是什么？ 是不是也是冒泡？ ，所以这里的话就考察一个这个冒泡一点来看。 ，首先第一个，第一个，第一个的话，这里是事件与事件流。
-这里简单介绍了一下，就是这个事件，什么叫做事件？ 但事件的话，其实都用过的？ 我这边的话就不做过多的这个介绍，简单过一下。 ，事件最早是在IE三。
-和这个网景浏览器，就是第二代网景浏览器就已经出现了。 为什么会出现事件？ 它其实主要是用来分担服务器运算负担的。 什么意思？
-就在最最早期的时候，所有的处理都是在服务器进行处理，所有的处理。 那这个时候你的这个服务器，它的压力就会非常的大。 所以这个时候的话，这个 JavaScript 里面的这个事件。 它就可以分担一部分服务器的这个服务器的这个运算的这个负担，就有一些简单的运算，你就直接在客户端你计算了就完事儿了，你没必要又通过这个通信，来到我的这个服务器，然后这样在服务器再进行这个运算，然后这样我再把这个结果给你返还回来，这个没必要，所以说你看这里，在早期拨号上网的年代，所有的功能，如果放在这个服务器进行处理。
-效率这个效率是非常低的，JavaScript 最初被设计出来的时候就是解决这些问题，其实就是起一个什么？ 就用户可以和这个页面进行一个这个交互，一个简单的这个交互，比如我点击之后可以有个弹窗啊之类的，然后在客户端进行一些简单的计算啊之类的，主要是做这个事情的然后事件我就不写了，事件的话都知道，比如最简单的一个点击事件。 一个 button，然后给它绑一个点击事件。 那这样事件里面，比如我搞一个弹窗或者干嘛啊然后接下来这边的话，说一下关于这个事件流，这个是个重点。
-事件流，好，下面分析。 当浏览器发展到第四代时，就是 IE 四啊和这个网景四的时候，浏览器开发团队遇到一个很有意思的问题，就什么？ 页面的哪一部分会拥有某个特定的事件？ ，这边举个例子，比如说你想象在一张纸上，你画一个同心圆，然后把手指放在圆心，那你指向的不是一个圆，而是纸上的所有圆，什么意思？
-比如你看我这边是有一个同心圆，同心圆，然后既然我这边我点击它，点击它，我能说我就只点击了这个圆吗？ 不？ 外面的这个圆是不是也是被点击了？ 在外面的这个圆是不是也是被点击了？
-那就在最外层的这个圆。 是不是也是被点击了？ 这其实就是的事件六，就好比比如说你墙上，然后接下来挂了一幅画，画里面有个人啊人，然后接下来手上拿了一个东西，随便拿个什么东西吧，然后叫你去点击这个人手上拿的东西。 你可以说我只点击了就是这个画里面的这个人拿的这个东西，但是你也可以看作是什么？
-说你点击了这幅画，你又可以看作你是点击了什么是整面墙？ ？ 好好在就是两家公司，他们在这个看法上面是一致的。 就都认为，比如说我这边我点击的话，比如我点击这个圆心，那接下来整个这个同心圆都是会被点击的，就是点击事件都会被触发。
-但是，他们的实现，就是两个开发团队他们的这个实现是刚好相反的。 IE使用的是什么？ IE使用的是冒泡流。
-然后这个网警团队使用的是什么？
-使用的是捕获流，刚好是反的。 那么这边下面分析，最早的这个IE这个冒泡，冒泡是什么意思？ 很简单，冒泡的话是由最具体的这个元素开始，一直往上传播，传播到什么？ 传播到较为不具体的这个节点。
-我这边的话，我举了个例子，下面分析，这个很简单的一个这个HTML结构，看到没有？ ，这边的话就是一个这个 DIV，那假设我给这个 DIV 绑定一个点击事件，我给它绑定了一个点击事件之后，那接下来用户点击这个 DIV，点击这个 DIV，我能说他只点击了 DIV 吗？ 是不是他也点击了这个锚点，间接也点击了什么？ 是不是 HTML？
-在间接的点击了什么？ 是不是整个文档？ ，所以说这边如果单击页面中的 DIV 元素。 那么这个 click 事件它就会沿着这个 DOM 树一层往上传？
-为什么？ 因为是从最具体的元素，用户点的是 div ，div 是不是最具体的元素？ ，所以一层往上穿，所以它的顺序就是什么？ 顺序就是 div 到 body 到 html 到这个 document 。
-但是现在很多这个现代浏览器的话，它支持这个事件冒泡会一直冒到哪里？ 会一直冒到这个 window 对象啊这边的话来举个例子。 我这边的话有一个这个代码，来举个例子，比如说这边儿，这边有一个很简单，有一个这个 DIV 样式，我都直接写的是行内样式啊然后接着这边，这边有一段 script，然后把这儿把这儿复制过来，然后拿到这里把这段代码看一下，这段代码这边的话 reset。 点 on click，是不是给这个 button 绑了一个点击事件？
-这个 button ，这个点击事件它就是还原，就是还原 history go ，没有传参数，就是回到上一次状态那接下来这边你看，注意 box document ，document 点 body，document 点 document element，那叫这个 document，那叫 window，都绑定了什么？ 是不是都绑定了这个 click 事件？ 绑定了 click 事件，绑定了 click 事件？ 都绑定了点击事件当用户点击这个 DIV 的时候，那只有这个 DIV 的点击事件会触发吗？
-刚刚才已经说过了，你点击这个 DIV，是不是也可以看作是点击了这个 body ？ 所以如果你 body ，就是上面绑定了点击事件，前提是你要有这个点击事件。 如果它也绑定了点击事件，那它上面的点击事件也会一并被触发。 ，包括比如说这边这个 HTML，你上面绑定了这个点击事件，那它上面的点击事件也会一并的触发，看到没有？
-那我这边我做的事情很简单，我往这个 box 的这个 inner HTML 里面啊写了一段内容，div 啊这边呢是写的是 body，这边写的是 HTML，这边写的是 document，这边是写的是 window那这边下面分析，刷新，然后就像我这边鼠标移到这里。 ，应该是能够看到我鼠标的我现在的话，我点击一下这个 DIV，看到没有？ 这边呢是不是就是 DIV body，然后加 HTML document，然后 window，看到没有？ 这个就是冒泡的这个顺序，从最具体的这个节点一直到最不具体的节点，啊这是关于事件冒泡，然后接下来事件捕获，事件捕获是不是就是和它是反的？
-它是先干嘛？ 它是先从不太具体的这个节点，应该更早的接收到事件，然后到什么？ 到最具体的这个节点，看到没有？ 就是反的这边还是以这个为例，然后接下来绑事件的时候，使用什么？
-使用这种方式，and event listener，这个是不是 DOM 二级给提供的绑定事件的方式啊然后接下来这边有第二个参数，第二个参数设置为 true 的话，是不是就是以捕获的形式？ 来绑定这个事件，那这边来试一试然后把这儿啊换一下然后接下来，那它的话是不是就是应该是反着的？ 是不是应该是先是 window ？
-然后接下来 document html body div，是不是应该是这个样子啊这边看一下，刷新，然后点击，看到没有？
-是不是就反的？ 先触发的什么？ 是不是？ Window上面的这个点击事件，然后接下来是Document，然后是HTML，然后接下来Body，最后是不是最具体的DIV？
-看到没有？ 是不是这个样子的？ 所以事件捕获和事件冒泡，它刚好就是两个这个相反的这个事件流。 一个事件冒泡是从具体到不具体，事件捕获是从不具体到具体啊这是关于这个。
-这个事件流的介绍，好，那接下来下面分析这个标准多姆事件流。 ，说过最后的话，它会有一个这个标准。 那标准就是这个多姆标准，采用的是什么？ 采用的就是补货加冒泡的方式。
-就我两个都采取了，先从不具体的到这个最具体的，比如你看这张图，先从不具体的，然后这样一直往下补货、补货、补货，然后接下来是不是到最具体的？
-然后接下来再冒泡、冒泡，然后这样冒泡
-看到没有？ 它会从 document 这个 document 对象开始，然后也在 document 对象结束。 当然，很多浏览器可以一直到什么？ 一直到这个 window 对象。
-但这个时候，可能有的就会有疑问：那你这边既然有两次，那它岂不是事件要触发两次？ ，不会的，不会触发两次。 它是什么？ 下面分析。
-首先的话，这个盗墓标准有三个阶段：一个是捕获阶段，一个是处于目标阶段，一个是事件冒泡阶段。
-然后接下来，它首先是捕获阶段
-捕获阶段就是刚才说的，从这个最不具体的，比如 document，然后就要到这个 HTML，到这个 body，到这个 DIV，这是不是捕获阶段？ 捕获阶段，然后接下来最后到这个 DIV 的时候，它的事件它是不会发生的，看到没有？ 它事件是不会发生的。
-然后接下来的话，第二个阶段是处于目标阶段
-处于目标阶段，然后这个时候它事件会发生并处理。
-然后接下来这一次事件的发生
-它会被看作是冒泡阶段的一部分，看到没有？ ，冒泡阶段的一部分，也就是说这边的话就是你捕获的时候，在这儿上面触发这个事件，这个事件的话它只会触发一次，那它会算到哪里？ 会算到这个冒泡阶段里面，看到没有？ ，就是这个样子。
-## 最后是冒泡阶段，那事件又传播回这个文档，也就是说整个这个捕获阶段都不会触发事件啊
-这里其实写了有。 看到没有？ 实际目标 DIV 在补货阶段，它是不会触发事件的。 整个补货步骤不会触发事件。
-然后价补货到了之后，然后价它是不是要开始冒泡了？
-冒泡阶段才开始出这个触发事件，？ ，这是关于这个事件和事件流。 那和这个事件流相关的，其实主要就是和这个事件冒泡相关的，就是什么？ 就是这个事件委托，这也是问的比较多的。
-就会问你事件委托是什么，或者事件委托的原理是什么？ ，事件委托的原理是什么？ 事件委托的原理就是利用到了什么？ 就是利用到了事件冒泡。
-事件冒泡什么意思？ 比如说我这边我给你举个例子，比如说我这边有个 UL， UL 下面有十个力，有十个力，到那儿。 ，这边有十个例，好了，接下来听需求。 那我现在的这个需求是什么？
-我每一个例，就是我这儿下面每一个例，都可以点击，都可以点击，并且做的事情是一样的，都是输出于输出这个一句话 "Hello World"那接下来如果你没有这个事件委托的话，那你得怎么写？
-## 首先你是获取到所有的例，你就是这么写的
-一个这个历史。 等于一个 document 点 get element by tag name，这边是 get element by tag name，获取到什么？ 获取到这个所有的 li，然后接下来这边通过这个 for 循环，一个 i 等于个零，i 小于 list 点 length，然后加 i 加加？
-然后接下来这边 li list i，就用这个多么几级来着？
-多么零级？ 就用多姆零级的形式，因为这个不是很复杂然后接下来这边，你是不是得这样子来写？ Hello World，你得这样子来写这边下面分析这段代码做了什么事情。 我首先获取到所有的力，获取到所有的力之后，然后叫我去给每一个力，我通过这个 for 循环去遍历，遍历然后给每一个力绑定这个点击事件，效果行不行？
-效果肯定是可以的这边刷新一下。 刷新一下之后，然后把这边控制台打开这边你看效果是不是肯定是OK的？ 但是你现在的话，你想想，你这个行为其实是很恐怖的。 为什么？
-因为你这边是不是相当于绑定了十次事件？ 那假设我的这个我的这个力，就我这个元素如果很多的话，比如有一百个，那你是不是要绑定这个一百个事件？ 一般来讲，的这个事件越多。 ，那你的这个整个页面的效率就会越低。
-那怎么办？ 让我这边让我可以采用这种方式，我把这个注释了，可以采用这种方式使用，使用事件委托来优化上面的代码？ 怎么优化？ 那我这边的话，我就直接。
-首先我获取什么？ 我不再获取 li 了，我获取 u l document 点 get element我给这个 u l 我给它一个 i d ，这个 i d 就叫做 u l ，来一个 i d。 OK，好，然后接下来绑事件，我就干嘛？ 我就绑在这个 u l 上面，onclick 等于一个 function。
-然后接下来这边 log log，然后这边的话打印一个。 Hello, world.看到没有那接下来这边下面分析，刷新那接下来这边我点击这个 li，点击这个 li，由于事件冒泡的这个存在，当我点击 li 的话， li 其实并没有绑定这个事件。
-然后接下来它往上，它会往上冒泡
-然后冒冒泡的时候会冒泡到哪里？
-是不是会冒泡到这个 url？
-然后 url 上面是绑定了的，所以 url 的点击事件就会触发
-比如你看这边，看到没有？ ？ 是不是？ 我点击力是不是一样的触发了？
-但是我绑事件只绑定了几个？ 我只绑定了一个。 但是有的就会说了，他说你这样子没对？ 哪里没对？
-你给 U AR 绑定点击事件，那我比如说我点击，我不点击力，我点击 U AR，比如我点击这些位置，比如你看我现在鼠标点的是哪里？ 是不是点的是这里？ 就是一些空白的位置。 我点击这些位置，并没有点击具体的这个力。
-点击这些位置，你看。 点击事件是不是也会触发？ 原因很简单，因为你事件就是绑在 URL 上面的。 所以你点击 URL，它事件自然也会触发，这个很正常。
-那怎么办？ ，其实很简单，你这边的话，你可以通过什么？ 这边的话，它是不是会有一个事件对象？ 有个事件对象然后接下来的话，你这边可以判断一下事件对象的名字，比如这边 log 一点 target。
-可以拿到用户点击的具体的这个 DOM 元素是哪个？ 比如这个是不是点击的就是列？ 这个点击的是不是就是 URL那接下来这边可以点什么？ Load name，它有这么一个属性 Load name然后接下来这边点击列是不是得到列？
-点击这个 URL 是不是得到 URL那接下来这边就可以干嘛？ 这边就可以做一个判断，if。 全等于什么？ 全等于 l i。
-那接下来是不是再执行你对应的这个东西？ Hello world，是不是再来执行？ 那这一次是不是就解决了？ 你看我这边点击 li 会触发，但是我点击 url 是不是就不会触发？
-看到没有？ 而且使用这个事件委托，还有一个就是很大的好处就是什么？ 很大的好处就是我后期。 如果我再往里面添加力的话，那这个事件是不是也会触发？
-我再就是再往里面再添加一个新的力，添加一个新的力，然后后期的话，然后就让我点击这个新的这个力，那事件会不会触发？ 也会触发？ 为什么？ 因为我是绑在 URL 上面的，看到没有？
-但是我如果是使用这种方式，这种方式我相当于是不是只给前面的这个力各自绑了事件，后面新增的力有没有这个绑定事件？ 是不是没有？ 就会导致你后面新增的这个力，它就没有这个事件，所以这就是事件委托的第二个好处。 这边来写一下，事件委托，事件的委事件委托优点一，优点一，优点一就是什么？
-优点一就是刚才所说的，只用在父元素上面绑定相应。 的事件是不是效率更高？ 绑定的事件更少，页面的效率更高，这是第一个第二个就是什么？ 事件委托优点二就是什么？
-后后面新增的元素，新增的元素，然后事件是不是也存在？ 也存在，这个我就不举例了吧。 这个应该想象得到吧？ 比如说我这边让我再新增一个，这边再新增一个链，你点击这个新增的链，它肯定是不是有事件了？
-因为我事件是绑在 URL 上面的啊这是关于这个事件委托，可以把这个例子看一下。 这个例子其实就和刚才的例子差不多的然后整体解答，谈一谈事件委托和冒泡的原理。 ，那事件委托的话，又称之为事件代理，它用到的是什么？ 它用到的是不是就是事件冒泡？
-它的这个核心就是就这里写的有事件委托，利用到的是什么？ 事件冒泡。
-然后事件冒泡是什么？
-事件冒泡就是指的是就是事件从开始时最具体的这个元素，然后这样一直向上传播，那到什么？ 到最不具体的这个节点。 这个是关于这个冒泡其他的话就没什么了。 下来的话，把就是这个事件传播机制可以自己再看一下本篇就先到这里，再见。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-javascript-master/frontend-interview-javascript-master/13. DOM事件的传播机制/DOM 事件的传播机制.html`**
-
-```markup
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-
-<body>
-    <ul id="ul">
-        <li>1</li>
-        <li>2</li>
-        <li>3</li>
-        <li>4</li>
-        <li>5</li>
-        <li>6</li>
-        <li>7</li>
-        <li>8</li>
-        <li>9</li>
-        <li>10</li>
-    </ul>
-    <script>
-        // var lis = document.getElementsByTagName("li");
-        // for(var i=0;i<lis.length;i++){
-        //     lis[i].onclick = function(){
-        //         console.log("Hello World");
-        //     }
-        // }
-
-        // 使用事件委托来优化上面的代码
-
-        // 事件委托优点 1: 只用在父元素上面绑定相应的事件，绑定的事件更少，页面的效率更高
-
-        var ul = document.getElementById('ul');
-        ul.onclick = function(e){
-            if(e.target.nodeName === "LI"){
-                console.log("Hello World");
-            }
-        }
-
-        // 事件委托优点 2:后面新增的元素，事件也存在
-    </script>
-</body>
-
-</html>
+menu.addEventListener("click", function (event) {
+  var item = event.target.closest("li");
+  if (!item) {
+    return;
+  }
+  console.log("点击的菜单项:", item.dataset.id);
+});
 ```
 
-**`资料-保存自资料资料.pdf/js收官所需资料/3-JavaScript运动/code/index.html`**（共 251 行，截取前 250 行）
+closest 会从当前元素开始向上查找，返回匹配选择器的最近祖先，找不到就返回 null。这比手工判断 tagName 更灵活，嵌套结构里的子元素点击也能正确归属到对应的 li。
 
-```vue
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <style>
-        /* div {
-            width: 100px;
-            height: 100px;
-            background: orange;
-            position: absolute;
-            left: 500px;
-            top: 0px;
-        }
-        button {
-            margin-top: 150px;
-        }
-        span {
-            position: absolute;
-            left: 300px;
-            top: 0px;
-            width: 1px;
-            height: 100px;
-            background: black;
-        } */
-        /* .wrapper {
-            width: 400px;
-            height: 80px;
-            background: orange;
-            position: absolute;
-            left: -400px;
-            top: 200px;
-        }
-        .wrapper span {
-            width: 50px;
-            height: 80px;
-            background: red;
-            position: absolute;
-            right: -50px;
-            top: 0px;
-        } */
+## 十五、事件委托的两个优点
 
+把上面的两种写法对比一下，事件委托的优点就非常清晰了。
 
-        div {
-            position: absolute;
-            left: 0px;
-            width: 100px;
-            height: 100px;
-            background: red;
-            opacity: 1;
-        }
-        #topDiv {
-            top: 200px;
-        }
-        #bottomDiv {
-            top: 400px;
-        }
-    </style>
-</head>
-<body>
-    <!-- <div></div>
-    <span></span>
-    <button id='btn'>run</button> -->
+**优点一：只绑一次，事件少效率高。** 无论列表有十项还是一百项，ul 上只有一个点击监听。绑定的次数从 O(n) 降到 O(1)，页面上的事件总数减少了，自然更高效。
 
+**优点二：后新增的 li 也有事件。** 监听绑在 ul 上，后来插入的新 li 点击时同样会冒泡到 ul，被同一个处理函数接住，不需要重新绑定。
 
-    <!-- <div class="wrapper">
-        <span></span>
-    </div> -->
-<!-- 
-    <div id='demo'></div> -->
-
-    <!-- <div></div>
-    <div></div>
-    <div></div>
-    <div></div> -->
-
-    <div id='topDiv'></div>
-    <div id="bottomDiv"></div>
-    <script>
-        // js div
-        // width -> 100 400   height 100 400   left 0 200  top 200 300 opacity 1 0.5
-        // {width: 400, height: 400, left: 200, top: 300, opacity: 50}
-
-        var oTopDiv = document.getElementById('topDiv');
-        var oBottomDiv = document.getElementById('bottomDiv');
-        oTopDiv.onclick = function () {
-            startMove(this, {width: 400, height: 400, left: 200, top: 300, opacity: 50}, function () {
-                startMove(oBottomDiv, {width: 400, height: 400, left: 200, top: 300, opacity: 50}, function () {
-                    alert('over');
-                })
-            })
-        }
-        function getStyle (dom, attr) {
-            if (window.getComputedStyle) {
-                return window.getComputedStyle(dom, null)[attr];
-            }else {
-                return dom.currentStyle[attr];
-            }
-        }
-
-        function startMove (dom, attrObj, callback) {
-            clearInterval(dom.timer);
-            var iSpeed = null, iCur = null;
-            dom.timer = setInterval(function () {
-                var bStop = true;
-                for (var attr in attrObj) {
-                    // 'width' 'height' 
-                    if (attr == 'opacity') {
-                        iCur = parseFloat( getStyle(dom, attr) ) * 100;
-                    }else {
-                        iCur = parseInt( getStyle(dom, attr) );
-                    }
-                    iSpeed = (attrObj[attr] - iCur) / 7;
-                    iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-                    if (attr == 'opacity') {
-                       dom.style.opacity = (iCur + iSpeed) / 100; 
-                    }else {
-                       dom.style[attr] = iCur + iSpeed + 'px';
-                    }
-                    if (iCur != attrObj[attr]) {
-                        bStop = false;
-                    }
-                }
-                if (bStop) {
-                    clearInterval(dom.timer);
-                    typeof callback == 'function' && callback();
-                }
-            }, 30);
-        }
-
-        // var timer = null;
-        // var oDivArray = document.getElementsByTagName('div');
-
-        // oDivArray[0].onclick = function () {
-        //     startMove(this, 'width', 400);
-        // }
-
-        // oDivArray[1].onclick = function () {
-        //     startMove(this, 'height', 400);
-        // }
-        // oDivArray[2].onclick = function () {
-        //     startMove(this, 'borderWidth', 20);
-        // }
-
-        // oDivArray[3].onclick = function () {
-        //     startMove(this, 'opacity', 50);
-        // }
-
-
-
-        // function startMove (dom, attr, target) {
-        //     clearInterval(dom.timer);
-        //     var iSpeed = null, iCur = null;
-        //     dom.timer = setInterval(function () {
-        //         if (attr == 'opacity') {
-        //             iCur = parseFloat( getStyle(dom, attr) ) * 100;
-        //         }else {
-        //             iCur = parseInt( getStyle(dom, attr) );
-        //         }
-        //         iSpeed = (target - iCur) / 7;
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(dom.timer);
-        //         }
-        //         if (attr == 'opacity') {
-        //             dom.style.opacity = ( iCur + iSpeed ) / 100;
-        //         }else {
-        //             dom.style[attr] = iCur + iSpeed + 'px';
-        //         }   
-        //     }, 30)
-        // }
-
-
-        // for (var i = 0; i < oDivArray.length; i++) {
-        //     oDivArray[i].onmouseenter = function () {
-        //         startMove(this, 400);
-        //     }
-        //     oDivArray[i].onmouseleave = function () {
-        //         startMove(this, 100);
-        //     }
-        // }
-        // var oDiv = document.getElementById('demo');
-        // var oDiv = document.getElementsByClassName('wrapper')[0];
-        // oDiv.onmouseenter = function () {
-        //     startMove(this, 0);
-        // }
-        // oDiv.onmouseleave = function () {
-        //     startMove(this, -400);
-        // }
-
-        // oDiv.onclick = function () {
-        //     startMove(this, 50);
-        // }
-
-
-
-        //  function startMove (dom, target) {
-        //     clearInterval(dom.timer);
-        //     var iSpeed = null, iCur = null;
-        //     dom.timer = setInterval(function () {
-        //         iCur = parseInt( getStyle(dom, 'width') );
-        //         iSpeed = ( target - iCur ) / 7;
-        //         // .... 
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(dom.timer);
-        //         }else {
-        //             dom.style.width = iCur + iSpeed + 'px';
-        //         }
-        //     }, 30);
-        // }       
-
-
-
-
-
-        // function startMove (dom, target) {
-        //     clearInterval(timer);
-        //     var iSpeed = null, iCur = null;
-        //     timer = setInterval(function () {
-        //         iCur = parseFloat( getStyle(dom, 'opacity') ) * 100;
-        //         iSpeed = (target - iCur) / 7;
-        //         iSpeed = iSpeed > 0 ? Math.ceil(iSpeed) : Math.floor(iSpeed);
-        //         if (iCur == target) {
-        //             clearInterval(timer);
-        //         }else {
-        //             // 0 - 1    iCur * 100 target * 100 iSpeed * 100  iCur + iSpeed 0 - 100 /  100
-        //             dom.style.opacity = (iCur + iSpeed) / 100;
-        //         }
-        //     }, 30)
-        // }
-
-
-
-
-        // var oDiv = document.getElementsByTagName('div')[0];
-        // var oBtn = document.getElementById('btn');
-        // oBtn.onclick = function () {
-        //     // s = vt t s
-        //     startMove(oDiv, 300);
-        // }
-        // 物体的速度 距离目标点越近 就越小 当到达目标点时 速度减小为0
-        // function startMove (dom, target) {
-        //     clearInterval(timer);
-        //     var iSpeed = null;
-        //     timer = setInterval(function () {
-        //         iSpeed = (target - oDiv.offsetLeft) / 7;
-        //         // .... 
-…（原文过长，此处省略）
+```js
+// 新增的 li 无需任何额外绑定，点击同样被委托监听接管
+var newItem = document.createElement("li");
+newItem.textContent = "新增项";
+newItem.dataset.id = "100";
+document.querySelector("#menu").appendChild(newItem);
 ```
 
-**`资料-保存自资料资料.pdf/js收官所需资料/2-javascript必会常用知识点/index.html`**
+这两点也是面试答题的标准结构：事件委托（也叫事件代理）利用事件冒泡，把子元素的事件交给父元素统一处理；一是减少绑定次数提升性能，二是动态新增的子元素自动获得交互能力。
 
-```markup
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <style>
-        /* div {
-            border: 1px solid black;
-            width: 200px;
-            height: 100px;;
-        } */
+## 十六、事件委托的边界：哪些事件不冒泡
 
-        body {
-            height: 3000px;
-        }
+事件委托并不是万能的。它成立的前提是事件会冒泡，而有些事件天生不冒泡，或者表现不一样。
 
-        #wrapper {
-            position: absolute;
-            top: 1500px;
-        }
-    </style>
-</head>
-<body>
-    <!-- <p>
-        <label for="demo">username:</label>
-        <input type="text" id='demo'>
-    </p>
-
-    <input type="text" value='ccc' id='demo2'>
-    <input type="checkbox" checked='checked' id='demo3'>
-
-    <div id='wrapper'></div> -->
-
-
-
-    <div class="wrapper" id='ow'>
-        <p class='    demo   active   box    '>
-            <span class='   active   '></span>
-            <span class='demo  box'></span>
-        </p>
-        <p class='demo'>
-            <span class='   demo    active'></span>
-        </p>
-    </div>
-    <script>
-
-  
-
-
-
-        //一. 要说 DOCTYPE 渲染模式，其和最后页面被展示的效果有关系，那我们深入浅出一下吧
-
-        // 浏览器请求页面大致经历了哪些过程
-        // 1. 发送url，DNS查询，请求IP地址
-        // 2. TCP三次握手
-        // 3. 服务器响应内容
-        // 4. 按照成哥讲的js时间线理解js解析执行的过程就好
-        // 5. 渲染页面： DOM树 CSSDOM树，生成RENDER树，布局，渲染
-        // 6. TCP四次挥手
-
-
-        // 这一过程有很多部分参与，说一下浏览器的组成，和组成部分的功能。
-        // 这里着重说一下渲染页面这部分，有渲染引擎主要参与
-        // 细化一下来说其渲染的过程：.... 
-
-
-        // 在布局这块 是由不同渲染模式来定义不同的规则的
-        // 拿一个举例子  IE6怪异模式盒子模型 和 标准模式盒子模型    IE6怪异模式和标准模式的margin: 100 auto 0;
-        // 总结一下: 渲染的最后效果，由于采取模式的不同而产生了不同的效果
-        // 我们能大概了解了渲染模式是什么意思有什么样的作用。
-
-
-
-        // IE6怪异模式其实现在主流浏览器都已经不然兼容了（不去迎合了，被废弃掉了）但我们可以见到了解一下历史以及上述的过程吗。
-
-        // 为什么要有怪异模式和标准模式的区别-》向前兼容
-
-        // 如何控制显示页面的浏览器采取什么样的模式来渲染  DOCTYPE
-
-
-
-
-        // 二.
-
-        // Label 标签
-
-        // var oLabel = document.getElementsByTagName('label')[0];
-        // oLabel.onclick = function () {
-        //     console.log(this);
-        // }
-        // var oInput = document.getElementById('demo');
-        // oInput.onclick = function () {
-        //     console.log(this);
-        // }
-    
-
-        // 属性特性
-        // 特性天生就可以具有的如 id type class value checked  有映射关系 js对象->html标签
-        // 属性包含特性  非特性的属性 data cst log times等等    无映射关系 js对象->html标签
-        // setAttribute getAttribute 是属性就能赋值
-        // jq源码  attr prop底层原理就是这个
-
-
-
-
-
-        // 图片预加载 有充裕的能力时可以这么做
-        // 加载图片一点点出现，用户体验比较差
-
-        // var oImage = new Image();
-        // oImage.src = 'https://ss3.bdstatic.com/70cFv8Sh_Q1YnxGkpoWK1HF6hhy/it/u=2187922730,604631233&fm=27&gp=0.jpg';
-        // oImage.onload = function () {
-        //     document.body.appendChild(this);
-        // }
-
-        // 图片懒加载
-        // BOM中说了
-
-        // 淘宝 图片预加载+懒加载
-
-        // HTMLDivElement.prototype.checkSelf = function () {
-        //     if (!this.lock) {
-        //         if(this.offsetTop < window.innerHeight + window.pageYOffset) {
-        //             console.log('start')
-        //             this.lock = true;
-        //             var iSpeed = 0.01;
-        //             // var self = this;
-        //             setTimeout(function () {
-        //                 var oImage = new Image();
-        //                 oImage.src = 'https://ss3.bdstatic.com/70cFv8Sh_Q1YnxGkpoWK1HF6hhy/it/u=2187922730,604631233&fm=27&gp=0.jpg';
-        //                 oImage.onload = function () {
-        //                     wrapper.appendChild(this);
-        //                 }
-        //             }, 1500);
-
-        //         }
-        //     }
-
-        // }
-
-        // window.onscroll = function () {
-        //     wrapper.checkSelf();
-        // }
-
-
-        // Math.random() [0, 1)
-
-        //  12-36     36-12=24   24 * Math.random() -> [0, 24)  再加 12    12 + 24 * Math.random() -> [12, 36)
-
-        // var n = Math.random() * 100;
-        // if (n <= 1) {
-        //     console.log('one')
-        // }else if (n <= 10) {
-        //     console.log('two');
-        // }else if (n < 50) {
-        //     console.log('three');
-        // }else {
-        //     console.log('thank you')
-        // }
-
-
-
-        // 文档碎片
-        // docuemnt.createDocumentFragment();
-        
-        // 集中操作减少布局计算（重排）和绘制次数（重绘）
-        // 理想很丰满显示很骨干
-        // 其实可以采用字符串拼接的方式
-        // 操作DOM成本高，所以可以采用虚拟DOM来搞定
-        // 虚拟DOM简单原理
-
-
-        // 断点调试
-
-
-        // 封装className 
-        // document.getElementsByClassName()
-        document.getElementsByClassName = undefined;
-        Element.prototype.getElementsByClassName = Document.prototype.getElementsByClassName = document.getElementsByClassName || function (_className) {
-            // this DOM
-            // 如果 children不兼容的话这里也要通过childNodes来做一下兼容
-            var allDomArray = [].slice.call(document.getElementsByTagName('*'), 0);
-            var newDomArray = [];
-            function trimClassName (dom) {
-                var reg = /\s+/g;
-                // 把所有的空格变成一个先
-                var newClassStr = dom.className.replace(reg, ' ');
-                return newClassStr;
-            }
-
-            allDomArray.forEach(function (ele, index) {
-                var newClassStr = trimClassName(ele).trim();
-                var classNameArray = newClassStr.split(' ');
-                classNameArray.forEach(function (className, index) {
-                    if (className == _className) {
-                        newDomArray.push(ele);
-                    }
-                })
-            });
-            return newDomArray;
-        }
-
-
-
-
-    
-
-
-
-
-
-    </script>
-
-</body>
-</html>
+```js
+// focus 不冒泡，直接委托到父元素收不到
+var input = document.querySelector("#name");
+input.addEventListener("focus", function () {
+  console.log("输入框获得焦点");
+});
 ```
 
-## 技术图示
+常见的边界情况包括：
 
-![ad.gif](/images/duiyi/24249318b937.jpg.jpg)
+- **focus 与 blur**：不冒泡。需要委托时改用会冒泡的 focusin 与 focusout。
+- **mouseenter 与 mouseleave**：不冒泡。需要委托时改用 mouseover 与 mouseout，再配合判断来源。
+- **scroll 事件**：元素滚动不冒泡，不过文档级别的滚动会涉及捕获阶段，需要单独处理。
+- **图片的 load 与 error**：监听必须直接绑在目标元素上或者借助捕获阶段的选项。
 
-*ad.gif*
+另外，委托也会把判断成本转嫁给运行时。如果容器内子元素结构复杂、点击频率极高，每次都要走一遍判断逻辑。选择委托还是直接绑定，要看页面结构与交互频率，不要为了追求写法统一而滥用。
 
-![img_01@1x.png](/images/duiyi/1fa4a9261d07.jpg.jpg)
+## 十七、移除监听与内存管理
 
-*img_01@1x.png*
+讲到监听就绕不开移除。addEventListener 注册的监听，想移除时要用同一个函数引用、同样的配置。
 
-![img_01@2x.png](/images/duiyi/c2215be632ad.jpg.jpg)
+```js
+function onWindowResize() {
+  console.log("窗口尺寸变化");
+}
 
-*img_01@2x.png*
+window.addEventListener("resize", onWindowResize);
+```
 
-## 相关资料
+```js
+// 之后在组件销毁或页面离开时移除
+window.removeEventListener("resize", onWindowResize);
+```
 
-- DOM 事件的注册和移除.md
-- DOM 事件的传播机制.md
-- 阻止事件默认行为.md
-- 更多知识.md
-- [-js必会常用知识点.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_2-javascript%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9_-js%E5%BF%85%E4%BC%9A%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E7%82%B9~0fdf5a4e.pptx)
-- [-运动1.pptx](../../materials/%E8%B5%84%E6%96%99-%E4%BF%9D%E5%AD%98%E8%87%AA%E8%B5%84%E6%96%99%E8%B5%84%E6%96%99.pdf_js%E6%94%B6%E5%AE%98%E6%89%80%E9%9C%80%E8%B5%84%E6%96%99_3-JavaScript%E8%BF%90%E5%8A%A8_-%E8%BF%90%E5%8A%A81~3426ad8c.pptx)
+两条规则要注意：匿名函数没法移除，因为拿不到之前那个引用；捕获方式注册的监听，移除时第三个参数也要传 true，否则匹配不到。在单页应用里，页面组件卸载时忘记移除挂在 window 或 document 上的监听，是常见的内存泄漏来源，反复进入页面会让监听越积越多。
 
----
+如果只需要执行一次，直接在选项里写 `once: true` 更省事。一次性的引导提示、首屏滑动的过渡效果，都适合这样处理，不需要自己再手动移除。
+
+## 十八、面试答题模板
+
+把整篇内容压缩成一段可以在面试里直接作答的表述：
+
+事件流描述的是事件在页面中传播的顺序，历史上 IE 提出冒泡流，从最具体元素逐层向上传播；网景提出捕获流，方向相反。DOM 标准把两者合并为三个阶段：捕获阶段从外到内经过各节点但不触发事件，处于目标阶段在目标元素上处理，冒泡阶段从目标元素逐层向上触发。用 addEventListener 绑定监听时，第三个参数传 true 表示在捕获阶段执行，默认 false 表示在冒泡阶段执行。事件委托利用冒泡，把子元素的监听统一绑在父元素上，通过 event.target 判断真实点击的元素，优点是只绑定一次减少事件数量、后新增的子元素自动具备事件响应。需要注意 focus、blur、mouseenter 这类事件不冒泡，不能直接委托。
+
+## 十九、委托与直接绑定应该怎么选
+
+事件委托有优势，但不是所有场景都该用它。选型的判断维度可以拆成三个：子元素数量、交互频率、元素是否动态生成。
+
+直接绑定更适合这几种情况：一个按钮或少量控件，需要精确控制单个元素的行为；交互频率很高，每次点击都做委托判断反而多一层开销；子元素自己也会调用 stopPropagation，如果绑定在子元素上向外传播被截断，父元素的委托会收不到。后一点在接入第三方组件时尤其常见，第三方组件内部阻止了冒泡，你的委托逻辑就失效了。
+
+委托更适合这几种情况：列表、表格、菜单这类子项多且结构一致的容器；子项会随着接口返回或分页操作动态增删；希望把同一类交互规则收敛到一处统一维护。
+
+```js
+// 直接用时间测量两种方式的注册成本，数据比感觉可靠
+function bindDirect(list) {
+  var items = list.querySelectorAll("li");
+  console.time("逐个绑定");
+  items.forEach(function (item) {
+    item.addEventListener("click", function () {
+      console.log(item.textContent);
+    });
+  });
+  console.timeEnd("逐个绑定");
+}
+```
+
+在真实项目里，绑定成本通常在几十个元素以内并不明显，真正拉开差距的是后续新增元素时的维护成本和事件总数。表格里每行一个操作按钮，如果逐行绑定，每次翻页都要重新绑一遍，还容易忘记在组件卸载时清理；用委托在表格容器上绑一次，翻页只需要更新数据，监听不用动。
+
+判断标准可以记成一句话：**行为归容器管、元素多且会变，就用委托；行为归单个元素、需要精细控制，就直接绑定。**两者在同一个页面里混用也没有问题，不需要为了统一风格强行二选一。
+
+## 二十、捕获阶段的实用场景
+
+前面大篇幅在讲冒泡与委托，捕获阶段同样有它不可替代的位置。由于捕获从最外层开始向内传播，挂在 window 或 document 上的捕获监听，天然比页面内任何业务监听都先执行。
+
+一个典型用途是全局点击埋点。页面上很多按钮可能有自己独立的点击逻辑，如果在每个按钮上单独埋点，改动分散且容易遗漏。在 window 上以捕获方式监听点击，统一读取元素上的标记属性即可。
+
+```js
+window.addEventListener("click", function (event) {
+  var el = event.target;
+  if (el && el.dataset && el.dataset.track) {
+    console.log("埋点事件:", el.dataset.track);
+  }
+}, true);
+```
+
+```html
+<button data-track="export-report">导出报表</button>
+<button data-track="refresh-list">刷新列表</button>
+```
+
+这段代码的可靠性来自捕获阶段的时序。即使按钮内部的监听函数调用了 stopPropagation 阻止冒泡，全局捕获监听也已经先执行完了。停止传播只能影响之后的链路，已经执行过的监听不会被撤销。这一点经常被问到：为什么全局埋点用捕获而不是冒泡，答案就在这里。
+
+另一个用途是错误与异常的兜底监测。全局的监听挂在最外层并选择捕获，可以保证在业务代码有机会干扰之前捕获到原始事件，便于做统计与用户行为回放。使用捕获监听要克制，因为它对页面上所有同类交互都生效，判断条件不严谨会造成日志噪音，所以一般只在监控、埋点这类基础设施代码里使用。
+
+## 二十一、把事件流放进一张时间线
+
+把前面的所有结论合在一起，用一个完整的时序例子收束。页面结构是外层容器 container 包着内层按钮 btn，各绑定了捕获和冒泡监听。
+
+```html
+<div id="container">
+  <button id="btn">点我</button>
+</div>
+```
+
+```js
+var container = document.querySelector("#container");
+var btn = document.querySelector("#btn");
+
+container.addEventListener("click", function (event) {
+  console.log("container 捕获", event.eventPhase);
+}, true);
+
+btn.addEventListener("click", function (event) {
+  console.log("btn 处于目标", event.eventPhase);
+}, false);
+
+btn.addEventListener("click", function (event) {
+  console.log("btn 捕获阶段绑定也会在目标执行", event.eventPhase);
+}, true);
+
+container.addEventListener("click", function (event) {
+  console.log("container 冒泡", event.eventPhase);
+}, false);
+```
+
+点击按钮时，console 的输出顺序固定为：container 捕获、btn 处于目标、btn 处于目标、container 冒泡。其中 eventPhase 依次是 1、2、2、3。这个例子还能帮助理解一个细节：目标是按钮时，在按钮上以捕获方式注册的监听同样会执行，因为处于目标阶段时两种绑定都会被调用，只是阶段值统一为 2。
+
+把这条时间线记住，面试时无论问捕获先还是冒泡先、目标元素执行几次、stopPropagation 能不能影响已执行的捕获监听，都可以从时间线上直接推导，不需要死记零散的结论。
+
+## 二十二、委托在表格操作中的落地
+
+中后台项目里最常见的一块委托场景就是表格行操作。每行都有编辑、删除、查看详情几个按钮，行数由接口决定，还会随着筛选和分页变化。
+
+```html
+<table id="user-table">
+  <tbody>
+    <tr>
+      <td>张三</td>
+      <td>
+        <button data-action="edit" data-id="1">编辑</button>
+        <button data-action="remove" data-id="1">删除</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+```
+
+```js
+var table = document.querySelector("#user-table");
+
+table.addEventListener("click", function (event) {
+  var button = event.target.closest("button[data-action]");
+  if (!button) {
+    return;
+  }
+  var action = button.dataset.action;
+  var id = button.dataset.id;
+  if (action === "edit") {
+    console.log("编辑用户", id);
+  } else if (action === "remove") {
+    console.log("删除用户", id);
+  }
+});
+```
+
+这段代码有几个值得注意的设计。boundary 用 closest 匹配 `button[data-action]`，点到按钮内部的图标或文字节点时能自动归到按钮上；没有匹配到就提前 return，点空白处不会误触发；行为与数据分离，按钮上只放 data-action 与 data-id，具体逻辑集中在容器里。表格重新渲染数据之后，监听依然有效，不需要在渲染完成后重新绑定。
+
+如果列表里同时存在链接、输入框等可交互元素，委托函数要明确只处理按钮类节点，否则点击输入框也会进入分支。用 `closest("button[data-action]")` 这种带属性的选择器比单看标签名更稳妥，也避免了把普通 button 混进来。
+
+## 二十三、被动监听与事件委托的配合
+
+第三个参数扩展出的 passive 选项，解决的是另一个性能问题。浏览器在滚动、触摸这类高频事件里，原本需要等监听函数执行完才能判断有没有调用 preventDefault，这会阻塞滚动。声明 passive 之后，浏览器可以放心地直接滚动。
+
+```js
+document.addEventListener("touchstart", function (event) {
+  console.log("触摸开始，不阻止默认行为");
+}, { passive: true });
+```
+
+在委托场景里，如果容器上挂的是 touchstart、touchmove 这类滚动相关事件，同时监听里没有调用 preventDefault，加上 passive 是收益明确的做法。注意一旦声明了 passive，监听函数里再调用 preventDefault 不会生效，控制台还会给出警告。所以需要阻止默认滚动的逻辑就不该标 passive，这两件事在选择时是互斥的。
+
+把这三个扩展选项记住：capture 决定阶段，once 决定次数，passive 决定能否阻止默认。它们和事件流的三个阶段、委托机制共同构成了现代 DOM 事件模型的完整地图。
+
+最后补一个排查思路。页面上的点击不生效时，按顺序检查四件事：监听有没有绑到存在的元素上，绑定的元素和点击的元素是不是同一个，事件是否在中间被 stopPropagation 截断，以及是不是写成了不冒泡的事件类型导致委托失效。这四步覆盖了绝大多数事件相关的线上问题，比在代码里到处打日志快得多。
+
+还有一个细节容易被忽略：同一个元素上绑定了多个同类型监听时，它们按注册顺序依次执行，eventPhase 在处于目标阶段时都是 2。如果其中一个监听调用了 stopImmediatePropagation，排在它后面的监听不会执行，而普通 stopPropagation 只阻止事件继续向外传播，不会影响同一元素上后续的监听。把这两个方法的差别记清楚，排查「某个监听莫名不生效」的问题会快很多。另外，监听函数里拿到的 event 对象在事件处理结束后会被浏览器回收，如果需要保留到异步回调里使用，要提前把需要的属性解构出来。
+
+## 常见坑
+
+- **以为捕获阶段会执行监听**：标准规定整个捕获阶段不触发事件，事件到目标元素才算发生，且目标阶段计入冒泡。
+- **以为目标元素会触发两次**：目标元素上的处理只算一次，不属于捕获加冒泡各一次。
+- **在委托里用 currentTarget 判断点击来源**：currentTarget 是绑定监听的父元素，应该用 event.target 判断真实点击元素。
+- **对 focus、blur 做事件委托**：它们不冒泡，收不到，需要换用 focusin、focusout。
+- **在子元素监听里调用 stopPropagation**：会截断冒泡链路，父元素上的委托监听失效，需要时改用 preventDefault。
+- **removeEventListener 传了新的匿名函数**：引用不同无法移除，必须保存注册时的同一个函数。
+- **移除时漏传 capture 参数**：用捕获注册的监听，移除时第三个参数同样要传 true。
+- **用 onclick 绑定多个处理函数**：后面的赋值覆盖前面的，需要叠加用 addEventListener。
+
+## 面试官会问什么
+
+**问：事件流分为哪几个阶段？**
+
+答：DOM 标准分为三个阶段，捕获阶段从 window 一路向内经过 document、html、body 到达目标，这个阶段不会触发事件；处于目标阶段在目标元素上处理，标准把它算作冒泡阶段的一部分；冒泡阶段从目标元素逐层向外传播，事件在这里依次触发。
+
+**问：冒泡和捕获分别是谁提出的？方向如何？**
+
+答：冒泡流由 IE 提出，从最具体的元素向上传播到最不具体的节点，现代浏览器里可一路冒泡到 window；捕获流由网景提出，方向相反，从最外层向内到最具体的元素。DOM 标准把两者融合进同一套事件流。
+
+**问：addEventListener 的第三个参数有什么用？**
+
+答：决定监听函数在哪个阶段执行。传 true 表示捕获阶段监听，传 false 或省略表示冒泡阶段监听。现代标准还支持传入选项对象，用 capture、once、passive 分别配置监听阶段、是否只执行一次、是否为被动监听。
+
+**问：什么是事件委托，有什么好处？**
+
+答：事件委托是把子元素的监听统一绑定到父元素上，利用事件冒泡，由父元素通过 event.target 判断实际触发源。好处有两个：一是无论子元素有多少个都只绑定一次，减少事件数量、提升效率；二是动态新增的子元素天然拥有事件处理，无需重新绑定。
+
+**问：哪些事件不能做事件委托？**
+
+答：不冒泡的事件不能直接委托，例如 focus、blur、mouseenter、mouseleave。替代方案是使用会冒泡的 focusin、focusout、mouseover、mouseout，或者把监听直接绑定到目标元素，必要时借助捕获阶段。
+
+## 总结
+
+事件流的知识可以用四句话收束。第一，冒泡由 IE 提出，从具体到不具体；捕获由网景提出，方向相反；DOM 标准三阶段融合两者。第二，捕获阶段不触发事件，目标阶段计入冒泡，事件不会重复触发。第三，addEventListener 第三个参数决定监听发生在捕获还是冒泡阶段，默认冒泡；事件对象里的 target 是最初触发的元素，currentTarget 是当前正在执行监听的元素。第四，事件委托把子元素监听上提到父元素，靠冒泡与 target 判断实现，换来只绑一次与新增元素自动生效两个好处，但遇到不冒泡的事件要换方案。
 
 ⬅️ 上一篇：[闭包（新）](/2026/12/05/duiyi/1694-interview-m03-010/) ｜ 下一篇：[阻止事件默认行为](/2026/12/05/duiyi/1696-interview-m03-012/) ➡️ ｜ 返回模块 ｜ 所属合集

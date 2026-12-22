@@ -1,744 +1,603 @@
 ---
 disableNunjucks: true
-title: "手写Promise-执行队列"
+title: "手写 Promise（四）：执行队列与链式调用的实现"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "04 Promise"]
 ---
 
-# 手写Promise-执行队列
-> **合集**：笔面试专题 ｜ **模块**：04 Promise ｜ **阅读**：约 12 分钟 ｜ **篇目**：1716 / 2037
+# 手写 Promise（四）：执行队列与链式调用的实现
 
-**导语**：手写 Promise 最难一环——**then 与执行队列**：不立即执行、对象化入队、把 resolve/reject 也存进去。
+> **合集**：笔面试专题 ｜ **模块**：04 Promise ｜ **阅读**：约 24 分钟
 
-## 本篇路线
+上一篇把 then 的架子搭起来了：两个参数、返回新 Promise、回调进微队列。但留了个大坑没填，就是当 then 注册时 Promise 还处于 pending，回调既没执行也没地方存，就这么丢了。这一篇解决这个 hardest 的一环：执行队列。核心是三件事，then 的回调不立即执行而是存进队列、队列项要对象化才能区分成功失败、以及最关键的，把 then 返回的新 Promise 的 resolve 和 reject 也一起存进队列，为链式调用做好准备。
 
-- then 不立即执行
-- 队列与对象化
-- pushHandler 抽离
-- 链式调用的储备
-- 验证与位置
+## 你将学到
 
-## 正文
+- then 的回调为什么必须等状态确定才执行，本质是「先存起来」
+- 队列项为什么不能只存函数，而要存成包含 state 的对象
+- 把 resolve 和 reject 也存进队列项，是链式调用的关键设计
+- pushHandler 怎么把入队逻辑抽成独立方法
+- 为什么这段代码必须写在 return new MyPromise 内部
+- 用两次 then 验证队列内容，确认存的结构对不对
+- 完整执行队列怎么写，以及值穿透与异常传递怎么处理
 
-### 一、then 不立即执行
+## 一、then 的回调不立即执行
 
-then(fn) 传入的函数**不是马上执行、也不马上进微队列**——**必须等状态确定**（示例 1 秒后才 resolve，函数就等 1 秒）。then 的本质 = **把函数放进队列**，状态确定后从头到尾执行。
+先看一个现象，理解为什么需要队列。
 
-### 二、队列与对象化
+```javascript
+const p = new MyPromise((resolve) => {
+  setTimeout(() => {
+    resolve("result");
+  }, 1000);
+});
 
-直接 push 函数行不通——将来执行时**不知道该函数是成功后执行还是失败后执行**。所以队列每项是**对象**：
+p.then((value) => {
+  console.log("成功", value);
+});
+```
+
+Promise 一秒后才 resolve。`p.then(...)` 注册的那个函数不能在这一行就执行，因为一秒后才有结果。它要等状态从 pending 变成 fulfilled，才能拿到 `value` 执行。所以 then 的正确行为是：**把函数先存起来，等状态确定了再从头到尾执行**。
+
+存起来的地方就是队列，通常叫 `handlers`。每个 then 往队列里塞一项，状态确定时遍历队列，把里面的函数一个个取出来执行。
+
+这里要理清一个层次：上一篇讲的是「回调执行时要进微队列」，这一篇讲的是「回调在什么时机才该执行」。两者不冲突，是先后关系。状态确定后，把队列里的回调取出来，每个都通过 `runMicroTask` 丢进微队列执行。先有队列解决「何时执行」，再有微队列解决「以什么优先级执行」。
+
+## 二、队列项为什么要对象化
+
+最直觉的想法：队列里直接放函数，状态确定时挨个调用。但这样行不通。
+
+```javascript
+// 朴素想法：队列只放函数
+this.handlers.push(onFulfilled);
+this.handlers.push(onRejected);
+```
+
+问题在于，将来执行时怎么知道某个函数是成功后调、还是失败后调？光看函数本身看不出来。状态变成 fulfilled 时，应该只执行成功的回调；变成 rejected 时，只执行失败的回调。如果队列里只有函数，没法区分。
+
+所以队列每一项要存成对象，把「函数」和「它该在哪个状态执行」绑在一起：
 
 ```text
 { executor: fn1, state: FULFILLED }
 { executor: fn2, state: REJECTED }
 ```
 
-抽离：
+`executor` 是回调本身，`state` 标记它属于哪种状态。将来 Promise 变成 fulfilled，就遍历队列挑 `state === FULFILLED` 的项执行；变成 rejected，就挑 `state === REJECTED` 的。
+
+常量 `FULFILLED` 和 `REJECTED` 一般在文件顶部定义：
+
+```javascript
+const PENDING = "pending";
+const FULFILLED = "fulfilled";
+const REJECTED = "rejected";
+```
+
+用字符串常量而不是硬编码字面量，是为了避免拼写错误。写 `state === FULFILLED` 拼错了常量名会直接报 ReferenceError，一目了然；写 `state === "fulfiled"` 拼错一个字母，代码不报错但判断永远不成立，回调永远不执行，极难排查。
+
+## 三、pushHandler：把入队抽成方法
+
+then 里要往队列塞两项：成功的回调和失败的回调。这个动作抽成一个方法更清楚。
 
 ```text
-export default {
-// 向处理队列中添加一个函数
 pushHandler(executor, state) {
   this.handlers.push({ executor, state });
 }
-// then 里调用两次
-this.pushHandler(onFulfilled, FULFILLED);
-this.pushHandler(onRejected, REJECTED);
-};
 ```
 
-then 传啥放啥（undefined/非函数）——**执行时再处理**。
-
-### 三、链式调用的储备（关键设计）
-
-then 返回 Promise 才能链式调用——但这个 Promise **何时 resolve**？要等将来执行队列时才知道！**拿不到 resolve/reject 怎么办——现在就把它们存进对象**：
+then 里调用两次：
 
 ```javascript
-export default {
+this.pushHandler(onFulfilled, FULFILLED);
+this.pushHandler(onRejected, REJECTED);
+```
+
+不管传进来的是不是函数，都照样入队。比如 `then(fn1, undefined)`，会存两项：一项是 fn1 配 FULFILLED，一项是 undefined 配 REJECTED。这是有意为之：把「参数是什么」和「将来怎么处理」分开，入队时只管存，执行时再判断参数是不是函数、该怎么处理。这就给值穿透留了口子，下一篇或完整实现里处理。
+
+为什么要抽成方法而不是直接 `this.handlers.push(...)`？两个原因。一是 then 里要写两次，抽成方法少一次重复；二是这个方法将来要扩展，加入 resolve 和 reject 两个参数，改动集中在一处。
+
+## 四、链式调用的关键：把 resolve 和 reject 也存进去
+
+前面说过 then 永远返回一个新 Promise。这个新 Promise 什么时候成功、什么时候失败，取决于队列里那个回调的执行结果。问题来了：**回调是将来才执行的，那时候上哪儿找这个新 Promise 的 resolve 和 reject？**
+
+答案是：现在就把它们存进队列。
+
+```text
 pushHandler(executor, state, resolve, reject) {
   this.handlers.push({ executor, state, resolve, reject });
 }
-// resolve = 让 then 返回的 promise 成功
-// reject  = 让 then 返回的 promise 失败
-};
 ```
 
-将来执行时：函数成功就调 resolve、失败就调 reject——**先存后用**。
+回想 then 的架子：
 
-### 四、验证
-
-两次 `then(fn1, undefined)` / `then(fn2, undefined)` → resolve 后 handlers 里有 4 项（fn1/FULFILLED、undefined/REJECTED、fn2/FULFILLED…）。
-
-### 五、代码位置
-
-因为需要 resolve/reject 参数，**这段代码必须写在 `return new MyPromise(...)` 内部**。
-
-## 本篇要点
-
-- then 的函数**等状态确定才执行**
-- 队列项 = **{executor, state, resolve, reject}** 对象
-- **pushHandler 抽离**；传啥放啥、执行时再处理
-- **链式的关键：把 resolve/reject 存进队列**
-- 代码写在 new MyPromise 内部
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-本篇，开始来真正的实现这个认函数。 当然，一节课肯定是搞不定的。 这个认函数是最复杂的。 其实 Promise A 加规范里边最复杂的就是认认函数了，因为它就是规定认函数如何去执行下面分析这个认函数。
-知道它要传两个参数，当然你传一个的话，第二个参数相当于是 on defend。
-然后这个认函数呢还可以多次调用啊
-你看我这里调用两次，实际上可以调用很多次的。 那么每一次调用呢是传了一个函数进去？ 那么我现在问第一个问题。 这个函数是不是立即执行？
-比如说不是，它应该放到微队列去执行。 那是不是放立即把它放到微队列？ 其实也不是，为什么？ 如果说这些函数立即放到微队列，那你想一想，那一定是这些函数先执行？
-那凭什么要执行？ 它必须要成功之后才执行！ 你看我这儿是不是一秒钟之一？ ，这里写多了！
-一秒钟之后我才成功。 那你先想一下，这个这些任函数是马上执行吗？ 那肯定不是马上执行。 甚至都不会马上放到微队列，你看是不是等了一秒钟才出来的？
-因此，认为任函数，它并不是马上执行，也不是马上把它放到微队列。 可以认为马，可以认为放到微队列就是马上执行了？ 它并不是马上要去做这件事儿，而是什么时候做？ 是要等状态确定了之后再去做。
-那想一想，任函数它到底要做什么事儿？ 其实仔细梳理的话，知道。 认函数它做做什么事儿？ 它做的事情，其实就是把的函数放到一个队列。
-第一个函数调用认放放进去一个执行吗？ 不执行，就相当于是一个数组。
-然后第二个，又调用一次认，又放一个函数进去，再调一次认，又放一个函数进去，再调一次又放一个？
-放了很多的队，放了很多的函数到这个队列里边去了。 等到将来状态确定了之后，再依次去执行这个队列，从头到尾把它执行一遍。 把这些函数，是不是这个意思？ 所以说，理清楚这个之后， promise 里边就需要一个队列来存放这个函数。
-因此，认函数的作用就特别简单了，就变成了什么？ 你给我一个函数，我就把它放队列里边去； 给我一个函数，我就把它放队列里边去那于是，我在这里呢去写上这么一个队列。 这个队列其实也可以非常简单，就给它取取个名字叫做 handlers，叫处理函数，就是一个空数组，处理函数。 形成的队列，当然这个队列里边，可以想象每每一项是什么？
-每一项不就是一个函数吗？ 我就把 unfulfilled 放进来，调用的时候把 unrejected 的也放进来那么这个时候就产生问题了。 那我能能这样做吗？ 如果说我这里直接写个 handlers push，把这个 unfulfilled 放进去，然后，再来一个 push ，或者是直接在这里用个逗号，可以加多个的 unrejected 也放进去。
-我能这样做吗？ 好像不行。 为什么？ 如果说你这样做了，那么会导致一个什么样的问题？
-你并不当将来当到时候要执行的时候，看到第一个函数，比方说将来成功了，将来成功了，现在队列里边呢有两个函数，一个是 f n 一，一个是 f n 二。 将来如果说再多次调用 n 的话，比方说多次调用 n，那么它就可能会放很多的函数进去。 将来成功了要执行，你拿出第一个函数。 你并不知道这个函数是成功之后执行还是失败之后执行，你并不知道。
-你拿到第二个函数，也不知道这个函数是成功之后执行还是失败之之后执行，他也不知道？ 是不是遇到这么一个问题？ 因此，就觉得，那么这一块，要还要标记每个函数是成功之后执行还是失败之后执行。 所以说，这个 handler 是数组，还不是单单的一不停的往里边放函数那么简单，它应该放的是什么？
-应该放的是一个的对象。 第一个对象里边，把它取个属性，叫 executor 执行器，是个函数。
-然后，就是要求的状态是什么？
-state 状态呢是 fulfilled？ 这是第第一个对象。 第二个对象呢是 executor fn 二函数二，然后，它要求的状态是什么状态？ 叫 rejected，是不是要这样子？
-因此，它要放一个的对象。 那么，把这件事儿，单独去抽离一个函数来做这件事儿，叫做 push handlers。 ，给它取，给它一些参数。 第一个参数，你要给我传一个函数 executor。
-第二个参数呢是 state打个注释，这个函数做什么事情？ 向处理队列中添加一个函数。 那么这就是这第一个参数就是函数本身，方形，这是添加的函数。 第二个参数是什么？
-是状态？ 是一个字符串，表示的是该函数什么状态下执行。 你成功之后执行还是失败之后执行？ 那么要在这里写。
-那这里写法其实很简单，我怎么写？ 我就是 this handlers push 添加一个对象。 这个对象里边有这么一些属性，一个是 executor，一个是 state，是把它加到这个 handler 里边，是不是加到加加进去？ 那这边，是不是要怎么来处理这个事儿？
-是不是来调用两次？ 一个呢是 this push handlers，啊 push handlers，不加 s，啊为什么？ 因为每次加一个？ 第一个参数传什么？
-Unfulfilled。 第二个参数上传什么？ 状态就是 fulfilled。 那个常量是不是字符串？
-看没 fulfill 的？ 那么这是加上第一个函数，然后加上第二个函数。 re这个体的，re这个体的表表示说这个函数只有成功之后才执行，这个函数呢只有失败之后执行。 那么具体怎么执行，现在先不考虑。
-先看加进去，早晚肯定能执行的？ 你循环遍历，它是不是能够拿到这些函数一个执行？ 这个没问题接着来。 那么，如果说任方法里边，因为它任方法传递的是比较随意的，比方说它有可能可以建立这样传递，你，然后比方说你刚看刚才的这种情况，是不是加了很多的函数到队列里边去了？
-每次调用任是不是都会加函数到队列里边去？ 那万一是它这样传递？ 又传递这个东西？ 或者它啥都不给你传递？
-那这种情况又怎么处理的？ 也就是说，你传递的函数它不是一个函数，它是一个乱七八糟的东西。 那么这个到时候肯定是。 就要出问题了？
-那么到时候执行的时候，可以执行的时候判断。 ，判断，比方说你这里给我传的是 undefined，那我加了一下叫 undefined。 那到时候执行的时候一看，那我咋执行？ 你给我传的是 undefined，我没法执行，没法执行怎么办？
-那就是后续执行的时候再说，再说这个问题？ 那这个地方，当时要先想到，先想到。 那第二个参数，比方说这里不传的是这个东西，那到时候咋执行？ 没法执行，它都不是一个函数？
-但是，到时候就可以把它略过，或者是怎么样，到时候再处理，是执行的时候再处理。 现现在只管放，你给我传啥我就往里边放那么这里是这个往里边放这个逻辑能理解吧这是第一个，往里边放。
-然后，还要想到一件事儿，什么事儿？
-就是，那如果说到时候，你看这个认方法认方法返回的是啥？ 认方法返回的是不是一个 promise？ 那么这一块当时讲面试题的时候，各种面试题，各种 promise 原理的时候，是不是特别重点强调这一块？ 它返回的是 promise，才能够进行链式调用。
-关键就是个 promise，什么时候完成，什么时候失败？ 你比方说你这里的我什么时候完成它？ resolve，什么时候调？ 现在问题是不是调用的问题？
-是什么时候调用我都不知道？ 什么时候调用？ 是不是要一定要等将来去执行这些东西的时候才能调用？ 比方说我，比方说第一个啊函数，现在完成了，那我要执行这个函数。
-那么执行这个函数，执行过程中没问题。 ，就是你传递的这个函数，执行这个函数没问题。 这个函数是啥？ 也就是你传递的这个函数？
-这个函数其实就是个 f n 一，你可以这样想想。 那么要执行这个函数没问题，那么说明啥？ 说明 then 返回来的那个 promise 就是成功的。 那执行这个函数失败了，那个 promise 是不是就该 reject？
-说明了啥？ 说明了要只有等到将来执行的时候，我才能确定这个 promise 是成功还是失败？ 那么等我将来执行的时候，我在哪里去获得这个 pro resolve 函数？ 在哪里去获得这个 reject 函数？
-是不是拿不到？ 那怎么办？ 其实也很简单，我加这个队列的时候，我是不是可以把这个 resolve reject 函数放进来？ 那么将来我执行的时候就特别简单了。
-我执行这个函数，发现它成功了，我就调用 resolve； 它执行失败了，我就调用 reject。 所以我可以把这两个函数也给它放进来。 那于是，在加的时候，还要传两个参数，一个是 resolve，一个是 reject那么这里，加上一个参数。 这个 resolve 是什么？
-这个是方形。 resolve 这个 resolve 是什么？ 就是，then 函数返回的 promise 调这个函数，是让 then 函数返回的 promise 成功。 那么自然而然，下面有一个 reject 调这个函数，是让 then 函数返回的 promise 失败。
-我现在去处理这件事吗？ 现在不处理，我只是把它放到这个队列里面去。 将来执行这个队列的时候，那我就可以根据各种情况，到底它应该成功，还是应该失败，是不是就可以处理了？ 因此，我这里先不处理，但是我将来再进行处理。
-OK，那么这里是不是要多两个参数？ 那么同样的，把它放到对象里面来。 这个函数其实很简单，就是把它放队放到这个队列里面去，叫 push handler。 OK，那么有了，现在要求了多两个参数了，那我这里是不是要传一个 result？
-那是不是代码就不能写这儿了？ 应该写哪儿？ 是不是应该写这儿然后要传一个什么 resolve，要传一个 reject，那同样的道理，下边的这个下面呢也是一样？ 是不是把它放到队列里边去？
-OK，那现在完成了吗？ 其实最核心的就完成了，就已经完成了来试一下。 ，现在，把它不说别的，先先随便来一些，来两个吧。 这里的函数。
-我懒得去输出啥的，因为现在没有执行，所以说现在输出肯定是没有效果的。 ，然后，A一这是A一，然后这下面现在是方，再写个方格形。 A二为什么要命名？ 主要是为了便于看得清楚。
-然后再调用一次，第再调用一次这那么这是B一、B二，OK
-那来，现在换成My Promise，接下来。 resolve之后，打印一下这pro嘛你看到，那么handlers里边是不是有四个函数？ 第一个函数fa一，它什么时候执行？ 它fulfill的时候，它要执行这个函数。
-resolve是不是一个方法？ reject是不是方法传进来了？ 那么resolve或者reject是不是这个的resolve reject？ 那么将来我执行这个函数的时候，没，如果说没什么问题，我就调用resolve。
-把这个 promise 完成，然后调用 rejecter 的时候没问题，我就把调用 resolve rejecter ，就是它如果出了问题，我就调用 rejecter，把这个 promise 拒绝，就这么个意思。 传了四个函数，这个队列是不是出来了？ a a 一 a 二 b 一 b 二。 那如果说我这里只传了一个，或者说我不不在这里输出，在这里输出都可以。
-反正我就调用任的方式，它不是执行，再重申一次，不是执行，我只是放到队列里边去，将来执行的时候再输。 ，你看是不是？ 堆列也出来了。 我虽然目前的状态，目前状态跟那个堆列有关系吗？
-没有什么关系？ 只有将来执行的时候，这类的关系。 比方说，将来执行的时候发现状态是偏低，那我就不能执行？ 一个都不能执行，是不是这个意思？
-就是这个意思。 我先把堆列给它放好，那将来以待将来来执行这就是本篇能实现的内容，就是往堆列里边放。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/06. 手写Promise/MyPromise.js`**（共 251 行，截取前 250 行）
-
-```javascript
-// 记录Promise的三种状态
-const PENDING = 'pending';
-const FULFILLED = 'fulfilled';
-const REJECTED = 'rejected';
-
-/**
- * 运行一个微队列任务
- * 把传递的函数放到微队列中
- * @param {Function} callback
- */
-function runMicroTask(callback) {
-  // 判断node环境
-  // 为了避免「变量未定义」的错误，这里最好加上前缀globalThis
-  // globalThis是一个关键字，指代全局对象，浏览器环境为window，node环境为global
-  if (globalThis.process && globalThis.process.nextTick) {
-    process.nextTick(callback);
-  } else if (globalThis.MutationObserver) {
-    const p = document.createElement('p');
-    const observer = new MutationObserver(callback);
-    observer.observe(p, {
-      // childList: true, // 观察该元素内部的变化
-    });
-    p.innerHTML = '1';
-  } else {
-    setTimeout(callback, 0);
-  }
-}
-
-/**
- * 判断一个数据是否是Promise对象
- * @param {any} obj
- * @returns
- */
-function isPromise(obj) {
-  return !!(obj && typeof obj === 'object' && typeof obj.then === 'function');
-}
-
-class MyPromise {
-  /**
-   * 创建一个Promise
-   * @param {Function} executor 任务执行器，立即执行
-   */
-  constructor(executor) {
-    // this._state = PENDING; // 状态
-    // this._value = undefined; // 数据
-    // this._handlers = []; // 处理函数形成的队列
-    try {
-      executor(this._resolve.bind(this), this._reject.bind(this));
-    } catch (error) {
-      this._reject(error);
-      console.error(error);
-    }
-  }
-
-  /**
-   * 向处理队列中添加一个函数
-   * @param {Function} executor 添加的函数
-   * @param {String} state 该函数什么状态下执行
-   * @param {Function} resolve 让then函数返回的Promise成功
-   * @param {Function} reject 让then函数返回的Promise失败
-   */
-  _pushHandler(executor, state, resolve, reject) {
-    this._handlers.push({
-      executor,
-      state,
-      resolve,
-      reject,
-    });
-  }
-
-  /**
-   * 根据实际情况，执行队列
-   */
-  _runHandlers() {
-    if (this._state === PENDING) {
-      // 目前任务仍在挂起
-      return;
-    }
-    while (this._handlers[0]) {
-      const handler = this._handlers[0];
-      this._runOneHandler(handler);
-      this._handlers.shift();
-    }
-  }
-
-  /**
-   * 处理一个handler
-   * @param {Object} handler
-   */
-  _runOneHandler({ executor, state, resolve, reject }) {
-    runMicroTask(() => {
-      if (this._state !== state) {
-        // 状态不一致，不处理
-        return;
-      }
-
-      if (typeof executor !== 'function') {
-        // 传递后续处理并非一个函数
-        this._state === FULFILLED ? resolve(this._value) : reject(this._value);
-        return;
-      }
-      try {
-        const result = executor(this._value);
-        if (isPromise(result)) {
-          result.then(resolve, reject);
-        } else {
-          resolve(result);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-  /**
-   * Promise A+规范的then
-   * @param {Function} onFulfilled
-   * @param {Function} onRejected
-   */
-  then(onFulfilled, onRejected) {
-    return new MyPromise((resolve, reject) => {
-      this._pushHandler(onFulfilled, FULFILLED, resolve, reject);
-      this._pushHandler(onRejected, REJECTED, resolve, reject);
-      // this._runHandlers(); // 执行队列
-    });
-  }
-
-  /**
-   * 仅处理失败的场景
-   * @param {Function} onRejected
-   */
-  catch(onRejected) {
-    return this.then(null, onRejected);
-  }
-
-  /**
-   * 无论成功还是失败都会执行回调
-   * @param {Function} onSettled
-   */
-  finally(onSettled) {
-    return this.then(
-      (data) => {
-        onSettled();
-        return data;
-      },
-      (reason) => {
-        onSettled();
-        throw reason;
-      }
-    );
-  }
-
-  /**
-   * 更改任务状态
-   * @param {String} newState 新状态
-   * @param {any} value 相关数据
-   */
-  _changeState(newState, value) {
-    if (this._state !== PENDING) {
-      // 目前状态已经更改
-      return;
-    }
-    this._state = newState;
-    this._value = value;
-    // this._runHandlers(); // 状态变化，执行队列
-  }
-
-  /**
-   * 标记当前任务完成
-   * @param {any} data 任务完成的相关数据
-   */
-  _resolve(data) {
-    this._changeState(FULFILLED, data);
-  }
-
-  /**
-   * 标记当前任务失败
-   * @param {any} reason 任务失败的相关数据
-   */
-  _reject(reason) {
-    this._changeState(REJECTED, reason);
-  }
-
-  /**
-   * 返回一个已完成的Promise
-   * 特殊情况：
-   * 1. 传递的data本身就是ES6的Promise对象
-   * 2. 传递的data是PromiseLike（Promise A+），返回新的Promise，状态和其保持一致即可
-   * @param {any} data
-   */
-  static resolve(data) {
-    if (data instanceof MyPromise) {
-      return data;
-    }
-    return new MyPromise((resolve, reject) => {
-      if (isPromise(data)) {
-        data.then(resolve, reject);
-      } else {
-        resolve(data);
-      }
-    });
-  }
-
-  /**
-   * 得到一个被拒绝的Promise
-   * @param {any}} reason
-   */
-  static reject(reason) {
-    return new MyPromise((resolve, reject) => {
-      reject(reason);
-    });
-  }
-
-  /**
-   * 得到一个新的Promise
-   * 该Promise的状态取决于proms的执行
-   * proms是一个迭代器，包含多个Promise
-   * 全部Promise成功，则返回的Promise成功，数据为所有Promise成功的数据，并且顺序是按照传入的顺序排列
-   * 只要有一个Promise失败，则返回的Promise失败，原因是第一个失败的Promise的原因
-   * @param {iterator} proms
-   */
-  static all(proms) {
-    return new MyPromise((resolve, reject) => {
-      try {
-        const results = [];
-        // let count = 0; // Promise的总数
-        // let fulfilledCount = 0; // 已完成的数量
-        for (const p of proms) {
-          let i = count;
-          count++;
-          MyPromise.resolve(p).then((data) => {
-            fulfilledCount++;
-            results[i] = data;
-            if (fulfilledCount === count) {
-              // 当前是最后一个Promise完成了
-              resolve(results);
-            }
-          }, reject);
-        }
-        if (count === 0) {
-          resolve(results);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-// …（原文过长，此处省略）
-}
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/06. 手写Promise/MyPromise.js`**（共 251 行，截取前 250 行）
-
-```javascript
-// 记录Promise的三种状态
-const PENDING = 'pending';
-const FULFILLED = 'fulfilled';
-const REJECTED = 'rejected';
-
-/**
- * 运行一个微队列任务
- * 把传递的函数放到微队列中
- * @param {Function} callback
- */
-function runMicroTask(callback) {
-  // 判断node环境
-  // 为了避免「变量未定义」的错误，这里最好加上前缀globalThis
-  // globalThis是一个关键字，指代全局对象，浏览器环境为window，node环境为global
-  if (globalThis.process && globalThis.process.nextTick) {
-    process.nextTick(callback);
-  } else if (globalThis.MutationObserver) {
-    const p = document.createElement('p');
-    const observer = new MutationObserver(callback);
-    observer.observe(p, {
-      // childList: true, // 观察该元素内部的变化
-    });
-    p.innerHTML = '1';
-  } else {
-    setTimeout(callback, 0);
-  }
-}
-
-/**
- * 判断一个数据是否是Promise对象
- * @param {any} obj
- * @returns
- */
-function isPromise(obj) {
-  return !!(obj && typeof obj === 'object' && typeof obj.then === 'function');
-}
-
-class MyPromise {
-  /**
-   * 创建一个Promise
-   * @param {Function} executor 任务执行器，立即执行
-   */
-  constructor(executor) {
-    // this._state = PENDING; // 状态
-    // this._value = undefined; // 数据
-    // this._handlers = []; // 处理函数形成的队列
-    try {
-      executor(this._resolve.bind(this), this._reject.bind(this));
-    } catch (error) {
-      this._reject(error);
-      console.error(error);
-    }
-  }
-
-  /**
-   * 向处理队列中添加一个函数
-   * @param {Function} executor 添加的函数
-   * @param {String} state 该函数什么状态下执行
-   * @param {Function} resolve 让then函数返回的Promise成功
-   * @param {Function} reject 让then函数返回的Promise失败
-   */
-  _pushHandler(executor, state, resolve, reject) {
-    this._handlers.push({
-      executor,
-      state,
-      resolve,
-      reject,
-    });
-  }
-
-  /**
-   * 根据实际情况，执行队列
-   */
-  _runHandlers() {
-    if (this._state === PENDING) {
-      // 目前任务仍在挂起
-      return;
-    }
-    while (this._handlers[0]) {
-      const handler = this._handlers[0];
-      this._runOneHandler(handler);
-      this._handlers.shift();
-    }
-  }
-
-  /**
-   * 处理一个handler
-   * @param {Object} handler
-   */
-  _runOneHandler({ executor, state, resolve, reject }) {
-    runMicroTask(() => {
-      if (this._state !== state) {
-        // 状态不一致，不处理
-        return;
-      }
-
-      if (typeof executor !== 'function') {
-        // 传递后续处理并非一个函数
-        this._state === FULFILLED ? resolve(this._value) : reject(this._value);
-        return;
-      }
-      try {
-        const result = executor(this._value);
-        if (isPromise(result)) {
-          result.then(resolve, reject);
-        } else {
-          resolve(result);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-  /**
-   * Promise A+规范的then
-   * @param {Function} onFulfilled
-   * @param {Function} onRejected
-   */
-  then(onFulfilled, onRejected) {
-    return new MyPromise((resolve, reject) => {
-      this._pushHandler(onFulfilled, FULFILLED, resolve, reject);
-      this._pushHandler(onRejected, REJECTED, resolve, reject);
-      // this._runHandlers(); // 执行队列
-    });
-  }
-
-  /**
-   * 仅处理失败的场景
-   * @param {Function} onRejected
-   */
-  catch(onRejected) {
-    return this.then(null, onRejected);
-  }
-
-  /**
-   * 无论成功还是失败都会执行回调
-   * @param {Function} onSettled
-   */
-  finally(onSettled) {
-    return this.then(
-      (data) => {
-        onSettled();
-        return data;
-      },
-      (reason) => {
-        onSettled();
-        throw reason;
-      }
-    );
-  }
-
-  /**
-   * 更改任务状态
-   * @param {String} newState 新状态
-   * @param {any} value 相关数据
-   */
-  _changeState(newState, value) {
-    if (this._state !== PENDING) {
-      // 目前状态已经更改
-      return;
-    }
-    this._state = newState;
-    this._value = value;
-    // this._runHandlers(); // 状态变化，执行队列
-  }
-
-  /**
-   * 标记当前任务完成
-   * @param {any} data 任务完成的相关数据
-   */
-  _resolve(data) {
-    this._changeState(FULFILLED, data);
-  }
-
-  /**
-   * 标记当前任务失败
-   * @param {any} reason 任务失败的相关数据
-   */
-  _reject(reason) {
-    this._changeState(REJECTED, reason);
-  }
-
-  /**
-   * 返回一个已完成的Promise
-   * 特殊情况：
-   * 1. 传递的data本身就是ES6的Promise对象
-   * 2. 传递的data是PromiseLike（Promise A+），返回新的Promise，状态和其保持一致即可
-   * @param {any} data
-   */
-  static resolve(data) {
-    if (data instanceof MyPromise) {
-      return data;
-    }
-    return new MyPromise((resolve, reject) => {
-      if (isPromise(data)) {
-        data.then(resolve, reject);
-      } else {
-        resolve(data);
-      }
-    });
-  }
-
-  /**
-   * 得到一个被拒绝的Promise
-   * @param {any}} reason
-   */
-  static reject(reason) {
-    return new MyPromise((resolve, reject) => {
-      reject(reason);
-    });
-  }
-
-  /**
-   * 得到一个新的Promise
-   * 该Promise的状态取决于proms的执行
-   * proms是一个迭代器，包含多个Promise
-   * 全部Promise成功，则返回的Promise成功，数据为所有Promise成功的数据，并且顺序是按照传入的顺序排列
-   * 只要有一个Promise失败，则返回的Promise失败，原因是第一个失败的Promise的原因
-   * @param {iterator} proms
-   */
-  static all(proms) {
-    return new MyPromise((resolve, reject) => {
-      try {
-        const results = [];
-        // let count = 0; // Promise的总数
-        // let fulfilledCount = 0; // 已完成的数量
-        for (const p of proms) {
-          let i = count;
-          count++;
-          MyPromise.resolve(p).then((data) => {
-            fulfilledCount++;
-            results[i] = data;
-            if (fulfilledCount === count) {
-              // 当前是最后一个Promise完成了
-              resolve(results);
-            }
-          }, reject);
-        }
-        if (count === 0) {
-          resolve(results);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-// …（原文过长，此处省略）
-}
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/05. Promise相关面试题/8.js`**
-
-```javascript
-var a;
-var b = new Promise((resolve, reject) => {
-  console.log('promise1');
-  setTimeout(() => {
-    resolve();
-  }, 1000);
-})
-  .then(() => {
-    console.log('promise2');
-  })
-  .then(() => {
-    console.log('promise3');
-  })
-  .then(() => {
-    console.log('promise4');
+```text
+then(onFulfilled, onRejected) {
+  return new MyPromise((resolve, reject) => {
+    // resolve、reject 是新 Promise 的控制权
+    this.pushHandler(onFulfilled, FULFILLED, resolve, reject);
+    this.pushHandler(onRejected, REJECTED, resolve, reject);
   });
-
-a = new Promise(async (resolve, reject) => {
-  console.log(a);
-  await b;
-  console.log(a);
-  console.log('after1');
-  await a;
-  resolve(true);
-  console.log('after2');
-});
-
-console.log('end');
+}
 ```
 
-**`frontend-interview-promise-master/frontend-interview-promise-master/05. Promise相关面试题/3.js`**
+构造函数执行时，executor 立刻被调用，`resolve` 和 `reject` 这时候是拿得到的。趁现在把它们存进队列项，将来执行回调时就能用：回调成功就用存下的 `resolve` 让新 Promise 成功，回调抛错就用存下的 `reject` 让它失败。这就是「先存后用」，也是链式调用得以成立的枢纽。
+
+一句话记住：**队列项 = `{ executor, state, resolve, reject }`**。四个字段缺一不可。executor 是将来要跑的函数，state 决定什么状态跑，resolve 和 reject 决定跑完之后新 Promise 去哪。
+
+## 五、为什么代码必须写在 new MyPromise 内部
+
+这一节解释一个位置问题，很多人写错就卡在这里。
+
+`resolve` 和 `reject` 只在 `new MyPromise((resolve, reject) => {...})` 的回调参数里存在。出了这个回调，就拿不到了。而存队列需要用到它们，所以存队列的代码必须写在这个回调内部。
+
+```text
+then(onFulfilled, onRejected) {
+  // 错误：这里拿不到新 Promise 的 resolve / reject
+  // this.pushHandler(onFulfilled, FULFILLED, resolve, reject);
+
+  return new MyPromise((resolve, reject) => {
+    // 正确：resolve / reject 在这个作用域里
+    this.pushHandler(onFulfilled, FULFILLED, resolve, reject);
+    this.pushHandler(onRejected, REJECTED, resolve, reject);
+  });
+}
+```
+
+如果写在 `return new MyPromise(...)` 外面，`resolve` 和 `reject` 是未定义变量，直接 ReferenceError。这不是风格问题，是作用域的硬性约束。
+
+还有个细节：这里的 `this` 指向当前 Promise 实例（then 是实例方法），而回调是箭头函数，箭头函数不绑定自己的 `this`，所以里面写的 `this.pushHandler` 能正确访问到当前实例。如果这里用普通函数 `function(resolve, reject) {...}`，`this` 就漂移了，`this.pushHandler` 会找不到。又一个箭头函数救场的例子。
+
+## 六、用两次 then 验证队列
+
+写完存队列的逻辑，最好验证一下存进去的结构对不对。用两次 then：
 
 ```javascript
-const promise1 = new Promise((resolve, reject) => {
-  setTimeout(() => {
-    reject();
-  }, 1000);
-});
-const promise2 = promise1.catch(() => {
-  return 2;
+const p = new MyPromise((resolve) => {
+  setTimeout(() => resolve("ok"), 1000);
 });
 
-console.log('promise1', promise1);
-console.log('promise2', promise2);
+p.then(fn1);
+p.then(fn2);
 
-setTimeout(() => {
-  console.log('promise1', promise1);
-  console.log('promise2', promise2);
-}, 2000);
+// 一秒后 handlers 里应该有 4 项：
+// { executor: fn1,     state: FULFILLED, resolve: r1, reject: j1 }
+// { executor: undefined, state: REJECTED,  resolve: r1, reject: j1 }
+// { executor: fn2,     state: FULFILLED, resolve: r2, reject: j2 }
+// { executor: undefined, state: REJECTED,  resolve: r2, reject: j2 }
 ```
 
-**`frontend-interview-promise-master/frontend-interview-promise-master/05. Promise相关面试题/2.js`**
+`then(fn1)` 只传了一个参数，`onRejected` 是 undefined，但照样入队，所以每次 then 贡献两项。两次 then 就是四项。
+
+观察两个 resolve：第一次 then 的两个队列项共用 `r1`、`j1`（第一个新 Promise 的控制权），第二次 then 共用 `r2`、`j2`。这说明**同一个 then 存的两项指向同一个新 Promise**，只是分别对应成功和失败两条路。将来不管走哪条，都会 resolve 同一个新 Promise。
+
+在构造函数执行完、状态还没变的那一秒里，打个日志看 `p.handlers.length`，应该是 4。如果是 0，说明入队代码没执行或位置写错了；如果是 2，说明只 then 了一次。这是验证队列最直接的手段。
+
+## 七、完整执行队列的实现
+
+把前面的部分拼起来，加上状态确定时遍历队列并调度执行：
 
 ```javascript
-setTimeout(() => {
-  console.log(1);
-});
+class MyPromise {
+  constructor(executor) {
+    this.status = PENDING;
+    this.value = undefined;
+    this.reason = undefined;
+    this.handlers = [];
 
-const promise = new Promise((resolve, reject) => {
-  console.log(2);
-  resolve();
-});
+    const resolve = (value) => {
+      if (this.status !== PENDING) {
+        return;
+      }
+      this.status = FULFILLED;
+      this.value = value;
+      this.handlers.forEach((item) => {
+        this.runHandler(item);
+      });
+    };
 
-promise.then(() => {
-  console.log(3);
-});
+    const reject = (reason) => {
+      if (this.status !== PENDING) {
+        return;
+      }
+      this.status = REJECTED;
+      this.reason = reason;
+      this.handlers.forEach((item) => {
+        this.runHandler(item);
+      });
+    };
 
-console.log(4);
+    try {
+      executor(resolve, reject);
+    } catch (e) {
+      reject(e);
+    }
+  }
+
+  runHandler({ executor, state, resolve, reject }) {
+    runMicroTask(() => {
+      if (state === FULFILLED && typeof executor === "function") {
+        try {
+          const result = executor(this.value);
+          resolve(result);
+        } catch (e) {
+          reject(e);
+        }
+      }
+      if (state === REJECTED && typeof executor === "function") {
+        try {
+          const result = executor(this.reason);
+          resolve(result);
+        } catch (e) {
+          reject(e);
+        }
+      }
+    });
+  }
+
+  pushHandler(executor, state, resolve, reject) {
+    this.handlers.push({ executor, state, resolve, reject });
+  }
+
+  then(onFulfilled, onRejected) {
+    return new MyPromise((resolve, reject) => {
+      if (this.status === FULFILLED) {
+        this.pushHandler(onFulfilled, FULFILLED, resolve, reject);
+      } else if (this.status === REJECTED) {
+        this.pushHandler(onRejected, REJECTED, resolve, reject);
+      } else {
+        this.pushHandler(onFulfilled, FULFILLED, resolve, reject);
+        this.pushHandler(onRejected, REJECTED, resolve, reject);
+      }
+      this.handlers.forEach((item) => this.runHandler(item));
+    });
+  }
+}
 ```
 
-## 相关资料
+这段代码的几个关键点要吃透。
 
-- 笔记.md
-- 笔记.md
-- 说明.md
+`resolve` 和 `reject` 里，状态变了之后遍历 `handlers`，对每个队列项调 `runHandler`。这是「状态确定后统一执行队列」的实现。状态不可逆的判断 `if (this.status !== PENDING) return` 保证只执行一遍。
 
----
+`runHandler` 是真正执行回调的地方。它先 `runMicroTask` 包一层，把执行放进微队列（衔接上一篇）。执行时按 state 判断该不该跑这个回调，不是对应状态就跳过。回调返回值通过 `resolve(result)` 传给新 Promise，这就是链式调用的「结果往下传」。回调抛错用 `reject(e)`，错误往下传。
+
+`then` 里分三种状态处理：已经 fulfilled 或 rejected 时，只存对应的那一个回调；pending 时两个都存。最后统一 `forEach(runHandler)`。对已确定状态，runHandler 会立刻把回调排进微队列；对 pending，此刻 forEach 时队列项啥也做不了（因为 state 不匹配当前状态），等将来 resolve/reject 时再触发。
+
+这里有个细微的重复执行问题需要注意：pending 时 then 里 forEach 了一次，将来 resolve 时又 forEach 一次。第一次因为状态是 pending、队列项的 state 是 FULFILLED 或 REJECTED，不匹配，runHandler 里啥也不做；第二次才真正执行。所以不会重复，但逻辑上确实遍历了两次。更精致的实现会在 runHandler 里判断当前状态是否匹配再决定是否微调度，读者可以自行优化。
+
+## 八、值穿透与异常传递
+
+完整的 Promise 还要处理两种边界：值穿透和异常传递。
+
+值穿透是指 `then` 的参数不是函数时，值原样往下传。
+
+```javascript
+Promise.resolve("hello")
+  .then(null)
+  .then((value) => console.log(value));
+// 输出 hello
+```
+
+手写的 `runHandler` 里写了 `typeof executor === "function"` 判断。参数不是函数时，现在的实现是直接什么都不做，新 Promise 永远 pending。要做到真正的值穿透，得在非函数时把值直接往下传：
+
+```text
+runHandler({ executor, state, resolve, reject }) {
+  runMicroTask(() => {
+    const callback = typeof executor === "function" ? executor : null;
+    if (state === FULFILLED) {
+      if (callback) {
+        try {
+          resolve(callback(this.value));
+        } catch (e) {
+          reject(e);
+        }
+      } else {
+        resolve(this.value);
+      }
+    }
+    // REJECTED 分支同理
+    if (state === REJECTED) {
+      if (callback) {
+        try {
+          resolve(callback(this.reason));
+        } catch (e) {
+          reject(e);
+        }
+      } else {
+        reject(this.reason);
+      }
+    }
+  });
+}
+```
+
+fulfilled 且没有有效回调时 `resolve(this.value)`，值往下传；rejected 且没有回调时 `reject(this.reason)`，错误往下传。这样 `then(null)` 就能把值透传到下一个 then。
+
+异常传递是指回调里抛错要让下一个 then 走失败分支。`try...catch` 包住回调调用，捕获到错误就 `reject(e)`，下一个 then 的 onRejected 就能收到。这也是为什么前面反复强调要用 try...catch，它是异常能沿链传递的保障。
+
+还有个 Promise 特有的规则：如果回调返回的是另一个 Promise，要等它完成再决定新 Promise 的状态，也就是所谓的「Promise 会吸收 thenable」。这个逻辑叫 resolvePromise，是手写 Promise 最后的难点，属于完整规范要求，面试能说清楚原理就够，实现细节可以留在最后一步。
+
+## 九、把整条链串起来理解
+
+链式调用的完整图景现在可以拼出来了。
+
+```javascript
+Promise.resolve(1)
+  .then((v) => v + 1)
+  .then((v) => v * 2)
+  .then((v) => console.log(v));
+// 输出 4
+```
+
+第一个 then 注册时，原 Promise 已 fulfilled，`then` 里存一个 FULFILLED 项（带这个 then 新 Promise 的 resolve），forEach 立刻把它排进微队列。微队列执行：`executor(1)` 得到 2，调 `resolve(2)` 让第一个新 Promise fulfilled，它又遍历自己的 handlers。
+
+第二个 then 是在第一个 then 返回的新 Promise 上调用的。它注册时那个新 Promise 还是 pending，所以存两项（FULFILLED 和 REJECTED 各一，带第二个新 Promise 的 resolve）。等第一个新 Promise 的 `resolve(2)` 触发，遍历队列，匹配 FULFILLED 项，把它的回调排进微队列：`executor(2)` 得到 4，resolve(4)。
+
+第三个 then 同理，最后打印 4。每一步的 resolve 结果成为下一步的输入，靠的就是队列项里存的那对 resolve 和 reject。把这个流程在纸上画一遍，箭头从每个回调指向它 resolve 的新 Promise，再指向下一个 then 的队列，链式调用的机制就彻底清楚了。
+
+## 十、队列遍历的两个时机要分清
+
+第七节的实现里，`runHandler` 在两处被调用：一次是 resolve 或 reject 里，一次是 then 里。这两个时机看起来重复，其实各有各的职责，初学者很容易在这里绕晕。
+
+第一个时机是**状态确定时**。resolve 把状态改成 FULFILLED 后遍历队列，这时队列里那些 pending 阶段存的回调终于等到了结果，该执行了。这是队列的主要消费点。
+
+第二个时机是**then 调用时**。如果调用 then 的时候 Promise 已经 fulfilled 或 rejected 了，那状态早就定了，不会再有 resolve 来触发遍历。这时候必须在 then 里主动调一次 `runHandler`，否则这个后注册的回调没人管。
+
+```text
+then(onFulfilled, onRejected) {
+  return new MyPromise((resolve, reject) => {
+    // 按当前状态决定存哪些项
+    if (this.status === PENDING) {
+      this.pushHandler(onFulfilled, FULFILLED, resolve, reject);
+      this.pushHandler(onRejected, REJECTED, resolve, reject);
+    } else if (this.status === FULFILLED) {
+      this.pushHandler(onFulfilled, FULFILLED, resolve, reject);
+    } else {
+      this.pushHandler(onRejected, REJECTED, resolve, reject);
+    }
+    // 主动触发一次：已确定状态的回调在这里被调度
+    this.handlers.forEach((item) => this.runHandler(item));
+  });
+}
+```
+
+那 pending 阶段 then 里的这次 forEach 会不会误执行？不会。因为此时 `this.status` 还是 PENDING，而 `runHandler` 里检查的是队列项的 state 和当前状态是否匹配。FULFILLED 和 REJECTED 的项都不等于 PENDING，所以什么都不做。等真正 resolve 时再遍历一次，才匹配执行。
+
+这种「状态确定时遍历 + then 注册时遍历」的双触发模式，是全状态覆盖的关键。漏掉任何一个，都会有一类 then 收不到执行：只写状态遍历，已完成后再 then 的回调丢失；只写 then 遍历，pending 时注册的回调丢失。
+
+更讲究的实现会给队列项加一个「是否已执行」的标记，或者让 runHandler 检查当前状态再决定是否微调度，避免重复遍历整个队列。但功能上，双触发已经正确，性能开销在手写场景里可以忽略。
+
+## 十一、runMicroTask 从哪里来
+
+第七节的 `runHandler` 里用了 `runMicroTask`，这是上一篇的核心成果。两篇的代码要连起来看，这一篇才跑得通。
+
+```javascript
+function runMicroTask(callback) {
+  if (typeof process !== "undefined" && process.nextTick) {
+    process.nextTick(callback);
+    return;
+  }
+  if (typeof MutationObserver !== "undefined") {
+    const observer = new MutationObserver(callback);
+    const node = document.createElement("p");
+    observer.observe(node, { childList: true });
+    node.innerHTML = "1";
+    return;
+  }
+  setTimeout(callback, 0);
+}
+```
+
+两篇的分工是这样：上一篇解决「回调以什么优先级执行」，产出了 `runMicroTask`；这一篇解决「回调在什么时机该执行」，产出了执行队列。执行队列把回调取出来后，交给 `runMicroTask` 排进微队列。两者是接力关系，不是替代关系。
+
+写完整版时，`runMicroTask`、状态常量 `PENDING/FULFILLED/REJECTED` 和 `MyPromise` 类要放在同一个文件里，常量在最前面，`runMicroTask` 其次，类在最后。分散在两个文件里就要处理导入导出，手写 Promise 的练习场景用一个文件更省事。
+
+面试时如果只被要求写执行队列这一部分，可以假定 `runMicroTask` 已经存在，直接用，不必重新展开它的实现。但被问到「它内部怎么写的」时，要能答出 Node 用 nextTick、浏览器用 MutationObserver、兜底 setTimeout 那一套。
+
+## 十二、静态 resolve 与 then 的起点
+
+链式调用的例子常以 `Promise.resolve(1)` 开头，手写版也要有对应的静态方法，否则没法复现原生写法。
+
+```javascript
+class MyPromise {
+  static resolve(value) {
+    if (value instanceof MyPromise) {
+      return value;
+    }
+    return new MyPromise((resolve) => {
+      resolve(value);
+    });
+  }
+
+  static reject(reason) {
+    return new MyPromise((resolve, reject) => {
+      reject(reason);
+    });
+  }
+}
+```
+
+`static resolve` 直接造一个已经 fulfilled 的实例：构造函数里的 resolve 立刻被调用，状态当场确定。这样后面接 then 时，走的就是「已确定状态」那条分支，then 里主动触发 runHandler，回调进微队列。
+
+`value instanceof MyPromise` 的判断是规范要求的：如果传入的已经是 Promise 实例，直接原样返回，不再包一层。这样 `MyPromise.resolve(p) === p` 成立，符合原生行为。
+
+有了静态方法，验证链式调用就方便：
+
+```javascript
+MyPromise.resolve(1)
+  .then((v) => v + 1)
+  .then((v) => v * 2)
+  .then((v) => console.log(v));
+// 期望输出 4
+```
+
+这个例子把前两篇加这一篇的所有机制都用上了：静态 resolve 造起点、then 存队列、状态确定触发遍历、runMicroTask 排微队列、回调返回值通过存下的 resolve 传给下一步。跑通它，说明整个手写 Promise 的主干是正确的。
+
+## 十三、用对照测试验证实现
+
+写完手写版，最可靠的验收方式是拿原生 Promise 做标尺，跑同一组用例对比输出。
+
+```javascript
+function testBoth(label, build) {
+  console.log("=== " + label + " ===");
+  const native = build(Promise);
+  const custom = build(MyPromise);
+  Promise.all([native]).then(([n]) => {
+    custom.then((c) => {
+      console.log("原生:", n, "手写:", c, n === c ? "一致" : "不一致");
+    });
+  });
+}
+```
+
+`build` 是一个工厂，接收 Promise 构造器（原生的或手写的），返回一条 Promise 链。同一条链分别用两个构造器跑，最后对比结果。
+
+可以设计几组用例：
+
+```javascript
+testBoth("链式加法", (P) =>
+  P.resolve(1).then((v) => v + 1).then((v) => v * 2)
+);
+
+testBoth("值穿透", (P) =>
+  P.resolve("hello").then(null).then((v) => v + "!")
+);
+
+testBoth("异常传递", (P) =>
+  P.resolve(1)
+    .then(() => { throw new Error("boom"); })
+    .catch((e) => e.message)
+);
+```
+
+这里用到了 `catch`，它是 `then(null, onRejected)` 的语法糖。手写版要补齐它才能跑这组测试：
+
+```text
+catch(onRejected) {
+  return this.then(null, onRejected);
+}
+```
+
+跑对照测试的好处是客观。自己推演容易漏掉边界，原生 Promise 是标准答案，输出一致就说明实现对了，不一致就顺着那条用例去查。特别是值穿透和异常传递这两组，最能暴露队列实现里的疏漏。
+
+需要注意一个差异：原生的微队列调度和手写用 MutationObserver 或 nextTick 的调度，在某些极端混排场景下顺序可能不同。简单链条的结果一定一致，复杂交错场景要具体分析，不必强求每个细节都和原生一模一样。手写 Promise 的目标是把核心机制讲清楚，不是重新实现一个完全合规的引擎。
+
+## 十四、从队列思想延伸：静态 all 怎么写
+
+执行队列的核心思想是「把将来的控制权先存起来，等结果齐了统一处理」。这个思想不只用在 then 上，静态方法 all 也是同一套路，理解了队列再看 all 会很顺。
+
+```text
+static all(iterable) {
+  return new MyPromise((resolve, reject) => {
+    const items = Array.from(iterable);
+    const results = new Array(items.length);
+    let count = 0;
+
+    if (items.length === 0) {
+      resolve(results);
+      return;
+    }
+
+    items.forEach((item, index) => {
+      MyPromise.resolve(item).then((value) => {
+        results[index] = value;
+        count += 1;
+        if (count === items.length) {
+          resolve(results);
+        }
+      }, reject);
+    });
+  });
+}
+```
+
+拆解一下它和执行队列的相似处。
+
+`results` 数组按 index 存每个 Promise 的结果，保证输出顺序和输入顺序一致，哪怕有的 Promise 先完成。这就像队列项用 state 标记身份一样，都是「先把位置占住，将来对号入座」。
+
+`count` 计数，每完成一个加一，等它等于总数就 `resolve(results)`。这是「等所有结果齐了统一处理」，和「状态确定后统一遍历队列」是同一种批处理思路。
+
+`MyPromise.resolve(item).then(...)` 把每一项都包装成 Promise，这样传入普通值（非 Promise）也能正常工作。`then` 的第二个参数直接传 `reject`，任何一个 Promise 失败就让整个 all 失败，这就是 all 的「快速失败」语义。
+
+`items.length === 0` 时直接 resolve 空数组。这是个边界，不处理的话 count 永远到不了 0 以上、resolve 永远不触发，all 会永远 pending。前面强调过的「空输入要先处理」，在这里又出现了。
+
+all 的细节还有很多（比如 Promise 吸收 thenable、AggregateError 之类的属于 allSettled 的范畴），这里不是要写完整实现，而是让读者看到：执行队列里练熟的「先存后取、统一调度」是一种可以迁移的思维方式，学会它，写其它静态方法也是同一套路数。
+
+## 十五、面试追问清单
+
+手写 Promise 是面试高频题，队列部分尤其爱追问。把常见的追问点整理成一张清单，每个都能从这一篇找到答案。
+
+```text
+追问                              要点
+then 回调为什么不能立即执行       状态可能是 pending，没结果
+为什么要执行队列                  存回调，状态确定后统一调度
+队列项为什么是对象                要带 state 区分成功失败
+为什么还要存 resolve 和 reject   回调将来执行时要控制新 Promise
+为什么代码在 new MyPromise 内部  那里才拿得到 resolve/reject
+pending 时的回调什么时候执行      resolve/reject 触发时遍历队列
+已完成再 then 的回调怎么执行      then 里主动遍历一次
+回调返回普通值会怎样              resolve(result) 传给下一步
+回调抛错会怎样                    try...catch 后 reject，错误往下传
+参数不是函数会怎样                值穿透，原样 resolve/reject
+回调返回 Promise 会怎样           吸收它的状态，属于 resolvePromise
+微队列在这里负责什么              决定回调以什么优先级执行
+```
+
+前六问这一篇都详细讲过，可以逐条回忆实现细节。第七问「已完成再 then」是双触发时机的那个点，很多人会漏。最后两问跨到了上一篇的微队列和完整版才有的 resolvePromise，答的时候要点到为止：微队列是上一篇解决的执行优先级问题，resolvePromise 是完整规范里「回调返回 Promise 时吸收状态」的逻辑，属于手写 Promise 最后一步。
+
+面试时不要背代码，要讲清「为什么这么设计」。面试官真正想听的是：你能说出队列项为什么要四个字段、为什么 resolve 和 reject 要提前存、为什么有两个遍历时机。这些「为什么」讲通了，代码自然写得出来。死记硬背的代码一追问就露馅，理解设计的才是真会。
+
+再补一个容易忽略的追问：「手写 Promise 和原生还有哪些差距？」能答出「Promise 吸收 thenable 的完整规则、异步调度细节、allSettled 等静态方法」这几条，就说明你知道自己的实现到哪一步、还差什么，这种边界意识比写出完美代码更难得。
+
+## 常见坑
+
+**坑一：队列只存函数不存 state。** 将来执行时分不清该走成功还是失败分支。队列项必须是 `{ executor, state, resolve, reject }` 对象。
+
+**坑二：忘了存 resolve 和 reject。** 回调执行时拿不到新 Promise 的控制权，链式调用断掉，后面的 then 永远 pending。这是最核心的设计点。
+
+**坑三：存队列的代码写在 new MyPromise 外面。** 那里拿不到 resolve 和 reject，直接 ReferenceError。必须写进 executor 回调内部。
+
+**坑四：executor 用普通函数而非箭头函数。** `this` 会漂移，`this.pushHandler` 找不到实例方法。构造函数里所有要访问实例的地方都用箭头函数。
+
+**坑五：非函数参数直接调用。** `then(null)` 时 executor 是 null，直接调会抛错。执行前先 `typeof executor === "function"` 判断，不是函数就做值穿透。
+
+**坑六：回调抛错不捕获。** 异常会冒泡到微队列外面，链断掉，后续 then 收不到错误。每个回调调用都要包 try...catch，捕获后 reject。
+
+**坑七：状态变了不遍历队列。** pending 时存的回调永远不执行。resolve 和 reject 里状态改完后必须 forEach 队列。
+
+**坑八：漏了「已完成再 then」的遍历。** 只在 resolve 里遍历队列，那些在 Promise 已经完成后才注册的回调没人调度。then 里也要主动遍历一次，形成双触发。
+
+这八个坑里，坑二和坑三是同一件事的两面，也是最核心的一处：链式调用能不能成，全看有没有把新 Promise 的 resolve 和 reject 正确地存进队列、并且在正确的作用域里存。写完之后先拿第一节那个「两次 then 验证队列」的例子看一遍 handlers 的内容，四个字段是否齐全、两组 resolve 是否各自配对，这一步验证一过，后面基本就顺了。
+
+## 面试官会问什么
+
+**问：then 的回调为什么要存进队列，不能直接执行吗？**
+
+因为回调注册时 Promise 可能是 pending，还没有结果。直接执行拿不到 value，也不符合「等状态确定才执行」的语义。存进队列，等 resolve 或 reject 时再统一调度，才是正确的时机。
+
+**问：队列项为什么要对象化，存函数不行吗？**
+
+因为将来执行时要知道两件事：这个函数是成功回调还是失败回调、执行完后该让哪个新 Promise 成功或失败。光存函数表达不了这些信息，必须存成 `{ executor, state, resolve, reject }` 对象。
+
+**问：为什么说存 resolve 和 reject 是链式调用的关键？**
+
+因为回调是将来才执行的，那时已经不在 then 的作用域里，拿不到新 Promise 的 resolve 和 reject。趁 then 执行、executor 还在跑的时候，把它们一起存进队列项，将来执行回调时就能用 resolve(result) 把结果传给下一个 then。没有这一步，链就断了。
+
+**问：代码为什么必须写在 return new MyPromise 内部？**
+
+因为 resolve 和 reject 是 executor 的回调参数，只在这个回调的作用域内存在。写到外面就是未定义变量，直接 ReferenceError。这是作用域的硬性约束。
+
+**问：值穿透是怎么实现的？**
+
+then 的参数不是函数时，不调用它，而是把上一个 Promise 的值直接 resolve 给新 Promise。在 runHandler 里判断 executor 是不是函数，不是就 `resolve(this.value)`（成功态）或 `reject(this.reason)`（失败态），让值或错误原样往下传。
+
+**问：回调里抛错会怎样？**
+
+要用 try...catch 包住回调调用，捕获到错误就调新 Promise 的 reject，让错误沿链传到下一个 then 的 onRejected。不捕获的话异常会冒出去，链就断了。
+
+## 总结
+
+这一篇填上了手写 Promise 最难的坑。then 的回调不立即执行，而是以 `{ executor, state, resolve, reject }` 对象的形式存进队列；状态确定时遍历队列，按 state 挑出对应回调，通过 runMicroTask 排进微队列执行。其中最关键的设计是把新 Promise 的 resolve 和 reject 一起存进队列项，这是链式调用得以成立的枢纽。再加上值穿透和异常传递，一个能链式调用、能传递错误的手写 Promise 就成型了。剩下「回调返回 Promise 时吸收其状态」这一条规范，属于完整实现的最后一步。回头看，这一篇真正值钱的不是那几段代码，而是「把将来的控制权先存起来，等结果齐了统一处理」这个思路，它在 all、race 这些静态方法里反复出现，吃透了它，手写 Promise 的其余部分都是同一套路的变形。
+
+把四篇手写 Promise 连起来读，会发现它们其实是在同一个骨架上逐层加东西。第一篇立起状态机，让实例有三态和不可逆的 resolve、reject；第二篇加上 then 的架子和跨环境的微队列调度；这一篇补上执行队列和链式调用；再往后是吸收 thenable、补齐静态方法，一个完整实现就齐了。每一篇解决一个具体的「为什么」，合起来才是一套能讲清楚的体系。面试时按这个顺序讲，从状态机讲到队列，逻辑是连贯的，比背一整段代码更有说服力。
 
 ⬅️ 上一篇：[手写Promise-创建then函数](/2026/12/05/duiyi/1715-interview-m04-008/) ｜ 下一篇：[手写Promise-遍历执行队列](/2026/12/05/duiyi/1717-interview-m04-010/) ➡️ ｜ 返回模块 ｜ 所属合集

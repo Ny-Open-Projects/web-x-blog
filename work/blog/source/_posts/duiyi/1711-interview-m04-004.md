@@ -1,1018 +1,482 @@
 ---
 disableNunjucks: true
-title: "async和await"
+title: "async 与 await 精讲：返回值规则、await 等待机制与循环表白实战"
 date: 2026-12-05 09:00:00
 categories: ["渡一前端大师课", "笔面试专题"]
 tags: ["前端", "笔面试专题", "04 Promise"]
 ---
 
-# async和await
-> **合集**：笔面试专题 ｜ **模块**：04 Promise ｜ **阅读**：约 33 分钟 ｜ **篇目**：1711 / 2037
+# async 与 await 精讲：返回值规则、await 等待机制与循环表白实战
 
+> **合集**：笔面试专题 ｜ **模块**：04 Promise ｜ **阅读**：约 30 分钟
 
-# async 和 await
+Promise 的 then 链已经能把异步写顺，但一层层回调仍然绕不开。ES7 带来的 async 与 await 把异步代码写成了接近同步的顺序形式：函数前加一个标记，等待处加一个关键字，返回值和异常处理都有固定规则。这篇把这两个关键字的语义、返回值约定、try-catch 改写方式讲透，再用循环表白的实战把串行异步写一遍。
 
-先给 Promise 一个公正的评价：**它没有消除回调**——`new Promise` 的任务启动函数是回调，then 里也是回调。它的两大功绩是：①用链式调用**消除了回调地狱**，让回调有序进行；②把所有异步场景**统一**成"异步任务"这一种模型。统一的意义在于：官方此时才能出面出新语法——对象、函数民间也能造（Promise A+ 规范就是社区定的），但**语法只有官方能定**。异步统一之后，ES7（2016 年）推出了两个关键字：**async** 与 **await**，它们可以真正消除异步场景里的回调。
+## 你将学到
 
-## async：标记函数
+- Promise 到底解决了什么、没解决什么，以及为什么异步语法只能由官方推出
+- async 可以标记的四种函数形式，以及被标记函数一定返回 Promise 的规则
+- async 函数的四类返回值：空返回、普通值、内部 Promise、抛出异常分别对应什么状态
+- await 的等待语义，为什么它必须写在 async 函数内部
+- 用 try-catch 接管被拒绝的 Promise，以及 delay 工具函数的封装
+- 循环表白的串行写法，以及 for 循环漏写 await 和 forEach 回调里写 async 的后果
+- 远程取数据与定时输出两个练习，对比 then 链与 async/await 两种写法
 
-async 是 asynchronous（异步的）的缩写，**标注在函数前面**——普通函数、箭头函数、函数表达式、立即执行函数统统可以：
+## 一、Promise 的两大功绩与异步模型的统一
+
+在夸 async/await 之前，先给 Promise 一个公正的评价。很多人以为 Promise 消除了回调，其实没有。`new Promise((resolve, reject) => {})` 里面的执行器本身就是一个回调，`.then(() => {})` 里传的也是回调。只要还在传函数进去让别人在合适的时机调用，回调这个形式就没有消失。
+
+Promise 真正的功绩有两个。第一个是用链式调用消除了回调地狱。过去多个异步任务要按顺序执行，只能一层层往回调里套，缩进越来越深，错误也没法统一处理；Promise 把每个异步结果包装成一个对象，`.then` 返回新的 Promise，调用可以一直平铺写下去，失败还可以统一交给最后的 `.catch`。
+
+第二个功绩更隐蔽：它把所有异步场景统一成了同一种模型。计时器、网络请求、事件监听、动画帧，原来各有各的写法；Promise 出现以后，它们都可以被包装成“一个将来会完成的任务”，有 pending、fulfilled、rejected 三种状态，有 then、catch、finally 这些统一的方法。统一的好处在于语言层面终于能针对“异步任务”这几个字设计新语法。
+
+这一点解释了为什么 async/await 只能由官方推出。Promise 本身是社区规范，Promise A+ 就是民间约定出来的，谁都可以照着实现一个库；但 `async` 和 `await` 是两个关键字，要让引擎在解析代码时认出来并且改变执行流程，只有语言规范制定方才能做。既然所有异步都已经被统一成 Promise，官方顺理成章地在 ES7（2016 年）推出了这两个关键字，让异步代码彻底不再需要手写回调。
+
+## 二、async 标记函数：四种写法都合法
+
+async 是 asynchronous 的缩写，写法是把 `async` 放在函数关键字或参数列表前面。普通函数声明、函数表达式、箭头函数、立即执行函数都可以被标记：
 
 ```js
-async function m() {}
-const f = async () => {};      // 异步箭头函数
-(async function(){})();        // 异步立即执行函数
+async function m1() {}
+const m2 = async function () {};
+const m3 = async () => {};
+(async function () {
+  console.log("异步立即执行函数");
+})();
 ```
 
-作用一句话：**被 async 标记的函数，一定返回 Promise**。
+四种写法的共同点是函数前面多了 async 关键字，调用方式不变。立即执行函数那种写法比较特殊，`async function () {}` 外面必须用小括号把整个函数表达式包起来，后面再跟一对小括号调用，否则解析器会把它当函数声明，函数声明后面直接跟小括号是语法错误。
+
+被 async 标记之后，函数只有一个必须记住的行为：它一定返回一个 Promise。不管函数体里有没有 return，不管 return 的是什么，调用处拿到的永远是 Promise 对象。这一点和普通函数截然不同，普通函数返回什么就是什么，异步函数返回的是“这个函数执行结果”的容器。
 
 ```js
-async function m() {}          // 没 return
-m();                           // fulfilled，数据 undefined（等价于 return undefined）
-async function m2() { return 123; }
-m2();                          // fulfilled，数据 123 —— 等价于 return new Promise(r => r(123))
+async function m1() {}
+console.log(m1());          // Promise { <fulfilled>: undefined }
+
+async function m2() {
+  return 123;
+}
+console.log(m2());          // Promise { <fulfilled>: 123 }
 ```
 
-两个细节：
+注意这里打印出来的状态已经是 fulfilled，而不是 pending。原因是函数体里没有任何等待，调用的一瞬间函数就同步执行完了，返回值直接决定了 Promise 的结果。只有函数体内部出现 await 且等待的任务还没完成时，调用处拿到的 Promise 才处于 pending 状态。很多人把 async 函数和“一定会等一会儿”画等号，这是误解。
 
-- **返回值本身是 Promise**：`async function m(){ return new Promise(...) }` 的结果状态与数据**与该 Promise 保持一致**——相当于没标 async（标了也一样）。
-- **函数执行中报错/抛错**：返回的 Promise 变为 **rejected**，错误对象（或抛出的值）就是失败原因。
+还有一个使用细节：async 函数里的 this、arguments、new.target 与普通函数保持同样的绑定规则。箭头函数本身没有自己的 this，标记 async 之后的箭头函数同样继承外层 this；普通 async 函数被作为对象方法调用时，this 依然指向调用它的对象。不要把 async 当成改变了函数绑定行为的修饰符。
 
-## await：等待
+## 三、async 函数的返回值规则
 
-await 表示等待某一个 Promise 完成，完成后**整个表达式的值就是完成后的数据**：
+async 函数的返回值可以分成四类情况来记，弄明白这四类，后面的题目和业务代码都不会出错。
+
+第一类，没有 return 语句。函数执行完默认返回 undefined，async 把它包装成一个已经成功完成、数据为 undefined 的 Promise，等价于 `Promise.resolve(undefined)`。第二类，return 了一个普通值。这个值成为 Promise 成功的数据，等价于 `Promise.resolve(value)`。第三类，return 了一个 Promise。外层返回的 Promise 会跟随内部这个 Promise 的状态和数据，内部成功外层成功，内部失败外层失败，数据保持一致。第四类，函数体里抛出异常。异常不会直接冒泡到调用处，而是被 async 函数捕获，变成返回 Promise 的失败状态，失败原因就是抛出的那个值。
+
+用一个可以直接运行的例子把四类都验证一遍：
+
+```js
+async function r1() {}
+async function r2() {
+  return 123;
+}
+async function r3() {
+  return new Promise((resolve) => resolve("内部 Promise 的数据"));
+}
+async function r4() {
+  throw new Error("函数体抛出的错误");
+}
+
+r1().then((value) => console.log("r1", value));            // r1 undefined
+r2().then((value) => console.log("r2", value));            // r2 123
+r3().then((value) => console.log("r3", value));            // r3 内部 Promise 的数据
+r4().catch((reason) => console.log("r4", reason.message)); // r4 函数体抛出的错误
+```
+
+第三类值得多说一句。有人会问，既然 return 一个 Promise 时外面会跟着内部走，那还要 `async` 标记干什么。标记仍然有意义：它保证了无论函数怎么写，调用方拿到的都是 Promise，可以统一用 then 或 await 处理；同时函数体里才能写 await。如果去掉标记直接 return 一个 Promise，调用方也能拿到 Promise，但函数内部就不能等待了，而且一旦有人改成 return 普通值，调用方就会突然拿到非 Promise，接口约定被破坏。
+
+第四类也很关键。`throw` 在 async 函数里等价于 reject。这带来一个很自然的写法：在 async 函数里做参数校验，不合法就直接 `throw new Error("...")`，调用方统一在 catch 里处理，不用每个分支都返回错误对象。但要注意，如果这个 async 函数被调用时外面既没有 await 也没有 catch，这个失败会变成未处理的 Promise 拒绝，浏览器控制台会报错，所以调用方一定要接住。
+
+## 四、await 的等待语义
+
+await 的作用是等待一个 Promise 完成，等它完成之后，整个 await 表达式的值就是它成功时的数据。写成最直白的形式：
 
 ```js
 async function test() {
-  const data = await new Promise(resolve => resolve(11));
-  console.log(data);           // 11
+  const data = await new Promise((resolve) => resolve(11));
+  console.log(data); // 11
 }
+test();
 ```
 
-规则：
+代码执行到 await 这一行时，如果右边的 Promise 还在 pending，函数会暂停在这里，把控制权交回给调用方，等 Promise 完成后从暂停处继续执行，并把数据赋给 data。这里“暂停”只是这个 async 函数自身的暂停，调用它的那段同步代码并不会被卡住，这是理解后面所有题目的关键。
 
-- **await 必须写在 async 函数内部**，否则直接语法错误：`await is only valid in async function`。为什么？因为"等待"本身就意味着当前任务也是异步的——我要等前一个任务完成才能继续，所以我自己也必须是异步任务（和链式编程的逻辑一致）。顶层 await 目前仍在讨论中，现在还不行。
-- **等待的不是 Promise 会自动包装**：`await 1` 等价于 `await Promise.resolve(1)`，结果还是 1。
-- **Promise 失败则 await 抛出异常**。失败的后续处理从"then 的失败回调"变成 **try-catch**：
+第一条重要规则是：await 必须写在 async 函数内部。写在普通函数里，解析阶段就会直接抛语法错误 `SyntaxError: await is only valid in async function`。原因在于“等待”这件事意味着当前任务本身也是异步的：我要等前一个任务完成后才能接着做，那我自己当然得是一个异步任务，否则整个调用链就是同步的，没法被事件循环调度。这和链式调用里的规则是同一个逻辑，后面的 Promise 想继续，前面的 Promise 必须先处在异步体系里。顶层作用域直接写 await 在早期版本会报错，后来模块的顶层 await 才被逐步支持，在 class 方法或普通函数里仍然必须先用 async 标记。
+
+第二条规则是：等待的不是 Promise 会自动包装。写 `await 1`，引擎会把它当作 `await Promise.resolve(1)` 处理，结果仍然是 1。写 `await "hello"` 结果就是 "hello"。所以 await 后面并不挑类型，任何值都能等，只是非 Promise 会被当作已经完成的任务，但“让出执行栈、把后续代码放进微任务”这个动作依然会发生，这一点在面试题里经常考。
+
+第三条规则是：被等待的 Promise 如果失败，await 会把这个失败以抛出异常的形式抛到当前位置。这就意味着处理失败的方式从 Promise 的 `.catch` 换成了 try-catch。看下面这段对比就清楚了：
 
 ```js
-async function demo() {
+function mockRequest(url) {
+  return new Promise((resolve, reject) => {
+    if (url) {
+      resolve(`来自 ${url} 的数据`);
+    } else {
+      reject(new Error("缺少请求地址"));
+    }
+  });
+}
+
+async function load(url) {
   try {
     const res = await mockRequest(url);
     console.log("成功", res);
   } catch (err) {
-    console.log("失败", err);
+    console.log("失败", err.message);
   }
 }
+
+load("/api/user"); // 成功 来自 /api/user 的数据
+load("");          // 失败 缺少请求地址
 ```
 
-> **语法糖**：async/await 没有带来任何功能上的实质变化，纯粹是用旧技术把写法变舒服——像糖，没营养但舒服。之所以觉得它难，是因为 Promise 没理解透；Promise 清楚了，它特别简单。
+try 块里的 await 如果等来的是 fulfilled，就走正常分支；等来的是 rejected，这个异常会被 catch 接住。这样异步失败和同步 throw 的处理方式就统一了，不用再写 then 加 catch 两个回调。
 
-配套工具：把回调式的 setTimeout 封装成 delay（官方不敢改 setTimeout——改了老代码全崩，兼容性不敢动）：
+需要提醒的是，async/await 没有任何功能上的实质变化，它就是把 Promise 的 then 写法换了一种更舒服的表达。源稿里打了个比方，这叫语法糖：像糖一样，没有营养但吃着舒服。觉得它难，本质是 Promise 没理解透，只要清楚 await 后面的代码其实都进了 then 的回调，async 只是让函数返回 Promise，它就特别简单。
+
+## 五、用 try-catch 接管异步失败
+
+在 Promise 时代，失败处理被拆成两个位置：成功写一个回调传给 then，失败再写一个回调传给 catch。多个异步任务串起来的时候，每一节的失败可能被中间的错误处理吞掉，也可能漏写导致未捕获。换成 async/await 后，失败处理回到熟悉的 try-catch 结构，同步代码和异步代码放在同一个 try 块里，任何一步 throw 或者 reject 都会被同一个 catch 接住。
+
+```js
+async function fetchProfile() {
+  try {
+    const user = await mockRequest("/api/user");
+    const detail = await mockRequest(`/api/user/detail?name=${encodeURIComponent(user)}`);
+    console.log("资料", detail);
+    return detail;
+  } catch (err) {
+    console.log("拉取资料失败", err.message);
+    return null;
+  }
+}
+
+fetchProfile();
+```
+
+这段代码从读的感觉上就是两行串行请求：先拿到用户，再用用户信息查详情。只要任意一步失败，后续代码不再执行，直接跳到 catch，函数最后返回 null 作为兜底。如果换成 then 链，要在每一步都考虑失败怎么传下去，要么中间插 catch，要么链尾统一 catch，代码量更多，出错也更容易漏。
+
+几个细节要留意。第一，catch 到的值不一定是 Error 实例。Promise 可以被 `reject("字符串")`，也可以 `throw 123`，此时 catch 拿到的就是那个原始值。工程里通常统一 reject Error 对象，方便取 message 和 stack。第二，如果 catch 块里又 throw 了新的异常，异常会继续往外抛，变成返回 Promise 的 rejected 状态，调用方还需要再处理。第三，try 块里不要放和错误处理无关的大段同步逻辑，比如循环处理，否则不容易区分是哪一步抛的错。第四，`try { return await p } catch {}` 和 `try { return p } catch {}` 不一样，后者没有等待就返回了 Promise，失败不会进 catch，这个区别在面试里经常问。
+
+## 六、delay：把 setTimeout 封装成 Promise
+
+实际业务里最常见的需求是“等一会儿再继续”。setTimeout 是回调式 API，直接用在 async 函数里没法接住，所以需要把它包装成 Promise，这个工具函数几乎每个项目都会写一遍：
 
 ```js
 function delay(duration) {
-  return new Promise(resolve => setTimeout(resolve, duration));
+  return new Promise((resolve) => {
+    setTimeout(resolve, duration);
+  });
+}
+
+async function demo() {
+  console.log("开始");
+  await delay(1000);
+  console.log("一秒后");
+}
+demo();
+```
+
+delay 函数本身不标 async，它直接返回一个手写的 Promise，在 setTimeout 到期时调用 resolve。这样写比标 async 再等更轻，也没有多余的包装。使用的时候在 async 函数里 `await delay(1000)`，代码停在这里，一秒后继续，后续逻辑看起来就是同步的顺序执行。
+
+为什么标准库不干脆把 setTimeout 改成返回 Promise。源稿里解释，官方不敢改 setTimeout，因为老代码里全是 `setTimeout(fn, 1000);` 这种用法，它本来就不返回值；一旦改成返回 Promise，虽然大部分旧代码仍能跑，但任何依赖返回值判断或重写 setTimeout 的库都会受影响，语言设计对兼容性非常谨慎。所以社区宁愿自己封装一个 delay，也不动老 API。
+
+delay 还有一个实用用途：给丑陋的加载状态加一个最短展示时间，或者在循环里做间隔执行。比如防抖节流、轮询只间隔一会儿、重试前退避。封装好之后，写 `for` 循环配合 `await delay(500)` 就能实现一个简单的定时轮询：
+
+```js
+async function poll(total) {
+  for (let i = 0; i < total; i += 1) {
+    console.log(`第 ${i + 1} 次查询`);
+    await delay(500);
+  }
+  console.log("轮询结束");
 }
 ```
 
-## 实战：循环表白 40 位女神
+注意这里 await delay 写在循环体里，每次迭代都会等半秒再进入下一次。如果改成 `for (const item of list) { delay(500); }`，延迟函数虽然被调用了，但返回的 Promise 没被 await，循环不会等待，几百毫秒内就会把全部循环跑完，时间间隔根本不存在。这是初学 async/await 时最常犯的错误之一。
 
-需求：女神名字放在数组里，**循环逐个表白，失败表白下一个，成功停止**。传统 Promise 写法相当麻烦，async/await 一遍成型：
+## 七、实战：循环表白 40 位女神
+
+前面都是语法，真正体现 async/await 价值的是把异步串行逻辑写清楚。源稿里的场景是：把 40 位女神的姓名放在数组里，从左到右一个一个表白，对方拒绝就换下一个，答应了就停止，如果全部拒绝就宣布失败。
+
+先准备模拟数据。名单用数组表示，sendMessage 返回 Promise，成功表示同意，失败表示拒绝，内部用随机延迟模拟网络耗时：
 
 ```js
-const beautyGirls = [/* 40 个名字 */];
-function sendMessage(name) { /* 返回 Promise，fulfilled=同意，rejected=拒绝 */ }
+const beautyGirls = ["小美", "小丽", "小芳", "小敏", "小娟", "小静", "小燕", "小霞"];
 
+function sendMessage(name) {
+  return new Promise((resolve, reject) => {
+    const delayTime = Math.random() * 1000;
+    setTimeout(() => {
+      if (Math.random() > 0.7) {
+        resolve(`${name} 说：我愿意`);
+      } else {
+        reject(`${name} 说：你是个好人`);
+      }
+    }, delayTime);
+  });
+}
+```
+
+接下来是核心逻辑。要求是一次只表白一个人，等结果回来再决定下一步，用 for...of 配合 async/await 写出来非常自然：
+
+```js
 (async function () {
   let isSuccess = false;
+
   for (const name of beautyGirls) {
     try {
-      const reply = await sendMessage(name);   // 串行：等这一次完成才进入下一次循环
+      const reply = await sendMessage(name);
       console.log(name, reply, "表白成功");
       isSuccess = true;
-      break;                                    // 成功就退出循环
+      break;
     } catch (reply) {
       console.log(name, reply, "表白失败");
     }
   }
-  if (!isSuccess) console.log("注定孤独一生");
-})();
-```
-
-关键点：**for 循环里必须写 await**——不写的话循环不会等待，瞬间把 40 条消息全发出去，最后一起收到回复，显然不符合"依次表白"。失败被 catch 捕获后继续下一轮；全失败靠 isSuccess 标志位收尾（经典的查找问题写法）。整个过程**零回调**，代码回归最传统的顺序写法。
-
-## 练习
-
-1. 远程获取英雄数据的函数已标记 async——看到 async 标记**不用看内部**，它必返回 Promise。取数据两种写法：`getHeroes().then(list => ...)`，或立即执行 async 函数里 `await getHeroes()`；渲染就是把英雄对象 map 成 li 字符串、`join("")` 后赋给 innerHTML。
-2. 完成 delay 函数（必须会写：setTimeout 的 Promise 化封装），再实现"等 1 秒输出 OK，共三次"：链式写法 then 接 then，或 async 函数里 `for` 三次 `await delay(1000); console.log("OK")`——后者舒服得多，改成十次也只改一个数字。
-
-Promise 篇到这里结束。后续开发里最常见的场景就是：拿到一个标记了 async 的函数，用 await 获取远程数据——这个坎必须迈过去，后面的 Promise 面试专题接着消化。
-
-
-## 实录原文
-
-> 以下为净化后的课堂实录，保留全部原始细节，供对照阅读。
-
-至此， promise 这一块东西就了。 ， promise 这个东西，它其实也体验到了，它并没有消除回调？ 它回调是没有消除的。 你看 promise 里边，写的怎么写的？
-promise，溜了一个溜了一个 promise，然后这里边写了啥东西？ 这里边是不是有回调？ 是不是回调函数？
-然后后边的 then then 方法里边是不是一个回调函数？
-它其实没有消除回调，但它消除了什么？ 它有两个作用，第一个作用呢是消除了回调地狱，它不用回调嵌回调了？ 它可以使用链式编程，让整个回调函数呢有序的进行，这是它第一个好处。 第二个好处呢就是以后的所有的异步场景，其实都可以使用 Promise 来完成，那么就统一了。
-不管你是公司也好，还是个人也好，张三也好，李四也好，处理回调，处理这个异步场景。 都把它变成一个异步任务，这样子，就把异步的处理呢统一的起来。 统一有什么好处？ 本篇看一下，统一之后的好处在于，官方这个时候就可以出面了。
-既然呢都用了这种方式来处理异步，好，我就给你出一个新的语法。
-## 注意，只有官方才能出新语法
-你像这个函写个函数，写个对象，谁不会？ 也可以写？ 你不是官方，你可以写。 像这个 Promise 最早的时候是不是个 A 加规范？
-最早的时候产生了一个社区规范，它就不是官方搞的，它无非就是让你去做一个对象，然后，做一个对象里面有哪些方法给你规定好，像一些对象、函数啊这些都已经这些东西呢不一定官方来搞，民间也可以搞出来，但是只有语法必须要官方规定，比方说什么关键字？ for 循环、while 循环这些就必须要官方规定，你民间是搞不出来这个东西的。 ，那么这个东西，于是由于的异步处理统一了起来，统一之后的好处就在于，你既然都使用了Promise了，好，我给你出一个新的语法，让你写Promise也好，让你去处理Promise也好，变得更加简单。 那么这个语法，就是本篇学的。
-这个语法可以真正的消除回调，它不是说消除所有场景的回调，指的是消除异步场景里边的回调，它是真的可以消除了。 ，下面分析。 有了 Promise 之后，异步的任务呢有有了一种统一的处理方式。 那么 ES 官方呢就对它进一步进行了优化。
-ES 七就是 ES 二零幺六，二零一六年出的，它就出了两个关键字，一个是 async，它的全称叫做那个 asynchronous，表示的是异步的；，await 表示等待，就出了这么两个关键字。 这两个关键词，让可以更加优雅的来表达 promise ，举看一下吧。 就来分开学一下，非常简单。 你把 promise 理解清楚了过后，这个 async 和 await 呢就并并不复杂了啊第一个是 async，表示的是 asynchronous，它是用来干嘛的？
-它是用来修修饰函数的，就是它写它的写的地方也不能乱写，也不能随便找个地方写，它必须要标注在函数前边。 比方说像这种场这种场景，你看前面是用了一个 async？ 当然也有的时候呢是一个匿名函数。 比方说是一个箭头函数，那箭头函数可不可以用 async ？
-可以标注在前面就可以了。 那么这就是一个异步的箭头函数。 比方说有的时候，写一个就是函数表达式，其实本质上跟箭头函数也是差不多的，那么也可以标注在前面。 那有的时候写个立即执行函数，比方说像这种立即执行函数？
-那么前面也可以标注一个 async。 ，有的时候立即执行函数，它不一定是那个普通函数形式，它有可能是箭头函数。 箭头函数它本质上跟这个也有什么区别？ 它除了 this 指向，有一些细节上的区别，本质上它还是个函数表达式？
-这也是一个函数。 那么前边也可以标记为 async。 那总之，它用来修饰函数，各种函数前边它都可以去标注这个 async。 那么这个 async 标注到函数前边有什么作用？
-它就表明了这个函数百分之百、百分之一千、一万，它一定返回 promise此处观察一下吧。 ，这里，学全面去写一个 JS。 那么这个 JS ，就写个方法 M。 这方法我啥都没有。
-那如果说我啥都不写的话，调用这个方法，它返回的是啥？ 它返回的那就是 undefined？ 因为它没有用 return，这个没问题吧？ 但是我只要在这个函数前面标记了 async，这个函数它一定返回 Promise，哪怕这个函数里面一行代码都没有，它一定返回 Promise。
-你看是不是 Promise？ 就这么简单。 它表明这个函数它一定返回 Promise。 那么这个函数里边儿，你用如果说你用了 return，后边又跟了一个表达式或者值，那这里这个函数里边现在没有用 return？
-没有用 return 就相当于是你 return 了一个 undefined？ 那么这个 return 就是返回的东西变成了什么？ 如果说你没有标记这个 async，那你返回的是啥？ 那就是啥？
-但是你标记了这个 async，这个函数它的返回值。 表示的是 promise 完成之后的数据。 这张图，一定要脑袋里边一定要记下来。 完成状态是不是有个相关数据？
-失败状态是不是有相关原因？ 那么这个就相当于是完成之后的相关数据。 那么现在下面分析这个 promise 是不是返回的是一个 promise，它的数据呢就 undefined。 当你不写这句话，跟写不写都是一样。
-那如果说你返回一个一二三，那么完成它返它的 promise 呢状态就是一二三，简不简单？ 是不是特别简单？ 那么这样子，就这个这行这个函数这个代码，就相当于是这样子写的，一模一样的，就相当于是你 return 了一个 new Promise，然后，这里呢用了一个 resolve，这个 resolve 呢里边写了一个一二三。 下面这个代码是不是要麻烦一些写写起来？
-上面那个代码是不是写起来要舒服一些，要简单一些？ 就那么回事儿，所以，不用太过于纠结，这个其实挺简单的。 有的朋友觉得这个有些之前，可能接触过这些关键词，觉得它挺难，是因为你 promise 没有了解清楚。 你 promise 了解清楚，这个特特别简单，你看着意思吧？
-它其实就是一个语法糖。 语法糖，什么叫语法糖？ 就是它并没有带来功能性质的变化，实质性质的变化并没有。 它其实利用以前的技术，让你写起来更加舒服一点，就像吃糖一样？
-吃糖没有什么营养。 但是能让你舒服，就是这么一个东西叫语法糖。 那这就是这个 a think 还 a think 这个关键字的作用。 那你看，我这里写了个方法，调用这个方法之后，这个方法返回的是啥？
-返回的是个 promise。 那你要用怎么来用这个方法？ 那看看你怎么用，就是那相当于是就你怎么去用 promise 的。 调用这个方法是不是可以用 in ？
-是不是可以用 in 或者用 data ？ 输出 data 是不是的输出的就是一、二、三？ 输出也是，它返回的就是 promise 。 promise 该怎么用，它就怎么用？
-就这么简单。 那你看，那如果说这个方法里边它返又返回了一个 promise ？ ，如果说啊这里边返回的是，比方我 new 了一个 promise， resolve ，我这里 set timeout 一秒钟之后 resolve 一、二、三，那你看这个方法它返回的是一个 promise？ 它又标记为 I think。
-按照逻辑来讲的话，它应该是怎么回事？ 应该是这个方法它返回了一个 promise，然后，这个 promise 的数据呢又是一个 promise？ 因为它 return 的 promise，return 是啥？ 那么这个 promise 的数据就是啥？
-那它的数据呢就应该也是一个 promise。 按理说是应该是这个逻辑，实际上不是的。 像这种情况，它会给你进行一个特殊处理。 如果说你这个函数返回的是一个 promise，那么就相当于是你没有标记这个。
-明白了吧？ 你标记跟没标记是一样的，因为标记这个返回的就是 promise？ 你没有标记的话，返回的还是 promise，所以说这个相当于是你没有标记。 当然你标记上也没有没事儿，标记过了它其实就是这个 promise 拿到的。
-因此，这里调用这个函数， z z，那么它一一秒钟之后它就会输出一二三？ 一秒钟之后完成，完成之后它就运行这个函数，输出一二三，道理是一样的。 ，就是相当于没有标记，就这么一种情况。 那我这里的解释更加准确一点，就是说，如果说你返回的是一个 Promise，你看这个返回的是不是 Promise，那么这个函数得到了 Promise ，它的状态和数据跟它保持一致。
-其实你就这样理解，你相当于是你没有写这个 async这是关于这一点，一个小的细节。 ，另外，如果说你这个函数执行过程中报错了，那比方说，我这里，刚我这个示例里边呢是直接抛了一个错误。 那有可能？ 我不是抛了错误，是直接本身代码报错。
-比方说，我这里写了一个数据，然后，我去调用这个数据的 tostring 方法？ 那我是不能没有这个 tostring 方法的。 所以说我运行这个函数的时候，我给他注册两个回调，一个是成功之后的回调，一个是失败之后的回调。 成功的时候我返回一二三吗？
-失败的时候我输出这个错误。 那么你大观察一下，他会运行哪个回调？ 它其实是会运行失败的一个回调。 它这个函数执行过程中，如果说报了错，那么相当于是因为这个函数返回的一定是 Promise？
-那么就相当于是这个 Promise 怎么样失败了下面分析，是不是运行到这个？ 那如果再看的更加清楚一点，就是把输出一下 m 函数的返回结果。 你看它返回的是啥？ 返回的是一个 Promise，这个 Promise 是 rejected，表示失败了。
-那么后边是一个失败的。 错误失败的原因就是抛出了一个错误？ 那么这就是这种场景。 它总之这个函数返回的是Promise，要么成功，成功就是正常执行完，然后return的结果就是成功之后的数据。
-那么还有一种就是失败，失败的话那就是它中间如果说抛了错，它就失败了。 ，这是这个async关键字。 ，然后下面这个await，await怎么表示什么意思？ 它表示等待某一个Promise完成。
-## 注意，这个 await 关键字它必须要写到函数里边
-你说你不能这样子写，比方说这个这是一个 promise？ 返回了一个 promise，我这里写个就这样子写吧。 那么调用这个函数，在前边你是不能这样子写的，为什么？ 因为 await 是个关键字，它这样写要报错的。
-你看，告诉你语法错误，你看这个错误是不是语法错误？ Syntax。 他说，await呢 is only valid in a sync function. 它表示什么意思？ 表示await它必须要在一个函数里边，而且这个函数还必须要是async的，标记为async的函数。
-也就是说，这个代码，如果说你要运行这个代码，你就必须要写到一个函数里边，必须要写到一个函数里边。 将来，我可能过了一两年之后，现在正在讨论要不要把这个await升到顶级代码，就不在函数里边也可以用。 ，当然都希望这样做，但是目前，因为一些细节上的原因，这样做还有点冒险，所以说目前还正在讨论步骤。 可能过了一两年，它就可以这样子写，现在还不行，必须要放到函数里边，而且，这个函数还必须要标记为 async，就这么个意思。
-那么现在，去调用这个 test 函数。 那么首先你看这个 test 函数标记了 sync 后，它是不是也返回 Promise？ ，那么这里这个函数里边，可以等待。 这个，这个 promise，明白这意思吧？
-这个 await 什么意思？ 它表示的是等待某一个 promise 完成。 那你看 m 这个函数返返回的是不是 promise？ promise 完成之后，整个这个表达式它会得到一个什么？
-它会得到一个数据。 当你要去接收的话，你可以接收； 不需要的话，就不不需要。 这个数据是什么？ 就是这个 promise 完成后的结果。
-明白这意思吧？ ，比方说我这样子写 resolve，我写个幺，这是不是个 promise？ 那么这个 await 什么意思？ 等待这个 promise 完成。
-那管你是什么时候完成，你立即完成就完成，你一年之后完成，那我也得等，反正等你完成。 等你完成过后，这个整个表达式返回的是完成之后的数据。 你完成之后的数据是幺幺，那么在这里把幺幺赋值给 data。 那么这里边我就输出给他看一下吧。
-你看是不是幺幺那么调用这个 m 函数？ 那思考一想，这个会输出什么样的结果？ 那你看吧，m 这个函数是不是返回的是什么 promise ？ 那么这个 promise 完成之后返回的是什么？
-一二三？ 那么这里是不是得到一二三？ 其实这个代码，就相当于是怎么写的？ 就相当于是这样子写的，m z 等它完成之后输出它的值，是不是就是这个代码？
-是不是就是个代码？ 其实是一样的，它只是呢用了 await 语法，是不是把回调给我消除掉了？ 你不用去用回调的模式了，这样代码是不是看上去更加舒服一点？ 等待这个 promise 完成，完成之后的数据放到变量里边？
-那么这样子看上去舒服很多。 那么，这样解释一下，为什么他要说这个 await 必须要放到 async 里边函数里边？ 为什么会这样子？ 思考一想这个道理。
-其实这个跟现实这样逻辑是挂钩的。 你有两个任务，你要等待第一个任务完成之后，我才能继续进行这个任务。 那么第一个任务是异步的，第一个任务是一个 promise，是一个异步任务。 那么我请问你，它是不是一个异步任务？
-是不是也是一个异步任务？ 就跟之前说的学的那个链式编程是一样的。 后续任务它也是一个异步任务，我要等待前一个任务完成之后，我才能继续进行下去。 那我本身也需要等待一段时间？
-那比方说，举个实际的例子，这里，我用一个 delay，duration ，你给我传一个等待时间，那么这边，我就返回的是什么？ 返回一个 prom。 Promise，我用传统的方式，这个函数要会写。 DN 这个函数，set timeout duration 是不是之前写过的？
-没错这个函数我就没有用 async 来写，因为这个地方，set timeout 呢本身是回调模式。 这个它，因为他说那既然有了 Promise 过后，set timeout 像这种函数，它为什么不给你做成 Promise 的这种形式，还用还要使用回调？ 他不敢，他不是说他不想。 他不敢，因为他这里他这一改的话，以前的代码好多都要出问题。
-他考虑以前的问代码的兼容性，他不敢改。 所以说，这一块，自己把封装一下就完事儿了，把这些 timers 封装成 delay 函数，延迟。 它返回的就是个 promise？ 等待一段时间过后，这个 promise 完成有了这个函数之后，你看怎么来使用这个 await 来使调用它？
-可以等待，比方说之前要咋写？ 之前可能是这样子写的。 D内，比方说得等待一秒钟，然后，去执行某一个东西，执行某个东西。 以前是不是得这样子写？
-是不是有回调运行？ 你看是不是等了一秒钟执行某个东西？ 这个很简单吗？ 可不可以这样做？
-可以。 但是有了 await 之后，就有了而 think 和 await 关键字之后，可以这样子。 我再新开一个任务，这个一这个任务，就是等待一秒钟之后去执行这个东西，就把这件事儿呢封装到一个函数里边。 我就调用这个 delay，等待一秒钟，它返回的是不是一个 promise？
-那我等待它，等待它完成那这个时候，我不需要完成之后的数据。 你看，完成之后是没有数据的。 那我这个地方，完成之后没有数据，我也不需要。 不需要的话就直接等。
-等待它完成，完成之后？ 在输出执行某个东西，效果是完全一样的。 那你看上面代码看上去舒舒服，还是下面个代码看上去舒服？ 下面代码是没有回调的，就舒服很多。
-但是，唯一的美中不足的地方，就是必须要把它放到一个函数里边，因为它我要去等待它完成，那我本身也是个异步任务？ 这个逻辑是通的。 ，有的时候，有的时候我觉得这个函数就是为了写一个 await 我生成一个函数，那有的时候可能会这样的写。 把它写成一个立即执行函数，把它写成一个立即执行函数，对，效果是一样的。
-当然了，你也可以使用箭头函数，效果是一样的？ 这就是 await那么这是 await 的基本用法。 ，有一些细节说一下。 而微层，也可以等待其他数据。
-比方说，你等待的不是 Promise，那么这个就相当于是什么？ 比方说，你这里等待的是一，比方说，我这里举个例子，输出 data，那么输出什么？ 它输出肯定结果也是一。 这就代码就相当于是什么？
-如果说你等待的不是 Promise，那么它会给你变成 Promise，它怎么变？ 就是你这里不是 Promise，它就把你。 这里的表达是这个结果，比方结果是一，他就给你变成这个样子，明白吧？ 总之，always它等待的一定是promise。
-如果说你写的不是promise，它就可以变成这种格式，把你写的东西放这儿。 所以说，最终还是promise等待的，这是一个细节。 ，另外一个细节，就是说，如这个promise它不一定是成功，有可能会失败。 那如果说它失败了，我这句代码它就会报错，它就会抛出一个异常。
-举个例子吧，比方说我这里不一定是成功，我有可能会失败，那我就比方说写写失败，那么这就代码了，它就会得到一个异常，一秒钟，一秒钟之后它就会抛出一个异常，你看是不是得到一个异常？ 那么如果说你要处理失败的话，以前得怎么写？ 以前是不是得这样子写？ 我 define，然后呢成功之后干？
-我输出成功，然后呢失败之后干？ 我输出失败原因，或者是输出失败。 我以前是不是要用回调的形形式来写？ 那你看现在是怎么写法？
-新的写法，新的写法的话，它由于它这里会抛出异常，所以说可以利用那个基础部分学习的 try catch。 这是成功的代码。 如果说执行过程中这句话报错了，是抛出了异常，可以开启，让它转而运行这里的代码。 这就是失败的原因！
-你需要的话就用，我这里不需要，打印失败。 ，这里直接打印成功？ 就写成这么一种格式。 你看上面那个格式，看上去是不是舒服很多？
-没有回调？ ，失败？ 那这就是 await 它的处理方式这就是本篇内容，其实内容不多，就两个关键词，它其实就是在 Promise 基础上让你进一步代码写上去更加舒服一点。 现在回到。
-最开始学习Promise的问题，又是的问题了告诉，你小瞧他了。 他的女神可不只只有四个，他的女神可能是四十个，可能是四百个？ 还是很厉害的人。 那么现在这种情况怎么办？
-刚才之前四个女神都要写一大堆代码，那四十个他是不是写的更多？ 你看现在用本篇的think和位置，非常舒服的解决。 那么，如为了方便编写这个表白代码，所以他决定，把这个四十位女神的名字呢放到一个数组里边，叫做 beauty girls，美女这边全是他的女神的名字。 用小本记一下。
-然后，他决定循环这个数组，一个表白，失败了就表白下一个，成功了就停止
-那么这个代码怎么写？ 我把之前代码从头写一遍，好，复制。 把这个代码弄过来，这就是一个最终的完美的解决办法。 你看这个代码，看最终写出来就非常舒服了。
-总之，这是个女生的名，女生的名字数组，全是字符串数组随机生成的扔这儿。
-然后这是之前那个函数 send message 发送表白短信，这不变，返回的是 promise
-那有人说前面要不要标标几个 async 不用了？ 因为它返回的就是 promise，以标记而 send 的目的不就是让它返回 promise 吗？ 你这里返回的本身就是 promise ，所以说不用了接下来就。 接着之前那些，那么现在怎么写？
-只如果说你用传统的那个 promise 写，还是麻烦？ 能不能写？ 其实可以写。 有兴趣的，下来可以想一想怎么写？
-还是挺有点麻烦的。 能写，肯定是能写，能用循环来写。 现在用 async 和 await 的话，非常的舒服。 你看怎么写？
-## 首先我写个立即执行函数，这个函数，肯定是一个异步函数 async 函数
-有的时候说异步函数，它就指的是就是。 这个函数返回的是 promise，这是个异步函数。 像这个就是个异步函数？ 它不一定是标记的 async，它只要返回 promise，它就是个异步函数。
-由于 async 标记之后，它一定返回 promise，所以 async 标记过后的函数一定是异步函数，这么个逻辑。 为什么把它写成一个异步函数？ 因为它里边要用 await，看看怎么写。 它不是有很多女生吗？
-我就循环用 for 循环。 循环每一个女生的名字，Beauty Girls？ Girls，好，这里输出女这女生的名字。 你看是不是循环了，得到所有的女生名字了？
-接下来，在某一个对每一个学生，去 send message 发送消息，把名字传进去
-是对每一个女生发送消息？ 那如果说你直接这样子写的话，他就同时发送消息了。 第一次循环发送个消息，他不会等的？ 不会等这个消息，不会等这个任务完成，他马上就进入下一个循环，又发送一个消息，他不会等那个消任务完成，所以他瞬间就发送了很多消息？
-然后，最终一起收到回复
-那这样子显然不合适。 我要一个发，那怎么办？ 我就是可以在 for 循环里边去写 await。 每一次循环，你别着急进行下一次循环，你先把这个代码等了，等一下再说。
-等它什么？ 等它那个 promise 完成，这是不是 promise 完成之后？ 之前是怎么做的？ 用 then？
-现在不用 then 了。 完成之后，它会返回一个完成之后的数据。 完成之后不是有数据吗？ 那这个数据？
-按照之前的写法，完成之后的数据是什么？ 一个字符串表示女生的回复。 失败之后，也会有个字符串表示女生的回复完成之后会拿到一个回复，就输出？ 那么再再输出一个，表白成功。
-现在来运行看一下。 第一个，你看是不是一个进行，一个进行？ ，那为什么进行一个没有进行到下一个？ 是因为第一个就失败了，失败会怎么样？
-之前说了。 而wait等待的时候，如果说发生了失败，它就会抛出一个异常，这句代码就报错了。 报错的话，整个代码是不会往后执行吗那么如果说我这里是不是要去处理这个错误？ 可以用try开启。
-上边是没有报错的情况，没有报错是不是成功了？ 成功之后拿到成功的消息，输出成功的消息，让表白成功如果说失败了。 失败了，他是不是会给我一个失败的原因？ 失败的原因是什么？
-是不是也是一个回复字符串？ 那么这里可以说可以接，也可以接受到一个 reply 回复。 那么输出一下回复，这里输出一下，表白失败看一下一个来。 第一个是表白失败，第二个也是表白失败，第三个表白失败，就是一直往后都表白失败？
-表白失败这表白成功了。 这里所以还有 bug，什么 bug？ 就表白成功之后，不需要进一步表表白了，不需要继续表白了。 那怎么办？
-很简单，这里是循环？ 表白成功之后退出循环再看一下运行，暂停，就不再往后面继续表白了。 失败，失败，失败了过后就继续循环？ 失败，失败。
-表白成功是不再继续了？ 这个代码看上去是不是舒服太多了？ 它没有回调吗？ 整个过程一看有回调吗？
-没有回调，它变成了一种最传统的那种代码书写方式，非常的清晰。 要循环所有的女孩名字，依次发送短信。 每一次发送短信要等，还不着急进行下一次循环，等一下。 但表白成功还是失败？
-成功了过后，我就输出成功的回回复消息，然后输出，然后结束循环，不再继续了。 失败了，如果说失败了，转而进入失败的处理，处理过后继续循环？ 这个代代码逻辑很好，很容易理解那如果说如果说全部都失败，全部都失败过后，可能还要输出一句啊总结性的话。 那这个又怎么办？
-那这个处理的方式，跟过去 JS 基础里边相当于是一个查找问题？ 循环查找每一个女孩的回复结果，看一下如果说。 只要有一个成功了，那就成功了； 所有的失败那就失败了。 所以就用一个 flag 吧，用一个变量就完事儿了。
-就是，以 success 是不是成功了？ 默认是没有成功。 只要有一个成功了，你就把它设置为 true？ 那如果说循环结束过后都没有成功，就一直是失败，一直是失败，那么这个代码就不会运行？
-这是个非常基础的编程问题，相当于是个查找问题。 要先把它设置为 force 成功之后就把它设为 true。 如果说都没有成功，那最终还是不是还是 force？ 所以说出了循环之后，出了循环之后，判断一下这个变量。
-如果说这个变量还是 force，还是没有成功？ 这感叹号啥意思？ 感叹号，感叹号就是没有的意思，不是没有就这个感叹号否定的意思。 但如果说还是没有成功，那么最后就输出，注定孤独一生，四十个都不行，那就没办法。
-那就不用一个等了！ 就成功了，那这句话是没有输出这里停止。 ，把名字改改少一点吧，就两就两个吧。 ，在运行这里是不是输出了？
-你看，像像这个代码，看上去有清爽很多，整个过程没有毁掉。 这就是 async 和 await ，给开发。 Promise 的异步场景，带来了一些好处。 那么整个 Pro 异步，就学习完了。
-然后最最后，还有一节课，就讲专门来讲这一块的面试题
-好，先来做一下本篇的练习题。 练习题有两道题，第一道题，他告诉你有一个函数已经给你写好了，这个函数里边咋写的，你现在不用管，因为这是你后边要学的。 现在呢还有点超纲，但是呢这个函数已经写好了，注释也给打好了，你要知道怎么运用。 这个函数，它是远程获取王者荣耀所有的英雄数据。
-你要知道它怎么用，看一下这个函数标记的是啥？ 标记的是不是 async？ 那么这个函数返回什么类型？ 返回什么类型？
-返回的它一定是 promise。 只要你看到一个函数标记为 async，看都不用去看函函数里边的东西，它返回的一定是 promise，一个异步任务。 你在调用这个函数过后，它返回的是啥？ 返回的是Promise，那你是不是可以用Z？
-成功之后是不是可以拿到一个东西，拿到一个相关的数据？ 输出一下数据，来看一下，就成功之后这个数据是啥运行看一下吧。 open with Z F十二，是不是得到一个数组？ 成功之后得到一个数组，这个数组呢是所有的王者荣耀的英雄。
-每个英雄是一个对象，那是不是你后边可以接着处理的？ ，当然了，你除了用这种方式，是不是还可以用这里后学习的，think 的方式？ ，写个立即执行函数吧。 调用这个方法，它返回的是 promise，promise 是不是可以等待 await 等待它？
-等待它完了过后，成功之后是不是可能拿到成功之后的数据？ ，如果说你要处理失败的话，你就用 try catch。 我这里不需要处理失败。
-然后这里刷新一下，是不是还是可以拿到这个数据？
-看到没？ 那么这样这种下面这种写法，就它就没有这个 in 里边的回调。 其实这种写法它也是一个语法糖，它最终还是肯定使用的是 in 。 就写起来要写的舒服一点这里输出了这个得到所有的英雄数据了。
-那么接着的要求是把它显示到这个 UL 里边拿到这个 UL 了。 document 也是给你这个 ID，就是这里要做啥？ ，老问题了？ 我要生成每个英雄生成一个 LI，这个英雄是一个数组吧？
-每个英雄是一个对啥？ 是一个对象吧？ 是个对象。 那每个英雄把对把每个英雄的对象变成啥？
-变成一个 LI，不就做这个事儿吗？ LI 里边的内容？ 我只需要拼接英雄的名字，点 CN，对以前。 做过很多次了？
-就不再反复的说了。 于是，会拿到一个新数组，这个新数组的每一项呢是一个 LI 元素。 刷新，啥？ 他说 documents get ，这写错了。
-刷新，get elements by id 哪里写的有问题？ 我昨天没有写等号。 ，你看是不是拿到一个新的数组？ 这个新的数组把每一个英雄对象变成了一个 LI 字符串。
-然后，接下来用什么？
-用 join 把那个字把这个数组拼一下？ 刷新，是不是拿到这么一个字符串了？ 把这个字符串使用 inner at 没有复制过去，是不是完了？ 刷新，就拿到所有的英雄了？
-这是第一道题，可以。 ！ 听着，每道题我之前，你可以尝试做一下第二题。 第二题，第第一个问题，让你完成D内函数。
-这个函数是不是之前做过的？ 而且刚刚才写过的！ 你自己写，我这里不讲，直接copy过来了。 这个没什么好说的。
-这个函数要会写，就是其实这个函数就是封装set timeout，set timeout这种形式，变成promise的这种形式。 ，这个函数等待一段时间，它返回一个 Promise。 之前呢是 setTimeout，是等待一段时间然后运行一个回调？ 现在是等待返回一个 Promise，这个 Promise 等待一段时间之后它会自动完成，没什么好说的。
-然后，利用这个 delay 函数让你做这么一件事儿：等待三次啊
-看下面，先等待一秒，然后输出一个 OK，再等待一秒，再输出一个 OK，再等待一秒，输出一个 OK。 怎么写？ 你自己去想办法写一下好了没我看一下，不知道里面是怎么写的？ 这里可以有两种写法，一种就是用 Promise 的 API 来写，等待一秒钟，then 输出什么 OK？
-然后，返回下一个任务，又等待一秒钟，又等待一秒钟，然后输出 OK，再等待一秒钟
-然后，是就是一个任务接一个任务？
-链式编程这种写法其实要比那个C用回调很肯定要好。 它没有地回调地狱，它没有一个回调套一个回调？ 这样子肯定要舒服的多。 一秒钟，我这里，这里有没有接个车？
-有点热看，等待一秒钟，OK，再等待一秒钟，OK，再等待一秒钟，OK，好，结束了。 也可以利用本篇学下的东西，那写下更加舒服了。 你看，我用 await 和 think，这是个一步函数。 我在这里边直接写个循环就完了，循环几次？
-循环三次？ 不是要输出三个 OK 吗？ 每一次循环干？ 等待。
-一秒钟输出，OK。 那你看这个代码哪个舒服？ 肯定上面这个舒服太多了？ 循环三次，OK，OK，OK，效果是完全一样的，然后循环结束了。
-而且这样子特别好维护，比方说我要等待，我要做十次这样的事儿，我这就改成十就完事了。 ，其实下面的代码呢也可以用循环，只是有点麻烦而已，有点麻烦的。 用这种形式比较。 比较方便一点。
-OK，那，有没有知道下面这个东西怎么能用循环写？ 你可以自己想想办法。 ，想不出来也没事儿，反正有了生成微草之后，又可以用上面那种写法更加舒服那么Promise呢学习呢异步任务的学习又结束了。 花了不少的时间，来学这个东西，因为这个东西特别重要，一是面试题特别考，考试题很密集，另外呢就是。
-这本身也是一个比较有难度的地方。 前端有难度的地方其实不多，这算算是一块儿。 另外，就它其实跟以后开发呢影响呢倒不是特别大。 ，以后开发对你的影响是啥？
-对你影响就是这个，其实就是第一题，告诉你有一个函数，它标记为 async，你要知道去怎么，就是它是一个异步函数。 甭管它标没标记 async，反正它返回或者是 promise。 它能拿到一些远程的数据，需要用这个函数去获取到远程数据，就这样获取。 其实跟以后经常会写这种代码，其他场景有没有用到Promise的时候？
-有，不多，最常见的场景就是这个。 但是如果说你这一块儿仅仅你去把这一块儿东西按部就班的背下来也不行，因为反正也会有很多隐患。 所以花点时间把它学了，反正早晚都得学的，这个坎儿必须要迈过去的！ 加油吧把本篇的完成。
-后边会哪一节课专门来讲Promise面试题，一定要看啊本篇的内容到这儿了，拜拜。
-
-## 配套源码
-
-> 以下代码来自与本文对应的课堂实战资料仓库，可直接复制运行。
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/04. async和await/2.js`**
-
-```javascript
-// 女神的名字数组
-const beautyGirls = ['梁平', '邱杰'];
-
-// 向某位女生发送一则表白短信
-// name: 女神的姓名
-function sendMessage(name) {
-  return new Promise((resolve, reject) => {
-    // 模拟 发送表白短信
-    console.log(
-      `邓哥 -> ${name}：最近有谣言说我喜欢你，我要澄清一下，那不是谣言😘`
-    );
-    console.log(`等待${name}回复......`);
-    // 模拟 女神回复需要一段时间
-    setTimeout(() => {
-      // 模拟 有10%的几率成功
-      if (Math.random() <= 0.1) {
-        // 成功，调用 onFuffiled，并传递女神的回复
-        resolve(`${name} -> 邓哥：我是九，你是三，除了你还是你😘`);
-      } else {
-        // 失败，调用 onRejected，并传递女神的回复
-        reject(`${name} -> 邓哥：你是个好人😜`);
-      }
-    }, 1000);
-  });
-}
-
-(async () => {
-  let isSuccess = false;
-  for (const name of beautyGirls) {
-    try {
-      const reply = await sendMessage(name);
-      console.log(reply);
-      console.log('表白成功！');
-      isSuccess = true;
-      break;
-    } catch (reply) {
-      console.log(reply);
-      console.log('表白失败');
-    }
-  }
 
   if (!isSuccess) {
-    console.log('邓哥注定孤独一生');
+    console.log("注定孤独一生");
   }
 })();
 ```
 
-**`frontend-interview-promise-master/frontend-interview-promise-master/04. async和await/1.js`**
+逐段看这段代码是如何做到串行的。最外层是一个立即执行的异步函数，函数体内部的循环每次只取一个名字，`await sendMessage(name)` 会让函数暂停，直到这一次表白有了结果才进入下一轮。成功时进入 try 分支，打印结果，把 isSuccess 置为 true，然后 `break` 跳出循环，后面的人不会再被表白。失败时 reject 的值被 catch 接住，catch 里只打印结果并继续下一轮循环，所以拒绝一个人不会中断整个流程。循环结束后检查 isSuccess，还是 false 就说明全部拒绝。
 
-```javascript
-function delay(duration) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      reject();
-    }, duration);
-  });
-}
+这里有两个关键点。第一，for...of 循环里必须写 await。如果去掉 await 只写 `const reply = sendMessage(name)`，循环不会等待任何人回复，会在一瞬间把全部消息发出去，然后各自返回 Promise，最终所有人同时回复，完全不符合“依次表白”的需求。第二，`break` 只跳出 for 循环，执行权回到立即执行函数体继续往下走，此时 isSuccess 为 true，不会走到最后的失败提示。
 
-// delay(1000).then(() => {
-//   console.log('执行某个东西');
-// });
+这个例子的意义是把 Promise 链的写法对比出来。用 then 实现同样的逻辑，每一轮的处理函数里都要判断成功还是失败，失败还要递归调用下一轮，很容易形成回调嵌套；用 async/await 之后，查找问题的经典套路就是设置一个标志位、循环、命中就 break、循环结束检查标志位，和写同步代码的思路完全一致。整个过程没有任何回调，代码回归最传统的顺序结构。
 
-(async () => {
-  try {
-    await delay(1000);
-    console.log('成功');
-  } catch (err) {
-    console.log('失败');
-  }
-})();
+## 八、漏写 await 与 forEach 的陷阱
 
-// delay(1000).then(
-//   (data) => {
-//     console.log('成功');
-//   },
-//   (err) => {
-//     console.log('失败');
-//   }
-// );
-```
+串行改并行往往只差一个 await。把上一节的表白代码改一下，去掉 await，看看会发生什么：
 
-**`frontend-interview-promise-master/frontend-interview-promise-master/04. async和await/练习题参考答案/p2.js`**
-
-```javascript
-// 完成delay函数
-// 该函数可以等待一段指定的时间
-// 返回Promise
-function delay(duration) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      resolve();
-    }, duration);
-  });
-}
-
-// 利用delay函数，等待3次，每次等待1秒，每次等待完成后输出ok
-// 等待1秒->ok->等待1秒->ok->等待1秒->ok
-
-(async () => {
-  for (let i = 0; i < 3; i++) {
-    await delay(1000);
-    console.log('ok');
-  }
-})();
-
-// delay(1000)
-//   .then(() => {
-//     console.log('ok');
-//     return delay(1000);
-//   })
-//   .then(() => {
-//     console.log('ok');
-//     return delay(1000);
-//   })
-//   .then(() => {
-//     console.log('ok');
-//   });
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/06. 手写Promise/MyPromise.js`**（共 251 行，截取前 250 行）
-
-```javascript
-// 记录Promise的三种状态
-const PENDING = 'pending';
-const FULFILLED = 'fulfilled';
-const REJECTED = 'rejected';
-
-/**
- * 运行一个微队列任务
- * 把传递的函数放到微队列中
- * @param {Function} callback
- */
-function runMicroTask(callback) {
-  // 判断node环境
-  // 为了避免「变量未定义」的错误，这里最好加上前缀globalThis
-  // globalThis是一个关键字，指代全局对象，浏览器环境为window，node环境为global
-  if (globalThis.process && globalThis.process.nextTick) {
-    process.nextTick(callback);
-  } else if (globalThis.MutationObserver) {
-    const p = document.createElement('p');
-    const observer = new MutationObserver(callback);
-    observer.observe(p, {
-      // childList: true, // 观察该元素内部的变化
-    });
-    p.innerHTML = '1';
-  } else {
-    setTimeout(callback, 0);
-  }
-}
-
-/**
- * 判断一个数据是否是Promise对象
- * @param {any} obj
- * @returns
- */
-function isPromise(obj) {
-  return !!(obj && typeof obj === 'object' && typeof obj.then === 'function');
-}
-
-class MyPromise {
-  /**
-   * 创建一个Promise
-   * @param {Function} executor 任务执行器，立即执行
-   */
-  constructor(executor) {
-    // this._state = PENDING; // 状态
-    // this._value = undefined; // 数据
-    // this._handlers = []; // 处理函数形成的队列
-    try {
-      executor(this._resolve.bind(this), this._reject.bind(this));
-    } catch (error) {
-      this._reject(error);
-      console.error(error);
-    }
-  }
-
-  /**
-   * 向处理队列中添加一个函数
-   * @param {Function} executor 添加的函数
-   * @param {String} state 该函数什么状态下执行
-   * @param {Function} resolve 让then函数返回的Promise成功
-   * @param {Function} reject 让then函数返回的Promise失败
-   */
-  _pushHandler(executor, state, resolve, reject) {
-    this._handlers.push({
-      executor,
-      state,
-      resolve,
-      reject,
-    });
-  }
-
-  /**
-   * 根据实际情况，执行队列
-   */
-  _runHandlers() {
-    if (this._state === PENDING) {
-      // 目前任务仍在挂起
-      return;
-    }
-    while (this._handlers[0]) {
-      const handler = this._handlers[0];
-      this._runOneHandler(handler);
-      this._handlers.shift();
-    }
-  }
-
-  /**
-   * 处理一个handler
-   * @param {Object} handler
-   */
-  _runOneHandler({ executor, state, resolve, reject }) {
-    runMicroTask(() => {
-      if (this._state !== state) {
-        // 状态不一致，不处理
-        return;
-      }
-
-      if (typeof executor !== 'function') {
-        // 传递后续处理并非一个函数
-        this._state === FULFILLED ? resolve(this._value) : reject(this._value);
-        return;
-      }
-      try {
-        const result = executor(this._value);
-        if (isPromise(result)) {
-          result.then(resolve, reject);
-        } else {
-          resolve(result);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-  /**
-   * Promise A+规范的then
-   * @param {Function} onFulfilled
-   * @param {Function} onRejected
-   */
-  then(onFulfilled, onRejected) {
-    return new MyPromise((resolve, reject) => {
-      this._pushHandler(onFulfilled, FULFILLED, resolve, reject);
-      this._pushHandler(onRejected, REJECTED, resolve, reject);
-      // this._runHandlers(); // 执行队列
-    });
-  }
-
-  /**
-   * 仅处理失败的场景
-   * @param {Function} onRejected
-   */
-  catch(onRejected) {
-    return this.then(null, onRejected);
-  }
-
-  /**
-   * 无论成功还是失败都会执行回调
-   * @param {Function} onSettled
-   */
-  finally(onSettled) {
-    return this.then(
-      (data) => {
-        onSettled();
-        return data;
-      },
-      (reason) => {
-        onSettled();
-        throw reason;
-      }
-    );
-  }
-
-  /**
-   * 更改任务状态
-   * @param {String} newState 新状态
-   * @param {any} value 相关数据
-   */
-  _changeState(newState, value) {
-    if (this._state !== PENDING) {
-      // 目前状态已经更改
-      return;
-    }
-    this._state = newState;
-    this._value = value;
-    // this._runHandlers(); // 状态变化，执行队列
-  }
-
-  /**
-   * 标记当前任务完成
-   * @param {any} data 任务完成的相关数据
-   */
-  _resolve(data) {
-    this._changeState(FULFILLED, data);
-  }
-
-  /**
-   * 标记当前任务失败
-   * @param {any} reason 任务失败的相关数据
-   */
-  _reject(reason) {
-    this._changeState(REJECTED, reason);
-  }
-
-  /**
-   * 返回一个已完成的Promise
-   * 特殊情况：
-   * 1. 传递的data本身就是ES6的Promise对象
-   * 2. 传递的data是PromiseLike（Promise A+），返回新的Promise，状态和其保持一致即可
-   * @param {any} data
-   */
-  static resolve(data) {
-    if (data instanceof MyPromise) {
-      return data;
-    }
-    return new MyPromise((resolve, reject) => {
-      if (isPromise(data)) {
-        data.then(resolve, reject);
-      } else {
-        resolve(data);
-      }
-    });
-  }
-
-  /**
-   * 得到一个被拒绝的Promise
-   * @param {any}} reason
-   */
-  static reject(reason) {
-    return new MyPromise((resolve, reject) => {
-      reject(reason);
-    });
-  }
-
-  /**
-   * 得到一个新的Promise
-   * 该Promise的状态取决于proms的执行
-   * proms是一个迭代器，包含多个Promise
-   * 全部Promise成功，则返回的Promise成功，数据为所有Promise成功的数据，并且顺序是按照传入的顺序排列
-   * 只要有一个Promise失败，则返回的Promise失败，原因是第一个失败的Promise的原因
-   * @param {iterator} proms
-   */
-  static all(proms) {
-    return new MyPromise((resolve, reject) => {
-      try {
-        const results = [];
-        // let count = 0; // Promise的总数
-        // let fulfilledCount = 0; // 已完成的数量
-        for (const p of proms) {
-          let i = count;
-          count++;
-          MyPromise.resolve(p).then((data) => {
-            fulfilledCount++;
-            results[i] = data;
-            if (fulfilledCount === count) {
-              // 当前是最后一个Promise完成了
-              resolve(results);
-            }
-          }, reject);
-        }
-        if (count === 0) {
-          resolve(results);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-// …（原文过长，此处省略）
+```text
+for (const name of beautyGirls) {
+  const reply = sendMessage(name);   // 没有 await，reply 是 Promise
+  console.log(name, reply, "表白中"); // 打印的是 Promise 对象，不是回复内容
 }
 ```
 
-**`frontend-interview-promise-master/frontend-interview-promise-master/04. async和await/2.js`**
+循环每一轮都只是调用 sendMessage 把任务启动起来就立刻进入下一轮，reply 拿到的是 pending 的 Promise。所有表白请求几乎在同一时刻发出，回调各自按照网络耗时先后回来，顺序无法保证。这就是并行发出生效，串行语义丢失。要判断某段异步代码是不是串行，只要看 await 是不是出现在循环体内部，并且作用在每一轮真正需要等待的那个 Promise 上。
 
-```javascript
-// 女神的名字数组
-const beautyGirls = ['梁平', '邱杰'];
+比漏写 await 更隐蔽的是在 forEach 里用 async 回调。很多人觉得下面这种写法是串行的，其实完全不是：
 
-// 向某位女生发送一则表白短信
-// name: 女神的姓名
-function sendMessage(name) {
-  return new Promise((resolve, reject) => {
-    // 模拟 发送表白短信
-    console.log(
-      `邓哥 -> ${name}：最近有谣言说我喜欢你，我要澄清一下，那不是谣言😘`
-    );
-    console.log(`等待${name}回复......`);
-    // 模拟 女神回复需要一段时间
-    setTimeout(() => {
-      // 模拟 有10%的几率成功
-      if (Math.random() <= 0.1) {
-        // 成功，调用 onFuffiled，并传递女神的回复
-        resolve(`${name} -> 邓哥：我是九，你是三，除了你还是你😘`);
-      } else {
-        // 失败，调用 onRejected，并传递女神的回复
-        reject(`${name} -> 邓哥：你是个好人😜`);
-      }
-    }, 1000);
-  });
-}
-
-(async () => {
-  let isSuccess = false;
-  for (const name of beautyGirls) {
-    try {
-      const reply = await sendMessage(name);
-      console.log(reply);
-      console.log('表白成功！');
-      isSuccess = true;
-      break;
-    } catch (reply) {
-      console.log(reply);
-      console.log('表白失败');
-    }
-  }
-
-  if (!isSuccess) {
-    console.log('邓哥注定孤独一生');
-  }
-})();
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/04. async和await/1.js`**
-
-```javascript
-function delay(duration) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      reject();
-    }, duration);
-  });
-}
-
-// delay(1000).then(() => {
-//   console.log('执行某个东西');
-// });
-
-(async () => {
-  try {
-    await delay(1000);
-    console.log('成功');
-  } catch (err) {
-    console.log('失败');
-  }
-})();
-
-// delay(1000).then(
-//   (data) => {
-//     console.log('成功');
-//   },
-//   (err) => {
-//     console.log('失败');
-//   }
-// );
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/06. 手写Promise/MyPromise.js`**（共 251 行，截取前 250 行）
-
-```javascript
-// 记录Promise的三种状态
-const PENDING = 'pending';
-const FULFILLED = 'fulfilled';
-const REJECTED = 'rejected';
-
-/**
- * 运行一个微队列任务
- * 把传递的函数放到微队列中
- * @param {Function} callback
- */
-function runMicroTask(callback) {
-  // 判断node环境
-  // 为了避免「变量未定义」的错误，这里最好加上前缀globalThis
-  // globalThis是一个关键字，指代全局对象，浏览器环境为window，node环境为global
-  if (globalThis.process && globalThis.process.nextTick) {
-    process.nextTick(callback);
-  } else if (globalThis.MutationObserver) {
-    const p = document.createElement('p');
-    const observer = new MutationObserver(callback);
-    observer.observe(p, {
-      // childList: true, // 观察该元素内部的变化
-    });
-    p.innerHTML = '1';
-  } else {
-    setTimeout(callback, 0);
-  }
-}
-
-/**
- * 判断一个数据是否是Promise对象
- * @param {any} obj
- * @returns
- */
-function isPromise(obj) {
-  return !!(obj && typeof obj === 'object' && typeof obj.then === 'function');
-}
-
-class MyPromise {
-  /**
-   * 创建一个Promise
-   * @param {Function} executor 任务执行器，立即执行
-   */
-  constructor(executor) {
-    // this._state = PENDING; // 状态
-    // this._value = undefined; // 数据
-    // this._handlers = []; // 处理函数形成的队列
-    try {
-      executor(this._resolve.bind(this), this._reject.bind(this));
-    } catch (error) {
-      this._reject(error);
-      console.error(error);
-    }
-  }
-
-  /**
-   * 向处理队列中添加一个函数
-   * @param {Function} executor 添加的函数
-   * @param {String} state 该函数什么状态下执行
-   * @param {Function} resolve 让then函数返回的Promise成功
-   * @param {Function} reject 让then函数返回的Promise失败
-   */
-  _pushHandler(executor, state, resolve, reject) {
-    this._handlers.push({
-      executor,
-      state,
-      resolve,
-      reject,
-    });
-  }
-
-  /**
-   * 根据实际情况，执行队列
-   */
-  _runHandlers() {
-    if (this._state === PENDING) {
-      // 目前任务仍在挂起
-      return;
-    }
-    while (this._handlers[0]) {
-      const handler = this._handlers[0];
-      this._runOneHandler(handler);
-      this._handlers.shift();
-    }
-  }
-
-  /**
-   * 处理一个handler
-   * @param {Object} handler
-   */
-  _runOneHandler({ executor, state, resolve, reject }) {
-    runMicroTask(() => {
-      if (this._state !== state) {
-        // 状态不一致，不处理
-        return;
-      }
-
-      if (typeof executor !== 'function') {
-        // 传递后续处理并非一个函数
-        this._state === FULFILLED ? resolve(this._value) : reject(this._value);
-        return;
-      }
-      try {
-        const result = executor(this._value);
-        if (isPromise(result)) {
-          result.then(resolve, reject);
-        } else {
-          resolve(result);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-  /**
-   * Promise A+规范的then
-   * @param {Function} onFulfilled
-   * @param {Function} onRejected
-   */
-  then(onFulfilled, onRejected) {
-    return new MyPromise((resolve, reject) => {
-      this._pushHandler(onFulfilled, FULFILLED, resolve, reject);
-      this._pushHandler(onRejected, REJECTED, resolve, reject);
-      // this._runHandlers(); // 执行队列
-    });
-  }
-
-  /**
-   * 仅处理失败的场景
-   * @param {Function} onRejected
-   */
-  catch(onRejected) {
-    return this.then(null, onRejected);
-  }
-
-  /**
-   * 无论成功还是失败都会执行回调
-   * @param {Function} onSettled
-   */
-  finally(onSettled) {
-    return this.then(
-      (data) => {
-        onSettled();
-        return data;
-      },
-      (reason) => {
-        onSettled();
-        throw reason;
-      }
-    );
-  }
-
-  /**
-   * 更改任务状态
-   * @param {String} newState 新状态
-   * @param {any} value 相关数据
-   */
-  _changeState(newState, value) {
-    if (this._state !== PENDING) {
-      // 目前状态已经更改
-      return;
-    }
-    this._state = newState;
-    this._value = value;
-    // this._runHandlers(); // 状态变化，执行队列
-  }
-
-  /**
-   * 标记当前任务完成
-   * @param {any} data 任务完成的相关数据
-   */
-  _resolve(data) {
-    this._changeState(FULFILLED, data);
-  }
-
-  /**
-   * 标记当前任务失败
-   * @param {any} reason 任务失败的相关数据
-   */
-  _reject(reason) {
-    this._changeState(REJECTED, reason);
-  }
-
-  /**
-   * 返回一个已完成的Promise
-   * 特殊情况：
-   * 1. 传递的data本身就是ES6的Promise对象
-   * 2. 传递的data是PromiseLike（Promise A+），返回新的Promise，状态和其保持一致即可
-   * @param {any} data
-   */
-  static resolve(data) {
-    if (data instanceof MyPromise) {
-      return data;
-    }
-    return new MyPromise((resolve, reject) => {
-      if (isPromise(data)) {
-        data.then(resolve, reject);
-      } else {
-        resolve(data);
-      }
-    });
-  }
-
-  /**
-   * 得到一个被拒绝的Promise
-   * @param {any}} reason
-   */
-  static reject(reason) {
-    return new MyPromise((resolve, reject) => {
-      reject(reason);
-    });
-  }
-
-  /**
-   * 得到一个新的Promise
-   * 该Promise的状态取决于proms的执行
-   * proms是一个迭代器，包含多个Promise
-   * 全部Promise成功，则返回的Promise成功，数据为所有Promise成功的数据，并且顺序是按照传入的顺序排列
-   * 只要有一个Promise失败，则返回的Promise失败，原因是第一个失败的Promise的原因
-   * @param {iterator} proms
-   */
-  static all(proms) {
-    return new MyPromise((resolve, reject) => {
-      try {
-        const results = [];
-        // let count = 0; // Promise的总数
-        // let fulfilledCount = 0; // 已完成的数量
-        for (const p of proms) {
-          let i = count;
-          count++;
-          MyPromise.resolve(p).then((data) => {
-            fulfilledCount++;
-            results[i] = data;
-            if (fulfilledCount === count) {
-              // 当前是最后一个Promise完成了
-              resolve(results);
-            }
-          }, reject);
-        }
-        if (count === 0) {
-          resolve(results);
-        }
-      } catch (error) {
-        reject(error);
-        console.error(error);
-      }
-    });
-  }
-
-// …（原文过长，此处省略）
-}
-```
-
-**`frontend-interview-promise-master/frontend-interview-promise-master/05. Promise相关面试题/9.js`**
-
-```javascript
-async function async1() {
-  console.log('async1 start');
-  await async2();
-  console.log('async1 end');
-}
-async function async2() {
-  console.log('async2');
-}
-
-console.log('script start');
-
-setTimeout(function () {
-  console.log('setTimeout');
-}, 0);
-
-async1();
-
-new Promise(function (resolve) {
-  console.log('promise1');
-  resolve();
-}).then(function () {
-  console.log('promise2');
+```text
+beautyGirls.forEach(async (name) => {
+  const reply = await sendMessage(name);
+  console.log(name, reply);
 });
-console.log('script end');
+console.log("循环结束");
 ```
 
-## 相关资料
+forEach 的实现是同步遍历数组，对每个元素调用一次回调函数，然后继续下一个。回调虽然被标成了 async，但 forEach 根本不认识 Promise，也不会等待回调返回的 Promise 完成，更不会把它们收集起来。结果是所有回调在前几个微任务内全部启动，`循环结束` 这一行反而最先打印出来。同样的陷阱也出现在 map、filter、some 里，它们都不会等待 async 回调。
 
-- 笔记.md
-- 笔记.md
-- 说明.md
-- 笔记.md
+有两种正确做法。要串行就用 for 循环、for...of 或者传统的索引循环，在循环体里写 await。要并行并且等全部完成，用 `Promise.all` 收集结果：
+
+```js
+async function sendAll() {
+  const tasks = beautyGirls.map((name) => sendMessage(name));
+  const results = await Promise.allSettled(tasks);
+  results.forEach((item, index) => {
+    console.log(beautyGirls[index], item.status, item.value || item.reason);
+  });
+}
+sendAll();
+```
+
+这里用 allSettled 是因为表白可能失败，用 Promise.all 的话只要有一个失败整个 Promise 就 reject，拿不到其他人的结果。并行与串行的选择要看业务语义：表白必须一个一个来，所以用串行；批量拉取互不依赖的数据，用并行加 allSettled 更快。写代码前先想清楚任务之间有没有依赖关系，再决定写法，而不是习惯性地哪里都加 await。
+
+## 九、练习一：远程获取英雄数据并渲染
+
+第一个练习来自源稿：项目里有一个获取英雄数据的函数 `getHeroes`，函数已经用 async 标记，调用后返回 Promise，数据是一组英雄对象，需要把它们渲染成列表项。
+
+看到函数被 async 标记，第一反应就是它一定返回 Promise，不需要去看函数体里写没写 return。取得数据有两种写法。第一种继续用 then：
+
+```js
+function renderHeroes(list) {
+  const ul = document.querySelector("#heroList");
+  ul.innerHTML = list.map((hero) => `<li>${hero.name}</li>`).join("");
+}
+
+getHeroes().then((list) => {
+  renderHeroes(list);
+});
+```
+
+第二种是在异步立即执行函数里 await，代码更顺序化，并且可以方便地加 try-catch：
+
+```js
+(async function () {
+  try {
+    const list = await getHeroes();
+    const ul = document.querySelector("#heroList");
+    ul.innerHTML = list.map((hero) => `<li>${hero.name}</li>`).join("");
+  } catch (err) {
+    console.log("英雄数据加载失败", err.message);
+  }
+})();
+```
+
+这里渲染的关键是 `map` 返回字符串数组，再用 `join("")` 拼成一个完整的 HTML 字符串，一次性赋给 innerHTML。为什么不用 forEach 逐个 append 节点，因为拼好字符串一次写入只触发一次解析和重排，性能更好，代码也短。要注意的是 innerHTML 直接拼接数据有 XSS 风险，如果 hero.name 可能来自用户输入，就要用 textContent 或者 DOM 创建节点，面试时可以主动提这一点。
+
+另外，这个练习里 getHeroes 虽然已经标了 async，但它的失败同样会以 rejected 形式返回。then 写法如果没有接 catch，失败时数据不渲染也没有提示；async 写法有 try-catch，失败信息能落到用户或者日志里。这就是为什么实际业务里更推荐 async 写法，异常路径不容易被遗忘。
+
+## 十、练习二：每隔一秒输出 OK 三次
+
+第二个练习是掌握 delay 之后必须会的写法：每隔一秒在控制台输出一次 OK，一共输出三次。用 Promise 链写法：
+
+```js
+delay(1000)
+  .then(() => {
+    console.log("OK");
+    return delay(1000);
+  })
+  .then(() => {
+    console.log("OK");
+    return delay(1000);
+  })
+  .then(() => {
+    console.log("OK");
+  });
+```
+
+改为 async 函数里写 for 循环：
+
+```js
+(async function () {
+  for (let i = 0; i < 3; i += 1) {
+    await delay(1000);
+    console.log("OK");
+  }
+})();
+```
+
+两种写法输出结果一致，后者明显更短，也更容易改需求。要把三次改成十次，循环写法只改一个数字 3，then 链写法要复制整段 then。要在每次输出前加编号，循环写法加个模板字符串就完事。这就是源稿反复强调的语法糖的直观收益：代码的阅读顺序和执行顺序一致，心智负担更低。
+
+练习里还有一个容易被忽略的点：循环变量用 let 声明，每次迭代都会创建一个新的绑定。如果换成 var，虽然这里 await 会按顺序执行、值不会错乱，但在其它异步回调场景会出现变量捕获问题。写循环搭配异步时，默认用 let 或者 for...of 是更稳的习惯。
+
+到这里 Promise 篇的内容就告一段落。源稿最后给了一句很实用的总结：后续开发里最常见的场景就是拿到一个被 async 标记的函数，用 await 去获取远程数据，这个坎必须迈过去。下一篇开始进入 Promise 相关的面试题，把链式规则、静态方法、async 语法糖和事件循环结合起来逐题分析。
+
+## 十一、async/await 与 Promise 的对照关系
+
+把前面所有内容收拢成一张对照表，遇到具体代码时可以直接换算：
+
+| 同步直觉里的写法 | Promise 写法 | async/await 写法 |
+| --- | --- | --- |
+| 得到结果 | `p.then((v) => { ... })` | `const v = await p;` |
+| 失败处理 | `p.catch((e) => { ... })` | `try { await p } catch (e) { ... }` |
+| 串行两个任务 | `p.then(() => p2).then(...)` | `const a = await p; const b = await p2;` |
+| 并行多个任务 | `Promise.all([p1, p2]).then(...)` | `const list = await Promise.all([p1, p2]);` |
+| 无论成败都执行 | `p.finally(...)` | `try { await p } finally { ... }` |
+| 返回异步结果 | `return p` | `async function fn() { return p }` |
+| 抛出失败 | `return Promise.reject(e)` | `throw e` |
+
+对照表说明 async/await 并没有引入新的异步能力，它只是把 Promise 的链式 API 换成了更接近同步语句的表达。理解了表里每一行的对应关系，看到任何 async 函数都能在脑海里还原成 Promise 链，再结合事件队列去分析输出顺序，这正是下一篇面试题的解题基础。
+
+再补两个实际业务里的经验。第一，不要在 async 函数里滥用串行，如果两个请求互不依赖，应该用 Promise.all 并发发出，否则总耗时是两者相加，接口一多延迟就上来了。第二，async 函数一定要处理异常，要么在函数内 try-catch，要么让调用方 await 并 catch，否则失败会变成未处理的拒绝，既没有提示也难排查。这两点和语法同样重要，写业务代码时比背语法更容易出错。
+
+## 十二、回调风格 API 的 Promise 化
+
+业务里不可能只有自己写的 Promise，大量老 API 依赖回调：读取文件、发起 JSONP、监听一次性事件、上传进度通知。想把它们放进 async 函数里 await，需要先包一层 Promise，这就是“Promise 化”。核心套路只有一句话：在原来的回调里，成功时调 resolve，失败时调 reject。
+
+以一次性事件为例。假设有一个模拟的请求对象，读取完成触发 done 事件并传入数据，出错触发 error 事件：
+
+```js
+function readData(request) {
+  return new Promise((resolve, reject) => {
+    request.once("done", (data) => resolve(data));
+    request.once("error", (err) => reject(err));
+  });
+}
+```
+
+包好之后，调用处就可以写 `const data = await readData(request)`。这里有两个容易忽略的点。第一，resolve 和 reject 只会有一个生效，Promise 状态一旦确定，另一个再调用也会被忽略，所以不需要额外写只执行一次的开关，但监听器最好保证清理，避免长期驻留造成泄漏。第二，如果原回调是“错误优先”风格，也就是回调第一个参数是错误，第二个参数才是数据，包装时要判断第一个参数，非空就 reject，否则 resolve 第二个参数，不要直接把两个参数都塞给 resolve。
+
+再看带进度的场景。上传或下载可能多次回调进度，但 Promise 只能 resolve 一次。这种场景不能用一个 Promise 包全部，而应该把“进度”做成回调参数，把“最终完成”交给 Promise：
+
+```js
+function upload(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      reject(new Error("没有选择文件"));
+      return;
+    }
+    let percent = 0;
+    const timer = setInterval(() => {
+      percent += 25;
+      onProgress(percent);
+      if (percent >= 100) {
+        clearInterval(timer);
+        resolve({ name: file.name, percent });
+      }
+    }, 100);
+  });
+}
+
+async function startUpload() {
+  const result = await upload({ name: "report.pdf" }, (percent) => {
+    console.log(`上传进度 ${percent}%`);
+  });
+  console.log("上传完成", result);
+}
+```
+
+这样写的好处是进度展示和最终结果各归各位。进度是多次通知，用普通回调；最终成败是一次性结果，用 Promise 承接。如果把进度也当成 resolve 的信号，那么第一次 25% 就会让 Promise 结束，后面的回调全部无效，这是把 Promise 化的套路用错地方。
+
+最后注意，Promise 化要做在边界上，不要在业务层到处重复包装。同一个回调 API 被多处使用时，包一次放在工具层或者请求层，业务代码只管 await。包装时也要保留原始错误信息，reject 传 Error 对象而不是字符串，这样调用方在 catch 里能拿到 message 和调用栈。把这些边界处理好，async/await 才能真正把异步代码整理干净。
+
+## 常见坑
+
+- `await` 写在普通函数或 class 方法里忘记给函数加 async 标记，直接报语法错误。
+- 用 `forEach` 加 async 回调处理串行任务，循环不等待，请求全部并发发出。
+- 循环体里调用返回 Promise 的函数却漏写 await，语义从串行变成并行，打印出来是 Promise 对象。
+- 在 async 函数里 return 一个 Promise 后，又在外面套了一层 then，多写一遍解包逻辑。
+- async 函数抛出异常后调用处没有 catch，控制台报未处理的 Promise 拒绝。
+- `try { return p; } catch {}` 没有 await，返回的是 Promise，失败不会进 catch。
+- 误以为 `await` 后面只能是 Promise，遇到普通值就多做一次 Promise.resolve，或者反过来忘了 await 非 Promise 也会让出执行栈。
+- 把 `async` 当成“函数一定会异步延迟执行”，实际上没有 await 时函数体完全同步执行。
+- 在 `Promise.all` 里放入可能失败的任务，一个失败就整体失败，需要部分结果时应该用 allSettled。
+- 把 async 函数直接传给 setTimeout 或事件监听器，以为它会等待，实际返回值被丢弃。
+
+## 面试官会问什么
+
+**问：async/await 是 Promise 的替代品吗？**
+
+答：不是替代，是建立在 Promise 之上的语法糖。async 函数的返回值永远是 Promise，await 本质上是在等待一个 Promise 完成并在它的完成回调里继续执行后续代码。它改变的是书写形式，让串行异步代码看起来像同步代码，底层的状态流转、微任务调度完全还是 Promise 那一套。脱离 Promise 去谈 async/await 一定会理解偏。
+
+**问：一个 async 函数没有写 return，调用后得到什么？**
+
+答：得到一个已经 fulfilled、数据为 undefined 的 Promise。async 函数总会把返回值包装成 Promise，没有 return 时等于 return undefined，于是结果就是 Promise.resolve(undefined)。如果函数体里有 await 且等待尚未完成，调用瞬间这个 Promise 是 pending，等函数体执行完才变成 fulfilled。打印时看到 fulfilled 还是 pending，取决于函数体里有没有未完成的等待。
+
+**问：为什么 await 必须写在 async 函数里？**
+
+答：await 会让当前函数暂停并让出执行栈，这要求当前函数本身就是异步任务，能够被事件循环重新调度。普通函数是同步调用栈的一部分，如果在其中暂停，调用方将无法继续，也无法恢复。标记 async 相当于向引擎声明这个函数是异步的，它返回 Promise，允许内部暂停。这也是顶层 await 长期不支持的原因，后来规范才为模块顶层单独开口子。
+
+**问：async 函数里用 throw 抛出的错误，调用方怎么接？**
+
+答：throw 会让这个 async 函数返回的 Promise 变成 rejected 状态，失败原因就是抛出的值。调用方如果用 await 调用，可以在 try-catch 里接住；如果用 then 调用，要在 catch 里或第二个回调里接住。两边都没有接的话会触发未处理的拒绝事件。在函数内部用 try-catch 包住 await 的代码，则可以把失败在本地消化掉，返回兜底值。
+
+**问：for 循环、forEach 和 Promise.all 在异步场景下怎么选？**
+
+答：有先后依赖、必须一个完成后才进行下一个的用 for 或 for...of 加 await，等待发生在循环体内。彼此独立、希望缩短总耗时的，先用 map 把每个任务启动成 Promise，再交给 Promise.all 或 allSettled 等待全部完成。forEach 不适合任何需要等待的异步场景，它不收集也不等待回调返回的 Promise，异步回调会在遍历结束后继续在后台跑。
+
+**问：为什么说 async/await 没有解决 Promise 的所有问题？**
+
+答：它只改善了串行异步的书写体验。并发控制、超时取消、部分失败汇总、重试退避这些仍然要借助 Promise 的静态方法或者额外封装。比如一批请求里允许部分失败，仍要自己用 allSettled 判断状态；需要取消请求，要配合 AbortController 之类的能力。把 async/await 当万能药，容易出现该并发的地方写成串行、该兜底的错误没有接住的代码。
+
+## 总结
+
+这篇从 Promise 的定位讲到 async 与 await 的完整规则。async 标记函数，被标记后一定返回 Promise；没有返回、返回普通值、返回内部 Promise、抛出异常这四种情况分别对应 fulfilled undefined、fulfilled 该值、跟随内部 Promise、rejected 该错误。await 等待一个 Promise 完成，非 Promise 会自动包装，必须写在 async 函数里，失败时以异常形式抛出，用 try-catch 接管。delay 把 setTimeout 包装成 Promise 后，串行逻辑可以用 for 循环加 await 自然表达，循环表白就是典型例子：标志位加循环加 break，彻底告别回调与递归。最后要记住并行与串行的边界，forEach 里的 async 回调不会被等待，需要并发时用 map 配合 Promise.all 或 allSettled。
+
+下一篇进入 Promise 面试题专场，把状态不可变、链式调用规则、静态方法、async 语法糖和事件循环结合起来，共九道题逐行分析执行顺序。
 
 ---
 
