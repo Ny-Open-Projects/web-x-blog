@@ -2903,3 +2903,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含联系人与网络 API、振动与节点尺寸、动画与交互提示、录音机与聊天机器人、朋友圈分页、Mongo 更新、Redis 命令、Egg 起步、HTTP 缓存与版本、WebSocket、CJS/ESM。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 59，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 164 篇。
+
+
+## 2026-12-22 10:31 · H2 补节批 22（20 篇，模块联邦/项目实战/前端基础，6→8、5→8 H2）
+
+- 混合批次：前 10 篇原 6 H2 补两节，后 10 篇原 5 H2 补「常见疑问」+「本篇自测」+「易错清单」三节，均到 8。含模块联邦、keep-alive、token 与 Banner/上传模块、Ant Design 布局、犹太文明与人生闲聊、原型链、Git 分支、jQuery/Echarts、localStorage/mock/RESTful。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 63，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 144 篇。
