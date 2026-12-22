@@ -2826,3 +2826,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」4 条问答，补至 8 个 H2。含 .d.ts 声明、OO 项目总结、WebGL/three.js、mpvue 入门与模板语法。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 38，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 384 篇。
+
+
+## 2026-12-22 09:41 · H2 补节批 11（20 篇，m19~m21 Taro/mongoose，7→8 H2）
+
+- 同规则：逐篇结合正文手写「常见疑问」4 条问答，补至 8 个 H2。含 Taro 小程序（属性生命周期/JSX/样式/API/朋友圈系列）、mongoose 并发版本管理。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 52，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 364 篇。
