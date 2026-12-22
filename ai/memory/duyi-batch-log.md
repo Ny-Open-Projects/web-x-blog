@@ -2931,3 +2931,10 @@
 - 同规则：20 篇原 5 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」三节，补至 8 个 H2。含 Node 模块化/内置模块/事件循环、数据查询与验证码富文本、WebSocket 原理、redux-thunk、rem 与响应式、loader 优化、TS 井字棋与路由、WebGL 球体与 three.js 渲染器。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 66，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 84 篇。
+
+
+## 2026-12-22 10:50 · H2 补节批 26（20 篇，three.js/mpvue/Taro/安全/项目，5→8 H2）
+
+- 同规则：20 篇原 5 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」三节，补至 8 个 H2。含几何体与材质、音乐榜/城市列表/微天气/送祝福、云函数与表单绑定、Taro 组件库与刷新、XSS/CSRF、请求方法、组件通信、文章/TOC/评论模块。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 64，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 64 篇。
