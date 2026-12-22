@@ -2882,3 +2882,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含 socket.io 聊天室、进程线程、位运算权限与 Lane、path-to-regexp、动态路由静态化、移动端适配与手势、Webpack 样式/publicPath/HMR/require.context、RN CLI、多域名绑定。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 97，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 224 篇。
+
+
+## 2026-12-22 10:17 · H2 补节批 19（20 篇，域名/Nginx/虚拟DOM/TS/WebGL，6→8 H2）
+
+- 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含域名解析、Nginx SPA 配置、虚拟 DOM 与数组重渲染、TS 特点与发布、类装饰器/上传组件、WebGL 坐标与绘制纹理旋转。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 22，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 204 篇。
