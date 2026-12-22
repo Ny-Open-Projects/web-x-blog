@@ -613,7 +613,7 @@
  },
  {
   "slug": "0103-tech-m08-001",
-  "title": "概述",
+  "title": "网络学习路线：学什么、有什么用、怎么学",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/01 技术提升/08 网络和git学习指导/01. 概述.md",
   "url": "/2026/12/05/duiyi/0103-tech-m08-001/"
  },
@@ -4027,7 +4027,7 @@
  },
  {
   "slug": "0672-tech-m24-052",
-  "title": "总结",
+  "title": "ECharts 收官：配置项体系与自学路径",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/01 技术提升/24 Echarts详细版/52-总结.md",
   "url": "/2026/12/05/duiyi/0672-tech-m24-052/"
  },
@@ -4615,7 +4615,7 @@
  },
  {
   "slug": "0770-career-m02-001",
-  "title": "介绍",
+  "title": "uni-app 入门：跨端方案与课程项目预览",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/02 就业提升/02 移动端入门到实战/01. 介绍.md",
   "url": "/2026/12/05/duiyi/0770-career-m02-001/"
  },
@@ -7675,7 +7675,7 @@
  },
  {
   "slug": "1280-career-m12-001",
-  "title": "介绍",
+  "title": "网站上线部署：从访问到发布的全程地图",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/02 就业提升/12 服务器部署/01-介绍.md",
   "url": "/2026/12/05/duiyi/1280-career-m12-001/"
  },
@@ -7831,7 +7831,7 @@
  },
  {
   "slug": "1306-career-m14-001",
-  "title": "介绍",
+  "title": "手写 MVVM：从 Vue 源码到自研 Due 框架",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/02 就业提升/14 MVVM原理/01-介绍.md",
   "url": "/2026/12/05/duiyi/1306-career-m14-001/"
  },
@@ -7987,7 +7987,7 @@
  },
  {
   "slug": "1332-career-m15-007",
-  "title": "概述",
+  "title": "TypeScript 类：先立思想边界再讲语法",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/02 就业提升/15 TypeScript基础/1. 概述.md",
   "url": "/2026/12/05/duiyi/1332-career-m15-007/"
  },
@@ -8185,7 +8185,7 @@
  },
  {
   "slug": "1365-career-m15-040",
-  "title": "总结",
+  "title": "TypeScript 基础总结：三个根本问题与类型全景",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/02 就业提升/15 TypeScript基础/6. 总结.md",
   "url": "/2026/12/05/duiyi/1365-career-m15-040/"
  },
@@ -8209,19 +8209,19 @@
  },
  {
   "slug": "1369-career-m16-002",
-  "title": "概述",
+  "title": "电影管理系统立项：TS 全栈项目的技术栈与职责",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/02 就业提升/16 TypeScript进阶/1. 概述.md",
   "url": "/2026/12/05/duiyi/1369-career-m16-002/"
  },
  {
   "slug": "1370-career-m16-003",
-  "title": "概述",
+  "title": "TS 进阶路线：从学语言到用语言做项目",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/02 就业提升/16 TypeScript进阶/1. 概述[使用webpack].md",
   "url": "/2026/12/05/duiyi/1370-career-m16-003/"
  },
  {
   "slug": "1371-career-m16-004",
-  "title": "概述",
+  "title": "声明文件 .d.ts：是什么、为什么、放哪里",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/02 就业提升/16 TypeScript进阶/1. 概述[声明文件].md",
   "url": "/2026/12/05/duiyi/1371-career-m16-004/"
  },
@@ -10771,7 +10771,7 @@
  },
  {
   "slug": "1796-project-m01-002",
-  "title": "简介",
+  "title": "React 项目实战：业务模块与技术栈全景",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/04 项目实战/01 React项目实战/01. 简介.md",
   "url": "/2026/12/05/duiyi/1796-project-m01-002/"
  },
@@ -11041,7 +11041,7 @@
  },
  {
   "slug": "1841-project-m03-002",
-  "title": "介绍",
+  "title": "每日优鲜实战：分类、搜索、购物车三大页面",
   "src": "/Users/Wang/Desktop/new2/渡一前端大师课/target/04 项目实战/03 Vue项目实战-每日优鲜/1.介绍.md",
   "url": "/2026/12/05/duiyi/1841-project-m03-002/"
  },
