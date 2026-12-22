@@ -4,10 +4,11 @@ date: 2026-11-20
 categories: [Rust系构建工具]
 tags: [前端面试, 笔试题, RBL]
 type: 笔试题
+duplicate_of: RBL-191   # 与 RBL-191 语义重复，保留该条即可
 ---
 
 ## RBL-454：手写 PR 构建报告评论生成器
-**答**：实现 `generatePrComment(results)`：1) results：`{ build: { ok, timeMs }, sizeDiff: { summary, md }, tests: { pass, fail, skipped }, checklist: { md } }`；2) 单一评论聚合（不刷屏：bot 只维护一条 sticky 评论——每次更新替换）；3) 分区折叠（<details> 折叠次要信息——CI 噪音治理）；4) 状态徽章（✅/⚠️/❌ 顶部摘要行——reviewer 3 秒判断）；5) 超长截断（评论 > 64KB 平台限制——截断提示 + artifact 链接）；6) 指纹防覆盖：评论带构建 sha 标识（并发构建更新不互踩）。
+**答**：实现 `generatePrComment(results)`：1) results：`{ build: { ok, timeMs }, sizeDiff: { summary, md }, tests: { pass, fail, skipped }, checklist: { md } }`；2) 单一评论聚合（不刷屏：bot 只维护一条 sticky 评论，即每次更新替换）；3) 分区折叠（<details> 折叠次要信息，即CI 噪音治理）；4) 状态徽章（✅/⚠️/❌ 顶部摘要行，即reviewer 3 秒判断）；5) 超长截断（评论 > 64KB 平台限制，即截断提示 + artifact 链接）；6) 指纹防覆盖：评论带构建 sha 标识（并发构建更新不互踩）。
 
 ```javascript
 const STATUS = { ok: '✅', warn: '⚠️', fail: '❌' }
@@ -46,7 +47,7 @@ export function findStickyComment(comments, sha) {
 }
 ```
 **评分点**：
-- sticky 评论模式（指纹标记查找替换——不刷屏）
-- 状态徽章摘要行（reviewer 3 秒判断——DX 核心）
+- sticky 评论模式（指纹标记查找替换，即不刷屏）
+- 状态徽章摘要行（reviewer 3 秒判断，即DX 核心）
 - details 折叠（次要信息收纳）；超长截断 + artifact 链接兜底
-- 并发构建防互踩（sha 指纹——两个 CI job 同时评论的竞态处理）
+- 并发构建防互踩（sha 指纹，即两个 CI job 同时评论的竞态处理）

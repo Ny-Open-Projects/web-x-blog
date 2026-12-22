@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [JavaScript]
 tags: [前端面试, 面试题, 04]
 type: 面试题
+duplicate_of: JS-129   # 与 JS-129 语义重复，保留该条即可
 ---
 
 ## JS-066：动态 import() 与代码分割如何配合？
@@ -21,20 +22,22 @@ const routes = [
 ];
 
 // 交互触发的大依赖
-button.addEventListener('click', async () => {
-  try {
-    const { default: Chart } = await import(
-      /* webpackChunkName: "chart" */ './lib/chart.js'
-    );
-    new Chart(container, data);
-  } catch (e) {
-    console.error('chunk load failed, retry...');
-  }
-});
+function setupChartLoader(button, container, data) {
+  button.addEventListener('click', async () => {
+    try {
+      const { default: Chart } = await import(
+        /* webpackChunkName: "chart" */ './lib/chart.js'
+      );
+      new Chart(container, data);
+    } catch (e) {
+      console.error('chunk load failed, retry...');
+    }
+  });
+}
 
 // 条件加载
-if (window.matchMedia('(hover: hover)').matches) {
-  await import('./hover-effect.js');
+function loadHoverEffect() {
+  if (window.matchMedia('(hover: hover)').matches) return import('./hover-effect.js');
 }
 ```
 

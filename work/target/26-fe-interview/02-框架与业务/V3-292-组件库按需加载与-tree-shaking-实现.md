@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [Vue3]
 tags: [前端面试, 面试题, 06]
 type: 面试题
+duplicate_of: DP-185   # 与 DP-185 语义重复，保留该条即可
 ---
 
 ## V3-292：组件库按需加载与 tree-shaking 怎么实现？

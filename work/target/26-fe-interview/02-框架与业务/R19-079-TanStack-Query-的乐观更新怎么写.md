@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [React19]
 tags: [前端面试, 面试题, 07]
 type: 面试题
+duplicate_of: FRP-162   # 与 FRP-162 语义重复，保留该条即可
 ---
 
 ## R19-079：TanStack Query 的乐观更新怎么写？

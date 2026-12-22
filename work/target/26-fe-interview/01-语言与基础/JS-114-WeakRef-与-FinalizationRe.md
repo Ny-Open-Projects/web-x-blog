@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [JavaScript]
 tags: [前端面试, 面试题, 04]
 type: 面试题
+duplicate_of: OPT-075   # 与 OPT-075 语义重复，保留该条即可
 ---
 
 ## JS-114：WeakRef 与 FinalizationRegistry 的用途与边界？

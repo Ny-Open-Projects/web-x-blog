@@ -4,6 +4,7 @@ date: 2026-11-18
 categories: [状态管理新范式]
 tags: [前端面试, 笔试题, ZSM]
 type: 笔试题
+duplicate_of: R19-422   # 与 R19-422 语义重复，保留该条即可
 ---
 
 ## ZSM-021：手写一个迷你 Zustand（create + useStore 核心）

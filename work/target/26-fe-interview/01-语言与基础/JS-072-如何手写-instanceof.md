@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [JavaScript]
 tags: [前端面试, 笔试题, 04]
 type: 笔试题
+duplicate_of: HW-013   # 与 HW-013 语义重复，保留该条即可
 ---
 
 ## JS-072：如何手写 instanceof？

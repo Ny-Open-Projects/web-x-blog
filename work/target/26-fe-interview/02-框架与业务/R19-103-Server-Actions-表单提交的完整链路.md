@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [React19]
 tags: [前端面试, 面试题, 07]
 type: 面试题
+duplicate_of: FRP-142   # 与 FRP-142 语义重复，保留该条即可
 ---
 
 ## R19-103：Server Actions 表单提交的完整链路是怎样的？

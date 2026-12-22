@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [Web协议与浏览器]
 tags: [前端面试, 面试题, 01]
 type: 面试题
+duplicate_of: MFW-726   # 与 MFW-726 语义重复，保留该条即可
 ---
 
 ## WEB-067：Transfer-Encoding: chunked 的编码格式是什么？和 Content-Length 什么关系？

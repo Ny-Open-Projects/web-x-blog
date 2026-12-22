@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [Vue3]
 tags: [前端面试, 笔试题, 06]
 type: 笔试题
+duplicate_of: DP-297   # 与 DP-297 语义重复，保留该条即可
 ---
 
 ## V3-405：笔试：手写按钮级权限指令 v-perm

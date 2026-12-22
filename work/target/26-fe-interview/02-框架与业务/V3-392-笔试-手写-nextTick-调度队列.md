@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [Vue3]
 tags: [前端面试, 笔试题, 06]
 type: 笔试题
+duplicate_of: V3-141   # 与 V3-141 语义重复，保留该条即可
 ---
 
 ## V3-392：笔试：手写 nextTick 批量调度队列
@@ -14,7 +15,7 @@ const queue = new Set()
 let flushing = false
 let currentFlushPromise = null
 function nextTick(fn) {
-  return (currentFlushPromise ||= Promise.resolve()).then(fn)
+  return (currentFlushPromise || Promise.resolve()).then(fn) // 不能 ||= 回写，否则裸 nextTick 后 queueJob 永不 flush
 }
 function queueJob(job) {
   if (flushing) { nextTick(() => queueJob(job)); return } // 嵌套进下一轮

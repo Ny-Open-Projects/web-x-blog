@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [Vue3]
 tags: [前端面试, 笔试题, 06]
 type: 笔试题
+duplicate_of: V3-264   # 与 V3-264 语义重复，保留该条即可
 ---
 
 ## V3-417：笔试：手写迷你 renderToString（组件树 → HTML）

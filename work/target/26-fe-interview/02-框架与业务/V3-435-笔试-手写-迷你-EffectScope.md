@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [Vue3]
 tags: [前端面试, 笔试题, 06]
 type: 笔试题
+duplicate_of: V3-525   # 与 V3-525 语义重复，保留该条即可
 ---
 
 ## V3-435：笔试：手写迷你 EffectScope（嵌套 + detached）

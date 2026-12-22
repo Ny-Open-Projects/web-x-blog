@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [WEB与网络]
 tags: [前端面试, 笔试题, 缓存]
 type: 笔试题
+duplicate_of: MFW-022   # 与 MFW-022 语义重复，保留该条即可
 ---
 
 ## WEB-504：笔试：手写 stale-while-revalidate 语义的缓存请求

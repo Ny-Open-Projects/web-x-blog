@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [设计模式]
 tags: [前端面试, 笔试题, 21]
 type: 笔试题
+duplicate_of: MFW-164   # 与 MFW-164 语义重复，保留该条即可
 ---
 
 ## DP-327：笔试题：手写 Web Vitals 上报（LCP/INP/CLS）？

@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [状态管理新范式]
 tags: [前端面试, 笔试题, TanStack Query, 手写]
 type: 笔试题
+duplicate_of: ZSM-096   # 与 ZSM-096 语义重复，保留该条即可
 ---
 
 ## 910：笔试手写：实现迷你 useQuery（缓存+竞态+staleTime）
@@ -17,7 +18,7 @@ function createMiniQuery() {
   function ensure(hash, fn, staleTime) {
     let e = cache.get(hash);
     if (e && Date.now() - e.updatedAt < staleTime) return e.data;
-    if (e?.promise) return e.data ?? null;    // inflight 复用
+    if (e?.promise) return e.data;            // inflight 复用（无旧数据保持 undefined，isLoading 才为 true）
     const p = Promise.resolve(fn())
       .then(data => {
         const cur = cache.get(hash);
@@ -25,7 +26,7 @@ function createMiniQuery() {
         cache.set(hash, { data, updatedAt: Date.now(), promise: null });
         (subs.get(hash) || []).forEach(f => f());
       });
-    cache.set(hash, { ...e, promise: p, data: e?.data ?? null });
+    cache.set(hash, { ...e, promise: p, data: e?.data });   // 无旧数据时保持 undefined（?? null 会吞掉 isLoading）
     return cache.get(hash).data;
   }
   return { useQuery(key, fn, opt = {}) {

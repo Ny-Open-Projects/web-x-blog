@@ -4,6 +4,7 @@ date: 2026-11-23
 categories: [去框架化组件]
 tags: [前端面试, 笔试题, WCN]
 type: 笔试题
+duplicate_of: WCN-071   # 与 WCN-071 语义重复，保留该条即可
 ---
 
 ## WCN-627：笔试：实现 signal 的 computed——惰性求值 + 脏标记传播 + 缓存
@@ -19,26 +20,26 @@ function signal(v) {
   const subs = new Set();
   return {
     get() { if (active) subs.add(active); return v; },
-    set(nv) { if (Object.is(nv, v)) return; v = nv; [...subs].forEach(f => f()); },
+    set(nv) { if (Object.is(nv, v)) return; v = nv;
+      [...subs].forEach(f => f.mark ? f.mark() : f()); },   // computed 订阅者走 mark
     subs,
   };
 }
 function computed(fn) {
-  let cache, dirty = true, deps = [];
+  let cache, dirty = true;
   const node = {
     get() {
       if (dirty) { cache = compute(); dirty = false; }
-      if (active) deps.push(active);
+      if (active) node.subs.add(active);   // 嵌套 computed：向下游注册传播
       return cache;
     },
-    mark() { if (!dirty) { dirty = true; this.subs?.forEach(f => f()); } },
+    mark() { if (!dirty) { dirty = true; [...node.subs].forEach(f => f.mark ? f.mark() : f()); } },
     subs: new Set(),
   };
   function compute() {
-    const prev = active; active = node; deps = [];
+    const prev = active; active = node;
     try { return fn(); } finally { active = prev; }
   }
-  deps.forEach(d => d.subs.add(node.mark.bind(node)));
   return node;
 }
 const a = signal(1);

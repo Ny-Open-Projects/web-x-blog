@@ -4,6 +4,7 @@ date: 2026-11-21
 categories: [JavaScript]
 tags: [前端面试, 笔试题, 并发]
 type: 笔试题
+duplicate_of: HW-005   # 与 HW-005 语义重复，保留该条即可
 ---
 
 ## JS-388：笔试：手写 Promise.any 与带超时的竞速

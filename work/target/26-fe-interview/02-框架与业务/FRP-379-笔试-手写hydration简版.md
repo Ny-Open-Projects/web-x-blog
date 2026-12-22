@@ -4,6 +4,7 @@ date: 2026-11-21
 categories: [框架原理]
 tags: [前端面试, 笔试题, SSR]
 type: 笔试题
+duplicate_of: MFW-063   # 与 MFW-063 语义重复，保留该条即可
 ---
 
 ## FRP-379：笔试：手写 hydration

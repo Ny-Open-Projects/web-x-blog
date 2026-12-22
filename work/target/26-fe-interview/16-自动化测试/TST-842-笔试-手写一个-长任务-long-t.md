@@ -4,6 +4,7 @@ date: 2026-11-23
 categories: [自动化测试]
 tags: [前端面试, 笔试题, TST]
 type: 笔试题
+duplicate_of: TST-553   # 与 TST-553 语义重复，保留该条即可
 ---
 
 ## TST-842：笔试：手写一个「长任务(long task)检测与归因」工具

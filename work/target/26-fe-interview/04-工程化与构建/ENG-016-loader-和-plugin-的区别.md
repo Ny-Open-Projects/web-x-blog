@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [工程化]
 tags: [前端面试, 面试题, 08]
 type: 面试题
+duplicate_of: BLD-004   # 与 BLD-004 语义重复，保留该条即可
 ---
 
 ## ENG-016：loader 和 plugin 的区别？

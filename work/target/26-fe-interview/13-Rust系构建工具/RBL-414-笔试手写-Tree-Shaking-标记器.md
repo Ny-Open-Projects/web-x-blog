@@ -4,6 +4,7 @@ date: 2026-11-20
 categories: [Rust系构建工具]
 tags: [前端面试, 笔试题, RBL]
 type: 笔试题
+duplicate_of: RBL-074   # 与 RBL-074 语义重复，保留该条即可
 ---
 
 ## RBL-414：手写 Tree-Shaking 标记器

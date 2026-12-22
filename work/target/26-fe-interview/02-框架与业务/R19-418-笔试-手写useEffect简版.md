@@ -4,6 +4,7 @@ date: 2026-11-21
 categories: [React19]
 tags: [前端面试, 笔试题, Fiber]
 type: 笔试题
+duplicate_of: HW-042   # 与 HW-042 语义重复，保留该条即可
 ---
 
 ## R19-418：笔试：手写 useEffect

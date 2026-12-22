@@ -4,6 +4,7 @@ date: 2026-11-21
 categories: [JavaScript]
 tags: [前端面试, 笔试题, 语言基础]
 type: 笔试题
+duplicate_of: HW-019   # 与 HW-019 语义重复，保留该条即可
 ---
 
 ## JS-391：笔试：手写 compose / pipe

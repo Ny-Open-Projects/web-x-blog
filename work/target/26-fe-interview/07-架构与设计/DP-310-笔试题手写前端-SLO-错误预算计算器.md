@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [设计模式]
 tags: [前端面试, 笔试题, 21]
 type: 笔试题
+duplicate_of: RBL-905   # 与 RBL-905 语义重复，保留该条即可
 ---
 
 ## DP-310：笔试题：手写前端 SLO 错误预算计算器？

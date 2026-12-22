@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [JavaScript]
 tags: [前端面试, 面试题, 04]
 type: 面试题
+duplicate_of: WEB-054   # 与 WEB-054 语义重复，保留该条即可
 ---
 
 ## JS-048：Node.js 事件循环与浏览器有什么差异？

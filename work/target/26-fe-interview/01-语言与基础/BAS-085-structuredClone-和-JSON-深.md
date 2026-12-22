@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [前端基础速答]
 tags: [前端面试, 面试题, 10]
 type: 面试题
+duplicate_of: JS-057   # 与 JS-057 语义重复，保留该条即可
 ---
 
 ## BAS-085：structuredClone 和 JSON 深拷贝有什么区别？

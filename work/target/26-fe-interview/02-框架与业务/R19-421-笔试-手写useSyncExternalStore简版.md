@@ -4,6 +4,7 @@ date: 2026-11-21
 categories: [React19]
 tags: [前端面试, 笔试题, 状态管理]
 type: 笔试题
+duplicate_of: ZSM-406   # 与 ZSM-406 语义重复，保留该条即可
 ---
 
 ## R19-421：笔试：手写 useSyncExternalStore

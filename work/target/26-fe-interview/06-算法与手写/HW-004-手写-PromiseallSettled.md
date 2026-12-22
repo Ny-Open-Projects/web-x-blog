@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [手写代码]
 tags: [前端面试, 笔试题, 24]
 type: 笔试题
+duplicate_of: HW-002   # 与 HW-002 语义重复，保留该条即可
 ---
 
 ## HW-004：手写 Promise.allSettled

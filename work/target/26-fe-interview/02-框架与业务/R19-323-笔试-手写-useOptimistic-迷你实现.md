@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [React19]
 tags: [前端面试, 笔试题, 07]
 type: 笔试题
+duplicate_of: R19-424   # 与 R19-424 语义重复，保留该条即可
 ---
 
 ## R19-323：笔试：手写迷你 useOptimistic

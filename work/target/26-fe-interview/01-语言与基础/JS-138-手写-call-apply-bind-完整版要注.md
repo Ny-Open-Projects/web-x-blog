@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [JavaScript]
 tags: [前端面试, 笔试题, 04]
 type: 笔试题
+duplicate_of: HW-011   # 与 HW-011 语义重复，保留该条即可
 ---
 
 ## JS-138：手写 call/apply/bind 完整版要注意什么？
@@ -26,8 +27,10 @@ Function.prototype.myCall = function (ctx, ...args) {
   return result;
 };
 
-Function.prototype.myApply = function (ctx, args = []) {
-  return this.myCall(ctx, ...(args ?? [])); // 复用 call，args 兜底空数组
+Function.prototype.myApply = function (ctx, args) {
+  const list = [];
+  if (args != null) for (let i = 0; i < args.length; i++) list.push(args[i]); // 按下标取：类数组不一定可迭代
+  return this.myCall(ctx, ...list); // 复用 call
 };
 
 Function.prototype.myBind = function (ctx, ...preset) {

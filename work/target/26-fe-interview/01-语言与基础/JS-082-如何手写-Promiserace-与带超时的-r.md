@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [JavaScript]
 tags: [前端面试, 笔试题, 04]
 type: 笔试题
+duplicate_of: HW-003   # 与 HW-003 语义重复，保留该条即可
 ---
 
 ## JS-082：如何手写 Promise.race 与带超时的 race？
@@ -30,7 +31,7 @@ function withTimeout(promise, ms, label = 'timeout') {
 }
 
 const slow = new Promise((r) => setTimeout(() => r('done'), 3000));
-withTimeout(slow, 500, 'query').catch((e) => console.log(e.message)); // timeout: 500ms 内未完成
+withTimeout(slow, 500, 'query').catch((e) => console.log(e.message)); // query: 500ms 内未完成
 
 // race 与超时连用：多个镜像节点谁先返回用谁
 race([withTimeout(fetch('/a'), 800, 'a'), withTimeout(fetch('/b'), 800, 'b')]);

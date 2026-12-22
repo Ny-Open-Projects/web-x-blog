@@ -4,6 +4,7 @@ date: 2026-11-21
 categories: [Node.js与BFF]
 tags: [前端面试, 笔试题, Node.js与BFF]
 type: 笔试题
+duplicate_of: AGT-494   # 与 AGT-494 语义重复，保留该条即可
 ---
 
 ## NODE-728：手写 deadline 传播
@@ -26,8 +27,10 @@ async function callDownstream(fn, { minBudget = 100 } = {}) {
   if (left < minBudget) throw new DeadlineExhausted(left);   // 预算不足快速失败（必超时不白干）
   return fn({ signal: AbortSignal.timeout(left), headers: { 'x-deadline': als.getStore().deadline } });
 }
-// MQ 消费重算（绝对时间戳——SCN-NODE-642 预算制）
-consumer.on('message', (m) => { const left = m.headers.deadline - Date.now(); ... });
+// MQ 消费重算（绝对时间戳——SCN-NODE-642 预算制）：在新的 ALS 域里带上消息头的 deadline，下游 remaining() 算出的就是剩余预算
+function onMessage(consumer, handle) {
+  consumer.on('message', (m) => als.run({ deadline: +m.headers.deadline, start: Date.now() }, () => handle(m)));
+}
 ```
 
 **评分点**:

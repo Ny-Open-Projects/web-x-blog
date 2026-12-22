@@ -4,6 +4,7 @@ date: 2026-11-20
 categories: [Rust系构建工具]
 tags: [前端面试, 笔试题, RBL]
 type: 笔试题
+duplicate_of: RBL-186   # 与 RBL-186 语义重复，保留该条即可
 ---
 
 ## RBL-404：手写构建产物 manifest 生成器
@@ -33,14 +34,18 @@ export function generateManifest(assetsTree, meta = {}) {
     renames[p] = hashed
     fileMeta[hashed] = { hash, size: Buffer.byteLength(content) }
   }
-  // entry html 引用替换
+  // entry html 引用替换：替换后内容已变，hash 与 hashed 文件名需按替换后的内容重算
   if (files['index.html']) {
     let html = files['index.html']
     for (const [old, nw] of Object.entries(renames)) html = html.replaceAll(old, nw)
-    fileMeta[renames['index.html']] = { hash: fileMeta[renames['index.html']].hash,
-      size: Buffer.byteLength(html) }
     files['index.html'] = html
-    renames['index.html'] = renames['index.html']
+    const htmlHash = crypto.createHash('sha256').update(html).digest('hex').slice(0, 8)
+    const ext = path.extname('index.html')
+    const hashed = `index.${htmlHash}${ext}`
+    const oldHashed = renames['index.html']
+    if (fileMeta[oldHashed]) delete fileMeta[oldHashed]
+    renames['index.html'] = hashed
+    fileMeta[hashed] = { hash: htmlHash, size: Buffer.byteLength(html) }
   }
   const envHash = crypto.createHash('sha256')
     .update(JSON.stringify(meta.env ?? [])).digest('hex').slice(0, 8)

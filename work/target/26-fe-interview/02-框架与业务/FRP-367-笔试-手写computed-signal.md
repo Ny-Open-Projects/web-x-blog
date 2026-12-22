@@ -4,11 +4,12 @@ date: 2026-11-21
 categories: [框架原理]
 tags: [前端面试, 笔试题, 架构]
 type: 笔试题
+duplicate_of: WCN-071   # 与 WCN-071 语义重复，保留该条即可
 ---
 
 ## FRP-367：笔试：手写 computed signal
 
-**答**：实现 `computed(fn)`：① 惰性求值（没人读不计算）；② 脏标记：依赖变化标脏，读时才重算，未变返回缓存；③ 链式 computed 正确传播（A→B→C）；④ 分支依赖清理（重算时解除不再读取的依赖）；⑤ computed 可被 effect 订阅（effect 依赖 computed 的缓存语义——依赖不变不重跑）。基于 FRP-366 的 signal 内核扩展。写出实现。
+**答**：实现 `computed(fn)`：① 惰性求值（没人读不计算）；② 脏标记：依赖变化标脏，读时才重算，未变返回缓存；③ 链式 computed 正确传播（A→B→C）；④ 分支依赖清理（重算时解除不再读取的依赖）；⑤ computed 可被 effect 订阅（effect 依赖 computed 的缓存语义，即依赖不变不重跑）。基于 FRP-366 的 signal 内核扩展。写出实现。
 
 ```javascript
 function computed(fn) {

@@ -4,6 +4,7 @@ date: 2026-11-18
 categories: [网络与浏览器]
 tags: [前端面试, 面试题或笔试题, 鉴权]
 type: 面试题
+duplicate_of: WEB-429   # 与 WEB-429 语义重复，保留该条即可
 ---
 
 ## WEB-224：OAuth2 授权码模式的完整流程？为什么弃用隐式模式？
@@ -19,10 +20,12 @@ type: 面试题
 async function login() {
   const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = base64url(await sha256(verifier));
+  const state = crypto.randomUUID();
   sessionStorage.setItem('pkce_verifier', verifier);
+  sessionStorage.setItem('oauth_state', state); // 回调页要拿它比对 state，防 CSRF
   location.href = `https://auth.example.com/authorize?` +
     `client_id=spa&redirect_uri=${origin}/cb&response_type=code&` +
-    `scope=profile&state=${crypto.randomUUID()}&code_challenge=${challenge}&code_challenge_method=S256`;
+    `scope=profile&state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
 }
 // 回调页：校验 state 后，把 code 发给 BFF 换 token
 ```

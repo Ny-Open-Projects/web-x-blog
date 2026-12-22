@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [Vue3]
 tags: [前端面试, 笔试题, 06]
 type: 笔试题
+duplicate_of: ZSM-308   # 与 ZSM-308 语义重复，保留该条即可
 ---
 
 ## V3-391：笔试：手写带版本计数的 computed（脏检查 + 缓存）
@@ -15,7 +16,7 @@ function reactive(value) {
   let r = value; const dep = { version: 0, subs: new Set() }
   function track(d) { if (activeEffect) d.subs.add(activeEffect) }
   function notify() { dep.subs.forEach(e => e()) }
-  return { get value() { track(r); return r }, set value(nv) { if (Object.is(nv, r)) return; r = nv; dep.version = ++globalVersion; notify(r) } }
+  return { get value() { track(dep); return r }, set value(nv) { if (Object.is(nv, r)) return; r = nv; dep.version = ++globalVersion; notify() } }
 }
 function computedEff(fn) {
   const self = { version: 0 }

@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [Node.js与BFF]
 tags: [前端面试, 面试题, 20]
 type: 面试题
+duplicate_of: NODE-095   # 与 NODE-095 语义重复，保留该条即可
 ---
 
 ## NODE-174：设计一个通知中心（多通道/模板/频控）？
@@ -14,19 +15,25 @@ type: 面试题
 - 免打扰：用户级 mute 配置（时段/通道）在频控之前检查。
 
 ```javascript
-const CHANNELS = { sms: sendSms, email: sendEmail, push: sendPush, inapp: saveInbox };
+const CHANNELS = {                              // 各通道发送函数是示意依赖：包一层，调用时才解析
+  sms: (m) => sendSms(m), email: (m) => sendEmail(m), push: (m) => sendPush(m), inapp: (m) => saveInbox(m),
+};
 const FREQ_LIMITS = { sms: [5, 3_600_000], push: [20, 3_600_000], email: [10, 3_600_000] };
+const ADDRESS = { sms: 'phone', email: 'email', push: 'pushToken', inapp: 'id' };   // 各通道的收件地址字段
 
 async function notify({ uid, template, params, channels = ['push', 'sms'] }) {
   const user = await db.user.findUnique({ where: { id: uid } });
   for (const ch of channels) {                       // 按优先级依次尝试
-    const [max, window] = FREQ_LIMITS[ch];
-    const n = await redis.incr(`freq:${ch}:${uid}`); // 频控计数
-    if (n === 1) await redis.pexpire(`freq:${ch}:${uid}`, window);
-    if (n > max) { recordSkip(uid, ch, 'rate-limited'); continue; }
-    if (user.mute?.includes(ch)) { recordSkip(uid, ch, 'muted'); continue; }
+    if (user.mute?.includes(ch)) { recordSkip(uid, ch, 'muted'); continue; }   // 免打扰在频控之前查：静音的通道不占频控额度
+    const limit = FREQ_LIMITS[ch];
+    if (limit) {                                     // 配了频控的通道才计数（站内信不限）
+      const [max, window] = limit;
+      const n = await redis.incr(`freq:${ch}:${uid}`); // 频控计数
+      if (n === 1) await redis.pexpire(`freq:${ch}:${uid}`, window);
+      if (n > max) { recordSkip(uid, ch, 'rate-limited'); continue; }
+    }
     const body = renderTemplate(template, params, user.locale);
-    const r = await CHANNELS[ch]({ to: user[ch === 'sms' ? 'phone' : ch], body });
+    const r = await CHANNELS[ch]({ to: user[ADDRESS[ch]], body });
     await db.notifyLog.create({ data: { uid, ch, template, status: r.ok ? 'SENT' : 'FAILED', ref: r.id } });
     if (r.ok) return { delivered: ch };              // 成功一个通道即止
   }

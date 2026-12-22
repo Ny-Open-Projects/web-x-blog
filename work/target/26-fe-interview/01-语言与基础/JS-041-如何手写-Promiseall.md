@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [JavaScript]
 tags: [前端面试, 笔试题, 04]
 type: 笔试题
+duplicate_of: HW-002   # 与 HW-002 语义重复，保留该条即可
 ---
 
 ## JS-041：如何手写 Promise.all？
@@ -17,6 +18,7 @@ type: 笔试题
 ```javascript
 function promiseAll(iterable) {
   return new Promise((resolve, reject) => {
+    if (iterable == null || typeof iterable[Symbol.iterator] !== 'function') throw new TypeError('argument is not iterable'); // 与原生一致：不可迭代直接拒绝
     const list = Array.from(iterable);
     const results = new Array(list.length);
     let count = 0;

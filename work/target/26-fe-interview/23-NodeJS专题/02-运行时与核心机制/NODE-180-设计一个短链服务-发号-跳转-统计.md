@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [Node.js与BFF]
 tags: [前端面试, 面试题, 20]
 type: 面试题
+duplicate_of: NODE-071   # 与 NODE-071 语义重复，保留该条即可
 ---
 
 ## NODE-180：设计一个短链服务（发号/跳转/统计）？
@@ -23,15 +24,17 @@ async function shorten(longUrl) {
   return { code, url: `https://s.example.com/${code}` };
 }
 
-app.get('/:code', async (ctx) => {
-  const url = localLRU.get(ctx.params.code) ?? await redis.get(`u:${ctx.params.code}`);
-  if (!url) ctx.throw(404);
-  ctx.status = 302;                                 // 302 保留统计能力
-  ctx.set('location', url);
-  statsQueue.add('hit', {                           // 统计异步化，不挡跳转
-    code: ctx.params.code, referer: ctx.get('referer'),
-    ua: ctx.get('user-agent'), ip: ctx.ip,
-  }, { removeOnComplete: 1000 });
-});
+function registerRedirectRoute(app) {
+  app.get('/:code', async (ctx) => {
+    const url = localLRU.get(ctx.params.code) ?? await redis.get(`u:${ctx.params.code}`);
+    if (!url) ctx.throw(404);
+    ctx.status = 302;                               // 302 保留统计能力
+    ctx.set('location', url);
+    statsQueue.add('hit', {                         // 统计异步化，不挡跳转
+      code: ctx.params.code, referer: ctx.get('referer'),
+      ua: ctx.get('user-agent'), ip: ctx.ip,
+    }, { removeOnComplete: 1000 });
+  });
+}
 // 统计聚合：PV 计数器 + UV 用 PFADD/PFCOUNT（HyperLogLog，12KB 扛亿级去重）
 ```

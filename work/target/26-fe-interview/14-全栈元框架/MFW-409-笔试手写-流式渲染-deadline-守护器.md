@@ -4,6 +4,7 @@ date: 2026-11-20
 categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]
 type: 笔试题
+duplicate_of: MFW-196   # 与 MFW-196 语义重复，保留该条即可
 ---
 
 ## MFW-409：deadline 守护器
@@ -13,13 +14,13 @@ type: 笔试题
 export async function withDeadline(segments, { totalMs = 3000 } = {}) {
   const t0 = Date.now(), out = {}, degradedSegs = []
   const total = abortAtMs(totalMs)
-  for (const [name, { fn, own, fallback, core }) of Object.entries(segments)) {
+  for (const [name, { fn, own, fallback, core }] of Object.entries(segments)) {
     const left = totalMs - (Date.now() - t0)
-    if (left <= 0) { if (isCore) throw new TimeoutAllOut(traceId)      // 全超快速失败
+    if (left <= 0) { if (core) throw new Error(`core ${name} timeout`)      // 核心段全超快速失败
       out[name] = fallback; degradedSegs.push(name); continue }
     try {
-      out[name] = await fn(AbortSignal.any([ctl.signal, abortAtMs(Math.min(left, deps[name] ?? left)))))
-    } catch { if (isCore(name)) throw new Error(`core ${name} timeout`)
+      out[name] = await fn(AbortSignal.any([total, abortAtMs(Math.min(left, own ?? left))]))
+    } catch { if (core) throw new Error(`core ${name} timeout`)
       out[name] = fallback; degradedSegs.push(name) }
   }
   return { data: out, degraded: degradedSegs, took: Date.now() - t0 }

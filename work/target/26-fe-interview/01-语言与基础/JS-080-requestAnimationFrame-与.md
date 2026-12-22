@@ -4,6 +4,7 @@ date: 2026-11-17
 categories: [JavaScript]
 tags: [前端面试, 面试题, 04]
 type: 面试题
+duplicate_of: WEB-055   # 与 WEB-055 语义重复，保留该条即可
 ---
 
 ## JS-080：requestAnimationFrame 与 setTimeout 做动画有何区别？

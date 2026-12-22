@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [HTML5]
 tags: [前端面试, 笔试题, Worker]
 type: 笔试题
+duplicate_of: NODE-724   # 与 NODE-724 语义重复，保留该条即可
 ---
 
 ## H5-305：笔试：手写 Worker 任务池

@@ -1,8 +1,8 @@
 # 26 号课 factcheck r3 事实核查收尾 —— 交接文档
 
 - 任务：课程 26「前端面试工程」的 factcheck r3 事实核查收尾（题库目录是 `/Users/Wang/Code/github/web-x-blog/work/target/26-fe-interview`）
-- 状态：**精读 212/212 已完成；收尾阶段已备料、待裁决**。回写复核 406 张通过、分组外卡片重算为 2073 张并切 47 组、存疑/去重/悬空引用台账已落盘；重复处置、存疑裁决、链接改法与 commit/push 待用户定，细节见第 7 节
-- 最后更新：2026-12-22 17:15（收尾备料完成，阶段报告与 PROGRESS-SCAN 已刷新）
+- 状态：**精读 212/212 已完成；收尾阶段已做低风险处置、待人工裁决**。回写复核 406 张通过、分组外 2073 张切 47 组、93 张重复卡已打 `duplicate_of`（88 新增 + 5 已有）、存疑四级分流与悬空高频清单已落盘；存疑裁决、链接改法与 47 组精读待用户定，已做两次本地 commit（未 push），细节见第 7 节
+- 最后更新：2026-12-22 17:25（重复卡标记、存疑分流、悬空高频清单完成并本地提交）
 - 断点事实源：`/Users/Wang/Code/github/web-x-blog/ai/memory/fe26-heartbeat.log` 的末行
 - 进度口径：`/Users/Wang/Code/github/web-x-blog/work/target/26-fe-interview/ai/factcheck/r3/reports/` 里 `gNNN.md` 的实盘数（现在是 212 份，全部完成）
 - 同一任务的长期记忆：`/Users/Wang/.zcode/cli/memories/projects/web-x-blog-7568cff81c4a4cc3/memory/course-26-fe-interview.md`
@@ -343,8 +343,8 @@
 2. ~~**从 g167 起：精读修卡 g167 ~ g202，共 36 组**~~（2026-12-22 已完成，精读 212/212 全部收官）。（清单都在 `/Users/Wang/Code/github/web-x-blog/work/target/26-fe-interview/ai/factcheck/r3/groups/`；每组照第 4 节流水线）。
 3. ~~**回写复核 406 张**~~（2026-12-22 已完成，复核通过 406/406，无需改卡）：清单取 `/Users/Wang/Code/github/web-x-blog/work/target/26-fe-interview/ai/factcheck/accident-20261212/writeback-log.json` 的 `overwritten`；报告 `/Users/Wang/Code/github/web-x-blog/work/target/26-fe-interview/ai/factcheck/r3/writeback-recheck.md`。406 张全部被回写改动过、且当前题卡均与 `HEAD` 逐字节一致；唯一偏离 HEAD 的 `_INDEX.md` 是其他会话 2026-11-28 的既有未提交改动，与本事故无关。
 4. **r3 分组外卡片补组精读**（原写 2318 张，系旧口径）：2026-12-22 已按当前磁盘重算为 **2073 张题卡**（全库 10923 − 分组并集 9500），清单与 47 个新组 `g213`~`g259` 已落 `/Users/Wang/Code/github/web-x-blog/work/target/26-fe-interview/ai/factcheck/r3/outside/`，报告 `outside/RECHECK.md`；**精读本身尚未开始**，台账状态全为 pending。索引类文件不计入精读。
-5. **重复检测与去重合并**：评审材料已于 2026-12-22 落到 `/Users/Wang/Code/github/web-x-blog/work/target/26-fe-interview/ai/factcheck/r3/closure/`（`CLOSURE-REVIEW.md`、`dedup-groups.tsv`）；口径复核为 82 组、175 张成员卡、其中 93 张待 drop（与旧记一致），5 组已有标记、64 组含 damaged 卡。**裁决未做**：物理移除还是只打 `duplicate_of` 标记由用户定，未改任何卡。
-6. **收尾**：存疑裁决与全库链接终验的**材料已汇总**（2026-12-22）：`closure/doubts.tsv` 212 份报告共 2283 行存疑；`closure/dangling-refs.tsv` 全库 1710 处悬空引用候选 / 835 个目标（SHA-256 等为误报，RBL 簇与已知项吻合）。已知项抽查：HW-846 实见 2 处、TS-072/080 确认悬空、ZSM-328 卡存在（问题在内容指向）。**裁决与改卡未做**，待用户定批量口径。尾部章节残留清理、更新 `/Users/Wang/Code/github/web-x-blog/work/target/26-fe-interview/ai/factcheck/r3/PROGRESS-SCAN.md`、阶段报告、早期报告表格竖线转义仍未做。
+5. **重复检测与去重合并**：2026-12-22 已按建议打标记：93 张 drop 卡中 88 张新增 `duplicate_of: KEEP-ID`（5 张已有标记跳过），物理删除未做，正文未动；报告 `closure/duplicate-marking.md`。评审材料在 `closure/CLOSURE-REVIEW.md`、`dedup-groups.tsv`；口径为 82 组、175 成员卡、93 张 drop、64 组含 damaged 卡。**若日后要物理删除仍需用户另行裁定。**
+6. **收尾**：材料已汇总并分流（2026-12-22）：`closure/doubts.tsv` 2283 行、`closure/doubts-triage.tsv` 与 `DOUBTS-TRIAGE.md`（P1 明确错误信号 183 / P2 口径待判 224 / P3 示意可接受 647 / P4 未标注需人工读 1229）；`closure/dangling-refs.tsv` 1710 处、`dangling-top.tsv` 与 `DANGLING-TOP.md`（剔除哈希误报后 1665 处，Top20 共 248 处）。已知项抽查：HW-846 实见 2 处、TS-072/080 确认悬空、ZSM-328 卡存在。**裁决与改卡未做**：只出优先级清单，不批量改引用。`PROGRESS-SCAN.md` 与 `STAGE-REPORT.md` 已更新；尾部章节残留清理与早期报告竖线转义仍未做。
 7. commit、push 与 COURSES.md 登记由用户裁定。
 
 ## 8. 已知遗留与风险

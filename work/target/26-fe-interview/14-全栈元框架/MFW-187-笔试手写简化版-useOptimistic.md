@@ -4,6 +4,7 @@ date: 2026-11-19
 categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]
 type: 笔试题
+duplicate_of: R19-424   # 与 R19-424 语义重复，保留该条即可
 ---
 
 ## MFW-187：笔试：手写一个简化版 useOptimistic

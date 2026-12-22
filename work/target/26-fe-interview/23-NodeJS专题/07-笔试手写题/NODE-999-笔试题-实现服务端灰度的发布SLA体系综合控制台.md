@@ -4,6 +4,7 @@ date: 2026-11-21
 categories: [Node.js与BFF]
 tags: [前端面试, 笔试题, Node.js与BFF]
 type: 笔试题
+duplicate_of: NODE-1032   # 与 NODE-1032 语义重复，保留该条即可
 ---
 
 ## NODE-999：手写 SLA 控制台
@@ -14,13 +15,18 @@ type: 笔试题
 
 **答**：
 ```javascript
-function slaConsole(consumer) {
+async function slaConsole(consumer, { breaches = [] } = {}) {
+  const [board, tracked, forecast, auditReport, knowledge] = await Promise.allSettled([   // 五区并行取数；一区挂了不影响别的区
+    notifySlaBoard(month()),                           // 看板（SCN-OPS-968）
+    breachTracker(consumer),                           // 违约（SCN-SLA-974）
+    slaTrendForecast(consumer.sla, { applyAction: false }),   // 趋势（SCN-SLA-996）：只取预测，不在这里触发扩容
+    slaAudit(),                                        // 合规（SCN-SLA-997）
+    slaKnowledgeLoop(breaches),                        // 沉淀（SCN-SLA-998）
+  ]);
+  const area = (r) => (r.status === 'fulfilled' ? r.value : { error: String(r.reason) });   // 只聚合不决策（SCN-OPS-333）
   return {
-    board: notifySlaBoard(month()),                    // 看板（SCN-OPS-968）
-    breaches: breachTracker(consumer),                 // 违约（SCN-SLA-974）
-    forecast: slaTrendForecast(consumer.sla),          // 趋势（SCN-SLA-996）
-    audit: slaAudit(),                                 // 合规（SCN-SLA-997）
-    knowledge: slaKnowledgeLoop(breaches),             // 沉淀（SCN-SLA-998）
+    board: area(board), breaches: area(tracked), forecast: area(forecast),
+    audit: area(auditReport), knowledge: area(knowledge),
     map: SLA_MAP,                                      // 能力地图
   };
 }
