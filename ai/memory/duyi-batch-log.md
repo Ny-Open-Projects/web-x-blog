@@ -2889,3 +2889,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含域名解析、Nginx SPA 配置、虚拟 DOM 与数组重渲染、TS 特点与发布、类装饰器/上传组件、WebGL 坐标与绘制纹理旋转。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 22，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 204 篇。
+
+
+## 2026-12-22 10:21 · H2 补节批 20（20 篇，threejs/mpvue/Taro，6→8 H2）
+
+- 同规则：逐篇结合正文手写「常见疑问」+「本篇自测」两节，补至 8 个 H2。含点光源与月球动画、mpvue 组件限制与 FlyIO、音乐风云榜、机器人聊天异步时序、侧滑菜单、城市列表、Taro 列表渲染与 children 组合。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 41，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 184 篇。
