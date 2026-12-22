@@ -2924,3 +2924,10 @@
 - 同规则：20 篇原 5 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」三节，补至 8 个 H2。含 Exparser/分包/扫码电量 API、运算符与函数练习、dataZoom/指示器/ geo/单轴/时间轴/饼图/仪表盘/河流图、scss mixin、DFS 与 uni-app。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 29，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 104 篇。
+
+
+## 2026-12-22 10:46 · H2 补节批 25（20 篇，Node 底层/React/移动端/Webpack/TS，5→8 H2）
+
+- 同规则：20 篇原 5 H2，逐篇结合正文手写「常见疑问」+「本篇自测」+「易错清单」三节，补至 8 个 H2。含 Node 模块化/内置模块/事件循环、数据查询与验证码富文本、WebSocket 原理、redux-thunk、rem 与响应式、loader 优化、TS 井字棋与路由、WebGL 球体与 three.js 渲染器。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 66，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 84 篇。
