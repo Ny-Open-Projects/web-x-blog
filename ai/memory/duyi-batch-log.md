@@ -2840,3 +2840,10 @@
 - 同规则：逐篇结合正文手写「常见疑问」4 条问答，补至 8 个 H2。含 Egg 扩展点、iframe/渐进增强、手写 Promise.all、资源提示/离线存储/File API/跨标签通信、cookie/加密/CSRF/HTTPS、npm 安装机制、环境变量。
 - 验收：duyi_batch_check 20 篇 PASS（JS 块 36，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
 - 剩余 344 篇。
+
+
+## 2026-12-22 09:49 · H2 补节批 13（20 篇，面试/项目/闲聊 + 4 篇缺2，7/6→8 H2）
+
+- 同规则：逐篇结合正文手写「常见疑问」；其中 0033/0040/0064/0066 原 6 个 H2，补「常见疑问」+「本篇自测」两节至 8。含 Vue CLI 命令/路由动画/守卫、项目模块化、移动端问题、犹太文明/人生闲聊、作用域/标准库。
+- 验收：duyi_batch_check 20 篇 PASS（JS 块 36，术语 0，口播 0）；duyi_qc 18/18 PASS；duyi_hexo_build PASS（PAGES=2026）。
+- 剩余 324 篇。

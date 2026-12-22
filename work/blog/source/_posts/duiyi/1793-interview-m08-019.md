@@ -32,6 +32,13 @@ tags: ["前端", "笔面试专题", "08 vue"]
 
 **建仓库**：`npm i vuex@3.6.2`（**Vue2 项目要装旧版**——npm 上已到 4.x，不兼容；遇事不决查官网/查版本列表）。store/index.js：**createStore（createStore）+ modules: { switchTransition }**——模块只做一件事：**state: { direction: "left" }**（默认方向）+ **mutation changeDirection(state, newDirection) { state.direction = newDirection }**。**坑①**：报「不是构造函数」——**忘了 Vue.use(Vuex)**；**坑②**：调试工具里 state 空——**modules 拼错**。main.js 引入 store。App 组件：**computed name() { return this.$store.state.switchTransition.direction; }** 交给 \<transition :name="name"\>——仓库改值动画方向即变。**路由端**：判断逻辑放哪？**导航守卫 beforeEach((to, from, next))**——它天然知道「从哪来到哪去」。**怎么比？给每个路由配 meta.index**：Home=0、About=1、User=2——**扩展友好**：新路由往后排，调 index 即调导航顺序。守卫里：**from.matched[0].meta.index** 与 **to.matched[0].meta.index**（**matched 是数组**——可能匹配嵌套多层，meta 配在第一个）比较，先打印确认（user→home：1→0）；**direction = indexFrom > indexTo ? "right" : "left"**（大的变小=往回走=向右）；**store.commit("switchTransition/changeDirection", direction)**（模块要 **namespaced: true**）。验证：调试工具里 direction 随切换在 left/right 间翻转。**方法论收尾**：方向（思路）定了，中间遇到的 API 忘了查 API、版本问题解决版本——**方向找不到才是真出问题**。
 
+## 常见疑问
+
+- **路由切换动画怎么搭？** 用 `transition` 包住 `router-view`，配合进入/离开类名写动画；忘记类名就查官网「进入/离开的类名」，别硬记。
+- **「跳动」怎么修？** 切换时两个页面交替占位导致跳动，用绝对定位让它们脱离文档流、重叠在同一位置——这是双向动画的基础。
+- **双向动画怎么实现？** 前进向左、后退向右，方向由路由决定；用 Vuex 仓库存一个方向状态，守卫里判断后写入，动画类根据它切换。
+- **数据流怎么串？** 路由守卫决定方向 → 写进 Vuex 模块 → transition 读取方向选动画类——`Vue.use(Vuex)` 注册后，各组件共享这份状态。
+
 ## 本篇要点
 
 - **transition 包 router-view**：**leave-active 左退 + enter 右进**；类名忘了查官网
