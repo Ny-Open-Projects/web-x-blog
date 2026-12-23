@@ -28,9 +28,15 @@ class ElectronMonitor {
       fire('renderer-crash', { reason: details.reason, exitCode: details.exitCode });
       recoverRenderer(details);                                        // 恢复（重建窗口）
     });
-    // 启动分段：main-ready → window-created → dom-ready → first-paint（逐段打点）
+    // 启动分段：main-ready → window-created → dom-ready → first-paint（逐段打点并算段耗时）
     this.stages = [];
-    const mark = (name) => this.stages.push({ name, at: Date.now() });
+    let prevAt = Date.now();
+    const mark = (name) => {
+      const at = Date.now();
+      this.stages.push({ name, at, costMs: at - prevAt });
+      prevAt = at;
+      if (name === 'first-paint') fire('startup-stages', { stages: this.stages });   // 上报启动分解
+    };
     app.whenReady().then(() => mark('main-ready'));
     app.on('browser-window-created', () => mark('window-created'));
     app.on('web-contents-created', (_e, wc) => wc.on('dom-ready', () => mark('dom-ready')));

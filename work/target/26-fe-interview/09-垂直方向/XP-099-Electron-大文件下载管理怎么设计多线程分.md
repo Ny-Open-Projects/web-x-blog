@@ -20,9 +20,21 @@ const CONCURRENCY = 4, CHUNK_RETRY = 5;
 
 async function download(task, onProgress) {
   const head = await fetch(task.url, { method: 'HEAD' });
-  const total = Number(head.headers.get('content-length'));
-  const canRange = head.headers.get('accept-ranges') === 'bytes';
+  const len = head.headers.get('content-length');
+  const total = len != null && /^\d+$/.test(String(len)) ? Number(len) : 0;   // 无/非法长度记 0，避免 NaN
+  const canRange = total > 0 && head.headers.get('accept-ranges') === 'bytes';
   const etag = head.headers.get('etag');                   // 断点前先校验资源未变
+
+  if (!canRange) {                                         // 不支持 Range / 无长度：退化单流下载（降级链路落地）
+    const res = await fetch(task.url);
+    let done = 0;
+    await streamToFile(res.body, task.filePath, 0, (n) => {
+      done += n; onProgress(total > 0 ? done / total : null);
+    });
+    await verifyMd5(task.filePath, task.md5);
+    await db.finishTask(task.id);
+    return;
+  }
 
   const state = await db.loadTask(task.id) ?? initTask(task, total, canRange, etag);
   if (state.etag !== etag) resetTask(state);               // 服务端资源已变：整体重下
