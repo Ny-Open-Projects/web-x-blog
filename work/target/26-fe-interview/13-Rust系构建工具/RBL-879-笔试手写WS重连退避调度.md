@@ -8,7 +8,7 @@ type: 笔试题
 
 ## RBL-879：笔试：手写 WS 重连退避调度（退避 + 抖动 + 重放）
 
-**答**：实现 `createWsClient({ connect, schedule, { baseMs, maxMs, jitter } })`。注入 connect（返回 Promise<conn>，conn 有 send/close；可失败模拟断线）、schedule(fn, delayMs)（定时注入）。规则：1) connect 失败 → 计算退避 delay = min(base × 2^n, max) × jitter 系数（注入 rng：×(0.5+rand)，jitter=false 则 ×1）→ schedule 重连；2) 成功连接：重放缓冲区消息（FIFO）并清空，重置退避计数；3) `send(msg)`：连接中直发，断线中缓冲（上限 100，超出丢弃最旧并记 drop 计数）；4) `close()`：停止重连（后续 send 全部缓冲或抛错——按 close 后状态忽略）；5) 返回 `{ send, close, state() }`（state: attempts/dropped/queued）。边界：maxMs 封顶；连续失败退避重置于成功后。
+**答**：实现 `createWsClient(connect, schedule, { baseMs, maxMs, jitter })`。注入 connect（返回 Promise<conn>，conn 有 send/close；可失败模拟断线）、schedule(fn, delayMs)（定时注入）。规则：1) connect 失败 → 计算退避 delay = min(base × 2^n, max) × jitter 系数（注入 rng：×(0.5+rand)，jitter=false 则 ×1）→ schedule 重连；2) 成功连接：重放缓冲区消息（FIFO）并清空，重置退避计数；3) `send(msg)`：连接中直发，断线中缓冲（上限 100，超出丢弃最旧并记 drop 计数）；4) `close()`：停止重连（后续 send 全部缓冲或抛错——按 close 后状态忽略）；5) 返回 `{ send, close, state() }`（state: attempts/dropped/queued）。边界：maxMs 封顶；连续失败退避重置于成功后。
 
 ```javascript
 function createWsClient(connect, schedule, { baseMs = 1000, maxMs = 30000, jitter = true, rng = Math.random, queueCap = 100 } = {}) {
@@ -52,6 +52,7 @@ const sent = [];
 const c = createWsClient(connect, (fn, ms) => scheduled.push({ fn, ms }),
   { baseMs: 1000, maxMs: 8000, jitter: false });
 
+await new Promise((r) => setTimeout(r, 0));              // 等首次 connect 失败（async 微任务）落定
 console.log(c.state().connected === false && c.state().attempts === 1);
 console.log(scheduled[0].ms === 2000);                   // base×2^1
 

@@ -23,20 +23,21 @@ builder.on('diagnostic', d => events.emit('ev', { type: 'diag', ...d, prio: 0 })
 
 // TUI 渲染层：合帧刷新 + 优先级插播
 class TuiRenderer {
-  constructor(ev, out = process.stdout) { this.buf = []; this.ev = ev; this.out = out; }
+  constructor(ev, out = process.stdout) { this.buf = []; this.done = 0; this.ev = ev; this.out = out; }
   start() {
     this.ev.on('ev', e => {
       if (e.type === 'diag') { this.flushState(); console.error(renderDiag(e)); return; } // 错误立即出
+      if (e.type === 'moduleDone') this.done++;             // 累计完成数（不是本帧数）
       this.buf.push(e);
     });
     this.timer = setInterval(() => this.renderState(), 100);   // 100ms 合帧
   }
   renderState() {
-    const n = this.buf.filter(e => e.type === 'moduleDone').length;
-    this.out.cursorTo(0); this.out.write(`transforming ${n}/${builder.estimate()} (weighted)`);
-    this.buf.length = 0;
+    this.out.cursorTo(0); this.out.write(`transforming ${this.done}/${builder.estimate()} (weighted)`);
+    this.buf.length = 0;                                    // 清帧缓冲只影响日志区，不影响累计计数
   }
-  flushState() { clearInterval(this.timer); this.renderState(); }
+  flushState() { this.renderState(); }                      // 立即刷一帧，不停止定时器
+  stop() { clearInterval(this.timer); this.renderState(); } // 构建结束才停
 }
 
 // CI 降级：非 TTY 只输出阶段边界与结尾快照

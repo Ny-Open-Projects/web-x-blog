@@ -23,10 +23,16 @@ use swc_ecma_visit::{VisitMut, FoldWith};
 // 1) parse：源码 → AST（span 保留源码位置）
 let module = parse_file_as_module(fm, Syntax::Typescript(TsSyntax { tsx: true }), target, None, &mut errors)?;
 
-// 2) transform：单遍多 pass 合成（避免 N 次树遍历）
-module = module.fold_with(&mut as_fold(ts_strip));      // TS 剥离
-module = module.fold_with(&mut as_fold(jsx));           // JSX 转换
-module = module.fold_with(&mut as_fold(degrade));       // 语法降级（必须在压缩前）
+// 2) transform：多 pass 合成进一个 visitor，一次遍历完成（避免 N 次树遍历）
+struct Pipeline { ts_strip: TsStrip, jsx: JsxPass, degrade: DegradePass }
+impl VisitMut for Pipeline {
+    fn visit_mut_module(&mut self, m: &mut Module) {
+        self.ts_strip.visit_mut_module(m);              // TS 剥离
+        self.jsx.visit_mut_module(m);                   // JSX 转换
+        self.degrade.visit_mut_module(m);               // 语法降级（必须在压缩前）
+    }
+}
+module = module.fold_with(&mut Pipeline::default());
 // pass 顺序耦合：degrade → minify 是硬约束
 
 // 3) codegen：AST → JS + sourcemap（span 精确传递）

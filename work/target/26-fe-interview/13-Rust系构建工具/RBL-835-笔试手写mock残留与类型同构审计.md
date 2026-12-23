@@ -45,7 +45,7 @@ const files = [
   { name: 'lazy.js', code: 'const f = getFixture("x"); // lorem ipsum', },
 ];
 let r = auditMockResidue(files);
-console.log(r.find(x => x.file === 'chunk.js').matched); // 'msw'（先命中）
+console.log(r.find(x => x.file === 'chunk.js').matched); // 'mocks'（按 MOCK_PATTERNS 顺序先命中 __mocks__）
 console.log(r.filter(x => x.file === 'chunk.js').length >= 1);
 console.log(r.find(x => x.file === 'lazy.js').matched === 'fixture');
 console.log(r.find(x => x.file === 'app.js') === undefined);

@@ -16,6 +16,7 @@ type: 面试题
 
 ```javascript
 // rspack.config.js
+const { LightningCssMinimizerRspackPlugin } = require('@rspack/core');
 module.exports = {
   experiments: { css: true }, // 0.x 版本需显式开启，新版默认支持
   module: {
@@ -26,7 +27,7 @@ module.exports = {
   },
   optimization: {
     // 生产下 css 自动提取为独立 chunk 文件，无需 mini-css-extract-plugin
-    minimizer: ['...', new (require('@rspack/plugin-lightning-css'))()], // 可选
+    minimizer: ['...', new LightningCssMinimizerRspackPlugin()], // 可选：@rspack/core 内置 CSS 压缩器
   },
   output: { cssFilename: 'css/[name].[contenthash:8].css' },
 };

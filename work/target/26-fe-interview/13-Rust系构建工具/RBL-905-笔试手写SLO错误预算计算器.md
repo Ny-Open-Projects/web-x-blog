@@ -8,7 +8,7 @@ type: 笔试题
 
 ## RBL-905：笔试：手写 SLO 错误预算计算器（SLI + 预算）
 
-**答**：实现 `budgetCheck(stats, slo, { windowDays })`。stats: 28 天窗口数据 `{ totalBuilds, platformFailures, p95BuildMs, baselineMs, sampledStale, sampled, behaviorPass }`；slo: `{ availability: 0.995, latencyFactor: 1.1, freshness: 0.001, correctness: 1.0 }`. 规则：1) 四个 SLI：availability = 1 − platformFailures/totalBuilds；latency ok = p95 ≤ baseline × factor；freshness ok = sampledStale/sampled ≤ target；correctness = behaviorPass；2) 每项与目标比较：过 → 'ok'；不过 → 该项剩余预算 = (实际允许错误 − 已用)/允许错误，≤ 0 → 'exhausted'；3) 全 ok → 'healthy'；任一 exhausted → `{ verdict: 'freeze', items }`（冻结特性变更）；4) availability 为 0 构建时（totalBuilds=0）→ 'no-data'。边界：sampled=0（freshness 跳过标 'no-data'）。
+**答**：实现 `budgetCheck(stats, slo, { windowDays })`。stats: 28 天窗口数据 `{ totalBuilds, platformFailures, p95BuildMs, baselineMs, sampledStale, sampled, behaviorPass }`；slo: `{ availability: 0.995, latencyFactor: 1.1, freshness: 0.001, correctness: 1.0 }`. 规则：1) 四个 SLI：availability = 1 − platformFailures/totalBuilds；latency ok = p95 ≤ baseline × factor；freshness ok = sampledStale/sampled ≤ target；correctness = behaviorPass；2) 每项与目标比较：过 → 'ok'；不过 → availability 用错误预算（剩余预算 = (允许错误 − 已用)/允许错误，≤ 0 → 'exhausted'），latency/freshness/correctness 是单点阈值检查、不过即 'fail'（warn 级不冻结）；3) 全 ok → 'healthy'；availability 预算耗尽 → `{ verdict: 'freeze', items }`（冻结特性变更）；其余 SLI 失败 → 'warn'；4) availability 为 0 构建时（totalBuilds=0）→ 'no-data'。边界：sampled=0（freshness 跳过标 'no-data'）。
 
 ```javascript
 function budgetCheck(stats, slo = { availability: 0.995, latencyFactor: 1.1, freshness: 0.001, correctness: 1.0 }) {

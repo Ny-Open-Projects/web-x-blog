@@ -16,7 +16,7 @@ type: 面试题
 
 ```typescript
 // 路由级渲染决策
-type RenderMode = 'ssg' | 'isr' | 'ssr' | 'edge' | 'ppr';
+type RenderMode = 'ssg' | 'isr' | 'isr-on-demand' | 'ssr' | 'edge' | 'ppr';
 function decideRenderMode(page: PageProfile): RenderMode {
   if (page.personalization > 0.5) return page.criticalLCP ? 'ppr' : 'ssr';
   if (!page.cacheable) return 'ssr';

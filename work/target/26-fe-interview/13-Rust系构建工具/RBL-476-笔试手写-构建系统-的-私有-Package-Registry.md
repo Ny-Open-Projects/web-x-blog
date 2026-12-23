@@ -34,13 +34,21 @@ export function createPrivatePublisher(registry, { scope = '@team' } = {}) {
 
   async function unpublish(pkg, operator, reason) {
     const record = audit.find((a) => a.name === pkg.name && a.version === pkg.version)
-    if (!record || Date.now() - record.at > 24 * 3600_000)
-      throw new Error('超过 24h 不可 unpublish，请走 deprecation（下游可能已依赖）')
-    await registry.deprecate(pkg, reason)                        // deprecation 替代删除
-    return { ok: true }
+    if (!record) throw new Error('无发布记录，拒绝 unpublish')
+    if (Date.now() - record.at > 24 * 3600_000)
+      throw new Error('超过 24h 不可 unpublish，请走 deprecate（下游可能已依赖）')
+    await registry.unpublish(pkg)                                // 24h 内真正撤回
+    audit.push({ name: pkg.name, version: pkg.version, operator, action: 'unpublish', reason, at: Date.now() })
+    return { ok: true, action: 'unpublish' }
   }
 
-  return { publish, unpublish,
+  async function deprecate(pkg, operator, reason) {              // 过期通道：deprecation 而非删除
+    await registry.deprecate(pkg, reason)
+    audit.push({ name: pkg.name, version: pkg.version, operator, action: 'deprecate', reason, at: Date.now() })
+    return { ok: true, action: 'deprecate' }
+  }
+
+  return { publish, unpublish, deprecate,
     distTag: async (pkg, tag) => registry.setDistTag(pkg, tag),   // latest/next/legacy
     audit: () => audit }
 }

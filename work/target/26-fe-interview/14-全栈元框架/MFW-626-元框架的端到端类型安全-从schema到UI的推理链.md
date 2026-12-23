@@ -20,16 +20,18 @@ type: 面试题
 export const products = pgTable('products', { id: serial().primaryKey(), name: text().notNull(), price: numeric() });
 export type Product = typeof products.$inferSelect;      // 推导
 // 2) repo（返回类型自动）
-export const getProduct = (id: number) => db.select().from(products).where(eq(products.id, id));
-// 3) RSC props（自动 = Product）
-export default async function Page({ params }: { params: { id: string } }) {
-  const product = await getProduct(+params.id);
+export const getProduct = (id: number) =>
+  db.select().from(products).where(eq(products.id, id)).then((rows) => rows[0] ?? null);  // select 返回行数组，取首行才是 Product
+// 3) RSC props（自动 = Product | null）
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;                           // Next 15：params 是 Promise
+  const product = await getProduct(+id);
   return <ProductCard product={product} />;              // 类型流到 client
 }
 // 4) client props（自动）
 'use client';
-function ProductCard({ product }: { product: Product }) {
-  return <span>{product.price}</span>;                   // price: string（numeric）——类型提示
+function ProductCard({ product }: { product: Product | null }) {
+  return <span>{product?.price}</span>;                  // price: string（numeric）——类型提示
 }
 // DB 加字段 → Product 类型变 → 编译器列出所有需更新的 UI —— 变更传播自动化
 // 审计：类型逃逸扫描

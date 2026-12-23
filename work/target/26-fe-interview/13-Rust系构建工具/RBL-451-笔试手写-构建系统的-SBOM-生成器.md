@@ -10,6 +10,15 @@ type: 笔试题
 **答**：实现 `generateSBOM(lockfile, pkgJson)`：1) 从 lockfile 解析依赖树（含传递依赖）——去重（同包单条目）；2) 输出 CycloneDX 简化格式：`{ components: [{ name, version, purl, licenses?, scope }] }`——scope 区分 direct/transitive；3) purl 标准格式（pkg:npm/name@version）；4) 与产物关联：bundle 里实际打包的依赖标记（stats 联动——SBOM 标「in-bundle」）；5) 差异对比：两次 SBOM diff（新引入/移除/升级——CVE 响应时定位受影响产物）。
 
 ```javascript
+// purl 规范：namespace 与 name 分开、@ 编成 %40 → pkg:npm/%40scope/name@1.0.0
+function toPurl(name, version) {
+  const scoped = name.startsWith('@')
+  const [ns, pkg] = scoped ? name.split('/') : [null, name]
+  return scoped
+    ? `pkg:npm/${encodeURIComponent(ns)}/${encodeURIComponent(pkg)}@${encodeURIComponent(version)}`
+    : `pkg:npm/${encodeURIComponent(pkg)}@${encodeURIComponent(version)}`
+}
+
 export function generateSBOM(lockfile, pkgJson, bundleStats) {
   const components = new Map()                                 // name@version → 条目
   const direct = new Set(Object.keys(pkgJson.dependencies ?? {}))
@@ -19,7 +28,7 @@ export function generateSBOM(lockfile, pkgJson, bundleStats) {
       const version = info.version ?? info.requires?.version ?? 'unknown'
       const key = `${name}@${version}`
       if (!components.has(key))
-        components.set(key, { name, version, purl: `pkg:npm/${name.replace('/', '%2f')}@${version}`,
+        components.set(key, { name, version, purl: toPurl(name, version),
           scope, licenses: info.license ? [info.license] : undefined })
       if (info.dependencies) walk(info.dependencies, 'transitive')   // 传递依赖递归
     }
@@ -41,7 +50,10 @@ function toTree(lockfile) {
   // pnpm lockfile packages → 扁平树简化
   const out = {}
   for (const [key, info] of Object.entries(lockfile.packages ?? {})) {
-    const name = key.replace(/\/.+$/, '')
+    // key 形如 'name@1.0.0' 或 '@scope/name@1.0.0'：scope 包需保留两段，不能从第一个 / 截断
+    const name = key.startsWith('@')
+      ? key.replace(/@[\d][\w.\-+]*(\([^)]*\))?$/, '')            // '@scope/name@1.0.0' → '@scope/name'
+      : key.replace(/\/.+$/, '')
     out[name] = { version: info.version, dependencies: info.dependencies }
   }
   return out

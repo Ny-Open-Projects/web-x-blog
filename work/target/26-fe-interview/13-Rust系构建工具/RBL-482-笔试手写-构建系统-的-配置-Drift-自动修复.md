@@ -20,8 +20,8 @@ export function autoFixDrift(repos, baseline, codemod) {
 
     if (!drifts.length) continue
     if (allSafe) {
-      const patch = codemod(repo.config, drifts)                    // 生成修复 patch
-      const result = codemod.apply(repo, patch)                     // 应用后校验
+      const patch = codemod(repo.config, drifts)                    // 生成修复 patch（[{ field, value }]）
+      const result = applyPatch(repo.config, patch)                 // 应用 patch 得新配置（纯函数）
       if (diffConfig(result, baseline).length === 0) {              // 幂等校验：修复后无 drift
         fixed.push({ repo: repo.name, fields: drifts.map((d) => d.field) })
       } else cannotFix.push({ repo: repo.name, reason: 'fix did not converge' })
@@ -33,6 +33,17 @@ export function autoFixDrift(repos, baseline, codemod) {
   }
   return { fixed, needsReview, cannotFix,
     fixRate: repos.length ? fixed.length / (fixed.length + needsReview.length + cannotFix.length) : 0 }
+}
+
+function applyPatch(config, patch) {
+  const next = structuredClone(config)
+  for (const { field, value } of patch) {
+    const keys = field.split('.')
+    const last = keys.pop()
+    const parent = keys.reduce((o, k) => (o[k] ??= {}), next)
+    parent[last] = value
+  }
+  return next
 }
 
 function diffConfig(actual, expected, path = '', out = []) {

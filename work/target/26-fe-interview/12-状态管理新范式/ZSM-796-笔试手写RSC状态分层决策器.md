@@ -28,14 +28,12 @@ function classifyState({ source, updates, cacheAcrossRequests, serverComputed, i
 }
 
 // 序列化校验：props 传客户端组件的合规检查
-function validateSerializable(value, path = 'props', seen = new Set(), errors = []) {
+function validateSerializable(value, path = 'props', stack = new Set(), errors = []) {
   if (value == null) return errors
   const t = typeof value
   if (t === 'function') { errors.push({ path, reason: 'function 不可跨 RSC 边界' }); return errors }
   if (t === 'symbol' || t === 'bigint') { errors.push({ path, reason: `${t} 不可序列化` }); return errors }
   if (t !== 'object') return errors
-  if (seen.has(value)) { errors.push({ path, reason: '循环引用' }); return errors }
-  seen.add(value)
   if (value instanceof Date) return errors                      // Date 可序列化
   if (value instanceof Map || value instanceof Set) {
     // React 支持 Map/Set（Flight 协议），但需标注
@@ -46,11 +44,15 @@ function validateSerializable(value, path = 'props', seen = new Set(), errors = 
     errors.push({ path, reason: `类实例 ${value.constructor.name} 不可序列化（转 plain object）` })
     return errors
   }
+  // stack 只记「当前递归路径」，退出即删：同一对象被多处复用（DAG）不算循环引用
+  if (stack.has(value)) { errors.push({ path, reason: '循环引用' }); return errors }
+  stack.add(value)
   if (Array.isArray(value)) {
-    value.forEach((v, i) => validateSerializable(v, `${path}[${i}]`, seen, errors))
+    value.forEach((v, i) => validateSerializable(v, `${path}[${i}]`, stack, errors))
   } else {
-    for (const k of Object.keys(value)) validateSerializable(value[k], `${path}.${k}`, seen, errors)
+    for (const k of Object.keys(value)) validateSerializable(value[k], `${path}.${k}`, stack, errors)
   }
+  stack.delete(value)
   return errors
 }
 

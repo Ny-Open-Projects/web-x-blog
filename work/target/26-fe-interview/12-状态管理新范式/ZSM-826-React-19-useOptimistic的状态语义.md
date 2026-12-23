@@ -13,7 +13,7 @@ type: 面试题
 - 关键语义：乐观值只存在于 transition 的渲染期间——**必须在 startTransition/action 内调用 addOptimistic**，事件同步回调里调用无效。回滚时机 = 关联的 async transition 完成时；成功路径的「转正」要靠 action 内 await 后的 setState（用服务端结果覆盖）。
 - 与状态库的分工：组件级乐观（点赞按钮、行内编辑）用 useOptimistic 零样板；跨组件/跨路由的乐观（购物车全局角标）仍需 store 层乐观（Zustand + 对账器）——「局部乐观归框架，全局乐观归 store」。
 - 与 Server Action 的组合是官方预期形态：`useOptimistic + startTransition(async () => { await serverAction() })`——服务端成功后 revalidate 或返回值 setState 转正，失败 transition 异常自动回滚乐观值。
-- 追问钩子：useOptimistic 的局限——乐观值的「作用域是组件」且不能持久（刷新即失）、不支持乐观队列（多个并发乐观会合并 reducer，注意 reducer 幂等）；复杂乐观场景（部分失败选择性保留）仍要手写。
+- 追问钩子：useOptimistic 的局限——乐观值的「作用域是组件」且不能持久（刷新即失）、多个并发乐观会按调用顺序折叠进同一个 reducer（reducer 必须是纯函数、无副作用；官方并不要求「幂等」——重复应用同一 action 结果可以不同）；复杂乐观场景（部分失败选择性保留）仍要手写。
 
 ```jsx
 'use client'

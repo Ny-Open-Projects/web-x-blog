@@ -11,8 +11,7 @@ type: 笔试题
 
 ```tsx
 // app/routes/cart.tsx
-import { Form, useFetcher, useLoaderData, useNavigation, useOptimistic } from 'react-router';
-import { startTransition } from 'react';
+import { Form, useFetcher, useLoaderData, useNavigation } from 'react-router';
 
 export async function loader() {
   return { items: await db.cart.items((await auth()).userId) };
@@ -63,21 +62,18 @@ function CartRow({ item }: { item: any }) {
   const fetcher = useFetcher();
   const busy = fetcher.state !== 'idle';
 
-  // 乐观数量：update 提交期间显示新值
-  const [optimisticQty, setQtyOptimistic] = useOptimistic(
-    item.qty, (cur: number, next: number) => next,
-  );
-  const shownQty = busy && fetcher.formData?.get('intent') === 'update'
-    ? optimisticQty : item.qty;
+  // 乐观数量：从「在途提交的 formData」推导（fetcher.submit 返回 void，没有 promise 可 await，
+  // useOptimistic + startTransition(async) 会在 submit 返回后立刻回滚乐观值）
+  const pendingQty = fetcher.formData?.get('intent') === 'update'
+    ? Number(fetcher.formData.get('qty'))
+    : null;
+  const shownQty = pendingQty ?? item.qty;   // 提交期间显示乐观值；完成/失败后 formData 清空自动回落
 
   function changeQty(qty: number) {
-    startTransition(async () => {
-      setQtyOptimistic(qty);
-      await fetcher.submit(
-        { intent: 'update', itemId: item.id, qty: String(qty) },
-        { method: 'post' },
-      );
-    });
+    fetcher.submit(
+      { intent: 'update', itemId: item.id, qty: String(qty) },
+      { method: 'post' },
+    );
   }
 
   return (
@@ -99,5 +95,5 @@ function CartRow({ item }: { item: any }) {
 1. action 用 intent 区分多种语义，switch 处理且 default 抛 400。
 2. 鉴权在 action 内、数量边界钳制（1~99）、库存校验齐备。
 3. 删除行用 fetcher.Form（不导航），能说出 action 后 loader 自动重跑刷新列表。
-4. 乐观更新与 fetcher.formData 联动判断（只有 update 期间显示乐观值）。
-5. 乐观值经 startTransition 包裹，失败时自动回落真实数据。
+4. 乐观值由在途 `fetcher.formData` 推导（只有 update 期间显示乐观值）。
+5. action 完成后 loader 自动重跑转正，失败时 formData 清空、乐观值自动回落真实数据（不靠 startTransition 包异步）。

@@ -27,12 +27,13 @@ const graph = {
 };
 function criticalPath(graph) {
   const memo = {};
-  const path = (id) => memo[id] ??= (graph[id].est +
+  const dur = (n) => (n.sharding > 1 ? Math.ceil(n.est / n.sharding) : n.est);  // 切分后的单容器时长
+  const path = (id) => memo[id] ??= (dur(graph[id]) +
     (graph[id].deps.length
       ? Math.max(...graph[id].deps.map(d => path(d))) : 0));
   return path('e2e');                                    // 关键路径总时长
 }
-// 优化前：build(300)+unit(600)+e2e(900) = 1800s（unit 未切分时 600）
-// unit 切 6 份 -> 100s：关键路径 = 300+100+900 = 1300s（省 500s）
-console.log(criticalPath(graph));
+// 带 sharding=6：build(300)+unit(600/6=100)+e2e(900) = 1300s
+// 若 unit 不切分（600）：300+600+900 = 1800s——切分省 500s
+console.log(criticalPath(graph));                        // 1300
 ```

@@ -16,7 +16,7 @@ type: 面试题
 
 ```typescript
 // server bundle 审计
-// next.config: { experimental: { serverComponentsExternalPackages: ['sharp', 'prisma'] } }
+// next.config: { serverExternalPackages: ['sharp', 'prisma'] }   // Next 15 起为顶层键（旧 experimental.serverComponentsExternalPackages 已弃用）
 // external：native/重依赖不打进 bundle（standalone trace 拷贝）
 // 瘦身审计（standalone）
 function auditServerBundle(standaloneDir, { budgetMB = 100 } = {}) {

@@ -19,19 +19,27 @@ type RouteDef = {
 
 type Matched = { route: RouteDef; pathname: string; params: Record<string, string> };
 
-function matchSegments(pattern: string, segs: string[]): Record<string, string> | null {
+function matchSegments(pattern: string, segs: string[]): { params: Record<string, string>; consumed: number } | null {
   const p = pattern.split('/').filter(Boolean);
-  if (p.length !== segs.length) return null;
   const params: Record<string, string> = {};
-  for (let i = 0; i < p.length; i++) {
-    const seg = p[i];
-    if (seg.startsWith(':')) params[seg.slice(1)] = decodeURIComponent(segs[i]);
-    else if (seg.endsWith('?')) {
-      // 可选段：允许缺省（段数不同在此简化模型下按相等处理，可选段缺失记空串）
-      params[seg.slice(0, -1)] ??= '';
-    } else if (seg !== segs[i]) return null;
+  let i = 0;                                               // segs 游标（可选段可不消费）
+  for (const seg of p) {
+    const optional = seg.endsWith('?');
+    const raw = optional ? seg.slice(0, -1) : seg;
+    if (raw === '*') { i = segs.length; continue; }        // 通配吞掉剩余全部段
+    if (raw.startsWith(':')) {                             // 动态段（可带 ?）
+      const name = raw.slice(1);
+      if (i < segs.length) params[name] = decodeURIComponent(segs[i++]);
+      else if (optional) params[name] = '';                // 可选段缺失：记空串
+      else return null;
+    } else if (optional) {
+      if (i < segs.length && segs[i] === raw) i++;         // 字面可选段：匹配上才消费
+    } else {
+      if (segs[i] !== raw) return null;
+      i++;
+    }
   }
-  return params;
+  return { params, consumed: i };
 }
 
 function matchBranch(
@@ -48,21 +56,18 @@ function matchBranch(
     if (def.index) continue;
     const pattern = def.path ?? '';
     const abs = (parentPath === '/' ? '' : parentPath) + '/' + pattern;
-    const pathSegs = pattern.split('/').filter(Boolean);
-    const consumed = pathSegs.length;
+    const m = matchSegments(pattern, segs);                // 可选段由 matchSegments 自己算 consumed
+    if (!m) continue;
 
-    // 简化：逐段前缀匹配
-    if (consumed > segs.length) continue;
-    const front = segs.slice(0, consumed);
-    const params = matchSegments(pattern, front);
-    if (!params) continue;
+    const entry: Matched = { route: def, pathname: abs || '/', params: m.params };
+    const rest = segs.slice(m.consumed);
 
-    const entry: Matched = { route: def, pathname: abs || '/', params };
-    const rest = segs.slice(consumed);
-
-    if (pattern.endsWith('*') || rest.length === 0) {
-      // 通配吞掉剩余段 或 恰好用尽 -> 成功分支
-      results.push([...branch, entry]);
+    if (pattern.endsWith('*')) {
+      results.push([...branch, entry]);                    // 通配吞掉剩余段
+    } else if (rest.length === 0) {
+      // 恰好用尽：有 children 时继续下钻，让 index route 有机会命中
+      if (def.children) matchBranch(def.children, abs, [], [...branch, entry], results);
+      else results.push([...branch, entry]);
     } else if (def.children) {
       matchBranch(def.children, abs, rest, [...branch, entry], results);
     }
@@ -91,6 +96,7 @@ const routes: RouteDef[] = [
 ];
 // matchRoutes(routes, '/products/42') -> [root, products, product], params: { id: '42' }
 // matchRoutes(routes, '/products')   -> [root, products, products-index]
+// matchRoutes(routes, '/docs/a/b')   -> [root, docs]（* 吞掉剩余段）
 ```
 
 **评分点**：

@@ -25,8 +25,8 @@ export default function Product({ src, priority }) {
 // 渲染：srcset="/next/image?url=x&w=640&q=75 640w, ...&w=1280&q=75 1280w"
 // 优化器路由（app 的图片处理）
 // next.config: images: { formats: ['image/avif', 'image/webp'], deviceSizes: [640, 1280] }
-// 请求时变换 + immutable 缓存（同 URL 参数 hash 即内容确定）
-// Cache-Control: public, max-age=31536000, immutable —— 变体 URL 含参数即内容键
+// 请求时变换 + 长缓存：只有本地静态导入的图可 immutable；远端图（url 指向外链）受 images.minimumCacheTTL（默认 60s）约束
+// Cache-Control: public, max-age=31536000, immutable —— 仅对构建期可知的静态导入图成立
 // 预热爆款变体
 await Promise.all(hotImages.map(src =>
   fetch(`/next/image?url=${encodeURIComponent(src)}&w=1280&q=75`)));
