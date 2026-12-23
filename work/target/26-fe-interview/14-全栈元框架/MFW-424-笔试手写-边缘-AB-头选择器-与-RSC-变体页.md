@@ -7,23 +7,25 @@ type: 笔试题
 ---
 
 ## MFW-424：实验头选择器
-**答**：实现 `expEdgeEdgeMiddleware(exps, { cookieMs = 30d } = {})`：1) 首访未分桶：Set-Cookie 固化 uid+各实验变体（sticky 后续稳定）+ 请求头 x-exp-* 注入下传 RSC；2) 响应缓存正确性：RSC 页依赖变体 → 自动追加 `Vary: x-exp-cart`（漏 Vary = A 桶用户拿到 B 桶缓存页——MFW-374 事故的运行时防线）；3) 比例只扩不缩校验（配置热载时 newRatio < old → reject 保留旧值——不踢老用户）；4) 实验暂停 → 头仍下发 control 值（缓存键稳定——不留孤儿桶）。
+**答**：实现 `expMid(exps, { cookieMs = 30 天毫秒数, salt } = {})`：1) 首访未分桶：Set-Cookie 固化 uid+各实验变体（sticky 后续稳定）+ 请求头 x-exp-* 注入下传 RSC；2) 响应缓存正确性：RSC 页依赖变体 → 自动追加 `Vary: x-exp-cart`（漏 Vary = A 桶用户拿到 B 桶缓存页——MFW-374 事故的运行时防线）；3) 比例只扩不缩校验（配置热载时 newRatio < old → reject 保留旧值——不踢老用户）；4) 实验暂停 → 头仍下发 control 值（缓存键稳定——不留孤儿桶）。
 
 ```javascript
-export function expMid (ex, {, { salt = 's1' } = {}) {
+export function expMid(exps, { cookieMs = 30 * 24 * 3600 * 1000, salt = 's1' } = {}) {
+  const byName = Object.fromEntries(exps.map((e) => [e.name, e]));
   return (req, res, next) => {
-    let uid = req.cookie('uid') ?? setAndReturn (newUid(), res)   // 首访固化
-    const assigned = {}
-    for (const e of ex.active) {
-      const cur = req.cookie(`e_${name}) ?? hashBucket (uid, name, salt, e.ratio)  // sticky 或新分
-      assertNotShrink(e)                                          // 只扩不缩
-      res.setHeader(`x-exp-${name}`, cur)                          // RSC 可读
-      assigned[name] = cur
+    let uid = req.cookies?.uid;
+    if (!uid) { uid = newUid(); res.cookie('uid', uid, { maxAge: cookieMs }); }   // 首访固化
+    const assigned = {};
+    for (const e of exps.filter((x) => x.active)) {
+      const cur = req.cookies?.[`e_${e.name}`] ?? hashBucket(uid, e.name, salt, e.ratio); // sticky 或新分
+      assertNotShrink(e);                                          // 只扩不缩
+      res.setHeader(`x-exp-${e.name}`, cur);                       // RSC 可读
+      assigned[e.name] = cur;
     }
-    const varied = keysT(assigned).filter((k) => touchesRender(ex[k.name]))
-    if (varyed.length) addVary(res, vheads.map((n) => `x-exp-${n}`)))   // 运行时 Vary 防线
-    next({ exp: assigned })
-  }
+    const varied = Object.keys(assigned).filter((k) => touchesRender(byName[k]));
+    if (varied.length) addVary(res, varied.map((n) => `x-exp-${n}`));   // 运行时 Vary 防线
+    next({ exp: assigned });
+  };
 }
 ```
 **评分点**：

@@ -14,6 +14,13 @@ type: 笔试题
 // mini-ci.mjs —— 组合前三题的能力成最小可用 runner
 import { runCached } from './task-cache.mjs';       // RBL-176
 import { topoWaves } from './schedule.mjs';         // RBL-178
+import { spawn } from 'node:child_process';
+
+const exec = (cmd) => new Promise((res, rej) => {
+  const p = spawn(cmd, { shell: true, stdio: 'inherit' });
+  p.on('exit', (code) => (code === 0 ? res() : rej(new Error(`exit ${code}`))));
+  p.on('error', rej);
+});
 
 export async function runPipeline(pipeline) {
   const waves = topoWaves(pipeline.tasks);
@@ -38,7 +45,10 @@ export async function runPipeline(pipeline) {
               const r = await runCached(t.name, t.cache, t.cmd); // 指纹→命中回放/miss 执行
               cached = r.cached;
             } else {
-              await exec(t.cmd);
+              for (let attempt = 0; attempt < 2; attempt++) {   // 失败重试 1 次
+                try { await exec(t.cmd); break }
+                catch (e) { if (attempt === 1) throw e; }
+              }
             }
             state[name] = { status: 'ok', ms: Math.round(performance.now() - t0), cached };
           } catch (e) {

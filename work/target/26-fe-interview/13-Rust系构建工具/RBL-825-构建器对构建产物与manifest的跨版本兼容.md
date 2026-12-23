@@ -22,6 +22,12 @@ const UNIFIED = {
   outputs: [],      // { name, role: entry|vendor|async|asset, bytes, hash }
   closures: {},     // entry -> { name, role }[]
 };
+// webpack stats 里的 role 推断（entry / initial / async）
+const roleOf = (stats, name) => {
+  const a = stats.assets?.find((x) => x.name === name);
+  if (a?.isEntry || Object.values(stats.entrypoints ?? {}).some((e) => e.assets?.includes(name))) return 'entry';
+  return a?.isInitial ? 'initial' : 'async';
+};
 const fromWebpack = (stats) => ({
   version: '1.0',
   outputs: stats.assets.map(a => ({ name: a.name,

@@ -18,15 +18,16 @@ type: 面试题
 ```javascript
 export function createAuth({ refresh }) {
   let token = null, refreshing = null;
+  const bc = new BroadcastChannel('auth');               // 跨 tab 令牌同步通道
   async function getToken() {
     if (token) return token;
     refreshing ??= refresh().then((t) => { token = t; bc.postMessage({ type: 'token', t }); return t; })
       .finally(() => refreshing = null);            // 单飞
     return refreshing;
   }
-  async function fetchWithAuth(input, init = {}) {
+  async function fetchWithAuth(input, init = {}, retried = false) {
     const res = await fetch(input, { ...init, headers: { ...init.headers, Authorization: `Bearer ${await getToken()}` } });
-    if (res.status === 401) { token = null; return fetchWithAuth(input, init); }  // 刷新重放
+    if (res.status === 401 && !retried) { token = null; return fetchWithAuth(input, init, true); }  // 刷新后仅重放一次
     return res;
   }
   bc.onmessage = ({ data }) => data.type === 'token' && (token = data.t);   // 跨 tab 同步

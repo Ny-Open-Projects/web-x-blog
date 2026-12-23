@@ -14,6 +14,7 @@ type: 笔试题
 ```javascript
 let fallbackEnabled = true;
 const cache = new Map(); // url -> { data, at }
+const DEFAULTS = { '/api/home': { banners: [] } }; // 兜底数据：按接口配置
 
 function setFallback(on) { fallbackEnabled = on; }
 
@@ -28,9 +29,10 @@ async function safeFetch(url, opts = {}) {
     const hit = cache.get(url);
     if (!fallbackEnabled) throw err; // 调试模式直接抛
     if (hit && Date.now() - hit.at < 5 * 60_000) {
-      return { ok: true, data: hit.data, degraded: 'stale' }; // 上次成功结果
+      return { ok: true, data: hit.data, degraded: false };   // 一级：新鲜缓存（<5min）
     }
-    const local = DEFAULTS[url];
+    if (hit) return { ok: true, data: hit.data, degraded: 'stale' }; // 二级：过期缓存仍可降级
+    const local = DEFAULTS[url];                              // 三级：默认数据
     if (local) return { ok: true, data: local, degraded: 'default' };
     throw err; // 无兜底可降，仍要抛
   }

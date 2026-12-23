@@ -45,6 +45,7 @@ function splitChunks(entries, modules, opts) {
         (owner.get(b).size - owner.get(a).size) || (modules.get(b)?.size ?? 0) - (modules.get(a)?.size ?? 0));
       for (const m of movable) {
         if (total() <= maxChunkKB) break;
+        if (!chunks.has('shared')) chunks.set('shared', []);   // 单 entry 超限时懒建共享池
         list = list.filter(x => x !== m); chunks.get('shared').push(m);
       }
       chunks.set(`entry-${e.id}`, list);

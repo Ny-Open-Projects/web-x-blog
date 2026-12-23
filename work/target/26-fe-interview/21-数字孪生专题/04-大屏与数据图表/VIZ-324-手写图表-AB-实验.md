@@ -10,7 +10,7 @@ type: 笔试题
 
 **答**：
 - 题目：两种可视化方案（柱状 vs 表格）效果对比——A/B 分流（ALG-533 复用）+ 交互行为指标（理解时长/准确率测试）。
-- 思路：分流按用户哈希；指标：任务完成率（从图中读数答题）、耗时、交互深度；统计显著性（HW-820 复用）。
+- 思路：分流按用户哈希；指标：任务完成率（从图中读数答题）、耗时、交互深度；统计显著性（双比例 z 检验见 PER-820）。
 - 评分点：分流实现；指标设计（可读性量化）；显著性判定。
 
 ```javascript
@@ -28,7 +28,7 @@ class VizExperiment {
     }
     const acc = v => v.filter(x => x.correct).length / v.length;  // 准确率
     const sig = significance(groups.bar.length, sum(groups.bar, 'correct'),
-      groups.table.length, sum(groups.table, 'correct'));   // 复用 HW-820 z 检验
+      groups.table.length, sum(groups.table, 'correct'));   // 复用 PER-820 双比例 z 检验
     return { accuracy: { bar: acc(groups.bar), table: acc(groups.table) },
       significant: sig.significant, advice: sig.significant
         ? '采用准确率更高方案' : '无显著差异，按偏好选择' };

@@ -53,13 +53,14 @@ const Effect = (() => {
       deps.length !== old.deps?.length ||
       deps.some((v, idx) => !Object.is(v, old.deps[idx]));
     if (shouldRun) {
-      queueMicrotask(() => {
+      cleanupQueue.push(() => {
         if (old && old.cleanup) {
           const r = old.cleanup();
           if (typeof r === 'function') r(); // cleanup 自身返回函数的极端容错
         }
         slots[i].cleanup = effect() || null; // effect 返回非函数按无 cleanup 处理
       });
+      queueMicrotask(flush); // 收集到队列后统一在微任务里跑
     }
     slots[i] = { deps, cleanup: old ? old.cleanup : null };
   }

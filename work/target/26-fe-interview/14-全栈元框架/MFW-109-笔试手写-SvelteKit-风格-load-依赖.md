@@ -54,7 +54,8 @@ class Navigator {
         || (mod.deps.includes('url') && urlChanged)
         || (mod.deps.includes('params') && paramsChanged);
 
-      const cacheKey = `${mod.path}|${url.pathname}|${url.search}`;
+      // 缓存键只包含声明过的依赖输入：没声明依赖 → 键固定 → 永远复用
+      const cacheKey = `${mod.path}|${mod.deps.includes('url') ? url.pathname + url.search : ''}|${mod.deps.includes('params') ? JSON.stringify(params) : ''}`;
       if (!needsRerun && this.cache.has(cacheKey)) {
         out.set(mod.path, this.cache.get(cacheKey));
         continue;

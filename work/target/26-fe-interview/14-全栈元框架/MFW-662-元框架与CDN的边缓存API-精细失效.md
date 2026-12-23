@@ -31,7 +31,7 @@ async function invalidateProduct(id: string) {
   await fetch(`https://api.fastly.com/service/${SID}/purge`, {
     method: 'POST',
     headers: { 'Fastly-Key': FASTLY_KEY },
-    body: JSON.stringify({ 'surrogate-keys': [`product:${id}`] }),
+    body: JSON.stringify({ surrogate_keys: [`product:${id}`] }),
   });                                                    // CDN 层（边缘缓存）
   // 双层同步：漏 CDN = 边缘旧内容（RBL-581 对齐）
 }

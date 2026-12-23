@@ -26,9 +26,9 @@ const LUA = `
 function rateLimit(dims) {
   return async (req, res, next) => {
     const key = `rl:${dims.map(d => d.value(req)).join(':')}`;   // ip:user:api 组合
-    let allowed;
+    let allowed, remain = 0;
     try { [allowed, remain] = await redis.eval(LUA, 1, key, Date.now(), cap, refill, ttl); }
-    catch { allowed = localBucket.tryTake() ? 1 : 0; }   // Redis 挂：本地兜底（fail-open 有界）
+    catch { allowed = localBucket.tryTake() ? 1 : 0; remain = 0; }   // Redis 挂：本地兜底（fail-open 有界）
     res.setHeader('X-RateLimit-Remaining', remain ?? 0);
     if (!allowed) {
       res.setHeader('Retry-After', Math.ceil(1 / refill));

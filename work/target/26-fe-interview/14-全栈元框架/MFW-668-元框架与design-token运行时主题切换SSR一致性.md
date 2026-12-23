@@ -19,8 +19,9 @@ type: 面试题
 // middleware：读 cookie 主题 → 注入 data-theme 属性
 export function middleware(req) {
   const theme = req.cookies.get('theme')?.value ?? 'auto';
-  const res = NextResponse.next({ headers: { 'x-theme': theme } });
-  return res;
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set('x-theme', theme);                    // 写请求头，RSC 的 headers() 才能读到
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 // RSC：读主题渲染
 export default function RootLayout({ children }) {

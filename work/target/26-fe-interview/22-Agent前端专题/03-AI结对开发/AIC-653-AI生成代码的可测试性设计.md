@@ -30,7 +30,7 @@ export function calcDiscount(price: number, now: number, expiry: number): number
 // 组件只编排，依赖通过参数注入
 export async function loadPrice(id: string, deps: Deps) {
   const price = await deps.fetchPrice(id);
-  return { price, discounted: calcDiscount(price, deps.now(), Date.now() + 86400000) };
+  return { price, discounted: calcDiscount(price, deps.now(), deps.now() + 86400000) };
 }
 
 // 测试：注入桩，无需 mock 模块

@@ -31,5 +31,5 @@ class MiniProgramBridge {
     this.callbacks.delete(id);                                 // 清理
   }
 }
-// 批量优化：wx.setStorage 批量合并（HW-684 JSBridge 批量调用复用）
+// 批量优化：wx.setStorage 批量合并（JSBridge 批量调用合并）
 ```

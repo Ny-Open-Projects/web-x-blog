@@ -15,7 +15,7 @@ type: 面试题
 - 刷新语义：stale 后 invalidate 会 refetch **所有已加载页**（每页一次请求，用各页的 pageParams 重放）；`maxPages` 选项限制缓存页数（内存控制，超出从头部淘汰）。
 - 追问钩子：`select` 对 infinite 数据的扁平化（`pages.flatMap(p => p.items)`）要 memo——select 默认每次渲染都执行。
 
-```javascript
+```jsx
 const { data, fetchNextPage, fetchPreviousPage, hasNextPage, hasPreviousPage } = useInfiniteQuery({
   queryKey: ['messages', chatId],
   queryFn: ({ pageParam }) => api.getMessages({ chatId, cursor: pageParam }),
@@ -25,15 +25,15 @@ const { data, fetchNextPage, fetchPreviousPage, hasNextPage, hasPreviousPage } =
   getPreviousPageParam: (firstPage) => firstPage.prevCursor ?? undefined,   // 向上翻历史
   maxPages: 20,                                      // 缓存上限，头尾淘汰
   select: (data) => data.pages.flatMap((p) => p.items),   // 扁平化（记得 memo 化用 useMemo 包）
-})
+});
 
 // 渲染：双向触发
 <div onScrollTop={() => fetchPreviousPage()} onScrollBottom={() => fetchNextPage()} />
 
 // 内部追加逻辑（简化）
-function fetchNextPageInternal() {
+async function fetchNextPageInternal() {
   const nextParam = getNextPageParam(pages.at(-1), pages, pageParams.at(-1), pageParams)
-  if (nextParam === undefined) return promise.resolve()   // 没有更多：no-op
+  if (nextParam === undefined) return Promise.resolve()   // 没有更多：no-op
   const result = await queryFn({ pageParam: nextParam })
   // pages 与 pageParams 平行追加，缓存原子更新
   setData({ pages: [...pages, result], pageParams: [...pageParams, nextParam] })

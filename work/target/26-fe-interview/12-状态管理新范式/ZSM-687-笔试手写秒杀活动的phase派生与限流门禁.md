@@ -64,7 +64,7 @@ function createSeckillEngine(activity, { now = () => Date.now() } = {}) {
 }
 
 // 用例
-const fixedNow = activity_start = 1000
+const activityStart = 1000                      // 活动开始时间（毫秒）
 let t = 2000     // active 窗口内
 const engine = createSeckillEngine(
   { id: 's1', stock: 2, startAt: 1000, endAt: 3000 },

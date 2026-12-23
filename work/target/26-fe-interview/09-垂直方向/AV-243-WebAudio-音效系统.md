@@ -11,7 +11,7 @@ type: 面试题
 **答**：
 - 礼物音效：多音效并发冲突（连发礼物）→ 音效队列（同类合并）+ 音量避让（音效压低背景 BGM ducking）。
 - 实现：AudioBuffer 预加载（HW-AV-740 思想）；播放队列限并发；Ducking：礼物音效时 BGM gain 自动降 50%。
-- 移动端：AudioContext 需手势激活（HW-740 联动）。
+- 移动端：AudioContext 需手势激活（需在用户手势回调里激活）。
 
 ```javascript
 class EffectSoundManager {

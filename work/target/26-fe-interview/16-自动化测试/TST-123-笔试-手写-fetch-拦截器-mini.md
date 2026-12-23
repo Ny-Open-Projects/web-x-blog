@@ -25,9 +25,10 @@ function createMockFetch() {
 
   function mock(method, path, respond, { once = false } = {}) {
     const { regex, keys } = compile(path);
-    handlers.push({ method: method.toUpperCase(), regex, keys, once, respond });
-    return () => { // 返回取消函数
-      const i = handlers.indexOf(handlers.find((h) => h.path === path));
+    const handler = { method: method.toUpperCase(), regex, keys, once, respond };
+    handlers.push(handler);
+    return () => { // 返回取消函数：按 handler 引用精确定位
+      const i = handlers.indexOf(handler);
       if (i > -1) handlers.splice(i, 1);
     };
   }
