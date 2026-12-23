@@ -19,7 +19,8 @@ class CompletionUI {
   async trigger(char) {
     if (this.ed.composing) return;                           // IME 组合期抑制
     const word = this.ed.wordBeforeCursor();
-    if (!word || word.length < (char === '.' ? 0 : 2)) return this.hide();
+    void char;
+    if (!word || word.length < 2) return this.hide();        // 统一 2 字符起提示，点号不再豁免
     const items = (await Promise.all(this.providers.map(p => p(word)))).flat();
     const seen = new Set();
     const cands = items.filter(i => {
@@ -55,12 +56,12 @@ class CompletionUI {
   }
 }
 const KIND_WEIGHT = { field: 10, function: 8, variable: 5, snippet: 3 };
-function fuzzyMatch(pattern, text) { let i = 0;
-  for (const c of text.toLowerCase()) if (c === pattern[i]) i++;
-  return i === pattern.length; }
-function fuzzyScore(p, t) { let s = 0, run = 0;
+function fuzzyMatch(pattern, text) { const p = String(pattern).toLowerCase(); let i = 0;
+  for (const c of String(text).toLowerCase()) if (c === p[i]) i++;
+  return i === p.length; }
+function fuzzyScore(pat, t) { const p = String(pat).toLowerCase(); let s = 0, run = 0;
   let i = 0;
-  for (const c of t.toLowerCase()) {
+  for (const c of String(t).toLowerCase()) {
     if (c === p[i]) { run++; s += 2 + run; i++; }           // 连续命中加分
     else run = 0;
     if (i >= p.length) break;

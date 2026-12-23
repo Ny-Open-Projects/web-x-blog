@@ -39,18 +39,28 @@ class PdfSelect {
     const sel = getSelection();
     if (sel.isCollapsed) return null;
     const ranges = [];
-    for (const page of this.pages) {                        // 跨页拆分
-      const inPage = sel.rangeCount && page.textLayer?.contains(sel.anchorNode);
-      if (!inPage) continue;
-      ranges.push({ page: page.num, text: sel.toString(),
-        norm: this.normalizeRange(sel, page) });            // 归一化区间
+    if (!sel.rangeCount) return null;
+    const range = sel.getRangeAt(0);
+    for (const page of this.pages) {                        // 跨页拆分：按 range 与该页文本层是否相交
+      if (!page.textLayer || !range.intersectsNode(page.textLayer)) continue;
+      const norm = this.normalizeRange(sel, page);
+      if (!norm) continue;
+      ranges.push({ page: page.num, text: sel.toString(), norm });
     }
     return ranges.length ? ranges : null;
   }
-  normalizeRange(sel, page) { return { x: 0, y: 0, w: 1, h: 1 }; }   // 简化：实际按 rangeClientRects
+  normalizeRange(sel, page) {                                // 由 getClientRects 计算相对文本层的归一化区间
+    const rects = [...sel.getRangeAt(0).getClientRects()].filter((r) => r.width || r.height);
+    const base = page.textLayer?.getBoundingClientRect();
+    if (!base?.width || !base?.height || !rects.length) return null;
+    const left = Math.min(...rects.map((r) => r.left)), right = Math.max(...rects.map((r) => r.right));
+    const top = Math.min(...rects.map((r) => r.top)), bottom = Math.max(...rects.map((r) => r.bottom));
+    return { x: (left - base.left) / base.width, y: (top - base.top) / base.height,
+      w: (right - left) / base.width, h: (bottom - top) / base.height };
+  }
   highlight(ref) {                                           // 跳转高亮
     const page = this.pages.find(p => p.num === ref.page);
-    page.el.scrollIntoView({ block: 'center' });
+    page.canvasEl.scrollIntoView({ block: 'center' });
     page.textLayer.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
     // 按 norm 区间加高亮 overlay
     const overlay = document.createElement('div');

@@ -16,9 +16,10 @@ type: 笔试题
 ```javascript
 class ExcelExport {
   constructor({ rowsPerSheet = 100000 } = {}) { this.rowsPer = rowsPerSheet; }
-  async export(columns, data, { style = {}, onProgress } = {}) {
+  async export(columns, data, { style = {}, onProgress, stream } = {}) {
     const wb = new ExcelJS.Workbook();
-    const sheetCount = Math.ceil(data.length / this.rowsPer);
+    const sheetCount = Math.max(1, Math.ceil(data.length / this.rowsPer));   // 空数据也产出表头 Sheet1
+    const colStyles = columns.map(c => style[c.key] ?? {});   // 样式按列预计算，避免逐格重建
     for (let s = 0; s < sheetCount; s++) {                   // 分 Sheet
       const ws = wb.addWorksheet(s === 0 ? 'Sheet1' : `Sheet${s + 1}`);
       ws.columns = columns.map(c => ({ header: c.label, key: c.key, width: c.width ?? 15 }));
@@ -26,8 +27,8 @@ class ExcelExport {
       const slice = data.slice(s * this.rowsPer, (s + 1) * this.rowsPer);
       for (const row of slice) {
         const r = ws.addRow(pickKeys(row, columns));
-        for (const c of columns) {                           // 样式映射
-          const cellStyle = style[c.key] ?? {};
+        for (const [i, c] of columns.entries()) {            // 样式映射（按列缓存）
+          const cellStyle = colStyles[i];
           const cell = r.getCell(c.key);
           if (cellStyle.numFmt) cell.numFmt = cellStyle.numFmt;   // 数字格式
           if (cellStyle.bg) cell.fill = { type: 'pattern', pattern: 'solid',
@@ -39,7 +40,8 @@ class ExcelExport {
       }
       if (style.merge) ws.mergeCells(style.merge);           // 合并单元格
     }
-    const buf = await wb.xlsx.writeBuffer();                 // 流式写
+    if (stream) return wb.xlsx.writeStream(stream);          // 真流式（Node + streams.xlsx-workbook，避免整本驻内存）
+    const buf = await wb.xlsx.writeBuffer();                 // 浏览器内存写（ExcelJS 默认非流式）
     return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
 }

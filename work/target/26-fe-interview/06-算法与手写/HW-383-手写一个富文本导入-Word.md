@@ -19,7 +19,7 @@ function wordImport(html) {
   root.querySelectorAll('[class*="Mso"], [style*="mso"]').forEach(el => {   // mso 清理
     [...el.attributes].forEach(a => { if (a.name === 'style' || a.name.startsWith('class')) el.removeAttribute(a.name); });
   });
-  root.querySelectorAll('o\:p, xml, style, meta').forEach(el => el.remove());   // office 命名空间
+  root.querySelectorAll('o\\:p, xml, style, meta').forEach(el => el.remove());   // office 命名空间（o\:p 退化为 o:p 伪类选择器会 SyntaxError）
   const blocks = [];
   const walk = (el, listDepth = 0) => {
     for (const node of el.children) {
@@ -32,9 +32,12 @@ function wordImport(html) {
         blocks.push(toTableBlock(node));                     // 表格保留结构
       } else if (tag === 'p' || tag === 'div') {
         const text = node.textContent.trim();
-        if (text) blocks.push({ type: 'p', text, marks: inlineMarks(node) });   // 降级为段落
-        if (node.querySelector('img')) blocks.push({ type: 'image', src: 'placeholder', alt: 'word-image' });
-        walk(node, listDepth);                               // 嵌套 div 递归
+        if (text) {
+          blocks.push({ type: 'p', text: node.textContent, marks: inlineMarks(node) });  // 降级为段落
+          if (node.querySelector('img')) blocks.push({ type: 'image', src: 'placeholder', alt: 'word-image' });
+          return;                                            // 已成块：不再向下 walk，避免嵌套 div 重复入块
+        }
+        walk(node, listDepth);
       } else walk(node, listDepth);
     }
   };
@@ -49,9 +52,17 @@ function walkList(el, tag, depth, blocks) {
     if (sub) walkList(sub, sub.tagName.toLowerCase(), depth + 1, blocks);   // 嵌套列表
   }
 }
-function inlineMarks(el) {                                  // 行内样式降级
-  const marks = [];
-  el.querySelectorAll('b,strong').forEach(() => marks.push({ type: 'bold', start: 0, end: 1 }));
+function inlineMarks(el) {                                  // 行内样式降级：按真实文本偏移计算
+  const marks = []; let pos = 0;
+  const walk = (node) => {
+    if (node.nodeType === 3) {
+      const len = node.nodeValue.length;
+      if (node.parentElement?.closest('b,strong')) marks.push({ type: 'bold', start: pos, end: pos + len });
+      pos += len; return;
+    }
+    if (node.nodeType === 1) for (const c of node.childNodes) walk(c);
+  };
+  walk(el);
   return marks;
 }
 function toTableBlock(tableEl) {
