@@ -17,10 +17,11 @@ type: 面试题
 // 简化 OT transform：两个并发操作的互相变换（纯文本）
 interface Op { type: 'insert' | 'delete'; pos: number; text?: string; len?: number }
 
-function transform(a: Op, b: Op): Op {
-  // 返回 a'：b 先应用之后，a 应该变成什么样
+function transform(a: Op, b: Op, clientA = '', clientB = ''): Op {
+  // 返回 a'：b 先应用之后，a 应该变成什么样；同位置插入用 clientId 打破对称
+  const aFirst = a.pos < b.pos || (a.pos === b.pos && clientA > clientB);
   if (a.type === 'insert') {
-    if (a.pos <= b.pos) return a;                          // a 在 b 之前插入（含同位置，a 先插），位置不变
+    if (aFirst) return a;                                  // a 优先插入，位置不变
     if (b.type === 'insert') {
       return { ...a, pos: a.pos + b.text!.length };        // a 在 b 之后：右移 b 的长度
     }
@@ -30,7 +31,11 @@ function transform(a: Op, b: Op): Op {
     return { ...a, pos: a.pos - (b.len ?? 0) };
   }
   // a 是 delete：把删除区间的两端按 b 造成的坐标变化重新映射
-  const mapPos = (p: number) => (p <= b.pos ? p : b.type === 'insert' ? p + b.text!.length : p);
+  const mapPos = (p: number) => {
+    if (b.type === 'insert') return p <= b.pos ? p : p + b.text!.length;
+    const bEnd = b.pos + (b.len ?? 0);                     // b 删除时右侧坐标需左移
+    return p <= b.pos ? p : p >= bEnd ? p - (b.len ?? 0) : b.pos;
+  };
   const aStart = mapPos(a.pos), aEnd = mapPos(a.pos + a.len!);
   if (b.type === 'insert') {
     // b 插在 a 的删除区间中间时，aStart 不动、aEnd 右移，区间自然变长

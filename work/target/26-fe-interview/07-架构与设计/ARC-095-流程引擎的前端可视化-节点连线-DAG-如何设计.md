@@ -17,6 +17,14 @@ type: 面试题
 interface FlowNode { id: string; type: 'start' | 'approve' | 'cc' | 'end'; x: number; y: number; props: Record<string, unknown>; }
 interface FlowEdge { id: string; source: string; target: string; condition?: string; }
 
+const PORT_RULES: Record<string, Record<string, { allowed: boolean; reason?: string }>> = {
+  start: { approve: { allowed: true }, end: { allowed: true } },
+  approve: { approve: { allowed: true }, cc: { allowed: true }, end: { allowed: true } },
+  cc: { end: { allowed: true } }, end: {},
+};
+const portRules = (from: string, to: string) =>
+  PORT_RULES[from]?.[to] ?? { allowed: false, reason: '未声明连线规则' };
+
 class FlowModel {
   nodes: FlowNode[] = [];
   edges: FlowEdge[] = [];
@@ -29,12 +37,21 @@ class FlowModel {
     this.edges.push(e);
     return { ok: true };
   }
-  private hasPath(from: string, to: string, seen = new Set<string>()): boolean {
-    if (from === to) return true;
-    if (seen.has(from)) return false;
-    seen.add(from);
-    return this.edges.filter(e => e.source === from)
-      .some(e => this.hasPath(e.target, to, seen));
+  private node(id: string): FlowNode {
+    const n = this.nodes.find(x => x.id === id);
+    if (!n) throw new Error('node-not-found: ' + id);
+    return n;
+  }
+  private hasPath(from: string, to: string): boolean {
+    const seen = new Set<string>(), q = [from];               // 迭代 BFS：千级链不爆栈
+    while (q.length) {
+      const cur = q.shift()!;
+      if (cur === to) return true;
+      if (seen.has(cur)) continue;
+      seen.add(cur);
+      for (const e of this.edges) if (e.source === cur) q.push(e.target);
+    }
+    return false;
   }
   validate(): string[] {                       // 保存前全图校验
     const errors: string[] = [];

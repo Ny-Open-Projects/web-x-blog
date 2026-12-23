@@ -34,7 +34,8 @@ function createProxySandbox() {
   let active = false;
   const proxy = new Proxy(fakeWindow, {
     get(_, key) {
-      return key in fakeWindow ? fakeWindow[key] : (window as any)[key]; // 未覆写则透传
+      if (key in fakeWindow) return fakeWindow[key];
+      return active ? (window as any)[key] : undefined;       // 未激活期间也代理，不透传真实 window
     },
     set(_, key, value) {
       if (!active) return true;             // 未激活期间禁止写全局
@@ -45,7 +46,7 @@ function createProxySandbox() {
   return {
     proxy,
     mount() { active = true; },
-    unmount() { active = false; /* Snapshot 降级方案在此处恢复 window 快照 */ },
+    unmount() { active = false; /* Proxy 方案丢弃 fakeWindow 即可；Snapshot 降级方案在此处恢复 window 快照（两方案不同） */ },
   };
 }
 ```

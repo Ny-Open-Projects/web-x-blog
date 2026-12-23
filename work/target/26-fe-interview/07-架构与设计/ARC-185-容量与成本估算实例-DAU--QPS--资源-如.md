@@ -18,7 +18,7 @@ type: 面试题
 interface Assumptions {
   dau: number;                  // 100 万
   pageViewsPerUser: number;     // 人均 PV 8
-  activeHours: number;          // 日活跃时长分布 10h
+  activeHours: number;          // 日活跃时长（建议 3~5h；10h 偏大会低估均值 QPS）
   peakFactor: number;           // 峰值系数 4
   avgApiResponseKB: number;     // 15KB（gzip 后）
   avgImageKB: number;           // 80KB（每 PV 平均图片传输）
@@ -28,14 +28,14 @@ interface Assumptions {
 function estimate(a: Assumptions) {
   const totalPV = a.dau * a.pageViewsPerUser;                    // 800 万 PV
   const avgQPS = totalPV / (a.activeHours * 3600);               // ≈ 222 QPS 均值
-  const peakQPS = avgQPS * a.peakFactor;                         // ≈ 889 QPS 峰值（P50 假设）
-  // 大促按峰值系数 10 单算：≈ 2222 QPS（P90 场景）
+  const peakQPS = avgQPS * a.peakFactor;                         // P50 峰值
+  const p90PeakQPS = avgQPS * a.peakFactor * 2.5;                 // P90 峰值（大促按峰值系数 10 另建模）
   const cdnBandwidthMbps = (peakQPS * (a.avgApiResponseKB * (1 - a.cacheHitRate) + a.avgImageKB) * 8) / 1000 / 1000;
   // ≈ (889 × (2.25 + 80) × 8) / 1e6 ≈ 0.58 Gbps，图片占 97% → 图片优化是成本杠杆
   const originQPS = peakQPS * (1 - a.cacheHitRate);              // 回源 ≈ 133 QPS
   const instances = Math.ceil((originQPS * 1.5) / 300);          // 单实例 300 QPS，冗余 1.5 → 1 台起，双可用区 2 台
   return {
-    totalPV, avgQPS: round(avgQPS), peakQPS: round(peakQPS),
+    totalPV, avgQPS: round(avgQPS), peakQPS: round(peakQPS), p90PeakQPS: round(p90PeakQPS),
     cdnBandwidthMbps: round(cdnBandwidthMbps),
     originQPS: round(originQPS), instances,
     costLevers: [                                                // 成本敏感度排序

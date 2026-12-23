@@ -18,11 +18,12 @@ type: 面试题
 interface TestResult { suite: string; name: string; status: 'pass' | 'fail' | 'flaky'; durationMs: number }
 
 class FlakyTracker {
+  constructor(private runId: string) {}                    // runId 由 CI 注入，不再引用外部变量
   // 1. CI 结果上报：同一次 CI 内先 fail 后 retry-pass → flaky
   async report(r: TestResult, attempt: number) {
     if (r.status === 'pass' && attempt > 1) {
       r.status = 'flaky';
-      await db.insert('flaky_events', { ...r, ciRunId: runId, detectedAt: Date.now() });
+      await db.insert('flaky_events', { ...r, ciRunId: this.runId, detectedAt: Date.now() });
     }
   }
   // 2. 周期计算 flaky 率，超标入隔离区
@@ -30,7 +31,7 @@ class FlakyTracker {
     const stats = await db.query(`
       SELECT suite, name, count(*) FILTER (WHERE status = 'flaky') * 100.0 / count(*) AS rate
       FROM flaky_events WHERE detected_at > now() - interval '14 days'
-      GROUP BY 1, 2 HAVING rate > 20`);
+      GROUP BY 1, 2 HAVING count(*) >= 20 AND rate > 20`);  // 最小样本量 20，新用例不误入隔离区
     for (const s of stats) {
       await this.markQuarantined(s, { owner: await codeOwnerOf(s.suite), deadline: addDays(14) });
       notify(s.owner, `用例 ${s.name} flaky 率 ${s.rate}%，14 天内修复，否则删除`);
