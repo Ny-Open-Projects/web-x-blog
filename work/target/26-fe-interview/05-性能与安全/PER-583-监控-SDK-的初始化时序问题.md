@@ -22,10 +22,14 @@ type: 面试题
   window.onerror = function (msg, src, line, col, err) {
     window.__preLog.errors.push({ msg, src, line, col, stack: err?.stack, ts: Date.now() });
   };
+  window.addEventListener('unhandledrejection', function (e) {
+    window.__preLog.errors.push({ msg: String(e.reason), stack: e.reason?.stack, ts: Date.now() });
+  });
 })();
 // SDK 主脚本（可 async，加载后接管）
 function initSdk() {
   window.onerror = realErrorHandler;                       // 接管错误采集
+  window.addEventListener('unhandledrejection', realErrorHandler);
   window.__preLog.errors.forEach(realErrorHandler);        // 回放预埋期错误
   delete window.__preLog;
   new PerformanceObserver(l => collect(l.getEntries()))

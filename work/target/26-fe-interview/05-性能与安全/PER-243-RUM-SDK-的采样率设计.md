@@ -16,7 +16,8 @@ type: 面试题
 
 ```javascript
 // 分层采样 + 慢样本补偿
-function shouldSample({ pageWeight, metrics, rate }) {
+function hash(s) { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+function shouldSample({ pageWeight, metrics, rate, sessionId }) {
   // 慢样本强制保留：任一指标越过"差"阈值
   const slow = metrics.lcp > 4000 || metrics.inp > 500 || metrics.cls > 0.25;
   if (slow) return true;                       // 保尾部，分位数不失真
@@ -35,6 +36,6 @@ function mulberry32(seed) {                    // 确定性 PRNG：同会话同�
 
 **追问**：
 
-1. 「慢样本强制上报」会让实际采样率偏高，统计时怎么还原？ → 给样本打权重（1/命中概率），聚合时加权算分位数。
+1. 「慢样本强制上报」会让实际采样率偏高，统计时怎么还原？ → 按**实际入样概率**加权：普通样本权重 1/rate，慢样本因强制上报入样概率为 1、权重保持 1（别把慢样本也乘 1/rate，否则尾部被过度放大）；聚合时加权算分位数。
 2. `mulberry32(hash(sessionId))` 会话级确定性，同一用户换设备会怎样？ → 设备间独立会话视为不同样本属预期；不要用 uid 做种子，否则长期同人群偏差。
 3. 降采样验证「波动 < 5%」在小流量站点根本测不准怎么办？ → 小流量直接全量，别为省存储牺牲尾部，样本量不够时分位数本就不可信。

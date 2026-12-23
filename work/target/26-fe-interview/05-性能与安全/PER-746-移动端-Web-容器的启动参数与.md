@@ -24,8 +24,8 @@ const prefetchProtocol = {
 };
 // 双端共用 key 规范（约定字段字典序）
 function normKey(route, params) {
-  const sorted = Object.keys(params).sort()
-    .map(k => `${k}=${String(params[k])}`).join('&');           // 双端一致：字典序+String 化
+  const sorted = Object.keys(params).filter(k => params[k] !== undefined && params[k] !== null).sort()
+    .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(String(params[k]))}`).join('&'); // 双端一致：剔除空值+字典序+编码
   return `${route}?${sorted}`;
 }
 // H5 消费

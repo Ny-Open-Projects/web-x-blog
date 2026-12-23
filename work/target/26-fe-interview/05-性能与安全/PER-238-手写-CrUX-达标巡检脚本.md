@@ -14,10 +14,11 @@ type: 笔试题
 
 ```javascript
 const THRESH = { largest_contentful_paint: 2500, interaction_to_next_paint: 200, cumulative_layout_shift: 0.1 };
+const NI_THRESH = { largest_contentful_paint: 4000, interaction_to_next_paint: 500, cumulative_layout_shift: 0.25 }; // CWV 官方 needs-improvement 阈值
 
 async function fetchWithRetry(url, body, retries = 3) {
   for (let i = 0; i <= retries; i++) {
-    const res = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
+    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (res.status === 429) {                       // 限速退避：2^n 秒
       await new Promise(r => setTimeout(r, 2 ** i * 1000));
       continue;
@@ -41,9 +42,10 @@ async function auditCrUX(origins, apiKey) {
   return pooled(origins, 3, async (origin) => {
     const rec = await fetchWithRetry(url, { origin, formFactor: 'PHONE' });
     const metrics = {};
-    for (const [m, limit] of Object.entries(THRESH)) {
-      const p75 = Number(rec.record.metrics[m]?.percentiles.p75 ?? NaN);
-      metrics[m] = { p75, verdict: p75 <= limit ? 'good' : p75 <= limit * 2 ? 'ni' : 'poor' };
+    for (const [m, good] of Object.entries(THRESH)) {
+      const p75 = Number(rec.record.metrics[m]?.percentiles?.p75 ?? NaN);
+      const ni = NI_THRESH[m];
+      metrics[m] = { p75, verdict: p75 <= good ? 'good' : p75 <= ni ? 'ni' : 'poor' };
     }
     return { origin, ...metrics,
       verdict: Object.values(metrics).every(v => v.verdict === 'good') ? 'PASS' : 'FAIL' };

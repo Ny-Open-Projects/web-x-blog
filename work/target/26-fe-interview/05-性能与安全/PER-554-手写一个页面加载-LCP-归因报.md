@@ -23,15 +23,19 @@ async function lcpAttribution(url) {
   await page.emulateNetworkConditions({ /* fast3g */ latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8, offline: false });
   await page.goto(url, { waitUntil: 'load' });
   const r = await page.evaluate(() => new Promise(res => {
-    new PerformanceObserver(list => {
+    let last = null;
+    const po = new PerformanceObserver(list => {
       const e = list.getEntries().at(-1);
-      res({
+      if (e) last = {
         startTime: e.startTime, url: e.url, tag: e.element?.tagName,
         size: e.size, id: e.id,
         ttfb: performance.getEntriesByType('navigation')[0].responseStart,
-      });
-    }).observe({ type: 'largest-contentful-paint', buffered: true });
-    setTimeout(() => res(null), 10000);
+      };
+    });
+    po.observe({ type: 'largest-contentful-paint', buffered: true });
+    const finish = () => { po.disconnect(); res(last); }; // 最终候选定型后再出报告
+    addEventListener('pointerdown', finish, { once: true });
+    setTimeout(finish, 10000);
   }));
   await browser.close();
   if (!r) return { pass: false };

@@ -27,6 +27,7 @@ async function clsRegression(url) {
     new PerformanceObserver(l => l.getEntries().forEach(e => {
       if (!e.hadRecentInput) window.__shifts.push({   // 用户主动输入引起的偏移不背锅
         value: e.value,
+        startTime: e.startTime,                      // 会话窗口切分依赖它
         src: e.sources?.[0]?.node?.className ?? 'unknown', // 归因到元素
       });
     })).observe({ type: 'layout-shift', buffered: true });

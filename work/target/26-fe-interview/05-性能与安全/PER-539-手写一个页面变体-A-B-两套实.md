@@ -21,9 +21,15 @@ async function sampleOnce(browser, url) {
   const page = await browser.newPage();
   await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   const lcp = await page.evaluate(() => new Promise(res => {
-    new PerformanceObserver(l => res(l.getEntries().at(-1)?.startTime ?? -1))
-      .observe({ type: 'largest-contentful-paint', buffered: true });
-    setTimeout(() => res(-1), 12000);
+    let last = -1;                                   // 取最终 LCP 候选，不取首条
+    const po = new PerformanceObserver(l => {
+      const e = l.getEntries().at(-1);
+      if (e) last = e.startTime;
+    });
+    po.observe({ type: 'largest-contentful-paint', buffered: true });
+    const finish = () => { po.disconnect(); res(last); };
+    addEventListener('pointerdown', finish, { once: true });
+    setTimeout(finish, 12000);
   }));
   await page.close();
   return lcp;

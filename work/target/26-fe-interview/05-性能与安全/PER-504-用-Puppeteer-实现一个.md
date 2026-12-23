@@ -24,21 +24,26 @@ const BUDGET = { lcp: 2500, tbt: 300, cls: 0.1 };
 
 async function audit(url, { runs = 3 } = {}) {
   const chrome = await launchChrome({ chromeFlags: ['--headless'] });
-  const results = [];
-  for (let i = 0; i < runs; i++) {
+  const runOnce = async () => {
     const { lhr } = await lighthouse(url, {
       port: chrome.port,
       emulatedFormFactor: 'mobile',
       throttling: { cpuSlowdownMultiplier: 4, requestLatencyMs: 150 }, // 受控节流
     });
     const a = lhr.audits;
-    results.push({
+    return {
       lcp: a['largest-contentful-paint']?.numericValue ?? Infinity, // 缺失视为不通过
       tbt: a['total-blocking-time']?.numericValue ?? Infinity,
       cls: a['cumulative-layout-shift']?.numericValue ?? 1,
-    });
+    };
+  };
+  const results = [];
+  try {
+    await runOnce();                       // 预热：剔除首次冷启动
+    for (let i = 0; i < runs; i++) results.push(await runOnce());
+  } finally {
+    await chrome.kill();                   // 异常时也要释放浏览器进程
   }
-  await chrome.kill();
   const med = (arr) => arr.sort((x, y) => x - y)[Math.floor(arr.length / 2)];
   return {
     lcp: med(results.map(r => r.lcp)),

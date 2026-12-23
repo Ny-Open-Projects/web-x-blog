@@ -19,8 +19,9 @@ type: 面试题
 const res = performance.getEntriesByType('resource')
   .find(r => r.name.includes('/api/goods'));
 if (res) {
-  const network = Math.round(res.responseStart - res.requestStart);
   const server = res.serverTiming?.reduce((s, t) => s + t.duration, 0) ?? 0;
+  // requestStart→responseStart 是网络往返 + 服务端处理总和，扣掉 serverTiming 才是纯等待/网络
+  const network = Math.max(0, Math.round(res.responseStart - res.requestStart - server));
   report({ api: '/api/goods', network, server, total: Math.round(res.duration) });
   // server 占比 > 60% => 服务端问题；network 大且 server 小 => CDN/线路问题
 }
