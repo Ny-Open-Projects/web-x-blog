@@ -15,10 +15,17 @@ type: 笔试题
 
 ```javascript
 class KthFree {
-  constructor(capacity) { this.n = capacity; this.bit = new BIT(capacity); }
-  acquire(id) { this.bit.add(id, 1); }                      // 占用
-  release(id) { this.bit.add(id, -1); }
+  constructor(capacity) { this.n = capacity; this.bit = new BIT(capacity); this.used = new Set(); }
+  acquire(id) {
+    if (id < 1 || id > this.n || this.used.has(id)) return false;   // 越界/重复占用拒绝
+    this.used.add(id); this.bit.add(id, 1); return true;
+  }
+  release(id) {
+    if (!this.used.has(id)) return false;                           // 未占用：幂等拒绝
+    this.used.delete(id); this.bit.add(id, -1); return true;
+  }
   kthFree(k) {                                              // 第 k 个空闲名额
+    if (k < 1 || k > this.n - this.used.size) return -1;            // 超出总空闲数：返回 -1 而非越界 n+1
     let pos = 0, remaining = k;
     for (let pw = 1 << 20; pw > 0; pw >>= 1) {              // 从高位试跳
       const next = pos + pw;

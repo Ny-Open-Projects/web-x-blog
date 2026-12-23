@@ -16,40 +16,46 @@ type: 笔试题
 ```javascript
 class DoubleArrayTrie {
   constructor(words) {
-    this.base = [1]; this.check = [0];                     // base/check 数组
-    const code = new Map();                                // 字符编码
+    const code = new Map(), rev = new Map();                // 字符 ↔ 正整数编码（覆盖全部输入字符）
     for (const w of words) for (const c of w)
-      if (!code.has(c)) code.set(c, code.size + 1);
+      if (!code.has(c)) { code.set(c, code.size + 1); rev.set(code.size, c); }
     this.code = code;
-    for (const w of words) this.insert(w);
-  }
-  insert(word) {
-    let s = 0;                                             // 根状态 0
-    for (const c of word) {
-      const cc = this.code.get(c);
-      let t = Math.abs(this.base[s] ?? 1) + cc;            // 目标状态
-      if (this.check[t] === undefined) {
-        // 空槽：直接分配 base
-        while (this.check.length <= t) { this.check.push(0); this.base.push(0); }
-        this.base[s] ??= 1;
-        this.base[t] = t; this.check[t] = s;
-        s = t;
-      } else if (this.check[t] === s) {
-        s = t;                                             // 已有转移
-      } else {
-        // 冲突：重定位 base[s]（简化演示，完整实现需迁移子树）
-        this.base[s] = (this.base[s] ?? 1) + 1;
-        s = Math.abs(this.base[s]) + cc;
-        while (this.check.length <= s) { this.check.push(0); this.base.push(0); }
-        this.base[s] = s; this.check[s] = s;
+    // 先建中间 trie，再 BFS 把每层节点压进 base/check：为每个父节点挑全部子转移都空闲的基址 b，
+    // 冲突时递增 b 重定位整组子转移（无需迁移已分配子树，check[t] 恒为父状态）
+    const trie = { children: new Map(), term: false };
+    for (const w of words) {
+      let u = trie;
+      for (const c of w) {
+        if (!u.children.has(c)) u.children.set(c, { children: new Map(), term: false });
+        u = u.children.get(c);
+      }
+      u.term = true;
+    }
+    this.base = [1]; this.check = [-1];                     // 状态 0 为根；check=-1 表示空槽，根槽也填 -1
+    const queue = [[trie, 0]];
+    while (queue.length) {
+      const [u, s] = queue.shift();
+      const childCodes = [...u.children.keys()].map(c => code.get(c)).sort((a, b) => a - b);
+      let b = 1;
+      while (childCodes.some(cc => {
+        const t = b + cc;
+        return this.check[t] !== undefined && this.check[t] !== -1;  // 槽已被其他父状态占用（含根状态 0）→ 冲突
+      })) b++;
+      this.base[s] = u.term ? -b : b;                      // 负 base 标记词尾，绝对值为子转移基址
+      for (const cc of childCodes) {
+        const t = b + cc;
+        while (this.check.length <= t) { this.check.push(-1); this.base.push(0); }
+        this.check[t] = s;                                 // 转移 t 归属父状态 s
+        queue.push([u.children.get(rev.get(cc)), t]);
       }
     }
-    this.base[s] = -Math.abs(this.base[s] ?? 1);           // 负 base 标记词尾
   }
   search(word) {
     let s = 0;
     for (const c of word) {
-      const t = Math.abs(this.base[s] ?? 0) + this.code.get(c);
+      const cc = this.code.get(c);
+      if (cc === undefined) return false;
+      const t = Math.abs(this.base[s] || 0) + cc;
       if (this.check[t] !== s) return false;               // 转移无效
       s = t;
     }

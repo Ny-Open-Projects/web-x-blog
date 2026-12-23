@@ -23,7 +23,8 @@ class Trie {
       node = node.children[c] ??= { children: {}, pass: 0, end: 0, word: null };
       node.pass += weight;                                 // 沿途热度
     }
-    node.end += weight; node.word = word;                  // 词尾计数
+    node.end += weight;
+    if (!node.word) node.word = word;                        // 同词重复插入不覆盖原词
   }
   suggest(prefix, k = 10) {                                // 联想 Top K
     let node = this.root;
@@ -32,12 +33,14 @@ class Trie {
       if (!node) return [];
     }
     const out = [];
+    const LIMIT = Math.max(50, k * 5);                     // 剪枝阈值与 k 联动（留足候选再排序）
     const dfs = (u) => {                                   // 收集子树词尾
+      if (out.length >= LIMIT) return;
       if (u.word && u.end) out.push({ word: u.word, heat: u.end });
-      for (const c of Object.values(u.children)) { dfs(c); if (out.length > 50) return; }
+      for (const c of Object.values(u.children)) { dfs(c); if (out.length >= LIMIT) return; }
     };
     dfs(node);
-    return out.sort((a, b) => b.heat - a.heat).slice(0, k);
+    return out.sort((a, b) => b.heat - a.heat || a.word.localeCompare(b.word)).slice(0, k);  // 热度并列按字典序稳定
   }
 }
 ```

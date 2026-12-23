@@ -9,13 +9,13 @@ type: 笔试题
 ## ALG-508：手写区间加权调度（DP+贪心排序）：广告排期收益
 
 **答**：
-- 题目：广告候选 [{start, end, profit}]，互不重叠地选，收益最大。加权版区间调度——贪心失效（收益不等），DP：按 end 排序 + p[i] = 最近不冲突的 j（二分）。
+- 题目：广告候选 [{start, end, profit}]，互不重叠地选，收益最大，这一点展开说。加权版区间调度，贪心失效（收益不等），DP：按 end 排序 + p[i] = 最近不冲突的 j（二分）。
 - 思路：dp[i] = max(dp[i-1], dp[p(i)] + profit[i])；p(i) = end <= start(i) 的最大 j（排序后二分）。
 - 评分点：加权使贪心失效（反例）；p(i) 二分；DP 转移。
 
 ```javascript
 function weightedIntervalScheduling(ads) {
-  const sorted = [...ads].sort((a, b) => a.end - b.end);
+  const sorted = [...ads].sort((a, b) => a.end - b.end || b.profit - a.profit || a.start - b.start);  // end 相同按收益降序，稳定
   const ends = sorted.map(a => a.end);
   const dp = [0];                                          // dp[i]：前 i 个的最大收益
   const p = [0];                                           // p[i]：不冲突前驱
@@ -29,6 +29,6 @@ function weightedIntervalScheduling(ads) {
   }
   return dp[sorted.length];
 }
-// 贪心失效反例：[[0,10,100],[1,3,50],[4,6,50]] 按结束贪心选 [0,10] 得 100 < DP 100+... 
-// 实际 DP 取 [1,3]+[4,6]=100 并列——构造 profit 更大即可反例
+// 贪心失效反例：[[0,5,50],[0,3,30],[3,5,30],[5,10,60]]
+// 按最早结束贪心选 [0,5](50) + [5,10](60) = 110；DP 最优 [0,3](30)+[3,5](30)+[5,10](60) = 120
 ```

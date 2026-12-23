@@ -14,7 +14,8 @@ type: 笔试题
 - 评分点：tight 语义；记忆化只存 tight=false；区间 [L,R] 答案 = f(R) - f(L-1)。
 
 ```javascript
-function countWithSeven(N) {                               // [1, N] 含 7 的个数
+function countWithSeven(N) {                               // [1, N] 含 7 的个数（0 不含 7，计与不计结果相同）
+  if (N < 1) return 0;
   const digits = String(N).split('').map(Number);
   const memo = new Map();
   // pos: 当前填第几位；hasSeven: 已含 7；tight: 前缀贴上界
@@ -29,7 +30,7 @@ function countWithSeven(N) {                               // [1, N] 含 7 的�
     if (!tight) memo.set(pos * 2 + hasSeven, total);
     return total;
   }
-  return dfs(0, false, true);
+  return dfs(0, false, true);                              // 终止态仅 hasSeven 计 1，0 自然贡献 0
 }
 // 区间 [L, R]：countWithSeven(R) - countWithSeven(L - 1)
 // 复杂度：O(位数 × 状态数 × 10) ≈ O(10 × 2 × 10)

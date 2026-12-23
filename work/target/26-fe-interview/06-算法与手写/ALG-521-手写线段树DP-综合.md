@@ -14,7 +14,7 @@ type: 笔试题
 - 评分点：DP 状态设计（预算 × 位置）；区间和查询加速；复杂度 O(P × n² / 优化)。
 
 ```javascript
-function optimalInvestment(daily, budget) {
+function optimalInvestment(daily, budget, { segCoef = (len) => len } = {}) {   // 预算按投入天数计，段系数默认=段长
   const n = daily.length;
   const tree = buildSumTree(daily);                        // 线段树：区间和 O(log)
   const dp = Array.from({ length: budget + 1 }, () => new Array(n + 1).fill(0));
@@ -25,7 +25,7 @@ function optimalInvestment(daily, budget) {
         const segSum = tree.query(j - 1, i - 1);           // 段收益（区间和）
         const cost = i - j + 1;                            // 段长 = 预算消耗
         if (cost <= b)
-          dp[b][i] = Math.max(dp[b][i], dp[b - cost][j - 1] + segSum * (i - j + 1));
+          dp[b][i] = Math.max(dp[b][i], dp[b - cost][j - 1] + segSum * segCoef(cost));
       }
     }
   return dp[budget][n];

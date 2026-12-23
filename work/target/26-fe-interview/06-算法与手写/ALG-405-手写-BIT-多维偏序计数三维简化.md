@@ -14,10 +14,12 @@ type: 笔试题
 - 评分点：CDQ 分治框架；降维过程（3 维 → 2 维 → BIT）；复杂度 O(n log² n)。
 
 ```javascript
-function partialOrder3D(points) {                          // 统计每点被多少点支配
-  const sorted = [...points].sort((p, q) => p.a - q.a);     // 维度 1：排序
-  const bit = new BIT(1e5);
-  const ans = new Array(points.length);
+function partialOrder3D(points) {                          // 统计每点被多少其他点支配（a<=x,b<=y,c<=z，不含自身）
+  const sorted = points.map((p, i) => ({ ...p, idx: i }))
+    .sort((p, q) => p.a - q.a || p.b - q.b || p.c - q.c);    // 维度 1：排序，保留原下标 idx
+  const maxC = Math.max(0, ...points.map((p) => p.c));
+  const bit = new BIT(maxC + 1);                              // c 值域自适应，不硬编码 1e5
+  const ans = new Array(points.length).fill(0);
   function cdq(lo, hi) {                                    // 维度 2/3：分治
     if (lo >= hi) return;
     const mid = (lo + hi) >> 1;
@@ -31,7 +33,6 @@ function partialOrder3D(points) {                          // 统计每点被多
     }
     for (let j = 0; j < i; j++) bit.add(left[j].c, -1);     // 清 BIT
   }
-  sorted.forEach((p, i) => p.idx = i);
   cdq(0, sorted.length - 1);
   return ans;
 }

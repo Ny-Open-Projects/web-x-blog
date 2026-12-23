@@ -16,6 +16,8 @@ type: 笔试题
 ```javascript
 class SnowflakeID {
   constructor(machineId) {                                  // machineId 0~1023
+    if (!Number.isInteger(machineId) || machineId < 0 || machineId > 1023)
+      throw new RangeError('machineId must be integer in 0..1023');
     this.machine = BigInt(machineId) << 12n;
     this.sequence = 0n;
     this.lastTs = 0n;
@@ -26,10 +28,11 @@ class SnowflakeID {
     if (ts < this.lastTs) {                                 // 时钟回拨
       const drift = this.lastTs - ts;
       if (drift <= 5n) {
-        // 小回拨：自旋等待追平
-        while (BigInt(Date.now()) < this.lastTs) { /* spin */ }
-        ts = this.lastTs;
-      } else throw new Error(`clock-back-${drift}ms`);      // 大回拨：报错切备
+        ts = this.lastTs;                                   // 小回拨：借用上次时间戳（逻辑时钟），不 CPU 忙等
+      } else {
+        throw Object.assign(new Error(`clock-back-${drift}ms`),   // 大回拨：可重试错误，调用方应告警/切备用机器
+          { retryable: true, driftMs: Number(drift) });
+      }
     }
     if (ts === this.lastTs) {
       this.sequence = (this.sequence + 1n) & 4095n;        // 12 位序列

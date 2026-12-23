@@ -25,13 +25,19 @@ class LRUTTLCache {
     this.map.delete(k); this.map.set(k, v);                // 挪尾（最近使用）
     return v.value;
   }
+  #purgeExpired(now = Date.now()) {                       // 先清过期项，避免先淘汰未过期的最旧访问项
+    for (const [k, v] of this.map) if (now > v.expire) this.map.delete(k);
+  }
   set(k, value) {
+    const now = Date.now();
+    this.#purgeExpired(now);
     if (this.map.has(k)) this.map.delete(k);
-    this.map.set(k, { value, expire: Date.now() + this.ttl });
-    while (this.map.size > this.cap) {                     // 超容淘汰首项（最旧）
+    this.map.set(k, { value, expire: now + this.ttl });
+    while (this.map.size > this.cap) {                     // 超容淘汰首项（最旧访问）
       this.map.delete(this.map.keys().next().value);
     }
   }
+  get size() { this.#purgeExpired(); return this.map.size; }
 }
 // 策略对照：LRU（访问局部性强）/ LFU（稳定热点）/ TTL（时效数据）
 // 生产缓存常用复合：LRU + TTL + 容量（ALG-319 多级缓存引擎）

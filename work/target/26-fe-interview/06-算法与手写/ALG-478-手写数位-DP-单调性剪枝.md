@@ -15,12 +15,13 @@ type: 笔试题
 
 ```javascript
 function countInRange(L, R) {                              // [L, R] 区间内计数（双 tight）
-  const lo = String(L).split('').map(Number);
+  if (L > R) return 0;
   const hi = String(R).split('').map(Number);
+  const lo = String(L).padStart(hi.length, '0').split('').map(Number);  // 短 L 补前导零，避免 lo[pos] undefined
   const memo = new Map();
   function dfs(pos, mod, hiTight, loTight) {                // 双 tight
     if (pos === hi.length) return mod === 0 ? 1 : 0;
-    const key = pos * 26 + mod * 2 + (hiTight ? 1 : 0) + (loTight ? 1 : 0) * 13;
+    const key = ((pos * 14 + mod) * 2 + (hiTight ? 1 : 0)) * 2 + (loTight ? 1 : 0);  // mod∈[0,6]，无碰撞编码
     if (!hiTight && !loTight && memo.has(key)) return memo.get(key);   // 双不贴才缓存
     const minD = loTight ? lo[pos] : 0;                    // 下界约束
     const maxD = hiTight ? hi[pos] : 9;                    // 上界约束

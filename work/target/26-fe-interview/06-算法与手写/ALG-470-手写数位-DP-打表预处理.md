@@ -15,8 +15,9 @@ type: 笔试题
 
 ```javascript
 class PrecomputedCounter {
-  constructor({ tableLimit = 1e6, rule = (x) => !String(x).includes('4') } = {}) {
-    this.limit = tableLimit; this.rule = rule;
+  constructor({ tableLimit = 1e6,
+    rule = (x) => !String(x).includes('4'), digitOk = (d) => d !== 4 } = {}) {
+    this.limit = tableLimit; this.rule = rule; this.digitOk = digitOk;  // rule 需可按位判定，digitOk 与之保持一致
     this.table = new Float64Array(tableLimit + 1);          // 前缀计数表
     let c = 0;
     for (let i = 1; i <= tableLimit; i++) {
@@ -25,13 +26,14 @@ class PrecomputedCounter {
     }
   }
   count(N) {                                                // [1, N]
-    const n = typeof N === 'string' ? BigInt(N) : BigInt(N);
+    const n = BigInt(N);
+    if (n <= 0n) return 0;
     if (n <= BigInt(this.limit)) return this.table[Number(n)];   // 表内 O(1)
-    const dpPart = countWithDP(N, this.limit);              // 大于表的部分走数位 DP
+    const dpPart = countWithDP(N, this.limit, this.digitOk, this.table[this.limit]);  // 表外部分：DP 总数减去表内已计合法数
     return this.table[this.limit] + dpPart;
   }
 }
-function countWithDP(N, base) {                             // (base, N] 的计数
+function countWithDP(N, base, digitOk = (d) => d !== 4, baseCount = 0) {   // (base, N] 的计数，baseCount 为 <=base 的合法数个数
   const digits = String(N).split('').map(Number);
   const memo = new Map();
   function dfs(pos, tight, started) {
@@ -41,13 +43,13 @@ function countWithDP(N, base) {                             // (base, N] 的计�
     const maxD = tight ? digits[pos] : 9;
     let total = 0;
     for (let d = 0; d <= maxD; d++) {
-      if (d === 4) continue;
+      if (!digitOk(d)) continue;
       total += dfs(pos + 1, tight && d === maxD, started || d > 0);
     }
     if (!tight) memo.set(key, total);
     return total;
   }
   const total = dfs(0, true, false);
-  return total - base;                                      // 减去表内已计
+  return total - baseCount;                                 // 减去表内已计（合法计数而非 base 原值，避免非法数被重复扣）
 }
 ```

@@ -29,7 +29,7 @@ const cookieUtil = {
 
 // ===== 标准完整版（含边界处理）=====
 const cookieUtilPro = {
-  set(name, value, { maxAge, expires, path = '/', domain, secure = false, sameSite = 'Lax' } = {}) {
+  set(name, value, { maxAge, expires, path = '/', domain, secure = false, sameSite = 'lax' } = {}) {
     if (typeof name !== 'string' || name === '') throw new TypeError('cookie name required');
     let str = `${encodeURIComponent(name)}=${encodeURIComponent(value)}`;
     if (maxAge !== undefined) str += `; max-age=${Math.floor(maxAge)}`;
@@ -37,7 +37,7 @@ const cookieUtilPro = {
     if (path) str += `; path=${path}`;
     if (domain) str += `; domain=${domain}`;
     if (secure) str += '; secure';
-    str += `; SameSite=${sameSite}`; // 防 CSRF 的基本配置
+    str += `; SameSite=${String(sameSite).toLowerCase()}`; // 规范为小写 lax/strict/none（浏览器容错首字母大写）
     document.cookie = str;
   },
   get(name) {
