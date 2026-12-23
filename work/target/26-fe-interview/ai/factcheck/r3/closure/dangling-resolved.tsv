@@ -1,0 +1,836 @@
+target	status	archive_path	refs
+RBL-655	archived	_archive-20261123/13-Rust系构建工具/RBL-655-构建正确性测试的三层金字塔.md	19
+RBL-520	archived	_archive-20261123/13-Rust系构建工具/RBL-520-笔试手写Tree-Shaking标记传播.md	18
+RBL-582	archived	_archive-20261123/13-Rust系构建工具/RBL-582-笔试手写缓存键计算器.md	18
+RBL-518	archived	_archive-20261123/13-Rust系构建工具/RBL-518-笔试手写持久任务图运行器.md	16
+ARC-382	archived	_archive-20261123/07-架构与设计/ARC-382-数据架构深水区-大数据量表格导出架构.md	15
+RBL-532	archived	_archive-20261123/13-Rust系构建工具/RBL-532-压缩器的AST级优化策略.md	15
+RBL-538	archived	_archive-20261123/13-Rust系构建工具/RBL-538-笔试手写资源模块处理器.md	14
+ARC-446	archived	_archive-20261123/07-架构与设计/ARC-446-架构深水区-大促容量-从压测到自动扩容的前端配合.md	13
+RBL-526	archived	_archive-20261123/13-Rust系构建工具/RBL-526-模块图构建的解析管线.md	13
+RBL-506	archived	_archive-20261123/13-Rust系构建工具/RBL-506-笔试手写VLQ编解码器.md	11
+RBL-519	archived	_archive-20261123/13-Rust系构建工具/RBL-519-Rolldown-的Rollup兼容语义清单.md	11
+RBL-536	archived	_archive-20261123/13-Rust系构建工具/RBL-536-笔试手写CSS-Modules局部作用域转换.md	11
+RBL-946	archived	_archive-20261123/13-Rust系构建工具/RBL-946-综合深水构建器与全栈类型安全的边界.md	11
+RBL-787	archived	_archive-20261123/13-Rust系构建工具/RBL-787-构建器对workerd边缘运行时目标的产物适配.md	10
+RBL-956	archived	_archive-20261123/13-Rust系构建工具/RBL-956-综合深水构建器的失败模式总结-静默错误清单.md	10
+RBL-509	archived	_archive-20261123/13-Rust系构建工具/RBL-509-笔试手写跨桥批量回传器.md	9
+RBL-510	archived	_archive-20261123/13-Rust系构建工具/RBL-510-Rspack内存策略-arena与生命周期.md	9
+SOFT-811	archived	_archive-20261123/11-软技能与求职/SOFT-811-面试题-冲突预防的机制设计.md	9
+ARC-481	archived	_archive-20261123/07-架构与设计/ARC-481-架构深水区-前端的时区与时间处理架构.md	8
+RBL-512	archived	_archive-20261123/13-Rust系构建工具/RBL-512-Rust工具链全景-SWC-Oxc-Rolldown-Maturin.md	8
+RBL-528	archived	_archive-20261123/13-Rust系构建工具/RBL-528-scope-hoisting的扁平化算法.md	8
+RBL-535	archived	_archive-20261123/13-Rust系构建工具/RBL-535-CSS的打包管线.md	8
+RBL-543	archived	_archive-20261123/13-Rust系构建工具/RBL-543-构建产物确定性-同输入同输出.md	8
+RBL-549	archived	_archive-20261123/13-Rust系构建工具/RBL-549-远程缓存的信任与安全模型.md	8
+RBL-581	archived	_archive-20261123/13-Rust系构建工具/RBL-581-构建器CI里的冷缓存与热缓存路径.md	8
+RBL-599	archived	_archive-20261123/13-Rust系构建工具/RBL-599-笔试手写级联哈希计算器.md	8
+RBL-601	archived	_archive-20261123/13-Rust系构建工具/RBL-601-笔试手写HMR失效传播判定.md	8
+RBL-547	archived	_archive-20261123/13-Rust系构建工具/RBL-547-watcher的事件合并与忽略规则.md	7
+RBL-561	archived	_archive-20261123/13-Rust系构建工具/RBL-561-bumpalo-arena分配器在AST上的应用.md	7
+RBL-656	archived	_archive-20261123/13-Rust系构建工具/RBL-656-笔试手写chunk引用闭合校验器.md	7
+RBL-779	archived	_archive-20261123/13-Rust系构建工具/RBL-779-构建器与Server Components产物的边界审查.md	7
+RBL-795	archived	_archive-20261123/13-Rust系构建工具/RBL-795-构建器产物与监控SDK的版本绑定上报.md	7
+RBL-874	archived	_archive-20261123/13-Rust系构建工具/RBL-874-构建器对构建产物与SSE流式接口的运行时支撑.md	7
+RBL-942	archived	_archive-20261123/13-Rust系构建工具/RBL-942-综合深水构建器与AI代码生成的产物校验.md	7
+SOFT-558	archived	_archive-20261123/11-软技能与求职/SOFT-558-面试题-推动流程变更遭遇多一事不如少一事.md	7
+XP-096	archived	_archive-20261123/09-垂直方向/XP-096-Native-与-H5-之间的数据同步怎么做登录.md	7
+PER-347	archived	_archive-20261123/05-性能与安全/PER-347-渲染性能-动画性能-合成器线程.md	6
+RBL-530	archived	_archive-20261123/13-Rust系构建工具/RBL-530-运行时注入与chunk加载器.md	6
+RBL-558	archived	_archive-20261123/13-Rust系构建工具/RBL-558-swc解析器的词法与语法两阶段.md	6
+RBL-640	archived	_archive-20261123/13-Rust系构建工具/RBL-640-笔试手写可取消构建管线.md	6
+RBL-666	archived	_archive-20261123/13-Rust系构建工具/RBL-666-笔试手写配置翻译器与置信度报告.md	6
+RBL-710	archived	_archive-20261123/13-Rust系构建工具/RBL-710-笔试手写Worker重复依赖审计器.md	6
+RBL-777	archived	_archive-20261123/13-Rust系构建工具/RBL-777-构建器对暗色主题产物的变量分层.md	6
+RBL-780	archived	_archive-20261123/13-Rust系构建工具/RBL-780-笔试手写RSC边界泄漏检测器.md	6
+SOFT-073	archived	_archive-20261123/11-软技能与求职/SOFT-073-面试复盘怎么做给一个每场必做的模板.md	6
+SOFT-822	archived	_archive-20261123/11-软技能与求职/SOFT-822-面试题-协作中的反馈文化（横向）.md	6
+SOFT-823	archived	_archive-20261123/11-软技能与求职/SOFT-823-面试题-协作中的依赖管理.md	6
+XP-137	archived	_archive-20261123/09-垂直方向/XP-137-设计一个跨端灰度发布体系.md	6
+ARC-356	archived	_archive-20261123/07-架构与设计/ARC-356-可观测性深水区-四大学皇冠到一线.md	5
+ARC-390	archived	_archive-20261123/07-架构与设计/ARC-390-数据架构深水区-前端灰度数据与指标联动.md	5
+ARC-449	archived	_archive-20261123/07-架构与设计/ARC-449-架构深水区-功能灰度下的双版本状态兼容.md	5
+OPS-229	archived	_archive-20261123/04-工程化与构建/OPS-229-发布工程的准入检查清单（发布门禁）怎么设计.md	5
+RBL-503	archived	_archive-20261123/13-Rust系构建工具/RBL-503-笔试手写任务调度器work-stealing.md	5
+RBL-511	archived	_archive-20261123/13-Rust系构建工具/RBL-511-笔试手写AST缓存LRU淘汰.md	5
+RBL-514	archived	_archive-20261123/13-Rust系构建工具/RBL-514-笔试手写反向依赖索引与失效传播.md	5
+RBL-540	archived	_archive-20261123/13-Rust系构建工具/RBL-540-笔试手写dev-server按需编译服务.md	5
+RBL-602	archived	_archive-20261123/13-Rust系构建工具/RBL-602-Resolve的四层别名与条件导出.md	5
+RBL-620	archived	_archive-20261123/13-Rust系构建工具/RBL-620-构建器与DevTools的源码级调试链路.md	5
+SOFT-815	archived	_archive-20261123/11-软技能与求职/SOFT-815-面试题-协作摩擦的日常预防习惯.md	5
+ARC-363	archived	_archive-20261123/07-架构与设计/ARC-363-前端基建深水区-构建产物完整性校验.md	4
+ARC-364	archived	_archive-20261123/07-架构与设计/ARC-364-前端基建深水区-Node-版本治理.md	4
+ARC-396	archived	_archive-20261123/07-架构与设计/ARC-396-架构演进深水区-架构适应度函数实例.md	4
+ARC-422	archived	_archive-20261123/07-架构与设计/ARC-422-架构深水区-前端产物的版本指纹与追溯.md	4
+ARC-455	archived	_archive-20261123/07-架构与设计/ARC-455-架构深水区-前端地图类应用的架构设计.md	4
+ARC-475	archived	_archive-20261123/07-架构与设计/ARC-475-架构深水区-前端的灰度自验证与自动止损闭环.md	4
+ARC-608	archived	_archive-20261123/07-架构与设计/ARC-608-架构深水区-前端的内容审核状态流.md	4
+DP-097	archived	_archive-20261123/07-架构与设计/DP-097-监控系统-SDK-用了哪些模式-高频.md	4
+ENG-284	archived	_archive-20261123/04-工程化与构建/ENG-284-工程化的度量反模式（好指标变坏行为）怎么防.md	4
+PER-298	archived	_archive-20261123/05-性能与安全/PER-298-性能归因-主线程热点函数排行.md	4
+PER-316	archived	_archive-20261123/05-性能与安全/PER-316-供应链-CDN与第三方脚本白名单审计.md	4
+PER-323	archived	_archive-20261123/05-性能与安全/PER-323-Storage-配额-Safari-与-Chrome-差异.md	4
+PER-339	archived	_archive-20261123/05-性能与安全/PER-339-性能平台-性能预算的落地机制.md	4
+PER-386	archived	_archive-20261123/05-性能与安全/PER-386-深水区-Worker-通信的序列化成本.md	4
+PER-403	archived	_archive-20261123/05-性能与安全/PER-403-深水区-渲染性能-样式失效面分析.md	4
+PER-431	archived	_archive-20261123/05-性能与安全/PER-431-深水区-平台进阶-弱网模拟的标准化.md	4
+RBL-548	archived	_archive-20261123/13-Rust系构建工具/RBL-548-笔试手写watcher事件合并器.md	4
+RBL-557	archived	_archive-20261123/13-Rust系构建工具/RBL-557-插件的安全与超时治理.md	4
+RBL-692	archived	_archive-20261123/13-Rust系构建工具/RBL-692-构建器的Node与Rust双栈调试支持.md	4
+RBL-707	archived	_archive-20261123/13-Rust系构建工具/RBL-707-构建器产物与ServiceWorker的版本协同.md	4
+RBL-762	archived	_archive-20261123/13-Rust系构建工具/RBL-762-构建器对WebCrypto与随机数的产物审计.md	4
+RBL-766	archived	_archive-20261123/13-Rust系构建工具/RBL-766-构建器与微前端场景的样式隔离构建.md	4
+RBL-934	archived	_archive-20261123/13-Rust系构建工具/RBL-934-综合深水构建器产物与WebVitals的Budget分配.md	4
+RBL-943	archived	_archive-20261123/13-Rust系构建工具/RBL-943-笔试手写幻觉依赖防线.md	4
+SCN-224	archived	_archive-20261123/03-场景实战/SCN-224-协作文档的冲突提示与解决.md	4
+SCN-319	archived	_archive-20261123/03-场景实战/SCN-319-企业内部系统的操作日志时间线回放.md	4
+SCN-861	archived	_archive-20261123/03-场景实战/SCN-861-秒杀降级开关矩阵怎么设计与演练.md	4
+SOFT-818	archived	_archive-20261123/11-软技能与求职/SOFT-818-面试题-协作冲突中的“说真话”文化.md	4
+SOFT-846	archived	_archive-20261123/11-软技能与求职/SOFT-846-面试题-协作中的“知识断层”防范.md	4
+XP-072	archived	_archive-20261123/09-垂直方向/XP-072-跨端-UI-还原度保障与兼容性测试策略.md	4
+XP-087	archived	_archive-20261123/09-垂直方向/XP-087-Flutter-路由与导航怎么设计goroute.md	4
+XP-111	archived	_archive-20261123/09-垂直方向/XP-111-跨端日志格式怎么统一.md	4
+ZSM-772	archived	_archive-20261123/12-状态管理新范式/ZSM-772-状态层与浏览器Back-Forward缓存的交互.md	4
+ARC-162	archived	_archive-20261123/07-架构与设计/ARC-162-接口契约协作-OpenAPI-优先---契约变更.md	3
+ARC-277	archived	_archive-20261123/07-架构与设计/ARC-277-AB-实验平台的分桶与正交分层如何设计.md	3
+ARC-383	archived	_archive-20261123/07-架构与设计/ARC-383-数据架构深水区-前端搜索架构.md	3
+ARC-418	archived	_archive-20261123/07-架构与设计/ARC-418-架构深水区-前端钱包支付链路架构.md	3
+ARC-426	archived	_archive-20261123/07-架构与设计/ARC-426-架构深水区-前端的混沌工程.md	3
+ARC-435	archived	_archive-20261123/07-架构与设计/ARC-435-架构深水区-前端安全性架构的纵深防御.md	3
+ARC-438	archived	_archive-20261123/07-架构与设计/ARC-438-架构深水区-前端的多窗口渲染架构.md	3
+ARC-442	archived	_archive-20261123/07-架构与设计/ARC-442-性能架构深水区-长列表渲染的架构分层.md	3
+ARC-443	archived	_archive-20261123/07-架构与设计/ARC-443-性能架构深水区-交互密集型应用的帧调度架构.md	3
+ARC-477	archived	_archive-20261123/07-架构与设计/ARC-477-架构深水区-前端团队的oncall与值班.md	3
+ARC-502	archived	_archive-20261123/07-架构与设计/ARC-502-架构深水区-前端的消息列表已读同步.md	3
+ARC-520	archived	_archive-20261123/07-架构与设计/ARC-520-架构深水区-前端的抽奖活动公平性.md	3
+ARC-526	archived	_archive-20261123/07-架构与设计/ARC-526-架构深水区-前端的客服会话架构.md	3
+ARC-533	archived	_archive-20261123/07-架构与设计/ARC-533-架构深水区-前端的多端日志打通排障.md	3
+ARC-569	archived	_archive-20261123/07-架构与设计/ARC-569-架构深水区-前端的多币种价格体系.md	3
+ARC-575	archived	_archive-20261123/07-架构与设计/ARC-575-架构深水区-前端的批量导入导出统一协议.md	3
+ARC-614	archived	_archive-20261123/07-架构与设计/ARC-614-架构深水区-前端的数据看板口径治理.md	3
+AV-061	archived	_archive-20261123/09-垂直方向/AV-061-信令服务的可靠传输怎么设计-重连-去重-序号.md	3
+DP-067	archived	_archive-20261123/07-架构与设计/DP-067-备忘录模式撤销快照如何实现.md	3
+DP-146	archived	_archive-20261123/07-架构与设计/DP-146-通用-SDK-的模式组合怎么设计各模式承担什么.md	3
+DP-164	archived	_archive-20261123/07-架构与设计/DP-164-发布订阅的幽灵监听是什么给出一个真实内存泄漏案例.md	3
+DP-166	archived	_archive-20261123/07-架构与设计/DP-166-copypaste-改造为模式的时机如何判断三次.md	3
+MFW-318	archived	_archive-20261123/14-全栈元框架/MFW-318-SSR-页面-防爬与数据出口管控.md	3
+OPS-220	archived	_archive-20261123/04-工程化与构建/OPS-220-发布工程的合规留痕（谁发布了什么）怎么做的.md	3
+OPS-234	archived	_archive-20261123/04-工程化与构建/OPS-234-发布工程的回滚决策树（什么情况回滚什么情况修复）怎么设计.md	3
+PER-202	archived	_archive-20261123/05-性能与安全/PER-202-Trusted-Types-如何渐进落地与-CS.md	3
+PER-326	archived	_archive-20261123/05-性能与安全/PER-326-弱网-Save-Data-与图片降级.md	3
+PER-331	archived	_archive-20261123/05-性能与安全/PER-331-离线策略-数据新鲜度标注.md	3
+PER-388	archived	_archive-20261123/05-性能与安全/PER-388-深水区-多版本共存的缓存一致性.md	3
+PER-411	archived	_archive-20261123/05-性能与安全/PER-411-深水区-安全进阶-点击流数据的脱敏.md	3
+PER-436	archived	_archive-20261123/05-性能与安全/PER-436-深水区-渲染进阶-字体渲染整形成本.md	3
+RBL-553	archived	_archive-20261123/13-Rust系构建工具/RBL-553-WASM插件的边界与性能.md	3
+RBL-607	archived	_archive-20261123/13-Rust系构建工具/RBL-607-笔试手写manualChunks冲突校验器.md	3
+RBL-627	archived	_archive-20261123/13-Rust系构建工具/RBL-627-笔试手写glob静态展开器.md	3
+RBL-631	archived	_archive-20261123/13-Rust系构建工具/RBL-631-笔试手写原子CSS提取与变体展开.md	3
+RBL-634	archived	_archive-20261123/13-Rust系构建工具/RBL-634-笔试手写持久缓存条目管理器.md	3
+RBL-641	archived	_archive-20261123/13-Rust系构建工具/RBL-641-插件钩子的时序契约与幂等性.md	3
+RBL-650	archived	_archive-20261123/13-Rust系构建工具/RBL-650-构建器生态的benchmarks信任问题.md	3
+RBL-671	archived	_archive-20261123/13-Rust系构建工具/RBL-671-构建器社区的RFC流程与演进决策.md	3
+RBL-672	archived	_archive-20261123/13-Rust系构建工具/RBL-672-笔试手写ADR合规校验器.md	3
+RBL-682	archived	_archive-20261123/13-Rust系构建工具/RBL-682-笔试手写external依赖覆盖校验器.md	3
+RBL-703	archived	_archive-20261123/13-Rust系构建工具/RBL-703-构建器对polyfill注入的精确化.md	3
+RBL-892	archived	_archive-20261123/13-Rust系构建工具/RBL-892-构建器对构建产物与Web安全头部的协同注入.md	3
+SCN-219	archived	_archive-20261123/03-场景实战/SCN-219-IM客服会话与机器人工单衔接.md	3
+SCN-231	archived	_archive-20261123/03-场景实战/SCN-231-协作白板的实时绘制同步.md	3
+SOFT-082	archived	_archive-20261123/11-软技能与求职/SOFT-082-技术成长的长期学习体系怎么搭建.md	3
+SOFT-316	archived	_archive-20261123/11-软技能与求职/SOFT-316-职业岔路总收束-决策框架与时间盒.md	3
+SOFT-725	archived	_archive-20261123/11-软技能与求职/SOFT-725-面试题-资深工程师的时间投资组合.md	3
+SOFT-753	archived	_archive-20261123/11-软技能与求职/SOFT-753-面试题-P7P8 的“人才雷达”.md	3
+SOFT-781	archived	_archive-20261123/11-软技能与求职/SOFT-781-面试题-技术影响力总览：四层影响力模型.md	3
+SOFT-806	archived	_archive-20261123/11-软技能与求职/SOFT-806-面试题-团队内隐性冲突的发现.md	3
+SOFT-809	archived	_archive-20261123/11-软技能与求职/SOFT-809-面试题-冲突后的团队氛围重建.md	3
+SOFT-824	archived	_archive-20261123/11-软技能与求职/SOFT-824-面试题-协作中的“同步纪律”.md	3
+SOFT-844	archived	_archive-20261123/11-软技能与求职/SOFT-844-面试题-协作中的“沉默成员”激活.md	3
+XP-052	archived	_archive-20261123/09-垂直方向/XP-052-多端版本对齐与发布协同怎么管理.md	3
+ZSM-625	archived	_archive-20261123/12-状态管理新范式/ZSM-625-状态性能剖析方法论收官九步法.md	3
+ZSM-712	archived	_archive-20261123/12-状态管理新范式/ZSM-712-状态架构文档与状态决策记录ADR.md	3
+ZSM-737	archived	_archive-20261123/12-状态管理新范式/ZSM-737-笔试手写购物车多端合并引擎.md	3
+ZSM-762	archived	_archive-20261123/12-状态管理新范式/ZSM-762-动画驱动的状态设计rAF批处理.md	3
+ARC-184	archived	_archive-20261123/07-架构与设计/ARC-184-写一份完整的-ADR-架构权衡记录-实例.md	2
+ARC-230	archived	_archive-20261123/07-架构与设计/ARC-230-前端权限缓存策略快照存哪有效期多久.md	2
+ARC-264	archived	_archive-20261123/07-架构与设计/ARC-264-大促前端的容灾演练与混沌工程如何开展.md	2
+ARC-276	archived	_archive-20261123/07-架构与设计/ARC-276-灰度发布平台的前端整体架构如何设计.md	2
+ARC-288	archived	_archive-20261123/07-架构与设计/ARC-288-灰度与-AB-的成本治理实验泛滥怎么管.md	2
+ARC-289	archived	_archive-20261123/07-架构与设计/ARC-289-灰度与-AB-平台的观测时长与统计功效平衡.md	2
+ARC-351	archived	_archive-20261123/07-架构与设计/ARC-351-可观测性深水区-Trace-采样策略如何设计.md	2
+ARC-354	archived	_archive-20261123/07-架构与设计/ARC-354-可观测性深水区-SLO-错误预算.md	2
+ARC-358	archived	_archive-20261123/07-架构与设计/ARC-358-可观测性深水区-慢会话归因平台.md	2
+ARC-385	archived	_archive-20261123/07-架构与设计/ARC-385-数据架构深水区-前端与推荐系统的配合.md	2
+ARC-394	archived	_archive-20261123/07-架构与设计/ARC-394-组织架构深水区-技术方案的向上沟通.md	2
+ARC-429	archived	_archive-20261123/07-架构与设计/ARC-429-架构深水区-前端的测试环境治理.md	2
+ARC-439	archived	_archive-20261123/07-架构与设计/ARC-439-架构深水区-微前端的CSS与运行时共享演进.md	2
+ARC-441	archived	_archive-20261123/07-架构与设计/ARC-441-性能架构深水区-首屏编排的架构设计.md	2
+ARC-444	archived	_archive-20261123/07-架构与设计/ARC-444-性能架构深水区-前端缓存体系总架构.md	2
+ARC-445	archived	_archive-20261123/07-架构与设计/ARC-445-性能架构深水区-前端内存架构总览.md	2
+ARC-456	archived	_archive-20261123/07-架构与设计/ARC-456-架构深水区-编辑器类应用的命令系统架构.md	2
+ARC-469	archived	_archive-20261123/07-架构与设计/ARC-469-架构深水区-前端的功能权限与体验降级的组合矩阵.md	2
+ARC-482	archived	_archive-20261123/07-架构与设计/ARC-482-架构深水区-前端金额与精度处理架构.md	2
+ARC-493	archived	_archive-20261123/07-架构与设计/ARC-493-架构深水区-前端的多主题与暗黑模式架构.md	2
+ARC-496	archived	_archive-20261123/07-架构与设计/ARC-496-架构深水区-前端的打印与导出PDF架构.md	2
+ARC-523	archived	_archive-20261123/07-架构与设计/ARC-523-架构深水区-前端的通知中心架构.md	2
+ARC-538	archived	_archive-20261123/07-架构与设计/ARC-538-架构深水区-前端的监控大屏架构.md	2
+ARC-543	archived	_archive-20261123/07-架构与设计/ARC-543-架构深水区-前端的发布质量门禁清单.md	2
+ARC-545	archived	_archive-20261123/07-架构与设计/ARC-545-架构深水区-前端的接口降级策略配置化.md	2
+ARC-546	archived	_archive-20261123/07-架构与设计/ARC-546-架构深水区-前端的请求预算分配.md	2
+ARC-547	archived	_archive-20261123/07-架构与设计/ARC-547-架构深水区-前端的页面性能预算体系.md	2
+ARC-555	archived	_archive-20261123/07-架构与设计/ARC-555-架构深水区-前端的实验结果回读闭环.md	2
+ARC-556	archived	_archive-20261123/07-架构与设计/ARC-556-架构深水区-前端的多版本客户端共存.md	2
+ARC-572	archived	_archive-20261123/07-架构与设计/ARC-572-架构深水区-前端的用户标识与跨端归因.md	2
+ARC-576	archived	_archive-20261123/07-架构与设计/ARC-576-架构深水区-前端的任务中心统一.md	2
+ARC-582	archived	_archive-20261123/07-架构与设计/ARC-582-架构深水区-前端的页面级性能归因看板.md	2
+ARC-583	archived	_archive-20261123/07-架构与设计/ARC-583-架构深水区-前端的前端指标到业务的映射.md	2
+ARC-644	archived	_archive-20261123/07-架构与设计/ARC-644-架构深水区-前端的价格计算展示.md	2
+AV-067	archived	_archive-20261123/09-垂直方向/AV-067-WebRTC-getStats-排查要看哪些关键.md	2
+AV-109	archived	_archive-20261123/09-垂直方向/AV-109-Insertable-Streams-是什么怎么.md	2
+DP-066	archived	_archive-20261123/07-架构与设计/DP-066-解释器模式概览模板编译的-tokenizerpa.md	2
+DP-096	archived	_archive-20261123/07-架构与设计/DP-096-webpack-tapable-插件系统是什么模.md	2
+DP-102	archived	_archive-20261123/07-架构与设计/DP-102-重构实战订单流程的巨型-switch-如何升级为.md	2
+DP-104	archived	_archive-20261123/07-架构与设计/DP-104-重构实战上帝对象-userManager-如何用.md	2
+DP-122	archived	_archive-20261123/07-架构与设计/DP-122-Headless-UI-的源码模式是什么逻辑与.md	2
+DP-133	archived	_archive-20261123/07-架构与设计/DP-133-Service-层与-DTO-转换如何设计和-R.md	2
+DP-165	archived	_archive-20261123/07-架构与设计/DP-165-什么是模式堆砌给一个可读性反而下降的反面案例-高.md	2
+ENG-205	archived	_archive-20261123/04-工程化与构建/ENG-205-monorepo远程缓存怎么设计与治理.md	2
+ENG-226	archived	_archive-20261123/04-工程化与构建/ENG-226-前端团队工程化的投入产出怎么评估.md	2
+ENG-271	archived	_archive-20261123/04-工程化与构建/ENG-271-工程化体系的价值分层与演进模型.md	2
+ENG-279	archived	_archive-20261123/04-工程化与构建/ENG-279-前端工程化的灾备（构建平台挂了怎么继续交付）.md	2
+ENG-280	archived	_archive-20261123/04-工程化与构建/ENG-280-工程化团队的值班与支持体系怎么建.md	2
+ENG-281	archived	_archive-20261123/04-工程化与构建/ENG-281-跨团队工程规范的谈判怎么推进.md	2
+FRP-027	archived	_archive-20261123/02-框架与业务/FRP-027-Concurrent-可中断渲染的原理是什么sh.md	2
+MFW-219	archived	_archive-20261123/14-全栈元框架/MFW-219-自建元框架-数据获取与缓存层的边界.md	2
+MFW-343	archived	_archive-20261123/14-全栈元框架/MFW-343-元框架-的-页面-退役-流程.md	2
+MFW-363	archived	_archive-20261123/14-全栈元框架/MFW-363-元框架-页面依赖的-蓝图静态分析.md	2
+MFW-364	archived	_archive-20261123/14-全栈元框架/MFW-364-元框架-的-渲染-重试语义与-幂等渲染.md	2
+MFW-375	archived	_archive-20261123/14-全栈元框架/MFW-375-元框架-的-Health-check-依赖深度分级.md	2
+MFW-381	archived	_archive-20261123/14-全栈元框架/MFW-381-按路由渲染熔断与逃生舱.md	2
+OPS-104	archived	_archive-20261123/04-工程化与构建/OPS-104-nginx-限流-limitreq-的-leak.md	2
+OPS-156	archived	_archive-20261123/04-工程化与构建/OPS-156-多环境怎么裁剪成本低频环境与预览环境怎么治理.md	2
+OPS-166	archived	_archive-20261123/04-工程化与构建/OPS-166-离线包体系的完整链路是什么拆包-更新-校验怎么做.md	2
+OPS-174	archived	_archive-20261123/04-工程化与构建/OPS-174-降级矩阵怎么设计.md	2
+OPS-251	archived	_archive-20261123/04-工程化与构建/OPS-251-发布编排的回滚演练自动化（发布即演练）怎么做的.md	2
+OPT-158	archived	_archive-20261123/05-性能与安全/OPT-158-线上页面异常-内存暴涨-卡死-如何设计自动自愈.md	2
+OPT-169	archived	_archive-20261123/05-性能与安全/OPT-169-如何量化性能--业务指标的关联-加载时长对转化率.md	2
+PER-109	archived	_archive-20261123/05-性能与安全/PER-109-性能预算如何平台化CI-卡口与看板怎么搭.md	2
+PER-196	archived	_archive-20261123/05-性能与安全/PER-196-浏览器隐私新技术-三方-Cookie-退场-分区.md	2
+PER-231	archived	_archive-20261123/05-性能与安全/PER-231-FCP-FSP-业务首屏指标设计.md	2
+PER-253	archived	_archive-20261123/05-性能与安全/PER-253-CrUX-没有-SPA-内导航数据怎么办.md	2
+PER-280	archived	_archive-20261123/05-性能与安全/PER-280-内存优化-图片位图与-objectURL.md	2
+PER-290	archived	_archive-20261123/05-性能与安全/PER-290-OffscreenCanvas-把渲染也搬进-Worker.md	2
+PER-307	archived	_archive-20261123/05-性能与安全/PER-307-CSP-Report-Only-监控平台.md	2
+PER-337	archived	_archive-20261123/05-性能与安全/PER-337-性能平台-告警体系设计.md	2
+PER-345	archived	_archive-20261123/05-性能与安全/PER-345-渲染性能-Style-and-Layout-成本归因.md	2
+PER-360	archived	_archive-20261123/05-性能与安全/PER-360-安全进阶-浏览器存储的安全清理.md	2
+PER-402	archived	_archive-20261123/05-性能与安全/PER-402-移动端浏览器的-INP-特调.md	2
+PER-409	archived	_archive-20261123/05-性能与安全/PER-409-深水区-内存进阶-Service-Worker-内存占用.md	2
+PER-423	archived	_archive-20261123/05-性能与安全/PER-423-深水区-平台进阶-SDK-配置中心设计.md	2
+PER-459	archived	_archive-20261123/05-性能与安全/PER-459-深水区-性能体系-性能修复的回归防护.md	2
+PER-489	archived	_archive-20261123/05-性能与安全/PER-489-深水区-性能体系-性能与无障碍的联合检查.md	2
+PER-493	archived	_archive-20261123/05-性能与安全/PER-493-深水区-平台进阶-实验分支与-CI-门禁联合.md	2
+RBL-344	archived	_archive-20261123/13-Rust系构建工具/RBL-344-构建产物文件的原子写入.md	2
+RBL-358	archived	_archive-20261123/13-Rust系构建工具/RBL-358-构建系统的-SLO-与值班体系.md	2
+RBL-541	archived	_archive-20261123/13-Rust系构建工具/RBL-541-构建产物体积分析与瓶颈归因.md	2
+RBL-544	archived	_archive-20261123/13-Rust系构建工具/RBL-544-笔试手写确定性构建器.md	2
+RBL-580	archived	_archive-20261123/13-Rust系构建工具/RBL-580-构建器的版本策略与ABI稳定性.md	2
+RBL-613	archived	_archive-20261123/13-Rust系构建工具/RBL-613-笔试手写虚拟模块注册表.md	2
+RBL-639	archived	_archive-20261123/13-Rust系构建工具/RBL-639-构建器API的流式进度与取消语义.md	2
+RBL-644	archived	_archive-20261123/13-Rust系构建工具/RBL-644-笔试手写插件拓扑排序器.md	2
+RBL-676	archived	_archive-20261123/13-Rust系构建工具/RBL-676-笔试手写issue分诊规则引擎.md	2
+RBL-681	archived	_archive-20261123/13-Rust系构建工具/RBL-681-构建器与Docker镜像的产物瘦身.md	2
+RBL-689	archived	_archive-20261123/13-Rust系构建工具/RBL-689-笔试手写共享依赖版本协商器.md	2
+RBL-709	archived	_archive-20261123/13-Rust系构建工具/RBL-709-构建器对WebWorker与Comlink的产物处理.md	2
+RBL-719	archived	_archive-20261123/13-Rust系构建工具/RBL-719-构建器与图像资源的按需处理管线.md	2
+RBL-752	archived	_archive-20261123/13-Rust系构建工具/RBL-752-构建器对CSSinJS运行时的静态化改造.md	2
+RBL-765	archived	_archive-20261123/13-Rust系构建工具/RBL-765-笔试手写导出任务取消与并发守卫.md	2
+RBL-783	archived	_archive-20261123/13-Rust系构建工具/RBL-783-构建器社区与内部团队的协作模式.md	2
+RBL-809	archived	_archive-20261123/13-Rust系构建工具/RBL-809-构建器对构建产物与低代码SDUI协议的衔接.md	2
+RBL-866	archived	_archive-20261123/13-Rust系构建工具/RBL-866-构建器对构建系统的可替换性设计.md	2
+SCN-223	archived	_archive-20261123/03-场景实战/SCN-223-协作文档的多光标与选区呈现.md	2
+SCN-229	archived	_archive-20261123/03-场景实战/SCN-229-协作文档大型表格的协同编辑.md	2
+SCN-265	archived	_archive-20261123/03-场景实战/SCN-265-定位漂移与纠偏.md	2
+SCN-281	archived	_archive-20261123/03-场景实战/SCN-281-IM端电商客服的订单上下文卡片.md	2
+SCN-285	archived	_archive-20261123/03-场景实战/SCN-285-电商搜索联想与纠错.md	2
+SCN-294	archived	_archive-20261123/03-场景实战/SCN-294-协同办公的任务看板协作.md	2
+SCN-401	archived	_archive-20261123/03-场景实战/SCN-401-跨场景的场景性能预算评估.md	2
+SCN-402	archived	_archive-20261123/03-场景实战/SCN-402-跨场景的突发流量应急SOP.md	2
+SCN-408	archived	_archive-20261123/03-场景实战/SCN-408-笔试题-实现虚拟列表的动态高度.md	2
+SCN-426	archived	_archive-20261123/03-场景实战/SCN-426-笔试题-实现导出任务中心.md	2
+SCN-886	archived	_archive-20261123/03-场景实战/SCN-886-秒杀复盘的方法沉淀与下次活动怎么用.md	2
+SOFT-020	archived	_archive-20261123/11-软技能与求职/SOFT-020-与同事或-leader-有分歧的冲突处理题怎么答.md	2
+SOFT-047	archived	_archive-20261123/11-软技能与求职/SOFT-047-一面-终面-HR-面的反问要怎么差异化.md	2
+SOFT-061	archived	_archive-20261123/11-软技能与求职/SOFT-061-你的三年-五年规划标准答法是什么.md	2
+SOFT-119	archived	_archive-20261123/11-软技能与求职/SOFT-119-自我介绍与简历不一致被抓到矛盾怎么办.md	2
+SOFT-128	archived	_archive-20261123/11-软技能与求职/SOFT-128-被问-你觉得你简历里最大的短板是什么.md	2
+SOFT-155	archived	_archive-20261123/11-软技能与求职/SOFT-155-多个项目共用一个STAR素材怎么避免重复感.md	2
+SOFT-167	archived	_archive-20261123/11-软技能与求职/SOFT-167-学习速度类行为题STAR.md	2
+SOFT-172	archived	_archive-20261123/11-软技能与求职/SOFT-172-STAR素材交叉复用的防背稿策略.md	2
+SOFT-198	archived	_archive-20261123/11-软技能与求职/SOFT-198-复盘素材里的成就清单怎么持续维护.md	2
+SOFT-202	archived	_archive-20261123/11-软技能与求职/SOFT-202-总包结构拆解-base-奖金-股票-加班费怎么算.md	2
+SOFT-212	archived	_archive-20261123/11-软技能与求职/SOFT-212-涨薪幅度的合理基准与市场对标.md	2
+SOFT-213	archived	_archive-20261123/11-软技能与求职/SOFT-213-被压价时的心态与话术-常见压价套路拆解.md	2
+SOFT-257	archived	_archive-20261123/11-软技能与求职/SOFT-257-入职后首次谈薪-试用期内争取调薪.md	2
+SOFT-268	archived	_archive-20261123/11-软技能与求职/SOFT-268-晋升周期与窗口期怎么规划.md	2
+SOFT-280	archived	_archive-20261123/11-软技能与求职/SOFT-280-裁员叙事-被裁经历怎么讲.md	2
+SOFT-292	archived	_archive-20261123/11-软技能与求职/SOFT-292-背调联系前司leader时会说什么.md	2
+SOFT-299	archived	_archive-20261123/11-软技能与求职/SOFT-299-没有猎头怎么办-自主求职的渠道组合.md	2
+SOFT-376	archived	_archive-20261123/11-软技能与求职/SOFT-376-面试记忆的善用-面试官也在学你.md	2
+SOFT-504	archived	_archive-20261123/11-软技能与求职/SOFT-504-面试题-方案评审前的预沟通.md	2
+SOFT-573	archived	_archive-20261123/11-软技能与求职/SOFT-573-面试题-协作中的远程协作礼仪.md	2
+SOFT-729	archived	_archive-20261123/11-软技能与求职/SOFT-729-面试题-资深工程师的危机领导力.md	2
+SOFT-817	archived	_archive-20261123/11-软技能与求职/SOFT-817-面试题-团队冲突的“复盘文化”建设.md	2
+SOFT-821	archived	_archive-20261123/11-软技能与求职/SOFT-821-面试题-团队协作的总框架：协作的三个层次.md	2
+TS-157	archived	_archive-20261123/01-语言与基础/TS-157-如何实现元组分块-Chunk.md	2
+XP-014	archived	_archive-20261123/09-垂直方向/XP-014-RN-的列表方案怎么选FlatList-与-Fl.md	2
+XP-075	archived	_archive-20261123/09-垂直方向/XP-075-跨端团队协作模式如何划分前端与客户端的边界.md	2
+XP-077	archived	_archive-20261123/09-垂直方向/XP-077-RN-启动性能优化Hermes-与懒加载-bun.md	2
+XP-093	archived	_archive-20261123/09-垂直方向/XP-093-离线包的灰度与回滚机制怎么设计.md	2
+XP-102	archived	_archive-20261123/09-垂直方向/XP-102-Electron-应用的数据存储怎么选型SQLi.md	2
+XP-129	archived	_archive-20261123/09-垂直方向/XP-129-设计一个跨端推送中台.md	2
+XP-139	archived	_archive-20261123/09-垂直方向/XP-139-设计一个跨端埋点实验平台-A-B-多端分流.md	2
+XP-151	archived	_archive-20261123/09-垂直方向/XP-151-自研跨端容器架构.md	2
+XP-169	archived	_archive-20261123/09-垂直方向/XP-169-跨端容器多实例.md	2
+XP-172	archived	_archive-20261123/09-垂直方向/XP-172-跨端容器与原生混合动画.md	2
+ZSM-609	archived	_archive-20261123/12-状态管理新范式/ZSM-609-状态优化的内存维度泄漏面清单.md	2
+ZSM-652	archived	_archive-20261123/12-状态管理新范式/ZSM-652-XState的after与计时器转移.md	2
+ZSM-717	archived	_archive-20261123/12-状态管理新范式/ZSM-717-调试工具链第二轮收官清单.md	2
+ZSM-723	archived	_archive-20261123/12-状态管理新范式/ZSM-723-状态侧的错误边界与恢复策略.md	2
+ZSM-768	archived	_archive-20261123/12-状态管理新范式/ZSM-768-状态层监控的告警分级与值班响应.md	2
+ZSM-780	archived	_archive-20261123/12-状态管理新范式/ZSM-780-状态层的代码评审规则与lint落地.md	2
+ZSM-804	archived	_archive-20261123/12-状态管理新范式/ZSM-804-笔试手写综合迷你状态库.md	2
+ZSM-812	archived	_archive-20261123/12-状态管理新范式/ZSM-812-空白补位：schema驱动动态表单的状态建模.md	2
+ARC-023	archived	_archive-20261123/07-架构与设计/ARC-023-Nx-的-affected-思想是什么如何只构建.md	1
+ARC-024	archived	_archive-20261123/07-架构与设计/ARC-024-Monorepo-内部包引用-该用源码直引还是构.md	1
+ARC-038	archived	_archive-20261123/07-架构与设计/ARC-038-组件库如何设计贡献流程与-RFC-机制.md	1
+ARC-060	archived	_archive-20261123/07-架构与设计/ARC-060-CSR-SSR-SSG-ISR-混合渲染如何做架.md	1
+ARC-063	archived	_archive-20261123/07-架构与设计/ARC-063-GraphQL-网关与-REST-BFF-如何取.md	1
+ARC-088	archived	_archive-20261123/07-架构与设计/ARC-088-低代码平台的整体架构如何设计.md	1
+ARC-100	archived	_archive-20261123/07-架构与设计/ARC-100-从架构师视角-低代码平台的落地风险如何评估.md	1
+ARC-138	archived	_archive-20261123/07-架构与设计/ARC-138-团队效率度量-DORA--前端自定义指标-如何设.md	1
+ARC-144	archived	_archive-20261123/07-架构与设计/ARC-144-Node-中间层-BFF-的引入与退出策略如何设.md	1
+ARC-147	archived	_archive-20261123/07-架构与设计/ARC-147-AI-辅助研发架构-CR-bot---生成测试.md	1
+ARC-155	archived	_archive-20261123/07-架构与设计/ARC-155-CSP-深度架构-reportonly-渐进收紧.md	1
+ARC-164	archived	_archive-20261123/07-架构与设计/ARC-164-跨团队灰度协同-依赖方发布顺序-如何设计.md	1
+ARC-173	archived	_archive-20261123/07-架构与设计/ARC-173-设计一个低代码营销页平台-复盘全链路-如何设计.md	1
+ARC-187	archived	_archive-20261123/07-架构与设计/ARC-187-架构评审真实问题清单-30-问速查.md	1
+ARC-202	archived	_archive-20261123/07-架构与设计/ARC-202-模块联邦的-manifest-与-snapshot-如何支撑部署期编排.md	1
+ARC-214	archived	_archive-20261123/07-架构与设计/ARC-214-联邦下的测试策略如何设计.md	1
+ARC-223	archived	_archive-20261123/07-架构与设计/ARC-223-RBAC-权限变更的实时生效如何设计.md	1
+ARC-228	archived	_archive-20261123/07-架构与设计/ARC-228-动态表单的权限与字段级控制如何设计.md	1
+ARC-249	archived	_archive-20261123/07-架构与设计/ARC-249-国际化运行时与状态管理热切换如何实现.md	1
+ARC-258	archived	_archive-20261123/07-架构与设计/ARC-258-大促前端的降级开关体系如何设计.md	1
+ARC-260	archived	_archive-20261123/07-架构与设计/ARC-260-大促前端的容量评估与压测如何做.md	1
+ARC-270	archived	_archive-20261123/07-架构与设计/ARC-270-大促前端的值班体系与响应-SOP-如何设计.md	1
+ARC-272	archived	_archive-20261123/07-架构与设计/ARC-272-大促前端的多机房与-CDN-容灾如何设计.md	1
+ARC-273	archived	_archive-20261123/07-架构与设计/ARC-273-大促期间的客户端缓存策略如何设计.md	1
+ARC-282	archived	_archive-20261123/07-架构与设计/ARC-282-灰度期间的-CDN-与缓存一致性如何保证.md	1
+ARC-283	archived	_archive-20261123/07-架构与设计/ARC-283-灰度与-AB-平台的数据埋点要求如何设计.md	1
+ARC-291	archived	_archive-20261123/07-架构与设计/ARC-291-低代码引擎的架构分层如何设计.md	1
+ARC-297	archived	_archive-20261123/07-架构与设计/ARC-297-低代码的运行时性能优化大页面渲染如何提速.md	1
+ARC-299	archived	_archive-20261123/07-架构与设计/ARC-299-低代码平台的国际化与多端适配如何设计.md	1
+ARC-304	archived	_archive-20261123/07-架构与设计/ARC-304-低代码平台的安全防线如何设计.md	1
+ARC-308	archived	_archive-20261123/07-架构与设计/ARC-308-低代码平台的开放能力第三方物料接入.md	1
+ARC-309	archived	_archive-20261123/07-架构与设计/ARC-309-低代码平台的技术选型自研还是基于开源引擎.md	1
+ARC-315	archived	_archive-20261123/07-架构与设计/ARC-315-组件库的可访问性基线如何工程化保障.md	1
+ARC-319	archived	_archive-20261123/07-架构与设计/ARC-319-组件库的视觉回归测试如何搭建.md	1
+ARC-355	archived	_archive-20261123/07-架构与设计/ARC-355-可观测性深水区-用户会话-Replay.md	1
+ARC-357	archived	_archive-20261123/07-架构与设计/ARC-357-可观测性深水区-前后端链路打通.md	1
+ARC-365	archived	_archive-20261123/07-架构与设计/ARC-365-前端基建深水区-开发环境一键化.md	1
+ARC-367	archived	_archive-20261123/07-架构与设计/ARC-367-前端基建深水区-前端研发门禁体系.md	1
+ARC-368	archived	_archive-20261123/07-架构与设计/ARC-368-前端基建深水区-前端流水线的发布编排.md	1
+ARC-370	archived	_archive-20261123/07-架构与设计/ARC-370-前端基建深水区-基建团队与业务团队的协作模式.md	1
+ARC-373	archived	_archive-20261123/07-架构与设计/ARC-373-端架构深水区-Service-Worker-资源架构.md	1
+ARC-379	archived	_archive-20261123/07-架构与设计/ARC-379-端架构深水区-实时协作通用架构.md	1
+ARC-380	archived	_archive-20261123/07-架构与设计/ARC-380-端架构深水区-端智能-ondevice-推理架构.md	1
+ARC-381	archived	_archive-20261123/07-架构与设计/ARC-381-数据架构深水区-前端数据仓库与报表引擎.md	1
+ARC-389	archived	_archive-20261123/07-架构与设计/ARC-389-数据架构深水区-跨页面状态恢复架构.md	1
+ARC-391	archived	_archive-20261123/07-架构与设计/ARC-391-组织架构深水区-前端团队的工程文化.md	1
+ARC-392	archived	_archive-20261123/07-架构与设计/ARC-392-组织架构深水区-跨职能协作-前后端协作协议.md	1
+ARC-397	archived	_archive-20261123/07-架构与设计/ARC-397-架构演进深水区-架构漂移的检测与纠偏.md	1
+ARC-399	archived	_archive-20261123/07-架构与设计/ARC-399-架构深水区-架构文档的最小集与写作法.md	1
+ARC-400	archived	_archive-20261123/07-架构与设计/ARC-400-架构深水区-架构师的判断力案例集.md	1
+ARC-417	archived	_archive-20261123/07-架构与设计/ARC-417-架构深水区-前端SDK的多版本共存架构.md	1
+ARC-420	archived	_archive-20261123/07-架构与设计/ARC-420-架构深水区-复杂权限界面的组合渲染架构.md	1
+ARC-424	archived	_archive-20261123/07-架构与设计/ARC-424-架构深水区-埋点测试与数据回归.md	1
+ARC-425	archived	_archive-20261123/07-架构与设计/ARC-425-架构深水区-前端迁移的长跑管理.md	1
+ARC-428	archived	_archive-20261123/07-架构与设计/ARC-428-架构深水区-前端平台的多租户数据隔离.md	1
+ARC-448	archived	_archive-20261123/07-架构与设计/ARC-448-架构深水区-前后端同构代码的架构管理.md	1
+ARC-454	archived	_archive-20261123/07-架构与设计/ARC-454-架构深水区-前端的数据可视化平台架构.md	1
+ARC-458	archived	_archive-20261123/07-架构与设计/ARC-458-架构深水区-前端的安全合规审查自动化.md	1
+ARC-464	archived	_archive-20261123/07-架构与设计/ARC-464-架构深水区-前端类型的边界治理-any治理.md	1
+ARC-465	archived	_archive-20261123/07-架构与设计/ARC-465-架构深水区-前端的日志分级与本地诊断模式.md	1
+ARC-467	archived	_archive-20261123/07-架构与设计/ARC-467-架构深水区-前端的状态owner设计.md	1
+ARC-468	archived	_archive-20261123/07-架构与设计/ARC-468-架构深水区-前端的双写与迁移期数据一致性.md	1
+ARC-471	archived	_archive-20261123/07-架构与设计/ARC-471-架构深水区-前端的动画体系架构.md	1
+ARC-472	archived	_archive-20261123/07-架构与设计/ARC-472-架构深水区-前端的富文本架构选型.md	1
+ARC-476	archived	_archive-20261123/07-架构与设计/ARC-476-架构深水区-前端的版本兼容承诺与废弃策略.md	1
+ARC-478	archived	_archive-20261123/07-架构与设计/ARC-478-架构深水区-前端的API-mock到真实联调的切换架构.md	1
+ARC-486	archived	_archive-20261123/07-架构与设计/ARC-486-架构深水区-前端的批量操作与任务进度架构.md	1
+ARC-487	archived	_archive-20261123/07-架构与设计/ARC-487-架构深水区-前端的错误提示统一协议.md	1
+ARC-489	archived	_archive-20261123/07-架构与设计/ARC-489-架构深水区-前端的向导流程架构.md	1
+ARC-490	archived	_archive-20261123/07-架构与设计/ARC-490-架构深水区-前端的导入导出双向架构.md	1
+ARC-497	archived	_archive-20261123/07-架构与设计/ARC-497-架构深水区-前端的剪贴板与拖拽体系.md	1
+ARC-499	archived	_archive-20261123/07-架构与设计/ARC-499-架构深水区-前端的表格编辑器架构.md	1
+ARC-507	archived	_archive-20261123/07-架构与设计/ARC-507-架构深水区-前端的校历与日历类应用.md	1
+ARC-516	archived	_archive-20261123/07-架构与设计/ARC-516-架构深水区-前端的在线表格公式引擎.md	1
+ARC-521	archived	_archive-20261123/07-架构与设计/ARC-521-架构深水区-前端的多阶段表单与分步提交.md	1
+ARC-531	archived	_archive-20261123/07-架构与设计/ARC-531-架构深水区-前端的多步骤审批表单复用.md	1
+ARC-532	archived	_archive-20261123/07-架构与设计/ARC-532-架构深水区-前端的数据字典与枚举治理.md	1
+ARC-535	archived	_archive-20261123/07-架构与设计/ARC-535-架构深水区-前端的交互埋点协议设计.md	1
+ARC-542	archived	_archive-20261123/07-架构与设计/ARC-542-架构深水区-前端的离线优先PWA调试.md	1
+ARC-550	archived	_archive-20261123/07-架构与设计/ARC-550-架构深水区-前端的权限变更实时生效.md	1
+ARC-551	archived	_archive-20261123/07-架构与设计/ARC-551-架构深水区-前端的多端推送触达.md	1
+ARC-554	archived	_archive-20261123/07-架构与设计/ARC-554-架构深水区-前端的灰度名单管理.md	1
+ARC-557	archived	_archive-20261123/07-架构与设计/ARC-557-架构深水区-前端的接口变更演练.md	1
+ARC-561	archived	_archive-20261123/07-架构与设计/ARC-561-架构深水区-前端的多主题系统演进.md	1
+ARC-564	archived	_archive-20261123/07-架构与设计/ARC-564-架构深水区-前端的千人千面渲染成本.md	1
+ARC-580	archived	_archive-20261123/07-架构与设计/ARC-580-架构深水区-前端的多端表单一致性.md	1
+ARC-584	archived	_archive-20261123/07-架构与设计/ARC-584-架构深水区-前端的性能优化ROI评估.md	1
+ARC-589	archived	_archive-20261123/07-架构与设计/ARC-589-架构深水区-前端的技术债定价与偿还计划.md	1
+ARC-594	archived	_archive-20261123/07-架构与设计/ARC-594-架构深水区-前端的无限滚动与滚动位置.md	1
+ARC-595	archived	_archive-20261123/07-架构与设计/ARC-595-架构深水区-前端的骨架屏体系.md	1
+ARC-599	archived	_archive-20261123/07-架构与设计/ARC-599-架构深水区-前端的多商家购物车.md	1
+ARC-611	archived	_archive-20261123/07-架构与设计/ARC-611-架构深水区-前端的营销组件库.md	1
+ARC-612	archived	_archive-20261123/07-架构与设计/ARC-612-架构深水区-前端的A-B-实验前端工程化.md	1
+ARC-613	archived	_archive-20261123/07-架构与设计/ARC-613-架构深水区-前端的埋点回归门禁.md	1
+ARC-617	archived	_archive-20261123/07-架构与设计/ARC-617-架构深水区-前端的截图与分享海报.md	1
+ARC-622	archived	_archive-20261123/07-架构与设计/ARC-622-架构深水区-前端的账单与流水页.md	1
+ARC-625	archived	_archive-20261123/07-架构与设计/ARC-625-架构深水区-前端的多渠道退款展示.md	1
+ARC-626	archived	_archive-20261123/07-架构与设计/ARC-626-架构深水区-前端的发票开具流程.md	1
+ARC-627	archived	_archive-20261123/07-架构与设计/ARC-627-架构深水区-前端的会员权益展示.md	1
+ARC-630	archived	_archive-20261123/07-架构与设计/ARC-630-架构深水区-前端的财务报表导出权限.md	1
+ARC-645	archived	_archive-20261123/07-架构与设计/ARC-645-架构深水区-前端的多地址收货.md	1
+ARC-647	archived	_archive-20261123/07-架构与设计/ARC-647-架构深水区-前端的购物车合并.md	1
+ARC-649	archived	_archive-20261123/07-架构与设计/ARC-649-架构深水区-前端的搜索无结果优化.md	1
+ARC-650	archived	_archive-20261123/07-架构与设计/ARC-650-架构深水区-前端的类目与导航架构.md	1
+AV-054	archived	_archive-20261123/09-垂直方向/AV-054-播放器状态机怎么设计-loading-playi.md	1
+AV-101	archived	_archive-20261123/09-垂直方向/AV-101-H264-码流结构是怎样的NALU-SPS-PP.md	1
+AV-107	archived	_archive-20261123/09-垂直方向/AV-107-RTCPeerConnection-有哪些关键事.md	1
+AV-130	archived	_archive-20261123/09-垂直方向/AV-130-清晰度与码率怎么平衡VMAF-是什么-高频.md	1
+AV-132	archived	_archive-20261123/09-垂直方向/AV-132-QoE-与-QoS-指标体系怎么建告警怎么配-高.md	1
+AV-144	archived	_archive-20261123/09-垂直方向/AV-144-录制视频的水印与溯源怎么做-高频.md	1
+AV-146	archived	_archive-20261123/09-垂直方向/AV-146-iOS-Android-WebView-的播放差.md	1
+AV-157	archived	_archive-20261123/09-垂直方向/AV-157-AI-审核与内容安全怎么体系化-高频.md	1
+BLD-024	archived	_archive-20261123/04-工程化与构建/BLD-024-asset-modules-是什么四种类型怎么选.md	1
+BLD-060	archived	_archive-20261123/04-工程化与构建/BLD-060-如何给产物体积设预算卡口-budget-并在-C.md	1
+BLD-061	archived	_archive-20261123/04-工程化与构建/BLD-061-Module-Federation-的核心概念有.md	1
+BLD-110	archived	_archive-20261123/04-工程化与构建/BLD-110-webpack5-filesystem-持久化缓.md	1
+BLD-112	archived	_archive-20261123/04-工程化与构建/BLD-112-多主题构建方案编译期产出多份主题产物-vs-运行.md	1
+BLD-141	archived	_archive-20261123/04-工程化与构建/BLD-141-rollup-打包流程acorn-解析--作用域.md	1
+BLD-148	archived	_archive-20261123/04-工程化与构建/BLD-148-库构建选型tsup---unbuild---纯.md	1
+BLD-153	archived	_archive-20261123/04-工程化与构建/BLD-153-Rspack-的-webpack-兼容层与迁移收.md	1
+BLD-163	archived	_archive-20261123/04-工程化与构建/BLD-163-增量正确性什么情况下必须放弃缓存做全量构建.md	1
+BLD-200	archived	_archive-20261123/04-工程化与构建/BLD-200-构建工具知识体系收束一张图总结-webpack.md	1
+BLD-201	archived	_archive-20261123/04-工程化与构建/BLD-201-打包器的核心流水线（parse→transform→bundle→render）怎么运作.md	1
+BLD-211	archived	_archive-20261123/04-工程化与构建/BLD-211-打包器的持久化缓存（文件系统缓存）怎么设计.md	1
+CSS-201	archived	_archive-20261123/01-语言与基础/CSS-201-容器查询进阶containertype-两种模式.md	1
+CSS-334	archived	_archive-20261123/01-语言与基础/CSS-334-CSS变量求值与失效-自定义属性的性能面.md	1
+DP-014	archived	_archive-20261123/07-架构与设计/DP-014-手写简单工厂按-type-渲染不同组件.md	1
+DP-018	archived	_archive-20261123/07-架构与设计/DP-018-如何实现一个根据-JSON-schema-动态创.md	1
+DP-023	archived	_archive-20261123/07-架构与设计/DP-023-组件的默认配置合并-options-模式-怎么设.md	1
+DP-030	archived	_archive-20261123/07-架构与设计/DP-030-什么是-AOP-思想手写-before-afte.md	1
+DP-031	archived	_archive-20261123/07-架构与设计/DP-031-代理模式手写图片懒加载代理-高频.md	1
+DP-032	archived	_archive-20261123/07-架构与设计/DP-032-用-Proxy-实现缓存代理和虚拟代理.md	1
+DP-039	archived	_archive-20261123/07-架构与设计/DP-039-对象池和享元是什么关系-弹幕-粒子场景.md	1
+DP-042	archived	_archive-20261123/07-架构与设计/DP-042-Canvas-图形库-场景图-里能找到哪些模式.md	1
+DP-088	archived	_archive-20261123/07-架构与设计/DP-088-redux-源码里能识别出哪些设计模式-高频.md	1
+DP-091	archived	_archive-20261123/07-架构与设计/DP-091-虚拟-DOM-是哪些模式的组合-高频.md	1
+DP-092	archived	_archive-20261123/07-架构与设计/DP-092-组件库源码-elementplus-antd-里.md	1
+DP-098	archived	_archive-20261123/07-架构与设计/DP-098-低代码引擎用了哪些模式并列举三个模式误用的反模式.md	1
+DP-099	archived	_archive-20261123/07-架构与设计/DP-099-重构实战ifelse-巨型分支--策略类继承.md	1
+DP-131	archived	_archive-20261123/07-架构与设计/DP-131-component-is-的工厂用法如何落地动态.md	1
+DP-138	archived	_archive-20261123/07-架构与设计/DP-138-如何用适配器统一-REST---GraphQL.md	1
+DP-186	archived	_archive-20261123/07-架构与设计/DP-186-综合设计用模式组合设计一个微前端框架-高频.md	1
+DP-188	archived	_archive-20261123/07-架构与设计/DP-188-综合设计用模式组合设计一个前端缓存系统-高频.md	1
+DP-197	archived	_archive-20261123/07-架构与设计/DP-197-业务代码评审中的模式视角检查清单有哪些-高频.md	1
+DP-204	archived	_archive-20261123/07-架构与设计/DP-204-Axios-源码中的适配器与拦截器链.md	1
+ENG-214	archived	_archive-20261123/04-工程化与构建/ENG-214-AI规则文件（rulesAGENTS.md）的治理怎么做.md	1
+ENG-227	archived	_archive-20261123/04-工程化与构建/ENG-227-前端工程化路线图怎么定（一年规划）.md	1
+ENG-243	archived	_archive-20261123/04-工程化与构建/ENG-243-前端编译产物兼容性（browserslist）治理.md	1
+ENG-250	archived	_archive-20261123/04-工程化与构建/ENG-250-前端工程的本地AI助手上下文怎么准备.md	1
+ENG-256	archived	_archive-20261123/04-工程化与构建/ENG-256-CDN与边缘的发布工程怎么配合.md	1
+ENG-258	archived	_archive-20261123/04-工程化与构建/ENG-258-发布窗口与发布日历怎么管理.md	1
+ENG-259	archived	_archive-20261123/04-工程化与构建/ENG-259-前端DevEx的AI辅助（代码评审辅助）怎么落地.md	1
+ENG-267	archived	_archive-20261123/04-工程化与构建/ENG-267-构建配置的共享与抽象怎么治理.md	1
+ENG-269	archived	_archive-20261123/04-工程化与构建/ENG-269-构建速度的可观测（构建遥测）怎么搭.md	1
+ENG-270	archived	_archive-20261123/04-工程化与构建/ENG-270-前端工程化的容量规划（CI资源）怎么做的.md	1
+ENG-273	archived	_archive-20261123/04-工程化与构建/ENG-273-技术债的显性化与清偿怎么管理.md	1
+ENG-274	archived	_archive-20261123/04-工程化与构建/ENG-274-工程团队的技术雷达怎么运营.md	1
+ENG-276	archived	_archive-20261123/04-工程化与构建/ENG-276-前端构建的并发安全（race conditions）怎么防.md	1
+ENG-285	archived	_archive-20261123/04-工程化与构建/ENG-285-工程化体系的收官评估（成熟度模型）怎么做.md	1
+ENG-305	archived	_archive-20261123/04-工程化与构建/ENG-305-笔试题-实现sourcemap版本匹配还原.md	1
+ENG-310	archived	_archive-20261123/04-工程化与构建/ENG-310-笔试题-实现字体子集化管线校验.md	1
+ENG-314	archived	_archive-20261123/04-工程化与构建/ENG-314-笔试题-实现ownership健康度评估.md	1
+FRP-001	archived	_archive-20261123/02-框架与业务/FRP-001-请用-Proxy-手写一个简化版-Vue3-响应.md	1
+FRP-028	archived	_archive-20261123/02-框架与业务/FRP-028-组件里调用多次-useState-React-是.md	1
+FRP-064	archived	_archive-20261123/02-框架与业务/FRP-064-vmodel-在编译后生成了什么代码不同元素上为.md	1
+FRP-106	archived	_archive-20261123/02-框架与业务/FRP-106-服务器组件-RSC-的序列化协议是怎样的payl.md	1
+FRP-125	archived	_archive-20261123/02-框架与业务/FRP-125-effect-作用域与手动-stop-如何实现组.md	1
+FRP-334	archived	_archive-20261123/02-框架与业务/FRP-334-框架无关的埋点内核.md	1
+FRP-355	archived	_archive-20261123/02-框架与业务/FRP-355-跨框架渲染中的样式注入时机.md	1
+H5-138	archived	_archive-20261123/01-语言与基础/H5-138-万级图形渲染的优化路径有哪些.md	1
+H5-176	archived	_archive-20261123/01-语言与基础/H5-176-屏幕阅读器测试怎么做VoiceOver-NVDA.md	1
+H5-406	archived	_archive-20261123/01-语言与基础/H5-406-移动端缓存命中率与CDN策略.md	1
+JS-153	archived	_archive-20261123/01-语言与基础/JS-153-手写竞态控制-hook-工具abort-与版本号.md	1
+MFW-227	archived	_archive-20261123/14-全栈元框架/MFW-227-ServerFn-的-类型安全-RPC-序列化边界.md	1
+MFW-229	archived	_archive-20261123/14-全栈元框架/MFW-229-TanStack-Start-的-部署目标适配.md	1
+MFW-237	archived	_archive-20261123/14-全栈元框架/MFW-237-Nextjs-Streaming-SSR-的-TTFB-与字节优化.md	1
+MFW-239	archived	_archive-20261123/14-全栈元框架/MFW-239-元框架-错误处理三层一致性（build-runtime-client）.md	1
+MFW-242	archived	_archive-20261123/14-全栈元框架/MFW-242-元框架-缓存体系的跨框架一致设计.md	1
+MFW-272	archived	_archive-20261123/14-全栈元框架/MFW-272-Server-Action-的-并发写与-ABA.md	1
+MFW-281	archived	_archive-20261123/14-全栈元框架/MFW-281-Nextjs-Instrumentation-与启动钩子.md	1
+MFW-284	archived	_archive-20261123/14-全栈元框架/MFW-284-元框架-大促-扩容预案（SSR-集群视角）.md	1
+MFW-294	archived	_archive-20261123/14-全栈元框架/MFW-294-元框架-限流器-在请求上下文的正确位置.md	1
+MFW-311	archived	_archive-20261123/14-全栈元框架/MFW-311-Nextjs-多-Region-部署的-数据-延迟-预算.md	1
+MFW-322	archived	_archive-20261123/14-全栈元框架/MFW-322-元框架-SSR-与-静态-CDN-的-混合失效联动.md	1
+MFW-338	archived	_archive-20261123/14-全栈元框架/MFW-338-元框架-的-数据预取策略与取消成本.md	1
+MFW-339	archived	_archive-20261123/14-全栈元框架/MFW-339-元框架-表单-Server-Validation-的-错误映射测试.md	1
+MFW-342	archived	_archive-20261123/14-全栈元框架/MFW-342-元框架-的-多环境-配置继承树.md	1
+MFW-374	archived	_archive-20261123/14-全栈元框架/MFW-374-元框架-的-边缘-AB-与-SSR-变体缓存键.md	1
+MFW-377	archived	_archive-20261123/14-全栈元框架/MFW-377-元框架-的-页面级-Experiment-归因与-IRB-合规.md	1
+MFW-383	archived	_archive-20261123/14-全栈元框架/MFW-383-元框架-的-全链路-超时-预算-串联表.md	1
+MFW-394	archived	_archive-20261123/14-全栈元框架/MFW-394-元框架-组合-opt-out-与-逐段-迁移的-共存期治理.md	1
+MP-119	archived	_archive-20261123/02-框架与业务/MP-119-小程序与-App-的登录态如何打通.md	1
+MP-307	archived	_archive-20261123/02-框架与业务/MP-307-小程序Behavior与代码复用体系.md	1
+MP-352	archived	_archive-20261123/02-框架与业务/MP-352-页面构造器Page与全局Behavior.md	1
+OPS-019	archived	_archive-20261123/04-工程化与构建/OPS-019-CDN-缓存刷新怎么做URL-刷新-目录刷新-预.md	1
+OPS-028	archived	_archive-20261123/04-工程化与构建/OPS-028-跨域与-Cookie-域如何设计主域共享登录态怎.md	1
+OPS-082	archived	_archive-20261123/04-工程化与构建/OPS-082-sourcemap-泄露有哪些风险如何系统性防住.md	1
+OPS-107	archived	_archive-20261123/04-工程化与构建/OPS-107-怎么用-nginx-实现蓝绿切换与按权重金丝雀分.md	1
+OPS-136	archived	_archive-20261123/04-工程化与构建/OPS-136-可用性周报怎么自动化生成.md	1
+OPS-142	archived	_archive-20261123/04-工程化与构建/OPS-142-发布单-Release-Ticket-要承载哪些.md	1
+OPS-151	archived	_archive-20261123/04-工程化与构建/OPS-151-埋点与隐私合规-GDPR-个保法-要注意什么Co.md	1
+OPS-160	archived	_archive-20261123/04-工程化与构建/OPS-160-多端-H5-小程序-桌面-RN-怎么统一版本策略.md	1
+OPS-176	archived	_archive-20261123/04-工程化与构建/OPS-176-oncall-轮值机制怎么设计交接怎么保证不漏事.md	1
+OPS-179	archived	_archive-20261123/04-工程化与构建/OPS-179-从客户反馈到定位的链路怎么打通.md	1
+OPS-183	archived	_archive-20261123/04-工程化与构建/OPS-183-runbook-怎么写才能让接手人-5-分钟内操.md	1
+OPS-189	archived	_archive-20261123/04-工程化与构建/OPS-189-域名-证书-密钥台账怎么管理.md	1
+OPS-191	archived	_archive-20261123/04-工程化与构建/OPS-191-前端值班工具箱包含哪些脚本.md	1
+OPS-200	archived	_archive-20261123/04-工程化与构建/OPS-200-从-0-搭建前端运维体系的-306090-天路线.md	1
+OPS-203	archived	_archive-20261123/04-工程化与构建/OPS-203-灰度工程的指标观测怎么做才不失真.md	1
+OPS-209	archived	_archive-20261123/04-工程化与构建/OPS-209-发布工程的容量与峰值（发布期流量）怎么配合.md	1
+OPS-216	archived	_archive-20261123/04-工程化与构建/OPS-216-灰度工程的全链路标记（灰度身份贯穿）怎么设计.md	1
+OPS-218	archived	_archive-20261123/04-工程化与构建/OPS-218-灰度工程中的静态资源双版本兼容怎么做.md	1
+OPS-219	archived	_archive-20261123/04-工程化与构建/OPS-219-FeatureFlag的分级权限与审计怎么做的.md	1
+OPS-222	archived	_archive-20261123/04-工程化与构建/OPS-222-发布工程的应急暂停（发布熔断）怎么做的.md	1
+OPS-227	archived	_archive-20261123/04-工程化与构建/OPS-227-发布工程的回滚后动作（善后清单）怎么设计.md	1
+OPS-231	archived	_archive-20261123/04-工程化与构建/OPS-231-发布编排的观测数据归属（谁的发布谁的数据）怎么设计.md	1
+OPS-253	archived	_archive-20261123/04-工程化与构建/OPS-253-发布工程的发布权限最小化（谁能点发布按钮）怎么设计.md	1
+OPS-261	archived	_archive-20261123/04-工程化与构建/OPS-261-发布编排的变更影响面评审（发布前评审会）怎么做的.md	1
+OPS-269	archived	_archive-20261123/04-工程化与构建/OPS-269-发布工程的回滚演练脚本化（演练即代码）怎么做的.md	1
+OPS-276	archived	_archive-20261123/04-工程化与构建/OPS-276-发布工程的发布熔断的误触发治理（熔断疲劳）怎么防.md	1
+OPS-291	archived	_archive-20261123/04-工程化与构建/OPS-291-笔试题-实现发布计划解析与拓扑执行器.md	1
+OPS-309	archived	_archive-20261123/04-工程化与构建/OPS-309-笔试题-实现审计链校验器.md	1
+OPT-002	archived	_archive-20261123/05-性能与安全/OPT-002-srcset-与-sizes-如何落地响应式图片.md	1
+OPT-038	archived	_archive-20261123/05-性能与安全/OPT-038-Vue-渲染大数据时有哪些性能专项手段.md	1
+OPT-097	archived	_archive-20261123/05-性能与安全/OPT-097-Transferable-Objects-零拷贝.md	1
+OPT-099	archived	_archive-20261123/05-性能与安全/OPT-099-Worker-池怎么封装任务队列--复用的完整实.md	1
+OPT-124	archived	_archive-20261123/05-性能与安全/OPT-124-骨架屏替换真实内容时如何防-CLS-并做平滑过渡.md	1
+OPT-190	archived	_archive-20261123/05-性能与安全/OPT-190-多端产品-H5-PC-小程序-性能预算怎么分别定.md	1
+PER-079	archived	_archive-20261123/05-性能与安全/PER-079-npm-投毒的典型手法是什么lockfile-i.md	1
+PER-163	archived	_archive-20261123/05-性能与安全/PER-163-前端-traceId-如何透传到后端实现全链路追.md	1
+PER-213	archived	_archive-20261123/05-性能与安全/PER-213-手写-LoAF-采集器归因长帧脚本.md	1
+PER-234	archived	_archive-20261123/05-性能与安全/PER-234-CrUX-为什么只有高流量-URL-有.md	1
+PER-241	archived	_archive-20261123/05-性能与安全/PER-241-CrUX-采样与隐私约束.md	1
+PER-258	archived	_archive-20261123/05-性能与安全/PER-258-CDN-缓存命中率与-CWV-联动.md	1
+PER-263	archived	_archive-20261123/05-性能与安全/PER-263-前端内存泄漏有哪些常见来源.md	1
+PER-271	archived	_archive-20261123/05-性能与安全/PER-271-performance-memory-API-与-内存基线.md	1
+PER-273	archived	_archive-20261123/05-性能与安全/PER-273-强制同步布局与内存无关但相互放大.md	1
+PER-283	archived	_archive-20261123/05-性能与安全/PER-283-长任务拆分-切片大小怎么定.md	1
+PER-312	archived	_archive-20261123/05-性能与安全/PER-312-性能与安全-冲突权衡专题.md	1
+PER-346	archived	_archive-20261123/05-性能与安全/PER-346-渲染性能-content-visibility-与层管理.md	1
+PER-372	archived	_archive-20261123/05-性能与安全/PER-372-性能平台-成本与性能的平衡.md	1
+PER-377	archived	_archive-20261123/05-性能与安全/PER-377-深水区-大促场景的性能预案.md	1
+PER-397	archived	_archive-20261123/05-性能与安全/PER-397-Web-Vitals-进阶二-CLS-在无限滚动下的治理.md	1
+PER-404	archived	_archive-20261123/05-性能与安全/PER-404-深水区-渲染性能-布局抖动-Lint-自动化.md	1
+PER-450	archived	_archive-20261123/05-性能与安全/PER-450-深水区-性能归因-慢因子的版本维度.md	1
+PER-466	archived	_archive-20261123/05-性能与安全/PER-466-深水区-平台进阶-性能看板的移动端适配.md	1
+RBL-087	archived	_archive-20261123/13-Rust系构建工具/RBL-087-Turbopack-函数级增量计算缓存.md	1
+RBL-144	archived	_archive-20261123/13-Rust系构建工具/RBL-144-SWC-Oxc-的-Native-Binding-分发机制.md	1
+RBL-153	archived	_archive-20261123/13-Rust系构建工具/RBL-153-CI-构建慢的瓶颈分析方法论.md	1
+RBL-249	archived	_archive-20261123/13-Rust系构建工具/RBL-249-CI-环境的基准测试特殊性.md	1
+RBL-352	archived	_archive-20261123/13-Rust系构建工具/RBL-352-构建产物与-seo-预渲染策略.md	1
+RBL-390	archived	_archive-20261123/13-Rust系构建工具/RBL-390-构建系统的决策记录（ADR）实践.md	1
+RBL-398	archived	_archive-20261123/13-Rust系构建工具/RBL-398-构建系统的产物签名与完整性链.md	1
+RBL-521	archived	_archive-20261123/13-Rust系构建工具/RBL-521-笔试手写chunk分配算法.md	1
+RBL-525	archived	_archive-20261123/13-Rust系构建工具/RBL-525-Rust工具链内核块收官.md	1
+RBL-533	archived	_archive-20261123/13-Rust系构建工具/RBL-533-笔试手写常量折叠与死代码消除.md	1
+RBL-552	archived	_archive-20261123/13-Rust系构建工具/RBL-552-笔试手写Tapable式钩子系统.md	1
+RBL-556	archived	_archive-20261123/13-Rust系构建工具/RBL-556-笔试手写双向同步assets视图.md	1
+RBL-584	archived	_archive-20261123/13-Rust系构建工具/RBL-584-笔试手写原子产物发布器.md	1
+RBL-616	archived	_archive-20261123/13-Rust系构建工具/RBL-616-预构建依赖优化的触发与失效判定.md	1
+RBL-625	archived	_archive-20261123/13-Rust系构建工具/RBL-625-笔试手写modulepreload预算生成器.md	1
+RBL-638	archived	_archive-20261123/13-Rust系构建工具/RBL-638-笔试手写远程缓存完整性校验器.md	1
+RBL-660	archived	_archive-20261123/13-Rust系构建工具/RBL-660-笔试手写路径穿越校验器.md	1
+RBL-665	archived	_archive-20261123/13-Rust系构建工具/RBL-665-webpack配置到Rspack的翻译器.md	1
+RBL-670	archived	_archive-20261123/13-Rust系构建工具/RBL-670-笔试手写反模式检测器.md	1
+RBL-678	archived	_archive-20261123/13-Rust系构建工具/RBL-678-笔试手写共享配置preset展开与覆盖审计.md	1
+RBL-701	archived	_archive-20261123/13-Rust系构建工具/RBL-701-构建器与Monorepo的跨包依赖失效.md	1
+RBL-722	archived	_archive-20261123/13-Rust系构建工具/RBL-722-构建器版本发布的原子性与渠道管理.md	1
+RBL-738	archived	_archive-20261123/13-Rust系构建工具/RBL-738-笔试手写单飞缓存.md	1
+RBL-741	archived	_archive-20261123/13-Rust系构建工具/RBL-741-构建器与GraphQL代码生成的集成.md	1
+RBL-743	archived	_archive-20261123/13-Rust系构建工具/RBL-743-构建器对样式作用域方案的处理差异.md	1
+RBL-746	archived	_archive-20261123/13-Rust系构建工具/RBL-746-笔试手写平台感知解析器.md	1
+RBL-756	archived	_archive-20261123/13-Rust系构建工具/RBL-756-构建器与图片懒加载指令的编译期注入.md	1
+RBL-773	archived	_archive-20261123/13-Rust系构建工具/RBL-773-构建器与持续集成的产物证据链.md	1
+RBL-785	archived	_archive-20261123/13-Rust系构建工具/RBL-785-构建器对构建报告的机器可读出口.md	1
+RBL-816	archived	_archive-20261123/13-Rust系构建工具/RBL-816-笔试手写CI关键路径计算器.md	1
+RBL-832	archived	_archive-20261123/13-Rust系构建工具/RBL-832-构建器与monorepo依赖提升的边界案例.md	1
+RBL-890	archived	_archive-20261123/13-Rust系构建工具/RBL-890-构建器对构建产物与国际化日期时区的构建期决策.md	1
+RBL-902	archived	_archive-20261123/13-Rust系构建工具/RBL-902-综合深水monorepo全链路一次跨包变更的生命周期.md	1
+RBL-920	archived	_archive-20261123/13-Rust系构建工具/RBL-920-综合深水构建器对构建产物与长列表数据管道的分页协议.md	1
+RBL-924	archived	_archive-20261123/13-Rust系构建工具/RBL-924-综合深水构建产物与端上容器的版本协商.md	1
+RBL-932	archived	_archive-20261123/13-Rust系构建工具/RBL-932-综合深水构建器的版本升级与codemod自动化.md	1
+RBL-951	archived	_archive-20261123/13-Rust系构建工具/RBL-951-综合深水构建器的微基准与宏基准的口径统一.md	1
+SCN-201	archived	_archive-20261123/03-场景实战/SCN-201-AI-助手要做打字机效果用-fetch--Rea.md	1
+SCN-204	archived	_archive-20261123/03-场景实战/SCN-204-大促首页的流量洪峰前端预案.md	1
+SCN-218	archived	_archive-20261123/03-场景实战/SCN-218-IM消息输入区的富文本与引用回复.md	1
+SCN-222	archived	_archive-20261123/03-场景实战/SCN-222-协作文档的本地快照与增量同步.md	1
+SCN-264	archived	_archive-20261123/03-场景实战/SCN-264-轨迹回放的渲染与播放.md	1
+SCN-273	archived	_archive-20261123/03-场景实战/SCN-273-直播带货的商品卡片与讲解联动.md	1
+SCN-293	archived	_archive-20261123/03-场景实战/SCN-293-协同会议纪要的生成与转写.md	1
+SCN-296	archived	_archive-20261123/03-场景实战/SCN-296-协同办公的搜索与知识图谱.md	1
+SCN-303	archived	_archive-20261123/03-场景实战/SCN-303-在线教育的自适应学习路径.md	1
+SCN-312	archived	_archive-20261123/03-场景实战/SCN-312-企业内部的知识库检索与权限.md	1
+SCN-314	archived	_archive-20261123/03-场景实战/SCN-314-企业内部的数据大屏值班场景.md	1
+SCN-324	archived	_archive-20261123/03-场景实战/SCN-324-社交信息流的私信IM复用.md	1
+SCN-325	archived	_archive-20261123/03-场景实战/SCN-325-社交信息流的个性化排序与插入.md	1
+SCN-341	archived	_archive-20261123/03-场景实战/SCN-341-在线协作文档的AI助手嵌入.md	1
+SCN-342	archived	_archive-20261123/03-场景实战/SCN-342-协同表格的公式与实时计算.md	1
+SCN-346	archived	_archive-20261123/03-场景实战/SCN-346-协同产品的@提及与实体引用.md	1
+SCN-353	archived	_archive-20261123/03-场景实战/SCN-353-在线表格的数据透视与聚合.md	1
+SCN-399	archived	_archive-20261123/03-场景实战/SCN-399-跨场景的埋点与数据中台接入.md	1
+SCN-411	archived	_archive-20261123/03-场景实战/SCN-411-笔试题-实现大文件分片上传.md	1
+SCN-432	archived	_archive-20261123/03-场景实战/SCN-432-笔试题-实现编辑器撤销重做栈.md	1
+SCN-525	archived	_archive-20261123/03-场景实战/SCN-525-多账户切换的状态隔离怎么做.md	1
+SCN-561	archived	_archive-20261123/03-场景实战/SCN-561-验证环节的转化率与流失怎么度量.md	1
+SCN-661	archived	_archive-20261123/03-场景实战/SCN-661-孪生3D模型轻量化怎么做的.md	1
+SCN-841	archived	_archive-20261123/03-场景实战/SCN-841-笔试题-实现曝光去重与归因上报.md	1
+SCN-882	archived	_archive-20261123/03-场景实战/SCN-882-秒杀库存快照与推送预热怎么设计.md	1
+SOFT-054	archived	_archive-20261123/11-软技能与求职/SOFT-054-背调环节有哪些注意事项.md	1
+SOFT-069	archived	_archive-20261123/11-软技能与求职/SOFT-069-个人品牌与技术影响力怎么建设.md	1
+SOFT-072	archived	_archive-20261123/11-软技能与求职/SOFT-072-多家公司并行面试时怎么管理.md	1
+SOFT-088	archived	_archive-20261123/11-软技能与求职/SOFT-088-技术分享与写作怎么养成习惯.md	1
+SOFT-136	archived	_archive-20261123/11-软技能与求职/SOFT-136-简历关键词堆砌JD被识破怎么应对.md	1
+SOFT-138	archived	_archive-20261123/11-软技能与求职/SOFT-138-跨团队协作的摩擦细节被深挖怎么讲.md	1
+SOFT-143	archived	_archive-20261123/11-软技能与求职/SOFT-143-Task有争议时怎么定义属于你的Task.md	1
+SOFT-157	archived	_archive-20261123/11-软技能与求职/SOFT-157-行为题追问-如果重来-在STAR里的位置.md	1
+SOFT-164	archived	_archive-20261123/11-软技能与求职/SOFT-164-创新与主动类行为题STAR.md	1
+SOFT-203	archived	_archive-20261123/11-软技能与求职/SOFT-203-HR问-你现在的薪资是多少-怎么答.md	1
+SOFT-210	archived	_archive-20261123/11-软技能与求职/SOFT-210-谈薪时机的选择-什么时候谈钱最有效.md	1
+SOFT-218	archived	_archive-20261123/11-软技能与求职/SOFT-218-五险一金与个税对谈薪的实际影响.md	1
+SOFT-223	archived	_archive-20261123/11-软技能与求职/SOFT-223-拒绝offer的正确话术.md	1
+SOFT-225	archived	_archive-20261123/11-软技能与求职/SOFT-225-签字费怎么谈.md	1
+SOFT-228	archived	_archive-20261123/11-软技能与求职/SOFT-228-加班文化与强度怎么尽调.md	1
+SOFT-229	archived	_archive-20261123/11-软技能与求职/SOFT-229-入职前尽调-团队和leader怎么打探.md	1
+SOFT-239	archived	_archive-20261123/11-软技能与求职/SOFT-239-谈薪后的复盘与关系维护.md	1
+SOFT-241	archived	_archive-20261123/11-软技能与求职/SOFT-241-谈薪时的电话谈判与文字谈判差异.md	1
+SOFT-243	archived	_archive-20261123/11-软技能与求职/SOFT-243-对方说制度不允许怎么办.md	1
+SOFT-248	archived	_archive-20261123/11-软技能与求职/SOFT-248-总包与职级的取舍-钱优先还是平台优先.md	1
+SOFT-250	archived	_archive-20261123/11-软技能与求职/SOFT-250-谈薪博弈总收束-信息差与筹码地图.md	1
+SOFT-258	archived	_archive-20261123/11-软技能与求职/SOFT-258-谈薪与竞业补偿的计算.md	1
+SOFT-260	archived	_archive-20261123/11-软技能与求职/SOFT-260-谈薪域总收束-交易域的知识地图.md	1
+SOFT-261	archived	_archive-20261123/11-软技能与求职/SOFT-261-大厂职级体系全景-P序列与宽带薪资.md	1
+SOFT-284	archived	_archive-20261123/11-软技能与求职/SOFT-284-远程工作的晋升与可见性管理.md	1
+SOFT-291	archived	_archive-20261123/11-软技能与求职/SOFT-291-背调发现履历问题怎么办.md	1
+SOFT-307	archived	_archive-20261123/11-软技能与求职/SOFT-307-裁员期求职域收官-逆风局的日历表.md	1
+SOFT-319	archived	_archive-20261123/11-软技能与求职/SOFT-319-面试记录系统-多流程的信息管理.md	1
+SOFT-326	archived	_archive-20261123/11-软技能与求职/SOFT-326-反问环节的分层问题设计.md	1
+SOFT-334	archived	_archive-20261123/11-软技能与求职/SOFT-334-面试通过后的定级沟通.md	1
+SOFT-341	archived	_archive-20261123/11-软技能与求职/SOFT-341-职场沟通的基本盘-结论先行.md	1
+SOFT-342	archived	_archive-20261123/11-软技能与求职/SOFT-342-向上管理的基本动作.md	1
+SOFT-409	archived	_archive-20261123/11-软技能与求职/SOFT-409-猎头渠道的长期建档.md	1
+SOFT-411	archived	_archive-20261123/11-软技能与求职/SOFT-411-求职漏斗数据化-各环节转化率怎么记录与诊断.md	1
+SOFT-415	archived	_archive-20261123/11-软技能与求职/SOFT-415-求职周报制度-自我进度管理怎么落地.md	1
+SOFT-418	archived	_archive-20261123/11-软技能与求职/SOFT-418-招聘周期与心理战-各阶段沉默期的应对.md	1
+SOFT-431	archived	_archive-20261123/11-软技能与求职/SOFT-431-招聘平台简历刷新与排名机制.md	1
+SOFT-478	archived	_archive-20261123/11-软技能与求职/SOFT-478-背调风险预演-可能被问到的点提前演练.md	1
+SOFT-501	archived	_archive-20261123/11-软技能与求职/SOFT-501-面试题-技术方案文档的黄金结构.md	1
+SOFT-502	archived	_archive-20261123/11-软技能与求职/SOFT-502-面试题-方案里的ROI怎么量化.md	1
+SOFT-550	archived	_archive-20261123/11-软技能与求职/SOFT-550-面试题-多团队共建项目的治理机制.md	1
+SOFT-553	archived	_archive-20261123/11-软技能与求职/SOFT-553-面试题-跨部门事故的责任划分.md	1
+SOFT-559	archived	_archive-20261123/11-软技能与求职/SOFT-559-面试题-跨部门翻译官角色.md	1
+SOFT-564	archived	_archive-20261123/11-软技能与求职/SOFT-564-面试题-协作中的边界管理.md	1
+SOFT-616	archived	_archive-20261123/11-软技能与求职/SOFT-616-面试题-绩效周期中的证据链经营.md	1
+SOFT-675	archived	_archive-20261123/11-软技能与求职/SOFT-675-面试题-答辩中被问到知识盲区.md	1
+SOFT-682	archived	_archive-20261123/11-软技能与求职/SOFT-682-面试题-晋升答辩的“时机选择”.md	1
+SOFT-704	archived	_archive-20261123/11-软技能与求职/SOFT-704-面试题-专家层（P7）的“杠杆率”思维.md	1
+SOFT-705	archived	_archive-20261123/11-软技能与求职/SOFT-705-面试题-从写代码到写文档的转型.md	1
+SOFT-708	archived	_archive-20261123/11-软技能与求职/SOFT-708-面试题-M序列（管理岗）的软实力转型.md	1
+SOFT-714	archived	_archive-20261123/11-软技能与求职/SOFT-714-面试题-带实习生与新人的软实力.md	1
+SOFT-720	archived	_archive-20261123/11-软技能与求职/SOFT-720-面试题-层级体系下的职业叙事.md	1
+SOFT-728	archived	_archive-20261123/11-软技能与求职/SOFT-728-面试题-资深工程师的“跨团队技术外交”.md	1
+SOFT-757	archived	_archive-20261123/11-软技能与求职/SOFT-757-面试题-P7P8 的“方法论产品化”.md	1
+SOFT-762	archived	_archive-20261123/11-软技能与求职/SOFT-762-面试题-P7P8 的“向下沟通”进阶.md	1
+SOFT-763	archived	_archive-20261123/11-软技能与求职/SOFT-763-面试题-P7P8 的“组织记忆”责任.md	1
+SOFT-799	archived	_archive-20261123/11-软技能与求职/SOFT-799-面试题-影响力体系的健康度诊断.md	1
+SOFT-803	archived	_archive-20261123/11-软技能与求职/SOFT-803-面试题-冲突化解总览：冲突的类型与处理框架.md	1
+SOFT-804	archived	_archive-20261123/11-软技能与求职/SOFT-804-面试题-任务冲突的引导（技术分歧的主持）.md	1
+SOFT-805	archived	_archive-20261123/11-软技能与求职/SOFT-805-面试题-人际冲突的降温与修复.md	1
+SOFT-812	archived	_archive-20261123/11-软技能与求职/SOFT-812-面试题-冲突处理中的情绪管理.md	1
+SOFT-826	archived	_archive-20261123/11-软技能与求职/SOFT-826-面试题-协作中的“边界冲突”日常处理.md	1
+SOFT-828	archived	_archive-20261123/11-软技能与求职/SOFT-828-面试题-协作中的“决策疲劳”应对.md	1
+SOFT-830	archived	_archive-20261123/11-软技能与求职/SOFT-830-面试题-协作质量的度量.md	1
+SOFT-841	archived	_archive-20261123/11-软技能与求职/SOFT-841-面试题-协作软实力的收束总图.md	1
+SOFT-849	archived	_archive-20261123/11-软技能与求职/SOFT-849-面试题-协作中的“紧急支援”决策.md	1
+TS-001	archived	_archive-20261123/01-语言与基础/TS-001-TypeScript-有哪些基础类型.md	1
+TS-072	archived	_archive-20261123/01-语言与基础/TS-072-如何用-infer-在模板字面量中提取路由路径段.md	1
+TS-075	archived	_archive-20261123/01-语言与基础/TS-075-如何手写-InstanceTypeabstrac.md	1
+TS-076	archived	_archive-20261123/01-语言与基础/TS-076-什么是分布式条件类型如何触发与抑制.md	1
+TS-080	archived	_archive-20261123/01-语言与基础/TS-080-Equal-严格相等判定的多种写法与差异.md	1
+TS-082	archived	_archive-20261123/01-语言与基础/TS-082-Without-差异类型与条件类型递归深度-性能.md	1
+TS-083	archived	_archive-20261123/01-语言与基础/TS-083-如何把元组转联合类型.md	1
+TS-100	archived	_archive-20261123/01-语言与基础/TS-100-如何提取对象所有叶子节点的路径-Paths.md	1
+TS-124	archived	_archive-20261123/01-语言与基础/TS-124-类型与运行时校验双维护的问题如何治理.md	1
+TS-133	archived	_archive-20261123/01-语言与基础/TS-133-PropType-如何为复杂-props-提供精.md	1
+TS-137	archived	_archive-20261123/01-语言与基础/TS-137-ReactFC-有哪些争议推荐哪种组件-Prop.md	1
+TS-142	archived	_archive-20261123/01-语言与基础/TS-142-forwardRef-与-useRef-的-DO.md	1
+TS-160	archived	_archive-20261123/01-语言与基础/TS-160-TS-45-的尾递归优化对类型体操意味着什么.md	1
+TS-163	archived	_archive-20261123/01-语言与基础/TS-163-satisfies-在工程化组合中怎么用-进阶.md	1
+TS-164	archived	_archive-20261123/01-语言与基础/TS-164-import-type-与-verbatimMo.md	1
+TS-176	archived	_archive-20261123/01-语言与基础/TS-176-如何用模板字面量从-API-路径生成请求方法映射.md	1
+TS-182	archived	_archive-20261123/01-语言与基础/TS-182-strictFunctionTypes-的逆变实.md	1
+TS-188	archived	_archive-20261123/01-语言与基础/TS-188-如何手写类型版-JSONparse-字符串--类.md	1
+TST-001	archived	_archive-20261123/16-自动化测试/TST-001-Vitest-与-Jest-的核心区别是什么如.md	1
+TST-024	archived	_archive-20261123/16-自动化测试/TST-024-Vitest-的类型测试-expectTypeOf.md	1
+TST-091	archived	_archive-20261123/16-自动化测试/TST-091-Playwright-的架构与为什么比-S.md	1
+TST-119	archived	_archive-20261123/16-自动化测试/TST-119-测试反模式大盘点-识别与重.md	1
+TST-135	archived	_archive-20261123/16-自动化测试/TST-135-笔试-为搜索联想框写完整测试.md	1
+TST-150	archived	_archive-20261123/16-自动化测试/TST-150-笔试-手写-a11y-自动断言封装.md	1
+TST-156	archived	_archive-20261123/16-自动化测试/TST-156-CI-流水线里测试怎么编排.md	1
+TST-481	archived	_archive-20261123/16-自动化测试/TST-481-笔试-测试平台配额账单.md	1
+V3-161	archived	_archive-20261123/02-框架与业务/V3-161-接口数据的多级缓存策略如何实现-内存--sess.md	1
+VIZ-219	archived	_archive-20261123/09-垂直方向/VIZ-219-WebGPU-多视口渲染.md	1
+VIZ-259	archived	_archive-20261123/09-垂直方向/VIZ-259-可视化数据安全.md	1
+WCN-070	archived	_archive-20261123/17-去框架化组件/WCN-070-笔试手写createSignal与effect（依赖追踪+批处理）.md	1
+WCN-073	archived	_archive-20261123/17-去框架化组件/WCN-073-笔试手写Signals驱动DOM绑定器（bind-text-bind-class）.md	1
+WCN-114	archived	_archive-20261123/17-去框架化组件/WCN-114-WCN组件的灰度发布与版本升级策略.md	1
+WCN-130	archived	_archive-20261123/17-去框架化组件/WCN-130-笔试手写一个迷你模板编译器（把简单模板编译成DOM操作函数）.md	1
+WEB-028	archived	_archive-20261123/01-语言与基础/WEB-028-如何用-Service-Worker--Cach.md	1
+XP-018	archived	_archive-20261123/09-垂直方向/XP-018-Widget-的不可变性与重建优化const-和.md	1
+XP-029	archived	_archive-20261123/09-垂直方向/XP-029-H5-与-Native-如何共享登录态-Cook.md	1
+XP-047	archived	_archive-20261123/09-垂直方向/XP-047-跨端-monorepo-怎么组织业务逻辑的跨端复.md	1
+XP-070	archived	_archive-20261123/09-垂直方向/XP-070-设计一个原生模块桥接层-RN-与-Flutter.md	1
+XP-071	archived	_archive-20261123/09-垂直方向/XP-071-WebView-页面与原生页面的混合路由栈怎么设.md	1
+XP-074	archived	_archive-20261123/09-垂直方向/XP-074-跨端热更新策略对比-RN-CodePush.md	1
+XP-080	archived	_archive-20261123/09-垂直方向/XP-080-RN-动画系统Animated-与-Reanim.md	1
+XP-100	archived	_archive-20261123/09-垂直方向/XP-100-Electron-如何做本地系统集成托盘-通知.md	1
+XP-106	archived	_archive-20261123/09-垂直方向/XP-106-跨端-UI-一致性测试怎么做多端视觉回归矩阵如何.md	1
+XP-123	archived	_archive-20261123/09-垂直方向/XP-123-设计一个跨端直播电商-App-RN-主端--小程.md	1
+XP-156	archived	_archive-20261123/09-垂直方向/XP-156-跨端容器事件系统.md	1
+XP-157	archived	_archive-20261123/09-垂直方向/XP-157-跨端容器性能剖析.md	1
+XP-163	archived	_archive-20261123/09-垂直方向/XP-163-跨端容器与原生混合导航.md	1
+XP-164	archived	_archive-20261123/09-垂直方向/XP-164-跨端容器与原生混合导航.md	1
+XP-178	archived	_archive-20261123/09-垂直方向/XP-178-跨端容器启动优化.md	1
+XP-202	archived	_archive-20261123/09-垂直方向/XP-202-小程序-Skyline-渲染引擎.md	1
+XP-208	archived	_archive-20261123/09-垂直方向/XP-208-React-Native-新架构-F.md	1
+XP-211	archived	_archive-20261123/09-垂直方向/XP-211-Flutter-渲染管线.md	1
+XP-235	archived	_archive-20261123/09-垂直方向/XP-235-Flutter-场景专项.md	1
+XP-237	archived	_archive-20261123/09-垂直方向/XP-237-Flutter-平台通道进阶.md	1
+XP-240	archived	_archive-20261123/09-垂直方向/XP-240-跨端容器版本发布.md	1
+XP-258	archived	_archive-20261123/09-垂直方向/XP-258-跨端容器与原生混合.md	1
+XP-278	archived	_archive-20261123/09-垂直方向/XP-278-跨端容器专项.md	1
+XP-281	archived	_archive-20261123/09-垂直方向/XP-281-跨端容器专项.md	1
+ZSM-251	archived	_archive-20261123/12-状态管理新范式/ZSM-251-微前端主子应用状态的共享边界.md	1
+ZSM-288	archived	_archive-20261123/12-状态管理新范式/ZSM-288-状态设计的防御性校验.md	1
+ZSM-557	archived	_archive-20261123/12-状态管理新范式/ZSM-557-状态依赖图的可视化数据从哪来.md	1
+ZSM-580	archived	_archive-20261123/12-状态管理新范式/ZSM-580-Worker中的状态计算与主线程状态分离.md	1
+ZSM-614	archived	_archive-20261123/12-状态管理新范式/ZSM-614-状态库性能优化的修复清单决策树.md	1
+ZSM-682	archived	_archive-20261123/12-状态管理新范式/ZSM-682-表单联动的依赖图建模.md	1
+ZSM-685	archived	_archive-20261123/12-状态管理新范式/ZSM-685-协作文档的段落级状态合并.md	1
+ZSM-692	archived	_archive-20261123/12-状态管理新范式/ZSM-692-富文本编辑器的内容状态与选区分离.md	1
+ZSM-694	archived	_archive-20261123/12-状态管理新范式/ZSM-694-在线协作者光标与在场状态.md	1
+ZSM-701	archived	_archive-20261123/12-状态管理新范式/ZSM-701-rrweb式状态回放与用户操作流的对齐.md	1
+ZSM-706	archived	_archive-20261123/12-状态管理新范式/ZSM-706-单元测试里的状态初始化与隔离.md	1
+ZSM-731	archived	_archive-20261123/12-状态管理新范式/ZSM-731-SSE与WS的选型及降级链.md	1
+ZSM-735	archived	_archive-20261123/12-状态管理新范式/ZSM-735-笔试手写SSE流式AI输出的状态机.md	1
+ZSM-770	archived	_archive-20261123/12-状态管理新范式/ZSM-770-离线状态与网络质量分级的适配.md	1
+ZSM-783	archived	_archive-20261123/12-状态管理新范式/ZSM-783-状态层的测试金字塔.md	1
+ZSM-799	archived	_archive-20261123/12-状态管理新范式/ZSM-799-状态架构治理收官.md	1
+ZSM-815	archived	_archive-20261123/12-状态管理新范式/ZSM-815-状态工程的关键数字清单.md	1
+SHA-256	false-positive		43
+SYS-000	false-positive		7
+P-256	false-positive		4
+SKU-001	false-positive		4
+TD-012	false-positive		3
+AES-256	false-positive		2
+BUG-123	false-positive		2
+SHA-384	false-positive		2
+TD-015	false-positive		2
+TD-018	false-positive		2
+TD-020	false-positive		2
+AC-217	false-positive		1
+ADR-007	false-positive		1
+AES-128	false-positive		1
+AUTH-001	false-positive		1
+AUTH-002	false-positive		1
+AUTH-003	false-positive		1
+AUTH-004	false-positive		1
+BUG-231	false-positive		1
+E-001	false-positive		1
+E-002	false-positive		1
+INC-123	false-positive		1
+INV-001	false-positive		1
+MFM-428	false-positive		1
+MFM-429	false-positive		1
+MFM-430	false-positive		1
+MFM-432	false-positive		1
+MFM-433	false-positive		1
+MFM-434	false-positive		1
+MFM-437	false-positive		1
+MFM-438	false-positive		1
+MFM-440	false-positive		1
+MFM-442	false-positive		1
+MFM-443	false-positive		1
+MFM-444	false-positive		1
+MFM-445	false-positive		1
+MFM-446	false-positive		1
+MFM-447	false-positive		1
+MFM-448	false-positive		1
+MFM-449	false-positive		1
+MFM-450	false-positive		1
+MFM-451	false-positive		1
+MFM-452	false-positive		1
+MFM-453	false-positive		1
+MFM-454	false-positive		1
+PAY-001	false-positive		1
+T-123	false-positive		1
+WAF-001	false-positive		1
+HW-820	missing		4
+HW-689	missing		2
+HW-767	missing		2
+HW-769	missing		2
+HW-832	missing		2
+HW-840	missing		2
+HW-841	missing		2
+HW-846	missing		2
+SLA-724	missing		2
+ALG-892	missing		1
+ENG-861	missing		1
+FIN-625	missing		1
+H5-596	missing		1
+H5-614	missing		1
+HW-671	missing		1
+HW-683	missing		1
+HW-684	missing		1
+HW-740	missing		1
+HW-794	missing		1
+HW-819	missing		1
+HW-821	missing		1
+HW-822	missing		1
+HW-823	missing		1
+HW-826	missing		1
+HW-843	missing		1
+HW-844	missing		1
+HW-889	missing		1
+HW-897	missing		1
+HW-898	missing		1
+OPS-573	missing		1
+OPS-612	missing		1
+OPS-829	missing		1
+OPS-873	missing		1
+OPS-876	missing		1
+RBL-966	missing		1
+SC-290	missing		1
+SLA-708	missing		1
