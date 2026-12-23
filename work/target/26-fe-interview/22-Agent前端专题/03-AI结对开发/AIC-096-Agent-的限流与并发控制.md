@@ -18,6 +18,7 @@ type: 面试题
 // 简化任务队列 + 文件锁
 class AgentQueue {
   #locks = new Map(); // file -> taskId
+  #waitAndRetry(task) { return new Promise((resolve) => setTimeout(() => resolve(this.enqueue(task)), 1000)); }
   async enqueue(task) {
     const conflict = task.files.some(f => this.#locks.has(f));
     if (conflict) return this.#waitAndRetry(task);

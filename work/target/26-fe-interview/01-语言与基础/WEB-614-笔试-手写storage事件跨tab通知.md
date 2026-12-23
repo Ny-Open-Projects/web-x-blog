@@ -32,7 +32,7 @@ class TabBus {
     if (this.bc) this.bc.postMessage(msg);
     else localStorage.setItem(this.key, JSON.stringify(msg));
   }
-  on(type, handler) { (this.handlers.get(type) ||= new Set()).add(handler); return () => this.handlers.get(type)?.delete(handler); }
+  on(type, handler) { if (!this.handlers.has(type)) this.handlers.set(type, new Set()); this.handlers.get(type).add(handler); return () => this.handlers.get(type)?.delete(handler); }
   _dispatch({ seq, type, payload }) {
     if (seq <= (this.lastSeq || 0)) return; // 乱序/重复过滤
     this.lastSeq = seq;

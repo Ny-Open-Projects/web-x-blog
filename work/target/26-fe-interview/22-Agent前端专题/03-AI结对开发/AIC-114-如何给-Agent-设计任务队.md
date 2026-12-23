@@ -22,6 +22,7 @@ class TaskQueue {
     if ((this.#failStreak.get(task.kind) ?? 0) >= 5) throw new Error(`${task.kind} 熔断中`);
     this.#q.push({ ...task, priority }); this.#q.sort((a, b) => b.priority - a.priority);
   }
+  async #run(t) { return agent.run(t); }
   async next() {
     const t = this.#q.shift();
     try { return await this.#run(t); } catch (e) {

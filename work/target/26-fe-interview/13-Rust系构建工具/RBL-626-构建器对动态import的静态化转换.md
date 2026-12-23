@@ -32,7 +32,7 @@ function expandGlob(pattern, files, { base }) {
     const rel = path.relative(base, f);                  // 相对调用方
     if (!micromatch.isMatch(rel, pattern.slice(2))) continue;
     if (rel.includes('..')) throw new Error('glob 逃逸');  // 前缀锁定，防路径注入
-    out('./' + rel) = `() => import('/src/${rel}')`;     // 显式映射 -> manifest hash 联动
+    out['./' + rel] = `() => import('/src/${rel}')`;     // 显式映射 -> manifest hash 联动
   }
   return out;                                            // 运行时查表，路径集构建期固定
 }

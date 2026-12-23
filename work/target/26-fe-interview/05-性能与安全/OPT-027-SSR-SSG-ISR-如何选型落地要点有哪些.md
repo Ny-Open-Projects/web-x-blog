@@ -36,8 +36,8 @@ export async function getStaticProps() {
   return { props: { docs } };
 }
 
-// 2. ISR：静态生成 + 每 60 秒允许再生一版
-export async function getStaticPropsForISR() {
+// 2. ISR：静态生成 + 每 60 秒允许再生一版（同为 getStaticProps，靠 revalidate 开启再生；实际项目里 SSG/ISR 是不同页面，各自导出，此处同块示意）
+export async function getStaticPropsISR() {
   const list = await fetchProducts();
   return { props: { list }, revalidate: 60 };
 }

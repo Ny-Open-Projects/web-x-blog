@@ -36,7 +36,8 @@ class IframeBus {
     this.ch.port1.postMessage({ topic, payload }, transfer);
   }
   subscribe(topic, handler) {
-    (this.handlers.get(topic) ||= new Set()).add(handler);
+    if (!this.handlers.has(topic)) this.handlers.set(topic, new Set());
+    this.handlers.get(topic).add(handler);
   }
   _dispatch({ topic, payload }) { this.handlers.get(topic)?.forEach(h => h(payload)); }
 }

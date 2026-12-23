@@ -23,14 +23,14 @@ export const loader = async ({ params }) => {
   return json({ product });
 };
 // app/routes/product.$id.reviews.tsx（子路由）
-export const loader = async ({ params }) => {
+export const reviewsLoader = async ({ params }) => {
   const reviews = await db.reviews.byProduct(params.id); // 与父 loader 并行！
   return json({ reviews });
 };
 // client 导航：fetch('/product/1/reviews?_data=routes%2Fproduct%2E%24id%2Ereviews')
 // URL 即数据端点（CDN 可缓存）
 // turbo-stream（single fetch）：loader 返回 Promise 流式
-export const loader = async () => json({
+export const streamingLoader = async () => json({
   critical: await getFast(),
   slow: getSlow(),                                       // Promise：流式延迟传输
 });

@@ -21,7 +21,8 @@ class QuicLimiter {
   onConnect(cid, ip) {
     const now = Date.now();
     // IP 新建连接限速
-    const arr = (this.ipNew.get(ip) ||= []);
+    const arr = this.ipNew.get(ip) || [];
+    if (!this.ipNew.has(ip)) this.ipNew.set(ip, arr);
     while (arr.length && now - arr[0] > 10_000) arr.shift();
     if (arr.length >= this.maxNew) return 'ip-conn-limit';
     // 活跃连接上限
@@ -32,7 +33,8 @@ class QuicLimiter {
   }
   onRequest(cid) {
     const now = Date.now();
-    const arr = (this.reqWin.get(cid) ||= []);
+    const arr = this.reqWin.get(cid) || [];
+    if (!this.reqWin.has(cid)) this.reqWin.set(cid, arr);
     while (arr.length && now - arr[0] > 1000) arr.shift();
     if (arr.length >= this.maxReq) return 'req-rate-limit';
     arr.push(now);

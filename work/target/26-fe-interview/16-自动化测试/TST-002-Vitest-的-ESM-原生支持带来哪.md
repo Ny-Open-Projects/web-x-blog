@@ -14,7 +14,7 @@ type: 面试题
 - 依赖处理：Vitest 沿用 Vite 的 optimizeDeps 预构建，把 CJS 依赖转 ESM，`server.deps.inline` / `deps.optimizer` 解决特殊包。
 - 代价（追问钩子）：部分 CJS-only 依赖在 ESM 下可能报「does not provide an export named」，需要 inline 或 alias 处理。
 
-```javascript
+```ts
 // 源码直接用 ESM，测试无需任何转换配置
 // src/request.ts
 import axios from 'axios';
@@ -22,7 +22,7 @@ export const get = (url: string) => axios.get(url);
 
 // src/request.test.ts
 import { describe, it, expect, vi } from 'vitest';
-import { get } from './request';              // 原生 ESM 加载
+import { get as request } from './request';    // 原生 ESM 加载（同一份模块实例）
 vi.mock('axios', () => ({ default: { get: vi.fn() } })); // 拦截的是同一份 ESM 模块
 
 // 若某 CJS 包报命名导出缺失，可强制内联转换：

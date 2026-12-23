@@ -31,8 +31,9 @@ export function isTokenExpired(token, clock = { now: () => Date.now() }) {
 
 // ---- 测试：无 fake timers，无全局污染 ----
 import { describe, it, expect } from 'vitest';
-import { createStubClock } from './stub-clock';
-import { isTokenExpired } from './token';
+// createStubClock 即上方实现（独立模块 ./stub-clock）；isTokenExpired 亦为上方被测实现
+// import { createStubClock } from './stub-clock';
+// import { isTokenExpired } from './token';
 
 describe('isTokenExpired', () => {
   it('过期返回 true', () => {

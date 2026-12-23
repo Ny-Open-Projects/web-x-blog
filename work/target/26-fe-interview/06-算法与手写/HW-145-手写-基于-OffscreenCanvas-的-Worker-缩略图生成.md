@@ -20,7 +20,7 @@ self.onmessage = ({ data }) => {
 };
 // 主线程
 class ThumbGenerator {
-  #pool = []; #active = 0; #max = 2;                      // 回压：同时最多 2 张解码
+  #pool = []; #active = 0; #max = 2; #worker = null;       // 回压：同时最多 2 张解码
   constructor(onThumb) { this.onThumb = onThumb; }
   async add(file, el) {
     el.style.background = 'var(--img-placeholder)';       // 占位（防 CLS，PER-220）

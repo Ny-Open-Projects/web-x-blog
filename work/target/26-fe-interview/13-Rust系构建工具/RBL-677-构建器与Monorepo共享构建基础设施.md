@@ -29,8 +29,8 @@ export const presets = {
 };
 
 // 使用方
-import { presets, apply } from '@org/build-config';
-export default apply(presets.reactApp, {
+import { presets as sharedPresets, apply } from '@org/build-config';
+export default apply(sharedPresets.reactApp, {
   overrides: {                          // 覆盖必须显式声明，构建日志记录
     output: { dir: 'build' },           // 日志：[preset] 覆盖 output.dir -> build
   },

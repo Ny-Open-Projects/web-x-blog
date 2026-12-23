@@ -28,7 +28,7 @@ export default async function Page({ params }) {
 }
 // error.tsx reset → 重新渲染 Reviews（T1 数据）
 'use client';
-export default function ReviewsError({ reset }) {
+export function ReviewsError({ reset }) {
   return <button onClick={reset}>重试评论</button>;
 }
 // 数据版本戳（一致性检测）

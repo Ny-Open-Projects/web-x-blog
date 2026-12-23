@@ -31,7 +31,7 @@ export default function Page() {
 }
 // 外层 ProductDetails 未 resolve → 整个外层 fallback（含内层 Reviews）——粗粒度
 // 修正：平级拆分（非嵌套）
-export default function Page() {
+function PageFlat() {
   return (
     <>
       <Suspense fallback={<DetailSkeleton />}><ProductDetails /></Suspense>

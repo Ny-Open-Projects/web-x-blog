@@ -22,21 +22,22 @@
 
 对全库 10849 张题卡、9411 个可执行代码块跑 esbuild `transformSync`：
 
-- 初扫 268 个块失败 → 自动尝试 `js/jsx/ts/tsx` 重标，**144 个块通过重标解决**：
-  - `javascript→jsx` 115 个（12-状态管理 52、07-架构 16、14-全栈元框架 15、16-自动化测试 13、03-场景实战 12、02-框架 9 等）
-  - `javascript→ts` 27 个
-  - `javascript→tsx` 2 个
-- 复扫剩余 **124 个块（约 105 张卡）**，均为 focus 早期轮次遗留的存量问题（非本轮引入，已逐文件对比 HEAD 确认）：
-  - 对照示例重复导出/重复声明（BAD vs GOOD 写在同一块）：约 25 处（`Multiple exports with the same name`、`The symbol X has already been declared`）
-  - 类片段缺私有字段声明（`#pending` / `#waiters` 等）：约 14 处
-  - 示意片段不完整：对象字面量裸写 `{ key: ... }`、`...` 省略号、`→` 箭头、`|` 伪代码：约 45 处
-  - 小语法错：`(map.get(k) ||= [])`、`--indeg.get(k)`、`（）` 内误用等：约 20 处
-  - 非 JS 代码标了 `javascript`（Rust / Dart / WXML）：约 8 处
-  - 其他（await 不在 async 内、JSX 表达式占位）：约 12 处
-- 本批未改这 124 处（属示例/伪代码体裁，需逐块判断是否补全或降级围栏），留作下一批。
+- 初扫 268 个块失败 → 自动尝试 `js/jsx/ts/tsx` 重标，**144 个块通过重标解决**（`javascript→jsx` 115、`→ts` 27、`→tsx` 2）。
+- 剩余块按类型逐块修，**共修 41 个块**，均属可确定的小缺陷：
+  - 对照示例重复导出/重复声明（BAD vs GOOD 写同一块）：`export default` 重名、`const` 重名（如 MFW-004/027/536/534/550/688/694、OPT-027、ZSM-602/777、RBL-677、TST-050/002、WCN-915、ARC-330、JS-418 等）→ 重命名或去重。
+  - 私有字段/方法未声明（`#waiters`/`#pending`/`#worker`/`#ensure`/`#send`/`#persist`/`#prevPrefix`/`#raf` 等）→ 补声明或补方法（JS-405、HW-122/145、ARC-416/796/842、DP-151/175、RBL-799、AIC-096/114、ZSM-642）。
+  - 非法赋值目标：`(map.get(k) ||= v)`、`--indeg.get(k)`、`out('./'+rel)=...`、`(a[m] || a[m] = []).push(...)` → 改写为合法写法（JS-377、WEB-574/577/597/614、V3-418、ENG-295、HW-361、ZSM-858、RBL-626/831）。
+  - 其他：`${...}` 占位改 `${exp}`（SCN-494）、对象字面量内 `...` 改注释（FRP-131）、TS 语法块误标 `javascript`→`ts`（ZSM-777）。
+- 复扫剩余 **83 个块**（focus 早期轮次遗留存量问题，非本批引入）：
+  - 示意片段：裸配置对象/数组段、`...` 省略号、`→` 伪流程：约 45 处（BLD 系列配置片段、ZSM 对照示例为主）
+  - 类/方法片段未包 class/object 包装（`render() {`、`onScroll(e) {`、`async uploadWithRetry(...) {`）：约 8 处
+  - 非 JS 代码标 `javascript`（Rust `use rayon::` / `#[napi]`、Dart `Future<int>`、WXML `<web-view>`、Flutter）：约 9 处
+  - JSX 混排/`.jsx` 围栏不合法（`<img src=...>` 片段、`<!-- -->` 等）：约 10 处
+  - 其他小语法错（`throw` 作函数名、`case` 作函数名、`①_澄清` 键名、`100万条` 占位、`breaches` 裸写、`class` 内 `() =>` 等）：约 11 处
+- 这 83 处需逐块判断「补成可运行」还是「降级为伪代码围栏」，留待下一批处理。
 
 ## 三、验证
 
-- `esbuild` 全库复扫：9411 块中失败 268→124（均存量）。
+- `esbuild` 全库复扫：9411 块中失败 268→83（重标 144 + 手工修 41，余 83 为存量示意片段）。
 - 格式化：畸形引用 0、`（/数字）` 0、括号空组 0、`——）` 0。
 - 未改 front-matter / date / 标题 / 代码语义；仅替换引用、围栏语言与文本碎片。

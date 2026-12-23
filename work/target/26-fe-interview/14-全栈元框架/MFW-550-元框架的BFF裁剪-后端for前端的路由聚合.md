@@ -29,7 +29,7 @@ export async function GET(req) {
   return NextResponse.json(mapToModern(legacy));         // 转现代契约——前端只见新契约
 }
 // 3) 安全边界（key 不出 server）
-export async function GET() {
+export async function GETProxy() {
   const res = await fetch(`https://3rd-party.com/api?key=${process.env.THIRD_KEY}`);
   return NextResponse.json(stripSecrets(await res.json()));   // 密钥不过边界 RBL-803
 }

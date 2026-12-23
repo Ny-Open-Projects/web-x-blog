@@ -18,7 +18,7 @@ type: 面试题
 ```javascript
 // fetch 的裁决骨架（简化）
 async function fetch(query, options) {
-  const inFlight = query.#retryer
+  const inFlight = query.retryer   // 简化示意：retryer 视作 query 上的可读字段
   if (inFlight && !options.cancelRefetch) {
     return inFlight.promise          // ① 去重：复用 Promise
   }
@@ -26,7 +26,7 @@ async function fetch(query, options) {
     inFlight.cancel({ silent: true })   // ② 取消旧的（AbortSignal.abort）
   }
   const retryer = createRetryer({ queryFn, signal: controller.signal })
-  query.#retryer = retryer
+  query.retryer = retryer
   return retryer.promise
 }
 

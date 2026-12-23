@@ -30,17 +30,17 @@ function produce(dataOffset) {
 }
 
 // worker.js (消费者)
-const i32 = new Int32Array(sab);
+const i32w = new Int32Array(sab);   // 同一份 SAB 映射（worker 视角）
 function consume() {
   while (true) {
-    const tail = Atomics.load(i32, 1);
-    const head = Atomics.load(i32, 0);
+    const tail = Atomics.load(i32w, 1);
+    const head = Atomics.load(i32w, 0);
     if (head > tail) {
-      const off = i32[2 + (tail % CAP)];
-      Atomics.store(i32, 1, tail + 1);                // 消费完推进 tail
+      const off = i32w[2 + (tail % CAP)];
+      Atomics.store(i32w, 1, tail + 1);                // 消费完推进 tail
       return off;
     }
-    Atomics.wait(i32, 1, tail);                       // 无数据: 阻塞等待 tail 变化
+    Atomics.wait(i32w, 1, tail);                       // 无数据: 阻塞等待 tail 变化
   }
 }
 ```

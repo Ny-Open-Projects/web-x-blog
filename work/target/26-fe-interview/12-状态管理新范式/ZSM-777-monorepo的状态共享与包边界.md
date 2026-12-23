@@ -15,7 +15,7 @@ type: 面试题
 - 循环依赖检测：`madge --circular` 或 pnpm 的依赖图检查进 CI——状态包之间的循环 import 会导致「初始化顺序不确定」的经典难查 bug。
 - 追问钩子：跨包状态共享的替代方案——「不共享 store，共享事件」：包间通过事件总线/服务端事件解耦（包 A dispatch、包 B subscribe），比直接 import 对方 store 的耦合低一个量级，适合团队边界清晰的 monorepo。
 
-```javascript
+```ts
 // packages/state-core/src/factory.ts —— 包只出 factory，实例归 app
 import { createStore } from './create'
 
@@ -25,9 +25,9 @@ export function createCartStore(initial) {
 }
 
 // apps/web/src/stores/cart.ts —— app 层创建实例
-import { createCartStore } from '@app/state-core'
-export const cartStoreApi = createCartStore()       // 单例归属 app
-export const useCartStore = /* hook 绑定 cartStoreApi */
+import { createCartStore as makeCartStore } from '@app/state-core'
+export const cartStoreApi = makeCartStore()       // 单例归属 app
+export const useCartStore = (selector) => cartStoreApi.getState(selector) // hook 绑定 cartStoreApi
 
 // packages/state-types/src/cart.ts —— 类型独立包
 export interface CartItem { sku: string; qty: number; price: number }

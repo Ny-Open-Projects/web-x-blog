@@ -16,14 +16,14 @@ type: 面试题
 
 ```jsx
 // ❌ 典型错误：在 Server Component 里用 hooks 和事件
-export default async function Cart() {
+export async function CartBad() {
   const items = await getCart();
   const [count, setCount] = useState(0);   // 编译报错
   return <button onClick={() => setCount(count + 1)}>加购</button>; // 报错
 }
 
 // ✅ 拆分：数据留服务端，交互下放客户端
-export default async function Cart() {
+export default async function CartGood() {
   const items = await getCart();
   return <CartList initialItems={items} />; // 传纯数据
 }

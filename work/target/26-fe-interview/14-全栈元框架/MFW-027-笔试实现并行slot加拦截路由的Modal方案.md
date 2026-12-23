@@ -22,7 +22,7 @@ app/
 
 ```jsx
 // app/feed/layout.tsx
-export default function FeedLayout({ children, modal }) {
+export function FeedLayout({ children, modal }) {
   return (
     <>
       {children}
@@ -38,7 +38,8 @@ export default function Default() { return null; }
 import { useRouter } from 'next/navigation';
 import { Modal } from '@/components/modal';
 
-export default async function InterceptedItem({ params }) {
+export async function InterceptedItem({ params }) {
+  const router = useRouter();
   const item = await getItem(params.id);
   return (
     <Modal onClose={() => router.back()}>
@@ -50,7 +51,7 @@ export default async function InterceptedItem({ params }) {
 
 // app/feed/page.tsx —— 列表项用 Link（软导航触发拦截）
 import Link from 'next/link';
-export default async function Feed() {
+export async function Feed() {
   const items = await getFeed();
   return items.map((i) => (
     <Link key={i.id} href={`/feed/${i.id}`}>{i.title}</Link> // 触发 (.) 拦截

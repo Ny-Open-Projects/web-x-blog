@@ -30,7 +30,7 @@ const el = React.createElement(
 
 // —— 新 runtime 产物（automatic JSX runtime） ——
 import { jsx as _jsx } from "react/jsx-runtime";   // 编译器自动注入
-const el = _jsx("div", {
+const elAuto = _jsx("div", {
   className: "box",
   children: ["hello", _jsx("span", { children: name })]
 }, "k1");                                          // key 独立第三参：运行时无需再拆
