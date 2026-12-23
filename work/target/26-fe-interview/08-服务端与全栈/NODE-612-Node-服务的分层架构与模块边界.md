@@ -15,7 +15,7 @@ type: 面试题
 - 收益度量：域间违规数（趋零）、域内测试独立性（service 测试不需要起 HTTP——分层有效的证明）。
 ```javascript
 // dependency-cruiser 规则（服务端分层）
-forbidden: [
+const forbidden = [
   { from: '^src/routes', to: '^src/repos' },                    // 路由禁直连数据层
   { from: '^src/services', to: '^src/routes' },                 // 服务禁碰路由
   { from: '^src/modules/(A)', to: '^src/modules/(B)/repos' }    // 跨域禁直捣 repo

@@ -15,6 +15,7 @@ type: 面试题
 - 追问钩子：为什么「同步 console.log」在高并发下是 P99 杀手——console 同步写 stdout（TTY/管道阻塞），每个日志调用阻塞事件循环几毫秒，QPS 1000 时每请求 10 条日志 = 每请求额外 30ms+ P99——pino 的异步 + sonic-boom 缓冲写是标准解法；「日志不能比业务慢」。
 
 ```javascript
+const pino = require('pino');
 const logger = pino({ level: 'info',
   redact: ['req.headers.authorization', '*.password'] },   // 脱敏白名单
   pino.destination({ sync: false }));                  // 异步写（sonic-boom）

@@ -14,7 +14,7 @@ type: 面试题
 - 预防：设计期依赖方向（分层/域边界规则——ARC-396 适应度函数）、单例注册中心（服务定位器模式替代互相 import——慎用，隐式依赖）。
 - 度量：循环依赖数（趋零目标）、环引入频率（新增环的 MR 归因）。
 ```bash
-// madge CI 检查
+# madge CI 检查
 npx madge --circular src/ --extensions ts  || exit 1
-// 解环示例：service-a 与 service-b 互调 → 提取 shared/OrderPolicy 或 事件解耦（a.emit → b.on）
+# 解环示例：service-a 与 service-b 互调 → 提取 shared/OrderPolicy 或 事件解耦（a.emit → b.on）
 ```

@@ -18,7 +18,7 @@ type: 面试题
 async function recall(msgId, uid) {
   await checkAuth(msgId, uid);                                   // 权限+时效
   const rev = await msgRepo.addRevision(msgId, { type: 'recall', by: uid, seq: nextSeq() });
-  await broadcastToUser(msg.owner, revisionEvent(rev));          // 多端广播
+  await broadcastToConv(msg.convId, revisionEvent(rev));          // 广播到会话全体成员各端
   await es.update(recallFlag(msgId));                            // 索引联动
 }
 ```

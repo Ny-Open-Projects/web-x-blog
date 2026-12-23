@@ -17,7 +17,7 @@ type: 面试题
 // 事务内事件（afterCommit 语义）
 bus.onTransactional('order.paid', (o) => grantPoints(o));        // 事务提交后分发
 async function markPaid(order) {
-  await db.tx(t => { update; bus.deferEmit('order.paid', order, t); }); // defer：提交后才发
+  await db.tx(async t => { await updateOrder(t, order); bus.deferEmit('order.paid', order, t); }); // defer：提交后才发
 }
 // 进程内异步监听器错误隔离：Promise.allSettled(handlers.map(h => h(e)))
 ```

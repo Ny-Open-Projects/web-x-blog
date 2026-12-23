@@ -15,6 +15,8 @@ type: 面试题
 - 追问钩子：为什么「worker 内存限流计数」在 cluster 下必然失真——限流计数器在每个 worker 各自一份，N 个 worker 各记 1/4 的请求数，总限流阈值被放大 N 倍；解法是计数外置 Redis（原子 INCR）或 master 层聚合——「任何依赖进程内共享状态的机制」在多 worker 下都要重新设计，这是 cluster 迁移的第一审计项。
 
 ```javascript
+const cluster = require('node:cluster');
+const os = require('node:os');
 // cluster + 外置状态
 if (cluster.isPrimary) {
   for (let i = 0; i < os.cpus().length; i++) cluster.fork();

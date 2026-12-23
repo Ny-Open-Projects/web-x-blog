@@ -15,6 +15,7 @@ type: 面试题
 - 追问钩子：为什么「堆外内存」（Buffer）不受 V8 GC 管但也要管——Buffer 分配在 Node 的 C++ 层（外部内存），堆统计看不到，泄漏表现为 RSS 涨但 heapUsed 平稳；未释放的大 Buffer（连接缓冲池）是「堆健康但进程 OOM」的经典案例——观测必须同时看 heapUsed 与 rss。
 
 ```javascript
+const v8 = require('node:v8');
 // GC 观测与调优
 // 启动参数：node --trace-gc --max-old-space-size=2048 --max-semi-space-size=32 server.js
 setInterval(() => {

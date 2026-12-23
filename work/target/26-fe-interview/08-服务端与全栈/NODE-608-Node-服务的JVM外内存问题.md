@@ -14,11 +14,13 @@ type: 面试题
 - 防护：Buffer 池化复用（大 buffer 复用——减少分配压力）、流必处理背压、addon 评审（native 依赖最少化——引入评审）、容器 limit 对齐（--max-old-space-size + RSS 预算——NODE-374）。
 ```javascript
 // 堆外监控
+let base = null;
 setInterval(() => {
   const m = process.memoryUsage();
   const external = m.rss - m.heapUsed;                          // 堆外近似
   metrics.gauge('mem.external', external);
   metrics.gauge('mem.arrayBuffers', m.arrayBuffers ?? 0);       // Buffer 明细
+  if (base === null) base = Math.max(external, 1);              // 首轮建立基线
   if (external > base * 2) snapshotForProfiling();              // 采样定位
 }, 30e3);
 ```

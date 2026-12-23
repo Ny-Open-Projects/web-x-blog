@@ -16,8 +16,8 @@ type: 面试题
 ```javascript
 // 调度器（空闲 worker 按优先级取）
 scheduler.pick = function (worker) {
-  for (const q of ['high', 'normal', 'low']) {                   // 顺序扫描 + 加权
-    const t = q.popIf(worker.tierCompatible);
+  for (const name of ['high', 'normal', 'low']) {                 // 顺序扫描 + 加权
+    const t = queues[name].popIf(worker.tierCompatible);
     if (t) return t;
   }
 };

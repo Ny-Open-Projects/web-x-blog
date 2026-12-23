@@ -20,5 +20,8 @@ const token = crypto.randomUUID();
 const ok = await redis.set(`lock:${res}`, token, 'PX', 10_000, 'NX');
 const release = `if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('del',KEYS[1]) end`;
 // 看门狗续期
-const watchdog = setInterval(() => redis.eval(`pexpire KEYS[1] 10000`, 1, key), 8000);
+const watchdog = setInterval(() => redis.eval(
+  `if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('pexpire',KEYS[1],ARGV[2]) end`,
+  1, key, token, 10000), 8000);                       // Lua 内须用 redis.call，且校验 token
+// 释放时先 clearInterval(watchdog) 再执行 release 脚本
 ```

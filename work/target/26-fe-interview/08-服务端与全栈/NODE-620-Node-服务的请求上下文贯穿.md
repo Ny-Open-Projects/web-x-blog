@@ -15,6 +15,7 @@ type: 面试题
 - 收益：横切逻辑一处实现（新增横切维度只改构建与传播，即不散改业务）、排障信息完整（日志/trace 全带上下文，即ARC-533）。
 ```javascript
 // RequestCtx 统一
+const z = require('zod');
 const CtxSchema = z.object({ uid: z.string(), tenant: z.string(), gray: z.string().default('stable'),
   deadlineMs: z.number(), traceId: z.string(), sampled: z.boolean() });
 app.use((req, res, next) => als.run(CtxSchema.parse(buildCtx(req)), next));  // 入口构建+校验

@@ -21,5 +21,5 @@ async function runTask(job, signal) {
     await processBatch(batch, { signal });                       // 内部调用也传 signal
   }
 }
-// 取消入口：taskCenter.cancel(taskId) → signal.dispatch → 任务检查点响应
+// 取消入口：taskCenter.cancel(taskId) → controller.abort() → 任务检查点响应
 ```

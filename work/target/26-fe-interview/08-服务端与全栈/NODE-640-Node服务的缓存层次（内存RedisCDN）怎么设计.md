@@ -15,6 +15,7 @@ type: 面试题
 - 追问钩子：为什么内存级缓存 TTL 要「短到能容忍陈旧」而 Redis 可以更长——进程内存缓存不可主动失效（跨实例无广播时），TTL 是唯一一致性手段——TTL = 可容忍的不一致窗口；Redis 有 pub/sub 失效广播能力，可以主动失效所以 TTL 可以长——「失效能力决定 TTL 策略」。
 
 ```javascript
+const { LRUCache } = require('lru-cache');
 const mem = new LRUCache({ max: 5000, ttl: 5_000 });  // L1：5s
 async function get(key) {
   const l1 = mem.get(key); if (l1) return l1;

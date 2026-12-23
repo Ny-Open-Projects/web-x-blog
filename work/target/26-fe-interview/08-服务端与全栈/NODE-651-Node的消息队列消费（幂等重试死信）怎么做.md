@@ -16,11 +16,13 @@ type: 面试题
 
 ```javascript
 consumer.run({ eachMessage: async ({ message }) => {
-  const ok = await idempotent.tryLock(message.id);     // SETNX 幂等
+  const ok = await idempotent.tryLock(message.id, { ttl: 3600 }); // SETNX 带 TTL 幂等
   if (!ok) return;                                     // 重复消息跳过
   try { await handle(message); }
   catch (e) {
-    if (attempt(message) < 3) await scheduleRetry(message, backoff(attempt));
+    await idempotent.release(message.id);              // 失败释放幂等标记，允许重试
+    const n = attempt(message);
+    if (n < 3) await scheduleRetry(message, backoff(n));
     else await dlq.send(message), alert('DLQ');        // 死信 + 告警
   }
 }});

@@ -15,11 +15,12 @@ type: 面试题
 - 追问钩子：为什么「影子流量回放」优于「合成压测脚本」——合成脚本通常只覆盖主路径的均匀请求，而真实流量有长尾（参数组合/缓存命中率差异/用户行为分布）；回放脱敏后的生产流量，压测结果与生产容量的换算更可信——压测的可信度取决于「流量代表性」。
 
 ```javascript
+const autocannon = require('autocannon');
 // autocannon 阶梯加压
 for (const qps of [100, 500, 1000, 2000]) {
   const r = await autocannon({ url, connections: qps / 10, duration: 60, rate: qps });
   chart(qps, r.latency.p99);                           // QPS-P99 曲线找膝点
 }
 // 容量模型
-instances = Math.ceil(peakQps * 1.5 / steadyQpsPerInstance);
+const instances = Math.ceil(peakQps * 1.5 / steadyQpsPerInstance);
 ```

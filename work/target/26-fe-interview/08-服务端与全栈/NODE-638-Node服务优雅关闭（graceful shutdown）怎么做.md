@@ -16,8 +16,8 @@ type: 面试题
 
 ```javascript
 process.on('SIGTERM', async () => {
-  server.close();                                      // 停收新请求
-  await Promise.race([drainConnections(), sleep(30_000)]);   // 排空 + 超时兜底
+  const closed = new Promise(r => server.close(r));   // 停收新请求并等在途完成
+  await Promise.race([closed, new Promise(r => setTimeout(r, 30_000))]); // 排空 + 超时兜底
   await Promise.all([db.close(), redis.quit()]);
   await flushTelemetry();                              // 最后 flush 遥测
   process.exit(0);

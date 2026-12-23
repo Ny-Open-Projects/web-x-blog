@@ -16,8 +16,8 @@ type: 面试题
 ```javascript
 // 分段计时中间件
 app.use((ctx, next) => als.run({ segments: {} }, () => next(ctx)));
-const mark = (name) => (ctx) => ctx.segments[name] = Date.now();
+const mark = (name) => () => { als.getStore().segments[name] = Date.now(); }; // 写入 ALS store
 // 流程：mark('parse') → mark('bizStart') ... → 请求结束：
-const segs = diff(ctx.segments);                                  // {parse:3, biz:120, ext:400}
+const segs = diff(als.getStore().segments);                        // {parse:3, biz:120, ext:400}
 if (total > budget(ctx.route)) slowLog.write({ route: ctx.path, segs, traceId });
 ```

@@ -21,6 +21,7 @@ const pools = {
 };
 // traceId 注入 SQL 注释
 db.query(`/* trace=${traceId} */ SELECT ...`);
-// N+1 检测
-orm.on('query', () => { if (++queryCount > 50) warn(`N+1? ${traceId}`); });
+// N+1 检测（请求级计数，非全局累加）
+app.use((req, res, next) => als.run({ queryCount: 0, traceId }, next));
+orm.on('query', () => { const s = als.getStore(); if (s && ++s.queryCount > 50) warn(`N+1? ${s.traceId}`); });
 ```

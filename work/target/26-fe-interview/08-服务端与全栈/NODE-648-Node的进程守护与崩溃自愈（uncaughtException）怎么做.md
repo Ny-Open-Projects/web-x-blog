@@ -15,8 +15,9 @@ type: 面试题
 - 追问钩子：为什么崩溃前要「同步写日志」——进程退出时异步日志缓冲区未 flush 就丢了（sonic-boom 异步写的代价）；崩溃路径上 fs.writeFileSyncSync 强制落盘（性能不重要了，数据不能丢）——「正常路径异步、崩溃路径同步」是日志双轨制。
 
 ```javascript
+const fs = require('node:fs');
 process.on('uncaughtException', async (err) => {
-  fs.writeFileSyncSync('crash.log', JSON.stringify({
+  fs.writeFileSync('crash.log', JSON.stringify({
     err: err.stack, lastRequests: ringBuffer.last(10), ts: Date.now() }));   // 同步落盘
   await gracefulShutdown(5_000);                       // 尽力优雅（5s 超时）
   process.exit(1);                                     // 交给守护拉起

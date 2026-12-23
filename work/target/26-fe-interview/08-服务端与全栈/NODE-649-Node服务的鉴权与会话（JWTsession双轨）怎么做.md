@@ -18,7 +18,7 @@ type: 面试题
 function auth(required = 'user') {
   return async (req, res, next) => {
     const token = verify(req.headers.authorization, { algorithms: ['RS256'] });   // alg 白名单
-    if (token.revoked && Date.now() - token.iat > ACCESS_TTL) return res.status(401);
+    // access 短效无状态，撤销在 refresh 层（见上文），此处只验签与过期
     req.auth = token;
     hasPermission(token, required) ? next() : res.status(403).end();
   };

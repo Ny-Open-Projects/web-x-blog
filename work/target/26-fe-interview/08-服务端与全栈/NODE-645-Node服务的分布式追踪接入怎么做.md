@@ -17,7 +17,8 @@ type: 面试题
 ```javascript
 import { AsyncLocalStorage } from 'async_hooks';
 const als = new AsyncLocalStorage();
-app.use((req, res, next) => als.run({ traceId: req.headers.traceparent }, next));
+function extractTraceId(tp) { const parts = tp?.split('-'); return parts?.length >= 3 ? parts[1] : undefined; }
+app.use((req, res, next) => als.run({ traceId: extractTraceId(req.headers.traceparent) }, next)); // W3C 第 2 段才是 traceId
 db.query = withALS(db.query);                          // 深层代码 als.getStore() 取 traceId
 // 出站传播
 headers['traceparent'] = buildTraceparent(als.getStore().traceId);   // W3C 格式贯穿
