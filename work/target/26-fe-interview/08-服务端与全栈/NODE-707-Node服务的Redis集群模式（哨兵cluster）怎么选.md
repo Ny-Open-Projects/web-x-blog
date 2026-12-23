@@ -15,6 +15,7 @@ type: 面试题
 - 追问钩子：为什么 Cluster 模式的「multi-key 操作」是架构级约束——multi-key 事务/Lua 要求 keys 同 slot，业务代码里的 multi-key 操作（用户信息+订单缓存原子更新）在 Cluster 下必须 hash tag 规划（设计期决定）或改语义（拆成两次非原子 + 补偿）——slot 规划是 Cluster 迁移里最需要业务参与的设计决策。
 
 ```javascript
+const Redis = require('ioredis');
 // Cluster hash tag：同用户同 slot
 await redis.mset(`{u1000}:profile`, p, `{u1000}:orders`, o);   // tag 保证同 slot
 // 哨兵客户端（自动 failover 感知）

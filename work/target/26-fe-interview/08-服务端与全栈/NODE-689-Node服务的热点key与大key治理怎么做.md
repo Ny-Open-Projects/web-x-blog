@@ -20,6 +20,11 @@ const shard = Math.floor(Math.random() * 10);
 await redis.get(`hot:${id}:${shard}`);                 // 读打散
 await Promise.all(range(10).map(s => redis.set(`hot:${id}:${s}`, v)));   // 写全写
 // 大 key 渐进删除
-const cursor = 0; await redis.hscan(key, cursor, { COUNT: 100 });   // 分批
+let cursor = '0';                                        // 渐进清理
+do {
+  const [next, fields] = await redis.hscan(key, cursor, { COUNT: 100 });
+  if (fields.length) await redis.hdel(key, ...fields);
+  cursor = next;
+} while (cursor !== '0');
 await redis.unlink(key);                               // 异步删
 ```

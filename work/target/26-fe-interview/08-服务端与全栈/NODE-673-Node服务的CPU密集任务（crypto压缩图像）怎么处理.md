@@ -15,10 +15,12 @@ type: 面试题
 - 追问钩子：为什么「crypto 高峰期 DNS 变慢」，libuv 线程池默认 4 线程被 fs/crypto/dns(getaddrinfo) 共享；PBKDF2 密集时线程池满，DNS 解析排队，表现为「登录慢连带域名解析慢」；UV_THREADPOOL_SIZE 调大或加密分离（独立服务），共享线程池是 Node 隐性资源竞争的头号案例。
 
 ```javascript
+const crypto = require('node:crypto');
+const { promisify } = require('node:util');
+const Piscina = require('piscina');
 // 优先内置异步（libuv 线程池）
 await promisify(crypto.pbkdf2)(pwd, salt, 100_000, 32, 'sha256');
 // JS 密集进池（NODE-634）
 const pool = new Piscina({ maxThreads: 4, idleTimeout: 10_000 });
-// 线程池扩容（显式决策）
-process.env.UV_THREADPOOL_SIZE = '16';                 // 启动前设置
+// 线程池扩容（显式决策，须在 Node 启动前经环境变量设置：UV_THREADPOOL_SIZE=16 node server.js）
 ```

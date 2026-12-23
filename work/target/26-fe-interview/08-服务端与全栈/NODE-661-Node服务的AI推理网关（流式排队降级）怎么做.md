@@ -15,11 +15,13 @@ type: 面试题
 - 追问钩子：为什么 AI 网关的「排队」必须区分「交互式」与「异步」，交互式对话排队 30s 用户体验已死（等待不可接受，即超限快速失败 + 建议稍后）；异步生成（文章/报告）排队完全可接受（任务化 + 轮询/SSE 通知），两类请求混在一个队列里，异步任务会把交互请求饿死，也就是队列分级是 AI 网关的容量核心。
 
 ```javascript
+const { pipeline } = require('node:stream/promises');
 app.post('/ai/chat', async (req, res) => {
   const slot = await interactiveQueue.tryAcquire();    // 交互队列（快速失败）
   if (!slot) return res.status(429).json({ retryAfter: 5 });
-  const upstream = await modelClient.stream(req.body, { signal: req.signal });
-  pipeline(upstream, sseTo(res));                      // 流式透传（背压）
-  meterTokens(upstream, req.user);                     // 计量
+  const ac = new AbortController();
+  res.on('close', () => ac.abort());                   // 客户端断开取消上游
+  const upstream = await modelClient.stream(req.body, { signal: ac.signal });
+  await pipeline(upstream, sseTo(res));                // 流式透传（背压）
 });
 ```

@@ -15,6 +15,9 @@ type: 面试题
 - 追问钩子：为什么导入用「部分成功 + 错误报告」优于「一行错全回滚」，万行文件一行格式错就全回滚，用户改一行重传一遍（体验极差）；部分成功让 9999 行落库 + 1 行错误报告（可修可补传），也就是前提是每批独立事务（批间无原子性要求，即导入是幂等可重放的，NODE-655 幂等先行）。
 
 ```javascript
+const fs = require('node:fs');
+const { pipeline } = require('node:stream/promises');
+const errorRows = [];
 await pipeline(
   fs.createReadStream(csvFile),
   csvParse({ columns: true }),

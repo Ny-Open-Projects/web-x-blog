@@ -22,5 +22,6 @@ app.get('/internal/diag', internalOnly, async (req, res) => {
     queues: queueDepths(), recentErrors: ringBuffer.last(20),   // 一键全貌
   });
 });
+const heapdump = require('heapdump');
 process.on('SIGUSR2', () => heapdump.write());         // heapdump 信号
 ```

@@ -16,7 +16,8 @@ type: 面试题
 
 ```javascript
 async function withIdempotency(key, fn) {
-  const existing = await db.query('SELECT result, status FROM idem WHERE key=$1', [key]);
+  const rows = await db.query('SELECT result, status FROM idem WHERE key=$1', [key]);
+  const existing = Array.isArray(rows) ? rows[0] : rows.rows?.[0];
   if (existing?.status === 'DONE') return existing.result;      // 重放返回原结果
   if (existing?.status === 'RUNNING') await waitDone(key);      // 并发：等待首请求结果
   await db.insertIdem(key, 'RUNNING');                  // 唯一约束（并发只有一个成功）

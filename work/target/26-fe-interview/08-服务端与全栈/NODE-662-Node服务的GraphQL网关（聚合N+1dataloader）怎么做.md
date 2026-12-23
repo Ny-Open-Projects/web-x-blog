@@ -15,6 +15,9 @@ type: 面试题
 - 追问钩子：为什么 Dataloader 必须「per-request 实例化」，Dataloader 的缓存（batch 内 memoization）在请求级有效；跨请求复用会把 A 用户的查询结果缓存给 B 用户（数据越权，即严重事故）；GraphQL 上下文每请求新建 context → dataloader 挂 context 上，也就是「缓存的作用域 = 授权的作用域」是 GraphQL 安全第一课。
 
 ```javascript
+const { DataLoader } = require('dataloader');
+const { graphqlHTTP } = require('express-graphql');
+const { depthLimit, costAnalysis } = require('graphql-depth-and-cost');
 app.use('/graphql', graphqlHTTP({ schema, context: () => ({
   loaders: {
     user: new DataLoader(keys => db.userBatch(keys)),  // per-request 实例

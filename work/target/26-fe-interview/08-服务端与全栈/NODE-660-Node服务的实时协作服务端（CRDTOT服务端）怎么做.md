@@ -16,12 +16,16 @@ type: 面试题
 
 ```javascript
 import * as Y from 'yjs';
+import { Server } from 'socket.io';
+const persist = debounce((roomId, doc) => saveSnapshot(roomId, Y.encodeStateAsUpdate(doc)), 3000);
 io.on('connection', (socket) => {
+  const roomId = socket.data.roomId;                   // 房间来自握手鉴权
   socket.join(roomId);
   const doc = getRoomDoc(roomId);                      // 房间级 Y.Doc
-  doc.on('update', (u) => socket.to(roomId).emit('update', u));   // 广播增量
+  doc.on('update', (u) => {
+    socket.to(roomId).emit('update', u);               // 广播增量
+    persist(roomId, doc);                              // 防抖快照落库（真正触发）
+  });
   socket.on('update', (u) => Y.applyUpdate(doc, u));   // 合并（乱序安全）
 });
-// 持久化（防抖）
-debounce(() => Y.encodeStateAsUpdate(doc), 3000);      // 快照落库
 ```

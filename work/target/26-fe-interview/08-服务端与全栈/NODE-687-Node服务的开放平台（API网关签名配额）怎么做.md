@@ -8,7 +8,7 @@ type: 面试题
 
 ## NODE-687：开放平台怎么做？
 **答**：
-- 签名协议：请求签名（appKey + 时间戳 + nonce + 参数摘要 HMAC——防重放/防篡改，SCN-567 token 绑定语义）；nonce 去重（Redis SETNX——重放窗口）。
+- 签名协议：请求签名（appKey + 时间戳 + nonce + 参数摘要 HMAC——防重放/防篡改，与 token 绑定语义一致）；nonce 去重（Redis SETNX——重放窗口）。
 - 配额与计费：租户配额（NODE-678 多租户配额）、用量计量（调用计量 → 计费——NODE-661 计量同源）、超配额策略（429 + 升级引导）。
 - API 治理：版本化（v1/v2 并存——OPS-245 兼容期）、限流分级（免费/付费档）、文档与 SDK 自动生成（OpenAPI 单源——ENG-247）。
 - 安全边界：回调签名（开放平台主动通知开发者——通知也验签）、数据权限（开发者申请的 scope 授权——OAuth scope 模型）。
@@ -17,7 +17,8 @@ type: 面试题
 ```javascript
 // 请求验签
 const sig = hmac(appSecret, `${method}\n${path}\n${ts}\n${nonce}\n${paramsDigest}`);
-if (!timingSafeEqual(sig, req.headers['x-sign']) || nonceUsed(nonce))
+const a = Buffer.from(String(sig)), b = Buffer.from(String(req.headers['x-sign'] ?? ''));
+if (a.length !== b.length || !timingSafeEqual(a, b) || nonceUsed(nonce))
   return res.status(401).json({ code: 'SIGN_INVALID' });   // 防重放 + 防篡改
 // 回调通知签名
 notify(devUrl, payload, { sign: hmac(devSecret, JSON.stringify(payload)) });

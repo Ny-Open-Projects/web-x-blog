@@ -16,7 +16,7 @@ type: 面试题
 
 ```javascript
 // ALS 承载 tenantId + ORM scope 强制
-als.run({ tenantId: req.headers['x-tenant'] }, () => next());
+als.run({ tenantId: req.auth.tenant }, () => next());     // 取网关已验签身份，不信客户端头
 db.addScope('tenant', { where: { tenantId: als.getStore().tenantId } });
 db.query = withTenantScope(db.query);                  // 全局强制注入
 // 审计：无租户条件查询告警

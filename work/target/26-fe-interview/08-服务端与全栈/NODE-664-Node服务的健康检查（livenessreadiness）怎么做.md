@@ -24,5 +24,7 @@ app.get('/readyz', async (req, res) => {
   res.status(ok ? 200 : 503).end();                    // 依赖挂 → 摘流不重启
 });
 // 事件循环阻塞检测（liveness 增强）
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), ms))]);
+let last = Date.now();
 setInterval(() => { const d = Date.now() - last; if (d > 5000) markUnhealthy(); last = Date.now(); }, 1000);
 ```

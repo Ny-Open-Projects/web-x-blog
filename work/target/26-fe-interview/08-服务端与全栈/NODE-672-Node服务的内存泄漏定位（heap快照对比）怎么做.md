@@ -15,6 +15,7 @@ type: 面试题
 - 追问钩子：为什么「GC 后不回落」比「heapUsed 涨」更准——正常服务的 heapUsed 有涨有落（GC 周期）；强制 full GC（global.gc with --expose-gc）后基线不回落 = 存在「GC 无法回收的存活引用」——这才是泄漏的定义；只看增长曲线会误判「工作集大」为泄漏。
 
 ```javascript
+const { listenerCount } = require('node:events');
 // 泄漏确认：强制 GC 后基线
 if (global.gc) { global.gc(); global.gc();
   telemetry.push({ heapAfterFullGC: process.memoryUsage().heapUsed });   // 多次采样基线不降 = 泄漏

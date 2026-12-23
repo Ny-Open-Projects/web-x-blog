@@ -12,7 +12,7 @@ type: 面试题
 - 降级策略库：缓存兜底（last good——NODE-669）、默认值、裁剪（去非核心字段）、静态内容——策略组合声明。
 - 降级开关矩阵：全局降级开关（大促预案——OPS-329 降级矩阵服务端版）+ 自动降级（熔断触发）——手动与自动两级。
 - 降级可观测：降级率看板 + 降级原因统计（哪个下游/哪个策略）——降级不是静默的。
-- 追问钩子：为什么降级响应要带「降级标记」——前端需要知道数据是降级的（展示「数据可能延迟」/隐藏实时性敏感的 UI）；运营需要降级率数据（降级面评估）——无标记的降级会让「陈旧数据被当实时数据」使用，决策失真（SCN-675 健康度可见同源）。
+- 追问钩子：为什么降级响应要带「降级标记」——前端需要知道数据是降级的（展示「数据可能延迟」/隐藏实时性敏感的 UI）；运营需要降级率数据（降级面评估）——无标记的降级会让「陈旧数据被当实时数据」使用，决策失真（与健康度可见同源）。
 
 ```javascript
 const fallbacks = defineFallbacks({
@@ -20,5 +20,5 @@ const fallbacks = defineFallbacks({
   '/api/stock': { strategy: 'default', value: 'INQUIRY', mark: 'degraded' },
 });
 app.use(degradeMiddleware(fallbacks, breakers));       // 熔断触发自动降级
-res.setHeader('X-Degraded', '1');                      // 降级标记（前端可感知）
+// 降级中间件内按实际降级状态设置：res.setHeader('X-Degraded', '1'); // 前端可感知
 ```

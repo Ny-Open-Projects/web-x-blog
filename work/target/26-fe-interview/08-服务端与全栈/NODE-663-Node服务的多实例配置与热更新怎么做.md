@@ -15,11 +15,13 @@ type: 面试题
 - 追问钩子：为什么配置热更新要区分「可热更」与「需重启」两类——热更新替换 config 对象容易，但已建立的连接池（大小 20→10）不会自动收缩——假热更让运维误以为生效；组件声明自己的配置依赖类目（热更回调/重启生效），配置中心按类目路由（热更的走推送、重启的走滚动发布）——诚实分类优于假装全能。
 
 ```javascript
+let old = configCenter.current();
 configCenter.on('change', (newCfg) => {
   const parsed = cfgSchema.safeParse(newCfg);
   if (!parsed.success) return alert('BAD_CONFIG——保留旧值');   // fail-safe
   hotComponents.forEach(c => c.reload(parsed.data));   // 可热更组件回调
   restartComponents.forEach(c => markNeedsRestart(c)); // 重启类目标记
   audit({ diff: diffConfig(old, parsed.data) });
+  old = parsed.data;
 });
 ```

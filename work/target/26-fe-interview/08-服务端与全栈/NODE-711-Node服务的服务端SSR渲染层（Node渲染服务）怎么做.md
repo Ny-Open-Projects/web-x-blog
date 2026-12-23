@@ -16,10 +16,12 @@ type: 面试题
 
 ```javascript
 async function render(req) {
-  const cached = renderCache.get(url); if (cached) return cached;
-  const signal = timeout(200);                         // 200ms 渲染预算
-  try { const html = await renderToString(app, { signal });
-    return html;
+  const cached = renderCache.get(req.url); if (cached) return cached;
+  try {                                                // 200ms 渲染预算（流式/异步渲染）
+    return await Promise.race([
+      renderToStreamAsync(app),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('RENDER_TIMEOUT')), 200))
+    ]);
   } catch { return csrFallback(req); }                 // 降级 CSR（可用性保底）
 }
 ```

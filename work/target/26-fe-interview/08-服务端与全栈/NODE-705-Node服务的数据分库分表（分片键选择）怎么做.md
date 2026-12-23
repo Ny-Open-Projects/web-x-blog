@@ -18,6 +18,6 @@ type: 面试题
 // 基因法：order_id 嵌入 user_id 后 8 位
 const orderId = `${snowflake()}${userGene}`;           // 同 user 的订单路由到同片
 // 分片路由
-const shard = hash(userGene) % N;                      // 两个维度同片
+const shard = (hash(userGene) >>> 0) % N;               // 防负槽位，两个维度同片
 // 跨片查询走异构索引（ES 冗余一份用户维度视图）
 ```

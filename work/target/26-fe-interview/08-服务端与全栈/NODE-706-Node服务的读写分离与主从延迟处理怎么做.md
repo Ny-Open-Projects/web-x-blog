@@ -16,11 +16,11 @@ type: 面试题
 
 ```javascript
 const router = {
-  read: async (q, { consistency = 'eventual' } = {}) => {
+  read: async (q, { consistency = 'eventual', user } = {}) => {
     if (consistency === 'strong' || recentWrite(user)) return primary(q);   // 强一致/读己之写
     const replica = pickHealthyReplica();                // 延迟感知摘流
     return replica.query(q);
   },
 };
-repllicas.forEach(r => monitor(r, { maxLag: 2 }));     // 延迟超 2s 摘流
+replicas.forEach(r => monitor(r, { maxLag: 2 }));     // 延迟超 2s 摘流
 ```

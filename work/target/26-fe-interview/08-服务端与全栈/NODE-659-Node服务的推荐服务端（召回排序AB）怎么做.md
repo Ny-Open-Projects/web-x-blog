@@ -21,8 +21,10 @@ async function recommend(user) {
     recallCF(user, { timeout: 80, quota: 200 }),
     recallVec(user, { timeout: 100, quota: 200 }),
   ]);
-  const candidates = mergeDedup([hot, cf, vec].map(orEmpty)); // 合并去重
-  const ranked = await rank(candidates.slice(0, 500), features);
+  const values = [hot, cf, vec].map(r => r.status === 'fulfilled' ? r.value : []); // 解包 settled 结果
+  const candidates = mergeDedup(values);                    // 合并去重
+  const feat = await featuresOf(user);
+  const ranked = await rank(candidates.slice(0, 500), feat);
   return rerank(ranked.slice(0, 30), { diversity: true });
 }
 ```

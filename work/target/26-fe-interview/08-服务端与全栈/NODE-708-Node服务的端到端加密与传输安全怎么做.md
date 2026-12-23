@@ -15,6 +15,8 @@ type: 面试题
 - 追问钩子：为什么内网也要 mTLS——「内网可信」假设在横向移动攻击下失效（攻破一台 → 内网明文全见）；mTLS 让每个调用都认证对端（证书即身份）——零信任模型的服务端落地，代价是证书管理复杂度（mesh 自动化是前提）。
 
 ```javascript
+const https = require('node:https');
+const helmet = require('helmet');
 // mTLS 服务端
 https.createServer({ cert, key, requestCert: true,
   ca: internalCA }, app);                              // 双向认证

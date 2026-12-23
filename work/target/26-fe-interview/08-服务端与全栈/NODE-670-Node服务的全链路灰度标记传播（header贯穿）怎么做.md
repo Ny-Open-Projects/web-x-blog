@@ -23,5 +23,5 @@ axios.interceptors.request.use(cfg => {
   return cfg;
 });
 // MQ 携带
-mq.publish(topic, payload, { headers: { 'x-gray-bucket': als.getStore().gray } });
+mq.publish(topic, payload, { headers: { 'x-gray-bucket': als.getStore()?.gray } });
 ```
