@@ -26,6 +26,7 @@ function traverse(node, visitor, parent = null) {
   const fn = visitor[node.type];                    // 按节点类型分发（访问者核心）
   const path = { node, parent };                    // path 封装改写上下文
   fn?.enter?.(path);
+  if (path.node !== node) return node;           // enter 中替换了节点：交由父级遍历新节点
   // 递归遍历子节点（结构遍历逻辑固定，只有 visitor 在变）
   for (const key of Object.keys(node)) {
     const child = node[key];
@@ -38,7 +39,7 @@ function traverse(node, visitor, parent = null) {
 // 访问者1：统计 Identifier
 const counter = { count: 0, enter({ node }) { if (node.type === 'Identifier') this.count++; } };
 traverse(ast, { Identifier: counter });
-console.log(counter.count); // 3 —— console/log 两个 + 外层 callee 命中
+console.log(counter.count); // 3 —— console/log/callee.property 三个 Identifier（StringLiteral 不计）
 
 // 访问者2：babel 风格改写 —— 把 console.log 替换为 logger.info
 traverse(ast, {

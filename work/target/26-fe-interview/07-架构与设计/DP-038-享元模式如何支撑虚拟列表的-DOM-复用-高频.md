@@ -8,8 +8,8 @@ type: 面试题
 
 ## DP-038：享元模式如何支撑虚拟列表的 DOM 复用？（高频）
 **答**：
-- 10 万条列表如果每条一个 DOM 节点，内存和渲染都会崩——虚拟列表只渲染可视区约 20 条，滚动时**复用**这批节点更新内容。
-- 享元思想：DOM 节点是共享的内部资源（少量），列表项数据是外部状态（每次传入）——"对象少、状态外置"。
+- 10 万条列表如果每条一个 DOM 节点，内存和渲染都会崩，虚拟列表只渲染可视区约 20 条，滚动时**复用**这批节点更新内容。
+- 享元思想：DOM 节点是共享的内部资源（少量），列表项数据是外部状态（每次传入），也就是"对象少、状态外置"。
 - 关键实现：监听滚动 → 由 scrollTop 计算起始索引 → 更新可视区节点的 transform/内容。
 - 同源应用：Canvas 弹幕、粒子系统、React 的 key 复用 reconciliation。
 
@@ -31,7 +31,8 @@ function createVirtualList({ container, itemHeight, total, render }) {
     return el;
   });
 
-  function onScroll() {
+  let raf = 0;
+  function update() {
     const start = Math.floor(container.scrollTop / itemHeight); // 起始索引
     pool.forEach((el, i) => {
       const index = start + i;
@@ -44,8 +45,9 @@ function createVirtualList({ container, itemHeight, total, render }) {
       }
     });
   }
+  function onScroll() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }  // rAF 合帧节流
   container.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  update();
 }
 createVirtualList({
   container: document.querySelector('#list'),

@@ -22,6 +22,7 @@ class Range {
     const end = this.end;
     return {
       next: () => (cur <= end ? { value: cur++, done: false } : { value: undefined, done: true }),
+      return: () => ({ value: undefined, done: true }),            // for-of 提前退出时的清理钩子
     };
   }
 }
@@ -46,7 +47,7 @@ console.log([...walkTree(tree)]); // ['src', 'a.js', 'components', 'Btn.vue']
 // 4. 惰性序列：无限流按需取值（迭代器省内存的本质）
 function* fibonacci() {
   let [a, b] = [0, 1];
-  while (true) yield a, [a, b] = [b, a + b]; // 无限生成，不预计算
+  while (true) { yield a; [a, b] = [b, a + b]; }   // 拆行，避免逗号表达式优先级疑虑
 }
 const fib = fibonacci();
 console.log(fib.next().value, fib.next().value, fib.next().value); // 0 1 1

@@ -18,6 +18,7 @@ type: 面试题
 function updateIn(obj, path, value) {
   if (path.length === 0) return value;
   const [key, ...rest] = path;
+  if (obj instanceof Map) { const clone = new Map(obj); clone.set(key, updateIn(obj.get(key), rest, value)); return clone; }
   const clone = Array.isArray(obj) ? [...obj] : { ...obj }; // 浅复制当前层
   clone[key] = updateIn(clone[key], rest, value);           // 只沿修改路径递归
   return clone;

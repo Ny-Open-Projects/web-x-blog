@@ -33,7 +33,7 @@ function useFetch(url) {
     run(ac);
     return () => ac.abort();                       // 副作用成对清理
   }, [url]);
-  return { ...state, refetch: () => run() };       // 显式返回契约
+  return { ...state, refetch: (ac) => run(ac ?? new AbortController()) };  // 允许外部传入 controller 取消
 }
 // 复用点1：组件A
 function OrderList() {

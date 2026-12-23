@@ -16,6 +16,7 @@ type: 面试题
 ```javascript
 // mini 响应式：代理模式（拦截）+ 观察者模式（收集与通知）
 let activeEffect = null;
+const effectStack = [];                   // 嵌套 effect 时恢复父 activeEffect
 const targetMap = new WeakMap(); // target -> Map<key, Set<fn>>
 
 function track(target, key) {
@@ -39,7 +40,7 @@ function reactive(obj) {
     set(target, key, value, receiver) {
       const old = target[key];
       const ok = Reflect.set(target, key, value, receiver);
-      if (old !== value) trigger(target, key);  // 陷阱2：写时派发
+      if (!Object.is(old, value)) trigger(target, key);  // 陷阱2：写时派发（Object.is 正确处理 NaN 与 ±0）
       return ok;
     },
     deleteProperty(target, key) {               // defineProperty 做不到的：删属性也响应
@@ -51,9 +52,9 @@ function reactive(obj) {
 }
 // 使用：effect 自动追踪依赖
 function effect(fn) {
+  effectStack.push(activeEffect);
   activeEffect = fn;
-  fn();
-  activeEffect = null;
+  try { fn(); } finally { activeEffect = effectStack.pop(); }  // 嵌套/异常安全
 }
 const state = reactive({ count: 0, list: [1] });
 effect(() => console.log('render, count =', state.count));
