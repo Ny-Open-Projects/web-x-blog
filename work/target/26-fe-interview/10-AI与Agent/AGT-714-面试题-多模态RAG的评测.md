@@ -16,18 +16,18 @@ type: 面试题
 ```javascript
 const MM_EVAL = {
   numeric: (gold, out) => tolerance(gold.value, out.value),   // 程序判
-  citation: (gold, out) => citesExist(out.citations) &&
-    judgeSupport(out.answer, out.citations),                   // 混合判
+  citation: async (gold, out) => citesExist(out.citations) &&
+    await judgeSupport(out.answer, out.citations),              // 混合判
   hallucination: (item) => item.trap && mentionsAbsent(item, item.absent),
 };
-function evalMultimodal(cases, run) {
-  return cases.map(c => {
+async function evalMultimodal(cases, run) {
+  return Promise.all(cases.map(async c => {
     const checker = MM_EVAL[c.kind] ?? visionJudge;
     const score = c.kind === 'hallucination'
       ? checker(c)                            // 陷阱用例判据吃整条 case
       : checker(c.golden, run[c.id]);
-    return { case: c.id, score };
-  });
+    return { case: c.id, score: await score };
+  }));
 }
 ```
 
