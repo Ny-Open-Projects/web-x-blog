@@ -29,13 +29,14 @@ function cdnCompare(records, { minSample = 50 } = {}) {
     failRecent: s.recent.length ? +(s.recent.filter(r => !r.ok).length / s.recent.length).toFixed(4) : 0,
     p50: p(pct(s.ms, 0.5)), p75: p(pct(s.ms, 0.75)),
   }));
-  const preferred = rows.filter(r => r.successRate >= 0.99).sort((a, b) => a.p75 - b.p75)[0];
+  const preferred = rows.filter(r => r.successRate >= 0.99 && r.p75 != null)
+    .sort((a, b) => a.p75 - b.p75)[0];                     // 全失败 CDN 的 p75 为 null，排除后再排序
   return { rows,
     advice: rows.map(r => ({
       cdn: r.cdn,
       tag: r.n < minSample ? 'no-data' : r.successRate < 0.99 ? 'avoid' :
         preferred?.cdn === r.cdn ? 'preferred' : 'ok',
-      basis: `成功率 ${r.successRate} / p75 ${r.p75}ms / 近1h失败率 ${r.failRecent}`,
+      basis: `成功率 ${r.successRate} / p75 ${r.p75 ?? '-'}ms / 近1h失败率 ${r.failRecent}`,
     })) };
 }
 function pct(a, q) { if (!a?.length) return null; const s = [...a].sort((x, y) => x - y);

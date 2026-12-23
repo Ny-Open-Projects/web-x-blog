@@ -16,7 +16,7 @@ type: 面试题
 
 ```javascript
 // 批处理读写：防布局抖动
-function layoutThashingFix(items) {
+function layoutThrashingFix(items) {
   const reads = items.map(el => el.getBoundingClientRect().top);  // 批量读
   items.forEach((el, i) => {                                     // 批量写
     el.style.transform = `translateY(${reads[i]}px)`;

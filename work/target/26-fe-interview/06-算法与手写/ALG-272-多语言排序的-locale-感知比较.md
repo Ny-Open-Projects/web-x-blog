@@ -11,25 +11,32 @@ type: 笔试题
 **思路**：脚本检测（字符 Unicode 区段）→ 分桶 → 各桶 Intl.Collator 对应 locale 排序 → 按配置顺序拼接。
 
 ```javascript
-function detectScript(ch) {
-  const code = ch.codePointAt(0);
-  if (code >= 0x3040 && code <= 0x30ff) return 'ja';       // 假名
-  if (code >= 0x4e00 && code <= 0x9fff) return 'zh';       // CJK 统一表意
-  if (code >= 0xac00 && code <= 0xd7af) return 'ko';       // 谚文
-  return 'latin';                                          // 默认拉丁
+function detectScript(text) {
+  const hits = {};
+  for (const ch of String(text)) {
+    const code = ch.codePointAt(0);
+    const s = code >= 0x3040 && code <= 0x30ff ? 'ja'       // 假名
+      : code >= 0x4e00 && code <= 0x9fff ? 'zh'             // CJK 统一表意
+      : code >= 0xac00 && code <= 0xd7af ? 'ko'             // 谚文
+      : /[A-Za-z\u00c0-\u024f]/.test(ch) ? 'latin' : null;
+    if (s) hits[s] = (hits[s] ?? 0) + 1;
+  }
+  return Object.entries(hits).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'latin';  // 多数字符定组，平局取先出现
 }
 function groupedSort(items, nameKey, groupOrder = ['latin', 'zh', 'ko', 'ja']) {
   const collators = { zh: new Intl.Collator('zh'), ja: new Intl.Collator('ja'),
                       ko: new Intl.Collator('ko'), latin: new Intl.Collator('en') };
   const buckets = new Map(groupOrder.map((g) => [g, []]));
   for (const item of items) {
-    const script = detectScript(item[nameKey][0] ?? 'a');  // 首字符定组
-    (buckets.get(script) ?? buckets.get('latin')).push(item);
+    const script = detectScript(item[nameKey] ?? '');
+    if (!buckets.has(script)) buckets.set(script, []);       // 未配置在 groupOrder 的分组自动补桶，不误并入 latin
+    buckets.get(script).push(item);
   }
   const out = [];
-  for (const group of groupOrder) {
-    const list = buckets.get(group);
-    if (list?.length) out.push(...list.sort((a, b) => collators[group].compare(a[nameKey], b[nameKey])));
+  for (const [group, list] of buckets) {                   // Map 保序：先 groupOrder，补桶追加在末尾
+    if (!list.length) continue;
+    const collator = collators[group] ?? new Intl.Collator('en');
+    out.push(...list.sort((a, b) => collator.compare(a[nameKey], b[nameKey])));
   }
   return out;
 }
