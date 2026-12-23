@@ -16,7 +16,7 @@ type: 面试题
 ```javascript
 // 大仓 webpack 共享配置包 packages/build-config/webpack.app.js
 const path = require('path');
-const pkgName = require(process.env.APP_PKG_JSON ?? '../package.json').name;
+const pkgName = require(path.resolve(process.env.APP_PKG_JSON ?? 'package.json')).name;
 
 module.exports = () => ({
   cache: {

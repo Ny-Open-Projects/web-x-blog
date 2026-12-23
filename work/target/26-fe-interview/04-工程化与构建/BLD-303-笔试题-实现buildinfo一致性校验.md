@@ -29,7 +29,7 @@ async function verifyBuildinfo(buildinfo, dist, git) {
   const mapIssues = manifest.chunks().filter(c => {
     const map = loadMap(dist, c.file);
     return !map || !map.sourcesContent?.length;
-  }).map(c => ({ type: 'SOURCemap_DEGRADED', chunk: c.file, level: 'warn' }));   // 非阻断
+  }).map(c => ({ type: 'SOURCEMAP_DEGRADED', chunk: c.file, level: 'warn' }));   // 非阻断
   return { ok: issues.every(i => i.type !== 'COMMIT_MISMATCH' && i.type !== 'HASH_MISMATCH' && i.type !== 'DIRTY_WORKTREE'),
     issues: [...issues, ...mapIssues] };
 }

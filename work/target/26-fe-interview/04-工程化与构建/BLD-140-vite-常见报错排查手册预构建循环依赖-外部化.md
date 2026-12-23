@@ -28,6 +28,8 @@ grep -rn '"vue"' pnpm-lock.yaml | head     # 3. lockfile 层面确认版本分�
 ```javascript
 // vite.config.ts：双实例与外部化的代码级修复
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);    // ESM 配置里用 require.resolve
 export default defineConfig({
   resolve: {
     alias: {

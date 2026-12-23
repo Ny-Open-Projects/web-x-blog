@@ -26,11 +26,8 @@ module.exports = {
       { test: /\.svg$/, type: 'asset/resource' },
     ],
   },
-  optimization: { splitChunks: { chunks: 'all' } },
+  optimization: { splitChunks: { chunks: 'all' }, minimize: true }, // 内置 Rust minify
   plugins: [new (require('@rspack/core').HtmlRspackPlugin)()], // HTML 插件（旧版 builtins.html 已废弃，官方推荐迁移到 HtmlRspackPlugin）
-  builtins: {
-    minifyOptions: { minifyJS: true },
-  },
 };
 ```
 

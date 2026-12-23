@@ -15,17 +15,19 @@ type: 面试题
 
 ```javascript
 // scripts/size-diff.mjs：PR 产物体积对比 bot（配合 GitHub Actions 使用）
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const load = (p) => {
   const stats = JSON.parse(readFileSync(p, 'utf8'));
+  const root = path.dirname(p);                    // 产物与 stats.json 同目录
   const map = {};
   // 按 chunk 名聚合（消掉 contenthash），记 gzip 体积
   for (const asset of stats.assets) {
     if (!/\.(js|css)$/.test(asset.name)) continue;
     const key = asset.chunkNames?.[0] ?? asset.name.replace(/-[0-9a-f]{8,}\./, '.');
-    const buf = readFileSync(`${process.env.DIST}/${asset.name}`);
+    const buf = readFileSync(path.join(root, asset.name));
     map[key] = (map[key] ?? 0) + gzipSync(buf).length;
   }
   return map;
@@ -67,7 +69,7 @@ jobs:
       - run: pnpm build -- --json dist/stats.json
       - run: |
           id=$(gh run list -b main -w size-diff -s success -L1 --json databaseId -q '.[0].databaseId')
-          gh run download $id -n size-baseline -D .size-baseline || echo '{}' > .size-baseline/none
+          gh run download $id -n size-baseline -D .size-baseline || (mkdir -p .size-baseline && echo '{"assets":[]}' > .size-baseline/stats.json)
         env: { GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
       - run: node scripts/size-diff.mjs | tee size-report.md
       - run: gh pr comment ${{ github.event.number }} --body-file size-report.md

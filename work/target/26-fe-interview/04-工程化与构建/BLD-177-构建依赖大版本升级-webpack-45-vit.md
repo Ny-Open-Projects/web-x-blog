@@ -45,7 +45,7 @@ function walk(dir, out = {}) {
   }
   return out;
 }
-const [a, b, , report] = process.argv;
+const [, , a, b, , report = 'upgrade-report.md'] = process.argv; // 跳过 --report 标志
 const A = walk(a), B = walk(b);
 const lines = ['| asset | v4 gzip | v5 gzip | diff |', '|---|---|---|---|'];
 let failed = false;

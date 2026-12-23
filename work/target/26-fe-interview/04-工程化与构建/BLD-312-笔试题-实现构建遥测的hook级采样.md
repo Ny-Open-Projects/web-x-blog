@@ -15,7 +15,12 @@ type: 笔试题
 **答**：
 ```javascript
 class BuildTelemetry {
-  constructor() { this.digests = new Map(); }          // key -> TDigest
+  constructor() { this.digests = new Map(); this.configVers = new Map(); } // key -> TDigest / Set<configVer>
+  byConfigVer(key, sample) {
+    const set = this.configVers.get(key) ?? new Set();
+    if (sample.configVer) set.add(sample.configVer);
+    this.configVers.set(key, set);
+  }
   push(sample) {                                       // { project, task, ms, cacheHit, scope, configVer }
     const key = `${sample.project}:${sample.task}:${sample.scope}`;
     (this.digests.get(key) ?? this.digests.set(key, new TDigest()).get(key)).push(sample.ms);

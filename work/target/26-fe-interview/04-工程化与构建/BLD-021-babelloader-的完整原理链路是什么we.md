@@ -9,7 +9,7 @@ type: 面试题
 ## BLD-021：babel-loader 的完整原理链路是什么？webpack 如何与 babel 协作？
 **答**：
 - 链路：webpack 命中规则 → babel-loader 收到源码 → @babel/core 的 transformAsync → parser（@babel/parser）生成 AST → 遍历（@babel/traverse）套用 plugins/presets（preset-env 含语法降级与 polyfill 注入）→ generator（@babel/generator）生成目标代码 + sourceMap。
-- babel-loader 只做"胶水"：管理 cacheDirectory（基于文件 mtime、babel 配置、babel 版本的哈希缓存）、并发调用 @babel/core、传递 sourceMap 上下游。
+- babel-loader 只做"胶水"：管理 cacheDirectory（基于文件内容哈希、babel 配置、babel 版本的缓存键）、并发调用 @babel/core、传递 sourceMap 上下游。
 - preset-env 的 targets/browserslist 决定编译程度；useBuiltIns: 'usage' 按需注入 core-js import。
 - 关键点：babel 处理语法（syntax）靠 plugin，处理 API（Promise、Array.includes）靠 polyfill；两者都要配 targets。
 

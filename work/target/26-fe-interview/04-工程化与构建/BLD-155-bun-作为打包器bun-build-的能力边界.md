@@ -8,7 +8,7 @@ type: 面试题
 
 ## BLD-155：bun 作为打包器：bun build 的能力边界与适用场景。
 **答**：
-- `bun build`（Zig 实现）：esbuild 级别的速度，内置 loader（ts/tsx/jsx、css、文本、WASM? 部分）、原生支持 **宏? 否**——亮点是与 bun 运行时一体：`bun build --target=bun` 出单文件可执行脚本、`--compile` 直接产自包含二进制。
+- `bun build`（Zig 实现）：esbuild 级别的速度，内置 loader（ts/tsx/jsx、css、text、json、wasm 等），并支持 Bun 宏（编译期求值）——亮点是与 bun 运行时一体：`bun build --target=bun` 出单文件可执行脚本、`--compile` 直接产自包含二进制。
 - 边界：插件 API 较新且有限（Bun.plugin 的 onLoad/onResolve）、无 rollup 级产物控制、生态适配（postcss 之外的自定义转换）弱；浏览器产物可用但成熟度低于 esbuild/rollup。
 - 典型场景：CLI/服务端工具打包（`bun build --compile server.ts --outfile srv`）、bun 项目内部 bundle、CI 里脚本预打包提速；企业前端产物主链路仍建议 vite/webpack。
 - 面试定位：bun 是"运行时优先"的工具集，打包能力是运行时生态的配套，而非主战场。

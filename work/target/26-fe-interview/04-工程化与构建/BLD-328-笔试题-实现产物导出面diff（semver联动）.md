@@ -17,7 +17,7 @@ type: 笔试题
 function exportSurfaceDiff(oldDist, newDist, consumers) {
   const oldExports = extractExports(oldDist);          // 从 d.ts/产物 AST
   const newExports = extractExports(newDist);
-  const dtsConsistent = sameExports(extractExports(newDist.dts), newExports.runtime);
+  const dtsConsistent = sameExports(extractExports(newDist, { dts: true }), newExports.runtime);
   const diff = {
     added: [...newExports.keys()].filter(k => !oldExports.has(k)),
     removed: [...oldExports.keys()].filter(k => !newExports.has(k)),
@@ -28,7 +28,10 @@ function exportSurfaceDiff(oldDist, newDist, consumers) {
     : diff.added.length ? 'minor' : 'patch';
   const impacted = consumers.filter(c =>
     c.imports.some(i => diff.removed.includes(i.name)));   // 谁受影响
-  return { diff, bump: { suggested: bump, reason: diff.removed.length ? '导出删除' : '签名变化' },
+  const reason = diff.removed.length ? '导出删除'
+    : diff.signatureChanged.length ? '签名不兼容'
+    : diff.added.length ? '新增导出' : '无导出面变化';
+  return { diff, bump: { suggested: bump, reason },
     dtsConsistent: dtsConsistent ? null : { warn: 'd.ts 与产物导出不一致' },
     impacted: impacted.map(c => ({ file: c.file, broken: c.imports.filter(i => diff.removed.includes(i.name)) })),
   };

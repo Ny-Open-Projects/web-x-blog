@@ -16,11 +16,13 @@ type: 笔试题
 ```javascript
 async function memoryProfile(buildFn, { samples = 20 } = {}) {
   const series = [];
+  let warned = false;
   const sampler = setInterval(() => {
     const mu = process.memoryUsage();
     series.push({ t: Date.now(), heap: mu.heapUsed });
-    if (series.length > 1 && monotonicGrowth(series))          // 单调增长 = 泄漏嫌疑
-      warn('heapUsed 单调增长——疑似泄漏');
+    if (series.length > 1 && monotonicGrowth(series) && !warned) { // 单调增长 = 泄漏嫌疑
+      warned = true; warn('heapUsed 单调增长——疑似泄漏');
+    }
   }, 2000);
   try {
     await buildFn();
@@ -31,15 +33,16 @@ async function memoryProfile(buildFn, { samples = 20 } = {}) {
   const snap2 = await takeHeapSnapshot();
   const growth = diffSnapshots(snap1, snap2)           // 增长对象 Top
     .sort((a, b) => b.retainedSize - a.retainedSize).slice(0, 10);
-  // 三嫌疑验证
+  // 三嫌疑验证：禁用器接收 buildFn 并在禁用状态下重跑
   const hypotheses = [
-    { name: 'plugin-ast-cache', test: () => disablePluginCaches() },
-    { name: 'sourcemap-content', test: () => disableSourcesContent() },
-    { name: 'module-graph', test: () => buildWithSharding() },
+    { name: 'plugin-ast-cache', run: (fn) => disablePluginCaches(fn) },
+    { name: 'sourcemap-content', run: (fn) => disableSourcesContent(fn) },
+    { name: 'module-graph', run: (fn) => buildWithSharding(fn) },
   ];
   for (const h of hypotheses) {
     const before = process.memoryUsage().heapUsed;
-    await h.test(async () => await buildFn());
+    await h.run(() => buildFn());
+    global.gc?.();                                     // 有 --expose-gc 时先回收再比
     const after = process.memoryUsage().heapUsed;
     if (before - after > 100e6)                        // 内存降 100MB+ = 命中
       return { culprit: h.name, savedMB: Math.round((before - after) / 1e6) };

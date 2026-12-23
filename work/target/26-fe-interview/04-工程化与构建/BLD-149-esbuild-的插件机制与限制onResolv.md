@@ -16,6 +16,8 @@ type: 面试题
 ```javascript
 // esbuild 插件：virtual 模块 + onLoad 转换（展示两个钩子的全部能力）
 import * as esbuild from 'esbuild';
+import { readFile } from 'node:fs/promises';
+import yaml from 'js-yaml';
 
 const envPlugin = {
   name: 'env-virtual',
@@ -33,8 +35,8 @@ const envPlugin = {
 
     // ③ onLoad + 自定义 loader：yaml 直接进 bundle（无 AST 钩子的典型补偿手段）
     build.onLoad({ filter: /\.yaml$/ }, async (args) => {
-      const text = await require('node:fs/promises').readFile(args.path, 'utf8');
-      return { contents: `export default ${JSON.stringify(require('js-yaml').load(text))};`, loader: 'js' };
+      const text = await readFile(args.path, 'utf8');
+      return { contents: `export default ${JSON.stringify(yaml.load(text))};`, loader: 'js' };
     });
 
     // ④ onEnd：构建完成后拿结果统计（watch 模式下的增量回调点，须在插件 setup 内注册）
