@@ -19,10 +19,11 @@ function evaluate(strategy, tasks, run) {
   let cost=0, pass=0;
   for (const t of tasks) {
     const ctx = strategy === 'full' ? t.allCode : retrieve(t.allCode, t.query);
-    cost += ctx.length; // 近似 token 成本
-    if (run(ctx, t.expect)) pass++;
+    const ctxText = ctx.join('\n'); // 按上下文文本长度估算，避免把文件个数当 token
+    cost += ctxText.length; // 近似 token 成本
+    if (run(ctxText, t.expect)) pass++;
   }
-  return { strategy, cost, passRate:+(pass/tasks.length).toFixed(2) };
+  return { strategy, cost, passRate: tasks.length ? +(pass/tasks.length).toFixed(2) : 0 };
 }
 function retrieve(code, query){ return code.filter(c => c.includes(query)); }
 const tasks = [{ allCode:['a.ts','price.ts','b.ts'], query:'price', expect:'ok' }];
