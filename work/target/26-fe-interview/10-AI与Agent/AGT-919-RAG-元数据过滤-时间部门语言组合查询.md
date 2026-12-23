@@ -18,10 +18,13 @@ type: 面试题
 function buildQuery(q, pref) {
   const must = permFilter(pref.user);            // 硬：权限，必选
   const should = [];
-  if (pref.lang) should.push({ term: { lang: pref.lang, boost: 2 } });   // 软：语言
+  if (pref.lang) should.push({ term: { lang: { value: pref.lang, boost: 2 } } });   // 软：语言
   if (pref.recency) should.push({ range: { publishedAt: { gte: pref.recency, boost: 1.5 } } });
-  return { bool: { must, should: [...should, { knn: embed(q) }] }, // 软条件仅加权
-    min_should: 0 };
+  return {
+    knn: { field: 'vec', query_vector: embed(q), k: 10,
+      filter: { bool: { must } } },              // KNN 顶层字段，先硬过滤
+    bool: { must, should, minimum_should_match: 0 }, // 软条件仅加权
+  };
 }
 ```
 

@@ -16,10 +16,13 @@ type: 面试题
 
 ```ts
 async function retrieveFor(user, q, topK = 5) {
-  const filter = { bool: { should: [
-    { term: { acl_dept: user.dept } },
-    { terms: { acl_groups: user.groups } },
-  ], must_not: [{ term: { acl_secret: true } }] }};
+  const filter = { bool: {
+    must: [{ term: { tenant: user.tenant } }],   // 租户隔离必选
+    should: [
+      { term: { acl_dept: user.dept } },
+      { terms: { acl_groups: user.groups } },
+    ], minimum_should_match: 1,                  // 部门或用户组至少命中一个
+    must_not: [{ term: { acl_secret: true } }] }};
   // filter 与 KNN 同请求下发：先过滤后近邻，保证 topK 在权限内
   return es.knnSearch({ knn: { field: 'vec', query_vector: embed(q), k: topK, filter },
     cache_key: 't:' + user.tenant }); // 缓存 key 必含租户

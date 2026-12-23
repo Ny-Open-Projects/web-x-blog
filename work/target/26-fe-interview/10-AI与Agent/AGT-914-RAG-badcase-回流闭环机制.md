@@ -18,7 +18,7 @@ type: 面试题
 async function triage(case_: BadCase) {
   const hits = await retrieve(case_.query, 10);
   if (!hits.length || hits[0].score < CUT) return 'retrieval_miss';     // 改分块/索引
-  const evidenceRank = hits.findIndex(h => h.meta.evidence === case_.evidence);
+  const evidenceRank = hits.findIndex(h => case_.evidence.includes(h.meta.evidence));
   if (evidenceRank > 0) return 'rank_miss';        // 召回但没排进首条：改融合权重
   if (evidenceRank < 0) return 'retrieval_miss';   // 候选里没有证据：没召回
   if (answerSim(case_.answer, case_.evidenceText) < 0.6) return 'gen_miss'; // 改 prompt

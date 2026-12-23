@@ -19,8 +19,9 @@ async function judgePair(a, b, rubric) {
   const [ab, ba] = await Promise.all([
     llm(judgePrompt(a, b, rubric)), llm(judgePrompt(b, a, rubric)) // 交换顺序消位置偏差
   ]);
-  if (ab.winner === ba.winner) return ab.winner;         // 双向一致
-  if (ab.winner === 'tie' || ba.winner === 'tie') return 'tie';
+  const swap = (w) => (w === 'A' ? 'B' : w === 'B' ? 'A' : w);
+  const w2 = swap(ba.winner);                            // 反向评审的 A/B 映射回来
+  if (ab.winner === w2) return ab.winner;                // 双向一致
   return 'tie';                                          // 不一致按平局 + 转人工
 }
 ```

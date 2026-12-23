@@ -22,6 +22,7 @@ async function sseHandler(res, llmStream) {
     res.write(`event: delta\ndata: ${JSON.stringify(chunk)}\n\n`);
   }
   res.write('event: done\ndata: {}\n\n');
+  res.end();                                      // 流结束关闭连接
 }
 // 客户端：断线重连协议自带
 function connectChat(EventSource) {

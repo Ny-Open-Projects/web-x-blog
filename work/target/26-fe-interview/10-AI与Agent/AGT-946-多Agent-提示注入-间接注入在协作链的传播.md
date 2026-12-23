@@ -24,7 +24,11 @@ function propagate(msg, inputs) {
 function passTo(nextAgent, msg, inputs) {
   const out = propagate(msg, inputs);
   if (nextAgent.minTrustRequired > out.trust) {
-    return sanitize(out);     // 跨信任边界必须过滤
+    const clean = sanitize(out);  // 跨信任边界必须过滤
+    if (nextAgent.minTrustRequired > clean.trust) {
+      return { rejected: true, reason: 'trust-too-low', trust: clean.trust };
+    }
+    return clean;
   }
   return out;
 }

@@ -25,7 +25,10 @@ class Budget {
 }
 // 编排器按计划分配（权重应和为 1，余量留在编排器兜底）
 function allocateBudgets(plan, total) {
-  plan.steps.forEach(s => { s.budget = new Budget(total * s.weight); });
+  const sum = plan.steps.reduce((a, s) => a + (s.weight ?? 0), 0);
+  if (sum > 1 + 1e-9) throw new Error('budget weights exceed 1');
+  plan.steps.forEach(s => { s.budget = new Budget(total * (s.weight ?? 0)); });
+  plan.reserve = new Budget(total * Math.max(0, 1 - sum)); // 余量留编排器兜底
   return plan;
 }
 ```
