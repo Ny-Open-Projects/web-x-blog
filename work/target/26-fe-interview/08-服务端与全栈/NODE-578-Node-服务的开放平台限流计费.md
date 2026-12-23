@@ -2,7 +2,7 @@
 title: [NODE-578] Node 服务的开放平台（限流计费/分级配额）如何运营？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

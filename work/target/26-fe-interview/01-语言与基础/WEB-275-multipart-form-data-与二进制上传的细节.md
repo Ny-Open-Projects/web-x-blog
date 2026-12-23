@@ -2,7 +2,7 @@
 title: [WEB-275] multipart/form-data 与二进制上传的细节
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTP]
+tags: [前端面试, 面试题, HTTP]
 type: 面试题
 ---
 

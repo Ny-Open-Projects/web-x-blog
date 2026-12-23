@@ -2,7 +2,7 @@
 title: [WEB-264] Service Worker 缓存策略：三种经典模式
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 缓存]
+tags: [前端面试, 面试题, 缓存]
 type: 面试题
 ---
 

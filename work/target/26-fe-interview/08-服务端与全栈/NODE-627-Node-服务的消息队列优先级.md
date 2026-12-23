@@ -2,7 +2,7 @@
 title: [NODE-627] Node 服务的消息队列优先级（高优任务优先消费）如何实现？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

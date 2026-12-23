@@ -2,7 +2,7 @@
 title: [WEB-223] Refresh Token 轮换与重放检测怎么做？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 鉴权]
+tags: [前端面试, 面试题, 鉴权]
 type: 面试题
 ---
 

@@ -2,7 +2,7 @@
 title: [NODE-628] Node 服务的异步任务取消与超时（进行中任务的取消协议）如何实现？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

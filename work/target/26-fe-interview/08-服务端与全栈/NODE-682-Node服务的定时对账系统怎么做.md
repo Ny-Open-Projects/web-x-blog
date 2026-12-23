@@ -8,7 +8,7 @@ type: 面试题
 
 ## NODE-682：对账系统怎么做？
 **答**：
-- 对账流程：拉取两侧数据（我方 DB + 渠道文件——下载/解析渠道对账文件）→ 匹配（ orderId 多重匹配——SCN-FIN-552 对比器）→ 差异分类（长短款/金额/状态——SCN-FIN-552 分类）→ 差异工单（进处理池——人工/自动补偿）。
+- 对账流程：拉取两侧数据（我方 DB + 渠道文件——下载/解析渠道对账文件）→ 匹配（ orderId 多重匹配——对比器）→ 差异分类（长短款/金额/状态——分类）→ 差异工单（进处理池——人工/自动补偿）。
 - 可靠性：对账任务幂等（重跑一致——NODE-655）、断点续跑（大数据量分片——按小时分片对账）、渠道文件延迟的处理（T+2 补对——对账有重试日历）。
 - 自动补偿：可自动处理的差异（单边补单——幂等补偿）自动跑；模糊差异进人工池——自动化与人工的边界显式（OPS-259 自愈边界同源）。
 - 监控：差异率看板（趋势异常告警——差异率突增 = 渠道或我方故障信号）。
@@ -19,7 +19,7 @@ async function reconcile(hours) {
   for (const hour of hours) {                          // 分片：按小时
     const mine = await db.ordersByHour(hour);          // 我方
     const theirs = await parseChannelFile(hour);       // 渠道文件
-    const { diff } = reconcilePair(mine, theirs);      // 多重匹配（SCN-FIN-552）
+    const { diff } = reconcilePair(mine, theirs);      // 多重匹配
     await enqueueDiffTickets(diff, { auto: classifyAuto(diff) });   // 差异工单
     markHourDone(hour);                                // 断点记录（幂等）
   }

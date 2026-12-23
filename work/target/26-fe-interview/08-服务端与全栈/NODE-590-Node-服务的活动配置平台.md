@@ -2,7 +2,7 @@
 title: [NODE-590] Node 服务的活动配置平台（活动生命周期管理）如何建设？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

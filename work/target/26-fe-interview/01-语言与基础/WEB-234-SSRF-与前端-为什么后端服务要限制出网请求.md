@@ -2,7 +2,7 @@
 title: [WEB-234] SSRF 与前端：为什么后端服务要限制出网请求？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 安全]
+tags: [前端面试, 面试题, 安全]
 type: 面试题
 ---
 
@@ -22,7 +22,10 @@ async function safeFetchUrl(raw) {
   if (!['http:', 'https:'].includes(u.protocol)) throw new Error('bad protocol');
   const { address } = await dns.lookup(u.hostname);
   if (isPrivateIP(address)) throw new Error('内网地址拒绝'); // 10/172.16/192.168/169.254/127
-  // 用解析后的 IP 发起并带 Host 头，防止 lookup 与请求之间 DNS 被改（rebinding）
-  return fetch(u.hostname, { resolvedIP: address });
+  // 用解析后的 IP 发起并带 Host 头，防止 lookup 与请求之间 DNS 被改（rebinding）；30x 不自动跟随
+  return fetch(`${u.protocol}//${address}${u.port ? ':' + u.port : ''}${u.pathname}${u.search}`, {
+    headers: { Host: u.host },
+    redirect: 'manual',
+  });
 }
 ```

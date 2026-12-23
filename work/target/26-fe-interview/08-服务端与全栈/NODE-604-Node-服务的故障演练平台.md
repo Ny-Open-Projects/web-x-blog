@@ -2,7 +2,7 @@
 title: [NODE-604] Node 服务的故障演练平台（演练编排/评分/报告）如何建设？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

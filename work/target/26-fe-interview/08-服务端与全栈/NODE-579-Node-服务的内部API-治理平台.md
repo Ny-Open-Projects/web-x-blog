@@ -2,7 +2,7 @@
 title: [NODE-579] Node 服务的内部 API 治理平台（服务目录/依赖/权限）如何建设？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

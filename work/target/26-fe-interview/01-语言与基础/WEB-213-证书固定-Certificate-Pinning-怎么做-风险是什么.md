@@ -2,7 +2,7 @@
 title: [WEB-213] 证书固定（Certificate Pinning）怎么做？风险是什么？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 安全]
+tags: [前端面试, 面试题, 安全]
 type: 面试题
 ---
 

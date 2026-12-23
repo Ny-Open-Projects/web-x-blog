@@ -2,7 +2,7 @@
 title: [NODE-614] Node 服务的领域事件落地（进程内事件 vs 跨进程事件）如何选择？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

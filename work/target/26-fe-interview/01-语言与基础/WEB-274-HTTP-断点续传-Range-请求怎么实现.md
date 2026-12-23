@@ -2,7 +2,7 @@
 title: [WEB-274] HTTP 断点续传：Range 请求怎么实现？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTP]
+tags: [前端面试, 面试题, HTTP]
 type: 面试题
 ---
 

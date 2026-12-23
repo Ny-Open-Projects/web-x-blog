@@ -2,7 +2,7 @@
 title: [WEB-366] CSRF token 的双提交 Cookie 模式是什么？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 安全]
+tags: [前端面试, 笔试题, 安全]
 type: 笔试题
 ---
 

@@ -2,7 +2,7 @@
 title: [WEB-214] 对称加密与非对称加密的区别？HTTPS 为什么两者都用？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTPS]
+tags: [前端面试, 面试题, HTTPS]
 type: 面试题
 ---
 

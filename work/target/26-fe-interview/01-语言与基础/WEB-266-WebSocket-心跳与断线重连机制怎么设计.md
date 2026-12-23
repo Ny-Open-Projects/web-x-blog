@@ -2,7 +2,7 @@
 title: [WEB-266] WebSocket 心跳与断线重连机制怎么设计？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, WebSocket]
+tags: [前端面试, 面试题, WebSocket]
 type: 面试题
 ---
 

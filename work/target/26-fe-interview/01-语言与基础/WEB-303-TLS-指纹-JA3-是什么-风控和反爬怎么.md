@@ -2,7 +2,7 @@
 title: [WEB-303] TLS 指纹（JA3）是什么？风控和反爬怎么用它？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTPS]
+tags: [前端面试, 笔试题, HTTPS]
 type: 笔试题
 ---
 

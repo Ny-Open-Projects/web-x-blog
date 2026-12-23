@@ -2,7 +2,7 @@
 title: [NODE-629] Node 服务的任务抢占与公平调度（worker 池调度策略）如何设计？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

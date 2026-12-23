@@ -9,8 +9,8 @@ type: 笔试题
 ## NODE-873：手写契约同步
 
 **需求与边界**：
-- 需求：契约自动同步（契约自动同步）——① schema diff（ENG-247）；② 消费方影响分析（谁消费了变更字段——OPS-291）；③ 消费方通知 ack（SCN-OPS-864）；④ breaking 的版本策略（NODE-694）。
-- 边界：① diff 的分类（add/remove/change——ENG-308）；② 消费方影响面（消费代码扫描——OPS-291）；③ 通知的 ack 门（SCN-OPS-864）。
+- 需求：契约自动同步（契约自动同步）——① schema diff（ENG-247）；② 消费方影响分析（谁消费了变更字段——OPS-291）；③ 消费方通知 ack；④ breaking 的版本策略（NODE-694）。
+- 边界：① diff 的分类（add/remove/change——ENG-308）；② 消费方影响面（消费代码扫描——OPS-291）；③ 通知的 ack 门。
 
 **答**：
 ```javascript
@@ -18,10 +18,10 @@ async function schemaChangeSync(diff) {
   const breaking = diff.removed.length || diff.signatureChanged.length;   // ENG-308 分类
   const impacted = consumersOf(diff.changedFields);    // 影响分析（OPS-291）
   for (const c of impacted) {
-    await notify({ to: c.ownerRole, payload: { diff, breaking }, ackRequired: breaking });   // ack（SCN-OPS-864）
+    await notify({ to: c.ownerRole, payload: { diff, breaking }, ackRequired: breaking });   // ack
   }
   if (breaking && !allAcked(impacted))
-    return { gate: 'BLOCK_NEW_VERSION_RELEASE', unacked: impacted };   // breaking 未确认阻断（SCN-OPS-864）
+    return { gate: 'BLOCK_NEW_VERSION_RELEASE', unacked: impacted };   // breaking 未确认阻断
   return { synced: true, impacted: impacted.length };
 }
 ```
@@ -29,5 +29,5 @@ async function schemaChangeSync(diff) {
 **评分点**:
 - schema diff 分类（ENG-308）。
 - 消费方影响分析（OPS-291）。
-- breaking 未确认阻断（SCN-OPS-864 ack 门）。
+- breaking 未确认阻断（ack 门）。
 - 契约测试联动（NODE-768 验证）。

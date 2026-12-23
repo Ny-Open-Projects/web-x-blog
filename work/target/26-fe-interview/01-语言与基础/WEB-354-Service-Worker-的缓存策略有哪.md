@@ -2,7 +2,7 @@
 title: [WEB-354] Service Worker 的缓存策略有哪些？什么场景选哪个？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 缓存]
+tags: [前端面试, 笔试题, 缓存]
 type: 笔试题
 ---
 

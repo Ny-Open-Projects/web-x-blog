@@ -2,7 +2,7 @@
 title: [WEB-245] ETag 是怎么生成的？为什么比 Last-Modified 好？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 缓存]
+tags: [前端面试, 面试题, 缓存]
 type: 面试题
 ---
 
@@ -18,6 +18,8 @@ type: 面试题
 ```javascript
 // Node Express 手动生成内容 ETag
 const crypto = require('crypto');
+const express = require('express');
+const app = express();
 app.get('/data.json', (req, res) => {
   const body = JSON.stringify(data);
   const etag = `"${crypto.createHash('md5').update(body).digest('hex')}"`;

@@ -2,7 +2,7 @@
 title: [NODE-622] Node 服务的 WebSocket 多端同步（同账号多设备消息一致）如何实现？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

@@ -2,7 +2,7 @@
 title: [WEB-291] 0-RTT 数据会被重放攻击，业务上应该怎么防？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTP3]
+tags: [前端面试, 笔试题, HTTP3]
 type: 笔试题
 ---
 

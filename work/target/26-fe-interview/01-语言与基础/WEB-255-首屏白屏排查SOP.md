@@ -2,7 +2,7 @@
 title: [WEB-255] 首屏白屏排查 SOP
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 排查]
+tags: [前端面试, 面试题, 排查]
 type: 面试题
 ---
 
@@ -18,14 +18,15 @@ type: 面试题
 ```javascript
 // 白屏检测上报（简化版）
 new PerformanceObserver((list) => {
-  const { renderTime } = list.getEntries().pop(); // LCP
-  if (!renderTime) return;
+  const entry = list.getEntries().pop(); // LCP
+  const lcpTime = entry ? entry.startTime : 0; // 用 startTime：跨域图片没配 TAO 时 renderTime 是 0
+  if (!lcpTime) return;
   setTimeout(() => {
     const root = document.querySelector('#app');
     const blank = !root || root.children.length === 0;
-    if (blank || renderTime > 5000) {
+    if (blank || lcpTime > 5000) {
       navigator.sendBeacon('/report/blank', JSON.stringify({
-        url: location.href, blank, lcp: renderTime,
+        url: location.href, blank, lcp: lcpTime,
         ua: navigator.userAgent, ts: Date.now(),
       }));
     }

@@ -2,7 +2,7 @@
 title: [WEB-285] QUIC 的拥塞控制为什么说可插拔？和 TCP 有什么不同？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTP3]
+tags: [前端面试, 面试题, HTTP3]
 type: 面试题
 ---
 

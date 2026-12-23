@@ -2,7 +2,7 @@
 title: [NODE-608] Node 服务的堆外内存（Buffer/native 泄漏）排查如何做？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

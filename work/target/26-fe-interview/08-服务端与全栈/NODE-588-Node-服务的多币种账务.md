@@ -2,7 +2,7 @@
 title: [NODE-588] Node 服务的多币种账务（记账/换汇/损益）如何设计？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

@@ -20,7 +20,7 @@ async function humanOverride(decision, override, by) {
   audit({ auto: advice.advice, override: override.action,
     overrideReason: override.reason, by });            // 覆盖审计（OPS-273）
   overrideRate.track(by);                              // 频率监控（OPS-284 反博弈）
-  return executeDecision(override);                    // 执行（SCN-OPS-960）
+  return executeDecision(override);                    // 执行
 }
 ```
 

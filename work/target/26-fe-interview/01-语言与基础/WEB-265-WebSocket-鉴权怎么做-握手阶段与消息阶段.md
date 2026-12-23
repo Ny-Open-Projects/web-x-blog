@@ -2,7 +2,7 @@
 title: [WEB-265] WebSocket 鉴权怎么做？握手阶段与消息阶段
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, WebSocket]
+tags: [前端面试, 面试题, WebSocket]
 type: 面试题
 ---
 

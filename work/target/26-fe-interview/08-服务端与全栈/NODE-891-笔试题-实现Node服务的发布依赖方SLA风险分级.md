@@ -9,7 +9,7 @@ type: 笔试题
 ## NODE-891：手写 SLA 分级
 
 **需求与边界**：
-- 需求：发布影响面 SLA 分级（SCN-OPS-885/643），① 消费方 SLA 等级（P0/P1/P2，也就是说SCN-OPS-643）；② 风险排序（P0 消费方优先评估，也就是说SCN-OPS-885）；③ 影响面 × SLA 的风险评估矩阵（发布风险定级输入，即OPS-202）；④ 分级联动通知（P0 优先 ack，即SCN-OPS-864）。
+- 需求：发布影响面 SLA 分级（/643），① 消费方 SLA 等级（P0/P1/P2，也就是说）；② 风险排序（P0 消费方优先评估，也就是说）；③ 影响面 × SLA 的风险评估矩阵（发布风险定级输入，即OPS-202）；④ 分级联动通知（P0 优先 ack）。
 - 边界：① SLA 等级的数据源（契约注册表，即NODE-768）；② 分级规则的可解释（OPS-202 显式因素）；③ 分级的时效（SLA 变更同步，即OPS-260）。
 
 **答**：
@@ -18,14 +18,14 @@ function slaRiskRanking(impacted, plan) {
   return impacted.map(c => ({
     consumer: c, sla: c.slaLevel,
     riskScore: SLA_WEIGHT[c.sla] * impactWeight(c, plan),   // 风险矩阵（OPS-202 因子）
-    ackFirst: c.slaLevel === 'P0',                     // P0 优先 ack（SCN-OPS-864）
+    ackFirst: c.slaLevel === 'P0',                     // P0 优先 ack
   })).sort((a, b) => b.riskScore - a.riskScore);       // 风险排序
   // 因子显式（OPS-202）：SLA 权重 × 调用频次 × 关键度
 }
 ```
 
 **评分点**:
-- SLA 等级矩阵（SCN-OPS-643）。
+- SLA 等级矩阵。
 - 风险因子显式（OPS-202）。
-- P0 优先 ack（SCN-OPS-864）。
+- P0 优先 ack。
 - 数据源契约（NODE-768）。

@@ -2,7 +2,7 @@
 title: [NODE-567] Node 服务的抽奖服务（概率/库存/履约）如何实现？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

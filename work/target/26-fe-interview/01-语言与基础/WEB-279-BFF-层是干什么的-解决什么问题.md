@@ -2,7 +2,7 @@
 title: [WEB-279] BFF 层是干什么的？解决什么问题？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 架构]
+tags: [前端面试, 面试题, 架构]
 type: 面试题
 ---
 
@@ -16,6 +16,8 @@ type: 面试题
 
 ```javascript
 // BFF 聚合示例：页面一次拿到头图+价格+库存
+const express = require('express');
+const app = express();
 app.get('/api/product-page/:id', async (req, res) => {
   const [info, price, stock] = await Promise.all([
     rpc('product-service', 'info', req.params.id),

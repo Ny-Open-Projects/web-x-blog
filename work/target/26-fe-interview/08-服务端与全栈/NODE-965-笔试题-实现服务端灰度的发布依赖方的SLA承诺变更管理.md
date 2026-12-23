@@ -9,22 +9,22 @@ type: 笔试题
 ## NODE-965：手写 SLA 变更
 
 **需求与边界**：
-- 需求：SLA 变更（SCN-SLA-710/965）——① SLA 变更流程（提案/评审/生效——SCN-SLA-710 口径变更）；② 变更的影响分析（通知/门禁/看板——SCN-OPS-954 联动）；③ 变更的审计（OPS-273）；④ 变更的双跑（SCN-SLA-710 双跑验证）。
-- 边界：① 变更的审批（OPS-241）；② 变更的版本化（SCN-SLA-710）；③ 变更的通知（OPS-245）。
+- 需求：SLA 变更（/965）——① SLA 变更流程（提案/评审/生效——口径变更）；② 变更的影响分析（通知/门禁/看板——联动）；③ 变更的审计（OPS-273）；④ 变更的双跑（双跑验证）。
+- 边界：① 变更的审批（OPS-241）；② 变更的版本化；③ 变更的通知（OPS-245）。
 
 **答**：
 ```javascript
 async function slaChangeFlow(consumer, newSla) {
   await review({ newSla });                            // 评审（OPS-241）
-  await dualRun(consumer, { oldSla, newSla, duration: '14d' });   // 双跑（SCN-SLA-710）
-  const impact = slaImpactAnalysis(consumer, newSla);  // 影响分析（SCN-OPS-954）
-  await applySla(consumer, newSla);                    // 生效（版本化——SCN-SLA-710）
+  await dualRun(consumer, { oldSla, newSla, duration: '14d' });   // 双跑
+  const impact = slaImpactAnalysis(consumer, newSla);  // 影响分析
+  await applySla(consumer, newSla);                    // 生效（版本化——）
   await notify({ to: consumer.ownerRole, payload: { newSla, impact } });   // 通知（OPS-245）
   audit({ consumer, from: oldSla, to: newSla });       // 审计（OPS-273）
 }
 ```
 
 **评分点**:
-- 变更流程（评审/双跑/生效——SCN-SLA-710）。
-- 影响分析联动（SCN-OPS-954）。
+- 变更流程（评审/双跑/生效——）。
+- 影响分析联动。
 - 通知 + 审计（OPS-245/273）。

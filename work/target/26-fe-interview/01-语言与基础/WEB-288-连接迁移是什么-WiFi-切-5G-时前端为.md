@@ -2,7 +2,7 @@
 title: [WEB-288] 连接迁移是什么？WiFi 切 5G 时前端为什么几乎无感？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTP3]
+tags: [前端面试, 面试题, HTTP3]
 type: 面试题
 ---
 

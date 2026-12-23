@@ -9,15 +9,15 @@ type: 笔试题
 ## NODE-967：手写合规保留
 
 **需求与边界**：
-- 需求：合规保留（SCN-FIN-625/967）——① 保留期倒计时（SCN-FIN-625）；② 销毁审批（合规审批——SCN-FIN-625）；③ 销毁的执行（幂等——NODE-655）；④ 保留的审计（OPS-220）。
-- 边界：① 保留期的分级（SCN-FIN-625）；② 销毁的白名单（SCN-FIN-625）；③ 销毁的验证（OPS-331 对账）。
+- 需求：合规保留（/967）——① 保留期倒计时；② 销毁审批（合规审批——）；③ 销毁的执行（幂等——NODE-655）；④ 保留的审计（OPS-220）。
+- 边界：① 保留期的分级；② 销毁的白名单；③ 销毁的验证（OPS-331 对账）。
 
 **答**：
 ```javascript
 cron('0 3 * * *', async () => {
-  const due = await retentionDue();                    // 保留期倒计时（SCN-FIN-625）
+  const due = await retentionDue();                    // 保留期倒计时
   for (const r of due) {
-    const approved = await complianceApproval(r);      // 销毁审批（SCN-FIN-625）
+    const approved = await complianceApproval(r);      // 销毁审批
     if (!approved) { defer(r); continue; }
     await destroy(r);                                  // 幂等销毁（NODE-655）
     audit({ destroyed: r.id, by: approved.by });       // 审计（OPS-220）
@@ -26,6 +26,6 @@ cron('0 3 * * *', async () => {
 ```
 
 **评分点**:
-- 保留期倒计时 + 销毁审批（SCN-FIN-625）。
+- 保留期倒计时 + 销毁审批。
 - 幂等销毁（NODE-655）。
 - 审计（OPS-220）。

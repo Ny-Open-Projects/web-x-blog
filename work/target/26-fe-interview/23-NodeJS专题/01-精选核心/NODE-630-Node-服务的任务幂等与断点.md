@@ -2,7 +2,7 @@
 title: [NODE-630] Node 服务的异步任务幂等与断点续跑（任务可靠性闭环）如何设计？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

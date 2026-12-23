@@ -2,7 +2,7 @@
 title: [NODE-558] Node 服务的价格服务（定价/活动价/到手价）如何设计？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

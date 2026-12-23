@@ -2,7 +2,7 @@
 title: [NODE-617] Node 服务的分页协议统一（cursor 规范全站落地）如何推进？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

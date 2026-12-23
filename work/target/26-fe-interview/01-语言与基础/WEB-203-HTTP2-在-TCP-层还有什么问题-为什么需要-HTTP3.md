@@ -2,7 +2,7 @@
 title: [WEB-203] HTTP/2 在 TCP 层还有什么问题？为什么需要 HTTP/3？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTP3]
+tags: [前端面试, 面试题, HTTP3]
 type: 面试题
 ---
 

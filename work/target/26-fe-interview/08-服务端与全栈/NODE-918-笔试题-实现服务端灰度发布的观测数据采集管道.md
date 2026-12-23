@@ -9,7 +9,7 @@ type: 笔试题
 ## NODE-918：手写观测管道
 
 **需求与边界**：
-- 需求：灰度观测管道（SCN-OPS-850/231）——① 版本维度全量采集（指标/日志/trace——SCN-OPS-850 label）；② 采集的分级（canary 全量/stable 采样——SCN-SLA-724）；③ 采集管道的背压（NODE-636）；④ 采集完整性（SCN-OPS-850 100%）。
+- 需求：灰度观测管道（/231）——① 版本维度全量采集（指标/日志/trace——label）；② 采集的分级（canary 全量/stable 采样——）；③ 采集管道的背压（NODE-636）；④ 采集完整性（100%）。
 - 边界：① canary 全量采集的必要性（灰度判定需要精确数据——OPS-203）；② 采集管道故障的降级（本地缓冲——SCN-592）；③ 采集的隐私（NODE-698）。
 
 **答**：
@@ -19,7 +19,7 @@ function grayObservabilityPipeline(release) {
   return pipeline(
     telemetrySource(rate),
     bufferWithBackpressure({ max: 50_000 }),           // 背压缓冲（NODE-636）
-    enrich({ version: BUILD.commit, gray: bucket }),   // label 注入（SCN-OPS-850）
+    enrich({ version: BUILD.commit, gray: bucket }),   // label 注入
     sink({ batch: 100 }),
   ).catch(() => localBuffer.persist());                // 管道故障本地缓冲（SCN-592）
 }
@@ -27,6 +27,6 @@ function grayObservabilityPipeline(release) {
 
 **评分点**:
 - canary 全量/stable 采样（OPS-203）。
-- label 注入（版本+灰度桶——SCN-OPS-850/216）。
+- label 注入（版本+灰度桶——/216）。
 - 管道背压 + 故障本地缓冲（NODE-636/SCN-592）。
 - 隐私（NODE-698）。

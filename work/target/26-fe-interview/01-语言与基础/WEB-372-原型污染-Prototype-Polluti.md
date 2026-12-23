@@ -2,7 +2,7 @@
 title: [WEB-372] 原型污染（Prototype Pollution）是什么？前端有什么风险？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 安全]
+tags: [前端面试, 笔试题, 安全]
 type: 笔试题
 ---
 

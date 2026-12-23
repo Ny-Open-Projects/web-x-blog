@@ -2,7 +2,7 @@
 title: [WEB-257] 线上报错监控方案：window.onerror 到 SourceMap 还原
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 监控]
+tags: [前端面试, 面试题, 监控]
 type: 面试题
 ---
 

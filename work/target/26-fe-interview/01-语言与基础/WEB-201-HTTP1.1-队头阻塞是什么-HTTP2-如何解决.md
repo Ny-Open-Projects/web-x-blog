@@ -2,7 +2,7 @@
 title: [WEB-201] HTTP/1.1 的队头阻塞是什么？HTTP/2 如何解决？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTP2]
+tags: [前端面试, 面试题, HTTP2]
 type: 面试题
 ---
 

@@ -9,13 +9,13 @@ type: 笔试题
 ## NODE-901：手写通知闭环
 
 **需求与边界**：
-- 需求：发布通知闭环（SCN-OPS-864/303），① 发布前预告（OPS-303）；② 发布中事件流（OPS-207）；③ 发布之后摘要（OPS-298 回归）；④ ack 归档（谁确认过，即OPS-220）。
+- 需求：发布通知闭环（/303），① 发布前预告（OPS-303）；② 发布中事件流（OPS-207）；③ 发布之后摘要（OPS-298 回归）；④ ack 归档（谁确认过，即OPS-220）。
 - 边界：① 通知的降噪（OPS-320）；② 通知的责任路由（OPS-241）；③ 闭环的完整性检查（通知/ack/归档三态，即OPS-289 审计）。
 
 **答**：
 ```javascript
 async function releaseNotifyLoop(release) {
-  await preReleaseNotify(release);                     // 预告（SCN-OPS-864 ack 门）
+  await preReleaseNotify(release);                     // 预告（ ack 门）
   releaseEvents.on('*', (e) => notifyWatchroom(e));    // 事件流（OPS-207）
   const report = await releaseRegressionReport(release);   // 回归报告（NODE-897）
   await postSummary(report, { to: dependents, broadcast: true });   // 摘要

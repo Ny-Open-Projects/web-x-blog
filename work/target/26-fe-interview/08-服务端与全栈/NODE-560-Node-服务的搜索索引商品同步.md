@@ -2,7 +2,7 @@
 title: [NODE-560] Node 服务的商品搜索索引同步（CDC/重建/对账）如何实现？
 date: 2026-11-19
 categories: [Node.js与BFF]
-tags: [前端面试, 面题, 20]
+tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 

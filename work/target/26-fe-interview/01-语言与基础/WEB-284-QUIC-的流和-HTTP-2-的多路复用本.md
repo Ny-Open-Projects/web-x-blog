@@ -2,7 +2,7 @@
 title: [WEB-284] QUIC 的流和 HTTP/2 的多路复用本质区别是什么？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, HTTP3]
+tags: [前端面试, 面试题, HTTP3]
 type: 面试题
 ---
 
@@ -16,13 +16,17 @@ type: 面试题
 // HTTP/2: stream1 的第3个帧丢了 → TCP 缓冲区卡住 → stream2 的帧已到达也无法上交
 // QUIC: 每条流独立维护"已连续收到的最大偏移"
 const quicStream = (streamId) => {
-  const received = new Set();
+  const received = new Map(); // 偏移 → 该块字节数
   let next = 0;
   return {
     onChunk(offset, data) {
-      received.add(offset);
+      received.set(offset, data.length);
       // 只推进本流的交付指针，其他流不受影响
-      while (received.has(next)) next += data.length;
+      while (received.has(next)) {
+        const len = received.get(next);
+        received.delete(next);
+        next += len;
+      }
       console.log('stream', streamId, '可交付到字节', next);
     },
   };

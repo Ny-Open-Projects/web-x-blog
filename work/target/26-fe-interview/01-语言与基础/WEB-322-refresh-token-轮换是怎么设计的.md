@@ -2,7 +2,7 @@
 title: [WEB-322] refresh token 轮换是怎么设计的？为什么要轮换？
 date: 2026-11-18
 categories: [网络与浏览器]
-tags: [前端面试, 面试题或笔试题, 鉴权]
+tags: [前端面试, 笔试题, 鉴权]
 type: 笔试题
 ---
 

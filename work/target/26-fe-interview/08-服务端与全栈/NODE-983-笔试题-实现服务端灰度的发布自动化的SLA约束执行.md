@@ -9,7 +9,7 @@ type: 笔试题
 ## NODE-983：手写 SLA 约束执行
 
 **需求与边界**：
-- 需求：SLA 约束执行（SCN-OPS-976/983）——① 自动决策的 SLA 约束（决策时效——SCN-OPS-970）；② 约束违反的处理（降级为人工——OPS-210 升级）；③ 约束的审计（OPS-273）；④ 约束的演练（OPS-215）。
+- 需求：SLA 约束执行（/983）——① 自动决策的 SLA 约束（决策时效——）；② 约束违反的处理（降级为人工——OPS-210 升级）；③ 约束的审计（OPS-273）；④ 约束的演练（OPS-215）。
 - 边界：① 约束的分级（OPS-210）；② 约束的动态（NODE-663）；③ 违反的告警（OPS-276）。
 
 **答**：
@@ -17,7 +17,7 @@ type: 笔试题
 async function automatedDecisionWithSla(decision) {
   const sla = SLA_TIERS[decision.level];               // 分级（OPS-210）
   const result = await Promise.race([
-    executeDecision(decision),                         // SCN-OPS-960
+    executeDecision(decision),
     sleep(sla.maxDelay).then(() => ({ escalated: true })),   // 超时升级（OPS-210）
   ]);
   if (result.escalated) {
@@ -30,6 +30,6 @@ async function automatedDecisionWithSla(decision) {
 ```
 
 **评分点**:
-- 自动决策受 SLA 约束（SCN-OPS-970）。
+- 自动决策受 SLA 约束。
 - 超时降级人工（OPS-210）。
 - 告警 + 审计（OPS-276/273）。
