@@ -13,11 +13,11 @@ type: 笔试题
 **思路**：Box-Muller 正态采样 → log 变换（对数正态：median × e^(σ·z)）→ 档位系数乘（Good 1x/Mid 3x/Slow 8x）。
 
 ```javascript
-function sampleLatency({ median = 200, sigma = 0.5, tier = 'good' } = {}) {
+function sampleLatency({ median = 200, sigma = 0.5, tier = 'good', rng = Math.random } = {}) {
   const TIER = { good: 1, mid: 3, slow: 8 };              // PER-431 档位系数
-  const u1 = Math.random() || 1e-9, u2 = Math.random();
+  const u1 = rng() || 1e-9, u2 = rng();                   // 注入固定种子 rng 可获得可复现的 mock 延迟
   const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);   // Box-Muller 标准正态
-  const ms = median * Math.exp(sigma * z) * TIER[tier];   // 对数正态：中位数 × e^(σz)（天然长尾）
+  const ms = median * Math.exp(sigma * z) * (TIER[tier] ?? 1);   // 对数正态：中位数 × e^(σz)（未知档位回退 1x）
   return Math.max(20, Math.round(ms));                    // 下限保护（竞态语义依赖非零耗时）
 }
 // 对比固定 200ms：
