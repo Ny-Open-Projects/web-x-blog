@@ -16,27 +16,44 @@ type: 笔试题
 ```javascript
 class AudioVisualizer {
   constructor(stream, canvas) {
-    this.ctx = new AudioContext();
-    this.analyser = this.ctx.createAnalyser();
+    const ctx = (this.ctx = new AudioContext());
+    // 自动播放策略：suspended 时 analyser 全 0，需在用户手势内 resume
+    const resume = () => { if (ctx.state !== 'running') { const p = ctx.resume?.(); p?.catch?.(() => {}); } };
+    resume();
+    if (ctx.state !== 'running') document.addEventListener('pointerdown', resume, { capture: true, once: true });
+    this.analyser = ctx.createAnalyser();
     this.analyser.fftSize = 256;
-    this.ctx.createMediaStreamSource(stream).connect(this.analyser);
-    this.canvas = canvas; this.loop();
+    ctx.createMediaStreamSource(stream).connect(this.analyser);
+    this.canvas = canvas;
+    // 预分配复用缓冲，避免每帧 new Uint8Array 造成 GC 抖动
+    this.timeData = new Uint8Array(this.analyser.fftSize);
+    this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+    this.c2d = canvas.getContext('2d');
+    this.running = true;
+    this.loop();
   }
   loop() {
-    const data = new Uint8Array(this.analyser.fftSize);
+    if (!this.running) return;
+    const data = this.timeData;
     this.analyser.getByteTimeDomainData(data);
     let sum = 0;
     for (const v of data) sum += (v - 128) ** 2;
     const rms = Math.sqrt(sum / data.length) / 128;        // RMS 音量 0~1
     this.onVolume?.(rms);                                   // 音量条
-    const freq = new Uint8Array(this.analyser.frequencyBinCount);
+    const freq = this.freqData;
     this.analyser.getByteFrequencyData(freq);               // 频谱
-    const c = this.canvas.getContext('2d');
+    const c = this.c2d;
+    c.clearRect(0, 0, this.canvas.width, this.canvas.height);
     freq.forEach((v, i) => {
       c.fillStyle = `hsl(${i * 2}, 80%, 50%)`;
       c.fillRect(i * 4, this.canvas.height - v / 255 * this.canvas.height, 3, v / 255 * this.canvas.height);
     });
-    requestAnimationFrame(() => this.loop());
+    this.raf = requestAnimationFrame(() => this.loop());
+  }
+  stop() {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    const p = this.ctx.close?.(); p?.catch?.(() => {});
   }
 }
 ```

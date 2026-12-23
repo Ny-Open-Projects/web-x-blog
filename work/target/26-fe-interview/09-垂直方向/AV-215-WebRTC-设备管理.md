@@ -15,21 +15,33 @@ type: 笔试题
 
 ```javascript
 class DeviceManager {
-  constructor(pc) { this.pc = pc; this.listen(); }
+  constructor(pc) {
+    this.pc = pc; this.currentCamId = null;
+    this.videoSender = pc.getSenders().find((s) => s.track?.kind === 'video') ?? null; // 固定 sender 引用，replaceTrack(null) 后仍可复用
+    this.listen();
+  }
   listen() {
     navigator.mediaDevices.ondevicechange = async () => {
       const devices = await navigator.mediaDevices.enumerateDevices();
       const cams = devices.filter(d => d.kind === 'videoinput');
-      if (!cams.length) this.onNoCamera?.();               // 无摄像头：只听模式
-      else if (cams[0].deviceId !== this.currentCamId) this.switchCamera(cams[0].deviceId);
+      if (!cams.length) {                                   // 无摄像头：只听模式（移除发送轨并回收当前摄像头）
+        const oldTrack = this.videoSender?.track;
+        if (this.videoSender && oldTrack) await this.videoSender.replaceTrack(null);
+        oldTrack?.stop();
+        this.currentCamId = null;
+        this.onNoCamera?.();
+      } else if (cams[0].deviceId !== this.currentCamId) await this.switchCamera(cams[0].deviceId);
     };
   }
   async switchCamera(deviceId) {                            // 切换：replaceTrack 免重协商
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { deviceId: { exact: deviceId } } });
     const newTrack = stream.getVideoTracks()[0];
-    const sender = this.pc.getSenders().find(s => s.track?.kind === 'video');
-    await sender.replaceTrack(newTrack);                    // 不触发重新协商
+    const sender = this.videoSender;
+    const oldTrack = sender?.track;
+    if (sender) await sender.replaceTrack(newTrack);        // 不触发重新协商
+    else this.videoSender = this.pc.addTrack(newTrack, stream); // 原本无视频轨：直接加轨
+    if (oldTrack && oldTrack !== newTrack) oldTrack.stop(); // 回收旧轨道，防摄像头灯常亮与资源泄漏
     this.currentCamId = deviceId;
   }
 }

@@ -21,10 +21,11 @@ class Switcher {
     this.sources = sources;
     this.pgm = sources[0];
     this.canvas = document.createElement('canvas');   // 1280x720 合成画布
+    this.canvas.width = 1280; this.canvas.height = 720;
   }
   cut(toId) {                         // 硬切：立即换 PGM 源（同 rAF 内完成防撕裂）
     this.pgm = this.sources.find((s) => s.id === toId);
-    tally.broadcast({ pgm: toId });   // Tally 广播 各机位端亮红灯
+    console.log('tally', { pgm: toId });   // Tally 广播 各机位端亮红灯
   }
   fade(toId, ms = 500) {              // 叠化：透明度动画
     const from = this.pgm, to = this.sources.find((s) => s.id === toId);
@@ -33,7 +34,7 @@ class Switcher {
       const k = Math.min(1, (now - start) / ms);
       this.composite(from, to, k);    // 两层叠加 alpha = k
       if (k < 1) requestAnimationFrame(step);
-      else { this.pgm = to; tally.broadcast({ pgm: to.id }); }
+      else { this.pgm = to; console.log('tally', { pgm: to.id }); }
     };
     requestAnimationFrame(step);
   }
