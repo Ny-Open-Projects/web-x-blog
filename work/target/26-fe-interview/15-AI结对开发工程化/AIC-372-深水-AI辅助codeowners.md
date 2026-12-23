@@ -18,6 +18,6 @@ async function routeReviewers(pr: PR) {
   const staticOwners = codeowners(pr.files);
   const smart = await aiSuggest(pr.diff, { candidates: activeExperts(pr.files),
     load: currentReviewLoad(), history: prTransferStats() });
-  return dedupe([staticOwners, smart]).slice(0, 3); // 静态优先
+  return dedupe([...staticOwners, ...smart]).slice(0, 3); // 扁平合并，静态优先
 }
 ```
