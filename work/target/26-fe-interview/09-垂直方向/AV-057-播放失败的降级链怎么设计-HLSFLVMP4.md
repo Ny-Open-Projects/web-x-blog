@@ -50,9 +50,21 @@ class FallbackPlayer {
     } else {
       this.video.src = url;
     }
-    this.video.currentTime = fromSec;
+    await this.seekWhenReady(fromSec); // 必须等元数据就绪再 seek，否则 currentTime 赋值会被忽略
     await this.video.play();
   }
+  seekWhenReady(sec) { // 记录断点进度：新源 loadedmetadata 后 seek 回原位；直播 fromSec=0 不 seek
+    if (!sec) return Promise.resolve();
+    return new Promise((resolve) => {
+      const apply = () => {
+        try { this.video.currentTime = sec; } catch {}
+        resolve();
+      };
+      if (this.video.readyState >= 1) return apply(); // HAVE_METADATA
+      this.video.addEventListener('loadedmetadata', apply, { once: true });
+    });
+  }
   destroyEngine() { this.engine?.destroy?.(); this.engine = null; this.video.removeAttribute('src'); }
+  showFatal() { console.error('[fallback-player] 全链失败', this.trail); /* 错误页 + 重试按钮 + 客服入口（旧实现引用未定义的 showFatal，ReferenceError） */ }
 }
 ```

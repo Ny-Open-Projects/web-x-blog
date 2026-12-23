@@ -17,17 +17,33 @@ type: 面试题
 ```javascript
 // 麦克风频谱可视化 + 说话检测
 class AudioVisualizer {
-  constructor(stream, canvas) {
+  constructor(stream, canvas, { threshold = 0.06 } = {}) {
     this.ctx2d = canvas.getContext('2d');
-    const ac = new AudioContext();
+    this.threshold = threshold; // 说话阈值可配置（0.06 为经验值，按环境底噪校准）
+    const ac = (this.ac = new AudioContext());
     this.analyser = ac.createAnalyser();
     this.analyser.fftSize = 256;
     this.analyser.smoothingTimeConstant = 0.8;
     ac.createMediaStreamSource(stream).connect(this.analyser); // 旁听，不连 destination
     this.freq = new Uint8Array(this.analyser.frequencyBinCount);
     this.time = new Uint8Array(this.analyser.fftSize);
+    // 自动播放策略：AudioContext 创建后默认 suspended，analyser 拿不到数据；
+    // 需在用户手势内 resume（与 AV-048 AudioEngine 手势解锁联动）
+    this.unlock = () => {
+      if (this.ac.state !== 'running') {
+        const p = this.ac.resume?.();
+        p?.catch?.(() => {});
+      }
+    };
+    if (this.ac.state !== 'running') {
+      const p = this.ac.resume?.(); p?.catch?.(() => {}); // 已在手势调用栈内时直接生效
+      document.addEventListener('pointerdown', this.unlock, { capture: true, once: true });
+    }
+    this.running = true;
+    this.draw();
   }
   draw() {
+    if (!this.running) return;
     const { width: w, height: h } = this.ctx2d.canvas;
     this.analyser.getByteFrequencyData(this.freq);
     this.ctx2d.clearRect(0, 0, w, h);
@@ -37,12 +53,18 @@ class AudioVisualizer {
       this.ctx2d.fillStyle = `rgb(${v},120,255)`;
       this.ctx2d.fillRect(i * barW, h - barH, barW - 1, barH);
     });
-    // 说话检测：时域 RMS
+    // 说话检测：时域 RMS（阈值可由构造参数注入）
     this.analyser.getByteTimeDomainData(this.time);
     const rms = Math.sqrt(
       this.time.reduce((s, x) => s + ((x - 128) / 128) ** 2, 0) / this.time.length);
-    if (rms > 0.06) this.onSpeaking?.(rms);
-    requestAnimationFrame(() => this.draw());
+    if (rms > this.threshold) this.onSpeaking?.(rms);
+    this.raf = requestAnimationFrame(() => this.draw());
+  }
+  stop() {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    document.removeEventListener('pointerdown', this.unlock, { capture: true });
+    const p = this.ac.close?.(); p?.catch?.(() => {});
   }
 }
 ```

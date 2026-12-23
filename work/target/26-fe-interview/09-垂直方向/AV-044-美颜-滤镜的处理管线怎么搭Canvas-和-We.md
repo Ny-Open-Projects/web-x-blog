@@ -15,26 +15,38 @@ type: 面试题
 - 代价提示：处理链增加 20~100ms 延迟与 GPU 占用；移动端 Canvas2D 会掉帧，美颜尽量 WebGL。
 
 ```javascript
-// Canvas2D 滤镜 + captureStream 管线
+// Canvas2D 滤镜 + captureStream 管线（手动推帧，rAF 节流与输出帧率合一）
 class BeautyPipeline {
   constructor(videoEl, { fps = 30 } = {}) {
     this.video = videoEl;
+    this.interval = 1000 / fps;
     this.canvas = document.createElement('canvas');
     this.canvas.width = 1280; this.canvas.height = 720;
     this.ctx = this.canvas.getContext('2d');
-    this.stream = this.canvas.captureStream(fps); // 输出流
-    const loop = () => {
-      if (this.video.readyState >= 2) {
+    // captureStream(0)：不按固定帧率自动抓帧，由 rAF 按 fps 节流后 requestFrame() 推帧；
+    // 否则 captureStream(fps) 与 rAF(60Hz) 双轨并行，实际帧率取较小者且节奏错位
+    this.stream = this.canvas.captureStream(0);
+    this.track = this.stream.getVideoTracks()[0];
+    this.running = true;
+    let last = 0;
+    const loop = (ts = performance.now()) => {
+      if (!this.running) return;
+      if (this.video.readyState >= 2 && ts - last >= this.interval) {
+        last = ts;
         this.ctx.filter = 'blur(1.5px) brightness(1.08) saturate(1.15)'; // 轻美颜
         this.ctx.drawImage(this.video, 0, 0, this.canvas.width, this.canvas.height);
         this.ctx.filter = 'none';
+        this.track.requestFrame?.(); // 画完这一帧立即推出，帧率严格等于 fps
       }
       this.raf = requestAnimationFrame(loop);
     };
     loop();
   }
-  get track() { return this.stream.getVideoTracks()[0]; }
-  destroy() { cancelAnimationFrame(this.raf); this.track.stop(); }
+  destroy() {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    this.track.stop();
+  }
 }
 // 推流时替换
 const beauty = new BeautyPipeline(localVideoEl);

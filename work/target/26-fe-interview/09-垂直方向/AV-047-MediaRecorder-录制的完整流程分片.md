@@ -17,11 +17,13 @@ type: 面试题
 ```javascript
 // 分片录制 + 边录边传
 class ChunkUploader {
-  constructor(stream, uploadUrl) {
+  constructor(stream, uploadUrl, { maxLocalChunks = 30 } = {}) {
     const mime = ['video/mp4;codecs=h264,aac', 'video/webm;codecs=vp9,opus', 'video/webm']
       .find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
     this.recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2_000_000 });
     this.uploadUrl = uploadUrl; this.seq = 0;
+    this.maxLocalChunks = maxLocalChunks; // 本地留档上限（分片数），超出淘汰最旧
+    this.chunks = []; this.droppedChunks = 0;
     this.recorder.ondataavailable = (e) => {
       if (!e.data.size) return;
       // 分片直传，服务端按 seq 拼接（注意 mp4 分片需 fMP4 才能独立解码）
@@ -30,7 +32,12 @@ class ChunkUploader {
         headers: { 'Content-Type': e.data.type },
         body: e.data,
       }).catch(console.error);
-      this.chunks ??= []; this.chunks.push(e.data); // 本地留档
+      // 本地留档做环形上限：长录时内存不随分片数线性增长（完整文件在服务端按 seq 拼接）
+      this.chunks.push(e.data);
+      if (this.chunks.length > this.maxLocalChunks) {
+        this.chunks.shift();
+        this.droppedChunks++;
+      }
     };
   }
   start() { this.recorder.start(1000); } // 1s 分片
@@ -38,7 +45,7 @@ class ChunkUploader {
   resume() { this.recorder.resume(); }
   stop() {
     return new Promise((resolve) => {
-      this.recorder.onstop = () => resolve(new Blob(this.chunks, { type: this.recorder.mimeType }));
+      this.recorder.addEventListener('stop', () => resolve(new Blob(this.chunks, { type: this.recorder.mimeType })), { once: true });
       this.recorder.stop();
     });
   }

@@ -19,12 +19,15 @@ type: 面试题
 class MobilePlayerAdapter {
   constructor(video) {
     this.v = video;
+    this.container = video.parentElement ?? document.body;   // 全屏容器（旧实现 this.container 未定义，全屏路径 ReferenceError）
     this.kernel = this.detect();
     this.applyInlineFix();
   }
   detect() {
     const ua = navigator.userAgent;
-    if (/iPhone|iPad/.test(ua)) return 'ios';
+    // iPadOS 13+ 默认发桌面 UA（Macintosh），靠触摸点数补判，否则会误判成 desktop
+    const iPadOS = /Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+    if (/iPhone|iPad/.test(ua) || iPadOS) return 'ios';
     if (/MicroMessenger/.test(ua)) return 'wechat-x5';
     if (/QQ\//.test(ua)) return 'qq-x5';
     if (/Android/.test(ua)) return 'android';
@@ -37,11 +40,11 @@ class MobilePlayerAdapter {
     v.setAttribute('x5-playsinline', '');
     if (this.kernel.includes('x5')) {
       v.setAttribute('x5-video-player-type', 'h5-page');
-      v.setAttribute('x5-video-orientation', 'portraint');
+      v.setAttribute('x5-video-orientation', 'portrait');   // 旧实现拼错为 portraint（属性无效，横竖屏锁定失效）
     }
   }
   async requestFullscreen() { // 全屏封装：三种实现
-    if (this.v.enterFullscreen) return this.v.webkitEnterFullscreen();  // iOS video 原生
+    if (this.v.webkitEnterFullscreen) return this.v.webkitEnterFullscreen();  // iOS video 原生（旧实现误检 enterFullscreen，恒 undefined，iOS 分支永不可达）
     if (document.documentElement.requestFullscreen) {
       await this.container.requestFullscreen();
       try { await screen.orientation.lock('landscape'); } catch (e) {}   // 安卓锁横屏

@@ -15,14 +15,23 @@ type: 面试题
 - 持久化兜底：重要消息（连麦申请）写服务端队列，离线成员重连后拉取，防"只发给了在线的人"。
 
 ```javascript
-// DataChannel 上的 ACK/重发层
+// DataChannel 上的 ACK/重发层（至少一次重发 + 接收端 msgId 去重 = 恰好一次交付）
 class ReliableChannel {
   constructor(dc) {
     this.dc = dc; this.unacked = new Map(); this.nextId = 0;
+    this.seen = new Set(); // 已交付 msgId：重复帧只补 ACK，不重复交付上层
     dc.onmessage = (e) => {
-      const m = JSON.parse(e.data);
-      if (m.ack) { this.unacked.delete(m.ack); return; } // 对端确认
-      dc.send(JSON.stringify({ ack: m.id }));            // 立即回 ACK
+      let m;
+      try { m = JSON.parse(e.data); } catch { return; } // 非法帧忽略，不炸整个 onmessage
+      if (m.ack) {
+        const timer = this.unacked.get(m.ack);
+        if (timer) { clearTimeout(timer); this.unacked.delete(m.ack); } // 对端确认
+        return;
+      }
+      dc.readyState === 'open' && dc.send(JSON.stringify({ ack: m.id })); // 重复帧也要回 ACK（原 ACK 可能丢失）
+      if (this.seen.has(m.id)) return;
+      this.seen.add(m.id);
+      if (this.seen.size > 1000) this.seen.delete(this.seen.values().next().value); // 有界去重窗口
       this.onMessage?.(m.payload);
     };
   }
@@ -32,7 +41,10 @@ class ReliableChannel {
     let retry = 0;
     const attempt = () => {
       if (!this.unacked.has(id)) return;      // 已确认
-      if (retry++ >= maxRetry) return this.onFail?.(id); // 彻底失败上抛
+      if (retry++ >= maxRetry) {
+        this.unacked.delete(id);              // 清理定时器槽位，防 Map 无限增长
+        return this.onFail?.(id);             // 彻底失败上抛
+      }
       this.dc.readyState === 'open' && this.dc.send(frame);
       const delay = 300 * 2 ** retry + Math.random() * 100;
       this.unacked.set(id, setTimeout(attempt, delay));

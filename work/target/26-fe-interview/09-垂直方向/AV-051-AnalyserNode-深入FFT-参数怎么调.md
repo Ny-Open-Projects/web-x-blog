@@ -32,13 +32,17 @@ class SpectrumView {
     // 频谱：对数频率轴（20Hz - 20kHz 分 64 段）
     const bands = 64;
     this.ctx2d.fillStyle = '#4a9eff';
+    const binHz = sampleRate / this.an.fftSize;
+    const minDb = this.an.minDecibels ?? -100, maxDb = this.an.maxDecibels ?? 0; // 读数范围跟随 AnalyserNode 配置
+    const lastBin = this.freq.length - 1;
     for (let b = 0; b < bands; b++) {
       const f0 = 20 * (1000) ** (b / bands);      // 对数取频带
-      const i0 = Math.floor(f0 / (sampleRate / this.an.fftSize));
-      const i1 = Math.max(i0 + 1, Math.floor((f0 * 1000 ** (1 / bands)) / (sampleRate / this.an.fftSize)));
-      let peak = -100;
-      for (let i = i0; i < Math.min(i1, this.freq.length); i++) peak = Math.max(peak, this.freq[i]);
-      const barH = ((peak + 100) / 100) * (h / 2); // -100dB~0dB 映射
+      const i0 = Math.min(lastBin, Math.max(0, Math.floor(f0 / binHz))); // 低采样率时高频段可越界，收口到末 bin
+      const i1 = Math.min(this.freq.length, Math.max(i0 + 1, Math.floor((f0 * 1000 ** (1 / bands)) / binHz)));
+      let peak = minDb;
+      for (let i = i0; i < i1; i++) peak = Math.max(peak, this.freq[i]);
+      const ratio = Math.max(0, Math.min(1, (peak - minDb) / (maxDb - minDb || 1))); // 静音(-Infinity)钳到 0
+      const barH = ratio * (h / 2);
       this.ctx2d.fillRect((b / bands) * w, h / 2 - barH, w / bands - 1, barH);
     }
     // 波形：下半区

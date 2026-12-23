@@ -28,20 +28,36 @@ class QualityController {
     }));
   }
   setAuto() {
+    this.manual = false; this.manualLevel = -1;
+    this.clearRestore();
     this.hls.currentLevel = -1;         // -1 = 自动 ABR
-    this.manual = false;
+    this.hls.autoLevelCapping = -1;     // 解除手动档残留的封顶（旧实现不重置，切回自动仍被旧档位卡死）
   }
   setManual(index) {
-    this.manual = true;
+    this.manual = true; this.manualLevel = index;
+    this.clearRestore();
     this.hls.nextLevel = index;         // 下个分片生效，避免打断
     this.hls.autoLevelCapping = index;  // 手动模式下也限制 ABR 不会升回去
   }
-  // 弱网例外：手动锁定 1080p 但持续卡顿，仍降一档并提示
-  onStallTooLong() {
-    if (this.manual && this.hls.currentLevel > 0) {
-      this.hls.nextLevel = this.hls.currentLevel - 1;
-      this.notifyUser('网络不佳，已暂时降低清晰度');
-    }
+  clearRestore() {
+    if (this.restoreTimer) { clearTimeout(this.restoreTimer); this.restoreTimer = 0; }
+  }
+  // 弱网例外：手动锁定 1080p 但持续卡顿，仍降一档并提示；稳定 recoverMs 后恢复用户手动档
+  onStallTooLong({ recoverMs = 30_000 } = {}) {
+    if (!this.manual) return;
+    const base = this.hls.currentLevel > 0 ? this.hls.currentLevel : this.manualLevel;
+    if (base <= 0) return;
+    const lower = base - 1;
+    this.hls.nextLevel = lower;
+    this.hls.autoLevelCapping = lower; // 同步封顶，防止 ABR 在恢复期内立刻升回
+    this.notifyUser?.('网络不佳，已暂时降低清晰度');
+    this.clearRestore();
+    this.restoreTimer = setTimeout(() => { // 恢复计时器：不解除 manual 锁，稳定后回到用户选的档位
+      this.restoreTimer = 0;
+      if (!this.manual) return;
+      this.hls.autoLevelCapping = this.manualLevel;
+      this.hls.nextLevel = this.manualLevel;
+    }, recoverMs);
   }
 }
 ```
