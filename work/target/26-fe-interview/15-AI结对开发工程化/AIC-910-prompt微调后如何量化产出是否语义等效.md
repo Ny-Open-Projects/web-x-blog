@@ -17,10 +17,12 @@ type: 面试题
 // 多维等效性评分
 function equivalence(before, after, cases) {
   const apiSame = JSON.stringify(Object.keys(before).sort()) === JSON.stringify(Object.keys(after).sort());
-  const behavior = cases.filter(c => safeRun(before, c) === safeRun(after, c)).length / cases.length;
-  const astSame = normalize(before.toString()) === normalize(after.toString());
-  return { apiSame, behavior:+behavior.toFixed(2), astSame,
-    equivalent: apiSame && behavior === 1 };
+  const behavior = cases.length
+    ? cases.filter(c => safeRun(before, c) === safeRun(after, c)).length / cases.length
+    : 0; // 无用例无法证明行为等效
+  const sourceSame = normalize(before.toString()) === normalize(after.toString()); // 简化：去空白源码比对（真实 AST 同构需 parser）
+  return { apiSame, behavior:+behavior.toFixed(2), sourceSame,
+    equivalent: apiSame && cases.length > 0 && behavior === 1 };
 }
 function safeRun(fn, c){ try { return JSON.stringify(fn(c)); } catch { return 'ERR'; } }
 function normalize(s){ return s.replace(/\s+/g,''); }
