@@ -18,9 +18,9 @@ type: 面试题
 // 简化实现，帮助理解 shallowRef 与 triggerRef
 let activeEffect = null;
 function effect(fn) {
+  const prev = activeEffect;
   activeEffect = fn;
-  fn();
-  activeEffect = null;
+  try { fn(); } finally { activeEffect = prev; }
 }
 
 class ShallowRefImpl {

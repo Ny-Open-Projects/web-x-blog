@@ -16,17 +16,17 @@ type: 面试题
 
 ```javascript
 // 简化实现，帮助理解流式输出与 out-of-order 替换
-function renderToStream(appTree) {
+function renderToStream(appTree, onChunk) {
   const chunks = [];
+  const emit = (c) => { chunks.push(c); onChunk?.(c); };  // 真实场景边产边写给响应流
   // 1. 先输出 shell：立即可渲染的部分 + 慢块占位
-  chunks.push(`<div id="app">${appTree.fast}</div>`);
+  emit(`<div id="app">${appTree.fast}</div>`);
   appTree.slow.forEach((s, i) => {
-    chunks.push(`<!--S:${i}-->` + s.fallback + `<!--/S:${i}-->`);
-    chunks.push(`<div hidden id="P:${i}"><!-- 真实内容缓存区 --></div>`);
+    emit(`<div id="S:${i}">${s.fallback}</div>`); // fallback 占位带 id, 供 $RC 定位
     s.promise.then((html) => {
       // 2. 数据就绪：把真 HTML 推入缓存区，再推替换脚本
-      chunks.push(`<div hidden id="P:${i}">${html}</div>`);
-      chunks.push(`<script>$RC("P:${i}","S:${i}")</script>`); // out-of-order 补丁
+      emit(`<div hidden id="P:${i}">${html}</div>`);
+      emit(`<script>$RC("P:${i}","S:${i}")</script>`); // out-of-order 补丁
     });
   });
   return chunks;
@@ -34,7 +34,7 @@ function renderToStream(appTree) {
 // $RC：客户端 runtime 提供的全局函数（React 内部实现）—— move 缓存内容到占位并 hydrate
 function $RC(contentId, placeholderId) {
   const content = document.getElementById(contentId);
-  const placeholder = document.getElementById(placeholderId).previousSibling;
+  const placeholder = document.getElementById(placeholderId);
   placeholder.replaceWith(content.firstChild); // DOM move，不重新请求
   hydrateSubtree(content.firstChild);          // 只 hydrate 这一块：选择性 hydration
 }
@@ -45,8 +45,7 @@ const stream = renderToStream({
   fast: '<header>Header</header>',
   slow: [{ fallback: '<span>loading comments...</span>',
     promise: new Promise((r) => setTimeout(() => r('<ul><li>comment</li></ul>'), 100)) }],
-});
-stream.forEach((c) => process.stdout?.write?.(c) ?? console.log(c));
+}, (c) => console.log('chunk:', c));
 // 输出顺序：header -> fallback 占位 -> （异步）真内容缓存区 + $RC 替换脚本
 ```
 

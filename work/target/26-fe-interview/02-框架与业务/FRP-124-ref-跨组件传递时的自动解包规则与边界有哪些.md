@@ -40,7 +40,7 @@ function reactive(obj) {
   });
 }
 
-const count = { __isRef: true, value: 0, set value(nv) { this._v = nv; }, get value() { return this._v ?? 0; } };
+const count = { __isRef: true, set value(nv) { this._v = nv; }, get value() { return this._v ?? 0; } };
 const state = reactive({ count });
 console.log(state.count); // 0 —— 解包了，不需要 .value
 state.count = 5;          // 写回 count.value = 5

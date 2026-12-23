@@ -13,6 +13,8 @@ type: 笔试题
 ```javascript
 class MessageBus {
   #subs = new Map(); #reqs = new Map(); #history = []; #subCount = { add: 0, remove: 0 };
+  #schemas = new Map();
+  registerSchema(type, validate) { this.#schemas.set(type, validate); }
   constructor() {
     setInterval(() => {                               // 泄漏告警
       const { add, remove } = this.#subCount;
@@ -20,6 +22,8 @@ class MessageBus {
     }, 60_000);
   }
   emit(type, payload, source = 'unknown') {
+    const check = this.#schemas.get(type);
+    if (check && !check(payload)) throw new TypeError(`invalid payload for ${type}`);
     const msg = { type, payload, source, ts: Date.now() };
     this.#history.push(msg);
     if (this.#history.length > 100) this.#history.shift();
@@ -43,17 +47,27 @@ class MessageBus {
   request(type, payload, { timeout = 5000, source } = {}) {
     const id = crypto.randomUUID();
     return new Promise((resolve, reject) => {
-      this.#reqs.set(id, { resolve, reject, timer: setTimeout(() => { this.#reqs.delete(id); reject(new Error(`timeout: ${type}`)); }, timeout) });
+      const off = this.on(`${type}:response`, (msg) => {
+        if (msg.payload.__reqId !== id) return;
+        clearTimeout(timer); off(); this.#reqs.delete(id);
+        msg.payload.error ? reject(new Error(msg.payload.error)) : resolve(msg.payload.result);
+      });
+      const timer = setTimeout(() => { off(); this.#reqs.delete(id); reject(new Error(`timeout: ${type}`)); }, timeout);
+      this.#reqs.set(id, { resolve, reject, timer, off });
       this.emit(`${type}:request`, { __reqId: id, payload }, source);
     });
   }
+  replay(type, handler, source) { this.#history.filter(m => m.type === type).forEach(handler); return this.on(type, handler, source); }
   reply(type, handler) {
     return this.on(`${type}:request`, async (msg) => {
-      const result = await handler(msg.payload);
-      this.emit(`${type}:response`, { __reqId: msg.payload.__reqId, result });
+      try {
+        const result = await handler(msg.payload);
+        this.emit(`${type}:response`, { __reqId: msg.payload.__reqId, result });
+      } catch (e) {
+        this.emit(`${type}:response`, { __reqId: msg.payload.__reqId, error: String(e) });
+      }
     });
   }
-  // response 回 requestId → resolve (省略对称代码)
 }
 ```
 

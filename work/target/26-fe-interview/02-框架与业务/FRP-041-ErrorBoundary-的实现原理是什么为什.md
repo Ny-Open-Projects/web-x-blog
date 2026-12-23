@@ -17,6 +17,7 @@ type: 面试题
 ```jsx
 // 一一对应：手写 ErrorBoundary 与边界说明
 import { Component } from 'react';
+function reportToMonitor(type, payload) { console.error(type, payload); }
 
 class ErrorBoundary extends Component {
   state = { error: null };

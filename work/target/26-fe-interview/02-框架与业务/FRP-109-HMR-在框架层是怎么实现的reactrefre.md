@@ -23,8 +23,8 @@ function register(type, key) {              // 编译器注入：组件定义处
   return families.get(key);
 }
 function signatureOf(fn) {
-  // 真实实现解析源码提取 Hook 调用序列；这里用函数源码长度模拟
-  return String(fn).replace(/\s+/g, '').length;
+  // 真实实现解析源码提取 Hook 调用序列；这里用 Hook 调用次数模拟
+  return (String(fn).match(/useStateLike\(/g) || []).length;
 }
 
 function performReactRefresh(oldType, newType, key) {

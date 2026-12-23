@@ -40,7 +40,8 @@ function dispatchOrCapture(nativeEvent) {
 function completeHydration(boundaryFiber) {
   commitHydratedBoundary(boundaryFiber);
   // 重放：把暂存的、target 在该边界内的事件重新分发
-  const toReplay = capturedEvents.filter(e => isInsideBoundary(e.targetFiber, boundaryFiber));
+  const toReplay = capturedEvents.filter(e =>
+    isDiscrete(e.type) && isInsideBoundary(e.targetFiber, boundaryFiber));
   for (const e of toReplay) {
     // 重新构造合成事件走完整分发链（此刻组件已可响应 onClick）
     dispatchEvent(e.nativeEvent);

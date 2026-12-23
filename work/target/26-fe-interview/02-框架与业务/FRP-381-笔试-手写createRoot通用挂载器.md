@@ -11,6 +11,7 @@ type: 笔试题
 **答**：实现 `createRootHost(container)`：① mount(framework, app)：按 framework（'react'|'vue'）分派创建 root——统一管理生命周期；② 重复 mount 防护（先 unmount 旧的）；③ unmountAll：容器销毁时全部卸载（页级清理）；④ 状态桥注入（各框架 root 挂载时传内核 store）；⑤ 挂载失败隔离（一个框架失败不影响另一个）。写出实现。
 
 ```javascript
+function report(payload) { console.error('[root-host]', payload); }
 export function createRootHost(container) {
   const roots = new Map();        // key -> { unmount, framework }
   const host = {

@@ -33,17 +33,18 @@ flowchart TD
 
 ```javascript
 // 简化实现，帮助理解 beginWork 与 completeWork 的深度优先骨架
+const Placement = 1; // 位标记（与 subtreeFlags |= 配套）
 function performUnitOfWork(fiber) {
   // ===== beginWork：向下，产出子 fiber =====
   if (fiber.type === 'HostComponent') {
     // 宿主组件：diff 子元素，生成子 fiber 链（简化为直接创建）
     fiber.child = fiber.props.children
-      ? { type: 'text', props: { content: fiber.props.children }, child: null, return: fiber, flags: 'Placement' }
+      ? { type: 'text', props: { content: fiber.props.children }, child: null, return: fiber, flags: Placement }
       : null;
   } else {
     // 函数组件：执行 render 拿到元素描述，再转 fiber
     const children = fiber.type(fiber.props);
-    fiber.child = { type: 'HostComponent', props: children, child: null, return: fiber, flags: 'Placement' };
+    fiber.child = { type: 'HostComponent', props: children, child: null, return: fiber, flags: Placement };
   }
   // 返回下一个工作单元：子优先，其次兄弟，否则交由 completeWork 回溯
   if (fiber.child) return fiber.child;
@@ -70,7 +71,7 @@ function completeUnitOfWork(fiber) {
 const rootFiber = {
   type: function App() { return { type: 'div', children: 'hello' }; },
   props: {}, child: null, return: { subtreeFlags: 0, type: null },
-  flags: 'Placement', subtreeFlags: 0,
+  flags: Placement, subtreeFlags: 0,
 };
 let uow = rootFiber;
 while (uow) uow = performUnitOfWork(uow); // 循环直到 render 完成

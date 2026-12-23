@@ -13,36 +13,40 @@ type: 笔试题
 ```javascript
 class WasmPool {
   constructor(size, wasmUrl, { taskTimeout = 60_000 } = {}) {
-    this.workers = Array.from({ length: size }, () => this._spawn(wasmUrl));
+    this.wasmUrl = wasmUrl;
+    this.destroyed = false;
+    this.workers = Array.from({ length: size }, () => this._spawn());
     this.queue = []; this.timeout = taskTimeout;
   }
-  _spawn(wasmUrl) {
+  _spawn() {
     const w = new Worker('wasm-worker.js');
-    const w2 = w;
-    w2.readyState = new Promise((resolve) => {
+    w._handlers = new Map();
+    w.busy = false;
+    w.poisoned = false;
+    w.seq = 0;
+    w.readyState = new Promise((resolve) => {
       w.onmessage = ({ data }) => {
         if (data?.ready) resolve();
-        else if (data?.resId) w2._handlers?.get(data.resId)?.(data);
+        else if (data?.resId) w._handlers.get(data.resId)?.(data);
       };
-      w.postMessage({ init: wasmUrl });
+      w.postMessage({ init: this.wasmUrl });
     });
-    w2._handlers = new Map();
-    w2.busy = false;
-    w2.poisoned = false;
-    return w2;
+    return w;
   }
   async run(task) {
+    if (this.destroyed) throw new Error('pool destroyed');
     const w = this.workers.find(w => !w.busy && !w.poisoned)
       || await new Promise((res) => this.queue.push(res));
+    if (!w) throw new Error('pool destroyed');
     if (w.poisoned) return this.run(task); // 重建后的 worker 重试
     w.busy = true;
     await w.readyState;
-    const resId = ++w.seq || (w.seq = 1);
+    const resId = ++w.seq;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         w._handlers.delete(resId); w.busy = false;
         w.poisoned = true; w.terminate();      // 超时: 状态不可信, 重建
-        this.workers[this.workers.indexOf(w)] = this._spawn();
+        this.workers[this.workers.indexOf(w)] = this._spawn(); // 带上 this.wasmUrl 重建
         reject(new Error('task timeout'));
         const next = this.queue.shift(); if (next) next(this.workers.find(x => !x.busy && !x.poisoned));
       }, this.timeout);
@@ -54,7 +58,12 @@ class WasmPool {
       w.postMessage({ reqId: resId, ...task });
     });
   }
-  destroy() { this.workers.forEach(w => w.terminate()); this.queue.forEach(r => r(null)); }
+  destroy() {
+    this.destroyed = true;
+    this.workers.forEach(w => w.terminate());
+    this.queue.forEach(r => r(null));
+    this.queue = [];
+  }
 }
 ```
 

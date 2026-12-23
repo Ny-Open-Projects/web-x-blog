@@ -32,7 +32,7 @@ function CompiledComponent() {
 function createSignal(value) {
   const subs = new Set();
   const read = () => { if (activeEffect) subs.add(activeEffect); return value; };
-  const write = (v) => { value = v; [...subs].forEach((e) => e()); };
+  const write = (v) => { if (Object.is(value, v)) return; value = v; [...subs].forEach((e) => e()); };
   return [read, write];
 }
 let activeEffect = null;

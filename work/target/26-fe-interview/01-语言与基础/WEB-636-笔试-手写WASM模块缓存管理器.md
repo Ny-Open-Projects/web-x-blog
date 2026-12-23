@@ -16,21 +16,25 @@ class WasmModuleCache {
     this.store = store; this.max = maxEntries;
     this.inflight = new Map();
     this.order = []; // LRU: 最近使用在尾
+    this.epoch = 0;  // clear() 后作废旧 in-flight 的回写
   }
   async get(url, version) {
     const key = `${url}@${version}`;
     // 1) in-flight 复用
-    if (this.inflight.has(key)) return this.inflight.get(key);
+    if (this.inflight.has(key)) { this._touch(key); return this.inflight.get(key); }
     // 2) IDB 命中
     try {
       const hit = await this.store.get(key);
       if (hit) { this._touch(key); return hit; }
     } catch {} // IDB 损坏静默降级
     // 3) 下载+编译
+    const epoch = this.epoch;
     const p = (async () => {
       const mod = await WebAssembly.compileStreaming(fetch(`${url}?v=${version}`))
         .catch(async () => WebAssembly.compile(await (await fetch(`${url}?v=${version}`)).arrayBuffer()));
-      try { await this.store.set(key, mod); this._touch(key); await this._evict(); } catch {}
+      if (epoch === this.epoch) {
+        try { await this.store.set(key, mod); this._touch(key); await this._evict(); } catch {}
+      }
       return mod;
     })();
     const final = p.finally(() => this.inflight.delete(key)); // 失败也清，保证该 key 之后可重试
@@ -47,7 +51,7 @@ class WasmModuleCache {
       try { await this.store.del(old); } catch {}
     }
   }
-  clear() { this.order = []; return this.store.clear(); }
+  clear() { this.epoch++; this.order = []; this.inflight.clear(); return this.store.clear(); }
 }
 ```
 

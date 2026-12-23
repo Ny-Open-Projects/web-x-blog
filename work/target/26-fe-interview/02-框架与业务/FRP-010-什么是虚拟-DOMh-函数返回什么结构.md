@@ -40,6 +40,7 @@ const vnode2 = h('ul', null, [
   h('li', { key: 1 }, 'one'),
   h('li', { key: 2 }, 'two'),
 ]);
+const MyComponent = { render() { return null; } };
 const vnode3 = h(MyComponent, { title: 'hi' });
 
 console.log(vnode1.shapeFlag); // 1 | 8 = 9：元素 + 文本子节点

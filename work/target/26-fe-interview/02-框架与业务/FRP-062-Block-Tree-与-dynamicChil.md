@@ -31,17 +31,20 @@ flowchart TD
 
 ```javascript
 // 简化实现，帮助理解 Block 与 dynamicChildren 收集
-let currentBlock = null; // 栈：支持 block 嵌套
+let currentBlock = null;
+const blockStack = []; // 栈：支持 block 嵌套
 
-function openBlock() { currentBlock = []; }
+function openBlock() { blockStack.push([]); currentBlock = blockStack[blockStack.length - 1]; }
 function createBlock(vnode) {
-  vnode.dynamicChildren = currentBlock; // 收尾：把收集数组挂到自己身上
-  currentBlock = null;
+  vnode.dynamicChildren = currentBlock.filter(v => v !== vnode); // 排除根自身
+  blockStack.pop();                       // 子 block 收尾，恢复父收集区
+  currentBlock = blockStack[blockStack.length - 1] || null;
+  if (currentBlock) currentBlock.push(vnode); // 结构不稳定的子 block 整体进父 block
   return vnode;
 }
-function createVNode(tag, props = {}, children = null) {
-  const isStatic = !props.patchFlag;
-  if (currentBlock && !isStatic) currentBlock.push(vnode); // 动态节点自注册
+function createVNode(tag, props = null, children = null) {
+  const vnode = { tag, props, children, patchFlag: props?.patchFlag || 0 };
+  if (currentBlock && vnode.patchFlag) currentBlock.push(vnode); // 动态节点自注册
   return vnode;
 }
 
@@ -66,7 +69,7 @@ function patchBlock(oldBlock, newBlock) {
 }
 
 const v1 = render({ msg: 'a' });
-openBlock(); const v2 = render({ msg: 'b' }); // 模拟重渲染
+const v2 = render({ msg: 'b' }); // 模拟重渲染
 console.log('动态节点数:', v1.dynamicChildren.length); // 1，全子树是 3
 patchBlock(v1, v2); // patch text: b
 ```

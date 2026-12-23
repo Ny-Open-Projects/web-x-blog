@@ -32,9 +32,6 @@ flowchart TD
 // 简化实现，帮助理解编译三阶段流水线
 // 1. parse：极简 HTML -> AST
 function parse(template) {
-  const stack = [{ type: 'Root', children: [] }];
-  const re = /<\/?([a-z]+)[^>]*>|(?<=^|>)\{\{([^}]+)\}\}([^<]*)/g;
-  let text = template;
   // 真实实现是逐 token 的状态机，这里演示分层调用关系
   const ast = { type: 'Root', children: [] };
   for (const m of template.matchAll(/<([a-z]+)([^>]*)>([\s\S]*?)<\/\1>/g)) {
@@ -52,7 +49,8 @@ function transform(ast) {
   ast.children.forEach(function walk(node, index) {
     node.patchFlag = 0;
     if (node.type === 'Element') {
-      if (/\{\{/.test(node.props)) node.patchFlag |= 2;        // PROPS 类标记
+      if (/\{\{/.test(node.props)) node.patchFlag |= 2;        // PROPS 动态
+      if (node.children.some(c => c.type === 'Interpolation')) node.patchFlag |= 1; // TEXT 动态
       node.children.forEach((c, i) => walk(c, i));
     }
     if (node.type === 'Interpolation') node.patchFlag = 1;      // TEXT
@@ -65,7 +63,7 @@ function generate(ast) {
   const gen = (n) =>
     n.type === 'Text' ? JSON.stringify(n.content)
     : n.type === 'Interpolation' ? `_ctx.${n.content}`
-    : `h("${n.tag}"${n.patchFlag ? `, ${n.patchFlag}` : ''}, ${JSON.stringify(n.props) || '{}'}, [${n.children.map(gen).join(', ')}])`;
+    : `h("${n.tag}"${n.patchFlag ? `, ${n.patchFlag}` : ''}, ${n.props ? JSON.stringify(n.props) : '{}'}, [${n.children.map(gen).join(', ')}])`;
   return `_render = () => ${ast.children.map(gen).join(',\n') || 'null'}`;
 }
 

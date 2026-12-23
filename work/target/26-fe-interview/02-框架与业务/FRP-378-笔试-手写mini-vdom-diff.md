@@ -44,14 +44,24 @@ export function patch(n1, n2) {
   const oc = n1.children, nc = n2.children;
   const keyed = new Map(oc.map((c, i) => [c.props?.key ?? `#${i}`, { c, i }]));
   nc.forEach((c, i) => {
-    const old = keyed.get(c.props?.key ?? `#${i}`);
-    if (old && typeof c === 'object') { patch(old.c, c); keyed.delete(c.props?.key ?? `#${i}`); }
+    const key = c.props?.key ?? `#${i}`;
+    const old = keyed.get(key);
+    if (old && typeof c === 'object') { patch(old.c, c); keyed.delete(key); }
     else if (typeof c === 'object') mount(c, el);
-    else el.childNodes[i] ? (el.childNodes[i].nodeValue = c) : el.appendChild(document.createTextNode(c));
+    else {
+      if (old) { keyed.delete(key); if (typeof old.c === 'object') unmount(old.c); }
+      const text = String(c), node = el.childNodes[i];
+      if (node && node.nodeType === 3) node.nodeValue = text;
+      else el.insertBefore(document.createTextNode(text), node || null);
+    }
   });
   for (const { c } of keyed.values()) unmount(c);   // 剩余卸载
 }
-function unmount(v) { v.el.parentElement?.removeChild(v.el); }
+function unmount(v) {
+  (v.children || []).forEach(unmount);
+  for (const k of Object.keys(v.props || {})) if (k.startsWith('on')) setProp(v.el, k, null, v.props[k]);
+  v.el.parentElement?.removeChild(v.el);
+}
 ```
 
 **评分点**：

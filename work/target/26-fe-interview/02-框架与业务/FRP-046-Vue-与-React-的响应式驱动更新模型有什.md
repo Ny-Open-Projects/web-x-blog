@@ -22,11 +22,11 @@ type: 面试题
 // 父组件改 user.name（未被 Child 使用）时，Child 的 render effect 不会被触发
 
 // React pull 模型：父组件 setState 后默认整棵子树重跑
-import { memo } from 'react';
+import { memo, useState } from 'react';
 
 function Parent() {
   const [user, setUser] = useState({ name: 'a', count: 0 });
-  // setName 触发 Parent 重跑 -> 默认 Child 也重跑（即使它只用 name 不用 count）
+  // setUser 触发 Parent 重跑 -> 默认 Child 也重跑（即使 name 值没变，因未做 bailout）
   return <Child name={user.name} />;
 }
 

@@ -41,7 +41,7 @@ function useCallback(fn, deps) {
 }
 
 function areHookInputsEqual(nextDeps, prevDeps) {
-  if (prevDeps === null) return false;
+  if (!nextDeps || !prevDeps) return false; // 不传 deps 时每次重算
   for (let i = 0; i < nextDeps.length; i++) {
     if (Object.is(nextDeps[i], prevDeps[i])) continue;
     return false; // 有一位不等即重算
@@ -51,7 +51,7 @@ function areHookInputsEqual(nextDeps, prevDeps) {
 
 // 反例：useMemo 不保证只执行一次
 // const [data] = useMemo(() => fetchOnce(), []); // 错误！React 可能重复调用
-// const [data] = useEffect(() => { fetchOnce(); }, []);         // 正确：副作用
+// useEffect(() => { fetchOnce(); }, []);                        // 正确：副作用
 ```
 
 ## 追问（补充）
