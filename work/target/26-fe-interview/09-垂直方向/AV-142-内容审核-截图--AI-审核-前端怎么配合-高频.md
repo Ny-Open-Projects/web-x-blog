@@ -17,6 +17,10 @@ type: 面试题
 ```javascript
 // 本地抽帧送审：封面预检
 async function precheckCover(videoEl, token) {
+  if (videoEl.readyState < 2 || !videoEl.videoWidth || !videoEl.videoHeight) {
+    toast('画面尚未就绪，请稍后再试');                    // 元数据/首帧未就绪时 canvas 为 0 尺寸，抓帧无效
+    return false;
+  }
   const canvas = document.createElement('canvas');
   canvas.width = videoEl.videoWidth;
   canvas.height = videoEl.videoHeight;

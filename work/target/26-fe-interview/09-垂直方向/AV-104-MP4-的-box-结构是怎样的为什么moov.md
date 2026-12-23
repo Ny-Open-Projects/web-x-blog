@@ -20,18 +20,30 @@ function walkBoxes(u8, start = 0, end = u8.length, depth = 0) {
   const boxes = [];
   let offset = start;
   while (offset < end - 7) {
-    const size = (u8[offset] << 24) | (u8[offset+1] << 16) | (u8[offset+2] << 8) | u8[offset+3];
+    if (offset + 8 > end) break;
+    let size = ((u8[offset] << 24) | (u8[offset+1] << 16) | (u8[offset+2] << 8) | u8[offset+3]) >>> 0;
     const type = String.fromCharCode(...u8.subarray(offset + 4, offset + 8));
+    let headerSize = 8;
+    if (size === 1) { // 64-bit largesize：size 字段 8 字节（moov 少用但规范支持）
+      if (offset + 16 > end) break;
+      const hi = ((u8[offset+8] << 24) | (u8[offset+9] << 16) | (u8[offset+10] << 8) | u8[offset+11]) >>> 0;
+      const lo = ((u8[offset+12] << 24) | (u8[offset+13] << 16) | (u8[offset+14] << 8) | u8[offset+15]) >>> 0;
+      size = hi * 2 ** 32 + lo;
+      headerSize = 16;
+    } else if (size === 0) {
+      size = end - offset; // size=0 表示延伸至文件/缓冲末尾
+    }
     boxes.push({ type, offset, size, depth });
     if (['moov', 'trak', 'mdia', 'minf', 'stbl'].includes(type)) {
-      boxes.push(...walkBoxes(u8, offset + 8, offset + size, depth + 1)); // 容器 box 递归
+      boxes.push(...walkBoxes(u8, offset + headerSize, offset + size, depth + 1)); // 容器 box 递归
     }
-    if (size <= 0) break;
+    if (size < headerSize) break; // 防御异常长度导致死循环
     offset += size;
   }
   return boxes;
 }
 // 用法：Range 请求拿头部 64KB 解析，moov.offset < mdat.offset 即 faststart
+// 注意：64KB 只覆盖 moov 在头部的小文件；moov 较大或位于尾部时需按需扩大 Range/续拉
 // const head = new Uint8Array(await (await fetch(url, { headers: { Range: 'bytes=0-65535' } })).arrayBuffer());
 // const boxes = walkBoxes(head);
 // console.log(boxes.filter((b) => ['moov', 'mdat', 'ftyp'].includes(b.type)));

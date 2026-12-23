@@ -17,18 +17,29 @@ type: 面试题
 ```javascript
 // 预测式降档：不等卡顿先反应
 class PredictiveStallGuard {
-  constructor(player) { this.player = player; }   // player.levels / currentLevel 由 SDK 提供
+  constructor(player, { recoverCooldownMs = 10_000 } = {}) {
+    this.player = player; // player.levels / currentLevel 由 SDK 提供
+    this.recoverCooldownMs = recoverCooldownMs; // 内置升档冷却，避免每个分片都连续升档
+    this.lastRecoverAt = 0;
+  }
   onSegmentDownloaded(bytes, ms, bufferSec, nextSegSeconds) {
+    const levels = this.player.levels;
+    const idx = this.player.currentLevel;
+    if (!levels?.length || idx < 0 || !(ms > 0)) return; // hls.js 自动档（-1）/异常输入交给 SDK 自己决策
+    const current = Math.min(idx, levels.length - 1);    // 防越界
     const observedBps = (bytes * 8) / (ms / 1000);
-    const needBps = this.player.levels[this.player.currentLevel].bitrate;
-    const headroom = observedBps / needBps;       // 网速相对当前码率的余量
+    const needBps = levels[current].bitrate;
+    const headroom = observedBps / needBps;             // 网速相对当前码率的余量
     // 余量不足且 buffer 撑不过下一个分片 → 提前降档
     if (headroom < 1.3 && bufferSec < nextSegSeconds + 1) {
-      this.player.switchLevel(Math.max(0, this.player.currentLevel - 1), 'predictive');
+      this.player.switchLevel(Math.max(0, current - 1), 'predictive');
     }
-    // 余量充足且 buffer 健康 → 恢复升档（升档冷却由上层控制）
-    if (headroom > 2 && bufferSec > 12) {
-      this.player.switchLevel(this.player.currentLevel + 1, 'recover');
+    // 余量充足且 buffer 健康 → 恢复升档（受冷却时间约束）
+    const top = levels.length - 1;
+    if (headroom > 2 && bufferSec > 12 && current < top &&
+        Date.now() - this.lastRecoverAt >= this.recoverCooldownMs) {
+      this.lastRecoverAt = Date.now();
+      this.player.switchLevel(current + 1, 'recover');
     }
   }
 }

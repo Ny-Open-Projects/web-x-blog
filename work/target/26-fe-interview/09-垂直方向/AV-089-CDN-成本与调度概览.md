@@ -16,6 +16,7 @@ type: 面试题
 
 ```javascript
 // 客户端多 CDN 流量分配执行器（服务端下发权重，客户端按权重选路）
+const reportCdnError = (vendor, reason) => console.warn('[cdn-error]', vendor, reason);   // 质量回传转发（旧实现引用未定义标识符，失败路径即崩）
 class CdnScheduler {
   constructor() { this.config = null; }
   async refreshConfig() {
@@ -24,23 +25,34 @@ class CdnScheduler {
   }
   pick(exclude = []) {
     const pool = this.config.filter((c) => !exclude.includes(c.domain));
+    if (!pool.length) return null; // 候选耗尽（全部域名已尝试）显式返回 null
     const total = pool.reduce((s, c) => s + c.weight, 0);
+    if (total <= 0) return pool[0]; // 权重全 0 退化为首个可用
     let r = Math.random() * total;
     for (const c of pool) { r -= c.weight; if (r <= 0) return c; }
-    return pool[0];
+    return pool[pool.length - 1]; // 浮点误差兜底
   }
   async fetchWithFailover(path) {
     const tried = [];
     while (tried.length < this.config.length) {
       const cdn = this.pick(tried);
+      if (!cdn) break; // 候选为空，避免 cdn.domain TypeError
       tried.push(cdn.domain);
       try {
-        const res = await fetch(`https://${cdn.domain}${path}`, { signal: AbortSignal.timeout(4000) });
+        const res = await fetch(`https://${cdn.domain}${path}`, { signal: this.timeoutSignal(4000) });
         if (res.ok) return res;
         reportCdnError(cdn.vendor, res.status); // 质量数据回传供调度降权
       } catch (e) { reportCdnError(cdn.vendor, 'timeout'); }
     }
     throw new Error('all cdn failed');
+  }
+  timeoutSignal(ms) { // AbortSignal.timeout 兼容回退（旧 Safari 无此静态方法）
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      return AbortSignal.timeout(ms);
+    }
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), ms);
+    return ctrl.signal;
   }
 }
 ```

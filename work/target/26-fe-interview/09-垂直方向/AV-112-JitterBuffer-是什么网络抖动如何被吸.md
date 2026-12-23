@@ -18,18 +18,26 @@ type: 面试题
 // 抖动观测与 jitterBufferTarget 自适应调节
 async function tuneJitter(pc) {
   const receiver = pc.getReceivers().find((r) => r.track.kind === 'video');
-  if (receiver && 'jitterBufferTarget' in receiver) receiver.jitterBufferTarget = 100; // 互动优先
+  // 赋值后回读：浏览器可拒绝/裁剪该值，需以回读生效值为准
+  const applyTarget = (ms) => {
+    if (!receiver || !('jitterBufferTarget' in receiver)) return null;
+    try { receiver.jitterBufferTarget = ms; } catch { return null; }
+    return receiver.jitterBufferTarget;
+  };
+  applyTarget(100); // 互动优先
   return setInterval(async () => {
-    const s = await pc.getStats();
+    let s;
+    try { s = await pc.getStats(); } catch { return; } // pc 已关闭/异常跳过本轮
     s.forEach((r) => {
       if (r.type === 'inbound-rtp' && r.kind === 'video') {
         const jitterMs = Math.round((r.jitter ?? 0) * 1000);
-        const lossPct = (r.packetsLost / (r.packetsReceived + r.packetsLost)) * 100;
+        const total = (r.packetsReceived ?? 0) + (r.packetsLost ?? 0);
+        const lossPct = total > 0 ? (r.packetsLost / total) * 100 : 0; // 首包前分母 0 → 记 0 防 NaN
         // 抖动大且丢包不严重 → 放大 target 换流畅；否则压小追求实时
-        if (receiver && jitterMs > 60 && lossPct < 1) receiver.jitterBufferTarget = 200;
+        if (jitterMs > 60 && lossPct < 1) applyTarget(200);
         const jbDelayMs = r.jitterBufferEmittedCount
           ? Math.round((r.jitterBufferDelay / r.jitterBufferEmittedCount) * 1000) : null;
-        console.log({ jitterMs, lossPct: lossPct.toFixed(2), jbDelayMs });
+        console.log({ jitterMs, lossPct: lossPct.toFixed(2), jbDelayMs, jitterBufferTarget: receiver?.jitterBufferTarget ?? null });
       }
     });
   }, 3000);
