@@ -17,7 +17,10 @@ type: 笔试题
 async function sloSlaAlignment() {
   for (const sla of allSlas()) {
     const slo = internalSlo(sla.metric);
-    if (slo.target > sla.slo.target || slo.compliance <= sla.compliance)
+    // 按指标方向判定「更严」：延迟/错误率越低越严，可用性越高越严
+    const stricter = slo.direction === 'lower-is-better'
+      ? slo.target < sla.target : slo.target > sla.target;
+    if (!stricter)
       alert({ type: 'SLO_NOT_STRICTER', metric: sla.metric,
         fix: `SLO 需严于 SLA——调 SLO 或 SLA` });   // 对齐校验
     const budget = errorBudget(slo, 30);               // 预算

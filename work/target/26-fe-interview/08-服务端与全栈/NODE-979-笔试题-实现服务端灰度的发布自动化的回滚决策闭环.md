@@ -9,7 +9,7 @@ type: 笔试题
 ## NODE-979：手写回滚闭环
 
 **需求与边界**：
-- 需求：回滚闭环（OPS-234/227/833）——① 决策（OPS-234 决策树）；② 执行（NODE-833 自动回滚）；③ 验证（多维）；④ 善后（OPS-227 五步）；⑤ 学习（SCN-886 沉淀）。
+- 需求：回滚闭环（OPS-234/227/833）——① 决策（OPS-234 决策树）；② 执行（NODE-833 自动回滚）；③ 验证（多维）；④ 善后（OPS-227 五步）；⑤ 学习（知识沉淀）。
 - 边界：① 闭环的时效（OPS-215）；② 闭环的审计（OPS-273）；③ 闭环的演练（OPS-215）。
 
 **答**：
@@ -19,11 +19,11 @@ async function rollbackClosedLoop(incident, release) {
   const exec = decision.action === 'ROLLBACK' ? await autoRollback(release) : await hotfix(release);   // ② 执行（NODE-833）
   const verify = await multidimRollbackVerify(release);   // ③ 验证
   const aftermath = await postRollbackChain(release);  // ④ 善后（OPS-227）
-  const learned = await knowledgeLoop(release, [incident]);   // ⑤ 学习（SCN-886）
+  const learned = await knowledgeLoop(release, [incident]);   // ⑤ 学习（知识沉淀）
   return { decision, exec, verify, aftermath, learned };   // 全链闭环
 }
 ```
 
 **评分点**:
 - 五步闭环（决策/执行/验证/善后/学习）全链引用。
-- 各步编号引用（OPS-234/833/930/227/SCN-886）。
+- 各步编号引用（OPS-234/NODE-833/OPS-930/OPS-227/知识沉淀）。

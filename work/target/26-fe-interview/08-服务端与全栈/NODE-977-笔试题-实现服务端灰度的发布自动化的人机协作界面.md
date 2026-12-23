@@ -16,7 +16,7 @@ type: 笔试题
 ```javascript
 async function humanOverride(decision, override, by) {
   const advice = await releaseAdvice(decision.context);   // 自动建议（OPS-283）
-  requireRole(by, 'oncall-mgr');                       // 覆盖权限（OPS-253）
+  await requireRole(by, 'oncall-mgr');                   // 覆盖权限（OPS-253）
   audit({ auto: advice.advice, override: override.action,
     overrideReason: override.reason, by });            // 覆盖审计（OPS-273）
   overrideRate.track(by);                              // 频率监控（OPS-284 反博弈）

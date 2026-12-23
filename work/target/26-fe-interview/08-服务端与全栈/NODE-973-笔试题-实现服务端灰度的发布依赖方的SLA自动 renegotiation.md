@@ -15,13 +15,13 @@ type: 笔试题
 **答**：
 ```javascript
 async function slaRenegotiate(consumer) {
-  const usage = await quotaUsagePct(consumer);
-  if (usage > 0.8) return negotiateUp(consumer);       // 升（NODE-822）
-  if (usage < 0.3 && monthsLow(consumer) >= 3) return negotiateDown(consumer);   // 降（NODE-822）
+  const usage = await quotaUsagePct(consumer);       // 0~100 百分比
+  if (usage > 80) return negotiateUp(consumer);        // 升（NODE-822）
+  if (usage < 30 && monthsLow(consumer) >= 3) return negotiateDown(consumer);   // 降（NODE-822）
 }
 async function negotiateUp(consumer) {
   const granted = await requestQuota(consumer, { wanted: quota(consumer) * 1.5 });   // NODE-822
-  if (granted.ok) { applyQuota(consumer, granted); audit({ consumer, granted }); }   // 审计
+  if (granted.ok) { await applyQuota(consumer, granted); audit({ consumer, granted }); }   // 审计
   else escalate(consumer);
 }
 ```

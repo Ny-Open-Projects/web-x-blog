@@ -15,11 +15,15 @@ type: 笔试题
 **答**：
 ```javascript
 const AUTO_BOUNDARIES = { maxAutoRamp: 25, maxAutoRollback: 2, autoBreakAllowed: true };
-function guardAutoDecision(decision) {
-  if (decision.action === 'ramp' && decision.to > AUTO_BOUNDARIES.maxAutoRamp)
+function guardAutoDecision(decision, state = { rollbackCount: 0 }) {
+  if (decision.action === 'ramp' && decision.to > AUTO_BOUNDARIES.maxAutoRamp) {
+    audit({ decision, rejected: 'EXCEED_AUTO_RAMP', boundary: AUTO_BOUNDARIES });   // 越界也审计（OPS-273）
     return { rejected: 'EXCEED_AUTO_RAMP——需人工（OPS-242）' };   // 越界拒绝
-  if (decision.action === 'rollback' && ++rollbackCount > AUTO_BOUNDARIES.maxAutoRollback)
+  }
+  if (decision.action === 'rollback' && ++state.rollbackCount > AUTO_BOUNDARIES.maxAutoRollback) {
+    audit({ decision, rejected: 'ROLLBACK_STORM', boundary: AUTO_BOUNDARIES });
     return { rejected: 'ROLLBACK_STORM——冻结（OPS-234）' };   // 风暴防御
+  }
   audit({ decision, boundary: AUTO_BOUNDARIES });      // 审计（OPS-273）
   return { allowed: true };
 }

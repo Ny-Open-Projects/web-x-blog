@@ -35,22 +35,28 @@ export function Chat() {
     flush();
     setStreaming(true);
 
-    const res = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: messagesRef.current.slice(0, -1) }),
-    });
     const last = () => messagesRef.current[messagesRef.current.length - 1];
     let pending = false;
-    await parseSSE(res.body, (delta) => {           // parseSSE 见 AGT-002
-      last().content += delta;
-      if (!pending) {
-        pending = true;
-        setTimeout(() => { pending = false; flush(); }, 50); // 50ms 节流
-      }
-    });
-    flush();
-    setStreaming(false);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: messagesRef.current.slice(0, -1) }),
+      });
+      if (!res.ok || !res.body) throw new Error(`chat failed: ${res.status}`);
+      await parseSSE(res.body, (delta) => {         // parseSSE 见 AGT-041
+        last().content += delta;
+        if (!pending) {
+          pending = true;
+          timer = setTimeout(() => { pending = false; flush(); }, 50); // 50ms 节流
+        }
+      });
+      flush();
+    } finally {
+      clearTimeout(timer);                         // 流结束或失败都清理节流定时器
+      setStreaming(false);                         // 失败也要解锁输入
+    }
   }
 
   return (

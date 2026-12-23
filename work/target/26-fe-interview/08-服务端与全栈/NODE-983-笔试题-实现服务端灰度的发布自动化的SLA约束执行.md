@@ -16,11 +16,13 @@ type: 笔试题
 ```javascript
 async function automatedDecisionWithSla(decision) {
   const sla = SLA_TIERS[decision.level];               // 分级（OPS-210）
+  const ctrl = new AbortController();
   const result = await Promise.race([
-    executeDecision(decision),
+    executeDecision(decision, { signal: ctrl.signal }),
     sleep(sla.maxDelay).then(() => ({ escalated: true })),   // 超时升级（OPS-210）
   ]);
   if (result.escalated) {
+    ctrl.abort();                                      // 取消自动执行，避免与人工决策重复
     alert({ type: 'AUTO_DECISION_SLA_BREACH', decision });   // 告警（OPS-276）
     return humanEscalation(decision);                  // 降级为人工（OPS-210）
   }
