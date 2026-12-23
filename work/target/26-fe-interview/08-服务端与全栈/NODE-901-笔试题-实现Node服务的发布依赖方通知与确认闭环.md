@@ -15,7 +15,8 @@ type: 笔试题
 **答**：
 ```javascript
 async function releaseNotifyLoop(release) {
-  await preReleaseNotify(release);                     // 预告（ ack 门）
+  const dependents = await releaseDependents(release);   // 依赖方清单（OPS-241）
+  await preReleaseNotify(release, dependents);          // 预告（ack 门）
   releaseEvents.on('*', (e) => notifyWatchroom(e));    // 事件流（OPS-207）
   const report = await releaseRegressionReport(release);   // 回归报告（NODE-897）
   await postSummary(report, { to: dependents, broadcast: true });   // 摘要

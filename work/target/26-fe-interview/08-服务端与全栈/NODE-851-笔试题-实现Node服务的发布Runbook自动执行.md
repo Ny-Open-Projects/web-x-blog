@@ -34,9 +34,9 @@ steps:
 async function runRunbook(runbook, ctx) {
   const outputs = {};
   for (const step of runbook.steps) {
-    if (step.action === 'confirm')                     // 人工确认步骤（OPS-253）
-      await requireConfirm(step.requires, { step: step.name });
-    const out = await actions[step.action](step.args, ctx, outputs);   // 执行
+    const out = step.action === 'confirm'
+      ? await requireConfirm(step.requires, { step: step.name })   // 人工确认，不走 actions 表（OPS-253）
+      : await actions[step.action](step.args, ctx, outputs);   // 执行
     outputs[step.name] = out;
     if (step.assert && !assertOk(step.assert, out))    // 断言失败（OPS-229 门禁）
       return { failedAt: step.name, out };

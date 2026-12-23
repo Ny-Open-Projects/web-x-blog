@@ -16,8 +16,9 @@ type: 笔试题
 ```javascript
 cron('0 0 * * 1', async () => {                        // 每周评估
   const windows = allReleaseWindows();
+  const base = await baselineIncidentRate();            // 基线异常率
   for (const w of windows) {
-    const rate = windowIncidentRate(w);
+    const rate = await windowIncidentRate(w);
     if (rate > base * 2 && !w.banned) { banWindow(w); audit({ ban: w, rate }); }   // 禁用
     else if (w.banned && rate < base) { unbanWindow(w); audit({ unban: w }); }   // 恢复
   }

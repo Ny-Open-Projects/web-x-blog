@@ -15,7 +15,7 @@ type: 笔试题
 **答**：
 ```javascript
 async function schemaChangeSync(diff) {
-  const breaking = diff.removed.length || diff.signatureChanged.length;   // ENG-308 分类
+  const breaking = Boolean(diff.removed.length || diff.signatureChanged.length);   // ENG-308 分类
   const impacted = consumersOf(diff.changedFields);    // 影响分析（OPS-291）
   for (const c of impacted) {
     await notify({ to: c.ownerRole, payload: { diff, breaking }, ackRequired: breaking });   // ack

@@ -16,8 +16,10 @@ type: 笔试题
 ```javascript
 async function communicationLog(releaseId) {
   const entries = await commLog(releaseId);            // 三态（OPS-245）
-  const complete = entries.every(e =>
-    ['notified', 'acked', 'feedback'].filter(s => entries.some(x => x.consumer === e.consumer && x.stage === s)));
+  const consumers = [...new Set(entries.map(e => e.consumer))];
+  const stages = ['notified', 'acked', 'feedback'];
+  const complete = consumers.every(c => stages.every(s =>
+    entries.some(x => x.consumer === c && x.stage === s)));   // 每个消费方三态齐全
   return { entries, complete,
     gaps: !complete ? missingConsumers(entries) : [],   // 缺口（OPS-289）
     retention: '90d' };                                 // 保留期

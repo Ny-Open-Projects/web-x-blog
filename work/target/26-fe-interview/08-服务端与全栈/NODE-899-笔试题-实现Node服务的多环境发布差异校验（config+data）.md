@@ -15,13 +15,13 @@ type: 笔试题
 **答**：
 ```javascript
 async function multiEnvCheck(release) {
-  const config = await configSyncCheck(release);       // SCN-886 配置检
+  const config = await configSyncCheck(release);       // 配置检
   const migrations = await db.migrationStatus();       // 迁移状态（OPS-331）
   const pendingMigrations = release.migrations.filter(m => !migrations.includes(m.name));   // 迁移未执行
   const depVersions = await dependencyVersions(release);   // 依赖版本（OPS-254）
   const drift = depVersions.filter(d => d.staging !== d.prod);   // 依赖漂移
   return {
-    blocked: config.blocked || pendingMigrations.length,   // 硬阻断（迁移未执行）
+    blocked: Boolean(config.blocked || pendingMigrations.length),   // 硬阻断（迁移未执行）
     pendingMigrations, drifted: drift,
     softWarn: drift.map(d => `${d.name} 版本不一致（OPS-254）`),   // 软警告
     report: forReviewBoard({ config, migrations, drift }),   // OPS-261
@@ -33,4 +33,4 @@ async function multiEnvCheck(release) {
 - 配置 + 迁移 + 依赖三维校验（OPS-331 / OPS-254）。
 - 硬阻断（迁移未执行）与软警告（依赖漂移）分级（OPS-229）。
 - 报告进评审（OPS-261）。
-- 补齐建议（SCN-886）。
+- 补齐建议（配置差异修复）。

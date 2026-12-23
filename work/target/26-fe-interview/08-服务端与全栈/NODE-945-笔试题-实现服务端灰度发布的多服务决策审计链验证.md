@@ -17,7 +17,7 @@ type: 笔试题
 async function multiServiceChainVerify(plans) {
   const chains = plans.map(p => decisionChain(p.id));   // 各服务链
   const crossService = crossServiceDecisions(plans);   // 协同决策
-  const legal = chains.every(c => legalTransitions(c)) && crossService.every(legal);   // 合法迁移（OPS-292）
+  const legal = chains.every(c => legalTransitions(c)) && crossService.every(legalTransitions);   // 合法迁移（OPS-292）
   const hashOk = await verifyChainHash([...chains.flat(), ...crossService]);   // 哈希（NODE-775）
   return { legal, hashOk, pass: legal && hashOk,
     archive: plans.map(p => releaseArchive(p.id)) };   // 消费（OPS-248）

@@ -18,12 +18,12 @@ function securityBaseline(resp, config) {
   const issues = [];
   for (const [header, expected] of Object.entries(BASELINE_HEADERS))   // CSP/XFO/HSTS
     if (!resp.headers[header] || !resp.headers[header].includes(expected))
-      issues.push({ type: 'HEADER_MISSING', header, fix: `设置 ${header}: ${expected}` });
+      issues.push({ level: 'block', type: 'HEADER_MISSING', header, fix: `设置 ${header}: ${expected}` });
   if (config.cors.origin === '*' && config.cors.credentials)
-    issues.push({ type: 'CORS_CONFLICT', fix: 'origin:* 与 credentials 冲突——枚举 origin' });   // CORS 冲突
+    issues.push({ level: 'block', type: 'CORS_CONFLICT', fix: 'origin:* 与 credentials 冲突——枚举 origin' });   // CORS 冲突
   for (const c of config.cookies)
     if (!(c.secure && c.httpOnly && ['Lax', 'Strict', 'None'].includes(c.sameSite)))
-      issues.push({ type: 'COOKIE_INSECURE', cookie: c.name, fix: 'Secure+HttpOnly+SameSite' });   // Cookie
+      issues.push({ level: 'block', type: 'COOKIE_INSECURE', cookie: c.name, fix: 'Secure+HttpOnly+SameSite' });   // Cookie
   return { issues, gate: issues.every(i => i.level !== 'block') };   // CI 门禁（OPS-289）
 }
 ```

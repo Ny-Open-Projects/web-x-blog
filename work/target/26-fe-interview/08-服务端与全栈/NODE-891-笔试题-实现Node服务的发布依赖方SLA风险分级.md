@@ -17,7 +17,7 @@ type: 笔试题
 function slaRiskRanking(impacted, plan) {
   return impacted.map(c => ({
     consumer: c, sla: c.slaLevel,
-    riskScore: SLA_WEIGHT[c.sla] * impactWeight(c, plan),   // 风险矩阵（OPS-202 因子）
+    riskScore: SLA_WEIGHT[c.slaLevel] * impactWeight(c, plan),   // 风险矩阵（OPS-202 因子）
     ackFirst: c.slaLevel === 'P0',                     // P0 优先 ack
   })).sort((a, b) => b.riskScore - a.riskScore);       // 风险排序
   // 因子显式（OPS-202）：SLA 权重 × 调用频次 × 关键度

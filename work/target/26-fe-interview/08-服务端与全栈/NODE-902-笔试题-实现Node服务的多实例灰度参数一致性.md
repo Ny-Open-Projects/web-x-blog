@@ -17,10 +17,12 @@ type: 笔试题
 setInterval(() => {
   heartbeat({ instance, configVer: currentConfigVer(), grayVer: grayRules.version });   // 版本心跳
 }, 30_000);
-// 聚合比对
-const drifts = instances.filter(i => i.grayVer !== expectedVer);   // 漂移实例
+// 聚合比对（基于实例心跳上报）
+const reports = heartbeatRegistry.snapshot();              // 各实例最近一次上报（OPS-216）
+const expectedVer = mostCommon(reports.map(r => r.grayVer));   // 多数派为期望版本
+const drifts = reports.filter(i => i.grayVer !== expectedVer);   // 漂移实例
 if (drifts.length)
-  alert({ type: 'GRAY_DRIFT', instances: drifts,
+  alert({ type: 'GRAY_DRIFT', instances: drifts.map(d => d.instance),
     risk: '灰度参数不一致——用户横跳风险（OPS-244）',
     fix: drifts.map(d => `重启 ${d.instance}（NODE-665 滚动）`) });   // 处理建议
 ```

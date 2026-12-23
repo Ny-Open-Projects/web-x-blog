@@ -18,7 +18,7 @@ async function notifySlaBoard(month) {
   const events = await notifyEvents(month);
   const byTier = groupBy(events, e => e.slaTier);      // 分级
   const compliance = Object.fromEntries(Object.entries(byTier).map(([tier, list]) =>
-    [tier, list.filter(e => e.delay <= SLA_TIERS[tier].maxDelay).length / list.length]));
+    [tier, list.length ? list.filter(e => e.delay <= (SLA_TIERS[tier]?.maxDelay ?? Infinity)).length / list.length : 1]));
   const breaches = events.filter(e => e.delay > SLA_TIERS[e.slaTier].maxDelay);
   return { compliance, breaches, trend: vsLastMonth(compliance),   // 趋势
     drill: (b) => notifyDetail(b) };                   // 下钻

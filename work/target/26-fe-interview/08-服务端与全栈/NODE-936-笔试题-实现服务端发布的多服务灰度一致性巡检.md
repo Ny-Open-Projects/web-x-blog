@@ -15,7 +15,8 @@ type: 笔试题
 **答**：
 ```javascript
 cron('*/1m', async () => {
-  const combos = await runtimeVersionCombos(activeReleases());   // 运行时组合
+  const plans = activeReleases();
+  const combos = await runtimeVersionCombos(plans);   // 运行时组合
   const violations = combos.filter(c => !compatMatrix.has(c) || !constraintSatisfied(c, plans));
   if (violations.length)
     alert({ type: 'MULTI_SERVICE_INCONSISTENT', violations,

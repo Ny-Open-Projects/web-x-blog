@@ -20,7 +20,8 @@ function commCostAnalysis(notifications) {
     count: notifications.length,
   };
   const avoided = estimateAvoidedIncidents(notifications);   // 避免损失（假设声明）
-  return { cost, avoided, roi: avoided / cost,
+  const roi = cost.human > 0 ? avoided / cost.human : Infinity;   // ROI 用成本数值作分母（零成本守卫）
+  return { cost, avoided, roi,
     optimize: cost.count > 100 && roi < 1 ? '增加降噪/合并' : null };   // 优化建议（OPS-320）
 }
 ```

@@ -8,7 +8,7 @@ type: 面试题
 
 ## NODE-712：多端适配怎么做？
 **答**：
-- 端抽象：端 profile（pc/app-ios/app-android/mini——各端的字段集/裁剪规则/行为差异）声明化——BFF 按端 profile 渲染响应（SCN-578 多端一致性的服务端侧）。
+- 端抽象：端 profile（pc/app-ios/app-android/mini——各端的字段集/裁剪规则/行为差异）声明化——BFF 按端 profile 渲染响应（多端一致性的服务端侧）。
 - 裁剪实现：schema 级裁剪（字段白名单 per 端——NODE-644 字段裁剪的系统化）；版本差异（App 老版本的字段兼容——端版本维度）。
 - 一致性约束：多端同一业务语义统一（价格/状态码——端差异只在呈现字段，不在语义——语义双端漂移是事故源）。
 - 端探测：UA/客户端头（x-client-ver）——端 profile 路由。

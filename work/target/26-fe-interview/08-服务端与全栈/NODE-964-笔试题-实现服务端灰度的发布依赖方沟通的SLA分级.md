@@ -14,10 +14,11 @@ type: 笔试题
 
 **答**：
 ```javascript
-const SLA_TIERS = { P0: { maxDelay: 0, channel: 'im+sms' }, P1: { maxDelay: 3600_000 },
+const SLA_TIERS = { P0: { maxDelay: 0, channel: 'im+sms' }, P1: { maxDelay: 3600_000, channel: 'im' },
   P2: { maxDelay: 86400_000, channel: 'digest' } };    // 分级
 async function notifyWithSla(event, consumer) {
   const tier = SLA_TIERS[consumer.sla];
+  if (!tier) return alert({ type: 'UNKNOWN_SLA_TIER', sla: consumer.sla, event: event.id });
   const sentAt = await send(event, tier.channel);      // 渠道联动
   const delay = sentAt - event.ts;
   if (delay > tier.maxDelay) alert({ type: 'NOTIFY_SLA_BREACH', delay, tier: consumer.sla });   // 延迟告警

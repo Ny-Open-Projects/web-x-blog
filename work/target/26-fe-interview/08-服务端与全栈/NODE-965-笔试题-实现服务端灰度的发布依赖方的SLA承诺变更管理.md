@@ -15,7 +15,8 @@ type: 笔试题
 **答**：
 ```javascript
 async function slaChangeFlow(consumer, newSla) {
-  await review({ newSla });                            // 评审（OPS-241）
+  const oldSla = consumer.sla;                          // 当前等级（版本化基线）
+  await review({ from: oldSla, newSla });               // 评审（OPS-241）
   await dualRun(consumer, { oldSla, newSla, duration: '14d' });   // 双跑
   const impact = slaImpactAnalysis(consumer, newSla);  // 影响分析
   await applySla(consumer, newSla);                    // 生效（版本化）

@@ -16,14 +16,19 @@ type: 笔试题
 ```javascript
 function injectAssets(html, manifest, { nonce }) {
   const tags = [];
-  for (const c of manifest.chunks[manifest.entry].imports ?? [])   // 依赖链 modulepreload（ENG-325）
-    tags.push(`<link rel="modulepreload" href="/${c.file}">`);
-  for (const css of manifest.chunks[manifest.entry].css ?? [])
-    tags.push(`<link rel="stylesheet" href="/${css}">`);
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');   // 属性转义（防 manifest 注入）
+  const entry = typeof manifest.entry === 'string'
+    ? manifest.chunks[manifest.entry] ?? { file: manifest.entry } : manifest.entry;   // 统一 entry 结构
+  const nonceAttr = nonce ? ` nonce="${esc(nonce)}"` : '';   // CSP nonce（BLD-246）
+  for (const c of entry.imports ?? [])   // 依赖链 modulepreload（ENG-325）
+    tags.push(`<link rel="modulepreload" href="/${esc(c.file)}">`);
+  for (const css of entry.css ?? [])
+    tags.push(`<link rel="stylesheet" href="/${esc(css)}">`);
   for (const font of manifest.assets.fonts ?? [])
-    tags.push(`<link rel="preload" href="/${font.file}" as="font" crossorigin>`);   // crossorigin！（ENG-241）
-  tags.push(`<script defer src="/${manifest.entry.main}"></script>`);   // deferred（BLD-236）
-  tags.push(`<meta name="build:commit" content="${manifest.build.commit}">`);   // buildinfo（ENG-309）
+    tags.push(`<link rel="preload" href="/${esc(font.file)}" as="font" crossorigin>`);   // crossorigin！（ENG-241）
+  tags.push(`<script defer src="/${esc(entry.file)}"${nonceAttr}></script>`);   // deferred + CSP nonce（BLD-236/246）
+  tags.push(`<meta name="build:commit" content="${esc(manifest.build.commit)}">`);   // buildinfo（ENG-309）
   return html.replace('</head>', `${tags.join('\n')}</head>`);
 }
 // 注入一致性（BLD-306）
