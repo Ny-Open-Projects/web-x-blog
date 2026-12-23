@@ -19,7 +19,8 @@ app.use(async (ctx, next) => {
   const start = Date.now();
   try { await next(); } finally {
     if (ctx.status >= 500 || Date.now() - start > 500 || sampled())
-      logger.info({ reqId: ctx.state.reqId, traceId: ctx.get('traceparent'),
+      (ctx.status >= 500 ? logger.error : logger.info).call(logger, {
+        reqId: ctx.state.reqId, traceId: ctx.get('traceparent')?.split('-')[1], // 取 32 位 traceId 而非整条 traceparent
         method: ctx.method, path: ctx.path, status: ctx.status,
         durationMs: Date.now() - start, uid: hashUid(ctx.state.user?.id) });
   }

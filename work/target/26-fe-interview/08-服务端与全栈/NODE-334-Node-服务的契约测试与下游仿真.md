@@ -15,12 +15,12 @@ type: 面试题
 - 覆盖判定：每个下游交互至少一条契约用例（成功/错误/超时三类响应都定义）。
 ```javascript
 // Pact 消费者测试
-const { PactV3 } = require('@pact-foundation/pact');
+const { PactV3, Matchers } = require('@pact-foundation/pact');
 const provider = new PactV3({ consumer: 'bff-trade', provider: 'svc-inventory' });
 it('查询库存', async () => {
   await provider.addInteraction().given('sku a exists').uponReceiving('get stock')
     .withRequest({ method: 'GET', path: '/stock', query: { sku: 'a' } })
-    .willRespondWith({ status: 200, body: { sku: 'a', stock: PactV3.Matchers.integer(8) } })
-    .executeTest(mockServer => expect(bff.getStock(mockServer.url, 'a')).resolves.toMatchObject({ stock: 8 }));
+    .willRespondWith({ status: 200, body: { sku: 'a', stock: Matchers.integer(8) } })
+    .executeTest(async (mockServer) => { await expect(bff.getStock(mockServer.url, 'a')).resolves.toMatchObject({ stock: 8 }); });
 });
 ```

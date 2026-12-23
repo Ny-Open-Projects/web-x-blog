@@ -15,7 +15,15 @@ type: 面试题
 
 ```jsx
 // 组件级缓存 + 流式
-const memoizedHeader = cache(async () => renderToString(<Header/>), { ttl: 60_000 });   // 组件级
+// 跨请求组件缓存用带 TTL 的 LRU（React.cache 只在单次渲染内 memo，无 ttl 参数）
+const headerCache = new LRU({ max: 100, ttl: 60_000 });
+const memoizedHeader = async () => {
+  const hit = headerCache.get('header');
+  if (hit) return hit;
+  const html = renderToString(<Header/>);
+  headerCache.set('header', html);
+  return html;
+};
 async function Page() {
   return <>
     {await memoizedHeader()}                       {/* 静态段：命中即出 */}

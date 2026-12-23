@@ -19,13 +19,13 @@ import { fileTypeFromBuffer } from 'file-type';
 async function validateUpload(buf) {
   const type = await fileTypeFromBuffer(buf);        // 内容真实类型（不信扩展名）
   if (!ALLOWED.has(type?.mime)) throw new BizError('UNSUPPORTED');
-  if (buf.length > 20 << 20) throw new BizError('TOO_LARGE');
+  if (buf.length > 20 * 1024 * 1024) throw new BizError('TOO_LARGE'); // 注意 << 优先级低于 >，必须括号或乘法
   return type;
 }
 // 签发直传凭证
 app.post('/upload/sign', async (ctx) => {
   const key = `uploads/${ctx.state.user.id}/${nanoid()}`;    // 服务端命名
-  return oss.signPut(key, { expiresIn: 600, contentType: 'image/*', conditions: [['content-length-range', 1, 20 << 20]] });
+  return oss.signPut(key, { expiresIn: 600, contentType: 'image/png', conditions: [['content-length-range', 1, 20 * 1024 * 1024]] }); // 类型精确到具体 MIME
 });
 // 客户端直传后 POST /upload/confirm { key } → 校验 + 落库（回调/轮询双确认）
 ```

@@ -23,5 +23,5 @@ async function get(key) {
     l1.set(key, v); return v;
   });
 }
-sub.on('message', (c, key) => l1.del(key));                       // 失效广播
+sub.on('message', (c, key) => l1.delete(key));                       // 失效广播
 ```

@@ -20,7 +20,13 @@ const ERRORS = {
   ORDER_RATE_LIMIT:   { code: 'ORDER_002', status: 429, msg: '请求过快', retryable: true, retryAfter: 5 },
 } as const;
 class BizError extends Error {
-  constructor(private def: keyof typeof ERRORS, private detail?: unknown) { super(ERRORS[def].msg); }
+  code: string; status: number; retryable: boolean; detail?: unknown;
+  constructor(def: keyof typeof ERRORS, detail?: unknown) {
+    const e = ERRORS[def];
+    super(e.msg);
+    this.code = e.code; this.status = e.status; this.retryable = e.retryable; this.detail = detail;
+  }
+  toJSON() { return { code: this.code, message: this.message, retryable: this.retryable, detail: this.detail }; }
 }
 // 统一序列化：{ code, message, retryable, detail } —— 前端 axios 拦截器按 retryable 决定重试（NODE-300 幂等配合）
 ```

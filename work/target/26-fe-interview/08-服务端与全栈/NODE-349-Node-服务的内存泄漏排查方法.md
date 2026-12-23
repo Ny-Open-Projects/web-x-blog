@@ -18,11 +18,15 @@ type: 面试题
 const inspector = require('inspector');
 const session = new inspector.Session();
 session.connect();
-function heapSnapshot() {
-  return new Promise(res => {
-    session.post('HeapProfiler.takeHeapSnapshot', null, (e, r) => {
-      // 流式写到文件（分 chunk），避免整段驻内存
-      res(r);
+const fs = require('node:fs');
+function heapSnapshot(file) {
+  return new Promise((res, rej) => {
+    const out = fs.createWriteStream(file);
+    const onChunk = ({ params }) => out.write(params.chunk);      // 分 chunk 落盘，避免整段驻内存
+    session.on('HeapProfiler.addHeapSnapshotChunk', onChunk);
+    session.post('HeapProfiler.takeHeapSnapshot', null, (e) => {
+      session.off('HeapProfiler.addHeapSnapshotChunk', onChunk);
+      out.end(() => e ? rej(e) : res(file));
     });
   });
 }

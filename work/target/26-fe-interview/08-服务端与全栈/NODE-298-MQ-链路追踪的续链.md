@@ -15,13 +15,16 @@ type: 面试题
 
 ```javascript
 // 生产端：注入上下文
-import { context, propagation } from '@opentelemetry/api';
+import { context, propagation, trace } from '@opentelemetry/api';
+const tracer = trace.getTracer('mq-trace');
 const carrier = {};
 propagation.inject(context.active(), carrier);       // traceparent → carrier
 await producer.send({ messages: [{ value, headers: carrier }] });
 // 消费端：提取 + 新 span
 consumer.run({ eachMessage: async ({ message }) => {
-  const ctx = propagation.extract(context.active(), message.headers);   // 从消息头提取
+  // kafkajs 的 header 值是 Buffer，需自定义 getter 转字符串
+  const getter = { get: (h, k) => { const v = h?.[k]; return Array.isArray(v) ? v[0]?.toString() : v?.toString(); } };
+  const ctx = propagation.extract(context.active(), message.headers, getter);
   await tracer.startActiveSpan(`process ${topic}`, {}, ctx, async (span) => {
     await process(JSON.parse(message.value));
     span.end();

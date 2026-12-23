@@ -16,7 +16,9 @@ type: 面试题
 ```javascript
 // sharp 处理流水线（Worker 内）
 const sharp = require('sharp');
-async function processImage(buf, { w, h, fmt = 'webp', watermark }) {
+async function processImage(buf, { w, h, fmt = 'webp', watermark, wmBuf }) {
+  if (w > 4096 || h > 4096) throw new Error('尺寸超限');
+  if (!['webp', 'avif', 'jpeg', 'png'].includes(fmt)) throw new Error('格式不允许');
   const img = sharp(buf, { limitInputPixels: 1e8 })            // 图片炸弹防护
     .resize(w, h, { fit: 'cover', withoutEnlargement: true })
     .toFormat(fmt, { quality: 80, effort: 4 });

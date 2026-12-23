@@ -22,7 +22,9 @@ export async function generateMetadata({ params }) {
 export default async function Page({ params }) {
   const product = await getProduct(params.id);   // 同一请求缓存复用（request memoization）
   return <>
-    <script type="application/ld+json">{jsonLd(product)}</script>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{
+      __html: JSON.stringify(jsonLd(product)).replace(/</g, '\\u003c'), // 防转义与 </script> 注入
+    }} />
     <Suspense fallback={<Skel/>}><Reviews id={params.id}/></Suspense>   // 非 SEO 内容后段
   </>;
 }

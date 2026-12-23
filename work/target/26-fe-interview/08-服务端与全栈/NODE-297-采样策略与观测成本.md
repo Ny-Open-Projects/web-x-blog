@@ -22,7 +22,7 @@ const tailPolicy = [
   { type: 'always_sample', percentage: 5 },                            // 其余 5%
 ];
 // 动态采样（入口）
-function sampleRatio() {
+function sampleRatio(ctx) {
   if (bigSaleWindow()) return 0.01;                     // 大促 1%
   if (isHighValueRoute(ctx.path)) return 0.5;           // 核心链路 50%
   return 0.1;

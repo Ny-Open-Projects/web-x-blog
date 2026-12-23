@@ -19,10 +19,24 @@ function idempotency({ ttl = 86400 } = {}) {
   return async (ctx, next) => {
     const key = ctx.get('Idempotency-Key');
     if (!key) return next();
-    const saved = await redis.get(`idem:${key}`);
-    if (saved) { const r = JSON.parse(saved); ctx.status = r.status; ctx.body = r.body; ctx.set('X-Idempotent-Replay', '1'); return; }
-    await next();
-    if (ctx.status < 500) await redis.set(`idem:${key}`, JSON.stringify({ status: ctx.status, body: ctx.body }), { ex: ttl });
+    // 原子占位：并发同 key 只有一个请求能拿到执行权
+    const locked = await redis.set(`idem:${key}`, JSON.stringify({ status: 102 }), 'NX', 'EX', ttl);
+    if (!locked) {
+      const saved = await redis.get(`idem:${key}`);
+      if (saved && JSON.parse(saved).status !== 102) {
+        const r = JSON.parse(saved); ctx.status = r.status; ctx.body = r.body;
+        ctx.set('X-Idempotent-Replay', '1'); return;
+      }
+      ctx.status = 409; return ctx.body = { code: 'IDEMPOTENCY_IN_PROGRESS' };
+    }
+    try {
+      await next();
+      if (ctx.status < 500) await redis.set(`idem:${key}`, JSON.stringify({ status: ctx.status, body: ctx.body }), 'EX', ttl);
+      else await redis.del(`idem:${key}`);          // 执行失败：释放占位允许重试
+    } catch (e) {
+      await redis.del(`idem:${key}`);
+      throw e;
+    }
   };
 }
 // 路由声明：router.post('/orders', idempotency({ ttl: 86400 }), handler)

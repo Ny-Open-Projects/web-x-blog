@@ -20,5 +20,6 @@ type: 面试题
 -- V12: ALTER TABLE orders ALTER COLUMN pay_channel SET NOT NULL; -- 3. 收紧
 -- V13: 代码切读新列（应用发布）
 -- V14: ALTER TABLE orders DROP COLUMN legacy_pay;               -- 5. 下个版本删旧
+-- 注意：CONCURRENTLY 不能在事务块中执行，迁移运行器需对该语句关闭事务
 CREATE INDEX CONCURRENTLY idx_orders_created ON orders (created_at);
 ```

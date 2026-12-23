@@ -15,10 +15,11 @@ type: 面试题
 - 其他注入同类项：NoSQL 注入（Mongo 直接把 req.body 当 query——$gt 对象注入，须 schema 清洗）、命令注入（exec 拼接用户输入 → execFile 参数数组）、路径穿越（文件名拼接 ../，用白名单或 id 映射）。
 ```javascript
 // 参数化 + 白名单排序
+const escapeLike = (s) => s.replace(/[\\%_]/g, '\\$&');      // 转义 like 通配符
 const SORTABLE = { time: 'created_at', price: 'price' };
 const col = SORTABLE[req.query.sort] ?? 'created_at';            // 白名单映射
 const rows = await pg.query(
-  `SELECT * FROM goods WHERE category = $1 AND name LIKE $2 ORDER BY ${col} DESC LIMIT $3`,
+  `SELECT * FROM goods WHERE category = $1 AND name LIKE $2 ESCAPE '\\' ORDER BY ${col} DESC LIMIT $3`,
   [cat, `%${escapeLike(kw)}%`, 20]);                             // like 通配符转义
 // MongoDB: db.users.find({ user: sanitize(schema.parse(req.body.user)) })  // 防对象注入
 ```

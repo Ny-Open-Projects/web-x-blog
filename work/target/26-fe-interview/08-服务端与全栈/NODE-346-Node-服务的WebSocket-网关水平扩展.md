@@ -20,8 +20,8 @@ sub.on('message', (ch, msg) => {
   const { topic, payload, target } = JSON.parse(msg);
   for (const ws of localConnectionsOf(target ?? topic)) ws.send(payload);  // 只推本地连接
 });
-function publish(topic, payload) {
-  redis.publish('ws:broadcast', JSON.stringify({ topic, payload }));
+function publish(topic, payload, target) {
+  redis.publish('ws:broadcast', JSON.stringify({ topic, payload, target }));
 }
 // 定向：注册表 redis.hset('conn', uid, instanceId) → publish({target: instanceId})
 ```

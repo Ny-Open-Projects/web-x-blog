@@ -14,12 +14,12 @@ type: 面试题
 - 修复模式：同步改异步/分片（大循环 yield）、正则优化（避免嵌套量词）、预计算与缓存、下沉 worker_threads（NODE-348）、大对象序列化换流式（NODE-011）。
 - 预防：事件循环延迟指标进监控（服务健康红线）、同步重量级 API 禁用清单（lint 或 code review checklist）、关键路径压测 CPU 预算。
 ```javascript
-const { monitorEventLoopDelay, PerformanceObserver } = require('perf_hooks');
+const { monitorEventLoopDelay } = require('node:perf_hooks');
 const h = monitorEventLoopDelay({ resolution: 10 });
 h.enable();
 setInterval(() => {
   const p99 = h.percentile(99) / 1e6;                            // ms
-  if (p99 > 50) { metrics.gauge('el.p99', p99); captureCpuProfile(); }  // 采样定位
+  if (p99 > 50) { metrics.gauge('el.p99', p99); captureCpuProfile(); }  // inspector Profiler 短采样（见 NODE-137）
   h.reset();
 }, 5000);
 ```

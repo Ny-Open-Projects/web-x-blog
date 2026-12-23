@@ -15,12 +15,18 @@ type: 面试题
 - 可观测：慢查询日志（SLOWLOG）、命中率监控、大 key 巡检（内存分析脚本定期跑）。
 ```javascript
 // 分布式锁（ioredis + Lua）
+const crypto = require('node:crypto');
 const UNLOCK = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end`;
+const RENEW = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("pexpire", KEYS[1], ARGV[2]) else return 0 end`;
 async function withLock(key, ttlMs, fn) {
   const token = crypto.randomUUID();
   const ok = await redis.set(`lock:${key}`, token, 'PX', ttlMs, 'NX');
   if (!ok) throw new LockBusyError(key);
+  const watchdog = setInterval(() => redis.eval(RENEW, 1, `lock:${key}`, token, ttlMs).catch(() => {}), ttlMs / 3);
   try { return await fn(); }
-  finally { await redis.eval(UNLOCK, 1, `lock:${key}`, token); }  // 只删自己的锁
+  finally {
+    clearInterval(watchdog);
+    await redis.eval(UNLOCK, 1, `lock:${key}`, token);           // 只删自己的锁
+  }
 }
 ```

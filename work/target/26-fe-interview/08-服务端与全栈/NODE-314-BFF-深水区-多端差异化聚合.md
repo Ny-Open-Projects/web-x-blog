@@ -19,6 +19,7 @@ const PROFILES = {
   'app-ios': { fields: ['id', 'title', 'price', 'cover'], drop: ['descLong'] },
   'h5': { fields: ['id', 'title', 'price', 'cover', 'descLong'] },
 };
+const pick = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]));
 function trim(profile, data) {
   const p = PROFILES[profile] ?? PROFILES.h5;
   return p.drop.reduce((o, k) => { delete o[k]; return o; }, pick(data, p.fields));

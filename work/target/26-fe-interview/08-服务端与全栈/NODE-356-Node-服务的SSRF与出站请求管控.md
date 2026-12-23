@@ -14,13 +14,15 @@ type: 面试题
 - webhook 场景：回调地址注册时校验（白名单域 + HTTPS + 签名验证响应），运行时再校验。
 - 检测：出站请求日志（目标地址分布异常告警：突然出现内网 IP 调用）。
 ```javascript
-const net = require('net');
-const BLOCKED = ['127.0.0.0/8', '10.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.168.0.0/16'];
+const dns = require('node:dns').promises;
+// 生产用 ipaddr.js 等库做 CIDR 匹配；需覆盖 IPv6 回环/ULA/链路本地与云元数据
+const BLOCKED = ['127.0.0.0/8', '10.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.168.0.0/16', '0.0.0.0/8', '100.64.0.0/10', '::1/128', 'fc00::/7', 'fe80::/10'];
 async function safeFetch(userUrl) {
   const u = new URL(userUrl);
   if (!/^https?:$/.test(u.protocol)) throw new Error('协议不允许');
-  const { address } = await dns.promises.lookup(u.hostname);     // 解析后校验防 rebinding
-  if (BLOCKED.some(cidr => ipInCidr(address, cidr))) throw new Error('目标地址不允许');
+  const addrs = await dns.lookup(u.hostname, { all: true });     // 解析后校验所有 IP
+  if (addrs.some(({ address }) => BLOCKED.some(cidr => ipInCidr(address, cidr)))) throw new Error('目标地址不允许');
+  // 关键：fetch 会再次解析 DNS（TOCTOU/rebinding），应固定已校验 IP 连接并带原 Host 头，或走出站代理
   return fetch(userUrl, { redirect: 'manual' });                 // 手动逐跳复检
 }
 ```

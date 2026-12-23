@@ -15,10 +15,14 @@ type: 面试题
 - 测试：任务逻辑抽纯函数（给定输入状态 → 断言输出），cron 只测触发。
 ```javascript
 // 分布式锁 cron
+const crypto = require('node:crypto');
+const UNLOCK = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end`;
 nodeCron.schedule('0 3 * * *', async () => {
+  const runId = crypto.randomUUID();
   const lock = await redis.set('lock:job:nightly-settle', runId, 'PX', 10 * 60e3, 'NX');
   if (!lock) return;                                            // 其他实例已执行
   try { await runSettle(); await logRun('done'); }
   catch (e) { await logRun('failed', e); alert('nightly-settle 失败'); }
+  finally { await redis.eval(UNLOCK, 1, 'lock:job:nightly-settle', runId); } // 结束即释放，不等 10 分钟
 });
 ```

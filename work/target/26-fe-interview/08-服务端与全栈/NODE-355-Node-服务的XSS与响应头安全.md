@@ -18,8 +18,12 @@ type: 面试题
 const safe = JSON.stringify(state).replace(/</g, '\\u003c');     // 防 </script> 断开
 res.render('app', { initial: safe });
 // 安全头
-app.use(helmet({
-  contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", "'nonce-{NONCE}'"] } },
+app.use((req, res, next) => {
+  res.locals.nonce = require('node:crypto').randomBytes(16).toString('base64'); // 每响应动态 nonce
+  next();
+});
+app.use((req, res, next) => helmet({
+  contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", `'nonce-${res.locals.nonce}'`] } },
   hsts: { maxAge: 31536000, includeSubDomains: true }
-}));
+})(req, res, next));
 ```

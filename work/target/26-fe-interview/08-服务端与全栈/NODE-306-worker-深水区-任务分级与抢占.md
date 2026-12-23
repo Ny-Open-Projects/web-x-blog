@@ -21,9 +21,9 @@ function run(task, { priority = 'normal' } = {}) {
   return (priority === 'urgent' ? urgentPool : normalPool).run(task.data, { signal: task.signal });
 }
 // worker 内协作式中断（task.js）
-parentPort.on('message', async ({ data, signalPort }) => {
+parentPort.on('message', async ({ data, signal }) => {
   for (let i = 0; i < 1e6; i++) {
-    if (signalPort.aborted) return parentPort.postMessage({ aborted: true });   // 每步检查
+    if (signal?.aborted) return parentPort.postMessage({ aborted: true });       // Piscina 传入 AbortSignal，协作式中断
     step(i);
   }
 });

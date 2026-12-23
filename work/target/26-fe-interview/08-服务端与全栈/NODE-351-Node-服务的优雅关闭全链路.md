@@ -15,12 +15,11 @@ type: 面试题
 - 信号处理纪律：只处理 SIGTERM/SIGINT；uncaughtException 记录后退出（状态已不可信，不要试图继续服务）。
 ```javascript
 async function shutdown(signal) {
-  server.unref?.();
-  ready = false;                                                  // 1. 摘流
+  ready = false;                                                  // 1. 摘流（勿 unref server，否则 drain 未完进程就退出）
   await new Promise(r => server.close(r));                        // 2. 停新连
   await Promise.race([drainConnections(), delay(15000)]);         // 3. 等 drain
   await mqConsumer.stop();                                        // 4. 停消费（未 ack 回队）
-  await db.end(); redis.quit();                                   // 5. 关下游
+  await Promise.allSettled([db.end(), redis.quit()]);            // 5. 关下游
   await logger.flush();                                           // 6. flush
   process.exit(0);
 }

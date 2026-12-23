@@ -15,6 +15,7 @@ type: 面试题
 - 资源控制：导入并发限流、导出任务配额，处理超时与失败重试。
 ```javascript
 // exceljs 流式导出
+const Excel = require('exceljs');
 const wb = new Excel.stream.xlsx.WorkbookWriter({ filename });
 const ws = wb.addWorksheet('orders');
 ws.columns = [...headers];

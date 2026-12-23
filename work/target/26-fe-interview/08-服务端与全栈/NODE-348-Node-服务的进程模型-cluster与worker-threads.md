@@ -17,14 +17,26 @@ type: 面试题
 // worker 池（CPU 任务）
 import { Worker } from 'worker_threads';
 class WorkerPool {
-  constructor(size) { this.idle = Array.from({ length: size }, () => new Worker('./cpu-worker.js')); }
+  constructor(size) {
+    this.idle = Array.from({ length: size }, () => new Worker('./cpu-worker.js'));
+    this.waiting = [];                                            // 满载时的等待队列
+  }
   run(buf) {
-    const w = this.idle.pop();
     return new Promise((res, rej) => {
-      w.postMessage(buf, [buf]);                                  // 零拷贝转移
-      w.once('message', r => { this.idle.push(w); res(r); });
-      w.once('error', rej);
+      const dispatch = (w) => {
+        const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength); // transferList 只接受 ArrayBuffer
+        const onMsg = (r) => { cleanup(); this.idle.push(w); res(r); this._pump(); };
+        const onErr = (e) => { cleanup(); w.terminate(); this.idle.push(new Worker('./cpu-worker.js')); rej(e); this._pump(); };
+        const cleanup = () => { w.off('message', onMsg); w.off('error', onErr); };
+        w.once('message', onMsg); w.once('error', onErr);
+        w.postMessage(ab, [ab]);                                  // 零拷贝转移
+      };
+      this.waiting.push(dispatch);
+      this._pump();
     });
+  }
+  _pump() {
+    while (this.idle.length && this.waiting.length) this.waiting.shift()(this.idle.pop());
   }
 }
 ```

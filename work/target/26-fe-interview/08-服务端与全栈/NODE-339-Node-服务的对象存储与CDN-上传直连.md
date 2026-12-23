@@ -17,9 +17,12 @@ type: 面试题
 // 签发直传凭证（阿里云 OSS 伪码）
 app.post('/api/upload/credential', async (req) => {
   const { biz, size } = req.body;
+  if (!/^[a-z0-9_-]{1,32}$/.test(biz)) throw new Error('非法业务前缀'); // 防 key 路径穿越
+  const maxSize = Math.min(Number(size) || 0, 20 * 1024 * 1024);      // 服务端封顶，不信客户端声明
+  if (maxSize <= 0) throw new Error('非法大小');
   const key = `${biz}/${dayjs().format('YYYYMM')}/${crypto.randomUUID()}`;
-  return oss.signPost({ key, expire: 60, maxSize: size,
-    conditions: [['content-length-range', 1, size], ['starts-with', '$key', `${biz}/`]] });
+  return oss.signPost({ key, expire: 60, maxSize,
+    conditions: [['content-length-range', 1, maxSize], ['starts-with', '$key', `${biz}/`]] });
 });
 // OSS 回调 → verifySign → 登记 DB → 幂等键 uploadId
 ```

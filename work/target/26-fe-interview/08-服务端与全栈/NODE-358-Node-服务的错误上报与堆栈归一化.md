@@ -14,6 +14,8 @@ type: 面试题
 - 上报通道：Sentry 自建/商用 APM；错误速率与新版发布关联（发布标注，ARC-422）；重复错误去重合并（同指纹 5 分钟窗口聚合计数）。
 - 分级：业务预期错误（如校验失败）不进错误监控（是正常流量），只统计指标；真异常才告警。
 ```javascript
+const crypto = require('node:crypto');
+const hash = (s) => crypto.createHash('sha1').update(s).digest('hex');
 function fingerprint(err) {
   const frames = (err.stack || '').split('\n').slice(1, 4)
     .map(s => s.replace(/:\d+:\d+\)?$/, '').replace(/^.*?node_modules\//, 'nm:').replace(/^.*?\/app\//, ''));

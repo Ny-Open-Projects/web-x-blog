@@ -14,7 +14,7 @@ type: 面试题
 - 监控：按 operation name 统计耗时/复杂度分布——复杂度高的 op 进治理清单。
 
 ```javascript
-import { queryComplexity } from 'graphql-query-complexity';
+import { queryComplexity, fieldExtensionsEstimator, simpleCostEstimator } from 'graphql-query-complexity';
 const validationRules = [
   queryComplexity({ maximumComplexity: 300,
     estimators: [fieldExtensionsEstimator(), simpleCostEstimator({ scalarCost: 1, objectCost: 2, listFactor: 20 })] }),

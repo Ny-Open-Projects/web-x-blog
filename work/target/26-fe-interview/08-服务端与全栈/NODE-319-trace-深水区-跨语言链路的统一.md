@@ -18,10 +18,15 @@ type: 面试题
 // service.name: 全局注册表命名（bff-web / order-svc-go）
 // span naming: {method} {route}（低基数） / db.query {table}
 // Node 侧透传（自研 RPC 框架补丁）
-function rpcCall(url, payload) {
-  const headers = {};
+import http from 'node:http';
+import { context, propagation } from '@opentelemetry/api';
+function rpcCall(url, payload, body) {
+  const headers = { 'content-type': 'application/json' };
   propagation.inject(context.active(), headers);   // W3C 头注入
-  return http.request(url, { headers });
+  const u = new URL(url);
+  const req = http.request({ hostname: u.hostname, port: u.port, path: u.pathname, method: 'POST', headers });
+  req.end(JSON.stringify(body));
+  return req;
 }
 // Go 下游：otelhttp.NewHandler(handler, "order-svc") 自动提取续链
 ```

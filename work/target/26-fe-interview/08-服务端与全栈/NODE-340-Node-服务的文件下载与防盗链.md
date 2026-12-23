@@ -17,7 +17,9 @@ type: 面试题
 app.get('/api/files/:id/download', async (req, res) => {
   const file = await db.file.findById(req.params.id);
   if (!await canDownload(req.user, file)) return res.status(403).end();
-  const url = oss.signGet(file.key, { expires: 60, responseDisposition: `attachment; filename="${file.name}"` });
+  const safeName = file.name.replace(/[\r\n"]/g, '_'); // 防响应头注入
+  const url = oss.signGet(file.key, { expires: 60,
+    responseDisposition: `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(file.name)}` });
   audit('download', req.user.id, file.id);                     // 审计
   res.json({ url, expiresIn: 60 });                            // 前端拿签名 URL 直下
 });
