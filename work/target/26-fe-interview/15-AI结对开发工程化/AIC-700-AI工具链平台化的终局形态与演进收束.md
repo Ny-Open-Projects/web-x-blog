@@ -24,10 +24,10 @@ const ENDSTATE = {
   measure: ['有效交付北极星', '质量护栏', '闭环改进', '反古德哈特'],
 };
 
+const TARGET_ELEMENTS = 14; // 目标要素数：技术4 + 组织3 + 度量4 + 演进余量3
 function maturityScore(dims: Record<string, string[]>): number {
-  const total = 12; // 4+3+4 ≈ 12 个要素（取14计）
   const achieved = Object.values(dims).reduce((s, arr) => s + arr.length, 0);
-  return Math.min(100, Math.round(achieved / 14 * 100));
+  return Math.min(100, Math.round(achieved / TARGET_ELEMENTS * 100));
 }
 
 console.log(maturityScore(ENDSTATE)); // 11/14 ≈ 79 —— 理想终局

@@ -17,7 +17,10 @@ type: 面试题
 // AI 补全质量对比
 // TypeScript strict（AI 补全质量高）
 interface Product { id: number; name: string; price: number; tags: string[]; }
-function getProduct(id: number): Promise<Product | null> { }
+declare function fetchProduct(id: number): Promise<Product | null>;
+async function getProduct(id: number): Promise<Product | null> {
+  return fetchProduct(id); // 显式返回 Promise<Product | null>，空实现会破坏 strict 类型
+}
 // AI 看到 Product 类型 → 正确生成 product.name / product.price
 // AI 知道 product 可能是 null → 自动加 if (!product) return
 
@@ -25,7 +28,7 @@ function getProduct(id: number): Promise<Product | null> { }
 // function getProduct(id) { }                     ← 无类型：AI 猜
 // AI 生成：product.nmae（typo）/ product.price（可能是 string）——无类型校验
 // 适配策略：类型最大化
-// tsconfig: { "strict": true, "noAny": true }
+// tsconfig: { "strict": true, "noImplicitAny": true }
 // zod schema 声明数据结构
 // 注释引导 AI（RBL-514）
 ```

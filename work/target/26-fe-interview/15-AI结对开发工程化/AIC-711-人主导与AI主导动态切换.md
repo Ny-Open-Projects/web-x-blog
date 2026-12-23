@@ -17,7 +17,7 @@ type: 面试题
 ```javascript
 // 主导权决策：错误代价 × 任务确定性
 function decideLead(task) {
-  const { risk, repeat, aiConfidence } = task; // risk: high/low, repeat: 是否重复, confidence: 0-1
+  const { risk, repeat, aiConfidence } = task; // risk: high/low, repeat: 是否重复, aiConfidence: 0-1
   if (risk === 'high' || aiConfidence < 0.5) return 'human';
   if (repeat && aiConfidence >= 0.8) return 'ai';
   return 'pair'; // 人定方向，AI 出草案

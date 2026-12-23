@@ -15,6 +15,8 @@ type: 面试题
 ```typescript
 // 工具注册表（类型安全）
 import { z } from 'zod';
+import * as fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 interface Tool<S extends z.ZodSchema, R = unknown> {
   name: string;
   description: string;
@@ -37,15 +39,25 @@ const tools: Tool<z.ZodSchema>[] = [
   },
   {
     name: 'run-tests', description: 'Run test suite',
-    schema: z.object({ pattern: z.string().optional() }),
+    schema: z.object({ pattern: z.string().regex(/^[\w./]+$/).optional() }), // 仅允许安全字符
     permission: 'execute',
-    execute: async ({ pattern }) => execSync(`pnpm test ${pattern ?? ''}`).toString(),
+    execute: async ({ pattern }) => execFileSync(
+      'pnpm', ['test', ...(pattern ? [pattern] : [])], { encoding: 'utf-8' }), // 数组传参，不拼 shell
   },
 ];
 // Agent 的工具调用（schema 校验）
-async function executeTool(name: string, args: unknown, registry: Tool<z.ZodSchema>[]) {
+type Policy = { allowWrite: boolean; sandboxed: boolean };
+async function executeTool(
+  name: string, args: unknown, registry: Tool<z.ZodSchema>[],
+  policy: Policy = { allowWrite: false, sandboxed: false },
+) {
   const tool = registry.find(t => t.name === name);
   if (!tool) throw new Error(`Unknown tool: ${name}`);
+  // 权限分级：read 自主调用；write 需确认；execute 需 sandbox
+  if (tool.permission === 'write' && !policy.allowWrite)
+    throw new Error(`Write tool ${name} requires confirmation`);
+  if (tool.permission === 'execute' && !policy.sandboxed)
+    throw new Error(`Execute tool ${name} requires sandbox`);
   const parsed = tool.schema.safeParse(args);           // schema 校验
   if (!parsed.success)
     throw new Error(`Invalid args for ${name}: ${parsed.error.message}`);

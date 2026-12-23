@@ -43,9 +43,13 @@ export function registerAICompletion(context: vscode.ExtensionContext) {
     }
   );
   context.subscriptions.push(provider);
+  // 记录最近输入时间，供防抖判断
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeTextDocument(() => { lastInputTime = Date.now(); }),
+  );
 }
 // 防抖实现
-let typingTimer: NodeJS.Timeout;
+let lastInputTime = 0;
 function isTyping() {
   // 200ms 内有输入 → typing
   return Date.now() - lastInputTime < 200;

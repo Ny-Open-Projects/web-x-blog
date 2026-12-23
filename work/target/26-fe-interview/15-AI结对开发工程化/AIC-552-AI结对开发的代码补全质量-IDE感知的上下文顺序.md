@@ -20,8 +20,8 @@ function orderContext(file: { before: string; after: string; imports: string[] }
     { type: 'cursor-before', content: file.before.slice(-500), weight: 10 },  // 光标前 500
     { type: 'cursor-after', content: file.after.slice(0, 200), weight: 5 },   // 光标后 200
     { type: 'imports', content: file.imports.join('\n'), weight: 3 },
-    ...related.map(r => ({ type: 'related', content: r.content, weight: r.priority })),
-  ].sort((a, b) => b.weight - a.weight);               // 权重降序
+    ...related.map(r => ({ type: 'related', content: r.content, weight: Math.min(r.priority, 2) })),
+  ].sort((a, b) => b.weight - a.weight);               // 权重降序；related 上限 2，低于 import(3)
 }
 // 光标前 500 字符 >> 光标后 200 字符 >> import >> 相关文件
 // LLM 的 attention locality bias：近处 > 远处
