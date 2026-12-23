@@ -60,6 +60,6 @@ export async function runWithCheckpoint(runId: string, plan: Step[], store: Chec
 class RecoverableError extends Error {
   constructor(msg: string, public partialResults: unknown[], public failedAt: number) { super(msg); }
 }
-type Step = { kind: 'llm' | 'tool'; input: unknown; run: (input: unknown, prev: unknown[]) => Promise<unknown> };
-async function executeStep(s: Step, prev: unknown[], key: string) { return s.run(s.input, prev); }
+type Step = { kind: 'llm' | 'tool'; input: unknown; run: (input: unknown, prev: unknown[], idempotencyKey: string) => Promise<unknown> };
+async function executeStep(s: Step, prev: unknown[], key: string) { return s.run(s.input, prev, key); }
 ```

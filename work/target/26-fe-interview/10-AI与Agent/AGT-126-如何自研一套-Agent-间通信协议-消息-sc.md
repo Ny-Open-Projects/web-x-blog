@@ -32,7 +32,10 @@ export class AgentChannel {
   private heartbeat?: ReturnType<typeof setInterval>;
 
   constructor(private ws: WebSocket, public name: string) {
-    ws.addEventListener('message', (e) => this.onMessage(JSON.parse(e.data)));
+    ws.addEventListener('message', (e) => {
+      try { this.onMessage(JSON.parse(e.data)); }
+      catch { this.onDead(); }                  // 非法 JSON 不炸消息循环
+    });
   }
 
   async handshake(peerCaps: string[]): Promise<void> {
@@ -57,10 +60,11 @@ export class AgentChannel {
 
   request(type: Envelope['type'], payload: unknown): Promise<Envelope> {
     const env: Envelope = { id: `${this.name}-${this.seq++}`, from: this.name, to: 'peer', type, ts: Date.now(), payload };
-    this.ws.send(JSON.stringify(env));
-    return new Promise((resolve) => {
-      this.pending.set(env.correlationId ?? env.id, resolve);
-    });
+    const key = env.id;
+    return this.withTimeout(new Promise<Envelope>((resolve) => {
+      this.pending.set(key, resolve);
+      this.ws.send(JSON.stringify(env));
+    }), 5000).finally(() => this.pending.delete(key));   // 超时清理 pending，防泄漏
   }
 
   private onMessage(raw: unknown) {
@@ -72,7 +76,9 @@ export class AgentChannel {
   }
 
   private withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-    return Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error('心跳超时')), ms))]);
+    let t: ReturnType<typeof setTimeout>;
+    return Promise.race([p, new Promise<never>((_, rej) => { t = setTimeout(() => rej(new Error('心跳超时')), ms); })])
+      .finally(() => clearTimeout(t!));                   // 清理超时定时器
   }
 }
 ```

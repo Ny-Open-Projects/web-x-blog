@@ -19,7 +19,7 @@ type: 面试题
 async function graphRAG(query) {
   const vec = await vectorSearch(query, 30);
   const ents = await extractEntities(query);          // query 抽实体
-  const graph = await graphExpand(ents, DEPTH = 2);   // 沿边扩展 2 度
+  const graph = await graphExpand(ents, 2);            // 沿边扩展 2 度
   const docs = await docsByEntities(graph.nodes);     // 实体回查文档
   return rrf([vec, docs]).slice(0, 6);
   // 全局总结类 → 走预生成的社区摘要而非逐文档
