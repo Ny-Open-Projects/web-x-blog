@@ -16,12 +16,14 @@ type: 面试题
 
 ```ts
 interface Chunk { text: string; doc: string; start: number; end: number }
+const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (ch) => ESC[ch] ?? ch);
 function renderCitations(answer: string, chunks: Chunk[]) {
   // 编号由 prompt 约定：模型只能引用给定列表
   return answer.replace(/\[(\d+)\]/g, (_, n) => {
     const c = chunks[Number(n) - 1];
     if (!c) { track('bad_citation'); return ''; } // 越界引用剔除
-    return '<a href="#cite-' + n + '" data-doc="' + c.doc + '" data-start="' + c.start + '">[' + n + ']</a>';
+    return '<a href="#cite-' + n + '" data-doc="' + esc(c.doc) + '" data-start="' + esc(c.start) + '">[' + n + ']</a>';
   });
 }
 ```

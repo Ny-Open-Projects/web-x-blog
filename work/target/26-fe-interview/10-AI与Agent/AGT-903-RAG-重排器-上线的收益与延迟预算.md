@@ -16,7 +16,8 @@ type: 面试题
 
 ```ts
 async function retrieve(q: string) {
-  const cands = await rrfFuse([bm25(q, 30), vector(q, 30)]); // 先混合召回 30 条
+  const [b, v] = await Promise.all([bm25(q, 30), vector(q, 30)]);
+  const cands = await rrfFuse([b, v]);                       // 先混合召回 30 条
   if (await cacheHit(q)) return cacheGet(q);                 // 缓存命中跳过重排
   const t0 = performance.now();
   const ranked = await rerankService.score(q, cands);        // cross-encoder 精排
