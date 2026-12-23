@@ -36,16 +36,23 @@ const memo = new Map();
 function keyOf(prompt, model) {
   return `${model}:${simpleHash(prompt)}`;
 }
-const debouncedAsk = debounce((prompt, model) => rawAsk(prompt, model), 600); // 停止输入 600ms 才发
+const debouncers = new Map();           // 每个 key 独立去抖，避免不同 prompt 串结果
+function debouncedAsk(prompt, model) {
+  const k = keyOf(prompt, model);
+  if (!debouncers.has(k)) debouncers.set(k, debounce((p, m) => rawAsk(p, m), 600));
+  return debouncers.get(k)(prompt, model);
+}
 
 async function ask(prompt, taskType) {
   const model = route(taskType);        // 'fast' | 'reasoning'
   const k = keyOf(prompt, model);
-  if (memo.has(k)) return memo.get(k);  // 相同输入直接命中
-  const res = await debouncedAsk(prompt, model);
-  memo.set(k, res);
-  report('llm_usage', { model, tokens: res.usage, taskType });
-  return res;
+  if (memo.has(k)) return memo.get(k);  // 相同输入（含在途）直接复用
+  const p = debouncedAsk(prompt, model).then((res) => {
+    report('llm_usage', { model, tokens: res.usage, taskType });
+    return res;
+  }, (e) => { memo.delete(k); throw e; });
+  memo.set(k, p);
+  return p;
 }
 ```
 
