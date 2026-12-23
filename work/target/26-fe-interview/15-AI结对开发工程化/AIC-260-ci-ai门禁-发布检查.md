@@ -17,8 +17,10 @@ type: 面试题
 async function releaseChecklist(version: string) {
   const prs = await prsIn(version);
   const risks = prs.map(riskScore).filter(r => r.level === 'high');
-  const go = risks.length === 0 && flakyTrend() < 0.02 && breakingChangesApproved();
-  return { verdict: go ? 'go' : risks.length ? 'go-with-risk' : 'no-go',
-           blockers: risks, rollbackPlan: await requireRollback(version) };
+  const flakyOk = flakyTrend() < 0.02;
+  const breakingOk = breakingChangesApproved();
+  const verdict = !flakyOk || !breakingOk ? 'no-go'      // 硬阻塞项不通过必须 no-go
+    : risks.length ? 'go-with-risk' : 'go';
+  return { verdict, blockers: risks, rollbackPlan: await requireRollback(version) };
 }
 ```

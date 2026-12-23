@@ -16,7 +16,7 @@ type: 面试题
 ```ts
 const pipeline = async (pr: PR) => {
   const det = await runDetectors(pr);   // eslint/tsc/semgrep：先跑且必须过
-  if (det.length) return reject(det);
+  if (det.errors.length) return reject(det.errors);
   const aiFindings = await aiReview(pr.diff);          // 语义层
   const merged = mergeFindings(det.warns, aiFindings); // 去重合并输出
   return verdict(merged);

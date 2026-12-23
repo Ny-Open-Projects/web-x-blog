@@ -18,6 +18,7 @@ function adoption(reviews: Review[], commits: Commit[]) {
   const taken = reviews.filter(r =>
     commits.some(c => modifiesAsSuggested(c, r) && isSemanticFix(c, r)));
   const valid = taken.filter(r => humanAudit(r) === 'correct'); // 抽样人审
-  return { raw: taken.length / reviews.length, effective: valid.length / reviews.length };
+  const total = reviews.length || 1;   // 空样本防除零
+  return { raw: taken.length / total, effective: valid.length / total };
 }
 ```

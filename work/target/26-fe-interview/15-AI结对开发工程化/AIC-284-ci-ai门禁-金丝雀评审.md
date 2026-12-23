@@ -15,8 +15,10 @@ type: 面试题
 
 ```ts
 async function shadowReview(pr: PR) {
-  const [stable, canary] = await Promise.all([reviewV1(pr), reviewV2(pr)]);
+  const stable = await reviewV1(pr);
+  if (!pr.isInCanary(0.05)) return stable;               // 仅 5% PR 双跑
+  const canary = await reviewV2(pr);
   log('canary-compare', { pr: pr.id, stable, canary }); // 只记录不生效
-  return pr.isInCanary(0.05) ? stable : stable;          // 一律返回 stable
+  return stable;                                          // 生效结果仍为稳定版
 }
 ```

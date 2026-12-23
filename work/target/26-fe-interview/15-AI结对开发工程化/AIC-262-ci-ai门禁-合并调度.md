@@ -18,7 +18,7 @@ function mergeQueue(prs: PR[]) {
   const sorted = prs.sort(byRiskAndAge);
   for (const p of sorted) {
     p.verifySet = predictAffectedTests(p);      // 最小验证集
-    p.conflictWith = prs.filter(q => overlap(p.files, q.files) > 0.3);
+    p.conflictWith = prs.filter(q => q !== p && overlap(p.files, q.files) > 0.3);
   }
   return { finalGate: '全量验证不变', fastLane: sorted.filter(p => p.risk === 'low') };
 }
