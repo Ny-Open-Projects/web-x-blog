@@ -33,16 +33,22 @@ self.onmessage = async ({ data: { url, columns } }) => {
       if (parts.length >= 5000) flush();                 // 每 5000 行回传一块（内存峰值受控）
     }
   }
-  if (buf.trim()) parts.push(JSON.stringify(JSON.parse(buf)));
+  if (buf.trim()) {                                      // 尾行也要走 CSV 序列化（原写 JSON.stringify 会混入非 CSV 行）
+    const row = JSON.parse(buf);
+    parts.push(columns.map((c) => csvCell(row[c])).join(',') + '\n');
+  }
   flush();
   self.postMessage({ type: 'done' });
 };
 function csvCell(v) {                                    // CSV 注入防护 + 转义
   let s = String(v ?? '');
-  if (/^[=+\-@]/.test(s)) s = `'` + s;                   // 公式注入防护：= + - @ 开头加 ' 前缀
+  if (/^[=+@]/.test(s) || (/^-/.test(s) && !/^-\d+(\.\d+)?$/.test(s)))
+    s = `'` + s;                                        // 公式注入防护：合法负数保留数值，其余危险前缀加 '
+
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;   // 引号/逗号/换行转义
 }
-// 主线程：chunk 收集 → Blob([...chunks]) 下载（a[download]）或 ReadableStream 直接下发
+// 主线程：优先 ReadableStream 流式写盘（不一次 Blob([...chunks]) 拼接），避免峰值内存随导出总量增长；
+// 旧浏览器退化为 Blob(parts) 时峰值内存 ≈ 总量（须提前告知用户）
 ```
 
 **评分点**：

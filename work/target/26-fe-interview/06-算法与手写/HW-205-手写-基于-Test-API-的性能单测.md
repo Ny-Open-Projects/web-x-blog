@@ -29,18 +29,19 @@ describe('debounce 行为锁', () => {
 });
 
 describe('LRU 容量锁', () => {
-  it('超限淘汰最旧', () => {
+  it('超限淘汰最久未访问', () => {
     const c = new TTLCache({ max: 2 });
-    c.set('a', 1); c.set('b', 2); c.set('c', 3);
-    expect(c.get('a')).toBeUndefined();                   // 行为锁：容量约束生效
+    c.set('a', 1); c.set('b', 2); c.get('a'); c.set('c', 3);   // 访问 a 后 b 成为最久未访问
+    expect(c.get('a')).toBe(1);
+    expect(c.get('b')).toBeUndefined();                   // 行为锁：容量 + LRU 语义（依赖 Map 插入序）
   });
 });
 
 describe('纯函数耗时锁', () => {
-  it('formatPrice 单次 < 1ms（1000 次均值）', () => {
+  it('formatPrice 单次 < 5ms（1000 次均值，宽松阈值）', () => {
     const t0 = performance.now();
     for (let i = 0; i < 1000; i++) formatPrice(Math.random() * 1000, 'CNY');
-    expect((performance.now() - t0) / 1000).toBeLessThan(1);   // 耗时锁：均值防 CI 抖动
+    expect((performance.now() - t0) / 1000).toBeLessThan(5);   // 耗时锁：均值 + 倍数余量防共享 CI runner 抖动
   });
 });
 // 三层锁的层级：接口锁（防退化实现）> 行为锁（防语义回归）> 耗时锁（防性能回归，CI 需稳定环境）

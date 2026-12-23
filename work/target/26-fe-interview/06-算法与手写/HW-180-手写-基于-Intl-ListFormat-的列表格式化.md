@@ -18,13 +18,14 @@ function formatList(items, locale, { max = 3 } = {}) {
   if (!items.length) return locale.startsWith('zh') ? '暂无' : 'None';
   if (items.length === 1) return items[0];
   if (items.length <= max) return listFmt(locale).format(items);
-  const shown = listFmt(locale).format(items.slice(0, max));
+  const shown = locale.startsWith('zh') ? listFmt(locale).format(items.slice(0, max))
+    : items.slice(0, max).join(', ');                      // 英文折叠不用 ListFormat 的 and，避免双 and
   const rest = items.length - max;
-  const more = locale.startsWith('zh') ? `及其他 ${rest} 项` : ` and ${rest} more`;
-  return shown + more;                                    // "张三、李四和王五及其他 12 项"
+  const more = locale.startsWith('zh') ? `及其他 ${rest} 项` : `, and ${rest} others`;
+  return shown + more;                                    // "a, b, c, and 3 others"
 }
 // formatList(['a','b','c'], 'zh') => "a、b 和 c"
-// formatList(['a','b','c','d','e','f'], 'en') => "a, b, c and 3 more"
+// formatList(['a','b','c','d','e','f'], 'en') => "a, b, c, and 3 others"
 // disjunction 场景：筛选器"支持 A、B 或 C 格式"（type: 'disjunction' 自动 "或"）
 // 实例缓存（HW-125 同源：Intl 构造昂贵）
 ```

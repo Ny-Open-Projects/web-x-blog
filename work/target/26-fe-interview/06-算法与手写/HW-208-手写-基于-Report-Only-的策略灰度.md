@@ -10,6 +10,7 @@ type: 笔试题
 
 ```javascript
 // CDN edge function（伪码）：按分桶下发策略（部署时作为默认导出：export default handler）
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0; return h; }  // FNV-1a 32 位
 async function handler(request) {
   const bucket = hash(request.headers.get('cookie')?.match(/uid=([^;]+)/)?.[1] ?? 'anon') % 100;
   const POLICIES = {
@@ -19,7 +20,7 @@ async function handler(request) {
   };
   const level = bucket < 10 ? 'l2' : bucket < 40 ? 'l1' : 'l0';   // 10% 严格 / 30% 中间 / 60% 宽松
   const nonce = crypto.randomUUID();
-  const html = await render(request, { nonce });
+  const html = await render(request, { nonce: level === 'l0' ? undefined : nonce });   // l0 为 unsafe-inline，不传 nonce 避免策略与模板不符
   const headers = {
     'Content-Security-Policy': POLICIES[level].replaceAll('{NONCE}', nonce),   // 强制桶
     'Content-Security-Policy-Report-Only': POLICIES.l2.replaceAll('{NONCE}', nonce),  // 全量精细观察

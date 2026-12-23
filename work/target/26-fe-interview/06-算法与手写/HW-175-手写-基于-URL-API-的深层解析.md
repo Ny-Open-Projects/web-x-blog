@@ -12,11 +12,11 @@ type: 笔试题
 function parseURL(input, base = location.href) {
   const u = new URL(input, base);                        // 相对路径自动解析（构造器兜底非法值需 try）
   const params = {};
-  // 数组语义：同键多次 = 数组（?tag=a&tag=b）；单键逗号 = 数组（?tags=a,b）—— 统一为数组
+  // 数组语义统一：任何键都返回数组（单键也包成 [值]），消除调用方的类型分支
   for (const key of new Set(u.searchParams.keys())) {
     const all = u.searchParams.getAll(key);
     params[key] = all.length > 1 ? all
-      : (all[0]?.includes(',') ? all[0].split(',') : all[0]);
+      : (all[0]?.includes(',') ? all[0].split(',') : [all[0]]);
   }
   const isHashRouter = u.hash.startsWith('#/');           // hash 路由占用锚点
   return {
@@ -26,7 +26,7 @@ function parseURL(input, base = location.href) {
     withParams(patch) {
       for (const [k, v] of Object.entries(patch)) {
         u.searchParams.delete(k);
-        (Array.isArray(v) ? v : [v]).forEach((x) => v != null && u.searchParams.append(k, x));
+        (Array.isArray(v) ? v : [v]).forEach((x) => { if (x != null) u.searchParams.append(k, String(x)); });  // 逐元素判空
       }
       return u.href;
     },

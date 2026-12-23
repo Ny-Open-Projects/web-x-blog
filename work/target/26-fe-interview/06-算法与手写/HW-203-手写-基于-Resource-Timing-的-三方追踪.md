@@ -11,16 +11,20 @@ type: 笔试题
 ```javascript
 function auditThirdParty(thresholds = {}) {
   const own = new Set([location.host, 'cdn.own.example.com']);   // 自有域白名单
+  const fcp = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 3000;  // 取真实 FCP，兜底 3s
   const byHost = new Map();
   for (const r of performance.getEntriesByType('resource')) {
     const host = new URL(r.name).host;
     if (own.has(host)) continue;
-    const t = byHost.get(host) ?? { requests: 0, bytes: 0, duration: 0, blocking: 0 };
+    const t = byHost.get(host) ?? { requests: 0, bytes: 0, estimated: 0, duration: 0, blocking: 0 };
     t.requests++;
-    t.bytes += r.transferSize ?? 0;
+    // 跨域无 TAO 时 transferSize=0：退化为 encoded/decodedBodySize 并标注估算（避免体积排行低估）
+    const bytes = r.transferSize || r.encodedBodySize || r.decodedBodySize || 0;
+    t.bytes += bytes;
+    if (!r.transferSize && bytes > 0) t.estimated++;
     t.duration += r.duration;
-    // render-blocking 近似：initiatorType 为 script/css 且在首帧前完成
-    if ((r.initiatorType === 'script' || r.initiatorType === 'css') && r.responseEnd < 3000) {
+    // render-blocking 近似：script/css 且在 FCP 前完成
+    if ((r.initiatorType === 'script' || r.initiatorType === 'css') && r.responseEnd < fcp) {
       t.blocking += r.duration;
     }
     byHost.set(host, t);

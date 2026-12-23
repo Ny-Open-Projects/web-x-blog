@@ -9,16 +9,18 @@ type: 笔试题
 **答**：四指标归因统一：LCP（element/url + 四段）、INP（target/三段 + LoAF invoker）、CLS（sources 矩形）、TTFB（导航分段）——映射到统一 schema {metric, value, attribution:{cause, suspect, phase}}，看板一套查询查所有归因。
 
 ```javascript
-function unifiedAttribution(metric, raw) {
+// raw 形状由上游采集器提供：{ loadDelay, ttfb, loadDuration, renderDelay, phases, sources, nav, ... }
+function unifiedAttribution(metric, raw = {}, { loadDelayMs = 500 } = {}) {
   switch (metric) {
-    case 'LCP': return { cause: raw.loadDelay > 500 ? 'resource-load' : 'render',
-      suspect: raw.url ?? raw.element, phase: { ttfb: raw.ttfb, load: raw.loadDuration, render: raw.renderDelay } };
-    case 'INP': { const worst = ['input', 'processing', 'presentation']
-      .reduce((a, b) => raw.phases[a] > raw.phases[b] ? a : b);
+    case 'LCP': return { cause: (raw.loadDelay ?? 0) > loadDelayMs ? 'resource-load' : 'render',
+      suspect: raw.url ?? raw.element ?? null, phase: { ttfb: raw.ttfb, load: raw.loadDuration, render: raw.renderDelay } };
+    case 'INP': { const phases = raw.phases ?? {};
+      const worst = ['input', 'processing', 'presentation']
+        .reduce((a, b) => (phases[a] ?? 0) >= (phases[b] ?? 0) ? a : b);
       return { cause: worst === 'input' ? 'main-thread-busy' : worst === 'processing' ? 'handler-heavy' : 'render-heavy',
-        suspect: raw.target ?? raw.loafInvoker, phase: raw.phases }; }
-    case 'CLS': return { cause: 'layout-shift', suspect: raw.sources[0]?.el, phase: raw.rects };
-    case 'TTFB': return { cause: 'server', suspect: raw.serverTimingTop, phase: raw.nav };
+        suspect: raw.target ?? raw.loafInvoker ?? null, phase: phases }; }
+    case 'CLS': return { cause: 'layout-shift', suspect: raw.sources?.[0]?.el ?? null, phase: raw.rects ?? null };
+    case 'TTFB': return { cause: 'server', suspect: raw.serverTimingTop ?? null, phase: raw.nav ?? null };
   }
 }
 // 统一 schema：{ metric, value, attribution: { cause(枚举), suspect(元素/脚本/接口), phase(分段) } }

@@ -11,12 +11,14 @@ type: 笔试题
 ```javascript
 class ChannelHealth {
   #fails = 0; #lastProbe = 0;
+  constructor({ probeUrl } = {}) { this.probeUrl = probeUrl; }   // 探针应为独立 204 端点，避免命中真实上报路由
+  #decay() { this.#fails = Math.max(0, this.#fails - 1); }       // 成功衰减而非只归零，避免偶发失败累积误判链路断
   async send(url, body) {
     const size = new Blob([body]).size;
-    if (navigator.sendBeacon?.(url, body)) { this.#fails = 0; return 'beacon'; }
+    if (navigator.sendBeacon?.(url, body)) { this.#decay(); return 'beacon'; }
     try {
       const r = await fetch(url, { method: 'POST', body, keepalive: true });
-      this.#fails = 0;
+      this.#decay();
       return 'keepalive';
     } catch (e) {
       this.#fails++;
@@ -26,8 +28,9 @@ class ChannelHealth {
       return null;                                                    // 上层静默丢（不无限重试）
     }
   }
-  async #probe(url) {                                                 // 链路探针：1KB 小包验证通不通
-    const ok = navigator.sendBeacon?.(url + '?probe', new Blob(['ping'], { type: 'text/plain' }));
+  async #probe(url) {                                                 // 链路探针：独立端点小包验证通不通
+    const target = this.probeUrl ?? new URL('/health/beacon-probe', location.href).href;
+    const ok = navigator.sendBeacon?.(target, new Blob(['ping'], { type: 'text/plain' }));
     if (ok) { this.#fails = 0; report({ type: 'channel-recovered' }); }
     else report({ type: 'channel-down' });                            // 探针也失败：链路断，SDK 降频
   }

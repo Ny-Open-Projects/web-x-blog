@@ -9,10 +9,18 @@ type: 笔试题
 **答**：任务树取消：每个任务 child signal = AbortSignal.any([parent, own])——父取消级联传播子任务；已完成的任务结果保留（取消只影响未完成任务——部分结果可用）；取消原因沿树传递（诊断友好）。
 
 ```javascript
+function combineSignals(signals) {                        // 降级组合：任一信号取消都传播，不丢 own 独立取消
+  if (AbortSignal.any) return AbortSignal.any(signals);
+  const ctrl = new AbortController();
+  for (const s of signals) {
+    if (s.aborted) { ctrl.abort(s.reason); break; }
+    s.addEventListener('abort', () => ctrl.abort(s.reason), { once: true });
+  }
+  return ctrl.signal;
+}
 async function runTaskTree(node, parentSignal) {
   const own = new AbortController();
-  const signal = AbortSignal.any?.([own.signal, ...(parentSignal ? [parentSignal] : [])])
-    ?? parentSignal ?? own.signal;
+  const signal = combineSignals([own.signal, ...(parentSignal ? [parentSignal] : [])]);
   if (signal.aborted) throw new DOMException(signal.reason ?? 'aborted', 'AbortError');
   const value = await node.run({ signal });               // 任务自己监听 signal（可中断内部循环）
   const children = {};

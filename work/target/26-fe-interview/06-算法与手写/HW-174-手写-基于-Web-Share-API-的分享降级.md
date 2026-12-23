@@ -10,9 +10,12 @@ type: 笔试题
 
 ```javascript
 async function shareContent({ title, text, url, files } = {}) {
-  // 层 1：系统分享（支持文件时先 canShare 探测）
-  if (navigator.canShare?.({ files }) && navigator.share) {
-    try { await navigator.share({ title, text, url, ...(files && { files }) }); return 'native'; }
+  // 层 1：系统分享 —— 基础数据与 files 分开探测，避免 files 不支持时连纯文本分享也放弃
+  const base = { title, text, url };
+  const canBase = navigator.share && (!navigator.canShare || navigator.canShare(base));
+  const canFiles = !!files?.length && navigator.canShare?.({ files });
+  if (canBase) {
+    try { await navigator.share(canFiles ? { ...base, files } : base); return 'native'; }
     catch (e) { if (e.name === 'AbortError') return 'cancelled'; }   // 用户关闭面板：静默
   }
   // 层 2：复制到剪贴板（HTTPS/localhost 约束）

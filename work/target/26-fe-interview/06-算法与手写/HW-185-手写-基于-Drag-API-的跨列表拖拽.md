@@ -24,12 +24,13 @@ function enableKanban(listEl, onMove) {
     listEl.classList.add('drop-target');                  // 高亮：整列可放
   });
   listEl.addEventListener('dragleave', (e) => {
-    if (!listEl.contains(e.relatedTarget)) listEl.classList.remove('drop-target');   // 子元素间移动不闪
+    // relatedTarget=null 表示离开窗口；显式判空，不依赖 contains(null) 的隐式行为
+    if (!e.relatedTarget || !listEl.contains(e.relatedTarget)) listEl.classList.remove('drop-target');
   });
   listEl.addEventListener('drop', (e) => {
     e.preventDefault();
     listEl.classList.remove('drop-target');
-    const taskId = e.dataTransfer.getData('text/task');
+    const taskId = e.dataTransfer.getData('text/task');   // 自定义 MIME 仅在 drop 阶段可读，位置正确
     if (!taskId) return;
     // 落点计算：目标元素半线判定（HW-106）；空列表：直接插头部
     const afterEl = [...listEl.querySelectorAll('[data-task]')].find((el) => {

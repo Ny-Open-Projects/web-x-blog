@@ -16,7 +16,11 @@ class Router {
       const p = new URLPattern({ pathname: pattern });    // '/goods/:id' '/static/*'
       this.#routes.push({ p, handler });
     } else {
-      const re = new RegExp('^' + pattern.replace(/:([^/]+)/g, '(?<$1>[^/]+)').replace(/\*/g, '.*') + '$');
+      const re = new RegExp('^' + pattern
+        .replace(/\*\*/g, '\u0000')                             // 先保护跨段通配 '**'
+        .replace(/:([^/]+)/g, '(?<$1>[^/]+)')
+        .replace(/\*/g, '[^/]*')                               // 单 '*' 不跨段（/a/*/b 只匹配一段）
+        .replace(/\u0000/g, '.*') + '$');
       this.#routes.push({ re, handler });
     }
     return this;
@@ -28,7 +32,7 @@ class Router {
         if (m) return { handler: r.handler, params: m.pathname.groups };
       } else {
         const m = path.match(r.re);
-        if (m) return { handler: r.handler, params: m.groups ?? [] };
+        if (m) return { handler: r.handler, params: m.groups ?? {} };   // 无具名组时应返空对象而非数组
       }
     }
     return null;

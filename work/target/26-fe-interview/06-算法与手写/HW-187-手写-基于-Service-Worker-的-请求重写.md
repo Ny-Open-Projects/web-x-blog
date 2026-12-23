@@ -12,12 +12,16 @@ type: 笔试题
 // sw.js
 let rules = [];                                            // 内存缓存（IDB 恢复）
 self.addEventListener('install', (e) => e.waitUntil(loadRules()));
+function normalizeRules(raw = []) {                       // 兼容 RegExp 与可 JSON 序列化的 {matchPattern, matchFlags}
+  return raw.map((r) => ({ ...r, match: r.match instanceof RegExp ? r.match
+    : new RegExp(r.matchPattern ?? '', r.matchFlags ?? '') }));
+}
 async function loadRules() {
-  rules = (await idbGet('sw-rules', 'rules')) ?? [];
+  rules = normalizeRules((await idbGet('sw-rules', 'rules')) ?? []);   // IDB structuredClone 可存 RegExp
 }
 self.addEventListener('message', async (e) => {
   if (e.data.type === 'update-rules') {                    // 热更新：页面推送新规则
-    rules = e.data.rules;
+    rules = normalizeRules(e.data.rules);
     await idbPut('sw-rules', rules, 'rules');              // 持久化（SW 重启后恢复）
   }
 });
@@ -25,7 +29,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   for (const rule of rules) {
     if (rule.match.test(url.href)) {
-      const rewritten = url.href.replace(rule.match, rule.replace);
+      const rewritten = url.href.replace(rule.match, rule.replace);   // String.replace 不受 RegExp.lastIndex 影响
       if (rewritten !== url.href) {
         event.respondWith(fetch(rewritten, event.request));   // 重写后请求（凭据/模式保持）
         return;

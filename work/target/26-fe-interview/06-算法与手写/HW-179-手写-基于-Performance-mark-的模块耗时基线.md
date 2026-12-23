@@ -11,21 +11,23 @@ type: 笔试题
 ```javascript
 const MILESTONES = ['html-parsed', 'core-executed', 'first-mounted', 'interactive'];
 const marks = new Set();
+let navEpoch = 0;
+function startNav() { marks.clear(); navEpoch++; }        // SPA 软导航：开新纪元，隔离 mark 与幂等集
 function markStage(name) {
-  if (marks.has(name)) return;                            // 幂等
-  marks.add(name);
-  try { performance.mark(`stage:${name}`); } catch {}
+  const key = `${navEpoch}:${name}`;
+  if (marks.has(key)) return;                             // 幂等
+  marks.add(key);
+  try { performance.mark(`stage:${name}@${navEpoch}`); } catch {}
 }
 function measureStages() {
+  const get = (n) => performance.getEntriesByName(`stage:${n}@${navEpoch}`)[0];
   const out = {};
   for (let i = 1; i < MILESTONES.length; i++) {
-    const a = performance.getEntriesByName(`stage:${MILESTONES[i - 1]}`)[0];
-    const b = performance.getEntriesByName(`stage:${MILESTONES[i]}`)[0];
-    if (a && b) out[`${MILESTONES[i - 1]}→${MILESTONES[i]}`] = Math.round(b.startTime - a.startTime);
+    const a = get(MILESTONES[i - 1]), b = get(MILESTONES[i]);
+    if (a && b) out[`${MILESTONES[i - 1]}→${MILESTONES[i]}`] = Math.max(0, Math.round(b.startTime - a.startTime)); // 乱序钳制非负
   }
-  const t0 = performance.getEntriesByName('stage:html-parsed')[0];
-  const tEnd = performance.getEntriesByName('stage:interactive')[0];
-  if (t0 && tEnd) out.total = Math.round(tEnd.startTime - t0.startTime);
+  const t0 = get('html-parsed'), tEnd = get('interactive');
+  if (t0 && tEnd) out.total = Math.max(0, Math.round(tEnd.startTime - t0.startTime));
   return out;
 }
 // CI 基线对比（budgets.json 式）：

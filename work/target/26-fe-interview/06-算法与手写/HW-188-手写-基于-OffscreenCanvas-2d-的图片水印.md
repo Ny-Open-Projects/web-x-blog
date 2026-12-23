@@ -15,13 +15,13 @@ self.onmessage = ({ data: { bitmap, wm, id } }) => {      // bitmap transfer 传
   const ctx = canvas.getContext('2d');
   ctx.drawImage(bitmap, 0, 0);
   ctx.globalAlpha = 0.3;
+  ctx.translate(bitmap.width / 2, bitmap.height / 2);      // 移到画布中心再旋转，保证对称覆盖
   ctx.rotate(-20 * Math.PI / 180);
   ctx.font = 'bold 32px sans-serif';
   ctx.fillStyle = '#fff';
-  const diag = Math.sqrt(bitmap.width ** 2 + bitmap.height ** 2);
-  for (let x = -diag / 2; x < diag; x += 260)             // 旋转平铺：覆盖对角线全幅
-    for (let y = -diag / 2; y < diag; y += 160) ctx.fillText(wm, x, y);
-  ctx.rotate(20 * Math.PI / 180);                          // 恢复旋转（不影响后续）
+  const span = Math.hypot(bitmap.width, bitmap.height);    // 中心到四角的最大距离：宽高比悬殊也不露角
+  for (let x = -span; x <= span; x += 260)
+    for (let y = -span; y <= span; y += 160) ctx.fillText(wm, x, y);
   canvas.convertToBlob({ type: 'image/jpeg', quality: 0.85 })
     .then((blob) => { self.postMessage({ id, blob }); bitmap.close(); });   // 位图立即回收
 };

@@ -19,12 +19,13 @@ const taskLevels = {
   async long(tag, enqueue) {                               // >10s：SW sync（页面可关）
     await enqueue();                                       // 任务入 IDB（PER-330 outbox）
     const reg = await navigator.serviceWorker?.ready;
-    await reg.sync?.register(tag);                         // 浏览器保证有网时唤醒 SW 重放
-    return 'background-sync';
+    try { await reg?.sync?.register(tag); return 'background-sync'; }
+    catch { return 'online-replay'; }                      // 无权限/不支持：降级为下次 online 事件重放
   },
-  requiresStay(fn) {                                       // 不可续：离开前确认
-    addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = ''; });
-    return fn();
+  requiresStay(fn) {                                       // 不可续：桌面离开前确认（移动端不可靠，需业务同步兜底）
+    const guard = (e) => { e.preventDefault(); e.returnValue = ''; };
+    addEventListener('beforeunload', guard);
+    return Promise.resolve().then(fn).finally(() => removeEventListener('beforeunload', guard));
   },
 };
 // 分级决策表：
