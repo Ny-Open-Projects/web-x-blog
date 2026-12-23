@@ -26,10 +26,11 @@ function inspectInjection(text) {
   let purified = text;
   let score = 0;
   for (const p of PATTERNS) {
-    const m = text.match(p.re);
-    if (m) {
+    const re = new RegExp(p.re.source, p.re.flags.includes('g') ? p.re.flags : p.re.flags + 'g');
+    let hit = false;
+    for (const m of text.matchAll(re)) {
       hits.push({ type: p.type, snippet: m[0] });
-      score += p.score;
+      if (!hit) { score += p.score; hit = true; }   // 同类多次命中只计一次分
       purified = purified.replaceAll(m[0], `[REDACTED:${p.type}]`);
     }
   }

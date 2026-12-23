@@ -50,7 +50,8 @@ const defaultRules = [
 function reviewDiff(diffText, rules = defaultRules) {
   const findings = [];
   for (const f of parseDiff(diffText)) {
-    if (f.added > 300 || (f.added > 50 && f.deleted > f.added * 2)) {
+    const total = f.added + f.deleted;
+    if (f.added > 300 || (total > 0 && f.deleted / total > 0.5)) {   // 新增 >300 或删除占比 >50%
       findings.push({ file: f.file, line: 0, level: 'blocker', msg: `变更量异常：+${f.added}/-${f.deleted}，建议拆分 PR` });
     }
     for (const h of f.hunks) {
