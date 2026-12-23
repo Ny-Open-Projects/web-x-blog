@@ -22,7 +22,10 @@ async function abuseGuard(user, req) {
     content: await detectProbe(req), // 注入试探特征
   });
   if (score > 0.9) return hardLimit(user);      // 配额锁
-  if (score > 0.7) return throttle(user) || captcha();
+  if (score > 0.7) {
+    throttle(user);                               // 先降速
+    return captcha(user);                         // 再上验证码
+  }
   return normal(user);                           // 全量审计留痕
 }
 // 误伤率监控 + 申诉通道；规则滚动更新。

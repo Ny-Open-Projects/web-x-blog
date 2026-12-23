@@ -21,6 +21,6 @@ const flags = await featureFlags.get(user, {
   prompt: { version: 'v23', pct: 1 },   // prompt 指针
   guard: { costCap: 0.5 },              // 护栏参数
 });
-// 护栏指标异常 → flags.contract('aiAnswer')
+// 护栏指标异常 → flags.rollback('aiAnswer')
 // 一键降级：非 AI 流程总开关兜底。
 ```

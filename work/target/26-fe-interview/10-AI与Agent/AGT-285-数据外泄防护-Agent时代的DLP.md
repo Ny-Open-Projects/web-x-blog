@@ -16,10 +16,11 @@ type: 面试题
 
 ```javascript
 async function outboundGuard(payload, target) {
-  if (!OUTBOUND_WHITELIST.has(target.domain)) throw '出站未授权';
+  if (!OUTBOUND_WHITELIST.has(target.domain))
+    throw new Error('出站未授权');
   const classified = await dlpScan(payload);   // PII/密钥/源码
   if (classified.level >= INTERNAL) {
-    throw '敏感数据禁止出站';                  // 高敏直接拦
+    throw new Error('敏感数据禁止出站');       // 高敏直接拦
   }
   await audit.log({ target, level: classified.level });
   return send(payload);
