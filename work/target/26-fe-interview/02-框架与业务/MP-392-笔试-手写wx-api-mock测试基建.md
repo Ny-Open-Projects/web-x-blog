@@ -19,7 +19,7 @@ export function createWxMock() {
 
   const wxMock = {
     request(opts) {
-      const key = Object.keys(routes).find((p) => opts.url.includes(p));
+      const key = [...routes.keys()].find((p) => opts.url.includes(p)); // routes 是 Map
       const rule = routes.get(key);
       setTimeout(() => rule
         ? rule.status < 400 ? opts.success({ statusCode: rule.status, data: rule.data }) : opts.fail({ errMsg: 'request:fail ' + rule.status })
@@ -31,7 +31,7 @@ export function createWxMock() {
     getStorageInfoSync: () => ({ keys: [...storage.keys()], currentSize: 100, limitSize: 10240 }),
     showToast: (o) => calls.toast.push(o),
     showModal: (o) => { calls.modal.push(o); o.success?.({ confirm: true }); },
-    createSelectorQuery: () => ({ select: () => ({ boundingClientRect: (cb) => cb(null) }).exec?.() ?? ({ exec: (cb) => cb?.([null]) }) }),
+    createSelectorQuery: () => ({ select: () => ({ boundingClientRect: () => ({ exec: (cb) => cb?.([null]) }) }) }),
     requestWhen: (urlPattern) => {
       let rule;
       routes.set(urlPattern, rule = { status: 200, data: null });

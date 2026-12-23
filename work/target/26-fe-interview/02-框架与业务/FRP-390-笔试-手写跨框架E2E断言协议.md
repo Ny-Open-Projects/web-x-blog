@@ -40,8 +40,8 @@ export function compareRuns(runA, runB) {
     consistent: runA.allPass === runB.allPass &&
       JSON.stringify(runA.results.map((r) => r.pass)) === JSON.stringify(runB.results.map((r) => r.pass)),
     // 归因: kernel 都 pass 但 ui 不同 → 壳层绑定 bug
-    diagnosis: runA.results.every((r) => r.type !== 'kernel' || r.pass) &&
-      runA.results.some((r) => r.type === 'ui' && !r.pass) ? 'shell-binding-bug' : 'kernel-or-spec',
+    diagnosis: [runA, runB].every((r) => r.results.every((x) => x.type !== 'kernel' || x.pass)) &&
+      [runA, runB].some((r) => r.results.some((x) => x.type === 'ui' && !x.pass)) ? 'shell-binding-bug' : 'kernel-or-spec',
   };
 }
 ```

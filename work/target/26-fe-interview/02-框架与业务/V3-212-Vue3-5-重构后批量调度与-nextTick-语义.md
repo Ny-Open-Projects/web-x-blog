@@ -17,6 +17,7 @@ type: 面试题
 ```javascript
 // 链表式调度队列（3.5 思想）
 let queueHead, queueTail;
+const QUEUED = 1;
 function queueJob(effect) {
   if (effect.flags & QUEUED) return;   // 已在队列，去重
   effect.flags |= QUEUED;

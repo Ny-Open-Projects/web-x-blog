@@ -22,15 +22,16 @@ export const AsyncBoundary = defineComponent({
   setup(props, { slots, emit, expose }) {
     const key = ref(0);
     const errors = ref(0);
+    let retryTimer;
     const retriable = (e) => !/^(4\d\d)/.test(String(e.status ?? ''));
-    function retry() { errors.value = 0; key.value++; emit('loading'); }
+    function retry() { clearTimeout(retryTimer); errors.value = 0; key.value++; emit('loading'); }
     expose({ retry });
     onErrorCaptured((err) => {
       emit('error', err);
       if (retriable(err) && errors.value < props.maxRetry) {
         const delay = 2 ** errors.value * 500; // 指数退避：500ms/1s（按自增前的次数计算）
         errors.value++;
-        setTimeout(retry, delay);
+        retryTimer = setTimeout(retry, delay);
         return false;                                // 阻断冒泡，本边界消化
       }
       return true; // 超限继续上抛到全局兜底

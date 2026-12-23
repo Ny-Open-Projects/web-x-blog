@@ -14,11 +14,12 @@ type: 笔试题
 function defineAsyncComponent(loader, {
   loadingComponent, errorComponent, delay = 200, timeout = 0, retry = 1,
 } = {}) {
-  let resolvedComp = null, attempts = 0;
+  let resolvedComp = null;
 
   return {
     name: 'AsyncComponentWrapper',
     setup(_, { slots }) {
+      let attempts = 0;                        // 每个组件实例独立计数
       const state = ref(resolvedComp ? 'resolved' : 'loading');
       const comp = ref(resolvedComp);
       const showLoading = ref(false);
@@ -40,6 +41,7 @@ function defineAsyncComponent(loader, {
         } finally { clearTimeout(delayTimer); showLoading.value = false; }
       };
       const fail = async (e) => {
+        if (state.value === 'error' || state.value === 'resolved') return; // 超时与 catch 防重复触发
         if (attempts++ < retry) return load();          // 重试
         state.value = 'error'; state.error = e;
       };

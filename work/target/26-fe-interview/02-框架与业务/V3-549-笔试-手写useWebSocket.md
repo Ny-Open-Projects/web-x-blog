@@ -11,6 +11,7 @@ type: 笔试题
 **答**：实现 `useWebSocket(url, { autoReconnect, heartbeat, onMessage })`：① 状态：CONNECTING/OPEN/CLOSING/CLOSED 响应式；② 断线自动重连（指数退避 + 上限次数，组件卸载停止）；③ 心跳（interval ping，超时未收到 pong 判死重连）；④ 消息回调 + send（OPEN 前发送入队，连上后 flush）；⑤ 组件卸载主动 close（不触发重连）。写出实现。
 
 ```javascript
+import { ref, onScopeDispose } from 'vue';
 export function useWebSocket(url, {
   autoReconnect = true, maxRetries = 5,
   heartbeat = 30_000, onMessage,
@@ -20,6 +21,7 @@ export function useWebSocket(url, {
   const queue = [];
   let disposed = false;
 
+  function stopHeartbeat() { clearInterval(hbTimer); clearTimeout(pongTimer); hbTimer = pongTimer = null; }
   function connect() {
     if (disposed) return;
     status.value = 'CONNECTING';
@@ -42,7 +44,7 @@ export function useWebSocket(url, {
         setTimeout(connect, delay);                // 指数退避
       }
     };
-    ws.onerror = () => ws.close();
+    ws.onerror = () => { status.value = 'CLOSING'; ws.close(); };
   }
   function startHeartbeat() {
     hbTimer = setInterval(() => {
@@ -58,10 +60,11 @@ export function useWebSocket(url, {
   connect();
   onScopeDispose(() => {
     disposed = true;                                // 卸载: 不再重连
+    status.value = 'CLOSING';
     stopHeartbeat();
     ws?.close();
   });
-  return { status, send, close: () => { autoReconnect = false; ws?.close(); } };
+  return { status, send, close: () => { autoReconnect = false; status.value = 'CLOSING'; stopHeartbeat(); ws?.close(); } };
 }
 ```
 

@@ -22,6 +22,7 @@ export function createCombobox({ items: getItems, filter = (q, i) => i.label.inc
     close() { open = false; activeIndex = -1; notify(); },
     navigate(dir) { if (!open) return actions.open();
       const n = items().length;
+      if (!n) return;                                    // 空列表不取模(防 NaN)
       activeIndex = ((activeIndex + dir) % n + n) % n;   // 循环钳制
       notify(); },
     select() { const item = items()[activeIndex];

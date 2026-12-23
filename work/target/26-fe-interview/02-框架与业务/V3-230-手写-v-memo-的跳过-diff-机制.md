@@ -17,15 +17,17 @@ type: 笔试题
 ```javascript
 // v-memo="[item.id, item.checked]" 编译产物核心逻辑
 export function withMemo(memo, render, parent, anchor) {
+  parent.cache ??= []; parent.renderCacheIndex ??= 0;
   const slotIndex = parent.renderCacheIndex;         // 本组件的缓存数组槽下标
   const slot = parent.cache[slotIndex];
-  // 逐项比较依赖
-  const hit = slot && memo.every((dep, i) => isSameVNodeTypeValue(dep, slot[i]));
+  // 逐项比较依赖（长度也要一致，防 memo 项数变化误命中）
+  const hit = slot && slot.length === memo.length + 1
+    && memo.every((dep, i) => isSameVNodeTypeValue(dep, slot[i]));
   parent.renderCacheIndex++;
   if (hit) return slot[memo.length]; // 返回缓存的 vnode，跳过 render
   const vnode = render();            // 未命中：重渲染
   const newSlot = [...memo];         // 记录本轮依赖快照
-  newSlot[vnode ? vnode.cacheIndex ?? memo.length : memo.length] = vnode;
+  newSlot[memo.length] = vnode;
   parent.cache[slotIndex] = newSlot; // 写回本槽位
   return vnode;                      // 交给外层 patch 挂载，不在 withMemo 里 mount（否则重复挂载）
 }

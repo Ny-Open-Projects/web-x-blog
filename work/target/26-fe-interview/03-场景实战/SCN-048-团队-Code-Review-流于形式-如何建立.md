@@ -15,20 +15,20 @@ type: 面试题
 ```typescript
 // CR 高频问题样本：一个 composable 藏着三类典型缺陷与对应修法
 export function useSearch() {
-  let timer: number;                                  // 缺陷1：定时器未随组件卸载清理
+  let timer: number, ctrl: AbortController | null = null; // 缺陷1：定时器未随组件卸载清理
   const kw = ref('');
   watch(kw, () => {
-    clearTimeout(timer);                              // 修复4：先清掉上一次未触发的定时器，防抖才生效（否则连续输入会累积多个请求，加剧缺陷2的竞态）
+    clearTimeout(timer);                              // 修复4：先清掉上一次未触发的定时器，防抖才生效
     timer = window.setTimeout(() => doSearch(kw.value), 300);
-    // 缺陷2：竞态 —— 未取消上一次请求，慢响应可能覆盖新结果
   });
-  onUnmounted(() => clearTimeout(timer));             // 修复1：卸载时清理定时器
+  onUnmounted(() => { clearTimeout(timer); ctrl?.abort(); }); // 修复1：卸载时清理定时器与在途请求
 
   async function doSearch(q: string) {
-    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+    ctrl?.abort();                                    // 修复2：取消上一次请求，防慢响应覆盖新结果
+    ctrl = new AbortController();
+    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
     if (!res.ok) throw new Error(`搜索失败 ${res.status}`); // 修复3：显式错误处理，禁止静默失败
     return res.json();
-    // 缺陷3（原始写法）：fetch 失败直接抛未捕获 Promise，界面无任何反馈
   }
   return { kw };
 }

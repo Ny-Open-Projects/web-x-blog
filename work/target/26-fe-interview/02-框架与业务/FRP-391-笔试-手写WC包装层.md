@@ -18,18 +18,18 @@ export function defineWC(name, kernelFactory, { props = {}, events = [], styles 
     static get observedAttributes() { return propNames; }
     #kernel = null; #cleanups = [];
     connectedCallback() {
-      this.attachShadow({ mode: 'open' });
+      if (!this.shadowRoot) this.attachShadow({ mode: 'open' }); // 重连时避免重复 attach
       this.shadowRoot.adoptedStyleSheets = [sheet];  // 幂等共享(CSSStyleSheet 单例)
       this.shadowRoot.innerHTML = `<div part="root"><slot></slot></div>`;
       // 内核启动: props 从 attribute/property 读取
       this.#kernel = kernelFactory(this.#readProps());
       this.#cleanups.push(
         this.#kernel.sub(() => this.#render()),
-        ...events.map((ev) => this.#kernel.on(ev, (detail) =>
+        ...events.map((ev) => this.#kernel.on?.(ev, (detail) =>
           this.dispatchEvent(new CustomEvent(`${name}-${ev}`, { detail, composed: true, bubbles: true })))));
       this.#render();
     }
-    disconnectedCallback() { this.#cleanups.forEach((c) => c()); this.#kernel?.stop?.(); this.#cleanups = []; }
+    disconnectedCallback() { this.#cleanups.forEach((c) => c()); this.#kernel?.stop?.(); this.#cleanups = []; this.#kernel = null; }
     attributeChangedCallback(k, _, nv) { this.#kernel?.setProp?.(k, props[k](nv)); }
     #readProps() { return Object.fromEntries(propNames.map((k) => [k, props[k](this.getAttribute(k))])); }
     #render() { /* 内核快照 → shadow DOM 更新(或暴露给框架层) */ }

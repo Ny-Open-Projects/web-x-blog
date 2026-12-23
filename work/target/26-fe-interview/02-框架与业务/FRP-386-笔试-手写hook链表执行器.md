@@ -12,14 +12,16 @@ type: 笔试题
 
 ```javascript
 let currentFiber = null, hookIndex = 0;
+function scheduleFiber(fiber) { queueMicrotask(() => runComponent(fiber.render, fiber)); }
 
 function useState(initial) {
   const fiber = currentFiber;
   const hooks = fiber.hooks ?? (fiber.hooks = []);
   if (hookIndex >= hooks.length) {
-    hooks.push({ state: typeof initial === 'function' ? initial() : initial, queue: [] });
+    hooks.push({ type: 'state', state: typeof initial === 'function' ? initial() : initial, queue: [] });
   } else {
     const hook = hooks[hookIndex];
+    if (hook.type !== 'state') throw new Error('Rendered more hooks than during the previous render');
     hook.queue.forEach((a) => { hook.state = typeof a === 'function' ? a(hook.state) : a; });
     hook.queue = [];
   }
@@ -31,9 +33,27 @@ function useState(initial) {
   return [hooks[i].state, dispatch];
 }
 
+function useEffect(fn, deps) {
+  const fiber = currentFiber;
+  const hooks = fiber.hooks ?? (fiber.hooks = []);
+  if (hookIndex >= hooks.length) {
+    hooks.push({ type: 'effect', deps, clean: null, dirty: true });
+  } else {
+    const hook = hooks[hookIndex];
+    if (hook.type !== 'effect') throw new Error('Rendered more hooks than during the previous render');
+    hook.dirty = !deps || !hook.deps || deps.length !== hook.deps.length
+      || deps.some((d, i) => !Object.is(d, hook.deps[i]));
+    hook.deps = deps;
+    hook.fn = fn;
+  }
+  const hook = hooks[hookIndex++];
+  if (hook.dirty) fiber.effects ??= [], fiber.effects.push(hook); // 提交后执行
+}
+
 function runComponent(fn, fiber, { strict = false } = {}) {
-  const prevHookCount = fiber.hooks?.length ?? 0;
-  hookIndex = 0;
+  const prevCount = fiber.hooks?.length ?? 0;
+  const prevTypes = fiber.hooks?.map((h) => h.type) ?? [];
+  fiber.effects = [];
   const runs = strict ? [0, 1] : [0];                // StrictMode 双跑
   let output;
   for (const run of runs) {
@@ -41,11 +61,15 @@ function runComponent(fn, fiber, { strict = false } = {}) {
     try { output = fn(fiber.props); }
     finally { currentFiber = null; }
   }
-  // 顺序约束: 本次 hook 数与上次不同(减少) → 报错
-  if (fiber.hooks && hookIndex < prevHookCount && prevHookCount > 0)
-    throw new Error(`Rendered fewer hooks than expected. ${hookIndex} < ${prevHookCount}`);
+  // 顺序约束: 数量减少或类型错位 → 报错（对应变体 1）
+  if (hookIndex < prevCount)
+    throw new Error(`Rendered fewer hooks than expected. ${hookIndex} < ${prevCount}`);
+  if (fiber.hooks?.some((h, i) => i < prevTypes.length && h.type !== prevTypes[i]))
+    throw new Error('Rendered different hook types than during the previous render');
   // 提交后执行 effects
-  fiber.effects?.forEach((e) => e());
+  const effects = fiber.effects;
+  fiber.effects = [];
+  effects.forEach((e) => { e.clean?.(); e.clean = e.fn?.(); e.dirty = false; });
   return output;
 }
 // 时序: useState 顺序挂链 → 条件调用 hooks → 链错位 → 抛错(React 行为复现)

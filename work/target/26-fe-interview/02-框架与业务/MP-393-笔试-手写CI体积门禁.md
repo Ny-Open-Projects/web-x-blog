@@ -26,7 +26,7 @@ function walk(dir, base = '') {
 
 function sizeGate({ dist, baseline, budgets }) {
   const appJson = JSON.parse(fs.readFileSync(path.join(dist, 'app.json')));
-  const subRoots = (appJson.subpackages ?? []).map((s) => s.root);
+  const subRoots = (appJson.subpackages ?? appJson.subPackages ?? []).map((s) => s.root);
   const files = walk(dist);
   const byPackage = { main: [] };
   for (const f of files) {
@@ -35,6 +35,8 @@ function sizeGate({ dist, baseline, budgets }) {
   }
   const report = [];
   let failed = false;
+  const totalAll = files.reduce((s, f) => s + f.size, 0);
+  if (budgets.total && totalAll > budgets.total) failed = true;
   for (const [pkg, fs2] of Object.entries(byPackage)) {
     const total = fs2.reduce((s, f) => s + f.size, 0);
     const budget = budgets[pkg === 'main' ? 'main' : pkg] ?? budgets.default;
@@ -47,6 +49,7 @@ function sizeGate({ dist, baseline, budgets }) {
     const bigImgs = fs2.filter((f) => /\.(png|jpe?g)$/.test(f.file) && f.size > 100 * 1024);
     report.push(`### ${pkg}\n- 体积: ${(total / 1024).toFixed(0)}KB / 预算 ${(budget / 1024)}KB ${over ? '**超限**' : '✓'}\n- 增量: ${((total - prevTotal) / 1024).toFixed(0)}KB\n- TOP: ${top.join(', ')}\n- 大图警告: ${bigImgs.length}`);
   }
+  report.push(`### 总包\n- 体积: ${(totalAll / 1024).toFixed(0)}KB / 预算 ${budgets.total ? (budgets.total / 1024) + 'KB' : '未设'} ${budgets.total && totalAll > budgets.total ? '**超限**' : '✓'}`);
   console.log(report.join('\n'));
   process.exit(failed ? 1 : 0);
 }

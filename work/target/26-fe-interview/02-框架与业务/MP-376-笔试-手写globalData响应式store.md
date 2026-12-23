@@ -22,20 +22,30 @@ export function createStore(globalData) {
     },
   });
 }
-App({ onLaunch() { this.store = createStore(this.globalData); } });
+App({
+  onLaunch() {
+    const eventMap = new Map();
+    this.event = {
+      on: (k, fn) => (eventMap.set(k, [...(eventMap.get(k) ?? []), fn])),
+      off: (k, fn) => eventMap.set(k, (eventMap.get(k) ?? []).filter((f) => f !== fn)),
+      emit: (k, ...args) => (eventMap.get(k) ?? []).forEach((fn) => fn(...args)),
+    };
+    this.store = createStore(this.globalData);
+  },
+});
 
 // 页面绑定
 export function useStore(page, key, mapper = (v) => v) {
   const sync = () => { const v = getApp().store[key]; page.setData({ [key]: mapper(v) }); };
-  const unsub = getApp().storeSubscribe?.(key, sync);
-  // 简化: 用 wx 事件桥
   const handler = () => sync();
   getApp().event.on(`store:${key}`, handler);
   sync();                                            // 订阅即同步
+  const origShow = page.onShow;
+  page.onShow = function (...args) { sync(); origShow?.apply(this, args); }; // onShow 兜底(热启动/回栈顶)
   const origUnload = page.onUnload;
-  page.onUnload = function () {
+  page.onUnload = function (...args) {
     getApp().event.off(`store:${key}`, handler);
-    origUnload?.call(this);
+    origUnload?.apply(this, args);
   };
 }
 // 对比: 纯 onShow 拉取 — 简单可靠但「同栈页面打开时不刷新」(目标页不是栈顶);

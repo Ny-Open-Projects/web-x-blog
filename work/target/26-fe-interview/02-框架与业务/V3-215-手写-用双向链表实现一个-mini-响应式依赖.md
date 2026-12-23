@@ -18,6 +18,8 @@ type: 笔试题
 let activeEffect = null;
 function createDep() { return { subs: null, subsTail: null }; }
 function link(dep, sub) {
+  // 同一 dep 只建一次链（去重，覆盖非连续重复读取）
+  for (let n = sub.deps; n; n = n.nextDep) if (n.dep === dep) return;
   const node = { dep, sub, prevSub: dep.subsTail, nextSub: null };
   if (dep.subsTail) dep.subsTail.nextSub = node; else dep.subs = node;
   dep.subsTail = node;
@@ -39,7 +41,6 @@ function track(target, key) {
   if (!activeEffect) return;
   let m = targetMap.get(target); if (!m) targetMap.set(target, (m = new Map()));
   let dep = m.get(key); if (!dep) m.set(key, (dep = createDep()));
-  if (activeEffect.depsTail && activeEffect.depsTail.dep === dep) return; // 去重
   link(dep, activeEffect);
 }
 function trigger(target, key) {

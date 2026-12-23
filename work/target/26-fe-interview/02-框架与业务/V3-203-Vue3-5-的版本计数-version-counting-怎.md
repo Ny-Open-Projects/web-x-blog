@@ -23,11 +23,16 @@ function trigger(dep) {
   scheduleSubs(dep.subs);
 }
 function computedGetter(dep) {
-  if (dep.version === globalVersion) return dep.value; // 快路径：0 开销
+  // 快路径：已求值且全局版本未变（0 开销）
+  if (dep.version === globalVersion && dep.version !== undefined) return dep.value;
+  if (dep.version === undefined) {                       // 首次求值
+    dep.value = compute(dep); dep.version = dep.lastCheckedVersion = globalVersion;
+    return dep.value;
+  }
   for (let link = dep.deps; link; link = link.nextDep) {
     // 逐个检查上游依赖的版本是否更新过
     if (link.dep.version > dep.lastCheckedVersion) {
-      dep.value = compute(dep); dep.version = globalVersion;
+      dep.value = compute(dep); dep.version = dep.lastCheckedVersion = globalVersion;
       break;
     }
   }
