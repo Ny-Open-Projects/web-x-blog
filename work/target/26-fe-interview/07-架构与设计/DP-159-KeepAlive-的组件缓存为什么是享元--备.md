@@ -21,6 +21,7 @@ function createKeepAlive({ max = 10 } = {}) {
       if (cache.has(key)) {
         const hit = cache.get(key);
         cache.delete(key); cache.set(key, hit);               // LRU 触碰：移到最新
+        hit.activate?.(hit.state);                            // 命中复用时自动恢复状态（备忘录入口）
         return hit;                                           // 享元命中：复用实例与 DOM
       }
       const fresh = createInstance();                         // 未命中：真实创建
@@ -39,7 +40,7 @@ function createKeepAlive({ max = 10 } = {}) {
     },
     activate(key) {                                           // 切回：恢复状态
       const entry = cache.get(key);
-      entry?.restore?.(entry.state);
+      if (entry) entry.restore?.(entry.state);                // 守卫：未缓存 key 不抛错
     },
   };
 }
@@ -55,4 +56,3 @@ keepAlive.activate('order-list');                             // 切回：输入
 
 ---
 
-## 二十、反模式与陷阱

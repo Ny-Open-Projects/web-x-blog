@@ -15,10 +15,22 @@ type: 面试题
 
 ```javascript
 // 手写 memoize（单层 key + 自定义解析器）
-function memoize(fn, resolver = (...a) => JSON.stringify(a)) {
-  const cache = new Map();
+function memoize(fn, resolver) {
+  const cache = new Map(), objects = new WeakMap();            // 对象参数按引用分桶，避免循环引用与大对象序列化
+  const defaultResolver = (args) => {
+    if (!args.length) return '';
+    const [a0, ...rest] = args, tail = JSON.stringify(rest);
+    if (a0 && typeof a0 === 'object') {
+      let m = objects.get(a0);
+      if (!m) objects.set(a0, (m = new Map()));
+      if (!m.has(tail)) m.set(tail, Symbol('memo-key'));
+      return m.get(tail);
+    }
+    return JSON.stringify(args);
+  };
+  const resolve = resolver ?? defaultResolver;
   const memo = (...args) => {
-    const key = resolver(args);
+    const key = resolve(args);
     if (cache.has(key)) return cache.get(key);
     const result = fn(...args);
     cache.set(key, result);

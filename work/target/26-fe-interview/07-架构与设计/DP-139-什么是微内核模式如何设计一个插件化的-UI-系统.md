@@ -21,13 +21,20 @@ class UICore {
     registerCommand: (name, handler) => this.#commands.set(name, handler),          // 扩展点1 命令
     registerPanel: (slot, comp) => { (this.#panels.get(slot) ?? this.#panels.set(slot, []).get(slot)).push(comp); }, // 扩展点2 面板
     on: (hook, fn) => { (this.#hooks.get(hook) ?? this.#hooks.set(hook, []).get(hook)).push(fn); },  // 扩展点3 钩子观察者
-    emit: (hook, payload) => this.#hooks.get(hook)?.reduce((p, f) => f(p), payload), // 钩子链
+    emit: (hook, payload) => {                                 // 钩子链：支持短路
+      let cur = payload;
+      for (const f of this.#hooks.get(hook) ?? []) {
+        cur = f(cur);
+        if (cur === undefined || cur?.__stop) break;
+      }
+      return cur;
+    },
   };
   runCommand(name, payload) {
     const handler = this.#commands.get(name);
     if (!handler) throw new Error('命令未注册 ' + name);
-    this.api.emit('before-command', { name, payload });      // 内核只做调度，不做业务
-    return handler(payload);
+    const ctx = this.api.emit('before-command', { name, payload });  // AOP 织入结果回流到命令
+    return handler(ctx?.payload ?? payload);
   }
   renderSlot(slot) { return this.#panels.get(slot) ?? []; }  // 渲染时查表
 }
