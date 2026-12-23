@@ -14,17 +14,24 @@ type: 面试题
 - 超额策略可配：硬停（合同约定）/软限（降速+通知）/超量计费；策略执行在网关（拒绝)与运行时（任务暂停）两层。
 
 ```javascript
+const QUOTA_LUA = [
+  "local m = tonumber(redis.call('HGET', KEYS[1], 'month') or '0')",
+  "local b = tonumber(redis.call('HGET', KEYS[1], 'burst') or '0')",
+  "local ml = tonumber(redis.call('HGET', KEYS[1], 'monthLimit') or '0')",
+  "local bl = tonumber(redis.call('HGET', KEYS[1], 'burstLimit') or '0')",
+  "local t = tonumber(ARGV[1])",
+  "if m + t > ml then return 1 end",
+  "if b + t > bl then return 2 end",
+  "redis.call('HINCRBY', KEYS[1], 'month', t)",
+  "redis.call('HINCRBY', KEYS[1], 'burst', t)",
+  "return 0",
+].join('\n');
 async function checkQuota(tenant, est) {
-  const q = await redis.hgetall(`quota:${tenant}`);
-  const month = Number(q.month ?? 0);              // hgetall 返回字符串，先转数值
-  const burst = Number(q.burst ?? 0);
-  if (month + est.tokens > Number(q.monthLimit))
-    return policy.onExceed(tenant);               // 硬停/软限/超量
-  if (burst + est.tokens > Number(q.burstLimit))
-    return throttle(tenant);
-  await redis.hincrby(`quota:${tenant}`, 'month', est.tokens); // 原子扣减
-  await redis.hincrby(`quota:${tenant}`, 'burst', est.tokens); // 突发窗口同步计数
-  return { ok: true };
+  const key = `quota:${tenant}`;
+  const res = await redis.eval(QUOTA_LUA, 1, key, String(est.tokens));
+  if (res === 1) return policy.onExceed(tenant);   // 硬停/软限/超量
+  if (res === 2) return throttle(tenant);
+  return { ok: true };                             // 检查+扣减原子完成
 }
 ```
 
