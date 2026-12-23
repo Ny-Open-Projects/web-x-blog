@@ -28,6 +28,10 @@ class InfiniteList extends HTMLElement {
     }
   }
   #page = 0; #busy = false; #done = false; #io; #sentinel;
+  #sentinelNear() {
+    const r = this.#sentinel.getBoundingClientRect();
+    return r.top < innerHeight + 400;            // 与 rootMargin 400px 对齐
+  }
   disconnectedCallback() { this.#io?.disconnect(); }
   async #load() {
     if (this.#busy || this.#done) return;        // 去重 + 终止态
@@ -46,7 +50,12 @@ class InfiniteList extends HTMLElement {
       this.shadowRoot.getElementById('list').append(frag);
       this.#page++;
       if (!hasMore) { this.#done = true; this.#io.disconnect(); foot.textContent = '没有更多了'; }
-      else foot.textContent = '';
+      else {
+        foot.textContent = '';
+        // IO 只在相交状态「变化」时回调：内容不足以把哨兵推出 rootMargin 时它一直可见，
+        // 不会再次触发 → 主动再拉一页（微任务避免同步递归）
+        if (this.#sentinelNear()) queueMicrotask(() => this.#load());
+      }
     } catch {
       foot.textContent = '';
       const btn = document.createElement('button');
@@ -62,7 +71,7 @@ customElements.define('infinite-list', InfiniteList);
 ```
 
 **评分点**：
-- `#busy` 状态去重 + `#done` 终止态双重守卫；sentinel 加载后自动继续观察（IO 持续监听，不 disconnect）。
+- `#busy` 状态去重 + `#done` 终止态双重守卫；sentinel 加载后若仍可见则主动续拉（IO 只在相交状态变化时回调，只靠持续 observe 会停在第 1 页）。
 - 失败态可点击重试且 finally 里复位 busy（无论成败）。
 - 文档碎片批量插入 + 子项走 property 传对象。
 - disconnected 清理 observer；rootMargin 提前预加载。

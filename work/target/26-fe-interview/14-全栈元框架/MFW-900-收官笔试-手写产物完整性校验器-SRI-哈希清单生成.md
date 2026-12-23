@@ -11,12 +11,12 @@ type: 笔试题
 **答**：
 - 结论：生成阶段为每个产物计算 SRI 哈希形成清单，验证阶段重新计算并比对，任一不匹配即判定产物被篡改，阻断发布或告警。
 - 关键：哈希算法固定（sha384）、清单按路径排序保证确定性；支持增量验证与差异报告。
-- 追问钩子：清单本身被篡改怎么办？——清单需用签名或写入不可变存储（如构建产物的 merkle 根），形成信任链。
+- 追问钩子：清单本身被篡改怎么办？简单说，清单需用签名或写入不可变存储（如构建产物的 merkle 根），形成信任链。
 
 ```javascript
-function sriHash(content) {                           // 简化：真实用 sha384
+function sriHash(content) {                           // 简化：真实用 crypto.createHash('sha384')
   let h = 5381; for (const c of content) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0;
-  return 'sha256-' + h.toString(16);
+  return 'sha384-' + h.toString(16);                  // 前缀必须与声称的算法一致
 }
 function buildManifest(files) {                      // files: { path: content }
   const manifest = {};

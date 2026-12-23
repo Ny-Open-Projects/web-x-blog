@@ -26,15 +26,19 @@ const mutants: Mutant[] = [
 ];
 
 function mutationScore(source: string, test: (src: string) => boolean) {
-  const killed = mutants.filter(m => {
-    const mutated = m.patch(source);
-    if (mutated === source) return false;      // 变异未生效，跳过
-    try { test(mutated); return false; }        // 测试仍通过 → 变异存活（测试无效）
-    catch { return true; }                      // 测试失败 → 变异被杀死
+  const invalid: string[] = [];
+  const valid = mutants.filter(m => {
+    if (m.patch(source) === source) { invalid.push(m.desc); return false; }   // 变异未生效：既不算存活也不进分母
+    return true;
+  });
+  const killed = valid.filter(m => {
+    try { test(m.patch(source)); return false; } // 测试仍通过 → 变异存活（测试无效）
+    catch { return true; }                       // 测试失败 → 变异被杀死
   });
   return {
-    score: +(killed.length / mutants.length).toFixed(2),
-    survivors: mutants.filter(m => !killed.includes(m)).map(m => m.desc),
+    score: valid.length ? +(killed.length / valid.length).toFixed(2) : null,  // 无有效变异体时无法评估
+    survivors: valid.filter(m => !killed.includes(m)).map(m => m.desc),
+    invalid,
   };
 }
 // 分数越高说明测试越能抓 bug；存活的变异体指出测试盲区

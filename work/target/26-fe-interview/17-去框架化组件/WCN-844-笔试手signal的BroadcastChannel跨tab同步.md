@@ -14,7 +14,7 @@ type: 笔试题
 
 ```javascript
 function createSyncedSignal(key, initial, { channelName = 'signals' } = {}) {
-  let value = initial, seq = 0;
+  let value = initial, seq = 0, lastFrom = '';
   const subs = new Set();
   const tabId = crypto.randomUUID?.() || String(Math.random());
   let lastTs = 0;
@@ -23,8 +23,9 @@ function createSyncedSignal(key, initial, { channelName = 'signals' } = {}) {
 
   function apply(v, from, s, ts) {
     if (from === tabId) return;                       // 忽略自己
-    if (s < seq || (s === seq && ts <= lastTs)) return; // 过期消息
-    seq = s; lastTs = ts; value = v;
+    // LWW：按时间戳比较（seq 是各 tab 独立自增，跨 tab 不可比）；ts 相同用 tabId 决胜
+    if (ts < lastTs || (ts === lastTs && from <= lastFrom)) return;
+    lastTs = ts; lastFrom = from; value = v;
     subs.forEach(fn => fn(value));
   }
   const api = {
@@ -33,6 +34,7 @@ function createSyncedSignal(key, initial, { channelName = 'signals' } = {}) {
       try { structuredClone(v); } catch { console.warn('值不可结构化克隆，同步可能失败'); }
       value = v; subs.forEach(fn => fn(value));       // 先更新本地
       const msg = { key, value: v, from: tabId, seq: ++seq, ts: Date.now() };
+      lastTs = msg.ts; lastFrom = tabId;              // 自己的写入也推进 LWW 时钟
       if (bc) bc.postMessage(msg);
       else localStorage.setItem('__sig_' + key, JSON.stringify(msg)); // 降级
     },
@@ -50,6 +52,6 @@ const s = createSyncedSignal('theme', 'light');
 
 **评分点**：
 - BroadcastChannel 广播含 tabId/seq/ts，收到时按 tabId 忽略自己，避免回声循环（核心）。
-- 用 seq + 时间戳实现「最后写入者胜」，正确处理多 tab 并发写（正确性）。
+- 按时间戳（ts 相同用 tabId 决胜）实现「最后写入者胜」——seq 各 tab 独立自增，不能跨 tab 比较大小（正确性）。
 - 提供 destroy 关闭 channel 并清理订阅，无内存泄漏（生命周期意识）。
 - BroadcastChannel 不可用时降级到 localStorage storage 事件，并对不可克隆值做防御提示（兼容性与边界）。

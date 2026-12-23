@@ -23,18 +23,24 @@ const STREAM_TIERS = {
 };
 // 分层 flush 策略
 class TieredFlusher {
-  constructor(tiers) { this.tiers = tiers; this.buffers = new Map(); }
+  constructor(tiers) { this.tiers = tiers; this.buffers = new Map(); this.timers = new Map(); }
   add(content, tier) {
     const cfg = STREAM_TIERS[tier] ?? STREAM_TIERS.content;
     const buf = this.buffers.get(tier) || this.buffers.set(tier, { data: [], bytes: 0 }).get(tier);
     buf.data.push(content); buf.bytes += content.length;
-    // flush 条件：flushOnData 或 达到 chunkKB 或 flushMs 超时
-    const shouldFlush = cfg.flushOnData ||
-      buf.bytes >= cfg.chunkKB * 1024 ||
-      Date.now() - (buf.lastFlush ?? Date.now()) >= cfg.flushMs;
-    if (shouldFlush) return this.flush(tier);
+    // flush 条件：flushOnData 或 达到 chunkKB
+    if (cfg.flushOnData || buf.bytes >= cfg.chunkKB * 1024) return this.flush(tier);
+    // flushMs 合帧定时器：无新数据到达时也要按窗口刷出，否则 content/lazy 档会一直滞留
+    if (cfg.flushMs && !this.timers.has(tier)) {
+      this.timers.set(tier, setTimeout(() => {
+        this.timers.delete(tier);
+        this.flush(tier);
+      }, cfg.flushMs));
+    }
   }
   flush(tier) {
+    const t = this.timers.get(tier);
+    if (t) { clearTimeout(t); this.timers.delete(tier); }
     const buf = this.buffers.get(tier);
     if (!buf?.data.length) return null;
     const data = buf.data.join(''); buf.data = []; buf.bytes = 0;

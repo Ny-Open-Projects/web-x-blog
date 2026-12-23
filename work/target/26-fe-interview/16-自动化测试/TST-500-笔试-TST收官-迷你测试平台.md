@@ -15,6 +15,8 @@ class MiniPlatform {
   submit(suite, ref, priority = 2) {
     const key = `${suite}|${ref}`;
     for (const [, run] of this.#running) if (run.key === key) return { reused: true, runId: run.id };
+    const queued = this.#queue.find(j => j.key === key);
+    if (queued) return { reused: true, runId: queued.runId };   // 排队中也要去重
     const runId = `R-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     this.#queue.push({ suite, ref, priority, runId, key });
     this.#queue.sort((a, b) => a.priority - b.priority);

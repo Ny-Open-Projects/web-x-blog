@@ -47,7 +47,7 @@ const steps = [
 let r = await executeSaga(steps);
 console.log(r.ok === false && r.failedStep === 'send-email');
 console.log(r.compensated.join(','));                    // charge-payment,create-order（逆序）
-console.log(log.join(','));                              // order,payment,undo-order,refund（逆序补偿）
+console.log(log.join(','));                              // order,payment,refund,undo-order（逆序补偿：先退支付再撤单）
 console.log(r.results.length === 2);                     // 前 2 步成功
 
 // 补偿失败

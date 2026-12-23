@@ -27,7 +27,7 @@ function genSignal(ir) {
 }
 function genDirect(ir) {
   if (ir.type === 'Text') return ir.value.type === 'Derive' ? `node.textContent=${ir.value.expr}` : `"${ir.value}"`;
-  return `createElement(${ir.tag})`;
+  if (ir.type === 'Element') return `createElement("${ir.tag}", [${ir.children.map(genDirect).join(',')}])`;
 }
 ```
 

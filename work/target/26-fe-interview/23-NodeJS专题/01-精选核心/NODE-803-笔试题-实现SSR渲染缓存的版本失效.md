@@ -29,8 +29,10 @@ async function afterDataUpdate(url) {
 const pending = new Set(); let timer;
 function invalidateMany(urls) {
   urls.forEach(u => pending.add(u));
-  clearTimeout(timer); timer = setTimeout(() => {      // 100ms 合并
-    pending.forEach(bumpDataVersion); pending.clear();
+  clearTimeout(timer); timer = setTimeout(async () => {   // 100ms 合并
+    const batch = [...pending]; pending.clear();
+    await Promise.all(batch.map(u => bumpDataVersion(u))); // 合并后仍要跨实例广播，否则别的实例靠 60s TTL 才失效
+    batch.forEach(u => pub.publish('ssr:invalidate', u));
   }, 100);
 }
 ```

@@ -33,6 +33,7 @@ const edgeConstraints = { maxDurationMs: 30000, maxMemoryMB: 128,
 // 轻 CRUD → edge-direct
 console.log(edgeActionAdapter({ name: 'createPost', estimatedDurationMs: 500, memoryMB: 10 }, edgeConstraints).strategy === 'edge-direct');
 // 长操作 → delegate-queue
+let r;
 r = edgeActionAdapter({ name: 'generateReport', estimatedDurationMs: 60000, memoryMB: 50 }, edgeConstraints);
 console.log(r.strategy === 'delegate-queue');
 // 大内存 → delegate-queue
