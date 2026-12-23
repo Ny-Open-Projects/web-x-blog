@@ -38,10 +38,10 @@ class LQIPImage {
       const tmp = new Image();
       tmp.src = src;
       await tmp.decode().catch(() => {});                       // 解码完成再切换，防淡入卡顿
+      this.img.style.transition = 'filter .4s, transform .4s';  // 先声明过渡再改值，首次切换才有动画
       this.img.src = src;
       this.img.style.filter = 'blur(0px)';                      // 过渡去 blur
       this.img.style.transform = 'scale(1)';
-      this.img.style.transition = 'filter .4s, transform .4s';
     }, { rootMargin: '100%' });
     io.observe(this.img);
   }

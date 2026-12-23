@@ -32,5 +32,8 @@ function analyzeNodes(modules, { warn = 3000, danger = 5000 } = {}) {
     verdict: totalOf(p.id) > danger ? 'danger' : totalOf(p.id) > warn ? 'warn' : 'ok',
   })).sort((a, b) => b.totalNodes - a.totalNodes);
 }
-function countTags(source) { return (source.match(/<\w+/g) || []).length; }
+function countTags(source) {
+  const opens = source.match(/<[A-Za-z][\w-]*(\s[^>]*)?\/?>/g) || [];   // 只计开标签/自闭合标签，排除闭合标签
+  return opens.length;
+}
 ```

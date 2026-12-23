@@ -15,9 +15,11 @@ type: 笔试题
 
 ```javascript
 class PoolScaler {
-  constructor(pool, { windowMs = 60000, coolMs = 120000, hysteresis = 0.3 } = {}) {
+  constructor(pool, { windowMs = 60000, coolMs = 120000, hysteresis = 0.3,
+    expandRate = 2, shrinkRate = 0.5 } = {}) {
     this.pool = pool; this.freq = new Map(); this.lastScale = 0;
     this.windowMs = windowMs; this.coolMs = coolMs; this.hys = hysteresis;
+    this.expandRate = expandRate; this.shrinkRate = shrinkRate;   // 单位：次/秒，与 windowMs 解耦
     this.logs = [];
   }
   hit(route) {                                // 记录路由访问
@@ -28,11 +30,13 @@ class PoolScaler {
   scale() {                                   // 冷却期内不动
     const now = Date.now();
     if (now - this.lastScale < this.coolMs) return;
-    const hotRate = [...this.freq.values()].reduce((s, l) => s + l.length, 0) / (this.windowMs / 1000);
+    const totalHits = [...this.freq.values()].reduce((s, l) => s + l.length, 0);
+    const hotRate = totalHits / (this.windowMs / 1000);           // 次/秒
     const cur = this.pool.limit.hot;
+    const inUse = this.pool.inUse?.() ?? 0;                        // 使用中实例不可缩
     let next = cur;
-    if (hotRate > 2 + this.hys && cur < 4) next = cur + 1;        // 高频：扩
-    if (hotRate < 0.5 - this.hys && cur > 1) next = cur - 1;      // 持续低频：缩
+    if (hotRate > this.expandRate + this.hys && cur < 4) next = cur + 1;     // 高频：扩
+    if (hotRate < this.shrinkRate - this.hys && cur > 1 && cur - 1 > inUse) next = cur - 1;   // 持续低频且不缩到在用数以下
     if (next !== cur) {
       this.pool.limit.hot = next; this.lastScale = now;
       if (next > cur) this.pool.warm();

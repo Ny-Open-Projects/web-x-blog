@@ -26,10 +26,10 @@ class WebViewResetter {
     let ok = true;
     for (const v of this.verify) {            // 逐项校验复位完整性
       try { if (!v.check(w)) { ok = false; failed.push('verify:' + v.name); } }
-      catch (e) { ok = false; }
+      catch (e) { ok = false; failed.push('verify-error:' + v.name); }   // 校验异常也记名
     }
     if (!ok) return { reused: false, destroyed: true, reason: failed };
-    return { reused: true, destroyed: false, reason: failed };
+    return { reused: true, destroyed: false, reason: failed };   // 执行项失败但校验通过仍可复用（reason 记录告警）
   }
 }
 // 用法：resetter.release(w) 后按 destroyed 决定进池还是重建

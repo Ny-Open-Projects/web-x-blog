@@ -16,14 +16,20 @@ type: 笔试题
 ```javascript
 function diffState(oldS, newS, path = '', out = {}, seen = new WeakSet()) {
   if (oldS === newS) return out;                                 // 引用相等：跳过
-  if (typeof newS !== 'object' || newS === null || typeof oldS !== 'object' || oldS === null)
-    return void (out[path || '.'] = newS);                       // 标量或类型变化
+  if (typeof newS !== 'object' || newS === null || typeof oldS !== 'object' || oldS === null) {
+    out[path || '$'] = newS;                                     // 标量或类型变化（顶层标量用 $ 占位）
+    return out;
+  }
   if (seen.has(newS)) return out; seen.add(newS);                // 循环引用保护
   if (Array.isArray(newS)) {
     const oldArr = Array.isArray(oldS) ? oldS : [];
     for (let i = 0; i < newS.length; i++)
       diffState(oldArr[i], newS[i], `${path}[${i}]`, out, seen); // 元素级 diff
-    if (newS.length !== oldArr.length) out[`${path}.length`] = newS.length;
+    if (newS.length < oldArr.length) {
+      for (let i = newS.length; i < oldArr.length; i++)
+        out[`${path}[${i}]`] = null;                             // 缩容：旧元素显式置空
+    }
+    if (newS.length !== oldArr.length) out[`${path || 'list'}.length`] = newS.length;
     return out;
   }
   const keys = new Set([...Object.keys(oldS || {}), ...Object.keys(newS)]);

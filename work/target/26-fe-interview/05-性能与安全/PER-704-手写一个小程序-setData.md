@@ -16,28 +16,35 @@ type: 笔试题
 
 ```javascript
 
+// 注意：直接重写全局 Page 依赖小程序运行时实现（部分框架/分包可能已缓存 Page），生产建议用 Behavior 注入
 function installSetDataAudit({ sampleRate = 1 } = {}) {
   const origPage = Page;
   Page = function (config) {
-    const origSetData = config.setData;
     const log = [];
-    config.setData = function (data, callback) {
-      const keys = Object.keys(data);
-      const pathLike = keys.filter(k => /\[|\./.test(k)).length;
-      const entry = { keys: keys.length, pathLike,
-        big: keys.some(k => typeof data[k] === 'object' && data[k] !== null), ts: Date.now() };
-      // 抽样序列化控制开销
-      if (Math.random() < sampleRate * 0.2)
-        entry.size = JSON.stringify(data).length;
-      log.push(entry);
-      return origSetData.call(this, data, callback);
+    const origLoad = config.onLoad;
+    config.onLoad = function (...args) {
+      const raw = this.setData;                                  // 运行时注入的原始 setData
+      if (typeof raw === 'function') {
+        this.setData = (data, callback) => {
+          const keys = Object.keys(data);
+          const pathLike = keys.filter(k => /\[|\./.test(k)).length;
+          const entry = { keys: keys.length, pathLike,
+            big: keys.some(k => typeof data[k] === 'object' && data[k] !== null), ts: Date.now() };
+          // 抽样序列化控制开销
+          if (Math.random() < sampleRate * 0.2)
+            entry.size = JSON.stringify(data).length;
+          log.push(entry);
+          return raw.call(this, data, callback);
+        };
+      }
+      return origLoad?.apply(this, args);
     };
     const origUnload = config.onUnload;
     config.onUnload = function (...args) {
       const total = log.length, big = log.filter(e => e.size > 100 * 1024).length;
       const pathRatio = total ? log.reduce((s, e) => s + (e.pathLike / e.keys || 0), 0) / total : 1;
       if (total > 50 || big > 0 || pathRatio < 0.5)
-        console.warn('[setData-audit]', route(), { total, big,
+        console.warn('[setData-audit]', this.route, { total, big,
           pathRatio: +(pathRatio * 100).toFixed(0) + '%',
           advice: pathRatio < 0.5 ? '大量全量更新，改路径写法' : big > 0 ? '存在超 100KB 大对象' : '调用过频' });
       return origUnload?.apply(this, args);

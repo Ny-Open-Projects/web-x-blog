@@ -20,21 +20,29 @@ async function incrementalUpdate(local, remote, { conc = 2, budgetMB = 5, retrie
   const totalMB = changed.reduce((s, m) => s + (m.size || 0), 0) / 1048576;
   if (totalMB > budgetMB) return fullFallback(remote);         // diff 异常保护：回全量
   const results = { downloaded: [], skipped: remote.length - changed.length, fallback: false };
+  let aborted = false;                                         // 协作取消标志
   const queue = [...changed];
   const worker = async () => {
-    while (queue.length) {
+    while (!aborted && queue.length) {
       const m = queue.shift();
       for (let i = 0; i <= retries; i++) {
+        if (aborted) return;
         try { await downloadFile(m.url); results.downloaded.push(m.id); break; }
-        catch { if (i === retries) return fullFallback(remote, results); }   // 回退全量
+        catch {
+          if (i === retries) {
+            aborted = true;                                    // 其他 worker 停止增量下载
+            return fullFallback(remote, results);
+          }
+        }
       }
     }
   };
-  await Promise.all(Array(conc).fill(worker));
+  await Promise.all(Array.from({ length: Math.min(conc, changed.length) }, worker));
   return results;
 }
 function fullFallback(remote, results) {                       // 全量下载
-  if (!remote[0]?.fullUrl && !remote.fullUrl) throw new Error('no-full-url');
-  return { ...results, fallback: true, action: 'download-all:' + (remote.fullUrl ?? '') };
+  const fullUrl = remote?.fullUrl ?? remote?.[0]?.fullUrl;
+  if (!fullUrl) throw new Error('no-full-url');
+  return { ...results, fallback: true, action: 'download-all:' + fullUrl };
 }
 ```

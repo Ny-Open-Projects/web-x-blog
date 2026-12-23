@@ -15,7 +15,7 @@ type: 笔试题
 
 ```javascript
 class NodeBudgetGuard {
-  constructor() { this.exempt = new Set(); this.timers = []; }
+  constructor() { this.exempt = new Set(); this.timer = null; }
   exemptSubtree(el) { this.exempt.add(el); }
   count() {
     let n = 0;
@@ -29,23 +29,34 @@ class NodeBudgetGuard {
   }
   start({ budget = 3000, interval = 5000, onAlert } = {}) {
     let overStreak = 0;
+    const schedule = () => { this.timer = setTimeout(tick, interval); };
     const tick = () => {
-      if (document.hidden) { this.timers.push(setTimeout(tick, interval)); return; }   // 隐藏暂停
-      const n = this.count();
-      if (n > budget) {
-        if (++overStreak >= 2) onAlert({ n, ratio: +(n / budget).toFixed(2),   // 连续超限
-          biggest: topSubtrees(3) });
-      } else overStreak = 0;
-      this.timers.push(setTimeout(tick, interval));
+      this.timer = null;
+      if (document.hidden) { schedule(); return; }             // 隐藏暂停
+      const run = () => {
+        const n = this.count();
+        if (n > budget) {
+          if (++overStreak >= 2) onAlert({ n, ratio: +(n / budget).toFixed(2),   // 连续超限
+            biggest: topSubtrees(3, this.exempt) });
+        } else overStreak = 0;
+        schedule();
+      };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: interval });
+      else run();
     };
-    this.timers.push(setTimeout(tick, interval));
+    schedule();
   }
-  stop() { this.timers.forEach(clearTimeout); this.timers = []; }
+  stop() { clearTimeout(this.timer); this.timer = null; }
 }
-function topSubtrees(k) {                                      // 最大子树 TopK（owner 标记）
-  return [...document.querySelectorAll('body > *')]
-    .map(el => ({ owner: el.dataset?.owner || el.tagName.toLowerCase(),
-      nodes: el.querySelectorAll('*').length + 1 }))
+function topSubtrees(k, exempt = new Set()) {                  // 最大子树 TopK（owner 标记）
+  const groups = new Map();
+  for (const el of document.querySelectorAll('body *')) {
+    if (exempt.has(el)) continue;
+    const root = el.closest('[data-owner]') ?? el.parentElement?.closest('body > *') ?? el;
+    const key = root.dataset?.owner || root.tagName.toLowerCase();
+    groups.set(key, (groups.get(key) ?? 0) + 1);
+  }
+  return [...groups].map(([owner, nodes]) => ({ owner, nodes: nodes + 1 }))
     .sort((a, b) => b.nodes - a.nodes).slice(0, k);
 }
 ```
