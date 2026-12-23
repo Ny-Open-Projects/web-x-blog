@@ -32,15 +32,38 @@ async function getMic(preset = 'voice') {
   return stream;
 }
 
-// 检测回声风险：远端正在播放 + 本端外放 → 提示戴耳机
-function echoRiskDetector(remoteVideo) {
-  const ctx = new AudioContext();
-  remoteVideo.addEventListener('play', () => {
-    if (navigator.mediaDevices.getSupportedConstraints().echoCancellation && !remoteVideo.muted) {
-      // 提示逻辑：外放播放远端音频且本端要开口说话时
-      console.info('提示：请佩戴耳机以获得最佳连麦体验');
-    }
-  });
+// 检测回声风险：远端音频确实在出声（RMS 能量）+ 本端麦克风正在采集 → 提示戴耳机
+// 说明：浏览器无法可靠区分扬声器/耳机（设备标签受限），用「远端有声 + 本端开麦」近似外放风险
+function echoRiskDetector(remoteVideo, { threshold = 0.02, isLocalMicActive = () => false, onRisk } = {}) {
+  let ctx = null, raf = 0, warned = false;
+  const stop = () => {
+    cancelAnimationFrame(raf); raf = 0;
+    ctx?.close?.(); ctx = null;                         // 停止时关闭 AudioContext，避免泄漏
+  };
+  const onPlay = () => {
+    if (ctx) return;
+    ctx = new AudioContext();
+    const src = ctx.createMediaElementSource(remoteVideo);
+    const analyser = ctx.createAnalyser();
+    src.connect(analyser); analyser.connect(ctx.destination);
+    const data = new Float32Array(analyser.fftSize);
+    const check = () => {
+      analyser.getFloatTimeDomainData(data);
+      let sum = 0; for (const v of data) sum += v * v;
+      const rms = Math.sqrt(sum / data.length);
+      if (!warned && rms > threshold && !remoteVideo.muted && isLocalMicActive()) {
+        warned = true;
+        (onRisk ?? (() => console.info('提示：请佩戴耳机以避免回声')))(rms);
+      }
+      if (rms <= threshold) warned = false;             // 静音后重置，允许下次提醒
+      raf = requestAnimationFrame(check);
+    };
+    check();
+  };
+  remoteVideo.addEventListener('play', onPlay);
+  remoteVideo.addEventListener('pause', stop);
+  remoteVideo.addEventListener('ended', stop);
+  return stop;
 }
 ```
 

@@ -17,7 +17,13 @@ type: 面试题
 ```javascript
 // 屏幕共享完整管理器
 class ScreenShare {
-  constructor(pc) { this.pc = pc; this.videoSender = pc.getSenders().find((s) => s.track?.kind === 'video'); }
+  constructor(pc) {
+    this.pc = pc;
+    this.videoSender = pc.getSenders().find((s) => s.track?.kind === 'video');
+    this.camTrack = this.videoSender?.track ?? null;    // 记住摄像头轨道，stop 时优先复用不重复申请
+    this.audioSenders = [];                             // 屏幕音频 sender，stop 时移除
+    this.stopping = false;
+  }
   async start() {
     this.screenStream = await navigator.mediaDevices.getDisplayMedia({
       video: { frameRate: { ideal: 15 }, width: { ideal: 1920 }, contentHint: 'detail' },
@@ -29,14 +35,31 @@ class ScreenShare {
     const [track] = this.screenStream.getVideoTracks();
     track.contentHint = 'detail'; // 文档型内容
     await this.videoSender.replaceTrack(track);
-    this.screenStream.getAudioTracks().forEach((a) => this.pc.addTrack(a, this.screenStream));
-    track.addEventListener('ended', () => this.stop()); // 用户点浏览器停止按钮
+    for (const a of this.screenStream.getAudioTracks()) {   // 记录屏幕音频 sender 以便停止时移除
+      this.audioSenders.push(this.pc.addTrack(a, this.screenStream));
+    }
+    track.addEventListener('ended', () => this.stop(), { once: true }); // 用户点浏览器停止按钮
     return this.screenStream;
   }
   async stop() {
-    this.screenStream?.getTracks().forEach((t) => t.stop());
-    const cam = await navigator.mediaDevices.getUserMedia({ video: true });
-    await this.videoSender.replaceTrack(cam.getVideoTracks()[0]); // 切回摄像头
+    if (this.stopping) return;
+    this.stopping = true;
+    try {
+      this.screenStream?.getTracks().forEach((t) => t.stop());
+      for (const sender of this.audioSenders.splice(0)) {   // 移除屏幕共享音频轨道
+        try { this.pc.removeTrack(sender); } catch (e) { console.warn('removeTrack failed', e); }
+      }
+      let cam = this.camTrack?.readyState === 'live' ? this.camTrack : null;
+      if (!cam) {                                       // 摄像头被占/无权限：不抛错，降级为关闭视频轨
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          cam = stream.getVideoTracks()[0];
+          this.camTrack = cam;
+        } catch (e) { console.warn('恢复摄像头失败', e); }
+      }
+      try { await this.videoSender?.replaceTrack(cam ?? null); }   // 切回摄像头；失败不中断 stop
+      catch (e) { console.warn('replaceTrack 失败', e); }
+    } finally { this.stopping = false; }
   }
 }
 ```
