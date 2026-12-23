@@ -17,7 +17,7 @@ type: 笔试题
 
 ```css
 .tip {
-  position: absolute;
+  position: fixed;
   background: #333; color: #fff;
   padding: 6px 10px; border-radius: 6px;
   font-size: 12px; white-space: nowrap;
@@ -38,14 +38,18 @@ type: 笔试题
 ```
 
 ```javascript
+const host = document.querySelector('.tip-host');
+const tip = document.getElementById('tip1');
 let showT, hideT;
 function place() {
   const r = host.getBoundingClientRect();
   const tw = tip.offsetWidth;
   let x = r.left + r.width / 2 - tw / 2;      // 默认上方居中
   x = Math.max(8, Math.min(x, innerWidth - tw - 8));  // 横向钳制
+  const below = r.top - tip.offsetHeight - 8 < 8;     // 顶部空间不足 → 翻到下方
+  tip.classList.toggle('pos-bottom', below);
   tip.style.left = x + 'px';
-  tip.style.top = r.top - tip.offsetHeight - 8 + 'px';
+  tip.style.top = (below ? r.bottom + 8 : r.top - tip.offsetHeight - 8) + 'px';
   tip.style.setProperty('--ax', `${r.left + r.width / 2 - x}px`); // 箭头跟随
 }
 host.addEventListener('mouseenter', () => {
@@ -57,6 +61,11 @@ host.addEventListener('mouseleave', () => {
   tip.hidden = true;                          // 隐藏立即
 });
 host.addEventListener('focus', () => { tip.hidden = false; place(); });  // 键盘
+// 触摸长按显示
+host.addEventListener('touchstart', () => {
+  showT = setTimeout(() => { tip.hidden = false; place(); }, 500);
+}, { passive: true });
+host.addEventListener('touchend', () => { clearTimeout(showT); tip.hidden = true; }, { passive: true });
 ```
 
 **评分点**：

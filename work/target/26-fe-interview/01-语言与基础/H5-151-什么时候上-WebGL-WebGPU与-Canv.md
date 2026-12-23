@@ -25,6 +25,7 @@ function pickRenderer(scene) {
 }
 
 // 先 profile 判断瓶颈在哪，再决定是否升级图形栈
+function renderFrame(canvas) { /* 业务渲染一帧 */ }
 async function profile(canvas) {
   const t0 = performance.now();
   for (let i = 0; i < 60; i++) renderFrame(canvas);            // 跑 60 帧

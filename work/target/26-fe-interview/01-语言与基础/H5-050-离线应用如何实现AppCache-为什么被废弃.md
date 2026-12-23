@@ -30,6 +30,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.method !== 'GET') return;   // 写请求不进缓存, 由页面离线队列负责
 
   if (req.mode === 'navigate') {
     // 页面导航：网络优先，断网回退离线页

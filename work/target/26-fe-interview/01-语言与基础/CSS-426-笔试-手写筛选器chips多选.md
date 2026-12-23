@@ -52,10 +52,14 @@ type: 笔试题
 ```
 
 ```javascript
+const chips = document.querySelector('.chips');
+const applied = document.querySelector('.applied');
+function filter() { /* 按选中项请求列表 */ }
 function syncApplied() {
-  const sel = [...document.querySelectorAll('.chip[aria-pressed=true]')].map(c => c.textContent);
-  applied.innerHTML = sel.map(s =>
-    `<span class="tag">${s}<button data-v="${s}">×</button></span>`).join('')
+  const sel = [...chips.querySelectorAll('.chip[aria-pressed=true]')]
+    .map(c => ({ v: c.dataset.v, label: c.textContent }));       // data-v 与文案分离
+  applied.innerHTML = sel.map(({ v, label }) =>
+    `<span class="tag">${label}<button data-v="${v}">×</button></span>`).join('')
     + (sel.length ? '<button class="clear">清空</button>' : '');
 }
 chips.addEventListener('click', (e) => {
@@ -63,6 +67,23 @@ chips.addEventListener('click', (e) => {
   if (!chip) return;
   chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') !== 'true');
   syncApplied(); filter();   // 触发查询
+});
+applied.addEventListener('click', (e) => {
+  const rm = e.target.closest('.tag button');
+  if (rm) {
+    const chip = [...chips.querySelectorAll('.chip')].find(c => c.dataset.v === rm.dataset.v);
+    chip?.setAttribute('aria-pressed', 'false');
+  } else if (e.target.closest('.clear')) {
+    chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+  } else return;
+  syncApplied(); filter();
+});
+document.querySelector('.seg').addEventListener('click', (e) => {   // 单选分段器
+  const r = e.target.closest('[role=radio]');
+  if (!r) return;
+  document.querySelectorAll('.seg [role=radio]')
+    .forEach(x => x.setAttribute('aria-checked', x === r));
+  filter();
 });
 ```
 

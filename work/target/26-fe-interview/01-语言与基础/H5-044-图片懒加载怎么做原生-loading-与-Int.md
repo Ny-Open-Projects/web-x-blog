@@ -56,8 +56,8 @@ function lazyLoadImages(selector = 'img[data-src]') {
 // 特性检测决定走哪条路
 if ('loading' in HTMLImageElement.prototype) {
   document.querySelectorAll('img[data-src]').forEach((img) => {
+    img.loading = 'lazy';          // 先声明懒加载, 再赋 src, 避免立即发起请求
     img.src = img.dataset.src;
-    img.loading = 'lazy';
   });
 } else {
   lazyLoadImages();
