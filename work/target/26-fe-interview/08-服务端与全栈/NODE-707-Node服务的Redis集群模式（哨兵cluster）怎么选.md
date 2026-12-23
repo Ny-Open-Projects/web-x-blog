@@ -10,7 +10,7 @@ type: 面试题
 **答**：
 - 哨兵模式：主从 + 哨兵自动故障转移——单主写（写容量受限）、全量数据单内存（容量受限）、命令全兼容（Lua/multi-key 事务可用）。
 - Cluster 模式：16384 slot 分片（写与容量水平扩展）；multi-key 操作限制（同 slot 才能事务——hash tag `{user1000}` 强制同 slot）；Lua 限制（keys 必须同 slot）。
-- 选型：容量/写 QPS 未达单机瓶颈 → 哨兵（简单）；超了 → Cluster（hash tag 规划——SCN-NODE-656 库存 key 的 slot 设计）。
+- 选型：容量/写 QPS 未达单机瓶颈 → 哨兵（简单）；超了 → Cluster（hash tag 规划——NODE-656 库存 key 的 slot 设计）。
 - 客户端适配：Cluster 模式的客户端重定向（MOVED/ASK——SDK 自动处理）+ hash tag 约定进代码规范。
 - 追问钩子：为什么 Cluster 模式的「multi-key 操作」是架构级约束——multi-key 事务/Lua 要求 keys 同 slot，业务代码里的 multi-key 操作（用户信息+订单缓存原子更新）在 Cluster 下必须 hash tag 规划（设计期决定）或改语义（拆成两次非原子 + 补偿）——slot 规划是 Cluster 迁移里最需要业务参与的设计决策。
 

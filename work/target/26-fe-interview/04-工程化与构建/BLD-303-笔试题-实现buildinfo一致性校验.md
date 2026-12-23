@@ -9,7 +9,7 @@ type: 笔试题
 ## BLD-303：手写 buildinfo 校验
 
 **需求与边界**：
-- 需求：验证 buildinfo（SCN-ENG-309）与产物实际状态一致——① commit 匹配（当前工作区 HEAD = buildinfo.commit）；② manifest hash 匹配（buildinfo.outputs vs 实际产物 hash）；③ sourcemap 对齐（每个 chunk 有 map 且 sourcesContent 存在）；④ dirty 工作区告警（未提交变更进产物——可复现性破坏，SCN-ENG-222）。
+- 需求：验证 buildinfo（ENG-309）与产物实际状态一致——① commit 匹配（当前工作区 HEAD = buildinfo.commit）；② manifest hash 匹配（buildinfo.outputs vs 实际产物 hash）；③ sourcemap 对齐（每个 chunk 有 map 且 sourcesContent 存在）；④ dirty 工作区告警（未提交变更进产物——可复现性破坏，ENG-222）。
 - 边界：① hash 全量校验（不是抽样——正确性零容忍）；② 失败输出逐项差异（哪几个文件 hash 不符）；③ sourcemap 内容完整性（sourcesContent 缺失 = 排障降级警告非阻断）。
 
 **答**：
@@ -37,6 +37,6 @@ async function verifyBuildinfo(buildinfo, dist, git) {
 
 **评分点**:
 - 三层校验（commit/dirty/hash 全量）+ sourcemap 降级警告。
-- hash 全量零容忍（SCN-OPS-246 签名链延伸）。
-- dirty 工作区检测（可复现性红线——SCN-ENG-222）。
+- hash 全量零容忍（OPS-246 签名链延伸）。
+- dirty 工作区检测（可复现性红线——ENG-222）。
 - 阻断与非阻断区分（sourcemap 缺失是排障降级非安全风险）。

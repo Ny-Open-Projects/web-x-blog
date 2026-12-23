@@ -20,6 +20,6 @@ type: 面试题
 setInterval(() => {
   const h = v8.getHeapStatistics();
   telemetry.push({ heap: h.used_heap_size, external: h.external_memory,
-    rss: process.memoryUsage().rss });               // 三指标同看（SCN-BLD-253 同源）
+    rss: process.memoryUsage().rss });               // 三指标同看（BLD-253 同源）
 }, 10_000);
 ```
