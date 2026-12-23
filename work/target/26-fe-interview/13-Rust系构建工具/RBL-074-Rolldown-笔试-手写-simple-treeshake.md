@@ -11,31 +11,38 @@ type: 笔试题
 
 ```javascript
 function treeShake(modules) { // modules: [{id, imports:[{from,names}], exports:[...], sideEffectsFree}]
+  const byId = new Map(modules.map((m) => [m.id, m]));
   const used = new Map();                  // moduleId -> Set<被使用的导出名>
   for (const m of modules) used.set(m.id, new Set());
 
-  // 1) 入口的 imports 反向传播（简化：所有模块的 import 视为"使用"）
+  // 1) 反向标记 + BFS 传播：re-export 链 A→B→C 任意深度逐跳透传
   const queue = [];
+  const mark = (moduleId, name) => {
+    const set = used.get(moduleId);
+    if (!set || set.has(name)) return;
+    set.add(name);
+    queue.push({ moduleId, name });
+  };
   for (const m of modules) {
     for (const imp of m.imports) {
-      for (const name of imp.names) {
-        const target = modules.find(x => x.id === imp.from);
-        if (target && target.exports.includes(name)) {
-          if (!used.get(imp.from).has(name)) { used.get(imp.from).add(name); queue.push(imp.from); }
-        } else if (target && !target.exports.includes(name)) {
-          // re-export：A 模块 re-export 了 name（从其 import 透传），继续向下游传播
-          const inner = target.imports.find(i => i.names.includes(name));
-          if (inner) { used.get(inner.from).add(name); queue.push(inner.from); }
-          used.get(target.id).add(name); // re-export 语句本身算使用
-        }
-      }
+      for (const name of imp.names) mark(imp.from, name);   // 所有模块的 import 视为"使用"
+    }
+  }
+  while (queue.length) {
+    const { moduleId, name } = queue.shift();
+    const mod = byId.get(moduleId);
+    if (!mod) continue;
+    if (mod.exports.includes(name)) continue;   // 本模块直接导出：传播到此终止
+    // 非直接导出：按 re-export 透传，在同名 import 的来源模块上继续标记
+    for (const imp of mod.imports) {
+      if (imp.names.includes(name)) mark(imp.from, name);
     }
   }
   // 2) 剔除未使用导出 / 整模块
   const result = [];
   for (const m of modules) {
     const usedNames = used.get(m.id);
-    const keptExports = m.exports.filter(n => usedNames.has(n));
+    const keptExports = m.exports.filter((n) => usedNames.has(n));
     if (keptExports.length === 0) {
       if (m.sideEffectsFree) continue;      // 无副作用且全未用 → 整模块摇除
       result.push({ ...m, exports: [], reason: 'side-effect' });

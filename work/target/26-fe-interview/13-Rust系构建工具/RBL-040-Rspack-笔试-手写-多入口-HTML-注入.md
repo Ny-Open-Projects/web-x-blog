@@ -13,27 +13,45 @@ type: 笔试题
 class HtmlMiniPlugin {
   constructor(options = {}) {
     this.template = options.template || './index.html';
-    this.publicPath = options.publicPath || '';
+    // 去掉末尾斜杠，避免与文件名拼接出双斜杠（CDN publicPath 常以 / 结尾）
+    this.publicPath = (options.publicPath || '').replace(/\/+$/, '');
+  }
+  assetUrl(file) {
+    return this.publicPath ? `${this.publicPath}/${file}` : file;
+  }
+  findEntryJs(assets, entryName) {
+    return assets.find((f) => {
+      if (!f.endsWith('.js')) return false;
+      const stem = f.slice(0, -3);               // 去 .js
+      if (stem === entryName) return true;       // main.js
+      if (!stem.startsWith(entryName)) return false;
+      const suffix = stem.slice(entryName.length);
+      return /^(\.[^./]+)+$/.test(suffix);       // main.abc123.js：后缀只能是 .段，不含路径/多余字母
+    });
   }
   apply(compiler) {
     compiler.hooks.emit.tap('HtmlMiniPlugin', (compilation) => {
       const fs = require('fs');
       let html = fs.readFileSync(this.template, 'utf8');
+      const assets = Object.keys(compilation.assets);
       const { entryNames } = this.getEntries(compilation);
       const scripts = entryNames
-        .map(n => Object.keys(compilation.assets).find(f => f.startsWith(n) && f.endsWith('.js')))
+        .map((n) => this.findEntryJs(assets, n))          // app 不会误吸 apple.js
         .filter(Boolean)
-        .map(f => `<script defer src="${this.publicPath}/${f}"></script>`)
+        .map((f) => `<script defer src="${this.assetUrl(f)}"></script>`)
         .join('\n');
-      const links = Object.keys(compilation.assets)
-        .filter(f => f.endsWith('.css'))
-        .map(f => `<link rel="stylesheet" href="${this.publicPath}/${f}">`)
+      const links = assets
+        .filter((f) => f.endsWith('.css'))
+        .map((f) => `<link rel="stylesheet" href="${this.assetUrl(f)}">`)
         .join('\n');
       html = html.replace('</head>', `${links}\n</head>`)
                  .replace('</body>', `${scripts}\n</body>`);
-      compilation.emitAsset('index.html', {
-        source: () => html, size: () => Buffer.byteLength(html),
-      });
+      const asset = { source: () => html, size: () => Buffer.byteLength(html) };
+      if (assets.includes('index.html') && typeof compilation.updateAsset === 'function') {
+        compilation.updateAsset('index.html', asset);     // 已存在同名 asset：替换而不是重复 emit
+      } else {
+        compilation.emitAsset('index.html', asset);
+      }
     });
   }
   getEntries(compilation) {

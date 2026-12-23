@@ -14,22 +14,28 @@ class StageTimingPlugin {
   apply(compiler) {
     const now = () => performance.now();
     let t = {};
+    compiler.hooks.beforeCompile.tap('StageTimingPlugin', () => { t = { beforeCompile: now() }; });
+    compiler.hooks.make.tap('StageTimingPlugin', () => { t.makeStart = now(); });
     // compilation 钩子在每次 rebuild 都触发 → 天然支持 watch 重新统计
     compiler.hooks.compilation.tap('StageTimingPlugin', (c) => {
       t.compilationStart = now();
-      c.hooks.finishModules.tap('StageTimingPlugin', () => {
-        t.buildModules = now() - t.compilationStart;
-      });
+      c.hooks.finishModules.tap('StageTimingPlugin', () => { t.finishModules = now(); });
     });
-    compiler.hooks.make.tap('StageTimingPlugin', () => { t.makeStart = now(); });
-    compiler.hooks.beforeCompile.tap('StageTimingPlugin', () => { t.before = now(); });
     compiler.hooks.emit.tap('StageTimingPlugin', () => { t.emitStart = now(); });
+    compiler.hooks.afterEmit.tap('StageTimingPlugin', () => { t.emitEnd = now(); });
     compiler.hooks.done.tap('StageTimingPlugin', (stats) => {
+      const ms = (a, b) => (a != null && b != null ? +(b - a).toFixed(1) : null);
       console.log(JSON.stringify({
-        watchRebuild: stats.compilation !== compiler.lastCompilation || !!compiler.watching,
-        buildModulesMs: +(t.buildModules || 0).toFixed(1),
-        totalMs: +stats.endTime && stats.endTime - stats.startTime,
+        watchRebuild: compiler._lastCompilation != null && stats.compilation !== compiler._lastCompilation,
+        prepareMs: ms(t.beforeCompile, t.makeStart),          // beforeCompile → make（入口解析前准备）
+        makeMs: ms(t.makeStart, t.finishModules),             // make → finishModules（模块构建）
+        emitMs: ms(t.emitStart, t.emitEnd),                   // emit → afterEmit（产物写出）
+        totalMs: stats.startTime != null && stats.endTime != null
+          ? stats.endTime - stats.startTime                   // done 里用 stats 的权威总时长
+          : null,
+        at: Date.now(),
       }));
+      compiler._lastCompilation = stats.compilation;   // 下一轮 rebuild 与本次比对（原 lastCompilation 从未赋值，标志恒为 true）
       t = {};
     });
   }

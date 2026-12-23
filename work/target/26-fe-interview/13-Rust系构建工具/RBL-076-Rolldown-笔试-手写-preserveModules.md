@@ -18,19 +18,15 @@ function mapPreserveModules(files, rootDir, outDir = 'dist') {
   for (const file of files) {
     const abs = path.resolve(file);
     const rel = path.relative(root, abs);          // 相对 rootDir
-    if (rel.startsWith('..')) {
-      // root 外：提升进 _external，防产物逃逸出 outDir
-      const safe = '_external/' + path.basename(abs);
-      result.set(abs, path.join(outDir, safe));
+    if (rel.startsWith('..') || path.isAbsolute(rel)) {
+      // root 外：提升进 _external，保留完整相对路径（.. 段换成 _up）防同名覆盖与路径逃逸
+      const safeRel = rel.split(/[\\/]+/).map((seg) => (seg === '..' ? '_up' : seg)).filter(Boolean).join('/');
+      result.set(abs, path.join(outDir, '_external', safeRel));
       continue;
     }
     let out = rel.replace(/\.(ts|tsx|jsx)$/, '.js'); // 扩展名归一
-    // index 归一：src/utils/index.ts → dist/utils.js（与 index.ts → index.js 对齐）
-    out = out.replace(/(^|\/)index\.js$/, (_m, p) => `${p || ''}index.js`.replace(/^\/?/, (p ? '' : '')) ? out.replace(/index\.js$/, 'index.js') : out);
-    // 上面保持 index.js；若要目录名风格：utils/index.ts → utils.js：
-    out = out.endsWith('index.js') && path.dirname(rel) !== '.'
-      ? path.join(path.dirname(rel), 'index.js')
-      : out;
+    // index 语义：保留 index.js（utils/index.ts → dist/utils/index.js）——
+    // 折叠为目录名风格（utils.js）也可，讲清任一约定即可（原混乱 no-op replace 已删）
     result.set(abs, path.join(outDir, out));
   }
   return result;
@@ -41,7 +37,7 @@ module.exports = { mapPreserveModules };
 // files: ['src/index.ts','src/components/Button.tsx','../lib/other.js']
 // → { 'src/index.ts': 'dist/index.js',
 //     'src/components/Button.tsx': 'dist/components/Button.js',
-//     '../lib/other.js': 'dist/_external/other.js' }
+//     '../lib/other.js': 'dist/_external/_up/lib/other.js' }
 ```
 **评分点**：
 - 相对化以 rootDir 为基准（而不是 cwd）。

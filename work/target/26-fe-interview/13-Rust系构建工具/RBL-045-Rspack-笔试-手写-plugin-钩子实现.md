@@ -30,11 +30,16 @@ class AsyncSeriesHook {
       if (i >= this.taps.length) return Promise.resolve();
       const t = this.taps[i];
       if (t.type === 'sync') { t.fn(...args); return run(i + 1); }
-      if (t.type === 'promise') return t.fn(...args).then(() => run(i + 1));
-      return new Promise((resolve, reject) =>
-        t.fn(...args, (err) => err ? reject(err) : resolve())).then(() => run(i + 1));
+      // tapPromise 同步 throw 归一为 rejection，不从 promise() 同步抛出
+      if (t.type === 'promise') return Promise.resolve().then(() => t.fn(...args)).then(() => run(i + 1));
+      // tapAsync：err != null 才中断（falsy 字符串/0 不能被误判为成功）
+      return new Promise((resolve, reject) => {
+        try {
+          t.fn(...args, (err) => (err != null ? reject(err) : resolve()));
+        } catch (e) { reject(e); }
+      }).then(() => run(i + 1));
     };
-    return run(0);
+    try { return run(0); } catch (e) { return Promise.reject(e); }   // sync tap 抛错同样返回 rejected promise
   }
 }
 

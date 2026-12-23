@@ -13,7 +13,9 @@ type: 笔试题
 function createProxyStore(initial) {
   let root = initial
   const subs = new Set()
-  const snapshotCache = new WeakMap() // proxy -> frozen snapshot
+  const snapshotCache = new WeakMap() // raw obj -> frozen snapshot
+  const parentOf = new WeakMap()      // child raw -> parent raw（失效传播用）
+  const proxyCache = new WeakMap()    // raw obj -> proxy（保持代理身份稳定）
   let dirty = false
 
   function snap(obj) {
@@ -22,7 +24,12 @@ function createProxyStore(initial) {
     const next = Array.isArray(obj) ? [] : {}
     for (const k of Object.keys(obj)) {
       const v = obj[k]
-      next[k] = (v && typeof v === 'object' && !v.__isSnap) ? snap(v) : v
+      if (v && typeof v === 'object') {
+        parentOf.set(v, obj)           // 快照遍历也登记父子链：未经代理 get 的深层变更同样能沿链失效
+        next[k] = snap(v)
+      } else {
+        next[k] = v
+      }
     }
     Object.freeze(next)
     snapshotCache.set(obj, next)
@@ -30,18 +37,30 @@ function createProxyStore(initial) {
   }
 
   function proxyNode(obj) {
-    return new Proxy(obj, {
+    const existing = proxyCache.get(obj)
+    if (existing) return existing
+    const p = new Proxy(obj, {
       get(t, k) {
         const v = t[k]
-        return (v && typeof v === 'object' && !Object.isFrozen(v)) ? proxyNode(v) : v
+        if (v && typeof v === 'object' && !Object.isFrozen(v)) {
+          parentOf.set(v, t)
+          return proxyNode(v)
+        }
+        return v
       },
       set(t, k, val) {
         if (t[k] === val) return true
         t[k] = val
+        // 自变更节点向上逐层失效快照缓存：父快照缓存里持有子的旧冻结对象，
+        // 只删本级不删祖先会让 getSnapshot 命中含旧子树的祖先缓存（结构共享失效）
+        let cur = t
+        while (cur) { snapshotCache.delete(cur); cur = parentOf.get(cur) }
         scheduleNotify()
         return true
       },
     })
+    proxyCache.set(obj, p)
+    return p
   }
 
   function scheduleNotify() {
@@ -51,9 +70,7 @@ function createProxyStore(initial) {
   }
 
   function getSnapshot() {
-    const s = snap(root)
-    root = s.__raw ?? root
-    return s
+    return snap(root)   // 快照是冻结的普通对象，无 __raw 回链（原行恒为 no-op 残留）
   }
 
   return {

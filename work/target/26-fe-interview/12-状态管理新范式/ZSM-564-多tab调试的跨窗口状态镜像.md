@@ -17,7 +17,11 @@ type: 面试题
 
 ```javascript
 const DEBUG_CH = 'state-debug'
-const tabId = crypto.randomUUID()
+const tabId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : 'tab-' + Math.random().toString(36).slice(2)
+let lamport = 0                                              // 逻辑时钟：先声明再使用
+const channel = new BroadcastChannel(DEBUG_CH)
 
 // 各 tab：变更时广播摘要
 function broadcastChange(storeName, keys, seq) {
@@ -30,16 +34,16 @@ function broadcastChange(storeName, keys, seq) {
     lamport: ++lamport,
   })
 }
-let lamport = 0
-const channel = new BroadcastChannel(DEBUG_CH)
 
 // 汇聚 tab：合并多 tab 时间线
 const timeline = []
 channel.onmessage = (e) => {
   const { from, type, store, keys, seq, lamport: lp } = e.data
+  if (typeof lp === 'number') lamport = Math.max(lamport, lp)   // 收到远端事件推进本地时钟
   if (type === 'change') {
     timeline.push({ at: Date.now(), from, store, keys, seq, lamport: lp })
-    renderTimeline(timeline.sort((a, b) => a.lamport - b.lamport || a.at - b.at))
+    // 排序副本渲染，不就地重排原时间线
+    renderTimeline([...timeline].sort((a, b) => a.lamport - b.lamport || a.at - b.at))
   }
   if (type === 'snapshot-resp') renderSnapshot(e.data)   // 响应远程快照请求
 }

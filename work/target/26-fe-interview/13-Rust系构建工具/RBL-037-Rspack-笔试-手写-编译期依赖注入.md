@@ -20,10 +20,11 @@ class MiniDefinePlugin {
         if (!name.endsWith('.js')) continue;
         let src = asset.source().toString();
         for (const [key, value] of entries) {
-          // 字符串值替换为 JSON 字面量；Date 等对象同样序列化
-          const literal = typeof value === 'string' ? JSON.stringify(value) : String(value);
-          // \b 边界避免替换标识符的子串（如 __APP_NAME__x）
-          src = src.replace(new RegExp(`\\b${key}\\b`, 'g'), literal);
+          // JSON.stringify 产出合法 JS 字面量：字符串带引号、Date 走 toJSON 成 ISO 字符串
+          const literal = value === undefined ? 'undefined' : JSON.stringify(value);
+          // 键名转义正则元字符；标识符边界（前后非标识符字符）避免替换子串（如 __APP_NAME__x）
+          const esc = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          src = src.replace(new RegExp(`(?<![\\w$])${esc}(?![\\w$])`, 'g'), literal);
         }
         compilation.updateAsset(name, { source: () => src, size: () => src.length });
       }

@@ -19,25 +19,41 @@ function hash8(content) {
 function applyContentHash(files) { // files: Map<name, content>
   const renamed = new Map();          // oldName -> newName
   const output = new Map();
+  const hashName = (name, content) => name.replace(/\.(\w+)$/, `.${hash8(content)}.$1`);
 
-  // 1) 先重命名资源文件（图片/js/css），收集映射
+  // 只替换引号/括号边界包裹的引用（split/join 无需正则转义，也不会误伤 hash 串）
+  const rewriteRefs = (src, selfName, map) => {
+    let out = src;
+    for (const [oldN, newN] of map) {
+      if (oldN === selfName) continue;   // 不替换对自身的引用
+      for (const [open, close] of [["'", "'"], ['"', '"'], ['(', ')']]) {
+        out = out.split(open + oldN + close).join(open + newN + close);
+      }
+    }
+    return out;
+  };
+
+  // 1) 先重命名资源文件（js/图片），它们不引用其它产物
   for (const [name, content] of files) {
-    if (!/\.(js|css|png|svg|jpe?g)$/.test(name)) continue;
-    const newName = name.replace(/\.(\w+)$/, `.${hash8(content)}.$1`);
+    if (!/\.(js|png|svg|jpe?g)$/.test(name)) continue;
+    const newName = hashName(name, content);
     renamed.set(name, newName);
     output.set(newName, content);
   }
 
-  // 2) 替换引用方（HTML 与 CSS），一轮内完成
-  for (const [name, content] of renamed) {
-    if (!/\.html$|\.css$/.test(name)) continue;
-    let src = output.get(content && name) || files.get(name);
-    for (const [oldN, newN] of renamed) {
-      // 只替换引用边界（引号/括号包裹），避免 hash 字符串误伤
-      const esc = oldN.replace(/\./g, '\\.');
-      src = src.replace(new RegExp(`(['"(])${esc}(['")])`, 'g'), `$1${newN}$2`);
-    }
-    output.set(name, src);
+  // 2) CSS 替换完引用后再算 hash：产物名与最终内容一致（否则内容改了 hash 还是旧的）
+  for (const [name, content] of files) {
+    if (!/\.css$/.test(name)) continue;
+    const rewritten = rewriteRefs(content, name, renamed);
+    const newName = hashName(name, rewritten);
+    renamed.set(name, newName);
+    output.set(newName, rewritten);
+  }
+
+  // 3) HTML 引用替换（此时映射含 js/css/图片，一轮完成）
+  for (const [name, content] of files) {
+    if (!/\.html$/.test(name)) continue;
+    output.set(renamed.get(name) ?? name, rewriteRefs(content, name, renamed));
   }
   return output;
 }
