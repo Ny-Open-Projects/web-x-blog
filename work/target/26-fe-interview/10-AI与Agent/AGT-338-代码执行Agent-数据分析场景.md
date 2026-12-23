@@ -17,13 +17,14 @@ type: 面试题
 ```javascript
 async function dataAgent(question, dataset) {
   const plan = await llm(`分析计划`, { question, schema });
+  let last = null;
   for (let i = 0; i < 5; i++) {
-    const code = await llm(`生成分析代码`, { plan, schema });
+    const code = await llm(`生成分析代码`, { plan, schema, last });
     const result = await sandbox.run(code, { data: dataset.ref });
     if (plausible(result))                       // 合理性校验
       return report(result, { citeCode: true,
         note: '区分相关与因果，标注样本量' });
-    plan.refine(result);                         // 修正迭代
+    last = result;                               // 修正迭代：带上一次结果重试
   }
   return '无法得到可靠结论';
 }
