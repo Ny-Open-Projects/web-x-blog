@@ -12,24 +12,27 @@ type: 笔试题
 function fontStateMachine(criticalFonts, fallbacks) {
   // criticalFonts: ['PingFang-Title', 'PingFang-Body']  关键字体：全好才解除 loading
   // fallbacks: { 'PingFang-Title': 'system-title', ... }
-  const state = new Map(criticalFonts.map((f) => [f, 'loading']));
+  const norm = (f) => String(f).replace(/["']/g, '').trim();       // 去引号/首尾空白，与 face.family 对齐
+  const cssName = (f) => '--font-' + norm(f).replace(/[^a-zA-Z0-9_-]+/g, '-');  // 空格等非法字符转 '-'
+  const state = new Map(criticalFonts.map((f) => [norm(f), 'loading']));
   document.fonts.addEventListener('loadingdone', (e) => {
-    for (const face of e.fontfaces) state.set(face.family, 'loaded');
+    for (const face of e.fontfaces) state.set(norm(face.family), 'loaded');
     update();
   });
   document.fonts.addEventListener('loadingerror', (e) => {
     for (const face of e.fontfaces) {
-      state.set(face.family, 'error');
+      state.set(norm(face.family), 'error');
       applyFallback(face.family);                          // 单字体失败：局部降级
     }
     update();
   });
   function update() {
-    const allCritical = criticalFonts.every((f) => ['loaded', 'error'].includes(state.get(f)));
+    const allCritical = criticalFonts.every((f) => ['loaded', 'error'].includes(state.get(norm(f))));
     if (allCritical) document.documentElement.classList.remove('fonts-loading');
   }
-  function applyFallback(family) {                          // 局部降级：切换 CSS 变量
-    document.documentElement.style.setProperty(`--font-${family}`, fallbacks[family] ?? 'sans-serif');
+  function applyFallback(family) {                          // 局部降级：切换 CSS 变量（合法属性名）
+    const name = norm(family);
+    document.documentElement.style.setProperty(cssName(name), fallbacks[name] ?? fallbacks[family] ?? 'sans-serif');
   }
   // 超时兜底：3s 仍未完成 → 强制解除 loading（font-display swap 兜底渲染）
   setTimeout(() => document.documentElement.classList.remove('fonts-loading'), 3000);

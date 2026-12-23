@@ -12,13 +12,21 @@ type: 笔试题
 function useRaceSafeFetch() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const cache = useRef(new Map());          // key -> result
+  const cache = useRef(new Map());          // key -> { value, at }（带 TTL 与容量上限）
+  const cacheTtl = 30000, cacheCap = 50;
   const seq = useRef(0), ctrl = useRef(null), mounted = useRef(true);
 
   useEffect(() => () => { mounted.current = false; ctrl.current?.abort(); }, []);
 
   async function run(key, url) {
-    if (cache.current.has(key)) { setData(cache.current.get(key)); return; }   // 缓存命中秒回
+    const hit = cache.current.get(key);
+    if (hit && Date.now() - hit.at < cacheTtl) {          // 缓存命中秒回，并取消在途旧请求防覆盖
+      seq.current++;
+      ctrl.current?.abort();
+      setLoading(false);
+      setData(hit.value);
+      return;
+    }
     seq.current++;
     const mySeq = seq.current;
     ctrl.current?.abort();
@@ -28,7 +36,8 @@ function useRaceSafeFetch() {
       const res = await fetch(url, { signal: ctrl.current.signal });
       const json = await res.json();
       if (seq.current !== mySeq || !mounted.current) return;    // 过期/卸载：丢弃
-      cache.current.set(key, json);
+      cache.current.set(key, { value: json, at: Date.now() });
+      if (cache.current.size > cacheCap) cache.current.delete(cache.current.keys().next().value);  // LRU 近似淘汰
       setData(json);
     } catch (e) {
       if (e.name === 'AbortError') return;                      // 被新请求取消：静默

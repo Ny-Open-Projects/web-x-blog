@@ -10,25 +10,28 @@ type: 笔试题
 
 ```javascript
 function debounce(fn, wait, { leading = false, trailing = true, maxWait } = {}) {
-  let timer = null, lastCall = 0, first = true;
+  let timer = null, lastCall = 0, first = true, firstInvokeAt = 0;
   function invoke(args, thisArg) {
     lastCall = Date.now();
     return fn.apply(thisArg, args);
   }
   function debounced(...args) {
     const now = Date.now();
-    const shouldLead = leading && first;
-    if (shouldLead) { first = false; invoke(args, this); }
+    if (leading && first) {                       // leading 首次执行即作为 maxWait 基准，不偏移一次 wait
+      first = false; firstInvokeAt = now;
+      invoke(args, this);
+      return;
+    }
     clearTimeout(timer);
-    const sinceFirst = now - (firstInvokeAt ??= now);
+    const sinceFirst = now - (firstInvokeAt || (firstInvokeAt = now));
     // maxWait：连续触发超过 maxWait 强制结算一次（防饿死）
-    const remaining = maxWait != null ? Math.max(0, maxWait - sinceFirst) : wait;
+    const remaining = maxWait != null ? Math.max(0, Math.min(wait, maxWait - sinceFirst)) : wait;
     timer = setTimeout(() => {
       if (trailing) invoke(args, this);
-      first = true; firstInvokeAt = undefined;
+      first = true; firstInvokeAt = 0;
     }, remaining);
   }
-  debounced.cancel = () => { clearTimeout(timer); first = true; firstInvokeAt = undefined; };
+  debounced.cancel = () => { clearTimeout(timer); first = true; firstInvokeAt = 0; };
   debounced.flush = function (...args) {          // 立即结算（不等 wait）
     this.cancel();
     return invoke(args, this);
@@ -41,13 +44,15 @@ function debounceAsync(fn, wait, { mode = 'drop' } = {}) {   // drop | queue
   return function (...args) {
     clearTimeout(timer);
     timer = setTimeout(async () => {
-      if (running) { if (mode === 'queue') queued = args; return; }
+      if (running) { if (mode === 'queue') queued = { args, thisArg: this }; return; }
       running = true;
-      try { await fn.apply(this, args); }
-      finally {
-        running = false;
-        if (queued) { const q = queued; queued = null; fn.apply(this, q); }
-      }
+      try {
+        await fn.apply(this, args);
+        while (queued) {                                 // 重放期间保持 running=true，防新 timer 穿插；异常同样由 finally 复位
+          const q = queued; queued = null;
+          await fn.apply(q.thisArg, q.args);
+        }
+      } finally { running = false; }
     }, wait);
   };
 }

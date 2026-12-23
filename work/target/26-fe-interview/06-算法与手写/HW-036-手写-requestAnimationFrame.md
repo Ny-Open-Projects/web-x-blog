@@ -14,14 +14,13 @@ type: 笔试题
 ```javascript
 // ===== 5 分钟速写版 =====
 function animate({ from = 0, to = 100, duration = 300, easing = t => t, onUpdate, onDone }) {
-  let rafId;
+  let rafId, start;
   const step = now => {
     const p = Math.min((now - start) / duration, 1); // 时间驱动进度
     onUpdate(from + (to - from) * easing(p));
     if (p < 1) rafId = requestAnimationFrame(step);
     else onDone && onDone();
   };
-  let start;
   rafId = requestAnimationFrame(now => { start = now; step(now); }); // 首帧定起点
   return () => cancelAnimationFrame(rafId);
 }

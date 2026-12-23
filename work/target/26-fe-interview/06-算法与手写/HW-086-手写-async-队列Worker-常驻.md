@@ -13,13 +13,14 @@ class AsyncWorker {
   constructor(handler, { maxQueue = 1000 } = {}) {
     Object.assign(this, { handler, maxQueue });
     this.queue = []; this.running = false; this.closed = false;
-    this.queueFull = null;
+    this.queueFullWaiters = []; this.idleWaiters = [];
   }
   push(job) {
     if (this.closed) return Promise.reject(new Error('closed'));
-    if (this.queue.length >= this.maxQueue) {          // 背压：等待腾位
-      if (!this.queueFull) this.queueFull = new Promise((r) => (this.queueFullResolve = r));
-      return this.queueFull.then(() => this.push(job));
+    if (this.queue.length >= this.maxQueue) {          // 背压：每个生产者各自挂起等待腾位
+      return new Promise((resolve, reject) => {
+        this.queueFullWaiters.push(() => this.push(job).then(resolve, reject));
+      });
     }
     return new Promise((resolve, reject) => {
       this.queue.push({ job, resolve, reject });
@@ -33,15 +34,17 @@ class AsyncWorker {
       const { job, resolve, reject } = this.queue.shift();
       try { resolve(await this.handler(job)); }
       catch (e) { reject(e); }
-      if (this.queue.length < this.maxQueue && this.queueFullResolve) {  // 腾位唤醒生产者
-        const r = this.queueFullResolve; this.queueFull = null; this.queueFullResolve = null; r();
+      if (this.queue.length < this.maxQueue) {
+        for (const wake of this.queueFullWaiters.splice(0)) wake();  // 唤醒所有等待生产者，由 push 重新判容量
       }
     }
     this.running = false;
+    for (const wake of this.idleWaiters.splice(0)) wake();          // 事件式通知 close：无需轮询
   }
-  async close() {                                     // 优雅关闭：不再接新任务
+  async close() {                                     // 优雅关闭：不再接新任务，等队列排空
     this.closed = true;
-    while (this.running || this.queue.length) await new Promise((r) => setTimeout(r, 50));
+    if (this.running || this.queue.length) await new Promise((r) => this.idleWaiters.push(r));
+    for (const wake of this.queueFullWaiters.splice(0)) wake();     // 唤醒残留生产者并收到 closed 拒绝
   }
 }
 // 用法：埋点消费 worker

@@ -32,8 +32,13 @@ function reactiveForm(initial, { onChange } = {}) {
         return true;
       },
       deleteProperty(target, key) {
-        dirty.add(path ? `${path}.${key}` : String(key));
-        return delete target[key];
+        const p = path ? `${path}.${key}` : String(key);
+        if (Object.prototype.hasOwnProperty.call(target, key)) {
+          delete target[key];
+          dirty.add(p);
+          onChange?.(p, undefined, [...dirty]);           // 删除同样通知（原实现仅标脏）
+        }
+        return true;
       },
     });
   }
@@ -42,7 +47,9 @@ function reactiveForm(initial, { onChange } = {}) {
     get dirty() { return [...dirty]; },
     isDirty(field) { return dirty.has(field); },
     reset() {
-      for (const k of Object.keys(initial)) initial[k] = structuredClone(snapshot)[k];
+      const restored = structuredClone(snapshot);
+      for (const k of Object.keys(initial)) delete initial[k];
+      Object.assign(initial, restored);                   // 逐字段/嵌套还原，proxy 在下次 get 重建
       dirty.clear();
       onChange?.('*', null, []);
     },

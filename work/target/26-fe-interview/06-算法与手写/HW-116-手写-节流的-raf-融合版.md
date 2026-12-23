@@ -1,27 +1,30 @@
 ---
-title: [HW-116] 手写 rAF 融合节流——scroll/pointermove 事件每帧最多一次 + 帧内多次事件合并参数
+title: [HW-116] 手写 rAF 融合节流：scroll/pointermove 事件每帧最多一次 + 帧内多次事件合并参数
 date: 2026-11-19
 categories: [手写代码]
 tags: [前端面试, 笔试题, 24]
 type: 笔试题
 ---
-## HW-116：手写 rAF 融合节流——scroll/pointermove 事件每帧最多一次 + 帧内多次事件合并参数
-**答**：高频事件（scroll/pointermove）的最优节流不是定时器而是 rAF：每帧最多执行一次，且帧内多次触发**合并参数**（如取最后的 scroll 位置 + 标记方向变化），回调拿到的是"这一帧的净状态"。
+## HW-116：手写 rAF 融合节流：scroll/pointermove 事件每帧最多一次 + 帧内多次事件合并参数
+**答**：高频事件（scroll/pointermove）的最优节流不是定时器而是 rAF：每帧最多执行一次，并且帧内多次触发**合并参数**（如取最后的 scroll 位置 + 标记方向变化），回调拿到的是"这一帧的净状态"，这一点展开说。
 
 ```javascript
 function rafThrottle(fn) {
-  let scheduled = false, lastArgs = null, lastThis = null;
+  let scheduled = false, rafId = null, lastArgs = null, lastThis = null;
   function wrapper(...args) {
     lastArgs = args; lastThis = this;                    // 帧内多次触发：参数被覆盖合并
     if (scheduled) return;
     scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
+    rafId = requestAnimationFrame(() => {
+      rafId = null; scheduled = false;
       fn.apply(lastThis, lastArgs);                      // 每帧最多一次
       lastArgs = null;
     });
   }
-  wrapper.cancel = () => { scheduled = false; lastArgs = null; };
+  wrapper.cancel = () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);      // 取消已入队回调，防 cancel 后仍执行一次
+    rafId = null; scheduled = false; lastArgs = null;
+  };
   return wrapper;
 }
 // 用法：滚动进度条 —— 帧内可能触发 3 次 scroll，回调只拿最终位置

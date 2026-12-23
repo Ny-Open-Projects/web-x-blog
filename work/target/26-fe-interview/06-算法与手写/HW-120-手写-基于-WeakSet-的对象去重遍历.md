@@ -14,11 +14,11 @@ function walkSafe(root, { visit, maxDepth = Infinity } = {}) {
   const stats = { nodes: 0, maxDepth: 0 };
 
   function dfs(value, path, depth) {
+    if (onStack.has(value)) { visit?.(value, path + ' <circular>', depth); return; }   // 成环：只标记一次，不重复 visit/计数
     stats.nodes++;
     stats.maxDepth = Math.max(stats.maxDepth, depth);
     visit?.(value, path, depth);
     if (value === null || typeof value !== 'object' || depth >= maxDepth) return;
-    if (onStack.has(value)) { visit?.(value, path + ' <circular>', depth); return; }   // 成环
     onStack.add(value);
     try {
       if (Array.isArray(value)) {

@@ -9,17 +9,22 @@ type: 笔试题
 **答**：IM/跨境协作的多时区显示：① Intl.DateTimeFormat 实例按 locale+timeZone 缓存（HW-125 同款纪律）；② 相对时间（3 分钟前）用 Intl.RelativeTimeFormat 分档；③ 降级链：同日→时刻、同年→月日、跨年→完整日期（本地化格式自动正确）。
 
 ```javascript
-const dtfCache = new Map();
+const dtfCache = new Map(), rtfCache = new Map();
 function fmt(locale, timeZone, opts) {
   const key = `${locale}|${timeZone}|${JSON.stringify(opts ?? {})}`;
   return dtfCache.get(key) ?? dtfCache.set(key,
     new Intl.DateTimeFormat(locale, { timeZone, ...opts })).get(key);
 }
+function rtf(locale) {
+  return rtfCache.get(locale) ?? rtfCache.set(locale, new Intl.RelativeTimeFormat(locale)).get(locale);
+}
 function smartDate(ts, locale = navigator.language, tz) {
   const now = Date.now();
   const diffMin = (now - ts) / 60000;
-  if (diffMin < 1) return new Intl.RelativeTimeFormat(locale).format(-0, 'second');
-  if (diffMin < 60) return new Intl.RelativeTimeFormat(locale).format(-Math.floor(diffMin), 'minute');
+  if (diffMin < 1) return rtf(locale).format(-Math.max(0, Math.floor((now - ts) / 1000)), 'second');
+  if (diffMin < 60) return rtf(locale).format(-Math.floor(diffMin), 'minute');
+  const diffHour = diffMin / 60;
+  if (diffHour < 24) return rtf(locale).format(-Math.floor(diffHour), 'hour');    // 补小时档（60min~24h）
   const d = new Date(ts), n = new Date();
   const sameYear = d.getFullYear() === n.getFullYear();
   const sameDay = d.toDateString() === n.toDateString();

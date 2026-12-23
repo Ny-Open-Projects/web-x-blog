@@ -10,11 +10,16 @@ type: 笔试题
 
 ```javascript
 function blockReady(name, el) {
+  const startMark = `block:${name}:start`, endMark = `block:${name}:painted`, measureName = `block:${name}:ready`;
   return new Promise((resolve) => {
+    performance.mark(startMark);
     requestAnimationFrame(() => {                        // 第一帧：样式/layout 已算
       requestAnimationFrame(() => {                      // 第二帧：确认上一帧已完成 paint
-        performance.mark(`block:${name}:painted`);
-        resolve(Math.round(performance.now()));
+        const paintedAt = Math.round(performance.now());
+        performance.mark(endMark);
+        performance.measure(measureName, startMark, endMark);   // mark 配 measure，供 Performance 面板消费
+        if (el) el.dataset.blockReady = String(paintedAt);      // 把就绪时间绑定到区块 DOM
+        resolve(paintedAt);
       });
     });
   });

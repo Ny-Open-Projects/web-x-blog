@@ -9,8 +9,15 @@ type: 笔试题
 **答**：任务编排器：任务声明（fn/priority/dependsOn/signal）→ 依赖拓扑（ALG-226 分层）→ 每层用 scheduler.postTask 按优先级调度（user-blocking 先于 background）→ 取消传播（依赖被取消，下游级联取消）→ 整体超时兜底。
 
 ```javascript
-function orchestrate(tasks, { timeout = 10000 } = {}) {
+function orchestrate(tasks, { timeout = 10000, scheduler: customScheduler } = {}) {
   // tasks: [{ id, fn, priority: 'user-blocking'|'user-visible'|'background', dependsOn: [] }]
+  const postTask = customScheduler?.postTask?.bind(customScheduler)
+    || ((fn, { signal } = {}) => new Promise((resolve, reject) => {   // 无 scheduler 环境降级
+      if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));
+      const run = () => signal?.aborted ? reject(new DOMException('Aborted', 'AbortError'))
+        : Promise.resolve().then(fn).then(resolve, reject);
+      typeof requestIdleCallback === 'function' ? requestIdleCallback(run) : setTimeout(run, 0);
+    }));
   const results = new Map();
   const ctrl = new AbortController();                   // 全局取消（超时/外部中止）
   const timer = setTimeout(() => ctrl.abort('timeout'), timeout);
@@ -22,16 +29,20 @@ function orchestrate(tasks, { timeout = 10000 } = {}) {
   return new Promise((resolveAll, rejectAll) => {
     const settle = (err) => { clearTimeout(timer); err ? rejectAll(err) : resolveAll(results); };
     function run(t) {
-      const signal = ctrl.signal;
-      scheduler.postTask(async () => {
-        results.set(t.id, await t.fn(results));         // 依赖结果作为入参
-        for (const d of dependents.get(t.id) ?? []) {
-          indeg.set(d, indeg.get(d) - 1);
-          if (indeg.get(d) === 0) run(tasks.find((x) => x.id === d));
-        }
-        if (results.size === tasks.length) settle();
-      }, { priority: t.priority ?? 'user-visible', signal })
-      .catch((e) => { if (e.name === 'AbortError') settle(new Error('cancelled: ' + signal.reason)); });
+      const taskCtrl = new AbortController();
+      const onAbort = () => taskCtrl.abort(ctrl.signal.reason);      // 取消传播到已启动任务
+      ctrl.signal.addEventListener('abort', onAbort, { once: true });
+      postTask(async () => {
+        try {
+          results.set(t.id, await t.fn(results, taskCtrl.signal));   // 下游拿到上游结果与自身 signal
+          for (const d of dependents.get(t.id) ?? []) {
+            indeg.set(d, indeg.get(d) - 1);
+            if (indeg.get(d) === 0) run(tasks.find((x) => x.id === d));
+          }
+          if (results.size === tasks.length) settle();
+        } finally { ctrl.signal.removeEventListener('abort', onAbort); }
+      }, { priority: t.priority ?? 'user-visible', signal: taskCtrl.signal })
+      .catch((e) => { if (e.name === 'AbortError') settle(new Error('cancelled: ' + (ctrl.signal.reason ?? 'task'))); });
     }
     tasks.filter((t) => indeg.get(t.id) === 0).forEach(run);
   });

@@ -16,13 +16,13 @@ type: 笔试题
 function useForm(initialValues, validators) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
+  const valuesRef = useRef(initialValues);
+  valuesRef.current = values;
   const handleChange = (name, value) => {
-    setValues(v => ({ ...v, [name]: value }));
-    // 实时校验当前字段
-    setErrors(e => ({
-      ...e,
-      [name]: validators[name] ? validators[name](value, values) : undefined
-    }));
+    const next = { ...valuesRef.current, [name]: value };
+    valuesRef.current = next;                          // 同步最新值，供连续输入/Blur 校验
+    setValues(next);
+    setErrors(e => ({ ...e, [name]: validators[name] ? validators[name](value, next) : undefined }));
   };
   const handleSubmit = onSubmit => e => {
     e.preventDefault();
@@ -45,23 +45,22 @@ function useFormPro(initialValues, validators, { validateOnBlur = true } = {}) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const valuesRef = useRef(initialValues);
+  valuesRef.current = values;
   const validateField = (name, value, allValues) =>
     validators[name] ? validators[name](value, allValues) : undefined;
   const handleChange = (name, value) => {
-    // 函数式更新：连续输入时基于最新值（React 批处理下直接用 values 会读到旧值）
-    setValues(prev => {
-      const next = { ...prev, [name]: value };
-      setErrors(prevErrors => ({
-        ...prevErrors,
-        [name]: validateField(name, value, next)
-      }));
-      return next;
-    });
+    // 用 ref 同步最新值，避免在 setValues updater 内嵌套 setErrors（StrictMode 双调用反模式）
+    const next = { ...valuesRef.current, [name]: value };
+    valuesRef.current = next;
+    setValues(next);
+    setErrors(prevErrors => ({ ...prevErrors, [name]: validateField(name, value, next) }));
   };
   const handleBlur = name => () => {
     if (!validateOnBlur) return;
+    const current = valuesRef.current;                 // 取最新全量值，避免闭包旧 values
     setTouched(t => ({ ...t, [name]: true }));
-    setErrors(e => ({ ...e, [name]: validateField(name, values[name], values) }));
+    setErrors(e => ({ ...e, [name]: validateField(name, current[name], current) }));
   };
   const validateAll = currentValues => {
     const nextErrors = {};
@@ -81,6 +80,7 @@ function useFormPro(initialValues, validators, { validateOnBlur = true } = {}) {
     }
   };
   const reset = () => {           // 提交成功或取消时恢复初始状态
+    valuesRef.current = initialValues;
     setValues(initialValues);
     setErrors({});
     setTouched({});

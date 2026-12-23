@@ -10,13 +10,18 @@ type: 笔试题
 
 ```javascript
 function idleThrottle(fn, { timeout = 2000 } = {}) {
-  let dirty = false, lastArgs = null;
+  let dirty = false, lastArgs = null, queued = false;
   const scheduled = () => {
-    (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => {
+    if (queued) return;                      // 已有回调排队：只更新脏标记与参数，不堆积 rIC
+    queued = true;
+    const ric = window.requestIdleCallback || ((f, opts = {}) =>
+      setTimeout(f, Math.max(0, Math.min(200, opts.timeout ?? 200))));  // 降级分支尊重 timeout
+    ric(() => {
+      queued = false;
       if (!dirty) return;
       dirty = false;
       fn.apply(null, lastArgs);              // 空闲时处理，读最新参数（积压合并）
-    }, { timeout });                         // timeout：最迟 2s 必须处理（防无限饿）
+    }, { timeout });                         // timeout：最迟必须处理（防无限饿）
   };
   return (...args) => {
     dirty = true; lastArgs = args;           // 每次触发只标记，不排队

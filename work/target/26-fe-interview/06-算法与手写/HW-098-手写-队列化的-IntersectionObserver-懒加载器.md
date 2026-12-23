@@ -10,8 +10,8 @@ type: 笔试题
 
 ```javascript
 class LazyLoader {
-  constructor({ concurrency = 4, rootMargin = '200px', retry = 1 } = {}) {
-    Object.assign(this, { concurrency, retry });
+  constructor({ concurrency = 4, rootMargin = '200px', retry = 1, loadTimeout = 10000 } = {}) {
+    Object.assign(this, { concurrency, retry, loadTimeout });
     this.queue = []; this.active = 0;
     this.io = new IntersectionObserver((es) => {
       for (const e of es) if (e.isIntersecting) {
@@ -28,20 +28,22 @@ class LazyLoader {
   }
   #drain() {
     while (this.active < this.concurrency && this.queue.length) {
-      const { el, tries } = this.queue.shift();
+      const { el, priority, tries } = this.queue.shift();
       this.active++;
-      this.#load(el).catch(() => {
-        if (tries < this.retry) this.queue.push({ el, priority: 0, tries: tries + 1 });  // 重试回队
+      this.#load(el, this.loadTimeout).catch(() => {
+        if (tries < this.retry) this.queue.push({ el, priority, tries: tries + 1 });  // 重试保留原优先级
         else el.dispatchEvent(new CustomEvent('load-failed'));
       }).finally(() => { this.active--; this.#drain(); });
     }
   }
-  #load(el) {
+  #load(el, timeoutMs) {
     return new Promise((resolve, reject) => {
       const src = el.dataset.src;
       const img = new Image();
-      img.onload = () => { el.src = src; el.classList.add('loaded'); resolve(); };
-      img.onerror = reject;
+      const timer = timeoutMs > 0 ? setTimeout(() => reject(new Error('load-timeout')), timeoutMs) : null;
+      const done = (fn, v) => { if (timer) clearTimeout(timer); fn(v); };
+      img.onload = () => { el.src = src; el.classList.add('loaded'); done(resolve); };
+      img.onerror = () => done(reject, new Error('load-error'));
       img.src = src;                                       // 预加载成功再赋值，避免半图
     });
   }

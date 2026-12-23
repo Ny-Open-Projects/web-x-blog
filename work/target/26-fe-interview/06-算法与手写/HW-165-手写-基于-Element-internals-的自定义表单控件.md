@@ -23,9 +23,9 @@ class EmailInput extends HTMLElement {
       this.#internals.setFormValue(this.#input.value);
       const valid = /^\S+@\S+$/.test(this.#input.value);
       this.#internals.setValidity(
-        valid ? {} : { patternMismatch: true },
+        valid ? { valid: true } : { patternMismatch: true },   // 显式 valid flag，不依赖空对象约定
         valid ? '' : '请输入合法邮箱',
-        this.#input,                                        // anchor：错误提示锚点
+        this,                                             // anchor 用 light DOM 宿主（shadow 内 input 定位依实现；也可用 part 暴露）
       );
       this.dispatchEvent(new CustomEvent('x-valid', { detail: valid, bubbles: true }));
     });

@@ -9,6 +9,16 @@ type: 笔试题
 **答**：提交优化（只提交变更字段）：进入编辑时 structuredClone 快照 → 提交时浅 diff（顶层字段比对，嵌套字段走 JSON 比较）→ 产出 dirty 列表 → 请求只带变更字段（带宽省 + 冲突检测粒度细——乐观锁按字段版本）。
 
 ```javascript
+function deepEqual(a, b) {                                // 键序无关 + undefined 对称，替代 JSON.stringify 比较
+  if (a === b) return true;
+  if (a === undefined || b === undefined) return a === b;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) return a.length === b.length && a.every((v, i) => deepEqual(v, b[i]));
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every((k) =>
+    (Object.prototype.hasOwnProperty.call(b, k) || a[k] === undefined) && deepEqual(a[k], b[k]));
+}
 function createSnapshot(values) {
   const snap = structuredClone(values);                   // 深快照（嵌套对象独立副本）
   return {
@@ -16,10 +26,7 @@ function createSnapshot(values) {
       const dirty = {};
       for (const k of new Set([...Object.keys(snap), ...Object.keys(current)])) {
         const a = snap[k], b = current[k];
-        const same = a === b
-          || (typeof a === 'object' && typeof b === 'object'
-              && a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b));
-        if (!same) dirty[k] = b;
+        if (!deepEqual(a, b)) dirty[k] = b;
       }
       return dirty;                                       // 只含变更字段
     },

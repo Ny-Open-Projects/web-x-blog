@@ -17,7 +17,9 @@ class ExposureTracker {
       for (const e of entries) {
         const key = e.target.dataset.track;
         if (e.intersectionRatio >= threshold) {
-          if (!this.pending.has(e.target)) this.pending.set(e.target, { key, start: performance.now() });
+          const item = this.pending.get(e.target);
+          if (!item) this.pending.set(e.target, { key, start: performance.now(), confirmed: true });
+          else item.confirmed = true;                   // 达标标记：ratio 抖动不重复起算
         } else this.#settle(e.target);
       }
     }, { threshold: [threshold] });
@@ -27,15 +29,15 @@ class ExposureTracker {
   }
   observe(el) { this.io.observe(el); }
   unobserve(el) { this.io.unobserve(el); this.#settle(el); }
-  #settle(el) {
+  #settle(el, { force = false } = {}) {
     const item = this.pending.get(el);
-    if (!item) return;
+    if (!item || (!force && !item.confirmed)) return;  // 未确认达 50% 不结算（hidden flush 不误报）
     this.pending.delete(el);
     if (this.done.has(item.key)) return;
     this.done.add(item.key);
     this.report({ key: item.key, duration: Math.round(performance.now() - item.start) });
   }
-  flush() { for (const el of [...this.pending.keys()]) this.#settle(el); }
+  flush({ force = false } = {}) { for (const el of [...this.pending.keys()]) this.#settle(el, { force }); }
 }
 // 用法：商品卡片埋点
 const tracker = new ExposureTracker({ report: (d) => rumQueue.push({ metric: 'exposure', ...d }) });

@@ -12,21 +12,23 @@ type: 笔试题
 function createProgress(el) {
   let value = 0, target = 0, mode = 'determinate', rafId = null;
   function tick() {
-    const delta = (target - value) * 0.15;                // 缓动逼近
-    value = Math.min(value + Math.max(delta, 0.05), target);
-    el.style.transform = `scaleX(${value / 100})`;        // transform：合成器（PER-347）
-    if (Math.abs(target - value) > 0.1 || (mode === 'indeterminate' && target < 90)) {
-      rafId = requestAnimationFrame(tick);
-      if (mode === 'indeterminate') {                     // 伪进度：先快后慢逼近 90%
-        target = Math.min(target + (90 - target) * 0.02, 90);
-      }
-    } else rafId = null;
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }  // 模式切换取消旧 rAF，防竞态
+    const step = () => {
+      const delta = (target - value) * 0.15;              // 缓动逼近
+      value = Math.min(value + Math.max(delta, 0.05), target);
+      el.style.transform = `scaleX(${value / 100})`;      // transform：合成器（PER-347）
+      if (Math.abs(target - value) > 0.1 || (mode === 'indeterminate' && target < 90)) {
+        if (mode === 'indeterminate') target = Math.min(target + (90 - target) * 0.02, 90);  // 伪进度逼近 90%
+        rafId = requestAnimationFrame(step);
+      } else rafId = null;
+    };
+    step();
   }
   return {
     determinate(pct) { mode = 'determinate'; target = Math.min(pct, 100); tick(); },
-    indeterminate() { mode = 'indeterminate'; target = 5; tick(); },    // 从 5% 起步
+    indeterminate() { mode = 'indeterminate'; value = Math.max(value, 5); target = Math.max(value, 5); tick(); },  // 起步即见 5%
     done() { mode = 'determinate'; target = 100; tick(); },           // 真实完成才 100%
-    destroy() { cancelAnimationFrame(rafId); },
+    destroy() { if (rafId !== null) cancelAnimationFrame(rafId); rafId = null; },
   };
 }
 // 上传（确定）：progress.determinate(uploadedChunks / total * 100)

@@ -12,6 +12,7 @@ type: 笔试题
 class VisibilityScheduler {
   #resources = new Map();                                // key -> { level, pause, resume }
   #levelOrder = { video: 0, animation: 1, poll: 2, ws: 3 };   // level 小 = 先暂停
+  #order = (level) => this.#levelOrder[level] ?? 99;           // 未知 level 排最后，避免 sort NaN
   constructor() {
     document.addEventListener('visibilitychange', () => {
       document.visibilityState === 'hidden' ? this.#pauseAll() : this.#resumeAll();
@@ -24,12 +25,12 @@ class VisibilityScheduler {
   }
   #pauseAll() {
     [...this.#resources.values()]
-      .sort((a, b) => this.#levelOrder[a.level] - this.#levelOrder[b.level])
+      .sort((a, b) => this.#order(a.level) - this.#order(b.level))
       .forEach((r) => { try { r.pause(); } catch {} });  // 按级暂停：视频先停、WS 最后（心跳降频而非断开）
   }
   #resumeAll() {
     [...this.#resources.values()]
-      .sort((a, b) => this.#levelOrder[b.level] - this.#levelOrder[a.level])
+      .sort((a, b) => this.#order(b.level) - this.#order(a.level))
       .forEach((r) => { try { r.resume(); } catch {} }); // 恢复反序：WS 先重连，视频最后续播
   }
 }
