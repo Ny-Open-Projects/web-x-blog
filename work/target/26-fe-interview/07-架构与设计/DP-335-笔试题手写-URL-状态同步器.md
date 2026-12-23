@@ -28,13 +28,21 @@ function createUrlState(schema /* { page: 'number', tags: 'array', q: 'string' }
   };
   const write = (state, { push = false } = {}) => {        // 2)
     const sp = new URLSearchParams();
-    for (const [k, v] of Object.entries(state))
+    for (const [k, type] of Object.entries(schema)) {       // 3) 仅白名单字段可写入
+      if (!(k in state)) continue;
+      const v = state[k];
       if (v != null && v !== '' && !(Array.isArray(v) && !v.length))
         sp.set(k, Array.isArray(v) ? v.join(',') : String(v));
-    const url = `${location.pathname}?${sp}`;
+    }
+    const qs = sp.toString();                               // 每次从空 params 重建 → 已删除的键自然消失
+    const url = `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`;
     push ? history.pushState(null, '', url) : history.replaceState(null, '', url);
   };
-  const onPop = (fn) => addEventListener('popstate', () => fn(read()));   // 4)
+  const onPop = (fn) => {                                   // 4) 返回退订函数，避免重复监听累积
+    const handler = () => fn(read());
+    addEventListener('popstate', handler);
+    return () => removeEventListener('popstate', handler);
+  };
   return { read, write, onPop };
 }
 ```

@@ -17,6 +17,7 @@ type: 笔试题
 class PageCache {
   #store = new Map();       // key → { html, ts }
   #inflight = new Map();
+  #epoch = 0;               // purge 后旧的在途渲染不再回填缓存
   key(url) { const u = new URL(url, 'http://x');
     const sp = [...u.searchParams.entries()].sort(([a], [b]) => a < b ? -1 : 1);   // 1) 规范化
     return `${u.pathname}?${new URLSearchParams(sp)}`; }
@@ -29,16 +30,28 @@ class PageCache {
       return cached.html;
     }
     if (this.#inflight.has(k)) return this.#inflight.get(k);   // 4) 单飞
-    const p = render().then(html => { this.#store.set(k, { html, ts: Date.now() });
-      this.#inflight.delete(k); return html; });
+    return this.#renderAndStore(k, render);
+  }
+  #renderAndStore(k, render) {
+    const epoch = this.#epoch;
+    const p = Promise.resolve().then(render)
+      .then(html => {
+        if (this.#epoch === epoch) this.#store.set(k, { html, ts: Date.now() });
+        return html;
+      })
+      .finally(() => { if (this.#inflight.get(k) === p) this.#inflight.delete(k); });   // 失败/成功都清理 inflight
     this.#inflight.set(k, p);
     return p;
   }
-  #refresh(k, render) { if (!this.#inflight.has(k)) { const p = render()
-    .then(html => this.#store.set(k, { html, ts: Date.now() })); this.#inflight.set(k, p); } }
-  purge(pattern) {                                            // 2) 模式失效
+  #refresh(k, render) {                                      // 后台刷新失败不产生 unhandled rejection，inflight 也会清
+    if (this.#inflight.has(k)) return;
+    this.#renderAndStore(k, render).catch(() => {});
+  }
+  purge(pattern) {                                           // 2) 模式失效
     const re = new RegExp('^' + pattern.replace(/\*/g, '.*'));
+    this.#epoch++;                                           // 在途渲染结果作废
     for (const k of [...this.#store.keys()]) if (re.test(k)) this.#store.delete(k);
+    for (const k of [...this.#inflight.keys()]) if (re.test(k)) this.#inflight.delete(k);
   }
 }
 ```

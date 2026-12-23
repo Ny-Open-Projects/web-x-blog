@@ -18,7 +18,7 @@ class CommandHistory {
     const top = this.#undo.at(-1);
     if (top?.label === cmd.label && now - this.#lastAt < 500 && top.merge) {
       const merged = top.merge(cmd);
-      if (merged) { this.#undo[this.#undo.length - 1] = merged; this.#lastAt = now; return; }
+      if (merged) { cmd.execute(); this.#undo[this.#undo.length - 1] = merged; this.#lastAt = now; return; }   // 新命令效果仍须落地，merged 负责 undo/redo 整体
     }
     cmd.execute();
     this.#undo.push(cmd);
@@ -33,6 +33,14 @@ class CommandHistory {
 }
 // 测试: execute→undo 后状态与初始一致; undo→redo 后状态与 execute 后一致
 // merge: 输入命令连续 → 一条 (合并协议: cmd.merge(next) 返回合并结果或 null)
+// 合并实现示例（返回的 merged 必须仍是完整命令，携带 execute/undo）：
+let buf = '';
+const typeCmd = (ch) => ({
+  label: 'type', ch,
+  execute() { buf += ch; },
+  undo() { buf = buf.slice(0, -this.ch.length); },
+  merge(next) { return next.label === 'type' ? typeCmd(this.ch + next.ch) : null; },
+});
 ```
 
 **评分点**：

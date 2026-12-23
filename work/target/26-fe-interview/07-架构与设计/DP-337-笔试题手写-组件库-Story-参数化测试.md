@@ -21,16 +21,17 @@ function sampleN(cases, n = 20) {                          // 3) 均匀抽样
   const step = Math.ceil(cases.length / n);
   return cases.filter((_, i) => i % step === 0);
 }
-function storyTest(Comp, { matrix, full = false }) {
+// render/axe/test/expect 为测试环境全局（testing-library + jest-axe），此处仅示意思路
+function storyTest(Comp, { matrix, full = false, maxSamples = 20,
+  contract = (p) => [`btn-${p.type ?? 'default'}`, `btn-${p.size ?? 'md'}`] }) {   // 类名契约参数化
   const keys = Object.keys(matrix);
   const all = cartesian(...keys.map(k => matrix[k]))
-    .map(combo => Object.fromEntries(keys.map((k, i) => [k, combo[i])));
-  const cases = full ? all : sampleN(all, 20);
+    .map(combo => Object.fromEntries(keys.map((k, i) => [k, combo[i]])));
+  const cases = full ? all : sampleN(all, maxSamples);
   test.each(cases.map(c => [JSON.stringify(c), c]))('%s renders', async (_, props) => {
     const { container } = render(<Comp {...props}/>);
     const el = container.firstChild;
-    expect(el.className).toContain(`btn-${props.type ?? 'default'}`);
-    expect(el.className).toContain(`btn-${props.size ?? 'md'}`);
+    for (const cls of contract(props)) expect(el.className).toContain(cls);   // 断言走契约而非硬编码
     expect(await axe(container)).toHaveNoViolations();      // 2)
   });
 }

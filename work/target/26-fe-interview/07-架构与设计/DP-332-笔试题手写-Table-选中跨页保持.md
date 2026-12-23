@@ -16,20 +16,37 @@ type: 笔试题
 ```tsx
 function useSelection(rows, { getRowId, disabled }) {
   const [selected, setSelected] = useState(new Map());     // id → row（跨页保持）
-  const pageIds = rows.filter(r => !disabled?.(r)).map(getRowId);
+  const enabledRows = rows.filter(r => !disabled?.(r));
+  const rowById = new Map(enabledRows.map(r => [getRowId(r), r]));   // 单次构建索引：toggle 不再 O(n²) find
+  const pageIds = [...rowById.keys()];
   const pageSelected = pageIds.filter(id => selected.has(id));
-  const allPage = pageSelected.length === pageIds.length && pageIds.length > 0;
+  const allPage = pageIds.length > 0 && pageSelected.length === pageIds.length;
   const somePage = pageSelected.length > 0 && !allPage;    // 2) 半选
   const togglePage = (checked) => setSelected(prev => {
     const next = new Map(prev);
-    pageIds.forEach(id => checked ? next.set(id, rows.find(r => getRowId(r) === id)) : next.delete(id));
+    for (const [id, row] of rowById) checked ? next.set(id, row) : next.delete(id);
     return next;
   });
-  const toggleAll = () => {                                // 全量模式：标记 allFlag
-    setSelected(prev => new Map(rows.filter(r => !disabled?.(r)).map(r => [getRowId(r), r])));
+  const toggleRow = (row) => {                             // 3) 单行反选/选中（禁用行忽略）
+    if (disabled?.(row)) return;
+    const id = getRowId(row);
+    setSelected(prev => {
+      const next = new Map(prev);
+      next.has(id) ? next.delete(id) : next.set(id, row);
+      return next;
+    });
+  };
+  const invertPage = () => setSelected(prev => {           // 3) 当页反选
+    const next = new Map(prev);
+    for (const [id, row] of rowById) next.has(id) ? next.delete(id) : next.set(id, row);
+    return next;
+  });
+  const toggleAll = () => {                                // 全量模式：已全选则清空，否则全选
+    const allSelected = enabledRows.length > 0 && enabledRows.every(r => selected.has(getRowId(r)));
+    setSelected(allSelected ? new Map() : new Map(rowById));
   };
   const clear = () => setSelected(new Map());
-  return { selected: [...selected.values()], allPage, somePage, togglePage, toggleAll, clear,
+  return { selected: [...selected.values()], allPage, somePage, togglePage, toggleRow, invertPage, toggleAll, clear,
     isSelected: (r) => selected.has(getRowId(r)) };
 }
 ```
