@@ -15,8 +15,10 @@ type: 面试题
 - 追问钩子：占位期间用户点击怎么办——占位按钮 disable + tooltip「安全组件加载中」，或先走服务端可判定的无感通道。
 
 ```jsx
+import { useState, useEffect, useRef } from 'react';
 export function RiskSlot({ scene }) {
   const [ready, setReady] = useState(false);
+  const ref = useRef(null);
   useEffect(() => {                                // 客户端挂载
     riskGuard.mount({ scene, el: ref.current }).then(() => setReady(true));
   }, [scene]);

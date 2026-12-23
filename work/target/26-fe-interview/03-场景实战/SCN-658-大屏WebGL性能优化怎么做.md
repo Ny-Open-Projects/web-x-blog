@@ -15,10 +15,12 @@ type: 面试题
 - 追问钩子：按需渲染怎么做——three.js 默认每帧渲染，改造成「场景脏 + 数据脏才渲染」，静止场景 GPU 占用接近 0。
 
 ```javascript
-function onDemandRenderer(renderer, scene, camera, store) {
+function onDemandRenderer(renderer, scene, camera, store, controls) {
   let dirty = true;
-  store.subscribe(() => { dirty = true; });        // 数据变更标脏
-  window.addEventListener('resize', () => { dirty = true; });
+  const invalidate = () => { dirty = true; };
+  store.subscribe(invalidate);                     // 数据变更标脏
+  controls?.addEventListener('change', invalidate); // 相机交互标脏
+  window.addEventListener('resize', invalidate);
   function loop() {
     if (dirty) {                                   // 只有脏才渲染
       renderer.render(scene, camera);

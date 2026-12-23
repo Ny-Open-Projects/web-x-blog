@@ -12,11 +12,11 @@ type: 面试题
 - 状态回写：审批完成后主动更新卡片（按钮变为结果状态「已通过 · 张三 · 12:30」），防止用户对过期卡片误操作；转发的卡片只读化。
 - 快捷处理安全：卡片上直接同意仅限低金额场景，高金额按钮只跳详情页（移动生物识别后处理）；卡片 token 与会话绑定。
 - 通知降噪：同一实例多事件（待办→催办→通过）更新同一张卡片而非发新卡。
-- 追问钩子：卡片处理与 Web 处理的竞态——同一幂等键（instanceId+version），后到方收到「已被处理」友好提示并刷新卡片。
+- 追问钩子：卡片处理与 Web 处理的竞态，同一幂等键（instanceId+version），后到方收到「已被处理」友好提示并刷新卡片。
 
 ```javascript
 // 卡片更新协议（服务端）
-{
+const cardUpdate = {
   cardId: instanceId,
   update: {
     state: 'PASSED',
@@ -24,7 +24,7 @@ type: 面试题
     buttons: [],                                   // 清空操作按钮
   },
   readonly: true,                                  // 转发副本只读
-}
+};
 // 点击卡片按钮
 async function onCardAction(instanceId, action, cardToken) {
   try {
@@ -32,6 +32,7 @@ async function onCardAction(instanceId, action, cardToken) {
   } catch (e) {
     if (e.code === 'ALREADY_DONE') return refreshCard(instanceId);       // 竞态友好提示
     if (e.code === 'CARD_EXPIRED') return openDetail(instanceId);        // 过期跳详情
+    toast('操作失败，请重试'); throw e;                                   // 其他错误不静默吞掉
   }
 }
 ```

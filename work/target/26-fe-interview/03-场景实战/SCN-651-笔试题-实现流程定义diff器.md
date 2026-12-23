@@ -32,11 +32,13 @@ function diffFlow(oldDef, newDef) {
 }
 function impactAnalysis(diff, instances) {
   const impacts = { none: [], refill: [], frozen: [] };
+  const pathChanged = diff.edgeChanged || diff.added.length > 0 || diff.removed.length > 0;
   for (const inst of instances) {
     const touched = diff.changed.some(c =>
       inst.statusMap[c.id] !== undefined            // 节点已在途
       && c.changes.some(f => f === 'formPerm'));    // 改了表单权限
-    if (touched) impacts.frozen.push(inst.id);      // 不可迁移：保持快照
+    if (touched || (pathChanged && inst.status !== 'DRAFT'))
+      impacts.frozen.push(inst.id);                 // 连线/节点增删影响路径，在途保持快照
     else if (diff.added.length && inst.status === 'DRAFT')
       impacts.refill.push(inst.id);                 // 草稿可补填新字段
     else impacts.none.push(inst.id);

@@ -31,6 +31,6 @@ function evaluate(rule, data) {
   if (!rule) return true;
   return rule.op === 'eq' ? data[rule.field] === rule.value
        : rule.op === 'in' ? rule.values.includes(data[rule.field])
-       : true;                                                // 未知操作符放行可见，提交时校验
+       : false;                                               // 未知操作符保守隐藏，防越权暴露
 }
 ```
