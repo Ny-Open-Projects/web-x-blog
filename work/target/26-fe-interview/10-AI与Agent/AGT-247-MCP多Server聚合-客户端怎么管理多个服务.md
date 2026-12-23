@@ -24,10 +24,11 @@ class McpGateway {
         ...t, name: `${s.name}.${t.name}` })));  // 命名空间
   }
   async call(fqn, args) {
-    const [serverName] = fqn.split('.');
+    const [serverName, ...rest] = fqn.split('.');
+    const tool = rest.join('.');
     const srv = this.servers.find(s => s.name === serverName);
     if (!srv) throw new Error(`未知 MCP Server: ${serverName}`);
-    try { return await srv.call(fqn, args); }
+    try { return await srv.call(tool, args); }
     catch (e) { this.markUnhealthy(serverName); throw e; } // 熔断
   }
 }

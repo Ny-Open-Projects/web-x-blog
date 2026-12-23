@@ -19,7 +19,14 @@ type: 面试题
 const tools = [{
   name: 'search',
   description: '检索知识库。先明确要查什么；结果不足时换关键词重试，最多 3 轮；如果信息已足够回答，停止检索直接作答。',
-  parameters: { query: 'string', filter: 'object?' },
+  parameters: {
+    type: 'object',
+    properties: {
+      query: { type: 'string', description: '检索关键词' },
+      filter: { type: 'object', description: '可选元数据过滤条件' },
+    },
+    required: ['query'],
+  },
 }];
 const agent = await runAgent({
   tools, maxSteps: 6,          // 护栏：最多 3 轮检索 + 合成

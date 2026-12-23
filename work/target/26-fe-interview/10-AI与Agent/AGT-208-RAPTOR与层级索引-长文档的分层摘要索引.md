@@ -17,12 +17,16 @@ type: 面试题
 ```javascript
 // RAPTOR 建索引示意
 async function buildRaptor(doc) {
-  let level = chunk(doc, 400);                 // L0 原文块
+  let level = chunk(doc, 400).map(n => ({ ...n, level: 0 })); // L0 原文块
   const tree = [level];
+  let lv = 0;
   while (level.length > 1) {
+    lv++;
     const clusters = await cluster(level, SIM_THRESHOLD);
-    level = await Promise.all(clusters.map(c =>
-      summarize(c.map(n => n.text))));         // 上层摘要节点
+    level = await Promise.all(clusters.map(async c => ({
+      level: lv,
+      text: await summarize(c.map(n => n.text)), // 上层摘要节点
+    })));
     tree.push(level);
   }
   return tree.flat();                          // 全层入库，节点带 level 元数据

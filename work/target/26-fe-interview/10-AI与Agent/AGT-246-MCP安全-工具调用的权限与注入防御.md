@@ -22,9 +22,10 @@ async function safeToolCall(call, ctx) {
   if (risk !== 'read') {
     await requireApproval(call, ctx.user); // 写/删人工确认
   }
-  const result = await call.execute();
-  if (detectInjection(result))             // 结果含指令模式
-    return sanitize(result);               // 净化后返回
+  const raw = await call.execute();
+  const result = detectInjection(raw)      // 结果含指令模式
+    ? sanitize(raw)                        // 净化后继续后续检查
+    : raw;
   if (result.pii) markNoForward(result);   // 敏感数据禁外传
   await audit.log({ user: ctx.user.id, ...call });
   return result;

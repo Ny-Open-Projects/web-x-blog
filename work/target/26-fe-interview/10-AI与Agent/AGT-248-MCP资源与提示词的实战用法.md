@@ -15,6 +15,8 @@ type: 面试题
 - 组合拳：Prompt 模板内引导模型使用同 Server 的 Tools 与 Resources，一个领域 Server（工具+文档+模板）构成完整的能力包，这是 MCP Server 产品化的形态。
 
 ```javascript
+import { z } from 'zod';
+
 // 资源模板 + 订阅
 server.resource('table-schema', 'db://schema/{table}',
   async ({ table }) => ({ contents: [{ uri: `db://schema/${table}`,

@@ -15,6 +15,8 @@ type: 面试题
 - 判断口诀：谁发起？模型发起=Tool，应用发起=Resource，用户发起=Prompt；同一个能力的两种包装（"查订单"做成 Tool 让模型按需调，或做成 Resource 让应用预取注入）取决于调用时机是否可预测。
 
 ```javascript
+import { z } from 'zod';
+
 // MCP Server 定义三原语
 server.tool('createTicket', { title: z.string(),
   priority: z.enum(['P0','P1','P2']) },

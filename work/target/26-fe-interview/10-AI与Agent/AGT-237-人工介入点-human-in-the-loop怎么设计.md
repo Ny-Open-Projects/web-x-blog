@@ -23,7 +23,10 @@ async function approvalNode(step, state) {
     onTimeout: step.onTimeout || 'pause',        // 预定义超时策略
   });
   await trace.log({ type: 'human_decision', ...decision });
-  if (decision.rejected) feedbackToPrompt(decision.reason); // 负反馈闭环
+  if (decision.rejected) {
+    feedbackToPrompt(decision.reason);                     // 负反馈闭环
+    return { status: 'rejected', reason: decision.reason }; // 拒绝不执行
+  }
   return exec(step, decision);
 }
 ```

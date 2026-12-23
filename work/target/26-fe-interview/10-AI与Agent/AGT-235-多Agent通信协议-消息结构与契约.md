@@ -15,6 +15,8 @@ type: 面试题
 - 与 trace 联动：每条消息带 trace_id 与 causality 链（由哪条消息触发），跨 Agent 的分布式追踪靠它串联（AGT-158）。
 
 ```javascript
+import { z } from 'zod';
+
 const Envelope = z.object({
   id: z.string(), type: z.enum(['TASK','RESULT','QUERY','EVENT','ERROR']),
   from: z.string(), to: z.string(),

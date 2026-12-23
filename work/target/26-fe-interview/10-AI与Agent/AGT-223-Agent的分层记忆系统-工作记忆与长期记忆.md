@@ -18,9 +18,9 @@ type: 面试题
 // 分层记忆读写
 async function writeMemory(ep) {           // ep: 一轮交互
   const relevant = await searchMemory(ep.text, 5);
-  const isNew = await judge(`与已有记忆是否重复？
+  const dup = await judge(`与已有记忆是否重复？
     ${relevant}`, ep);
-  if (isNew) await store({ ...ep,
+  if (!dup) await store({ ...ep,
     type: classify(ep), ts: Date.now() });
 }
 async function recall(taskQuery, user) {
