@@ -27,7 +27,6 @@ type: 笔试题
 | [HW-001](../06-算法与手写/HW-001-手写-Promise-核心-then-链.md) | 手写 Promise 核心（then 链） | L2 | 状态机、thenable 吸收、值穿透 |
 | [HW-002](../06-算法与手写/HW-002-手写-Promiseall.md) | 手写 Promise.all | L1 | 保序赋值、计数器、fail-fast |
 | [HW-003](../06-算法与手写/HW-003-手写-Promiserace.md) | 手写 Promise.race | L1 | 首个落定、空数组永远 pending |
-| [HW-004](../06-算法与手写/HW-004-手写-PromiseallSettled.md) | 手写 Promise.allSettled | L1 | 不 fail-fast、value/reason 字段 |
 | [HW-005](../06-算法与手写/HW-005-手写-Promiseany.md) | 手写 Promise.any | L1 | 首个成功、AggregateError 保序 |
 | [HW-006](../06-算法与手写/HW-006-手写-async-执行器-Generator-自.md) | async 执行器（Generator 自动执行） | L2 | next/throw 注入、递归驱动 |
 | [HW-007](../06-算法与手写/HW-007-手写-plimit-并发控制.md) | p-limit 并发控制 | L2 | 槽位 + 等待队列、finally 释放 |
@@ -458,7 +457,7 @@ function promiseRace(iterable) {
 
 考点：成败都走同一出口；空数组与原生一致**永远 pending**（这正是超时控制能奏效的前提）；非 Promise 值会被立刻兑现，所以 `race([1, slow])` 恒为 1。
 
-### [HW-004] Promise.allSettled
+### Promise.allSettled（并入 HW-002 体系）
 
 ```javascript
 function promiseAllSettled(iterable) {

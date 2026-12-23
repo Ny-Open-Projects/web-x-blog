@@ -20,14 +20,16 @@ export const version = '1.0';
 export function format(s) { return s.trim(); }
 export default class Logger { /* ... */ }
 export { format as fmt }; // 重命名导出
+```
 
+```javascript
 // main.js
 import Logger from './utils.js';            // 默认导入
 import { version, fmt } from './utils.js';  // 命名导入
 import * as utils from './utils.js';        // 命名空间
 import './polyfill.js';                     // 副作用导入
 
-// 动态导入（见 JS-066）
+// 动态导入（见 JS-129）
 const mod = await import('./utils.js');
 
 // live binding
