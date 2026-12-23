@@ -10,16 +10,17 @@ type: 笔试题
 **答**：实现 `createProjector(queryClient)`：1) `register(domain, handlers)`：为业务域注册投影规则（created/updated/deleted 事件 → 缓存操作）；2) `handle(event)`：按 event.domain 路由，幂等（event.id 去重，已处理跳过）；3) created/updated → setQueryData upsert 到列表缓存（含排序字段重排）；4) deleted → 列表缓存移除 + 详情缓存移除；5) 未注册域的事件计入 unknown 计数不处理；6) 处理失败不炸订阅循环（隔离 try-catch）。
 
 ```javascript
-export function createProjector(qc) {
+function defaultReport(type, payload) { console.warn?.(type, payload) }
+export function createProjector(qc, { report = defaultReport, maxSeen = 1000 } = {}) {
   const rules = new Map()
-  const seen = new Set()         // event.id 去重
+  const seen = new Set()         // event.id 去重（有界 FIFO）
 
   function register(domain, handlers) { rules.set(domain, handlers) }
 
   function handle(ev) {
     if (seen.has(ev.id)) return                       // 幂等
     seen.add(ev.id)
-    if (seen.size > 1000) seen.clear()                // 防膨胀（简化版）
+    if (seen.size > maxSeen) seen.delete(seen.values().next().value)   // 防膨胀：淘汰最旧 id 而非整体清空
     const rule = rules.get(ev.domain)
     if (!rule) { unknowns++; return }
     try {

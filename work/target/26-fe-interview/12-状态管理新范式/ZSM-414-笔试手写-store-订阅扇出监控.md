@@ -11,14 +11,17 @@ type: 笔试题
 
 ```javascript
 export function instrumentStore(store) {
-  const stats = { listeners: new Map(), fanout: [], tickCount: 0, minGap: Infinity, lastAt: 0 }
+  const stats = { listeners: new Map(), fanout: [], tickCount: 0, minGap: Infinity, lastAt: 0, active: 0 }
   let lastSetAt = 0
 
   const origSubscribe = store.subscribe
   store.subscribe = (fn, loc = captureLoc()) => {
     const rec = stats.listeners.get(loc) ?? { n: 0, loc }
     stats.listeners.set(loc, rec)
-    return origSubscribe((...args) => { rec.n++; return fn(...args) })
+    stats.active++                                         // 活跃订阅数（扇出计数）
+    const unsub = origSubscribe((...args) => { rec.n++; return fn(...args) })
+    let done = false
+    return () => { if (done) return; done = true; stats.active--; return unsub?.() }
   }
 
   const origSet = store.setState
@@ -30,8 +33,7 @@ export function instrumentStore(store) {
     if (stats.tickCount > 10)
       console.warn('possible sync loop', new Error().stack?.split('\n')[2])
     queueMicrotask(() => (stats.tickCount = 0))
-    const fan = countListeners(store)
-    stats.fanout.push(fan)
+    stats.fanout.push(stats.active)                       // 本次写入扇出 = 当前活跃订阅数
     return origSet(patch)
   }
 
@@ -41,11 +43,10 @@ export function instrumentStore(store) {
       maxFanout: Math.max(0, ...stats.fanout),
       minGapMs: stats.minGap === Infinity ? null : stats.minGap,
     }),
-    reset: () => { stats.listeners.clear(); stats.fanout.length = 0; stats.minGap = Infinity },
+    reset: () => { stats.listeners.forEach((r) => (r.n = 0)); stats.fanout.length = 0; stats.minGap = Infinity },
   }
 }
 
-function countListeners() { return 0 }   // 由包装层接入实际计数
 function captureLoc() { return new Error().stack?.split('\n')[3] ?? 'unknown' }
 ```
 **评分点**：

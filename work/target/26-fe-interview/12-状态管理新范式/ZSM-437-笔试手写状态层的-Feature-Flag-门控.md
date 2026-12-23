@@ -35,10 +35,14 @@ export function createFlagGate(defaults = {}, { strictKeys = [] } = {}) {
   }
 }
 
-// React 侧：每次渲染用同一快照
+// React 侧：每次渲染取当前冻结快照（同批次一致）；热切时订阅触发新渲染批次
 function useFlag(gate, key) {
-  const snap = useRef(gate.snapshot()).current
-  return snap[key]
+  const snap = gate.snapshot()
+  const [, rerender] = useReducer((n) => n + 1, 0)
+  useEffect(() => {
+    try { return gate.onChange(key, () => rerender()) } catch { return undefined }   // strict flag 不订阅
+  }, [gate, key])
+  return snap[key] ?? gate.get(key)
 }
 ```
 **评分点**：
