@@ -13,9 +13,19 @@ type: 笔试题
 - 边界：不可变性（reducer 返回新对象不改入参——额外断言 `result !== state` 且原对象未变）；非法 action 返回原 state；数量边界 0/99。
 
 ```javascript
+import { test, expect } from 'vitest';
 import cartReducer from './cartReducer'; // (state, action) => state
 
-const base = { items: [{ skuId: 'A', count: 1, price: 100 }] };
+// 深冻结：顶层与嵌套 items 都被冻结，任何 in-place 突变都会立刻抛 TypeError
+function deepFreeze(obj) {
+  if (obj && typeof obj === 'object') {
+    for (const v of Object.values(obj)) deepFreeze(v);
+    Object.freeze(obj);
+  }
+  return obj;
+}
+
+const base = deepFreeze({ items: [{ skuId: 'A', count: 1, price: 100 }] });
 
 const cases = [
   {
@@ -55,11 +65,10 @@ test.each(cases)('$name', ({ state, action, expected }) => {
 });
 
 test('纯函数：不修改入参', () => {
-  const state = { items: [{ skuId: 'A', count: 1 }] };
-  const frozen = Object.freeze(state);                 // 冻结后修改会抛错
+  const frozen = deepFreeze({ items: [{ skuId: 'A', count: 1 }] }); // 深冻结：嵌套 item 修改也会抛错
   const result = cartReducer(frozen, { type: 'inc', skuId: 'A' });
-  expect(result).not.toBe(state);                      // 返回新引用
-  expect(state.items[0].count).toBe(1);                // 原对象未变
+  expect(result).not.toBe(frozen);                     // 返回新引用
+  expect(frozen.items[0].count).toBe(1);               // 原对象未变
 });
 ```
 

@@ -13,15 +13,20 @@ type: 笔试题
 - 边界：SSR 环境 window 未定义要返回默认断点（hook 健壮性）；初始值直接从当前 innerWidth 计算（不等第一次 resize）。
 
 ```jsx
+import { afterEach, test, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useBreakpoint } from './useBreakpoint';
+// 断点边界约定：width < 768 → 'sm'；768 ≤ width < 1024 → 'md'；width ≥ 1024 → 'lg' 
 
 function setWidth(w) {
   Object.defineProperty(window, 'innerWidth', { value: w, configurable: true });
   window.dispatchEvent(new Event('resize'));
 }
 
-afterEach(() => setWidth(1024)); // 恢复，防串味
+afterEach(() => {
+  vi.restoreAllMocks();          // 还原 removeEventListener spy
+  setWidth(1024);                // 恢复宽度，防串味
+});
 
 test('断点随窗口宽度切换', () => {
   setWidth(400);
@@ -51,6 +56,22 @@ test('卸载后移除 resize 监听', () => {
   expect(spy).toHaveBeenCalledWith('resize', expect.any(Function));
   // 或：记录 handleResize 引用，断言窗口变化后 hook 状态不再更新
 });
+```
+
+```jsx
+// useBreakpoint.ts —— 被测 hook 最小实现（边界约定：<768 sm / 768~1023 md / ≥1024 lg）
+import { useEffect, useState } from 'react';
+const getBp = (w) => (w >= 1024 ? 'lg' : w >= 768 ? 'md' : 'sm');
+export function useBreakpoint() {
+  // 初始值直接取自当前宽度（不等第一次 resize）；SSR 无 window 时返回默认断点 'lg'
+  const [bp, setBp] = useState(() => getBp(typeof window === 'undefined' ? 1024 : window.innerWidth));
+  useEffect(() => {
+    const onResize = () => setBp(getBp(window.innerWidth));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);   // 卸载清理监听
+  }, []);
+  return bp;
+}
 ```
 
 **评分点**：

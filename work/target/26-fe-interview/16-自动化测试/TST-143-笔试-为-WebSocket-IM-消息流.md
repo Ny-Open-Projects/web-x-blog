@@ -13,6 +13,7 @@ type: 笔试题
 - 手写 stub 要实现的关键面：addEventListener/onmessage 双风格、readyState 状态机、close() 触发组件清理。
 
 ```jsx
+import { test, expect } from 'vitest';
 import WS from 'jest-websocket-mock'; // 或 mock-socket；此处展示通用思路
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -44,9 +45,10 @@ test('断线后自动重连', async () => {
   render(<Chat userId="u1" />);
   await wsServer.connected;
 
-  wsServer.close({ code: 1006, wasClean: false });       // 异常断线
-  expect(await wsServer.nextMessage).toBeDefined?.();    // —
-  await wsServer.connected;                              // 第二次 connected = 重连成功
+  // jest-websocket-mock 的 close(options) 模拟服务端主动关闭（1006/!wasClean 只是异常断线的近似，非真实网络层断连）
+  wsServer.close({ code: 1006, wasClean: false });
+  // connected 首次 resolve 后不会重置为下一次连接，不能二次 await；改为等 UI 恢复到已连接（给退避重连留足时间）
+  await screen.findByText('连接已恢复', {}, { timeout: 3000 });
   expect(screen.getByText('连接已恢复')).toBeInTheDocument();
   wsServer.close();
 });
