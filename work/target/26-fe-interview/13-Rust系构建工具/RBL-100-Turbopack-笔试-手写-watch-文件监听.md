@@ -13,12 +13,35 @@ type: 笔试题
 const fs = require('fs'), path = require('path');
 
 function watchFiles(paths, cb, { ignore = [], interval = 500, debounce = 100 } = {}) {
+  const roots = Array.isArray(paths) ? paths : [paths];   // 支持单目录或目录数组
   let snapshot = new Map();   // file -> mtimeMs
   let timer = null, poll = null, stopped = false;
   let pending = [];           // 防抖批
 
-  const ignored = (f) => ignore.some(g =>
-    f.includes(g.replace(/\*\*/g, '').replace(/\/$/, '')));
+  // glob → 正则：** 跨目录、* 单段、? 单字符；无斜杠的模式（如 node_modules）按路径段匹配
+  const toRegExp = (glob) => {
+    const g = glob.replace(/\\/g, '/').replace(/^\.\//, '');
+    let re = '';
+    for (let i = 0; i < g.length; i++) {
+      const ch = g[i];
+      if (ch === '*') {
+        if (g[i + 1] === '*') { re += '.*'; i++; if (g[i + 1] === '/') i++; }
+        else re += '[^/]*';
+      } else if (ch === '?') {
+        re += '[^/]';
+      } else if ('\\^$+?.()|[]{}'.includes(ch)) {
+        re += '\\' + ch;
+      } else {
+        re += ch;
+      }
+    }
+    return new RegExp('(^|/)' + re + '(/|$)');
+  };
+  const ignoreRes = ignore.map(toRegExp);
+  const ignored = (f) => {
+    const norm = f.replace(/\\/g, '/') + '/';   // 末尾补 / 让目录路径也能匹配 <dir>/** 模式
+    return ignoreRes.some((re) => re.test(norm));
+  };
 
   function scan(dir, acc) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -31,7 +54,7 @@ function watchFiles(paths, cb, { ignore = [], interval = 500, debounce = 100 } =
   function tick() {
     if (stopped) return;
     const now = new Map();
-    scan(paths, now);
+    for (const root of roots) scan(root, now);
     const events = [];
     for (const [f, mt] of now)
       if (!snapshot.has(f)) events.push({ type: 'added', file: f });
@@ -42,10 +65,11 @@ function watchFiles(paths, cb, { ignore = [], interval = 500, debounce = 100 } =
     if (events.length) {
       pending.push(...events);
       clearTimeout(timer);
-      timer = setTimeout(() => { cb(pending); pending = []; }, debounce);
+      timer = setTimeout(() => { const batch = pending; pending = []; cb(batch); }, debounce);
     }
   }
   poll = setInterval(tick, interval);
+  for (const root of roots) scan(root, snapshot);          // 起始基线：避免首轮把所有文件误报为 added
   return { stop() { stopped = true; clearInterval(poll); clearTimeout(timer); } };
 }
 module.exports = { watchFiles };

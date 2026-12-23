@@ -43,9 +43,33 @@ export function cacheKey(root, { prefix = 'build', ignores = ['node_modules', 'd
     .digest('hex').slice(0, 8);
   return `${prefix}-${process.platform}-${lockH}-${srcH}-${envH}-${version}`;
 }
-console.log(cacheKey(process.argv[2] ?? '.'));
-// --print-diff：分别对两个目录 collect 后按 rel 找到内容不同的第一个文件
-// → 定位"为什么今天缓存全 miss"，输出该文件相对路径。
+// --print-diff：按 rel 对比两个目录，找出第一个造成 key 差异的文件
+export function firstDiff(rootA, rootB, { ignores = ['node_modules', 'dist'] } = {}) {
+  const a = collect(rootA, ignores).sort();
+  const b = collect(rootB, ignores).sort();
+  const aSet = new Set(a), bSet = new Set(b);
+  for (const rel of a) {
+    if (!bSet.has(rel)) return { kind: 'only-a', file: rel };
+    if (readFileSync(join(rootA, rel)).compare(readFileSync(join(rootB, rel))) !== 0) {
+      return { kind: 'content', file: rel };
+    }
+  }
+  for (const rel of b) if (!aSet.has(rel)) return { kind: 'only-b', file: rel };
+  return null;
+}
+
+const [, , arg1, arg2, arg3] = process.argv;
+if (arg1 === '--print-diff') {
+  if (!arg2 || !arg3) {
+    console.error('usage: node cache-key.mjs --print-diff <dirA> <dirB>');
+    process.exitCode = 2;
+  } else {
+    const diff = firstDiff(arg2, arg3);
+    console.log(diff ? `首个差异: [${diff.kind}] ${diff.file}` : '两个目录参与 hash 的文件完全一致');
+  }
+} else {
+  console.log(cacheKey(arg1 ?? '.'));
+}
 ```
 **评分点**：
 - key 结构分段可定位（lock/src/env/version 分开，diff 才有信息量）。

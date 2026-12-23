@@ -22,23 +22,28 @@ export async function runWithRetry(runner, files, { maxRetries = 2, flakyLimit =
     pool = results.filter(r => !r.ok).map(r => r.file);
     const ok = results.filter(r => r.ok).map(r => r.file);
     if (round === 0) passed.push(...ok);
-    else { flaky.push(...ok); passed.push(...ok); }             // 重试才过的都是 flaky
+    else flaky.push(...ok);                                    // 重试才过：只记 flaky，不再混入 passed
   }
   failed.push(...pool);
 
-  // 历史 flaky 追踪：连续/累计次数达阈值则升级为失败
+  // 历史 flaky 追踪：累计次数达阈值则升级为失败
   let history = {};
   try { history = JSON.parse(readFileSync('.flaky-report.json', 'utf8')); } catch {}
   const upgraded = [];
   for (const f of flaky) {
-    history[f] = (history[f]?.count ?? 0) + 1;
-    if (history[f].count >= flakyLimit) { upgraded.push(f); failed.push(f); }
+    history[f] = { count: (history[f]?.count ?? 0) + 1 };
+    if (history[f].count >= flakyLimit) upgraded.push(f);
   }
+  // 升级项移出 flaky 并计入 failed：三份清单互斥（passed / flaky / failed）
+  const upgradedSet = new Set(upgraded);
+  const flakyFinal = flaky.filter((f) => !upgradedSet.has(f));
+  failed.push(...upgraded);
+
   for (const f of Object.keys(history))
-    if (!flaky.includes(f) && !failed.includes(f)) delete history[f]; // 过关一次清零
+    if (!flakyFinal.includes(f) && !failed.includes(f)) delete history[f]; // 过关一次清零
   writeFileSync('.flaky-report.json', JSON.stringify(history, null, 2));
 
-  return { passed, flaky, failed, upgraded };
+  return { passed, flaky: flakyFinal, failed, upgraded };
 }
 // 报告输出示例：
 // PASS 42 | FLAKY 2 (react-list.test.ts, search.test.ts) | FAIL 1 (checkout.test.ts)

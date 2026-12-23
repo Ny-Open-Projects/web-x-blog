@@ -12,21 +12,28 @@ type: 笔试题
 ```javascript
 function createChunkAggregator(compile) {
   let pending = new Set();   // 待合并请求
+  let batchWaiters = [];     // 本批等待者（只属于当前微批窗口）
   let timer = null;
-  const waiters = [];        // 每个请求的 resolve 回调
 
   return function request(modules) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       for (const m of modules) pending.add(m); // 去重合并进窗口
-      waiters.push(resolve);
+      batchWaiters.push({ resolve, reject });
       if (timer) clearTimeout(timer);
       timer = setTimeout(async () => {
+        timer = null;
         const batch = [...pending];
+        const waiters = batchWaiters;
         pending = new Set();
+        batchWaiters = [];
         const name = `chunk-${batch.length}-${Date.now()}`;
-        const result = await compile(batch);   // 一次编译整批
-        // 同一结果返回给所有等待者
-        while (waiters.length) waiters.shift()({ chunkName: name, modules: batch, ...result });
+        try {
+          const result = await compile(batch);   // 一次编译整批
+          // 同一结果返回给所有等待者
+          for (const w of waiters) w.resolve({ chunkName: name, modules: batch, ...result });
+        } catch (e) {
+          for (const w of waiters) w.reject(e);  // 编译抛错也要 settle，否则请求方永久挂起
+        }
       }, 5); // 微批窗口：5ms 内到达的请求合并
     });
   };

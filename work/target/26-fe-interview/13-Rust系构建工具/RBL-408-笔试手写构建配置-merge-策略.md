@@ -34,9 +34,21 @@ export function mergeConfig(base, override, strategies = ARRAY_STRATEGY) {
   }
   if (isPlainObj(base) && isPlainObj(override)) {
     const out = structuredClone(base)
+    const scopeIsString = typeof strategies === 'string'
+    const scope = isPlainObj(strategies) ? strategies : {}
     for (const [k, v] of Object.entries(override)) {
-      const sub = typeof strategies === 'object' ? strategies[k] : undefined
-      out[k] = mergeConfig(base[k], v, sub ?? (isPlainObj(v) ? strategies : 'replace'))
+      const sub = scope[k]
+      let child
+      if (isPlainObj(v)) {
+        // 普通对象：只下钻该键自己的子策略（如 module: { rules } 或 output: 'replace'），
+        // 不把顶层 plugins 规则透传到任意深层
+        child = isPlainObj(sub) ? sub : (typeof sub === 'string' ? sub : (scopeIsString ? strategies : {}))
+      } else if (Array.isArray(v) || Array.isArray(base[k])) {
+        child = typeof sub === 'string' ? sub : (scopeIsString ? strategies : 'concat')
+      } else {
+        child = typeof sub === 'string' ? sub : 'replace'
+      }
+      out[k] = mergeConfig(base[k], v, child)
     }
     return out
   }

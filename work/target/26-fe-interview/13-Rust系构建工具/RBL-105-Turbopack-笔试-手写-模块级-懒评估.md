@@ -11,7 +11,8 @@ type: 笔试题
 
 ```javascript
 function lazy(factory) {
-  let value, done = false, promise = null;
+  let value, done = false, promise = null, gen = 0;
+  const dependents = new Set();        // map 派生的下游 cell：上游失效时级联作废
   const state = { evaluations: 0 };
 
   const cell = {
@@ -19,21 +20,29 @@ function lazy(factory) {
     async get() {
       if (done) return value;
       if (!promise) {                    // 单飞：并发 get 共享同一次求值
-        promise = (async () => {
+        const myGen = gen;               // 代际令牌：失效后旧求值结果不写回缓存
+        const p = (async () => {
           state.evaluations++;
-          value = await factory();
-          done = true;
-          promise = null;
-          return value;
+          const v = await factory();
+          if (myGen === gen) { value = v; done = true; }
+          return v;
         })();
+        promise = p;
+        const clear = () => { if (promise === p) promise = null; };
+        p.then(clear, clear);            // 失败或被作废后允许重新求值；用双参 then 避免派生未处理 rejection
       }
       return promise;
     },
     map(fn) {
-      // 链式惰性：本 cell 之上包一层新 cell，get 时才级联求值
-      return lazy(async () => fn(await cell.get()));
+      // 链式惰性：本 cell 之上包一层新 cell，get 时才级联求值；上游失效会级联作废下游
+      const child = lazy(async () => fn(await cell.get()));
+      dependents.add(child);
+      return child;
     },
-    invalidate() { done = false; value = undefined; },
+    invalidate() {
+      gen++; done = false; value = undefined; promise = null;   // 作废在途求值
+      for (const d of dependents) d.invalidate();
+    },
   };
   return cell;
 }

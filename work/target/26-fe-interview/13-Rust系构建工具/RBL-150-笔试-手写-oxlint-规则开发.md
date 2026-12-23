@@ -15,6 +15,22 @@ type: 笔试题
 import { parseSync } from 'oxc-parser';
 
 interface Diag { file: string; line: number; message: string }
+type Visitor = Record<string, (node: any) => void>;
+
+// 通用 AST 遍历：深度优先访问每个带 type 的节点（oxc AST 为纯对象树，span 不参与遍历）
+function walk(node: any, visitor: Visitor): void {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const n of node) walk(n, visitor);
+    return;
+  }
+  if (typeof node.type === 'string') visitor[node.type]?.(node);
+  for (const key of Object.keys(node)) {
+    if (key === 'span' || key === 'type') continue;
+    const v = node[key];
+    if (v && typeof v === 'object') walk(v, visitor);
+  }
+}
 
 export function noFetchInService(file: string, source: string): Diag[] {
   if (!file.includes('services/')) return [];
@@ -28,11 +44,11 @@ export function noFetchInService(file: string, source: string): Diag[] {
       const callee = n.callee;
       const isFetch = callee?.type === 'Identifier' && callee.name === 'fetch';
       if (!isFetch) return;
-      // 豁免：检查调用所在行上一行是否有 disable 注释
+      // 豁免：上一行必须是整行注释（trim 后以 // 开头且包含规则名，避免字符串/其它规则注释误豁免）
       const line = toLine(n.span.start);
       const lines = source.split('\n');
-      const prev = lines[line - 2] ?? '';
-      if (prev.includes('oxlint-disable-next-line no-fetch-in-service')) return;
+      const prev = (lines[line - 2] ?? '').trim();
+      if (prev.startsWith('//') && prev.includes('oxlint-disable-next-line no-fetch-in-service')) return;
       diags.push({ file, line, message: 'services 层禁止裸调 fetch，请使用封装的 http 客户端' });
     },
   });

@@ -11,7 +11,7 @@ type: 笔试题
 
 ```javascript
 function multiTargetCompile(code, target) {
-  const isClientComponent = /^['"]use client['"];/m.test(code);
+  const isClientComponent = /^\s*['"]use client['"];?\s*$/m.test(code);   // 指令行：分号可省略、允许缩进
   const result = { target, code, clientRef: null };
 
   // 'use client' 边界：server/edge 侧只留引用占位

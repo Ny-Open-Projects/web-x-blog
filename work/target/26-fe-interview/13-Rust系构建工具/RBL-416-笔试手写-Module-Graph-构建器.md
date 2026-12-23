@@ -23,24 +23,26 @@ export function buildGraph(entries, { readFile, resolve, extractImports }) {
     state.set(id, 1)
     const content = readFile(id)
     if (content === null)
-      throw new Error(`cannot resolve: ${id}, imported from ${(refChain.at(-2) ?? '<entry>')}`)
+      throw new Error(`cannot resolve: ${id}, chain: ${[...refChain, id].join(' -> ')}`)
     const mod = { id, content, imports: [], dynamic: false }
     modules.set(id, mod)
     for (const spec of extractImports(content)) {
       if (spec.dynamic) { mod.dynamic = true; continue }         // 保守标记
       const resolved = resolve(id, spec.path)
-      if (!resolved) throw new Error(`unresolved: ${spec.path} from ${id}`)
+      if (!resolved)
+        throw new Error(`unresolved: ${spec.path} from ${id} (chain: ${[...refChain, id].join(' -> ')})`)
       mod.imports.push(resolved)
       visit(resolved, [...refChain, id])
     }
     state.set(id, 2)
   }
 
-  const entryIds = entries.map((e) => resolve(null, e))
-  entryIds.forEach((id) => {
-    if (!id) throw new Error(`cannot resolve entry: ${entries[entryIds.indexOf(id)] ?? ''}`)
-    visit(id, [])
+  const entryIds = entries.map((e) => {
+    const id = resolve(null, e)
+    if (!id) throw new Error(`cannot resolve entry: ${e}`)       // 用原始入口名报错，不用 indexOf 反查
+    return id
   })
+  entryIds.forEach((id) => visit(id, []))
   return { modules, entry: entryIds[0], cycles }
 }
 

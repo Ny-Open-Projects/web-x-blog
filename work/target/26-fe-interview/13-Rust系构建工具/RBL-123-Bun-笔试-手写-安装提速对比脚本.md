@@ -14,25 +14,39 @@ type: 笔试题
 import { $ } from 'bun';
 
 const ROUNDS = 3;
-async function bench(cmd: () => Promise<unknown>) {
+const registry = 'https://registry.npmmirror.com'; // 固定 registry 保证公平
+type Mode = 'cold' | 'hot';
+
+async function bench(pm: 'npm' | 'bun', mode: Mode) {
   const times: number[] = [];
+  const install = pm === 'npm'
+    ? () => $`npm install --registry=${registry} --no-audit --no-fund`.quiet()
+    : () => $`bun install --registry=${registry}`.quiet();
+  const clearCache = pm === 'npm'
+    ? () => $`npm cache clean --force`.quiet().nothrow()
+    : () => $`rm -rf ~/.bun/install/cache`.quiet().nothrow();
   for (let i = 0; i < ROUNDS; i++) {
-    await $`rm -rf node_modules`.quiet();
+    await $`rm -rf node_modules`.quiet();     // 每轮清 node_modules 保证公平
+    if (mode === 'cold') await clearCache();  // 冷模式：清全局缓存强制回源
     const t0 = performance.now();
-    await cmd();
+    await install();
     times.push(performance.now() - t0);
   }
   times.sort((a, b) => a - b);
   return times[Math.floor(times.length / 2)]; // P50
 }
 
-const registry = 'https://registry.npmmirror.com'; // 固定 registry 保证公平
-const npmP50 = await bench(() => $`npm install --registry=${registry} --no-audit --no-fund`.quiet());
-const bunP50 = await bench(() => $`bun install --registry=${registry}`.quiet());
-
-console.log(`npm: ${(npmP50 / 1000).toFixed(1)}s`);
-console.log(`bun: ${(bunP50 / 1000).toFixed(1)}s`);
-console.log(`倍率: ${(npmP50 / bunP50).toFixed(1)}x`);
+const rows: Array<[Mode, number, number]> = [];
+for (const mode of ['cold', 'hot'] as Mode[]) {
+  const npmP50 = await bench('npm', mode);
+  const bunP50 = await bench('bun', mode);
+  rows.push([mode, npmP50, bunP50]);
+  console.log(`${mode.padEnd(4)} npm: ${(npmP50 / 1000).toFixed(1)}s | bun: ${(bunP50 / 1000).toFixed(1)}s | 倍率: ${(npmP50 / bunP50).toFixed(1)}x`);
+}
+console.log('| 模式 | npm P50(s) | bun P50(s) | 倍率 |');
+for (const [mode, n, b] of rows) {
+  console.log(`| ${mode} | ${(n / 1000).toFixed(1)} | ${(b / 1000).toFixed(1)} | ${(n / b).toFixed(1)}x |`);
+}
 // 公平性要点：隔离目录、清 node_modules、固定 registry、固定 lockfile
 ```
 **评分点**：
