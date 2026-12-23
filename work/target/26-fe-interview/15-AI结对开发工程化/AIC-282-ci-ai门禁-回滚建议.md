@@ -13,7 +13,7 @@ type: 面试题
 - 能力开关优先于代码回滚：feature flag 一键关闭是首选路径。
 - 回滚演练：季度用 AI 生成模拟故障场景演练回滚流程，验证方案可执行。
 
-```javascript
+```ts
 const rollbackPlan = (pr: PR) => ({
   prefer: pr.hasFlag ? `关闭开关 ${pr.flag}，秒级生效` : `git revert ${pr.mergeSha}`,
   impact: impactedModules(pr),        // AI 从 diff 推导

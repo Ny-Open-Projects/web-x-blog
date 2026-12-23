@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-650：服务端埋点收集端点
 
-**答**:
+**答**：
 - 埋点收集端点（route handler）的生产要求：1) **fire-and-forget**（收集后立即返回——处理异步化（队列/批量写——同步写 DB 阻塞响应 RBL-569）；2) **批量**（client 端 batch（N 事件一次发——navigator.sendBeacon keepalive）+ server 端批量写（队列 flush——写放大控制）；3) **schema 校验**（入口校验事件 schema（脏数据拒绝 RBL-645 的入口版）；4) **隐私**（IP 截断/无 PII——匿名聚合 RBL-601；5) 限流（防滥用：事件洪水的 DDoS 面 RBL-607）。
 - sendBeacon 的语义：页面卸载时的可靠发送（keepalive fetch——不阻塞卸载；「离开页面也送达」的埋点保障）。
 - 收集端点的容量：埋点 QPS = 页面 PV × 事件数（大促 10 万 PV × 10 事件 = 100 万 QPS——收集端的容量与降级（过载丢采样——全量 vs 采样 RBL-938 错误采样的埋点版）。

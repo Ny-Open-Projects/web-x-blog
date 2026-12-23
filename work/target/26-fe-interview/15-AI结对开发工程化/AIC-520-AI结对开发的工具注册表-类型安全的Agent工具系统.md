@@ -8,7 +8,7 @@ type: 面试题
 
 ## AIC-520：Agent 工具注册表
 
-**答**:
+**答**：
 - Agent 工具系统的设计：1) **工具注册表**（每个工具 = { name, description, execute, schema }——schema 定义输入/输出类型（LLM 需要知道工具的签名才能调用）；2) **类型安全**（工具的 schema = zod schema——LLM 的 tool call 参数被 schema 校验（幻觉参数被拦截 RBL-507）；3) **工具的分类**：read（读文件/搜索代码——无副作用）/write（写文件/创建文件——有副作用）/execute（运行命令/测试——有副作用且耗时）；4) **权限分级**：read 工具 Agent 可自主调用；write 工具需要确认或日志；execute 工具需要 sandbox（RBL-519 的工具版）。
 - 追问钩子：为什么「工具的 schema」是 Agent 可靠性的基石？——LLM 的 tool call = JSON 输出（LLM 可能生成错误的参数类型/缺失参数/幻觉参数名）；schema 校验 = 参数的运行时验证（zod.parse(args)——无效参数被拦截并返回错误给 LLM 让它重试）；「schema = LLM 与工具的接口契约」——没有 schema 的工具调用 = 信任 LLM 的 JSON 输出（幻觉参数直接执行 = 危险）——schema 是 Agent 工具系统的安全网。
 

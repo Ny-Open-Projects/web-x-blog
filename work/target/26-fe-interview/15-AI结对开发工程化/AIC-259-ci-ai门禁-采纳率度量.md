@@ -13,7 +13,7 @@ type: 面试题
 - 对照指标：采纳率 × 建议正确率（抽样人审）→ 有效采纳率才是真指标。
 - 分层统计：按严重度/问题类型分别统计，安全类和风格类的采纳率意义完全不同。
 
-```javascript
+```ts
 function adoption(reviews: Review[], commits: Commit[]) {
   const taken = reviews.filter(r =>
     commits.some(c => modifiesAsSuggested(c, r) && isSemanticFix(c, r)));

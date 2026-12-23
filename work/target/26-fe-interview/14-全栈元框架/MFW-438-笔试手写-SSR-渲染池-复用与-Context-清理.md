@@ -1,5 +1,5 @@
 ---
-title: [MFM-438→MFW-438] 笔试：手写 SSR 渲染对象池与请求上下文清理
+title: [MFW-438] 笔试：手写 SSR 渲染对象池与请求上下文清理
 date: 2026-11-20
 categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]

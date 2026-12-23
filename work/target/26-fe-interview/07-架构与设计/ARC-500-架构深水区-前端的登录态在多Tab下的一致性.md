@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## ARC-500：登录态多 Tab/多端一致性架构
-**答**:
+**答**：
 - 多 Tab 问题：A Tab 登录后 B Tab 不知道（各自请求 401）；A Tab 登出 B Tab 还在"已登录"假象。方案：登录态变更广播（BroadcastChannel/storage 事件）+ 各 Tab 订阅同步（登录/登出/切换账号三事件）。
 - Token 存储权衡：localStorage（跨 Tab 共享、XSS 风险）vs HttpOnly Cookie（安全、跨 Tab 天然一致，但 CSRF 需防护）vs 内存 + 共享 Worker（最优安全但工程复杂）。主流：HttpOnly Cookie 为主，Web Token 场景 localStorage + 广播。
 - 401 处理收口：请求层统一（ARC-410），并发 401 共享一次刷新；刷新失败的登出动作广播全 Tab，B Tab 收到后清态跳登录（带 returnUrl）。

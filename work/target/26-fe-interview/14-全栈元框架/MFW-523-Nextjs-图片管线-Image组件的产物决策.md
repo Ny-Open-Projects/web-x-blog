@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-523：Next.js 图片管线：Image 组件与优化器架构
 
-**答**:
+**答**：
 - Image 组件的产物决策：1) **srcset 生成**（设备宽度列表 deviceSizes/imageSizes → 变体 URL `/next/image?url=...&w=640&q=75`——运行时优化器按需生成 RBL-756/757）；2) **格式协商**（Accept header → webp/avif——优化器动态格式 vs 构建期双格式的取舍）；3) **lazy/eager 默认**（首屏 priority 显式声明 RBL-757——框架不猜 LCP）。
 - 优化器架构：请求时变换（sharp 在 server 运行）+ 变体缓存（同 URL 参数 = 缓存键）——「构建期 vs 请求时」的权衡：请求时省构建时间与存储（不用预生成 N 尺寸）、代价是首次请求慢 + 服务器 CPU；静态导出（output: 'export'）无优化器 → 需外部服务（imgix/CDN 变换）。
 - 预热与预算：热门图变体的预生成（发布后预热 RBL-686 模式）；优化器的 CPU 限流（图片变换是 CPU 密集——队列化）。

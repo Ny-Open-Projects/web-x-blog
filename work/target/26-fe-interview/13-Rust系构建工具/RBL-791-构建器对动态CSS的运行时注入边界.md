@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-791：动态 CSS 的运行时注入边界：第三方组件样式与 CSP 适配
 
-**答**:
+**答**：
 - CSP 严格模式（style-src 'self'）下运行时样式注入（insertAdjacentHTML 创建 style 标签）被拦截——运行时 CSS-in-JS 与 CSP 的冲突；构建器的适配光谱：1) 静态提取（RBL-752，根治）；2) nonce 注入（构建器在 HTML 里放 nonce，CSS-in-JS 库配置读取——styled-components/emotion 的 nonce 支持）；3) style-src 'unsafe-inline'（退让，不推荐）。
 - nonce 的工程链路：服务端生成 nonce → HTML 注入 `<style nonce="...">` 占位 → CSS-in-JS 运行时从 `document.querySelector('style[nonce]')` 或 window.__CSP_NONCE 读取 → 每个注入的 style 标签带 nonce——构建器负责注入 nonce 的配置项与 SSR 传递。
 - 第三方组件的动态样式（拖拽库内联 style 属性）：style-src 不拦 style 属性（那是 style-src-attr）——审计器要区分 style 标签与 style 属性两种注入向量，分别给出 CSP 指令建议。

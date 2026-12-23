@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-510：动态 API 与静态渲染的边界：路由静态化判定
 
-**答**:
+**答**：
 - 判定机制：渲染期间访问「动态 API」即退出静态化——cookies()/headers()/searchParams（page）/未预生成的 dynamic params、`fetch cache:'no-store'`——框架在渲染时「捕获」这些访问（Proxy/上下文标记）→ 路由标记为 dynamic。
 - 边界的显式控制：`export const dynamic = 'force-static' | 'force-dynamic' | 'auto'`——auto（默认：访问动态 API 才动态化）/force-dynamic（每请求渲染）/force-static（强制静态——动态 API 返回空值，编译期警告）。
 - 边界的隐性陷阱：1) 深层组件隐式读 cookie（不明显的动态化——「为什么我的首页每请求渲染」排查第一站）；2) fetch 传染（一个 no-store fetch 让整路由动态——粒度是路由级不是组件级）；3) generateStaticParams 缺失的动态路由 → 按需 ISR 而非构建期全量。

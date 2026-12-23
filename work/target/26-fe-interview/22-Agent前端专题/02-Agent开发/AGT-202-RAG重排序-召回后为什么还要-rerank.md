@@ -8,7 +8,7 @@ type: 面试题
 
 ## AGT-202：RAG 为什么召回后还要重排序——rerank 怎么选型？
 
-**答**:
+**答**：
 - 两阶段逻辑：向量召回（ANN）追求"快和高召回率"，牺牲精度；rerank 用 cross-encoder 逐对精算 query 与候选的相关性，追求"准"——召回 100 选 5，精度提升直接减少幻觉源。
 - 召回与 rerank 的配比：召回 top 50~100 → rerank 取 top 3~8 进上下文；召回不足再准的 rerank 也救不了（漏检），所以先保证召回率再谈精度。
 - 选型梯度：bge-reranker 这类开源 cross-encoder（低成本）/ Cohere Rerank、Jina reranker（API，效果好）/ LLM 打分 rerank（最贵最灵活，用小模型即可）——按成本与延迟预算选。

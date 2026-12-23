@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-583：A/B 测试的产物策略
 
-**答**:
+**答**：
 - A/B 的三层实现：1) **middleware 分流**（cookie 写实验组 → rewrite 到变体路由（/p vs /p-b）——URL 层变体：独立路由独立缓存 RBL-888 分流的 Next 版）；2) **组件级变体**（server 侧读 cookie → 条件渲染变体组件——同 URL 两变体：缓存键含变体（cookie 进缓存键 = 路由动态化 RBL-510 的权衡——PPR 后洞级变体）；3) **client 变体**（SDK 分流——client 条件渲染：无 SSR 个性化但缓存友好）。
 - 变体的缓存策略：URL 变体（/p-b 独立 URL）→ CDN 缓存独立（缓存友好但 URL 非规范——canonical 处理）；cookie 变体 → 缓存键含变体（CDN 需按 cookie 分桶缓存——Vary: cookie 或放弃 CDN）；「变体实现的缓存代价」是 A/B 架构的核心权衡。
 - 实验的生命周期：实验结束 → 败者代码清理（RBL-798 清偿清单的元框架版：变体路由/组件删除 + 分流逻辑摘除）。

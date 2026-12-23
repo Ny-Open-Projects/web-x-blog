@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-573：WebSocket 实时层与 SSR 的兼容架构
 
-**答**:
+**答**：
 - Next 的 WS 难点：standalone server 自持 WS 升级（custom server 脱离 Next 路由体系）或独立 WS 服务（跨服务协调 RBL-916）；serverless 平台无 WS（Vercel 函数无长连接——实时层必须外部：Pusher/Ably/自建 WS 服务）。
 - 架构：1) **独立 WS 服务**（Node ws 服务 + Redis pub/sub 跨实例广播 RBL-569）；2) Next 的角色：SSR 页面 + 发起连接的 token 签发（WS 鉴权：Next 签短期 token → WS 服务校验——认证共享（session cookie 或 JWT 跨服务））；3) client 的连接管理（RBL-879 封装）。
 - SSR 与实时数据的组合：页面数据走 SSR（初始快照）+ WS 订阅后续变更（快照 + 增量流——首屏 RSC 数据 + WS 实时层双通道；双通道的数据一致性（SSR 快照时刻与 WS 订阅起点之间的事件不丢——WS 订阅带 since 版本号/事件 id 补拉）。

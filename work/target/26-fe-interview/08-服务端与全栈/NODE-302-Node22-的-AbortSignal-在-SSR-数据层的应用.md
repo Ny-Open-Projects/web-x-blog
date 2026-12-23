@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-302：Node 22 的 AbortSignal 在 SSR 数据层的应用？
-**答**:
+**答**：
 - SSR 数据预取与请求生命周期绑定：客户端断开/超时 → signal abort → 所有在途下游请求取消，SSR 内存（在途请求缓冲）立刻释放，这一点展开说。
 - 组合：页面预算（timeout 2s）+ 请求取消（req close）+ 组件级预算（慢块独立 timeout，Suspense 分段）三层 signal 嵌套。
 - Next.js 的 request abort：request.signal 内建，loader 里必须传给 fetch（很多泄漏就是没传）。

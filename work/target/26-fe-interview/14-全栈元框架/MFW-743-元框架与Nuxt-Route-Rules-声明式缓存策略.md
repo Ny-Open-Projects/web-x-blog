@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-743：Nuxt Route Rules 声明式缓存
 
-**答**:
+**答**：
 - Route Rules 的声明式缓存（RBL-530 Nitro 扩展）：1) **routeRules**（nuxt.config 的路由级缓存/重定向/headers——`{ '/blog/**': { swr: 3600 } }`）；2) **策略类型**：prerender（构建期生成）/ swr（stale-while-revalidate）/ isr（增量再生）/ cache（存储缓存——unstorage 后端 RBL-530）；3) headers/redirect/proxy（非缓存的路由规则——重定向/代理/自定义头）。
 - Route Rules 到 HTTP 头的翻译：swr: 3600 → `Cache-Control: s-maxage=3600, stale-while-revalidate`（RBL-582 的 Nuxt 版）；isr：类似但框架内缓存（Nitro 的 route cache）；「声明式 → 头」的翻译与 Next 的 revalidate 对齐（RBL-526 的统一语义）。
 - 优先级：routeRules 的匹配（glob 通配——`/api/**` 与 `/api/specific` 的匹配优先级：specific 优先于通配）。

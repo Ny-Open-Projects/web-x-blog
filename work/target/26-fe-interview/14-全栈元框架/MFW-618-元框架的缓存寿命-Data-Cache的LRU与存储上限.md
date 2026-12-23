@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-618：Data Cache 存储治理
 
-**答**:
+**答**：
 - Data Cache 的存储增长：每 tag/fetch 结果的缓存条目——高基数 key（product:{id} × 100 万商品 = 100 万条目）——「缓存的存储上限」（磁盘/Redis 容量——无限增长的 OOM）；治理：LRU 淘汰（最近未用——长尾商品条目淘汰）+ TTL 兜底（revalidate 是逻辑过期——LRU 是物理上限）。
 - 高基数 key 的设计：key 里带用户 id = 每用户一条（100 万用户 = 100 万条——个性化缓存容量规划）；「缓存的基数 × 条目大小 = 存储需求」的预算。
 - 外置存储：Data Cache 落 Redis/KV（Next 的 cache handler 接口——自定义存储）；「cache handler 的接口」（get/set/revalidate——自建存储后端）；LRU 的实现责任转移到 handler。

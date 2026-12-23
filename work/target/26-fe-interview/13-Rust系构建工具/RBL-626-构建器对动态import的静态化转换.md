@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-626：动态 import 的静态化转换：模板字符串路径与变量表达式的处理边界
 
-**答**:
+**答**：
 - `import('./pages/' + name)` 这类动态表达式无法静态确定模块——构建器的处理光谱：1) **可静态化模式**（import.meta.glob / require.context）：框架提供 DSL，构建期展开成显式映射（路径 → () => import()），运行时查表——推荐解法，产物可控可分析；2) **宽松打包**（webpack 的部分动态：前缀目录全打包成 context chunk）：体积不可控但兼容旧代码；3) **拒绝 + 诊断**（严格模式：报错并给迁移建议）。现代工具（rolldown/vite）倾向 1+3。
 - 静态化的语义细节：`import(`./locales/${lang}.json`)` 展开时要处理——路径参数的注入风险（`../` 逃逸出目录，glob 展开必须做前缀锁定）、重名冲突（a/b.js 与 a.b.js 的 key 归一化）、扩展名歧义（.ts/.js 同名）。Vite glob 的 `eager`/`query` 选项覆盖懒/急两种需求。
 - 运行时查表方案的 hash 关联问题：映射表里的 chunk URL 要用 manifest 当前值——映射表必须由构建器生成（RBL-598 的级联 hash 联动），不能手写路径，否则发布后 404。

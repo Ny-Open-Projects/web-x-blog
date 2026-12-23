@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-696：revalidate 时的挂起请求
 
-**答**:
+**答**：
 - revalidate 与在途请求的交互：1) **revalidate 时有在途渲染**（某路由正在 SSR 渲染 → revalidateTag 到达——「正在渲染的数据用旧缓存还是新数据」——框架语义：渲染开始时的缓存快照（请求开始时读取缓存——revalidate 不影响已开始的请求 RBL-505）；2) 挂起请求的完成（渲染完成写 Full Route Cache——写入的可能是旧数据（渲染期间数据变了）——覆盖 vs 跳过（revalidate 后的写入应丢弃——旧数据覆盖新缓存））。
 - 覆盖 vs 跳过的语义：revalidate 的失效时间戳（t_revalidate）> 渲染开始时间（t_render_start）→ 渲染结果过期（写入跳过——避免旧数据覆盖）；「渲染结果的时间戳」与「失效时间戳」的比较——竞态的正确处理（RBL-563 的缓存竞态版）。
 - client 侧：Router Cache 的失效通知（revalidateTag 的 client 通知——挂起的导航请求（payload 请求在途——收到的是旧 payload——导航后 refresh）。

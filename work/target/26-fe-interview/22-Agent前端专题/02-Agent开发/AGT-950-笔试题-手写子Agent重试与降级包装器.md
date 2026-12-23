@@ -1,12 +1,12 @@
 ---
-title: [950] 笔试手写：实现带重试、超时、降级链的任务执行器
+title: [AGT-950] 笔试手写：实现带重试、超时、降级链的任务执行器
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 笔试题, 多Agent, 容错]
 type: 笔试题
 ---
 
-## 950：笔试手写：实现带重试、超时、降级链的任务执行器
+## AGT-950：笔试手写：实现带重试、超时、降级链的任务执行器
 
 **答**：实现 runWithFallback(fn, opts)：{ retries=2, backoffBase=300, timeoutMs=5000, fallbacks=[fn2, fn3] }。主函数按 retries 指数退避重试；单次尝试受 timeoutMs 约束（超时算失败）；全部失败后依次尝试 fallbacks（每个也受超时约束）；所有路径失败抛 AggregateError 收集各次错误。要求不留下悬挂的定时器泄漏。
 
@@ -14,8 +14,10 @@ type: 笔试题
 async function attempt(fn, timeoutMs) {
   let timer;
   const t = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('timeout')), timeoutMs); });
+  const run = Promise.resolve().then(fn);
+  run.catch(() => {});                         // 超时后 fn 迟到的失败不再冒成未处理拒绝
   try {
-    return await Promise.race([fn(), t]);
+    return await Promise.race([run, t]);
   } finally { clearTimeout(timer); }          // 防定时器泄漏
 }
 async function runWithFallback(fn, opts = {}) {

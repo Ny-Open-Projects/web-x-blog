@@ -13,7 +13,7 @@ type: 面试题
 - 影子评审双跑两周，指标不劣化才逐步放量；劣化自动回退旧版。
 - 保留对照期数据用于复盘提示词改动的影响。
 
-```javascript
+```ts
 async function shadowReview(pr: PR) {
   const [stable, canary] = await Promise.all([reviewV1(pr), reviewV2(pr)]);
   log('canary-compare', { pr: pr.id, stable, canary }); // 只记录不生效

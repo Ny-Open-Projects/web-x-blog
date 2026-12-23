@@ -13,7 +13,7 @@ type: 面试题
 - 给黄金示例：一对「弱断言改写前后」的样例，比规则描述有效。
 - 变异测试兜底：弱断言测试杀不死变异体，用存活变异体定位弱测试。
 
-```javascript
+```ts
 // 弱断言扫描器（CI 门禁）
 const weak = [/toBeDefined\(\)/, /not\.toThrow\(\)$/, /toBeTruthy\(\)(?![\s\S]{0,40}expect)/];
 function scanWeakAssertions(code: string) {

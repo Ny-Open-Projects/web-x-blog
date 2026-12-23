@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-747：顶层 await 的产物处理：格式限制、chunk 分割影响与降级策略
 
-**答**:
+**答**：
 - 顶层 await（TLA）的产物约束：1) **只有 ESM 支持**（CJS/UMD/IIFE 无法表达模块级挂起——CJS 的 require 是同步的）——含 TLA 的模块被 external 到 CJS 环境或打包进 UMD 时必须报错诊断，而不是产出坏代码；2) TLA 模块会「传染」：import 它的所有模块都变成异步图——打包器要把 TLA 闭包放进独立 chunk 或确保 import 它的入口本身是 async 语义。
 - chunk 分割的影响：TLA 模块不能与「同步必需的模块」同 chunk（会让整包变异步）——构建器处理：TLA 模块及其闭包强制拆分（类似 SCC 不可分割的补集约束「TLA 不可合并」）；产物加载器对 TLA chunk 的加载是 await import（天然兼容）。
 - 降级策略：目标环境不支持 TLA（老 Safari）→ 构建器转换 TLA 为「async IIFE 包裹 + 导出 Promise」（语义近似但导出面变 Promise——需要改写使用方），或诊断建议动态 import。转换有语义边界（模块实例化时序变化），默认不自动转、提示处理。

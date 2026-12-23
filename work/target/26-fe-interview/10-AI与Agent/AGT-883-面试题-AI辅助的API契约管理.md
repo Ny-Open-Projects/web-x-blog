@@ -13,7 +13,7 @@ type: 面试题
 - 漂移检测：CI 里 schema diff（后端改了字段→前端类型再生成→编译报错定位到受影响代码），AI 产出"该变更影响哪些调用点+适配建议"。
 - 契约测试补位：MSW mock 从 schema 生成（AI 补充 realistic 数据），前端不依赖后端环境也能开发与测试。
 
-```javascript
+```ts
 // 契约驱动：类型生成而非手写
 export type Api = paths;                           // openapi-typescript
 async function onSchemaChange(diff) {

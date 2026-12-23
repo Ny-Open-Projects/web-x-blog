@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-254：Fastify 为什么快：schema 与序列化？
-**答**:
+**答**：
 - JSON Schema 编译：请求校验（ajv 编译为函数）与响应序列化（fast-json-stringify 编译为代码）都在启动期完成——运行时零反射，接近手写代码性能。
 - 路由压缩：fastify 用 radix tree 路由——长前缀共享，查找 O(路径长)；对比 express 线性遍历正则表。
 - 少抽象：不代理 req/res（直接用原生对象），无 ctx 层转发。
@@ -32,7 +32,9 @@ const schema = {
     },
   },
 };
-fastify.post('/order', { schema, config: { perm: 'order:create' } }, async (req) => {
-  return { orderId: create(req.body), price: calc(req.body), internalSecret: 'x' };  // internalSecret 不会输出
-});
+function registerOrderRoute(fastify) {
+  fastify.post('/order', { schema, config: { perm: 'order:create' } }, async (req) => {
+    return { orderId: create(req.body), price: calc(req.body), internalSecret: 'x' };  // internalSecret 不会输出
+  });
+}
 ```

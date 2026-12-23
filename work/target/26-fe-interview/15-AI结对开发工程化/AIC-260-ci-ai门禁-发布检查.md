@@ -13,7 +13,7 @@ type: 面试题
 - 兼容性检查：API 变更（对外接口/埋点/存储结构）是否走审批、灰度与回滚预案是否齐全。
 - AI 输出「发布建议书」：go / go-with-risk（列条件）/ no-go（列阻塞项），决策仍在人。
 
-```javascript
+```ts
 async function releaseChecklist(version: string) {
   const prs = await prsIn(version);
   const risks = prs.map(riskScore).filter(r => r.level === 'high');

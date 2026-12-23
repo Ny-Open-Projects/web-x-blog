@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-751：Streaming SSR SEO 最佳实践
 
-**答**:
+**答**：
 - 流式 SEO 的综合最佳实践（RBL-528 深化的总结版）：1) **关键内容进 shell**（title/description/h1/LCP 元素同步渲染——非渲染爬虫的首包可见；2) **OG 卡片同步**（generateMetadata 并行 fetch RBL-515——社交分享卡片首包内）；3) **fallback 语义化**（非空骨架——含语义文本 RBL-528）；4) **sitemap 的准确性**（RBL-636：lastmod 准确/URL 可渲染）；5) **canonical 处理**（URL 变体/分页/过滤的 canonical 指向 RBL-653）；6) **流式完成的验证**（CI 首包截断测试 RBL-528——非渲染爬虫视角验收）。
 - SEO 的自动化门禁：CI 的 SEO 审计（首包内容/sitemap 一致性/canonical/meta 完整性——RBL-661 审计清单的 SEO 维度）。
 - 追问钩子：为什么「流式 SSR 的 SEO」需要「首包设计」的架构意识而非「事后 SEO 优化」？——流式的 SEO 取决于「哪些内容在首包」（架构决策：shell 的粒度决定 SEO 可见性）；事后优化无法把流末尾的内容搬到首包（需要重构 Suspense 层级——架构级改动）；「首包设计」是流式 SSR 的架构约束（与 UX 的流式体验、server 成本共同决策）——SEO 约束从「后期检查」前置到「渲染架构设计」。

@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-678：安全响应头全清单
 
-**答**:
+**答**：
 - 安全头清单（元框架的 middleware 统一注入）：1) **HSTS**（Strict-Transport-Security: max-age=31536000; includeSubDomains——强制 HTTPS）；2) **CSP**（RBL-602 nonce/hash）；3) **X-Frame-Options: DENY**（防点击劫持——或 CSP frame-ancestors）；4) **X-Content-Type-Options: nosniff**（MIME 嗅探防护）；5) **Referrer-Policy: strict-origin-when-cross-origin**（referrer 泄漏最小化）；6) **Permissions-Policy**（camera=(), geolocation=()——API 权限声明）；7) **COOP/COEP**（RBL-892 跨域隔离）。
 - 注入策略：middleware 统一（全站默认 + 路由覆盖（API 路由的 CSP 不同——/api 的 CSP 宽松或无需）；「头的默认值 vs 路由覆盖」。
 - HSTS 的启用条件：全站 HTTPS 确认后（pre-load 提交前的谨慎——回滚困难：HSTS 的 max-age 是单向的）；「HSTS 的预加载」是单向决策。

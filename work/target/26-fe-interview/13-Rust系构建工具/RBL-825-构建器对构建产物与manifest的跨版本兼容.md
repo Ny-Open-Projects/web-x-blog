@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-825：manifest 跨版本兼容：新旧构建器并存期的产物互认
 
-**答**:
+**答**：
 - 并存期（迁移影子构建 RBL-667）两份 manifest（旧 webpack 的 stats / 新 rolldown 的 manifest）要被同一套下游工具消费——互认层的核心：**语义字段映射表**（webpack.stats 的 assets → manifest.outputs；chunks → closure），映射器版本化（旧/新各一版 adapter）——下游工具只认「统一 manifest 格式」。
 - 映射的语义陷阱：webpack 的 chunks 与 rolldown 的 chunk 概念不等价（webpack 有 runtime chunk/child chunks）；映射不是字段重命名而是「语义对齐」——统一 schema 里用「角色」（entry/vendor/async）而非工具专有概念。
 - 互认层的校验：两个 manifest 对同一构建任务的「语义等价断言」（入口集合/资源清单一致）——不一致即映射器 bug 或构建差异，CI 阻断（RBL-649 的 manifest 级 diff）。

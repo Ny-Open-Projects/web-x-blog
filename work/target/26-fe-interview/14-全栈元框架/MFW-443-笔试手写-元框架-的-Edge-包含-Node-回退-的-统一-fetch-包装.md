@@ -1,5 +1,5 @@
 ---
-title: [MFM-443→MFW→MFW-443] 笔试：手写双运行时统一 fetch 包装（Edge/Node 自动降级）
+title: [MFW-443] 笔试：手写双运行时统一 fetch 包装（Edge/Node 自动降级）
 date: 2026-11-20
 categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]
@@ -13,7 +13,7 @@ type: 笔试题
 const IS_EDGE = typeof process === 'undefined' || !process.versions?.node
 
 export const store = IS_EDGE
-  ? { get: (k) => caches.open('v1').then(c => c.match(k)).then(r => r?.json())),
+  ? { get: (k) => caches.open('v1').then((c) => c.match(k)).then((r) => r?.json()),
       set: (k, v, ttl) => caches.open('v1').then(c => c.put(k, jsonRes(v, ttl))) }
   : lruBacked(500, { ttlMs: 30_000 })                       // 同签名不同实现
 

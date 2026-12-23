@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-244：源码识别：Babel 插件源码中的访问者与作用域分析？
-**答**:
+**答**：
 - 访问者（核心）：babel 插件返回 { visitor: { Identifier(path) {...} } }，遍历 AST 每类节点调用对应 visitor；path 是带操作上下文的封装（替换/删除/作用域查询）。
 - 状态管理：program 钩子做初始化（跨节点收集信息），exit 时统一改写——两次遍历的模板方法。
 - 命令：path.replaceWith/remove/skip 是 AST 变更命令，变更后 scope 自动重算（依赖分析重跑）。

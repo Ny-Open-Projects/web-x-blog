@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-781：构建器诊断与 AI 排查的衔接：结构化诊断如何喂给 AI 助手
 
-**答**:
+**答**：
 - 构建失败后 AI 排查（copilot/内部助手）的质量取决于「喂给它的上下文」——结构化诊断（RBL-568 的 Diagnostic：code/span/labels/hints/related）正是 AI 需要的最小充分上下文：错误码 → 文档语义、span → 代码位置、related → 因果链。构建器提供 `diagnosticsToJson()` 的机读出口（ai-friendly schema），而不是让 AI 去解析终端渲染的 ANSI 文本。
 - 上下文裁剪：AI 的 token 预算有限——诊断输出的「AI 视图」做裁剪：1) 相关源码只带 span 前后 N 行；2) related 链只带第一层；3) 配置摘要（完整 config 太大）。裁剪策略本身要可配置（用户助手的能力不同）。
 - 「已知问题库」的先验注入：诊断 → 内部 issue 库相似匹配（历史修复案例 top3）附加到 AI 上下文——把「组织记忆」喂给 AI，比纯模型推理准得多；匹配键是错误码 + 关键 token。

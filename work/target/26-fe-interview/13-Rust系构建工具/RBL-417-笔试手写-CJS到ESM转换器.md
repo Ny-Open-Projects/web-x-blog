@@ -1,5 +1,5 @@
 ---
-title: [417] 笔试手写：实现依赖预构建的 CommonJS 到 ESM 转换器
+title: [RBL-417] 笔试手写：实现依赖预构建的 CommonJS 到 ESM 转换器
 date: 2026-11-17
 categories: [Rust系构建工具]
 tags: [前端面试, 笔试题, 预构建, CJS-ESM]

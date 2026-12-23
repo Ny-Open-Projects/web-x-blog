@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-550：积分体系服务端
-**答**:
+**答**：
 - 模型：积分账户（余额）+ 流水（每笔变动：来源/数量/关联业务单——ARC-460 涉账铁律：余额与流水同源、服务端裁决）。
 - 发放链路：事件驱动发放（订单完成/签到——事件消费幂等发放 NODE-488）、发放幂等（业务单号唯一索引——同订单不重复发）、批量发放（活动集中发放——异步任务限速 NODE-437）。
 - 消耗链路：扣减事务（余额不足拒绝 + 条件更新 NODE-412）、过期机制（积分有效期——过期批量任务 + 到期提醒）、冻结语义（下单预扣积分——成功扣/失败解冻——两阶段）。
@@ -17,9 +17,10 @@ type: 面试题
 // 积分发放（事件幂等）
 async function onOrderPaid(e) {
   const pts = rule.calc(e);
-  await db.tx(t => {
-    await t.query(`insert into points_flow(order_id, uid, delta) values($1,$2,$3)
+  await db.tx(async (t) => {
+    const ins = await t.query(`insert into points_flow(order_id, uid, delta) values($1,$2,$3)
       on conflict (order_id) do nothing`, [e.orderId, e.uid, pts]); // 幂等：订单唯一
+    if (ins.rowCount === 0) return;                              // 重复事件：这笔发过了，余额不能再加一遍
     await t.query(`update points_account set balance = balance + $1
       where uid = $2`, [pts, e.uid]);                             // 同事务改余额
   });

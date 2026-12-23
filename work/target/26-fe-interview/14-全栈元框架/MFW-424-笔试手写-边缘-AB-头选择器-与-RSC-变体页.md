@@ -1,7 +1,7 @@
 ---
 title: [MFW-424] 笔试：手写边缘实验头选择器（Vary 正确性）
 date: 2026-11-20
- categories: [全栈元框架]
+categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]
 type: 笔试题
 ---

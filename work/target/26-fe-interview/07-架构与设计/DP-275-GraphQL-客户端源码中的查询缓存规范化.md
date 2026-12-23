@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-275：源码识别：Apollo Client 源码中的规范化缓存与失效？
-**答**:
+**答**：
 - 备忘录（规范化缓存）：响应按 __typename:id 拆成实体表（User:1 → {...}），查询结果存"引用"——多查询共享实体，改一处全链路更新（ARC-054 normalizr 同款思想）。
 - 观察者：watchQuery 订阅，实体变更 → 受影响查询失效重发——失效传播靠"实体 → 查询"反向索引。
 - 策略：fetchPolicy（cache-first/network-only/no-cache）与分页 merge 函数是两个策略注入点。

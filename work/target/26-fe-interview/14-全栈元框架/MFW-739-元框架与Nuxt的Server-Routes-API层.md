@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-739：Nuxt Server Routes 的 API 层
 
-**答**:
+**答**：
 - Nuxt 的 server 目录：1) **server/api/**（文件路由 API——`server/api/user.get.ts` → GET /api/user；`user.post.ts` → POST——文件名即方法 RBL-524 的 Nuxt 版）；2) **Nitro 引擎**（独立于 Vue 层的 server 引擎 RBL-530——api 层跑在 Nitro；3) **defineEventHandler**（统一事件处理——`getRouterParam/readBody/createError`——Web 标准 Request/Response 的 Nuxt 包装。
 - 与 Next Route Handlers 的对比：Next：app/api/*/route.ts（导出 HTTP 方法函数）；Nuxt：server/api/*.get.ts（文件名 = 方法）；「文件名的语义」：Nuxt 的 .get.ts/.post.ts 后缀 = 方法的文件级声明（比 Next 的导出函数更显式）；「目录即路由」的共同哲学。
 - server middleware（Nitro 中间件）：server/middleware/*.ts——API 层的全局中间件（auth/cors/log——Nuxt 版 middleware）。

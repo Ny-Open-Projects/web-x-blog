@@ -1,12 +1,12 @@
 ---
-title: [905] 笔试手写：实现 QueryKey 的哈希与前缀匹配失效
+title: [ZSM-905] 笔试手写：实现 QueryKey 的哈希与前缀匹配失效
 date: 2026-11-17
 categories: [状态管理新范式]
 tags: [前端面试, 笔试题, TanStack Query, 缓存]
 type: 笔试题
 ---
 
-## 905：笔试手写：实现 QueryKey 的哈希与前缀匹配失效
+## ZSM-905：笔试手写：实现 QueryKey 的哈希与前缀匹配失效
 
 **答**：实现 QueryCache：buildKey(parts)（对象键按字母序稳定序列化，数组保持顺序）与 invalidate(prefix)（prefix 为部分数组——命中所有以此为前缀的 key）。输出被失效的 key 列表。
 
@@ -25,7 +25,7 @@ class QueryCache {
     const p = hashKey(prefix);
     const hit = [];
     for (const [h, entry] of this.map) {
-      if (h.startsWith(p.slice(0, -1) + ',')) {   // 前缀按「序列化段」匹配
+      if (h === p || h.startsWith(p.slice(0, -1) + ',')) {   // 前缀按「序列化段」匹配（精确 key 本身也算命中，与 TanStack invalidateQueries 语义一致）
         entry.stale = true;
         hit.push(entry.key);
       }

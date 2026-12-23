@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-581：CDN 缓存策略的统一声明
 
-**答**:
+**答**：
 - 元框架的缓存声明到 CDN 头的翻译：1) **路由段 config**（`export const revalidate = 60` → CDN 的 s-maxage=60——框架缓存与 CDN 缓存的统一声明）；2) **routeRules**（Nuxt：`{ '/blog/**': { cache: { swr: 3600 } } }` → s-maxage=3600 stale-while-revalidate）；3) **显式 header**（route handler 手动 Cache-Control——最高优先级）。
 - 翻译的语义对齐：框架的 revalidate（Data Cache TTL）与 CDN s-maxage 是「两层缓存的两条 TTL」——统一声明让两层同步（revalidate=60 → s-maxage=60：CDN 与框架同过期——双缓存的一致性窗口）；「两层缓存不一致」（CDN 60s 框架 300s——CDN 短 TTL 保证用户 60s 内看到新数据（CDN 先过期回源，框架缓存还新鲜——快速返回）。
 - 缓存头的产物审计（RBL-618 物料）：build 产物输出「每路由的预期 Cache-Control」（构建期推导——CDN 配置即产物 RBL-618 的元框架版）。

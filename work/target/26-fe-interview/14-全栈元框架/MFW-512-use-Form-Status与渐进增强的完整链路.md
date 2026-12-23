@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-512：useFormStatus 与渐进增强：无 JS 的表单链路
 
-**答**:
+**答**：
 - 渐进增强链路：`<form action={serverAction}>` → SSR 渲染时 action 编译为表单属性（method=POST + hidden 字段携带 action id）——JS 禁用时表单原生提交（服务端处理 action + 重渲染整页）；JS 启用时拦截提交 → fetch 调 action → 局部更新。
 - useFormStatus 的语义：必须在 form 内的子组件使用（读取最近祖先 form 的 pending 状态）——无 JS 时无 pending（原生提交，浏览器自带加载态）；「pending UI」是 JS 增强项。
 - hidden 字段的绑定协议：formData 序列化（action 的参数从 form 字段取）——`bind` 的参数走 hidden input（`$ACTION_ID_xxx` 与 `$ACTION_KEY`）——「action 参数与表单字段的编码」是渐进增强的协议核心。

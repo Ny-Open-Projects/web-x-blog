@@ -8,7 +8,7 @@ type: 面试题
 
 ## ZSM-641：QueryClient 与 Zustand 的混合架构边界：谁管什么
 
-**答**:
+**答**：
 - 边界一句话：**TanStack Query 管「服务端状态」（事实数据的缓存），Zustand 管「客户端状态」（UI/会话态）**。判断标准：这个状态「刷新后应该恢复成服务端最新值」→ Query；「刷新后应回到默认/持久化」→ Zustand(+persist)。
 - 分域清单：Query 管——列表/详情/搜索结果/统计报表/用户资料（只读镜像）；Zustand 管——筛选条件草稿、弹窗栈、多选集合、滚动位置、乐观队列、主题设置。禁止双向：不要把 API 数据塞 Zustand（绕过缓存失效机制），也不要用 Query 缓存当 UI 态（refetch 会覆盖用户输入）。
 - 连接点设计（唯一合法桥）：1) mutation 的 onSuccess/onMutate 里写两侧（Zustand 更新 + queryClient.invalidate）；2) Zustand 里的「查询参数」作为 queryKey 的输入（`useQuery({ key: ['list', useFilterStore().filters] })`）——参数流从客户端态 → 服务端态是单向的；3) WS 事件同时驱动两者。

@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-205：源码识别：Redux 源码中的观察者与中间件装饰？
-**答**:
+**答**：
 - 观察者：store.subscribe(listener) 是最小观察者（Set 存 listener，dispatch 后遍历通知）；React-Redux 的 selector 缓存（连接层）在其上做 memo。
 - 命令模式：action 是命令对象（type + payload），reducer 是"命令 → 状态转移"的解释器； combineReducers 是组合模式（子 reducer 树）。
 - 装饰：applyMiddleware 把 dispatch 包成 `chain = middles.map(m => m(api))` 再 compose 注入——对 dispatch 逐层装饰，thunk/saga 都挂在这条装饰链上。

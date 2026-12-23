@@ -13,7 +13,7 @@ type: 面试题
 - 对分支级覆盖（branch coverage）而非行级：AI 更容易理解分支语义。
 - 生成后复跑覆盖验证增量，未提升的用例判为无效并删除。
 
-```javascript
+```ts
 async function fillCoverageGaps(srcFile: string) {
   const cov = await coverage(srcFile);            // istanbul/v8 数据
   const gaps = cov.uncoveredBranches;             // 分支级缺口

@@ -1,12 +1,12 @@
 ---
-title: [984] Agent 输出流式回传前端，SSE 和 WebSocket 怎么选
+title: [AGT-984] Agent 输出流式回传前端，SSE 和 WebSocket 怎么选
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 成本延迟, 流式]
 type: 面试题
 ---
 
-## 984：Agent 输出流式回传前端，SSE 和 WebSocket 怎么选
+## AGT-984：Agent 输出流式回传前端，SSE 和 WebSocket 怎么选
 
 **答**：
 - 默认 SSE：单向流（服务端→客户端）够用、HTTP 兼容性好（过网关/CDN/负载均衡无障碍）、断线自动重连是协议自带；聊天回答、进度推送都是典型场景。

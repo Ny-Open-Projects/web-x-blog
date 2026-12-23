@@ -1,12 +1,12 @@
 ---
-title: [939] 多 Agent 协商怎么设计终止条件，避免永远谈不完
+title: [AGT-939] 多 Agent 协商怎么设计终止条件，避免永远谈不完
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 终止条件]
 type: 面试题
 ---
 
-## 939：多 Agent 协商怎么设计终止条件，避免永远谈不完
+## AGT-939：多 Agent 协商怎么设计终止条件，避免永远谈不完
 
 **答**：
 - 终止三条件取或：达成显式共识（评审 Agent 给出 pass）、资源耗尽（轮次/token 预算）、超时；三者都必须存在，缺一就是线上事故。
@@ -16,16 +16,15 @@ type: 面试题
 
 ```ts
 async function negotiate(a, b, budget) {
-  let prev = null;
+  let prev = null, cur = null;
   while (budget.rounds-- > 0) {
-    const cur = await a.run(await b.lastOutput());
-    if (prev && similarity(prev, cur) > 0.98) break;      // 变化量低于阈值 = 收敛
-    if ((await judge.review(cur)).pass) break;            // 显式共识
+    cur = await a.run(await b.lastOutput());
+    if (prev && similarity(prev, cur) > 0.98) return cur;   // 变化量低于阈值 = 收敛
+    if ((await judge.review(cur)).pass) return cur;         // 显式共识
     prev = cur;
     await b.respond(cur);
   }
-  if (budget.rounds <= 0) return judge.summarize(prev);   // 强制总结收尾
-  return prev;
+  return judge.summarize(cur);   // 预算耗尽：强制「总结当前最优方案 + 未决分歧」收尾
 }
 ```
 

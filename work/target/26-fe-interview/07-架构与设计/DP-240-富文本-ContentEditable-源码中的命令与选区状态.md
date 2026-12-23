@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-240：源码识别：富文本编辑器源码中的命令与选区状态机？
-**答**:
+**答**：
 - 命令模式（核心）：execCommand 换成自己的事务（transaction）：insertText/toggleBold 都是命令对象，编辑器历史栈存事务序列（ProseMirror/Slate 同构）。
 - 选区状态机：selection 变化（selectionchange 事件）驱动 UI 状态（工具栏激活态），选区是"独立于文档的可观察状态"。
 - 备忘录：每次事务后存 doc snapshot 或逆向事务（undo stack），协作者用 OT/CRDT 合并事务。

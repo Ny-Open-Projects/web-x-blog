@@ -1,12 +1,12 @@
 ---
-title: [947] 多 Agent 系统上线前怎么做故障演练
+title: [AGT-947] 多 Agent 系统上线前怎么做故障演练
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 混沌工程]
 type: 面试题
 ---
 
-## 947：多 Agent 系统上线前怎么做故障演练
+## AGT-947：多 Agent 系统上线前怎么做故障演练
 
 **答**：
 - 演练场景清单：某子 Agent 超时、某工具限流、模型 API 5xx、消息总线丢消息、黑板写冲突、审批人一直不批——每个场景预写「预期行为」（降级路径、告警、恢复时长）。
@@ -21,9 +21,13 @@ const drills = [
   { name: 'llm_5xx', inject: () => stub(llm, { failRate: 1, times: 3 }),
     expect: t => t.retries === 3 && t.final.completed },   // 重试后恢复
 ];
-for (const d of drills) {
-  const t = await runShadowTask(sampleTask());
-  assert(d.expect(t), d.name);
+async function runDrills() {                        // 在预发环境 + 影子流量上跑
+  for (const d of drills) {
+    const restore = d.inject();                     // 注入故障
+    const t = await runShadowTask(sampleTask());
+    restore();                                      // 恢复现场
+    assert(d.expect(t), d.name);                    // 预期外行为 → 转成回归测试条目
+  }
 }
 ```
 

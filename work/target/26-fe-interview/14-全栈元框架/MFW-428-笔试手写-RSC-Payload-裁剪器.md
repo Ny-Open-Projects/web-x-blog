@@ -1,5 +1,5 @@
 ---
-title: [MFM-428→MFW→MFW-428] 笔试：手写 RSC Payload 出口字段审计器
+title: [MFW-428] 笔试：手写 RSC Payload 出口字段审计器
 date: 2026-11-20
 categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]
@@ -13,13 +13,13 @@ type: 笔试题
 export function auditFlight(flight, { allowed, route } = {}) {
   const exposed = new Map()                                // path -> bytes
   for (const line of flight.split('\n')) {
-    if (!line.startsWith('[{"") && !line.includes(':"')) continue
+    if (!line.startsWith('[') && !line.includes(':"')) continue
     for (const [k, v] of Object.entries(tryJson(line.slice(1)) ?? {}))
       walkExpose(k, v, k, exposed)                          // 递归记路径+字节
   }
   const violations = [...exposed.keys()].filter((p) => !matchAllowed(p, allowed))
   const growth = topGrowth(exposed, prev?.[route])
-  return { route, exposedCount: exposed.size, violations: violations.map((p => ({ p, kind: kindOf(exposed.get(p)) }))),
+  return { route, exposedCount: exposed.size, violations: violations.map((p) => ({ p, kind: kindOf(exposed.get(p)) })),
     topHeavy: [...exposed].sort((a, b) => b[1]-a[1]).slice(0, 5),
     exit: violations.length ? 1 : 0 }
 }

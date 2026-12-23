@@ -1,12 +1,12 @@
 ---
-title: [932] 多 Agent 系统怎么评测？单 Agent 评测方法不够用在哪
+title: [AGT-932] 多 Agent 系统怎么评测？单 Agent 评测方法不够用在哪
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 评测]
 type: 面试题
 ---
 
-## 932：多 Agent 系统怎么评测？单 Agent 评测方法不够用在哪
+## AGT-932：多 Agent 系统怎么评测？单 Agent 评测方法不够用在哪
 
 **答**：
 - 多 Agent 特有问题：接力损耗（信息在 Agent 间传递衰减）、循环抖动（两个 Agent 互相改对方的输出）、责任模糊（不知道哪个环节引入错误）。
@@ -17,8 +17,8 @@ type: 面试题
 ```ts
 async function evalMultiAgent(task) {
   const trace = await orchestrator.run(task, { trace: true });
-  const fidelity = task.constraints.filter(c =>
-    trace.final.includes(c)).length / task.constraints.length;  // 信息保真度
+  const fidelity = task.constraints.length       // 信息保真度
+    ? task.constraints.filter(c => trace.final.includes(c)).length / task.constraints.length : 1;
   return {
     done: trace.success, fidelity,
     rounds: trace.msgCount, cost: trace.totalTokens,

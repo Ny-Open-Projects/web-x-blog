@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-250：源码识别：前端调度器源码中的优先级队列与时间切片？
-**答**:
+**答**：
 - 优先级队列：任务带优先级（urgent/normal/idle），两队列（同步优先立即执行 / idle 队列 rIC 消费）+ 饥饿防范（idle 任务老化提升，HW 系列讲过优先级老化）。
 - 时间切片：每帧预算（如 8ms）内循环取任务，超时让路（shouldYield）——React Scheduler 同款（DP-221）。
 - 观察者/命令：任务封装为 { run, cancel, priority } 命令对象，调度结果事件广播（onIdle）。

@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-513：Server Action 错误处理与乐观更新回滚协议
 
-**答**:
+**答**：
 - 错误传播的三层：1) **预期错误**（useActionState 返回——action 返回 { error } 而非 throw：可序列化、UI 可展示）；2) **非预期错误**（throw → error boundary——Next 的 error.tsx；生产环境剥离堆栈只传 message）；3) **重定向**（redirect() 抛特殊错误被框架拦截——在 try/catch 里要重抛 RBL-914 的「框架控制流异常」）。
 - 乐观更新回滚协议：useOptimistic 的状态在 action 成功后被 server 返回值/revalidate 替换，失败时自动回滚到基线——「乐观值 → 真值」的切换点是 action 的 resolve；失败回滚是框架保证。
 - 回滚的边界：乐观 UI 的「部分成功」（批量操作 3 条成功 2 条失败）——乐观更新是全有全无模型，部分成功要手动管理（pending 列表 + 逐条确认）。

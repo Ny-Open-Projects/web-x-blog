@@ -13,7 +13,7 @@ type: 面试题
 - 关键约束：规则必须引用真实案例（文件/PR 链接），防止 AI 编造规范。
 - 生成规则也要走规则：给「规则撰写规范」作为输入（简洁、要点式、带示例）。
 
-```javascript
+```ts
 async function distillRules(violations: Array<{ desc: string; pr: string }>) {
   const prompt = `你是前端规范负责人。基于以下真实违规样本提炼 Cursor 规则。
 要求：要点式、每条附替代方案与示例文件、不超过 80 行。

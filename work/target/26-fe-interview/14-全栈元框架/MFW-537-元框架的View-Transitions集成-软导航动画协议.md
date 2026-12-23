@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-537：View Transitions：软导航动画协议
 
-**答**:
+**答**：
 - View Transitions API（document.startViewTransition）：浏览器截图旧状态 → DOM 更新 → 截图新状态 → 动画过渡——与软导航的集成：导航在 startViewTransition 回调内完成（React 18 的 unstable startTransition + flushSync 组合）。
 - 集成的时序难题：软导航的数据获取是异步的（RSC payload 加载）——startViewTransition 的回调需要同步 DOM 更新——「先取数据、动画期间渲染」：导航前预取（prefetch）→ startViewTransition 内同步 setState → 新状态渲染。
 - 粒度控制：`view-transition-name` CSS 属性标记独立动画元素（列表项单独过渡——MPA 的元素级过渡到 SPA）；动画与 RSC 流式的冲突（流式补丁在过渡中到达——过渡快照不含新内容）。

@@ -13,7 +13,7 @@ type: 面试题
 - 行为指纹：关键路径的 golden test（黄金用例）不可被 AI 修改，只能人改。
 - 告警分级：疑似规避行为先评论提醒，反复出现升级为阻塞 + 通知 owner。
 
-```javascript
+```ts
 function testStrengthDiff(oldT: string, newT: string) {
   const cnt = (s: string) => (s.match(/expect\(/g) || []).length;
   const removed = cnt(oldT) - cnt(newT);

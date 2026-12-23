@@ -13,7 +13,7 @@ type: 面试题
 - 代价：自己处理重试/超时/结构化输出/上下文管理，工程量不小。
 - 判断标准：如果工具的 80% 能力用不上且瓶颈在「编排」而非「模型」，走 API 自建。
 
-```javascript
+```ts
 const buildVsBuy = (need: Need) => ({
   buy: need.kind === 'interactive-coding' || need.teamSize < 5,
   api: need.kind === 'pipeline' || need.customCtx === true,

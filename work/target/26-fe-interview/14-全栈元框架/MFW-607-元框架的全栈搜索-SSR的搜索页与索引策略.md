@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-607：全栈搜索：SSR 搜索页与索引
 
-**答**:
+**答**：
 - 搜索页的渲染策略：searchParams 动态路由（每 query = 不同页面——缓存爆炸 vs no-store）——策略：热门 query 预渲染（query 清单化 RBL-535）+ 长尾动态；「搜索页 SEO」：结果页要被索引（fetch 慢→搜索引擎放弃）——SSR 保证首包含结果。
 - 搜索的防滥用：query 注入（SQL/搜索引擎注入——参数化搜索）；限流（搜索是昂贵操作——全量倒排查询：rate limit RBL-601）；空结果与拼写纠错。
 - 分页与游标：搜索结果的游标（相关性排序无稳定键——cursor 用 rank + id；深分页的性能（offset 深分页 O(n)——cursor skip-free）。

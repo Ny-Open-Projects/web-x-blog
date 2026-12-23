@@ -13,7 +13,7 @@ type: 面试题
 - 冲突预测：PR 间文件重叠预测，有冲突的串行合并避免二次排队。
 - 全量兜底：合并前最终态仍跑全量门禁——提速不降标准。
 
-```javascript
+```ts
 function mergeQueue(prs: PR[]) {
   const sorted = prs.sort(byRiskAndAge);
   for (const p of sorted) {

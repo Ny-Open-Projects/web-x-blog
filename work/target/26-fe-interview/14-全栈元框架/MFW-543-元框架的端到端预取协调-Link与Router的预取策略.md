@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-543：Link 预取策略与 Router 预取预算
 
-**答**:
+**答**：
 - Link 预取的默认策略：视口内自动 prefetch（IntersectionObserver——RBL-769）+ hover 触发（未视口）；prefetch={null} 跟随全局配置（生产默认开 dev 关）。
 - 预取内容的分层（App Router）：静态路由 → prefetch 完整 RSC payload；动态路由 → 只 prefetch「到 loading.js 的边界」（不含数据——骨架预取：导航即显骨架 + 流式数据）——「预取深度 = 静态性」：越静态预取越完整。
 - 预取预算（RBL-769 的框架内建版）：视口内 Link 数量爆炸（长列表 500 Link）→ 预取风暴——框架内部并发限制 + 队列；「长列表的预取税」与 Bandwidth 竞争（RBL-895 命中率校准）。

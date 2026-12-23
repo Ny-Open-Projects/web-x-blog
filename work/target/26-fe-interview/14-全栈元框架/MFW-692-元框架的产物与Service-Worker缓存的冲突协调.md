@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-692：SW 缓存与 Data Cache 协调
 
-**答**:
+**答**：
 - 缓存的冲突面：SW 的预缓存（RBL-707）与 Next 的 Data Cache（服务端）是两层不同缓存——冲突场景：1) **SW 缓存的 RSC payload 过期**（SW 缓存 payload → Data Cache 已更新——client 拿旧 payload（SW 屏蔽新数据 RBL-581 的 SW 版）；2) **SW 缓存策略与 Server 渲染模式冲突**（页面 ISR 60s + SW cacheFirst = SW 永不更新（cacheFirst 吞掉所有请求））。
 - 协调原则：1) **HTML/payload 走 network-first**（永远拿最新——SW 不缓存可变内容 RBL-618）；2) **静态资产走 cacheFirst**（hash 文件名——immutable 安全）；3) SW 的缓存边界（SW 缓存「不可变产物」、Data Cache 管「可变数据」——角色分离）；「SW 的 cacheFirst × 动态内容」= 反模式。
 - SW 版本与构建版本的同步：SW 更新（RBL-708 清单 diff）——Data Cache 的失效不触发 SW 更新（两层独立失效——「SW 层的失效」= SW 自身更新周期）；「SW 的失效延迟」= 用户看到新内容的额外延迟（SW 更新 + 重新加载——SW 的 TTL 语义）。

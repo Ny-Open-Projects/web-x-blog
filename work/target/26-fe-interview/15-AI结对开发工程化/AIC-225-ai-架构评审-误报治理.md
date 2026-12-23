@@ -13,7 +13,7 @@ type: 面试题
 - 误报回流：每个误报标记原因（规则缺陷/例外未登记/上下文缺失），按周修提示词与白名单。
 - 指标治理：跟踪「报告采纳率」，低于 30% 就收缩评审范围而不是扩大。
 
-```javascript
+```ts
 const triage = (finding: Finding) => {
   if (inWhitelist(finding.file)) return 'suppressed';
   if (finding.severity === 'high' && finding.confidence > 0.8) return 'blocking';

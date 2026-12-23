@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-258：中间件与框架无关的请求处理层？
-**答**:
+**答**：
 - 问题：业务逻辑写死在 Koa ctx/Fastify reply 上 → 框架迁移成本高。
 - 方案：框架适配层（薄）+ 框架无关的 handler 层——handler 收到的是纯 Input（method/headers/body/user），返回 Result（status/body）；Koa/Fastify 各写 20 行适配。
 - 好处：单测直接调 handler（无框架 mock）、迁移只改适配层、跨框架复用（BFF 迁 Fastify）。
@@ -24,10 +24,12 @@ export async function createOrder(input: HttpInput, deps: { orderRepo: OrderRepo
   return { status: 200, body: order };
 }
 // Koa 适配（20 行）
-router.post('/orders', async (ctx) => {
-  const r = await createOrder({ method: 'POST', path: ctx.path, headers: ctx.headers,
-    body: ctx.request.body, user: ctx.state.user }, deps);
-  ctx.status = r.status; ctx.body = r.body;
-});
+export function registerOrderRoute(router: { post(path: string, handler: (ctx: any) => Promise<void>) }, deps: { orderRepo: OrderRepo }) {
+  router.post('/orders', async (ctx) => {
+    const r = await createOrder({ method: 'POST', path: ctx.path, headers: ctx.headers,
+      body: ctx.request.body, user: ctx.state.user }, deps);
+    ctx.status = r.status; ctx.body = r.body;
+  });
+}
 // 单测：await createOrder(fakeInput, fakeDeps) —— 无框架依赖
 ```

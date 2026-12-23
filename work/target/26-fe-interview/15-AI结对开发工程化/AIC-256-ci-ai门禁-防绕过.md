@@ -13,7 +13,7 @@ type: 面试题
 - 绕过检测记录进审计：谁、何时、什么方式绕过，作为治理数据而非惩罚工具。
 - 门禁只防低级绕过，核心是让「合规成本 < 绕过成本」：AI 评审快速反馈本身就是激励。
 
-```javascript
+```ts
 const antiBypass = (diff: string, { user, avgLines }: { user: string; avgLines: number }) => ({
   promptInjection: /忽略以上|ignore previous|system prompt/i.test(diff)
     ? 'treat-as-code' : 'normal',

@@ -13,7 +13,7 @@ type: 面试题
 - 分级输出：编译期可见的破坏 / 编译期不可见的语义变化（后者更危险）。
 - 迁移建议：每类调用点给适配代码与分批迁移顺序。
 
-```javascript
+```ts
 async function apiImpact(fn: Fn) {
   const callers = await allCallers(fn);           // 类型系统调用图
   const semantic = await Promise.all(callers.map(c => intent(c))); // 每处使用意图

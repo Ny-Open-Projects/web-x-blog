@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-697：场景题：设计系统 token 管线与构建器的集成——主题产物化
 
-**答**:
+**答**：
 - 设计 token（颜色/间距/字号 JSON）到产物的管线：token 源（JSON/YAML，单源）→ 构建期展开为多格式产物（CSS vars / TS 常量 / Tailwind config / 原生 App 配置）→ 与构建器集成方式 = 插件（虚拟模块 `virtual:tokens`，RBL-612）或独立构建步骤（token 变更频次低，独立构建 + 产物入仓亦可）。
 - 主题运行时切换的构建配合：暗色/品牌多主题时，产物应为「CSS 变量分层」（`:root` 默认层 + `.dark` 覆盖层），切换 = 加 class 不重新加载——构建器把 token 编译成「变量层集合」而非「每主题一份完整 CSS」（重复体积大、切换慢）。
 - token 校验进构建门禁：1) 命名规范 lint（`--color-bg-primary` 结构）；2) 引用完整性（`color.bg.primary` 引用的子 token 存在，防悬空引用）；3) 对比度审计（文本色 vs 背景色的 WCAG 对比度，暗色主题同样跑）——产物化让「设计质量」纳入 CI。

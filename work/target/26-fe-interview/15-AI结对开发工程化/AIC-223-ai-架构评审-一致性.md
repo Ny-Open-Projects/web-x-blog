@@ -13,7 +13,7 @@ type: 面试题
 - 输出要含证据：同类文件举例（路径 + 行号），避免 AI 空口断言。
 - 偏离度进趋势：新模式采纳率本身就是架构演进的观测指标。
 
-```javascript
+```ts
 async function patternDeviation(changedFiles: string[]) {
   const baseline = await sampleExistingPatterns('src/pages'); // 抽样归纳
   const report = await llm(`既有模式：${JSON.stringify(baseline)}

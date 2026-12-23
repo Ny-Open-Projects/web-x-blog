@@ -1,12 +1,12 @@
 ---
-title: [914] 线上 RAG badcase 怎么回流成改进，闭环怎么搭
+title: [AGT-914] 线上 RAG badcase 怎么回流成改进，闭环怎么搭
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, RAG, badcase]
 type: 面试题
 ---
 
-## 914：线上 RAG badcase 怎么回流成改进，闭环怎么搭
+## AGT-914：线上 RAG badcase 怎么回流成改进，闭环怎么搭
 
 **答**：
 - 采集：用户负反馈（点踩/重问/转人工）+ 自动哨兵（答案引用编号越界、答案与来源相似度低），两类信号进同一 badcase 队列并去重。

@@ -8,7 +8,7 @@ type: 面试题
 
 ## ZSM-839：状态库演进对照：Zustand v5 / Jotai 2.x / Valtio 2 的版本趋势
 
-**答**:
+**答**：
 - 三库近年的演进方向一致——**并发渲染适配与体积收敛**：
 - **Zustand v5**：移除默认 export（强制命名 import）、移除 create 的 equalityFn 第三参（改 useShallow）、默认 export 删除带来的 tree-shaking 收益；`useShallow` 成为一等公民。趋势：API 更严格（防误用），内部全面基于 useSyncExternalStore 的稳定契约。
 - **Jotai 2.x**：`getDefaultStore` 替代内部单例（可注入）、store API 扩展（`store.get/set/sub` 三件套组件外可用）、Suspense 集成细化、`atomWithRefresh` 等 util 生态。趋势：store 作为一等公民对象（DI 友好，SSR 每请求实例 ZSM-513 更自然）。

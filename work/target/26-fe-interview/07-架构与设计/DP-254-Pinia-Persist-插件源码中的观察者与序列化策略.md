@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-254：源码识别：Pinia 持久化插件源码中的观察者与序列化？
-**答**:
+**答**：
 - 观察者：插件订阅 store.$subscribe（每次 mutation 通知）→ 防抖序列化到 Storage——"订阅即持久化"。
 - 策略：序列化策略（JSON/加密/压缩）、存储策略（localStorage/sessionStorage/IndexedDB）、路径策略（persist: ['user.token'] 只存部分字段）都可配置。
 - 水合（恢复）：初始化时从 Storage 读出 merge 进 state——版本号/schema 校验防脏数据。

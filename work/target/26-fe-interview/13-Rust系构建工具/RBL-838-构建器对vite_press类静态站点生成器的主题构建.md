@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-838：场景题：文档站/静态站点生成器的主题构建——MDX 管线与代码块处理
 
-**答**:
+**答**：
 - 文档站（MDX）构建管线：MDX = Markdown + JSX——构建链：remark（markdown AST）→ rehype（HTML AST）→ MDX 编译（JSX 语法→ 组件调用）；代码块处理是重点：语法高亮（shiki：构建期高亮产物含内联样式/span，零运行时成本）、代码块复制按钮（rehype 插件注入）、标题锚点生成（heading id 唯一化与重名处理）。
 - 构建器的集成点：MDX 文件是模块（transform 钩子编译成 React 组件——虚拟导出 default 组件 + frontmatter 导出）；「代码块的产物一致性」（高亮器版本锁定——shiki 更换主题会全量 diff，构建缓存键含高亮主题）。
 - 死链接检测：文档站的链接（站内相对链接）在构建期解析——死链（指向不存在的页面/锚点）是文档质量门禁（RBL-673 文档工程的一环）；「站点地图一致性」（sitemap 与实际页面集合 diff）。

@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-575：Edge SSR 区域感知渲染
 
-**答**:
+**答**：
 - Edge SSR 的区域策略：1) **渲染就近**（edge 函数在全球节点——渲染离用户近 TTFB 小）；2) **数据就近 vs 数据集中**（DB 在主区域 us-east——edge 渲染从 us 取数据 RTT 100ms+ 抵消 edge 优势——「数据也是可复制的」：读副本区域化（Neon region replicas/PlanetScale 分区）；3) 区域感知路由（vercel edge config/env 按 region 分流数据源）。
 - Next 的 region 配置：函数 region（vercel 函数部署区域）vs edge（全球）——「SSR 放哪」的决策树：数据集中 → serverless 放数据区（渲染与数据同区 RTT 最小）+ CDN 全球（HTML 缓存全球）；数据可复制 → edge 全球（渲染+数据都就近）。
 - 写路径的分区：edge 只读（写回主区——写的一致性与主区 RTT）；「读全球、写集中」的 CQRS 边缘版。

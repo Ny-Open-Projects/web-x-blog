@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-699：场景题：SSR 预渲染产物协同——同构双产物的构建期约束
 
-**答**:
+**答**：
 - SSR 构建产出两份产物：server bundle（Node 运行，CJS/ESM，含数据获取）与 client bundle（浏览器，hash chunk + manifest）——两份产物的一致性约束在构建期可校验：1) **manifest 对齐**（client chunk map 是 SSR 注水路径的依据，server 渲染引用的 chunk 必须在 manifest 里）；2) **同构边界诊断**（模块同时被打入双包且用了 window/document → 诊断 guard 位置）；3) 环境条件分支（`typeof window` 静态化替换）。
 - 构建期可防的典型事故：client bundle 更新但 server manifest 过期（双产物构建非原子）——约束「双产物原子产出」（同一构建任务产出两包，版本号一致）；server bundle 引用旧 chunk 名（冷缓存窗口）的排查靠 manifest hash 关联。
 - 预渲染（SSG）的构建流程：构建后跑「预渲染 worker」（headless 环境执行 server bundle 渲染出静态 HTML）——预渲染是构建的延伸阶段，失败要阻断发布（预渲染产物与运行时渲染不一致 = SEO 内容错乱）。

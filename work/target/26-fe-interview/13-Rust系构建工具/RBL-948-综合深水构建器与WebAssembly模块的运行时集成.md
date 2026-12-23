@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-948：综合深水：WASM 模块运行时集成——裁剪与内存复用
 
-**答**:
+**答**：
 - WASM 产物集成（RBL-632 基础上的深水）：1) **模块裁剪**（Rust 侧 wasm-opt/wasm-gc：tree shaking 的 wasm 版——未导出函数的 DCE，体积常砍 40%+；与构建器管线集成：裁剪是产物后处理 pass）；2) **流式加载与缓存**（CompileStreaming + Cache API——编译结果缓存（二次访问零编译成本——编译是 WASM 加载的最大成本）；3) 内存复用（多实例共享 memory vs 独立 memory——独立隔离安全/共享省内存：按模块信任级别选 RBL-557）。
 - 构建器的集成点：wasm 裁剪工具链（wasm-pack --target web 产物 → wasm-opt pass）；「WASM 体积预算」（RBL-662 的 wasm 维度——wasm 比 js 更难压缩，预算独立）；加载器胶水的 hash 联动（RBL-632）。
 - 裁剪的正确性验证：裁剪后模块的「导出面不变」断言（裁剪器误删被 JS 调用的函数 = 运行时 undefined import——RBL-715 契约校验的 wasm 版：wasm exports ⊆ JS 调用面 ∩）。

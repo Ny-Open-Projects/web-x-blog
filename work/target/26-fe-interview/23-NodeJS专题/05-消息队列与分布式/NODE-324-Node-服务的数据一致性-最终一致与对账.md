@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-324：Node 服务的数据一致性：最终一致与对账？
-**答**:
+**答**：
 - 最终一致体系：写路径走 outbox+MQ（NODE-288）保证至少一次；读路径容忍短时不一致（前端乐观更新对齐）。
 - 对账兜底：定时对账任务（两侧数据比对）+ 差异修复队列——最终一致的"最后防线"；对账频率按业务敏感度（交易小时级/内容天级）。
 - 补偿事务：Saga 模式——正向操作失败走逆向补偿（扣库存失败→退积分）；补偿也要幂等。
@@ -16,10 +16,11 @@ type: 面试题
 ```javascript
 // 对账任务（小时级）
 async function reconcile() {
-  const local = await db.order.count({ status: 'paid', updatedIn: hour });
-  const remote = await payService.count(hour);
+  const since = Date.now() - 3600_000;                  // 对账窗口：最近一小时
+  const local = await db.order.count({ where: { status: 'paid', updatedAt: { gte: since } } });
+  const remote = await payService.count(since);
   if (local !== remote) {
-    const diff = await diffOrders(hour);            // 差异明细
+    const diff = await diffOrders(since);               // 差异明细
     for (const d of diff) await fixQueue.add('reconcile', d);   // 差异进修复队列
     metrics.inc('reconcile.diff', diff.length);
   }

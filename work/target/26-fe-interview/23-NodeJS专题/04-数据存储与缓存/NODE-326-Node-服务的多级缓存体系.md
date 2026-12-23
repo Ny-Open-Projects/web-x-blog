@@ -6,8 +6,8 @@ tags: [前端面试, 面试题, 20]
 type: 面试题
 ---
 
-## NODE-326: Node 服务的多级缓存体系？
-**答**:
+## NODE-326：Node 服务的多级缓存体系？
+**答**：
 - 层级：进程内 LRU（NODE-283，微秒级）→ Redis（毫秒级，跨实例共享）→ DB（源）。
 - 一致性策略：L1 短 TTL（5~30s，容忍短暂陈旧换性能）+ L2 长 TTL + 主动失效（变更事件广播 pub/sub 让各实例清 L1）。
 - 防击穿/穿透：单飞（同 key 并发只回源一次 NODE-269）、空值缓存（防穿透）、布隆过滤器（key 存在性预筛）。
@@ -15,6 +15,7 @@ type: 面试题
 
 ```javascript
 // 多级缓存读取
+const inflight = new Map();   // 单飞：回源中的 key
 async function cachedGet(key, loader, { l1Ttl = 15_000, l2Ttl = 300_000 } = {}) {
   const l1 = lru.get(key);
   if (l1) return l1;
@@ -31,7 +32,9 @@ async function cachedGet(key, loader, { l1Ttl = 15_000, l2Ttl = 300_000 } = {}) 
     lru.set(key, v, l1Ttl);
     return v;
   })();
-  inflight.set(inflightKey, p); p.finally(() => inflight.delete(inflightKey));
+  inflight.set(inflightKey, p);
+  // 成功失败都要摘掉；先 catch 接住，免得 finally 派生出来的 Promise 没人处理、落成 unhandledRejection
+  p.catch(() => {}).finally(() => inflight.delete(inflightKey));
   return p;
 }
 ```

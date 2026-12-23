@@ -1,5 +1,5 @@
 ---
-title: [204] RSC 流式渲染中，Server 组件抛错后 UI 如何优雅降级
+title: [MFW-204] RSC 流式渲染中，Server 组件抛错后 UI 如何优雅降级
 date: 2026-11-17
 categories: [全栈元框架]
 tags: [前端面试, 面试题, RSC, 错误边界]

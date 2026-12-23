@@ -1,12 +1,12 @@
 ---
-title: [902] TanStack Query 的乐观更新在大型应用里怎么统一封装
+title: [ZSM-902] TanStack Query 的乐观更新在大型应用里怎么统一封装
 date: 2026-11-17
 categories: [状态管理新范式]
 tags: [前端面试, 面试题, TanStack Query, 乐观更新]
 type: 面试题
 ---
 
-## 902：TanStack Query 的乐观更新在大型应用里怎么统一封装
+## ZSM-902：TanStack Query 的乐观更新在大型应用里怎么统一封装
 
 **答**：
 - 统一封装 mutation hook：useOptimMutation(fn, { listKey, updateFn })——把「缓存快照 -> 乐观写入 -> 失败回滚 -> 成功失效」四步模板化，业务层只传 updateFn，避免每个业务各写一套 onMutate（十几个 mutation 各写一遍必然出 bug）。

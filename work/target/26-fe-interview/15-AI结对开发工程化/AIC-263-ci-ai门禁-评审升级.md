@@ -13,7 +13,7 @@ type: 面试题
 - 降级出口：owner 可标记「误报」或「接受风险」，两者都入库训练检测模型。
 - 积压监控：待确认队列长度进日报，> 10 条触发流程复盘（说明误报过多或人手不足）。
 
-```javascript
+```ts
 const escalation = {
   payload: (f: Finding) => ({ where: f.loc, why: f.reason, owner: moduleOwner(f.file) }),
   sla: { high: '4h', timeout: 'escalate to tech-lead' },

@@ -13,7 +13,7 @@ type: 面试题
 - memory 要定期人审：AI 沉淀的错误经验会持续误导后续会话。
 - 有价值的 memory 经评审可以「晋升」为正式规则。
 
-```javascript
+```ts
 const promotion = (mem: MemoryNote) => ({
   eligible: mem.verifiedBy >= 3 && mem.kind === 'convention', // 被多次验证的约定
   flow: 'memory → PR 提案 → 规则评审 → rules/xxx.mdc → evalSet 验证',

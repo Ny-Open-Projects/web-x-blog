@@ -1,12 +1,12 @@
 ---
-title: [925] 笔试手写：实现简化版 SimHash 做文档近重复检测
+title: [AGT-925] 笔试手写：实现简化版 SimHash 做文档近重复检测
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 笔试题, RAG, 去重]
 type: 笔试题
 ---
 
-## 925：笔试手写：实现简化版 SimHash 做文档近重复检测
+## AGT-925：笔试手写：实现简化版 SimHash 做文档近重复检测
 
 **需求**：实现 simhash(text, bits=64)：分词（按空格/标点简化）→ 每个 token 的 hash（提供 hashFn）→ 加权累加 → 生成 bits 位指纹。再实现 hamming(a, b) 与 nearDuplicate(a, b, maxDist=6)。同一文档两次调用结果一致（确定性）。
 

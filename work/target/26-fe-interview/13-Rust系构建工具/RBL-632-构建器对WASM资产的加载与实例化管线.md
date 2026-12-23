@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-632：WASM 资产的构建管线：实例化方式、流式编译与内存复制成本
 
-**答**:
+**答**：
 - 构建器处理 .wasm 资产的三种产物形态：1) **URL 资产**（输出 .wasm 文件 + JS 胶水做 `fetch + WebAssembly.instantiateStreaming`——流式编译，下载与编译并行，首选）；2) **base64 内联**（小模块 <5KB 免一次请求，代价是 33% 体积膨胀 + 阻塞式解码）；3) **同步实例化**（`new WebAssembly.Module` 仅限 worker 场景，主线程阻塞编译不可取）。构建器按尺寸阈值自动选择 + 配置覆盖。
 - 实例化的异步语义：instantiate 是异步的 → 引入 wasm 的模块链路被传染成 async（动态 import 等待实例化完成）——胶水代码要处理好「编译失败降级」（wasm 不支持的浏览器 → 走 JS fallback 实现，构建器需要同时打包两套实现）。
 - 内存与数据传递成本：JS↔wasm 传大数组走共享线性内存（`wasm.memory.buffer` 视图）而非拷贝参数——胶水层的 API 设计直接决定性能（每帧拷贝 10MB 就是每帧 20ms）；这也是「胶水代码由 rust 工具链生成还是手写」的权衡点。

@@ -13,7 +13,7 @@ type: 面试题
 - 会话历史污染：长会话里模型已形成惯性，开新会话验证。
 - 同主题规则被更早注入的规则覆盖，合并顺序问题。
 
-```javascript
+```ts
 // 排查脚本思路：模拟一次请求并输出实际注入的规则
 function debugInjection(filePath: string, task: string) {
   const picked = selectRules(filePath, task); // always + glob + agent

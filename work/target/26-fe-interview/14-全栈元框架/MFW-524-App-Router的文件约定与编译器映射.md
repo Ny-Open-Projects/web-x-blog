@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-524：App Router 文件约定：目录到产物的映射
 
-**答**:
+**答**：
 - 文件约定 = DSL：page/layout/route/loading/error/not-found/template/default——编译器把目录树转成「路由段树」：每段一个 bundle（段级代码分割 RBL-596 的目录版）+ 组件树（layout 嵌套包裹）；loading.js = 自动 Suspense 边界；error.js = 自动 error boundary。
 - 段级 bundle 的意义：路由切换只加载新段（layout 复用——payload diff 只传变化的段 RBL-14 目录段级导航）；「段 = 缓存与加载的单元」。
 - 私有约定：_folder（不路由）、(group)（路由分组不进 URL）、@slot（平行路由）——目录命名即配置（零配置 DSL 的极致 RBL-953）。

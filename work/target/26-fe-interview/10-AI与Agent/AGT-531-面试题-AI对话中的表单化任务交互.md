@@ -13,7 +13,7 @@ type: 面试题
 - 混合模式最好：表单卡 + 旁边输入框仍可用自然语言补充（"改成靠窗"），前端把补充合并进表单值再提交。
 - 表单状态可被对话修正：用户说"日期改成下周三"，前端解析意图高亮对应字段待确认，不静默修改。
 
-```javascript
+```jsx
 // Agent 输出 schema → 动态表单卡
 function TaskFormCard({ schema, onSubmit }) {
   const [vals, setVals] = useState(schema.defaults);

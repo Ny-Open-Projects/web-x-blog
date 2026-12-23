@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-626：从 schema 到 UI 的推理链
 
-**答**:
+**答**：
 - 全栈类型推理链的完整路径：DB schema → ORM 类型（Drizzle inferSelect）→ repo 返回类型 → RSC props → client 组件 props → UI 渲染——「一改全改」的编译期保证（DB 加字段 → repo 类型变 → UI 编译报错处提示遗漏）。
 - 推理链的断点与修复：1) 序列化边界（RSC props 的类型 must 可序列化——类型上仍连通但运行时受限 RBL-502）；2) 手动类型断言（`as User`——链断裂：repo 返回 any = 链断；「any 是类型链的天敌」——no-explicit-any 的 lint）；3) API 边界（跨仓 fetch——codegen 补链 RBL-946）。
 - 推理链的审计：`any`/`as unknown as` 的扫描（类型逃逸点清单——「推理链的薄弱环节」可视化）；「类型覆盖率」（严格类型的代码占比）。

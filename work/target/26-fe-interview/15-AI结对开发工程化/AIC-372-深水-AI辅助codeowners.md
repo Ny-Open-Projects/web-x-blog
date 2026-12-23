@@ -13,7 +13,7 @@ type: 面试题
 - 负载均衡：路由建议纳入评审者当前负载（待评审数），避免压到专家。
 - 路由校准：评审转派记录回流，AI 建议被转派率作为路由质量指标持续优化。
 
-```javascript
+```ts
 async function routeReviewers(pr: PR) {
   const staticOwners = codeowners(pr.files);
   const smart = await aiSuggest(pr.diff, { candidates: activeExperts(pr.files),

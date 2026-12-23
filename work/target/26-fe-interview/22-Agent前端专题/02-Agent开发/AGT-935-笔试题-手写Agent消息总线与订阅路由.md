@@ -1,12 +1,12 @@
 ---
-title: [935] 笔试手写：实现带通配符主题的 Agent 消息总线
+title: [AGT-935] 笔试手写：实现带通配符主题的 Agent 消息总线
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 笔试题, 多Agent, 消息总线]
 type: 笔试题
 ---
 
-## 935：笔试手写：实现带通配符主题的 Agent 消息总线
+## AGT-935：笔试手写：实现带通配符主题的 Agent 消息总线
 
 **答**：实现 AgentBus：publish(topic, msg) 与 subscribe(pattern, handler)。pattern 支持 `a.*` 单层通配与 `a.#` 多层通配（类 MQTT）。同一 pattern 多订阅者都收到；handler 异步且互不阻塞；返回 unsubscribe 函数。
 

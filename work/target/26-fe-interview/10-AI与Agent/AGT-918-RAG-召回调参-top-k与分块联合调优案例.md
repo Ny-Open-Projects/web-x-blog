@@ -1,12 +1,12 @@
 ---
-title: [918] top-k 和 chunk 大小的联合调优怎么做一个真实案例
+title: [AGT-918] top-k 和 chunk 大小的联合调优怎么做一个真实案例
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, RAG, 调参]
 type: 面试题
 ---
 
-## 918：top-k 和 chunk 大小的联合调优怎么做一个真实案例
+## AGT-918：top-k 和 chunk 大小的联合调优怎么做一个真实案例
 
 **答**：
 - 两者强耦合不能单独调：chunk 变大一倍，同样 top-5 带入的 token 翻倍但覆盖的独立信息源变少；正确姿势是网格实验（chunk 400/600/800 × top-k 3/5/8）跑同一评估集。

@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-549：路由级集成测试 harness
 
-**答**:
+**答**：
 - 元框架路由测试的三层：1) **组件级**（RSC 组件渲染测试——renderToString 对 async 组件的 await 链）；2) **路由级集成**（真实 next dev/build server + Playwright——RSC/流式/水合全链路 RBL-540）；3) **单元 mock 层**（mock fetch/Data Cache——路由逻辑测试不依赖真实后端）。
 - harness 的核心组件：1) **测试服务器生命周期**（beforeAll 启动 dev server——端口分配/构建缓存复用 RBL-616 预构建）；2) **数据 fixture**（MSW mock API——SSR fetch 也被 mock（server fetch 走 node fetch——MSW node 拦截）；3) **状态注入**（cookie/session 的测试身份）。
 - 流式断言：SSE/流式页面的断言（waitForSelector 分阶段——骨架出现 → 内容到达：流式时序断言 RBL-540 双渲染）。

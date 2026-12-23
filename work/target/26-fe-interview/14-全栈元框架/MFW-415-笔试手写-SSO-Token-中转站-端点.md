@@ -1,7 +1,7 @@
 ---
 title: [MFW-415] 笔试：手写 SSO 一次性交换码端点
 date: 2026-11-20
- categories: [全栈元框架]
+categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]
 type: 笔试题
 ---
@@ -26,7 +26,7 @@ export function codeBroker(authn, { keys, allow = ['shop.app.com', 'pay.app.com'
       if (!constantTimeEq(secretFor(target), clientSecret)) return 401()
       const rec = codes.get(code)
       if (!rec || rec.exp < Date.now()) return 400('invalid/expired')
-      if (rec.used) { audit.alert('code-replay', { code: mask(code)); return 400('used') }  // 重放=告警
+      if (rec.used) { audit.alert('code-replay', { code: mask(code) }); return 400('used') }  // 重放=告警
       rec.used = true
       return { userId: rec.uid, seed: mintProductSession(rec.uid, target) }
     },

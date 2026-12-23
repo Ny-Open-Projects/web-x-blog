@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-657：Shared 组件的 SSR 污染
 
-**答**:
+**答**：
 - shared 组件的 SSR 污染场景：1) **server-only 的代码进 client bundle**（shared 包导出 db 函数——client import barrel 拿到全部 RBL-613 barrel 逃逸）；2) **全局状态污染**（shared 包的模块级变量——SSR 多请求共享同一模块实例（Node 进程单例——请求 A 的状态泄漏到请求 B——AsyncLocalStorage 修复 RBL-519）；3) **样式全局泄漏**（shared CSS 的全局选择器——多 App 共享时的污染 RBL-766）。
 - 污染的检测：1) client bundle 的 server 模块扫描（RBL-780）；2) SSR 并发请求的状态测试（并发渲染两请求——状态互不污染的断言：`Promise.all([render(reqA), render(reqB)])` 且结果独立）；3) shared 包的 lint（模块级可变状态禁止—— ESLint no-module-level-mutation）。
 - 修复模式：ALS 上下文（请求级状态）+ 纯函数组件（无模块级 mutable）。

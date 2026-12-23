@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-522：Partial Prerendering：静态壳与动态洞
 
-**答**:
+**答**：
 - PPR 的编译期切分：渲染一次，遇到动态 API（cookies/headers/未缓存 fetch）的「洞」被截断为 Suspense 边界——静态部分构建期预渲染成 HTML+payload，动态洞运行时流式填充；「切分点 = 动态 API 访问点」。
 - 切分的实现原理：编译器把组件树按「动态访问」二分——静态子树进 shell（instant，CDN 缓存）；动态子树包进 Suspense（隐式，编译器自动插入）——「每个动态洞 = 一个 Suspense 边界」。
 - 与纯静态/纯动态的对比：纯静态（构建期全部）× 纯动态（每请求全量）→ PPR = 静壳 TTFB + 动态内容的个性化——「粒度从路由级到边界级」（RBL-510 粒度演进）。

@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-242：源码识别：Monaco/Worker 通信源码中的代理与命令？
-**答**:
+**答**：
 - 代理模式（RPC 桩）：Worker/主线程跨线程调用被包装成同步 API（`editor.getModel()` 底层是 postMessage + 回执）——调用方无感跨线程；Monaco 的 language worker 全是这种桩。
 - 命令+关联表：消息带递增 id，pending Map 存 { resolve, reject, timer }，回执按 id 配对——超时 reject 防悬挂。
 - 观察者：事件类消息（onDidChangeContent）与请求类消息分流：事件走 emitter，请求走 pending。

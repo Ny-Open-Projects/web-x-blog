@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-580：Server Component 中的乐观 UI 边界
 
-**答**:
+**答**：
 - 乐观 UI 的边界：乐观状态只存在于 client 组件（useOptimistic——server 组件无状态）；「乐观区域的最小化」：只有正在变更的数据乐观化（点赞数 +1），周围数据保持 server 权威（列表其他项不动）——「乐观的粒度 = 变更的字段」而非「整个页面」。
 - 乐观值的生命周期：提交前显示乐观值 → server 确认（revalidate）→ 真值替换；失败回滚（RBL-513）；「乐观窗口期」的数据一致性（乐观期间其他用户变更——并发写：乐观值可能覆盖他人变更——最后写入胜/冲突提示）。
 - 混合树中的乐观：server 树内的 client 岛（ProductCard client）——乐观只在岛内（点赞数在岛内 client state）；岛外（价格）server 权威——「server/client 边界 = 乐观边界」。

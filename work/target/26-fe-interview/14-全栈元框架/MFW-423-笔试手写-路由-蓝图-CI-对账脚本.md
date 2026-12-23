@@ -1,7 +1,7 @@
 ---
 title: [MFW-423] 笔试：手写路由蓝图 CI 对账脚本
 date: 2026-11-20
- categories: [全栈元框架]
+categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]
 type: 笔试题
 ---
@@ -11,21 +11,23 @@ type: 笔试题
 
 ```javascript
 export function reconcile(b /*蓝图*/, reg /*{invalidations, budgets, authzCodes}*/, { strictAuthz = true } = {}) {
+  const matchTk = (t, tp) => tp.endsWith('*') ? t.startsWith(tp.slice(0, -1)) : t === tp  // 模式对模式
+  const DEFAULT_MS = 800                                   // 预算表缺失时的默认档
   const missI = [], unbud = [], badZ = []
-  for (const [route, bp] of Object.entriefetch(b)) {
+  for (const [route, bp] of Object.entries(b)) {
     for (const tp of bp.tagPatterns) {
       const covered = Object.values(reg.invalidations).some((gen) =>
         gen.some((t) => matchTk (t, tp)))                       // 模式对模式匹配（p:* ⊂ p:123 写）
       if (!covered) missI.push({ route, tag: tp })
     }
-    if (!(bp.route in reg.budgets)) budless.push({ route, applied: DEFAULT_MS })
-    for (const a of bp.authz ?? []) if (!reg.authzCodes.has(a)) badz.push({ route, code: a })
+    if (!(route in reg.budgets)) unbud.push({ route, applied: DEFAULT_MS })
+    for (const a of bp.authz ?? []) if (!reg.authzCodes.has(a)) badZ.push({ route, code: a })
   }
   return {
-    missingInvalidation: missI, unbudgeted: bud, unknownAuthz: badZ,
-    exit: badz.length && strictAuthz ? 1 : 0,                   // 权限拼错=阻断；其余=债务
+    missingInvalidation: missI, unbudgeted: unbud, unknownAuthz: badZ,
+    exit: badZ.length && strictAuthz ? 1 : 0,                   // 权限拼错=阻断；其余=债务
     md: [...missI.map(x => `- ⚠ 无失效登记: ${x.route} ${x.tag}`),
-         ...badz.map(x => `- ❌ 未知名权限码: ${x.route} ${x.code}`)].join('\n'),
+         ...badZ.map(x => `- ❌ 未知名权限码: ${x.route} ${x.code}`)].join('\n'),
   }
 }
 ```

@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-676：乐观导航的回滚
 
-**答**:
+**答**：
 - 乐观导航（optimitic navigation）：点击 Link → 立即更新 URL + 骨架（不等待 payload）→ payload 到达渲染；失败（404/网络错误）→ 回滚 URL + 内容（RBL-676 主题：URL 与内容的一致性）。
 - 实现的协议：1) history.pushState 乐观写（URL 先变）；2) payload fetch 失败 → history.back() 回滚 + 显示 error；3) 与 history 的交互：浏览器后退栈的状态（乐观导航的 pushState 在失败后 back = 回到原页——正确回滚语义）。
 - 与 Next Router 的差异：Next 的导航 = payload 成功后才 pushState（非乐观——无回滚需求）；乐观导航 = pushState 先（UX 更快但需回滚）——两种导航语义的权衡：确定性（Next）vs 速度（乐观）。

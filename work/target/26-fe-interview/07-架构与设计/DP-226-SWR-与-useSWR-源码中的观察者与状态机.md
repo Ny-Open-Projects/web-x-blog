@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-226：源码识别：SWR 源码中的观察者与去重策略？
-**答**:
+**答**：
 - 缓存 + 观察者：SWRGlobalState 存 cache Map（key → { data, error, ts }）+ listeners；useSWR 订阅 key，mutate 时广播——与 TanStack Query 同款架构（DP-209），差异在策略。
 - 策略集：stale-while-revalidate（先给缓存再静默刷新）、dedupingInterval（窗口内重复请求合并）、revalidateOnFocus（visibility 事件触发）——每条都是可配置策略。
 - 状态机：单请求状态机简单（loading→success/error），复杂性在"多请求窗口去重 + 广播"。

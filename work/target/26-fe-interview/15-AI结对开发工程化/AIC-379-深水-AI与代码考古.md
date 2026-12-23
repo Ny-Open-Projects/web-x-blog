@@ -13,7 +13,7 @@ type: 面试题
 - 区分事实与推断：git 记录是事实，动机推断要标注「推断」与置信度。
 - 用途：接手遗留代码/评估改动风险/避免「好心修复」破坏隐含设计意图。
 
-```javascript
+```ts
 async function archaeology(file: string) {
   const blames = await blame(file);
   const timeline = await Promise.all(blames.map(async b => ({

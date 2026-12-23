@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-504：SWC 的 AST 转换管线：parse→transform→codegen 的三段成本
 
-**答**:
+**答**：
 - SWC 编译器三段：**parse**（源码→SWC AST，swc_ecma_parser）、**transform**（AST 变换：TS 剥离/JSX/降级/压缩前的优化）、**codegen**（AST→JS 文本）。三段成本占比典型：parse 30% / transform 40% / codegen 30%——transform 的 visitor 遍历是热点（每个插件一次遍历 vs 单次遍历多插件）。
 - 单遍 vs 多遍的设计取舍：SWC 用「单遍多 visitor 合成」（passes 组合在一次遍历里）——比 Babel 的多遍管线少 N-1 次树遍历；代价是 pass 顺序耦合（压缩 pass 必须在降级 pass 后）。
 - AST 内存成本：SWC AST 用紧凑枚举（arena 分配，`swc_ecma_ast`）——比 Babel JS 对象省一个量级内存；「AST arena + 一次性释放」是编译器内存策略的关键（Rspack 长任务内存平稳的基础）。

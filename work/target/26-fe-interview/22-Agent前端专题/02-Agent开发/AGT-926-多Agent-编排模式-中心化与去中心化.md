@@ -1,12 +1,12 @@
 ---
-title: [926] 多 Agent 系统的中心化编排和去中心化协作怎么选
+title: [AGT-926] 多 Agent 系统的中心化编排和去中心化协作怎么选
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 架构模式]
 type: 面试题
 ---
 
-## 926：多 Agent 系统的中心化编排和去中心化协作怎么选
+## AGT-926：多 Agent 系统的中心化编排和去中心化协作怎么选
 
 **答**：
 - 中心化（Orchestrator-Worker）：一个主 Agent 分解任务、分派给专职子 Agent（检索/编码/审查），结果汇总。可控、易调试、token 成本可预测，是 90% 业务场景的正确起点。

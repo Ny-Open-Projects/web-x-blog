@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-704：SSG 构建缓存的内容指纹
 
-**答**:
+**答**：
 - SSG 内容指纹的设计（RBL-595 增量的键）：1) **源内容 hash**（Markdown 文件 content hash——内容变更检测）；2) **模板 hash**（组件/layout 的文件 hash——模板变更影响所有引用页 RBL-635 依赖闭包）；3) **数据 hash**（CMS API 数据的 hash——外部数据变更）；4) 组合指纹（source ⊕ template ⊕ data = 页面渲染指纹——任一变化 → 重渲染 RBL-582 最小完备键）。
 - 指纹的存储：上次构建 manifest（.next/build-manifest 的 SSG 扩展：path → fingerprint）；「指纹的比对粒度」：页面级（每页一个指纹——细粒度增量）。
 - 指纹的可靠性：hash 函数的碰撞（SHA256 碰撞概率可忽略）；「指纹的稳定性」：同内容同指纹（构建可复现 RBL-543——hash 输入不含时间戳/路径）。

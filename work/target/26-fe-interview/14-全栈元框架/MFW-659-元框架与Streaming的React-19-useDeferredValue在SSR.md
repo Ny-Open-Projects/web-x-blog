@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-659：useDeferredValue SSR 行为
 
-**答**:
+**答**：
 - useDeferredValue 在 SSR 的语义：SSR 渲染时**不用 defer**（直接渲染传入值——服务端无交互优先级）——deferred 的语义只在 client 水合后生效；「SSR 渲染的值 = 最新值」而 client 首渲染也用最新值（无旧值可 defer）——水合后交互时才 defer。
 - 与 RSC 流式的交互：deferred value 是「client 侧的渲染优先级」——SSR 数据流式（RBL-520）+ client 交互的 defer（输入时旧 UI 保持、新值后台渲染）——两者是不同阶段的优化（初始渲染流式 vs 交互更新 defer）。
 - SSR 期间的搜索场景：搜索页 SSR 用 URL 中的 query（服务端搜索）——client 交互输入 → deferred query → 防抖后的 fetch——「URL 驱动（SSR）× 输入驱动（client）」的双态。

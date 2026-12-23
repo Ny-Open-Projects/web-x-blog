@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-702：SSR 双流压缩
 
-**答**:
+**答**：
 - HTML 流 + Flight 流的压缩：1) **同源压缩**（HTML 与 Flight 流在同一响应（Flight 附加在 HTML 后）——压缩流 = 压缩整个响应（br 压缩 HTML+Flight 联合——共享字典（HTML 的重复结构（`<!--$-->` 标记/类名）被字典压缩）；2) **分块压缩**（流式压缩的 chunk 边界（br 的 chunk 边界影响压缩效率——大 chunk 压缩率更高但延迟更高——压缩窗口权衡）；3) Flight 流的压缩率（文本协议 RBL-501 的重复模式（行格式重复）——br 的压缩效果显著（payload 60% 压缩）。
 - 压缩的时序约束：流式响应的压缩 = 每块压缩后立即发送（不等全量——流式压缩的 chunk 大小权衡：小 chunk = 低延迟但低压缩率；大 chunk = 高压缩率但延迟）；「压缩延迟 vs 传输量」的权衡：LLM token 流（小 chunk 低延迟优先）vs SSR HTML（大 chunk 压缩率优先）。
 - Next 的默认压缩：Next 内置压缩（br/gzip 自动协商）——standalone 模式的压缩配置（压缩级别——默认 4/6/9 的权衡）。

@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-700：Action 与 Suspense 的数据竞态
 
-**答**:
+**答**：
 - Action 触发 revalidate → Suspense 边界重新渲染的数据竞态：1) **action 提交中 + 页面导航**（action 在执行（写 DB）→ 用户导航离开 → revalidate 触发——action 的 revalidate 在导航后仍生效（server 侧执行完才 revalidate——顺序：action 完成 → revalidate → 缓存失效——即使 client 已离开）；2) 导航后返回：Router Cache 已失效（revalidate 通知——重新拉取）；3) **action 未完成 + 用户导航**（client abort → server 仍执行（RBL-504）→ revalidate 触发——数据已写入但用户没看到——下次访问拿到新数据（最终一致）。
 - action 与 Suspense 的时序：action 完成 → revalidateTag → Router Cache 失效 → 受影响 Suspense 边界重新渲染（server push 或下次访问）——「action → revalidate → 边界刷新」的链路。
 - 竞态的形态：action A 写 DB → revalidate tag → 同时 action B 读 DB（旧数据——B 在 A 写入前读了）——「写读竞态」：action 间的顺序性（框架不保证 action 串行——业务层处理（乐观锁 RBL-567））。

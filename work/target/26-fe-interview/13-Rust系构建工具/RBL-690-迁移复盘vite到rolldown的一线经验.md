@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-690：迁移复盘：Vite→Rolldown 一线迁移的五个坑与解法
 
-**答**:
+**答**：
 - 坑 1「插件的 rollup 钩子语义微差」：transform 的 this.getCombinedSourcemap 等 rollup 专有 API 在 rolldown 兼容层缺失——症状是老插件静默不生效；解法：迁移前跑「插件兼容扫描」（列举用到的 rollup API，逐个对照兼容表）。
 - 坑 2「CSS 行为差异」：postcss 配置的消费顺序/async css 插件的时序差异导致样式顺序错乱——解法：迁移验证清单里把「样式级联顺序」列为专项（RBL-628 的顺序序号机制校验）。
 - 坑 3「缓存语义变化」：rolldown 的增量缓存键更细，旧的 CI 缓存目录结构不兼容——解法：升级 CI 缓存 key 前缀（版本化），避免脏缓存复用。

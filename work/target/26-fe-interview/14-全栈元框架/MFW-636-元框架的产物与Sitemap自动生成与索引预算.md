@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-636：Sitemap 自动生成与索引预算
 
-**答**:
+**答**：
 - 大站 sitemap 的工程：1) **分片 sitemap**（50000 URL/片上限——sitemap index 索引片：sitemap.xml → sitemap-1.xml...）；2) **生成来源**（路由清单 × 数据（商品页 = 路由模板 × 商品 id——DB 驱动）；3) **索引预算**（搜索引擎抓取配额——sitemap 的优先级/lastmod 信号：lastmod 准确（RBL-595 增量构建的 meta 复用：变更时间戳）——「乱更新 lastmod = 爬虫信任下降」）。
 - sitemap 的一致性：声明的 URL 必须可渲染（RBL-839 死链——sitemap 声明 404 = 爬虫信任损失）；「sitemap 与路由对账」（RBL-535 reconcile）。
 - 元框架的集成：Next 的 MetadataRoute（app/sitemap.ts → 生成函数）；「动态 sitemap」：route handler 动态生成（数据驱动——构建期 vs 请求时的选择：百万页请求时生成（DB 查询）+ 缓存；千页构建期生成）。

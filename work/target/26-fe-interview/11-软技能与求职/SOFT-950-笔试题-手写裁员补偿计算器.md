@@ -1,12 +1,12 @@
 ---
-title: [950] 笔试手写：实现 N/N+1 补偿金计算器
+title: [SOFT-950] 笔试手写：实现 N/N+1 补偿金计算器
 date: 2026-11-17
 categories: [软技能与求职]
 tags: [前端面试, 面试题, 裁员谈判]
 type: 面试题
 ---
 
-## 950：笔试手写：实现 N/N+1 补偿金计算器
+## SOFT-950：笔试手写：实现 N/N+1 补偿金计算器
 
 **答**：实现 severance({ monthlyAvg, workYears, months, base })：工作年限 workYears 满 1 年计 1 个月，满 6 个月不满 1 年计 0.5，不满 6 个月计 0——N = floor(workYears) 按规则累计；月工资基数取「离职前 12 个月平均应发工资」monthlyAvg，高于当地社平 3 倍则按 3 倍封顶且年限最多 12 年。实现函数返回 { n, capped, amount }；再算 N+1（额外 +1 个月代通知金，不封顶限制）。
 

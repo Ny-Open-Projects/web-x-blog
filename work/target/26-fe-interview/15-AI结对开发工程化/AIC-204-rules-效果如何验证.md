@@ -13,7 +13,7 @@ type: 面试题
 - 观察 token 消耗与响应速度，规则过多会显著稀释注意力（lost in the middle 效应）。
 - 沉淀为「规则评测集」：把历史失败案例做成回归用例，规则变更时重跑。
 
-```javascript
+```ts
 // 规则评测集最小实现：给定任务集，统计一次通过率
 async function evalRule(tasks: string[], ruleOn: boolean) {
   let pass = 0;

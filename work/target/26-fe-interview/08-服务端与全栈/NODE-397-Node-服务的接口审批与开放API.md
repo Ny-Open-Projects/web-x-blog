@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-397：开放 API 架构
-**答**:
+**答**：
 - 接入模型：应用注册（appKey/appSecret）+ 授权（OAuth2 授权码模式，用户授权第三方访问自己的资源 NODE-036）+ 访问令牌（access token + refresh token）。
 - 调用安全：请求签名（appSecret + HMAC 签名防篡改/防重放：timestamp + nonce 窗口校验）、HTTPS 强制、IP 白名单（可选）。
 - 配额与计费：appKey 维度限流（分档配额）、用量统计与计费指标、超配额 429 + 升级引导。

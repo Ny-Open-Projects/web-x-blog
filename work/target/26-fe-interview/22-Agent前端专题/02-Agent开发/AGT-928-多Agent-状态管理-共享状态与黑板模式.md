@@ -1,12 +1,12 @@
 ---
-title: [928] 多 Agent 系统的共享状态怎么管理，黑板模式是什么
+title: [AGT-928] 多 Agent 系统的共享状态怎么管理，黑板模式是什么
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 状态管理]
 type: 面试题
 ---
 
-## 928：多 Agent 系统的共享状态怎么管理，黑板模式是什么
+## AGT-928：多 Agent 系统的共享状态怎么管理，黑板模式是什么
 
 **答**：
 - 黑板模式（Blackboard）：所有 Agent 读写同一个结构化工作区（任务列表、中间产物、决策日志），事件驱动各 Agent 订阅自己关心的变化——比点对点传消息多了「全局可观测」。
@@ -17,13 +17,20 @@ type: 面试题
 ```ts
 class Blackboard {
   private state = new Map<string, { ver: number; val: unknown; owner: string }>();
+  private subs = new Map<string, Set<(ev: { ver: number; val: unknown; agent: string }) => void>>();
   write(key, val, agent) {
     const cur = this.state.get(key);
-    if (cur && cur.owner !== agent) throw new Error('single-writer violation');
-    this.state.set(key, { ver: (cur?.ver || 0) + 1, val, owner: agent });
-    this.emit(key, { ver: cur?.ver || 0 });       // 通知订阅者
+    if (cur && cur.owner !== agent) throw new Error('single-writer violation');   // 单写者约束
+    const ver = (cur?.ver ?? 0) + 1;                 // 版本号：乐观锁的依据
+    this.state.set(key, { ver, val, owner: agent });
+    for (const fn of this.subs.get(key) ?? []) fn({ ver, val, agent });   // 通知订阅者
   }
-  subscribe(key, fn) { this.on(key, fn); }        // 事件驱动触发下游 Agent
+  read(key) { return this.state.get(key)?.val; }
+  subscribe(key, fn) {                               // 事件驱动触发下游 Agent
+    if (!this.subs.has(key)) this.subs.set(key, new Set());
+    this.subs.get(key)!.add(fn);
+    return () => this.subs.get(key)!.delete(fn);
+  }
 }
 ```
 

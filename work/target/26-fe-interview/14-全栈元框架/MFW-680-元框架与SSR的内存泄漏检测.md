@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-680：SSR 内存泄漏检测
 
-**答**:
+**答**：
 - SSR server 的内存泄漏源：1) **模块级缓存无限增长**（Map/Set 的 module-level cache——无上限：每请求写入 → 内存线性增长 RBL-619 LRU 的缺失）；2) **事件监听器未清理**（middleware/组件的全局 listener——每请求 addEventListener 无 removeEventListener）；3) **闭包捕获**（组件的闭包引用大对象——GC 无法回收）；4) **流未关闭**（未消费的 ReadableStream——缓冲堆积 RBL-505 背压）。
 - 检测手段：1) **进程内存曲线**（RSS 随时间增长不回落——泄漏信号 RBL-569 内存画像）；2) heap snapshot diff（两次 snapshot 的对象计数差——增长类型定位（Map/Array/Closure））；3) **泄漏类型判定**（增长曲线斜率 × 流量相关性：随请求增长 = 每请求泄漏；随时间增长 = 定时器泄漏）。
 - SSR 特有的缓解：worker 重启策略（内存到阈值 → 优雅重启——进程回收兜底——与「修复泄漏」不冲突（重启是缓解，修复是根治））。

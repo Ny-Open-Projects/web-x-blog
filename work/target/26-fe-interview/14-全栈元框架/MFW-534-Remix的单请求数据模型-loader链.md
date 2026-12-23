@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-534：Remix loader 链：单请求与并行加载
 
-**答**:
+**答**：
 - Remix 的单请求模型：**一次 HTTP 请求**完成（loader 链服务端执行 + 文档渲染）——client 导航时 fetch 到同 URL（?_data= 参数拿 loader JSON）——「URL 即 API」的设计（数据端点与文档端点同一）。
 - loader 链并行：嵌套路由的所有 loader **并行执行**（不等待父级——与 SvelteKit 对比：其 load 需父级数据时须显式 `await parent()`，此时才串行，Remix 无此步骤）——「并行默认」的取舍：快但父子依赖要绕（URL 参数传递或模块级共享）。
 - Web 标准主义：loader 用 Request/Response/Web Fetch API（无框架对象）——可移植（Node/Bun/edge 同代码 RBL-530 Nitro 的同构哲学）。

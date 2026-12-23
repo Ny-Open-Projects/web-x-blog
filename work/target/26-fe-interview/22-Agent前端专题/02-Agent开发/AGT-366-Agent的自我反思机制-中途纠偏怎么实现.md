@@ -8,7 +8,7 @@ type: 面试题
 
 ## AGT-366：Agent 执行中途的反思（reflection）与纠偏机制怎么实现？
 
-**答**:
+**答**：
 - 反思触发点：阶段完成时（对照目标检查产出）、异常信号时（工具连续失败/结果与预期矛盾/步数超预算）、外部反馈时（用户纠偏/校验器报警）——反思是预算内行为（定期+事件触发），不是每步都反思（成本爆炸）。
 - 反思内容：目标对齐检查（当前进展是否服务原始目标——防目标漂移 AGT-336）、方法有效性（当前路径是否有进展还是原地打转——AGT-253 循环检测）、资源核算（剩余预算还够不够）。
 - 纠偏动作：微调（同方向调整参数）、转向（换方法/换检索词）、回滚（撤销最近无效步骤回到检查点）、上报（自身无法解决→转人，AGT-339 接管机制）——纠偏动作要记录进 trace（反思质量可评测）。
@@ -23,6 +23,7 @@ async function stepWithReflection(agent, ctx) {
     if (review.drift) ctx.plan = revise(ctx.plan, review);
     if (review.deadEnd) ctx.rollback(checkpoint);
     if (review.stuck) return handoffToHuman(ctx);
+    ctx.trace.push({ type: 'reflection', review, plan: ctx.plan });   // 纠偏动作记进 trace：反思质量才可评测
   }
   return agent.step(ctx);
 }

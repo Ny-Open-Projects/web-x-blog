@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-567：Server Actions 的乐观并发与幂等
 
-**答**:
+**答**：
 - Action 的并发语义：client 可并发调多个 action（无全局队列）——同一资源的并发写（两个 tab 同时下单同一商品——库存超卖）——「乐观并发控制」：action 层版本检查（WHERE version = ? / WHERE stock > 0 原子更新）。
 - 幂等的必要性：重试/重放（网络层重试或用户双击）→ action 重复执行——「idempotency key」：action 参数含 idempotencyKey（client 生成 UUID）→ server 端去重表（RBL-913 模式）；「下单 action 必须幂等」（重复下单 = 资损）。
 - 乐观 UI 与并发的配合：useOptimistic 的本地乐观值在并发下可能交错（两个 tab 的乐观值各自加——server 真值以先 commit 者为准——revalidate 后对齐 RBL-513）。

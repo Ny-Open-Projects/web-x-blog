@@ -8,7 +8,7 @@ type: 面试题
 
 ## SCN-268：H5 页面点导航要唤起手机高德/百度地图 App，怎么实现与兜底？
 
-**答**:
+**答**：
 - 唤起机制：URL Scheme（高德 androidamap/iosamap、百度 bdapp://）或 Universal Link/App Link（更可靠但需域名配置）、web 兜底（唤不起→打开地图 web 版导航页）。
 - 唤起检测：尝试 scheme 后检测是否成功（visibilitychange/页面隐藏=唤起成功；timeout 未隐藏=未安装→跳 web 版）， iOS 与 Android 检测时机差异（Android 用 intent URL 更可靠：intent://...#Intent;scheme=...;package=...;end）。
 - 选择器交互：多地图选择（用户装了高德和百度——选择面板列出可用项+记住选择），参数标准化（起点/终点/坐标坐标系转换：GCJ-02 vs WGS-84 的坑——国内地图用 GCJ-02，混用偏移 500 米）。

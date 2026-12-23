@@ -1,12 +1,12 @@
 ---
-title: [943] 多 Agent 系统里子 Agent 的权限怎么收敛
+title: [AGT-943] 多 Agent 系统里子 Agent 的权限怎么收敛
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 安全]
 type: 面试题
 ---
 
-## 943：多 Agent 系统里子 Agent 的权限怎么收敛
+## AGT-943：多 Agent 系统里子 Agent 的权限怎么收敛
 
 **答**：
 - 权限最小化三原则：按任务书授予（只开本任务需要的工具）、按资源限制（文件白名单、网络域名白名单）、按时长限制（任务结束权限回收）。
@@ -15,9 +15,11 @@ type: 面试题
 - 追问钩子：为什么不让子 Agent 直接持 API key？——一个被注入的子 Agent 等于泄露全部凭证，代执行模式把「权限」和「执行」分离。
 
 ```ts
-const sandboxGrant = (brief) => ({
+const sandboxGrant = (brief, { untrustedInput = false } = {}) => ({
   tools: brief.tools.filter(t => SAFE_TOOLS.has(t)),      // 任务书白名单交集
-  fs: { read: brief.inputs, write: brief.outputDir },      // 路径白名单
+  fs: untrustedInput                                    // 处理外部内容（可被注入）：进一步降到只读
+    ? { read: brief.inputs, write: null }
+    : { read: brief.inputs, write: brief.outputDir },    // 路径白名单
   net: brief.netDomains ?? [],
   exec: 'request-only',                                    // 只能申请，不能直接执行
 });

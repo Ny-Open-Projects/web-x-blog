@@ -13,7 +13,7 @@ type: 面试题
 - 独立性：是否依赖执行顺序/共享状态/flaky 网络行为。
 - 可维护性：命名是否表达意图、是否有大量魔法值与脆弱快照。
 
-```javascript
+```ts
 // 评估 AI 测试的三板斧
 const assess = async (testFile: string) => ({
   mutation: await runStryker(testFile),      // 变异分数：核心指标

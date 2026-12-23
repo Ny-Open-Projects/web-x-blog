@@ -1,5 +1,5 @@
 ---
-title: [MFM-433→MFW→MFW-433] 笔试：手写多 Region 计算/数据分派器
+title: [MFW-433] 笔试：手写多 Region 计算/数据分派器
 date: 2026-11-20
 categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]
@@ -16,7 +16,7 @@ export function dispatch(req, { blue, health }) {
   const primary = dominant (needs.map((t) => home[t]))      // 多数数据所在区
   if (isRead (req) && replicas [primary]?.includes(userR) && freshEnough)
       return { compute: userR, mode: 'local-replica' }      // 读就近副本
-  if (health[primary] !== 'up') return degradePlan(op, { queue: isWrite})   // 写排队读降级
+  if (health[primary] !== 'up') return degradePlan(req, { queue: !isRead(req) })   // 写排队读降级
   return { compute: primary, mode: 'remote', proxyFrom: userR }   // 写/无副本→就数据
 }
 // key: `${renderKey}+@${computeRegion}`；跨区率 >15% → 架构评审触发

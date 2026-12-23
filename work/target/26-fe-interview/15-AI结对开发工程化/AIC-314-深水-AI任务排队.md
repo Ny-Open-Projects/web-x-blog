@@ -13,7 +13,7 @@ type: 面试题
 - 共享资源排队：数据库迁移、依赖变更类任务全局串行队列。
 - 失败隔离：单任务失败不阻塞队列，产出统一汇总报告给人裁决。
 
-```javascript
+```ts
 function schedule(tasks: TaskCard[]) {
   const groups = packByFileConflict(tasks); // 文件冲突分桶
   return groups.map(g => ({

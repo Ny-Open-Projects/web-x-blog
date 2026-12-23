@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-509：ISR 深水：按需重验证与生成窗口控制
 
-**答**:
+**答**：
 - On-Demand ISR：后台事件（CMS 发布/商品改价）主动触发 `res.revalidate('/path')` 或 revalidateTag——比时间窗（revalidate: 60）精确：数据变更即失效，而非等 TTL。
 - 生成窗口的风险：**缓存击穿**（过期瞬间 1000 并发请求同时触发重生成——旧值还在但都在等新生成：Next 内部单飞，但「首请求等待新生成」延迟可达秒级）；缓解：stale-while-revalidate 语义（立即返回旧值 + 后台生成）、预热（发布后主动打一遍 URL）。
 - ISR 与动态内容的边界：cookie/headers 依赖 → 动态渲染（退出 ISR）；「页面 90% 静态 + 10% 用户态」→ 静态壳 + client fetch 用户态（RSC 的 Suspense 流式版：外壳静态化 + 个人数据流式）。

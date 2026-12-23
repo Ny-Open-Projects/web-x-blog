@@ -13,7 +13,7 @@ type: 面试题
 - 摘要级结果指导细节级优先级：高风险模块深审，机械改动浅审。
 - 汇总时去重与合并，输出统一报告并标注每条发现的文件定位。
 
-```javascript
+```ts
 async function reviewBigDiff(files: string[]) {
   const chunks = groupByModule(files, { maxLines: 1500 });
   const global = await llm(`输出本次变更的全局拓扑摘要与高风险模块：${files}`);

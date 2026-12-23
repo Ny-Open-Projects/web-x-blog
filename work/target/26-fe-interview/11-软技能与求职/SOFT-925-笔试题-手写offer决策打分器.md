@@ -1,12 +1,12 @@
 ---
-title: [925] 笔试手写：实现加权多 offer 对比打分器
+title: [SOFT-925] 笔试手写：实现加权多 offer 对比打分器
 date: 2026-11-17
 categories: [软技能与求职]
 tags: [前端面试, 面试题, 跳槽策略]
 type: 面试题
 ---
 
-## 925：笔试手写：实现加权多 offer 对比打分器
+## SOFT-925：笔试手写：实现加权多 offer 对比打分器
 
 **答**：实现 rankOffers(offers, weights)：offers 为 { name, dims: { cash, growth, risk, life } }[]（各维度 0~10 分），weights 为 { cash: 0.4, ... }。计算每个 offer 加权总分（保留 2 位），按总分降序输出 [{ name, total }]；维度缺失按 0 分处理并标注 warnings。
 
@@ -27,7 +27,7 @@ console.log(rankOffers([
   { name: 'A', dims: { cash: 9, growth: 7, risk: 6, life: 5 } },
   { name: 'B', dims: { cash: 8, growth: 9, risk: 7 } },   // life 缺失
 ], w));
-// [ { name:'A', total: 7.2 }, { name:'B', total: 7.3, missing:['life'] } ]
+// [ { name:'A', total: 7.4 }, { name:'B', total: 7.3, missing:['life'] } ]
 ```
 
 **评分点**：

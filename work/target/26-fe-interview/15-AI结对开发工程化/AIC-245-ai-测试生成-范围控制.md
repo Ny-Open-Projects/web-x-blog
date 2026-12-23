@@ -13,7 +13,7 @@ type: 面试题
 - 用 git log 热点分析 + 事故记录加权，输出优先级清单定期更新。
 - 覆盖率投入产出比：当边际覆盖率提升 < 1% 且模块稳定时停止投入。
 
-```javascript
+```ts
 function prioritize(modules: Array<{ path: string; churn: number; risk: number }>) {
   return modules
     .map(m => ({ ...m, score: m.churn * 0.6 + m.risk * 0.4 }))

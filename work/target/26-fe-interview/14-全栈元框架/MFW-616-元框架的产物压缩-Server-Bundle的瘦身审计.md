@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-616：Server Bundle 瘦身审计
 
-**答**:
+**答**：
 - server bundle 的瘦身维度（RBL-586 的 server 侧）：1) **external 化**（serverDependenciesWhitelist/Blacklist——依赖打包 vs external：standalone 追踪 vs 函数体积）；2) **未用导出的摇树**（server bundle 的 sideEffects——RBL-613）；3) **trace 的保守包含**（动态 require = 整包进——audit 工具：standalone 的 node_modules top10）；4) **serverless 函数的冷启动预算**（bundle 体积 → 冷启动时长——预算门禁）。
 - 瘦身的具体手段：依赖替换（moment → dayjs RBL-739——server bundle 也适用）；动态 import 切分（低频依赖 lazy——冷启动 RBL-518）；native 模块的独立层（prisma engine 二进制——镜像分层 RBL-681）。
 - 审计自动化：构建输出 server bundle 体积 → 归因（依赖树）→ 门禁（体积超预算 fail）。

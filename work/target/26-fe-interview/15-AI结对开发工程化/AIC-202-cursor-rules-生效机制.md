@@ -13,7 +13,7 @@ type: 面试题
 - 调试方法：用 Cursor 的规则引用面板确认本次请求实际带了哪些规则，再反推 description 问题。
 - 规则选中发生在请求前，消耗的是上下文窗口预算，所以每条规则要有存在价值。
 
-```javascript
+```ts
 // 模拟 agent 类规则的语义匹配打分（说明 description 的作用）
 function pickAgentRules(task: string, rules: Array<{ name: string; desc: string }>) {
   const kw = task.toLowerCase();

@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-522：HMR 的热更新协议：从文件变更到模块替换的完整链路
 
-**答**:
+**答**：
 - HMR 完整链路六步：1) **watch 触发**（文件变更事件，防抖合并）；2) **增量编译**（失效传播 ZSM-514 → 受影响模块重转换）；3) **更新清单生成**（changed modules + accepted 边界判定）；4) **推送**（WS 消息：update hash + 模块列表）；5) **客户端执行**：runtime 按依赖方向「从叶子到根」执行模块替换，每步检查 `module.hot.accept` 是否声明可热替换；6) **边界处理**：无 accept 覆盖的变更 → 整页 reload（fallback）。
 - accept 语义的精确含义：`module.hot.accept(deps, callback)` 声明「当 deps 更新时我可以处理」——**accept 是自底向上的责任声明**：入口 accept 了所有下游 → 热替换成功；中间某层没 accept → 从该层向上全部失效 → reload。
 - 状态保留的边界：热替换只保留「未变更模块」的状态——被替换模块的内部状态丢失（除非模块自己实现 dispose 保存/restore 恢复，`module.hot.dispose`）。React Fast Refresh 在此之上加了组件级恢复（保存 hooks 状态），这就是 Fast Refresh 的核心增量。

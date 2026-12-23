@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-930：综合深水：构建器与运行时框架的协作边界——SSR 数据管道约定
 
-**答**:
+**答**：
 - 构建器与框架（Next/Nuxt 类）的职责切面：1) **框架管数据管道语义**（loader/action 的执行时机/去重/序列化）；2) **构建器管产物形态**（server bundle 的 external/ client 的 Flight 序列化边界/manifest 对齐 RBL-700）；3) 协作点在「约定」：路由 → 模块映射（构建器 glob 展开 RBL-627）、数据注入协议（html 里的序列化数据块——escape 安全 `</script` 转义）。
 - 数据注入的安全细节：HTML 内嵌 JSON 的 XSS 向量（`</script><script>alert(1)` 闭合注入）——序列化必须转义（`<` → `\u003c`）——「内嵌数据的转义」是构建器/框架共同的契约点，漏转义 = 存储型 XSS。
 - 协作的演进摩擦：框架每代升级改变约定（Pages Router → App Router）——构建器的「约定适配层」（每代框架一个 adapter，统一内部表示 RBL-826 schema 模式）。

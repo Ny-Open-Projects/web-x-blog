@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## ARC-434：IndexedDB 端上数据层架构
-**答**:
+**答**：
 - 把 IndexedDB 当真数据库设计：库/表规划（按业务域分库，大表按月分 store）、索引设计（查询模式反推索引）、版本迁移（onupgradeneeded 分步迁移脚本化，禁止跳版假设）。
 - 数据层封装：统一 DAO 层（业务不直接碰 IDB API）、事务边界（相关操作单事务）、序列化协议（结构化克隆兼容性——不存函数/不可克隆对象）。
 - 容量治理：配额探测（navigator.storage.estimate）+ LRU/TTL 清理策略 + 大对象降级（blob 存 OSS，端上存引用）。

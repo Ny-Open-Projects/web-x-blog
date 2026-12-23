@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-291：全链路 trace 的概念与传播？
-**答**:
+**答**：
 - 三元组：traceId（整条链）、spanId（一个服务/操作段）、parentSpanId（父子关系）——W3C Trace Context 头（traceparent: 00-traceId-spanId-flags）。
 - 传播：前端生成（或网关）traceId → HTTP 头 → BFF → 下游服务 → MQ（消息头）→ 异步任务——跨进程跨异步都续链。
 - Node 实现：OpenTelemetry SDK 自动埋点（http/pg/redis 插件）+ AsyncLocalStorage 保证异步链不断（NODE-256）。

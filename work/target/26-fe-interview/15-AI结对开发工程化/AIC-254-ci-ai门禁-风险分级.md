@@ -13,7 +13,7 @@ type: 面试题
 - 分级要可解释：给出每个因子的贡献，避免黑盒分级引发争议。
 - 高风险定义校准：定期回看「漏网的高风险 PR」和「被误判高风险的低风险 PR」。
 
-```javascript
+```ts
 function riskScore(pr: PR) {
   const s =
     (pr.lines > 500 ? 3 : pr.lines > 100 ? 1 : 0) +

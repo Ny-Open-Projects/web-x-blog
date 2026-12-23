@@ -13,7 +13,7 @@ type: 面试题
 - 监控每次请求实际注入的规则 token 数，超预算告警。
 - 价值密度评估：每条规则记录「命中后违规率变化」，低价值的降级或删除。
 
-```javascript
+```ts
 function ruleBudget(rules: Array<{ name: string; body: string }>, max = 8000) {
   const cost = rules.map(r => ({ name: r.name, tk: Math.ceil(r.body.length / 3) }));
   const total = cost.reduce((s, c) => s + c.tk, 0);

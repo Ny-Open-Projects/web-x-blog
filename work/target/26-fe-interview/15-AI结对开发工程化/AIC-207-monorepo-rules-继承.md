@@ -13,7 +13,7 @@ type: 面试题
 - 优先级显式化：冲突时约定「包级覆盖全局」，写进全局规则本身。
 - CI 校验：扫描所有包规则，检测 glob 重叠区内的矛盾关键词（如一个说用 styled-components 一个说用 tailwind）。
 
-```javascript
+```ts
 function collectRules(repoRoot: string, filePath: string) {
   const pkgs = findPackages(repoRoot, filePath); // 命中文件所在包
   const all = [...globalRules(repoRoot), ...pkgs.flatMap(p => pkgRules(p, filePath))];

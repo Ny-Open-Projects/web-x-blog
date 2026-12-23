@@ -13,7 +13,7 @@ type: 面试题
 - 用例命名关联 issue 编号，形成 bug→测试的可追溯链。
 - 沉淀进评测集：同类组件的 AI 测试生成提示词带上这些回归用例作为范例。
 
-```javascript
+```ts
 async function addRegressionCase(bug: { id: string; report: string; fixDiff: string; steps: string[] }) {
   const tc = await llm(`从 bug 报告与修复 diff 提炼最小回归用例：
 ${bug.report}\n${bug.fixDiff}\n步骤：${bug.steps.join(';')}

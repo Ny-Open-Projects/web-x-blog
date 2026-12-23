@@ -13,7 +13,7 @@ type: 面试题
 - 事故归因流程：bug → 定位 commit → 查 AI 标记 → 提取当时提示词与评审记录 → 归因（生成问题/评审漏放/需求误解）。
 - 归因结果反哺：三类归因分别对应改进提示词、加严门禁、澄清需求文档。
 
-```javascript
+```ts
 // commit trailer 打标 + 归因查询
 // Co-authored-by: cursor-agent <agent@cursor.sh>
 // Ai-Task-Id: T-2026-0317-082

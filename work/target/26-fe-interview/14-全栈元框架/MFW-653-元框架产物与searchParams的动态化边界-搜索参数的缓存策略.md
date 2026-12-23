@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-653：searchParams 的缓存策略
 
-**答**:
+**答**：
 - searchParams 的动态化语义：page 组件读 searchParams = 路由动态化（每 query 组合一个渲染——缓存键爆炸 RBL-607）；策略分层：1) **关键参数进路由**（filter/category → 路径段 `/cat/electronics`（静态化友好）；2) 次要参数 client 处理（排序/页码 → client state（不触发 server 渲染——软导航）；3) 搜索 query → 保留动态（RBL-607 Zipf 分层）。
 - searchParams 的规范 URL：参数顺序规范化（sort=a&filter=b vs filter=b&sort=a——规范化避免缓存键分裂）；「URL 规范化」在路由层的实现（canonical URL——RBL-582 键规范化）。
 - searchParams 的 SEO：过滤组合页的索引策略（无限组合 = 爬虫预算爆炸——canonical 到无参版本 + noindex 组合页（仅索引核心页））。

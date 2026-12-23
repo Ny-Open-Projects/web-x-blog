@@ -1,12 +1,12 @@
 ---
-title: [924] 笔试手写：实现 replaceEqualDeep 结构共享
+title: [ZSM-924] 笔试手写：实现 replaceEqualDeep 结构共享
 date: 2026-11-17
 categories: [状态管理新范式]
 tags: [前端面试, 笔试题, TanStack Query, 手写]
 type: 笔试题
 ---
 
-## 924：笔试手写：实现 replaceEqualDeep 结构共享
+## ZSM-924：笔试手写：实现 replaceEqualDeep 结构共享
 
 **答**：实现 replaceEqualDeep(prev, next)：递归比较，深相等时返回 prev 引用（引用稳定）；对象/数组部分变更时「未变字段保留旧引用，变更字段用新值」；长度/键集合不等直接返回新值。
 

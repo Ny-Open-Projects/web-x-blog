@@ -1,12 +1,12 @@
 ---
-title: [975] 笔试手写：实现跳槽总包的三年现金流对比计算
+title: [SOFT-975] 笔试手写：实现跳槽总包的三年现金流对比计算
 date: 2026-11-17
 categories: [软技能与求职]
 tags: [前端面试, 面试题, 跳槽策略]
 type: 面试题
 ---
 
-## 975：笔试手写：实现跳槽总包的三年现金流对比计算
+## SOFT-975：笔试手写：实现跳槽总包的三年现金流对比计算
 
 **答**：实现 compare3y(cur, next)：cur = { base, bonusRate, stock: { annual } }；next = { base, bonusRate, stock: { annual, cliffMonths }, signon: { amount, spreadMonths } }。按 36 个月逐月现金流计算两边总收入：股票按年额逐月摊入（next 在 cliff 月内为 0），signon 在 spreadMonths 内摊入。返回 { cur3y, next3y, delta }（取整）。
 

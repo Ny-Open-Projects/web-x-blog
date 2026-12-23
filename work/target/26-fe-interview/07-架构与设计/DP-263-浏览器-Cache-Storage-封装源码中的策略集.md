@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-263：源码识别：SW 缓存封装源码中的策略集？
-**答**:
+**答**：
 - 策略模式（教科书级）：cache-first/network-first/stale-while-revalidate/cache-only/network-only——同 respond(request) 接口不同策略，按路由注入（workbox 的 registerRoute）。
 - 备忘录：Cache Storage 是持久化备忘录；缓存版本化（caches.open('v1')）支持整批失效。
 - 状态机：install → waiting → activating → active（双 SW 并存的版本切换状态机）。

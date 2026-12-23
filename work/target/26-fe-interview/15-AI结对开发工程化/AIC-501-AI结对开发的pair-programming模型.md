@@ -8,7 +8,7 @@ type: 面试题
 
 ## AIC-501：AI 结对的 Pair Programming 模型
 
-**答**:
+**答**：
 - 传统 pair = Driver（写码）+ Navigator（审查/指导）；AI 结对的角色翻转：**人 = Navigator（意图/审查），AI = Driver（写码执行）**——人描述意图、AI 生成、人审查/修正——"人审查 AI 代码"而非"人写代码"。
 - 三种 AI 结对模式：1) **Chat**（对话式——Copilot Chat/Cursor Chat——一问一答逐步迭代；2) **Inline**（补全式——Copilot inline——AI 在光标处预测代码——Tab 接受；3) **Agent**（自主执行——Devin/Cursor Composer——AI 自主完成多文件变更（人给任务、AI 执行、人审查 diff）；模式的适用：Inline = 高频小补全、Chat = 逻辑讨论、Agent = 大范围重构。
 - 人审的效率瓶颈：AI 生成速度 >> 人审查速度（审查成为瓶颈——AI 产出 100 行/秒 vs 人读 10 行/秒）——解决：1) 减小 diff（AI 只生成必要变更——最小 diff 原则）；2) 信任分级（核心逻辑逐行审、boilerplate 批量审——审查的粒度分级）；3) 测试驱动（AI 生成 + 测试验证——人审测试而非实现——"通过测试即可信"的简化审查）。

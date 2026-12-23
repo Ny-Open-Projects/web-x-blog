@@ -13,7 +13,7 @@ type: 面试题
 - 常见坑：rules 里写「永远使用函数组件」，用户临时要求 class 组件做兼容——规则应写成默认值而非绝对禁令。
 - 规则措辞建议用「默认/除非」，保留逃生通道。
 
-```javascript
+```ts
 // 对照实验定位冲突层
 async function probe(task: string) {
   const variants = [

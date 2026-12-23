@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-548：i18n 路由与 locale 检测管线
 
-**答**:
+**答**：
 - i18n 路由结构：`[locale]/` 段路由（app/[locale]/page.tsx——locale 是动态段：URL /en/products /zh/products）——locale 进 URL = 缓存键含 locale（RBL-598：每种 locale 独立产物）；「locale 检测」：middleware 读 Accept-Language/cookie → 重定向到带 locale 的 URL（规范化：无 locale 路径 308 到检测 locale）。
 - 检测的顺序优先级：URL 显式 > cookie 用户偏好 > Accept-Language > 默认——「检测只在无 URL locale 时」（middleware 逻辑）；「cookie 与 URL 的循环」（cookie=zh 访问 /en → 尊重 URL 还是 cookie？——URL 优先：用户显式选择语言即意图）。
 - 翻译资源加载：全量 vs 按命名空间（RBL-695 管线——locale chunk 独立缓存）；server 组件的 i18n（next-intl 的 getRequestConfig——ALS 上下文携带 locale RBL-519 多租户模式同构）。

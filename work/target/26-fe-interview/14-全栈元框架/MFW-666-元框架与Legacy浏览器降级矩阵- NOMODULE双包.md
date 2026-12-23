@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-666：Legacy 降级矩阵与 nomodule 双包
 
-**答**:
+**答**：
 - 双包策略：1) **modern 包**（ES2020+：module script——现代浏览器）；2) **legacy 包**（ES5 + polyfill：nomodule script——旧浏览器执行）；3) 分发协议：`<script type="module">`（现代浏览器执行）+ `<script nomodule>`（旧浏览器执行——浏览器自动选择）；「双包的正确性 = 行为一致」（两包的语义等价测试 RBL-655——RBL-622 的元框架版）。
 - 构建器产出：browserslist 双目标 → 双 bundle（Next 的 legacyBuildSupport；babel targets）——构建成本 ×2（时间/体积——legacy 包仅给需要的浏览器（分发占比 <5% 时成本考量））。
 - 降级的检测：用户浏览器的实际分布（RUM browser 占比——legacy 占比 <1% = 可考虑放弃支持（业务决策）；「放弃的决策依据」= RUM 数据而非假设）。

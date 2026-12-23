@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-551：Turbopack 函数级缓存与按需编译
 
-**答**:
+**答**：
 - Turbopack 的差异化：1) **函数级增量**（RBL-087：模块内函数级缓存——不只模块级；改一个函数只重编译该函数——Turbo 引擎的任务图记忆化）；2) **按需编译**（dev 不全量 build——请求什么编译什么（persisted cache + lazy graph——dev server 的模块图是懒展开的）；3) Rust 管道（核心编译全 Rust——JS 插件跨 NAPI RBL-562）。
 - 与 Vite 的架构对比：Vite = esbuild 转换 + rollup 打包（dev ESM 按需、prod rollup 全量）——dev/prod 行为差异（双引擎）；Turbopack = 统一引擎（dev/prod 同管道——一致性优先）；「双引擎的一致性风险」（dev 可 prod 崩——构建差异 bug 类）vs Turbopack 的统一成本（重 Rust 工程）。
 - 持久化缓存：跨进程缓存（.turbo 目录——函数级缓存落盘 RBL-633）——重启后秒恢复。

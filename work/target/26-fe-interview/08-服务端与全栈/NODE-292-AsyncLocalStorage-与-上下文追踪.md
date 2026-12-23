@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-292：AsyncLocalStorage 与上下文追踪？
-**答**:
+**答**：
 - ALS：异步上下文容器——als.run(store, fn) 内启动的所有异步链（await/回调/timer）都能 als.getStore() 拿到 store，天然穿透 async/await。
 - 典型应用：traceId/userId/租户上下文跨层传递（NODE-256）、请求级缓存（随请求 GC NODE-278）、日志自动附 trace。
 - 陷阱：als.run 之外创建的异步链拿不到 store（如全局 setInterval）；worker_threads 各自独立 ALS。

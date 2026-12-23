@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-312：GraphQL 深水区：N+1 之外的性能问题？
-**答**:
+**答**：
 - N+1 之外四大坑：深层嵌套扇出（depth limit NODE-261）、大对象序列化（字段白名单+分页强制）、resolver 同步阻塞（resolver 里跑重计算）、缓存穿透（无 APQ 任意 query 打爆）。
 - 复杂度分析：queryComplexity 按字段成本加权（列表字段成本 ×预计条数）——比 depth 更精确。
 - 强制分页：list 字段 schema 层强制 first/limit 上限——防"一次拉全表"。

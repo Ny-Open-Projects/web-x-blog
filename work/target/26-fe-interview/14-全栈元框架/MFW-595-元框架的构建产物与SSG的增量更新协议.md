@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-595：SSG 增量更新协议
 
-**答**:
+**答**：
 - 纯 SSG（Astro/Next export）的内容更新：产物是静态的——变更 = 重新构建；「增量构建」协议：1) **内容指纹**（每页的内容 hash——源数据（Markdown/CMS）变更检测 RBL-535）；2) 变更页重渲染（只渲染变化页——diff 驱动）；3) 产物发布（原子替换 + CDN 失效 RBL-694）。
 - 增量的触发：git push（内容在仓——Markdown 博客）vs CMS webhook（内容在 CMS——Astro 的 content layer 集成）；「触发源的延迟」决定内容新鲜度（git push CI 5 分钟 / CMS webhook 即时）。
 - 增量构建的失效传播：引用页的级联（组件变更 → 所有用它的页失效；数据变更 → 引用该数据的页——依赖闭包 RBL-635 的 SSG 版）；「页面 → 数据/组件依赖图」是增量精度的前提（Astro content collections 的依赖追踪）。

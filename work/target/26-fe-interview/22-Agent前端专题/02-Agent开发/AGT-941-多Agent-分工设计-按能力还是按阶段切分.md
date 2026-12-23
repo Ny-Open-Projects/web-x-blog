@@ -1,12 +1,12 @@
 ---
-title: [941] 多 Agent 分工按「能力」还是按「阶段」切，生产怎么选
+title: [AGT-941] 多 Agent 分工按「能力」还是按「阶段」切，生产怎么选
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 分工设计]
 type: 面试题
 ---
 
-## 941：多 Agent 分工按「能力」还是按「阶段」切，生产怎么选
+## AGT-941：多 Agent 分工按「能力」还是按「阶段」切，生产怎么选
 
 **答**：
 - 按阶段切（规划→执行→验证）：管线清晰、每阶段上下文可预测，是默认选择；缺点是阶段串行，总延迟高。
@@ -18,12 +18,14 @@ type: 面试题
 ```ts
 // 阶段骨架 + 阶段内能力并行
 const pipeline = ['plan', 'execute', 'verify'];
-for (const phase of pipeline) {
-  const jobs = planOf(phase);                 // 该阶段的子任务
-  if (phase === 'execute') {
-    await Promise.all(jobs.map(j => expertFor(j.domain).run(j))); // 按能力并行
-  } else {
-    for (const j of jobs) await workers[phase].run(j);             // 串行阶段
+async function runPipeline(task) {
+  for (const phase of pipeline) {
+    const jobs = await planOf(phase, task);            // 该阶段的子任务
+    if (phase === 'execute') {
+      await Promise.all(jobs.map(j => expertFor(j.domain).run(j))); // 按能力并行
+    } else {
+      for (const j of jobs) await workers[phase].run(j);             // 串行阶段
+    }
   }
 }
 ```

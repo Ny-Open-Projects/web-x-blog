@@ -13,7 +13,7 @@ type: 面试题
 - 结构层：合并矛盾规则为一条，用条件分支表述（在 X 场景用 A，否则用 B）。
 - 验证层：把冲突场景加入评测集，防回归。
 
-```javascript
+```ts
 function detectConflict(rules: Array<{ name: string; globs: string[]; body: string }>) {
   const conflicts = [];
   for (let i = 0; i < rules.length; i++)

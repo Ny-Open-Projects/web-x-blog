@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-668：主题切换的 SSR 一致性
 
-**答**:
+**答**：
 - 主题切换的 SSR 陷阱：1) **FOUC**（SSR 渲染默认主题 → client 切换到用户主题（localStorage）——闪烁）；2) **水合 mismatch**（SSR 的 theme 属性 ≠ client 水合时读取的 localStorage 主题——RBL-914）；3) SSR 读 cookie 主题（服务端知道主题——HTML 直接带正确主题：无 FOUC）；「主题的来源层次」：cookie（SSR 可读）> localStorage（client only）> prefers-color-scheme（client media query）。
 - cookie 主题的写入：切换主题时写 cookie（client JS set-cookie 或 action——SSR 下次渲染读 cookie = 服务端渲染正确主题）。
 - prefers-color-scheme 的 SSR 处理：cookie 不存在时——inline script 读 matchMedia（CSS 加载前执行——RBL-777 theme boot）；「inline script + CSS 变量」的双保险（RBL-777）。

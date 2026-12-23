@@ -13,7 +13,7 @@ type: 面试题
 - 缓存：相同文件内容的重复 PR（rebase/cherry-pick）命中缓存。
 - 预算熔断：单仓库日评审预算超限自动降级为轻量模式并告警，而不是停摆。
 
-```javascript
+```ts
 async function reviewPr(pr: PR) {
   const r = riskScore(pr);
   if (r.level === 'low' && cacheHit(pr.headSha)) return cached(pr.headSha);

@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-670：Layout Instability 审计
 
-**答**:
+**答**：
 - CLS 的系统性审计（RBL-565 扩展）：1) **构建期预检**（SSR HTML 的布局骨架——占位尺寸 vs 真实尺寸的偏差预估：商品图 4:3 固定 vs 用户头像 1:1 假设）；2) **RUM 归因**（layout-shift 的 source 元素 + 来源组件——CLS 归因到组件级（RBL-565 的 performance observer）；3) **审计门禁**（CLS > 0.1 的页面 fail——预算化）。
 - CLS 的常见源与修复：1) 图片无尺寸（aspect-ratio 占位 RBL-565）；2) 字体 swap（metrics 对齐 RBL-564）；3) 动态内容插入（骨架尺寸精度——预留 vs 真实）；4) 广告/第三方（固定容器尺寸 RBL-882）；5) 水合后的状态渲染（client state 渲染条件内容——骨架对齐）。
 - CLS 的量级感知：0.1 = 「需要滚动内容的页面」（Google 阈值）、0.25 = 「差」；「CLS 的分位值」（P75 用户的 CLS——不是均值（少数页面差但多数好 = P75 反映真实体验））。

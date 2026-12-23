@@ -1,12 +1,12 @@
 ---
-title: [933] 多 Agent 系统 token 消耗是单 Agent 的 10 倍，预算体系怎么建
+title: [AGT-933] 多 Agent 系统 token 消耗是单 Agent 的 10 倍，预算体系怎么建
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 成本]
 type: 面试题
 ---
 
-## 933：多 Agent 系统 token 消耗是单 Agent 的 10 倍，预算体系怎么建
+## AGT-933：多 Agent 系统 token 消耗是单 Agent 的 10 倍，预算体系怎么建
 
 **答**：
 - 预算三级下发：任务总预算 → 编排器按子任务分配 → 子 Agent 单轮上限；任何一级超限触发「总结当前进展并收尾」而不是硬截断。

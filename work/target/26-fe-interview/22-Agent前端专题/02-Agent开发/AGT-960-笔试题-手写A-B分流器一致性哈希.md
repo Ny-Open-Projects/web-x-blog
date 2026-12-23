@@ -1,12 +1,12 @@
 ---
-title: [960] 笔试手写：实现稳定分流（同 UID 恒定命中同桶）
+title: [AGT-960] 笔试手写：实现稳定分流（同 UID 恒定命中同桶）
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 笔试题, 评测, 分流]
 type: 笔试题
 ---
 
-## 960：笔试手写：实现稳定分流（同 UID 恒定命中同桶）
+## AGT-960：笔试手写：实现稳定分流（同 UID 恒定命中同桶）
 
 **答**：实现 bucket(uid, salt, total=100)：对 uid+salt 做稳定哈希映射到 0..total-1；同一 uid 多次调用结果一致；不同 salt 分布均匀（可讨论）。再实现 assign(uid, experiment)：experiment = { salt, groups: [{name, weight}] }（weight 之和不必为 100，按比例），返回组名。
 

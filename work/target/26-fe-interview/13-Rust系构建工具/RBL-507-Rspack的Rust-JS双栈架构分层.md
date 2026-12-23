@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-507：Rspack 的 Rust-JS 双栈架构：哪些留在 Rust、哪些留在 JS
 
-**答**:
+**答**：
 - Rspack 的分层哲学：**热路径 Rust、冷路径 JS**——按「执行频率 × 单次成本」决定归属：
 - **Rust 内建**：模块解析/转换（SWC）/模块图/chunking/压缩/SourceMap/HMR 增量——高频高频次，必须原生。
 - **JS 保留**：webpack 兼容 loader/plugin 生态（社区资产）、用户自定义钩子（低频但灵活）、dev server 与 Node API——高频会跨桥所以尽量内置等价实现（内置 loader 替代 JS loader）。

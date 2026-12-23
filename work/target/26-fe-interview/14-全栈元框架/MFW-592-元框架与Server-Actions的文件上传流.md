@@ -8,11 +8,11 @@ type: 面试题
 
 ## MFW-592：Server Actions 的文件上传流
 
-**答**:
-- Action 上传文件的两形态：1) **formData 直接传**（file 字段 → action 收 File 对象——serverless 的 body 大小限制（Vercel 4.5MB——大文件不行）；2) **预签名直传**（action 只签发预签名 URL（S3 presigned）→ client 直传 S3 → 回调确认——「文件不过 server」绕开限制（大文件标准方案 RBL-840 分片的 S3 版））。
-- 流式处理：小文件（formData 里 file.stream() 流式写——避免 buffer 全量内存）；「内存峰值」：File.arrayBuffer() = 全量内存（10MB 文件 = 10MB 内存峰值 × 并发）——流式是 serverless 内存预算的关键。
-- 直传的完整性：client 直传 S3 的校验（预签名 URL 带 content-type/大小限制 + 上传后 server 校验 ETag/大小——「直传的信任边界」：S3 事件回调验证 RBL-592）。
-- 追问钩子：为什么「大文件直传 S3」比「流过 server」更值得？——流过 server：上传时长占 serverless 函数时长（100MB × 慢网络 = 超时）+ 内存/带宽成本（server 侧双倍带宽：进+出）；直传：client → S3 一次（server 只签 URL 一次）——「server 的角色 = 授权者而非中转」——serverless 成本模型（RBL-855）下的必然选择：server 只做控制面、数据面走旁路。
+**答**：
+- Action 上传文件的两形态：1) **formData 直接传**（file 字段 → action 收 File 对象，即serverless 的 body 大小限制（Vercel 4.5MB，即大文件不行）；2) **预签名直传**（action 只签发预签名 URL（S3 presigned）→ client 直传 S3 → 回调确认，即「文件不过 server」绕开限制（大文件标准方案 RBL-840 分片的 S3 版））。
+- 流式处理：小文件（formData 里 file.stream() 流式写，即避免 buffer 全量内存）；「内存峰值」：File.arrayBuffer() = 全量内存（10MB 文件 = 10MB 内存峰值 × 并发），也就是流式是 serverless 内存预算的关键。
+- 直传的完整性：client 直传 S3 的校验（预签名 URL 带 content-type/大小限制 + 上传后 server 校验 ETag/大小，即「直传的信任边界」：S3 事件回调验证 RBL-592）。
+- 追问钩子：为什么「大文件直传 S3」比「流过 server」更值得？简单说，流过 server：上传时长占 serverless 函数时长（100MB × 慢网络 = 超时）+ 内存/带宽成本（server 侧双倍带宽：进+出）；直传：client → S3 一次（server 只签 URL 一次），「server 的角色 = 授权者而非中转」，serverless 成本模型（RBL-855）下的必然选择：server 只做控制面、数据面走旁路。
 
 ```typescript
 // Action：预签名直传（大文件标准方案）

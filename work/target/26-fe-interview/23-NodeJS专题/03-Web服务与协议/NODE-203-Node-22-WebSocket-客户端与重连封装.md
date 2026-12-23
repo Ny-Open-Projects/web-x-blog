@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-203：Node 22 原生 WebSocket 客户端与重连封装？
-**答**:
+**答**：
 - Node 22 全局 WebSocket（undici 提供）与浏览器事件 API 一致：onopen/onmessage/onclose，服务端做 WS 客户端（对接内部长连接网关）不再引 ws 库。
 - 服务端客户端的特有关注：进程退出时的优雅关闭、Node 事件循环退出（无其他活动时 WS 不阻止退出——undici 特性）。
 - 重连封装三件套：指数退避+抖动、心跳判死、断线缓冲队列（NODE-229 浏览器端同款逻辑，此处用 Node API）。
@@ -16,17 +16,18 @@ type: 面试题
 ```javascript
 // Node 22 原生 WebSocket 客户端
 class WsClient {
-  #ws; #attempt = 0; #queue = [];
+  #ws; #attempt = 0; #queue = []; #closed = false;
   connect() {
     this.#ws = new WebSocket(process.env.GATEWAY_WS);
     this.#ws.onopen = () => { this.#attempt = 0;
       this.#queue.splice(0).forEach(m => this.send(m)); };
     this.#ws.onmessage = ({ data }) => this.handle(JSON.parse(data));
-    this.#ws.onclose = () => { if (this.#attempt++ < 10)
-      setTimeout(() => this.connect(), Math.min(500 * 2 ** this.#attempt, 30000) * (0.7 + Math.random() * 0.6)); };
+    this.#ws.onclose = () => { if (this.#closed) return;   // 主动关闭：不再重连
+      if (this.#attempt++ < 10)
+        setTimeout(() => this.connect(), Math.min(500 * 2 ** this.#attempt, 30000) * (0.7 + Math.random() * 0.6)); };
   }
-  send(msg) { this.#ws.readyState === 1 ? this.#ws.send(JSON.stringify(msg)) : this.#queue.push(msg); }
+  send(msg) { this.#ws?.readyState === 1 ? this.#ws.send(JSON.stringify(msg)) : this.#queue.push(msg); }   // 未连接或未打开：先进缓冲
+  close() { this.#closed = true; this.#ws?.close(); }      // 进程退出时的优雅关闭
 }
-// graceful shutdown：
-process.on('SIGTERM', () => { client.close(); server.close(() => process.exit(0)); });
+// graceful shutdown：process.on('SIGTERM', () => { client.close(); server.close(() => process.exit(0)); });
 ```

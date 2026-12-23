@@ -1,12 +1,12 @@
 ---
-title: [945] Agent 改了 prompt 之后，怎么防止其他场景回退
+title: [AGT-945] Agent 改了 prompt 之后，怎么防止其他场景回退
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 回归]
 type: 面试题
 ---
 
-## 945：Agent 改了 prompt 之后，怎么防止其他场景回退
+## AGT-945：Agent 改了 prompt 之后，怎么防止其他场景回退
 
 **答**：
 - prompt 即代码：任何 prompt 改动必须过回归集（场景 × 断言），断言含「结果断言」（答案正确）与「行为断言」（工具调用序列、拒答边界）。

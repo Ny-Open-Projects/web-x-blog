@@ -1,12 +1,12 @@
 ---
-title: [910] 笔试手写：实现 RRF 倒数排名融合并支持来源权重
+title: [AGT-910] 笔试手写：实现 RRF 倒数排名融合并支持来源权重
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 笔试题, RAG, 检索融合]
 type: 笔试题
 ---
 
-## 910：笔试手写：实现 RRF 倒数排名融合并支持来源权重
+## AGT-910：笔试手写：实现 RRF 倒数排名融合并支持来源权重
 
 **答**：输入多路检索结果 lists（每路为 docId 数组，按相关性降序）与每路权重 weights。输出融合后的 docId 排序列表（去重，取前 limit 个）。公式：score = Σ w_i / (k + rank_i + 1)，k 默认 60，rank 从 0 开始。并列分数按 docId 字典序稳定排序。
 
@@ -30,7 +30,7 @@ function rrfFuse(lists, weights, limit, k = 60) {
     .map(([id]) => id);
 }
 const bm25 = ['d1', 'd2', 'd3'], vec = ['d2', 'd4', 'd1'];
-console.log(rrfFuse([bm25, vec], [1, 1], 3)); // ['d2','d1','d3']
+console.log(rrfFuse([bm25, vec], [1, 1], 3)); // ['d2','d1','d4']
 console.log(rrfFuse([bm25, vec], [3, 1], 3)); // BM25 权重高 -> ['d1','d2','d3']
 ```
 

@@ -13,7 +13,7 @@ type: 面试题
 - 拆分顺序考虑冲突成本：公共接口变更组先行。
 - 给出拆分后的 diff 预览（按组切割的 patch），人确认后自动生成多个 PR。
 
-```javascript
+```ts
 async function suggestSplit(pr: PR) {
   const groups = topoGroups(pr.files, depsGraph);      // 依赖图分组
   if (groups.length < 2) return 'ok';

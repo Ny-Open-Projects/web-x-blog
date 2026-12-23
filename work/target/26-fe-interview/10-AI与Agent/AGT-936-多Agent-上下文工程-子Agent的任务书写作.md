@@ -1,12 +1,12 @@
 ---
-title: [936] 给子 Agent 写任务书（task brief）有哪些生产级要求
+title: [AGT-936] 给子 Agent 写任务书（task brief）有哪些生产级要求
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 上下文工程]
 type: 面试题
 ---
 
-## 936：给子 Agent 写任务书（task brief）有哪些生产级要求
+## AGT-936：给子 Agent 写任务书（task brief）有哪些生产级要求
 
 **答**：
 - 任务书四要素：目标（可验证的完成标准）、输入（数据/文件引用而非粘贴全文）、约束（禁止事项、预算、风格）、返回格式（JSON Schema）；缺一项子 Agent 就会自由发挥。

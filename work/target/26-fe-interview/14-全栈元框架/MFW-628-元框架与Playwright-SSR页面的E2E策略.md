@@ -8,11 +8,11 @@ type: 面试题
 
 ## MFW-628：SSR 页面 E2E 策略
 
-**答**:
-- SSR 页面 E2E 的特殊断言：1) **流式时序断言**（骨架先现 → 内容后到——waitForSelector 顺序断言 RBL-549）；2) **网络空闲 vs 渲染完成**（networkidle 在流式页不可靠——流可能 long-running：用「语义标记」（data-loaded）断言渲染完成而非 networkidle）；3) **水合完成断言**（交互可执行 = 水合完成——click 前等待 hydration：waitForFunction(window.__hydrated)）。
-- 测试的服务端状态：MSW mock API（SSR fetch 拦截——node 端 + client 端双拦截 RBL-549）；「测试的确定性」：SSR 的 fetch 与 client fetch 都 mock（同一 handler 集）。
-- 断言的反模式：waitForTimeout（固定等待——flaky 源头：改用语义条件等待）；「E2E 的 flaky 治理」（RBL-957 静默清单的 E2E 版）。
-- 追问钩子：为什么 SSR E2E 中「networkidle」是反模式断言？——流式页面（SSE/长轮询/Action streaming）连接可能不断开——networkidle 永不触发 → 超时；「渲染完成」的语义 = 语义标记（data-loaded/data-hydrated）而非网络状态——断言的语义与实现解耦：页面开发者标记语义、测试消费标记——网络无关的完成信号（RBL-540 水合检测的 E2E 化）。
+**答**：
+- SSR 页面 E2E 的特殊断言：1) **流式时序断言**（骨架先现 → 内容后到，也就是说waitForSelector 顺序断言 RBL-549）；2) **网络空闲 vs 渲染完成**（networkidle 在流式页不可靠，即流可能 long-running：用「语义标记」（data-loaded）断言渲染完成而非 networkidle）；3) **水合完成断言**（交互可执行 = 水合完成，即click 前等待 hydration：waitForFunction(window.__hydrated)）。
+- 测试的服务端状态：MSW mock API（SSR fetch 拦截，即node 端 + client 端双拦截 RBL-549）；「测试的确定性」：SSR 的 fetch 与 client fetch 都 mock（同一 handler 集）。
+- 断言的反模式：waitForTimeout（固定等待，即flaky 源头：改用语义条件等待）；「E2E 的 flaky 治理」（RBL-957 静默清单的 E2E 版）。
+- 追问钩子：为什么 SSR E2E 中「networkidle」是反模式断言？简单说，流式页面（SSE/长轮询/Action streaming）连接可能不断开，networkidle 永不触发 → 超时；「渲染完成」的语义 = 语义标记（data-loaded/data-hydrated）而非网络状态，断言的语义与实现解耦：页面开发者标记语义、测试消费标记，网络无关的完成信号（RBL-540 水合检测的 E2E 化）。
 
 ```typescript
 // SSR E2E 模板

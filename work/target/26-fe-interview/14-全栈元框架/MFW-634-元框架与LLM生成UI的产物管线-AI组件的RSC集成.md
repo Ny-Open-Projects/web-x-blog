@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-634：LLM 生成 UI 的 RSC 集成
 
-**答**:
+**答**：
 - AI 生成 UI 的 RSC 形态（GenUI）：1) **LLM 输出结构化 UI 描述**（组件名 + props JSON——生成「组件引用」而非 HTML）；2) RSC 渲染：LLM 输出 → 组件注册表查找（RBL-809 SDUI 协议的 LLM 版：`{ component: 'ProductCard', props: {...} }` → <ProductCard {...props} />）；3) 安全边界：LLM 输出的组件必须在注册表白名单（防注入任意组件/props——schema 校验 RBL-809）。
 - 生成流式与 RSC 流式叠加：LLM token 流 → JSON 增量解析（partial JSON——流式组件渲染：字段到达即渲染对应部分）；「流式 JSON 解析」（不完整 JSON 的容错解析——LLM 流式的标准工程）。
 - 组件注册表的窄面：AI 可用的组件集 ⊆ 注册表（白名单 + props schema 校验——「LLM 可信但输出验证」RBL-942 的 UI 版）。

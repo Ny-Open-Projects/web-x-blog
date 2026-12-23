@@ -13,7 +13,7 @@ type: 面试题
 - AI 负责静态工具做不到的：业务逻辑漏洞、跨文件影响、测试缺失判断。
 - 报告合并去重：同一位置多来源告警合并为一条，标注来源与置信度。
 
-```javascript
+```ts
 const pipeline = async (pr: PR) => {
   const det = await runDetectors(pr);   // eslint/tsc/semgrep：先跑且必须过
   if (det.length) return reject(det);

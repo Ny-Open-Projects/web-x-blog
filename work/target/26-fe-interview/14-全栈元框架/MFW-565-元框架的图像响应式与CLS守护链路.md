@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-565：CLS 守护链路：图像尺寸占位的全链路
 
-**答**:
+**答**：
 - CLS 的守护链路：1) **Image 组件强制宽高**（width/height 属性 → aspect-ratio 占位 RBL-523——无尺寸图片 = 编译警告）；2) **SSR 时的占位计算**（构建期已知尺寸 → SSR HTML 直接带 aspect-ratio——首屏无偏移）；3) **动态图片**（用户上传任意尺寸——构建期未知 → 运行时 onLoad 后才能算——骨架占位策略：已知平均比例或 blur 占位 LQIP）；4) **字体 metrics**（RBL-564 size-adjust）。
 - CLS 的 RSC 语义：SSR HTML 的占位在「流式注入」时保持（Suspense 边界的 skeleton 尺寸预占——内容到达替换后布局不跳——骨架尺寸 = 内容尺寸的预估精度决定 CLS）。
 - CLS 监控：RUM 的 CLS 归因（layout-shift 的 source 元素——哪个元素偏移：图片/字体/动态内容——归因到组件）。

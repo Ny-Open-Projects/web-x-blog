@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-422：请求取消传播
-**答**:
+**答**：
 - 为什么：客户端取消（页面关闭/切换）后服务端继续算完是纯浪费（CPU/连接/下游配额）；取消应沿调用链传播到底（DB 查询/下游 HTTP/渲染）。
 - 实现：请求入口创建 AbortController → AbortSignal 存 ALS 上下文（NODE-421）→ 所有下游调用挂 signal（fetch signal、pg query signal、Koa ctx.req aborted 监听）；任一环节 abort 级联取消全部。
 - 下游传播：HTTP 客户端把 signal 转为对下游的连接关闭（下游也感知取消，形成端到端传播链）；BFF 超时预算（NODE-377 deadline）与 signal 合并（AbortSignal.any([reqSignal, timeoutSignal])）。

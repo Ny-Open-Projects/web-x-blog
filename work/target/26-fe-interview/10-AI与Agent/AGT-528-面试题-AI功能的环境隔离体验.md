@@ -13,7 +13,7 @@ type: 面试题
 - 权限可视化：团队空间的回答只引用当前用户有权限的文档，引用卡带权限标识；无权限命中时不展示内容只提示"有 N 篇相关文档你无权限查看"。
 - 分享边界：个人会话分享到团队空间时要过一遍敏感扫描 + 资产转存（个人文件→团队空间副本），避免链接失效或越权。
 
-```javascript
+```jsx
 function renderCitation(c, space) {
   if (c.denied)  // 无权限命中：数量提示而非内容
     return <div className="cite-denied">有 {c.deniedCount} 篇相关文档无权限查看</div>;

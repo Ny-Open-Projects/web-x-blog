@@ -8,7 +8,7 @@ type: 面试题
 
 ## SOFT-141：行为面试框架不止 STAR——CAR/PAR/STARL 各适合什么场景怎么选？
 
-**答**:
+**答**：
 - 框架都是 STAR 的变形，选型的唯一依据是"考察重心"：考结果选 CAR（Context-Action-Result），考动作密度选 PAR（Problem-Action-Result），考学习与反思选 STARL（多一个 Learning）。
 - CAR 适合结果导向的题（"你最有成就感的项目"），把 Context 一句话带过，篇幅给 Action 与 Result；PAR 适合救火类题（"你解决过的最难问题"），Problem 部分要讲出诊断过程。
 - STARL 专门用于失败/成长类题（"你最大的失败"），Learning 段必须有可复用的沉淀物，否则整段是纯减分。

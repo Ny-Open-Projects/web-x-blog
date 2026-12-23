@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-728：构建器的可观测性：分布式 trace 埋点——把构建当成一次请求来追踪
 
-**答**:
+**答**：
 - 把构建当成一次分布式请求来追踪（OpenTelemetry 模式）：root span = 构建任务，子 span = 阶段（resolve/transform/chunk/codegen），孙 span = 单模块 transform——trace 视图直接展示「时间花在哪、哪个模块拖慢了哪个阶段」，比日志聚合强一个量级。
 - 埋点设计原则：1) span 命名语义化（`module.transform: /src/a.ts`）带维度标签；2) **采样与开销**——全量 span 的内存/序列化成本可观，默认采样（慢 span 优先保留：耗时 P95 以上全保）+ 按需全量（debug 会话）；3) 属性裁剪（span 属性只放 id/hash 不放代码内容——隐私与体积）。
 - 跨进程 trace 传播：Rust worker/子进程通过 traceparent 上下文传播——同一构建的 trace 在后端拼成完整树（CI 场景每构建一个 trace ID，关联 git commit/PR 元数据）。

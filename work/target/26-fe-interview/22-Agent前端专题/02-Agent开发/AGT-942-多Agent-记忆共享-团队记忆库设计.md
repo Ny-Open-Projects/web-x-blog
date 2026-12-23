@@ -1,12 +1,12 @@
 ---
-title: [942] 多 Agent 的共享记忆（团队记忆）该怎么设计
+title: [AGT-942] 多 Agent 的共享记忆（团队记忆）该怎么设计
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 记忆]
 type: 面试题
 ---
 
-## 942：多 Agent 的共享记忆（团队记忆）该怎么设计
+## AGT-942：多 Agent 的共享记忆（团队记忆）该怎么设计
 
 **答**：
 - 共享记忆三类：事实库（项目约定、接口契约，低频写高频读）、经验库（badcase 解法，检索增强）、任务暂存（黑板，生命周期与任务一致）。
@@ -17,13 +17,13 @@ type: 面试题
 ```ts
 async function shareMemory(entry, agent) {
   const verified = await validator.check(entry, memoryStore); // 与现有记忆比对
-  if (verified.conflict) {
-    await memoryStore.supersede(verified.oldId, entry);       // 保留旧条目可回溯
-  }
   if (verified.confidence > 0.8) {
+    if (verified.conflict) {
+      await memoryStore.supersede(verified.oldId, entry);   // 保留旧条目可回溯
+    }
     await memoryStore.add({ ...entry, by: agent, validated: true, refs: 0 });
   } else {
-    await reviewQueue.push(entry);                            // 低置信走人工
+    await reviewQueue.push(entry);                            // 低置信走人工，不动现有记忆
   }
 }
 ```

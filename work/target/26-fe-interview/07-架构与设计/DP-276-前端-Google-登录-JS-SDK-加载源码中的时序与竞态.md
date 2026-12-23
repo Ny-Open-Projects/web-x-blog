@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## DP-276：源码识别：第三方 SDK 加载器源码中的时序与竞态？
-**答**:
+**答**：
 - 命令+单飞（核心）：loadScript(url) 的并发调用共享同一个 promise（loading promise 缓存）——N 个调用者只加载一次。
 - 状态机：idle → loading → ready/failed，失败重试（退避）与超时兜底。
 - 策略：加载策略（动态 script / import() / preload）、就绪判定策略（onload vs 轮询全局变量，防 SDK 未定义全局导出的坑）。

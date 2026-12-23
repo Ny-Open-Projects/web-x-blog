@@ -1,7 +1,7 @@
 ---
 title: [MFW-421] 笔试：手写分步草稿 API（IDOR 防线+版本迁移）
 date: 2026-11-20
- categories: [全栈元框架]
+categories: [全栈元框架]
 tags: [前端面试, 笔试题, MFW]
 type: 笔试题
 ---
@@ -15,13 +15,13 @@ export function draftApi(db, { keyring } = {}) {
     'POST /drafts': auth(async (user) => {
       const id = crypto.randomBytes(16).toString('base64url')     // 不可枚举
       const dk = crypto.randomBytes(32)                            // per-draft 数据密钥
-      await save({ id, uid: user.id, dk: kms.wrap(dk), v: SCHEMA_V, steps: {}, at: now })
+      await save({ id, uid: user.id, dk: kms.wrap(dk), v: SCHEMA_V, steps: {}, at: Date.now() })
       return { id }
     }),
-    'PATCH /drafts/:id/step/:n': owng(async (user, id, step, payload) => {
+    'PATCH /drafts/:id/step/:n': owned(async (user, id, step, payload) => {
       const d = await loadOwned(id, user.id)                       // uid 不匹配→404
       if (vStale(d.v)) return 409({ migrate: MIGRATIONS[d.v] })    // 版本三分支
-      await saveStep(id, step, encryptAE SG(payload, unwrap(dk)), { stepTs: now })
+      await saveStep(id, step, encryptAES(payload, unwrap(dk)), { stepTs: Date.now() })
     }),
     'POST /drafts/:id/submit': crossValidate(async (all) => {      // 聚合：跨步依赖
       const r = FULL_SCHEMA.safeParse(unfoldAll(steps))

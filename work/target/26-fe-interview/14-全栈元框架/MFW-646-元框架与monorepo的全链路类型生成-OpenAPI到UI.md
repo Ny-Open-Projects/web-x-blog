@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-646：OpenAPI 到 UI 类型生成
 
-**答**:
+**答**：
 - OpenAPI codegen 的管线（外部 API 的类型补链 RBL-946）：1) **schema 源**（后端 OpenAPI spec——contract 单源）；2) codegen（openapi-typescript → 类型 + client（fetch wrapper 类型化）；3) 幂等校验（RBL-742：提交的类型 = 重新生成的——漂移检测 CI）；4) 类型集成（RSC 的 fetch 类型化——fetch wrapper 泛型化）。
 - 生成管线的坑：1) **spec 与实现漂移**（后端代码改了 spec 没更新——spec 校验（实现与 spec 的契约测试——后端 CI）+ codegen 幂等双防线）；2) 生成体积（大 spec → 数万行类型——tsc 慢：按 tag 分域生成）；3) nullable 语义（OpenAPI nullable vs TS optional——codegen 的语义翻译陷阱）。
 - 与 RSC 的集成：fetch wrapper（类型化 fetch——`api.get('/products/{id}', { params: { id: 1 } })` 返回类型自动推导）；「RSC 中类型化 fetch」= 推理链从外部 API 补全。

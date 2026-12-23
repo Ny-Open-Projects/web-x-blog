@@ -13,7 +13,7 @@ type: 面试题
 - 修复实现类：带上下文修代码；测试错误类：调整用例而非放宽断言。
 - 门禁兜底：修复后的 diff 若只改断言期望值，标记人工必须复核。
 
-```javascript
+```ts
 async function fixFailingTest(testFile: string) {
   const run = await runTest(testFile);
   const verdict = await llm(`测试失败：${run.error}

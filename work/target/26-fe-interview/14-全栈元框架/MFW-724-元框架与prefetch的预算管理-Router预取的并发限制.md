@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-724：Router 预取并发限制
 
-**答**:
+**答**：
 - Router 预取的并发管理：1) **默认行为**（视口内 Link 自动 prefetch——长列表 500 Link = 500 并发请求——带宽爆炸 RBL-543）；2) **并发限制的层次**：框架内建（Next 的内部队列——同时 N 个 prefetch）vs 应用层（IntersectionObserver 的 rootMargin 控制——触发范围缩减）；3) **优先级排序**（视口中心优先 > 边缘（IntersectionObserver 的 rootMargin 收缩——中心 300px 内优先 prefetch）。
 - 预取的取消：导航离开视口 → 取消未完成的 prefetch（AbortController——不再浪费带宽 RBL-769 的取消传播）；「prefetch 的生命周期」：进入视口 → prefetch → 导航复用 or 离开视口 → cancel。
 - 与 Route Cache 的交互：prefetch 结果写入 Router Cache（RBL-511）——缓存的容量约束（LRU 淘汰——大量 prefetch 后旧缓存被淘汰——预取的缓存收益取决于访问模式）。

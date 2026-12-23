@@ -8,7 +8,7 @@ type: 笔试题
 
 ## MFW-264：fetch 去重边界
 
-**答**:
+**答**：
 - 去重条件：同渲染 pass + 同 URL + 同选项（headers/body 一致）——React 缓存按参数全等
 - 不去重的场景：不同 options（加了一个无关 header 就 miss——去重键过严的体感bug）、POST（变更语义不去重——正确）、手动 force-refresh、跨请求（新导航新 pass）
 - 隐患：依赖隐式去重的代码在「选项微变」后请求翻倍——显式去重要求（同 key 工厂函数集中管理 fetch 调用——MFW-262 的 queryOptions 模式）

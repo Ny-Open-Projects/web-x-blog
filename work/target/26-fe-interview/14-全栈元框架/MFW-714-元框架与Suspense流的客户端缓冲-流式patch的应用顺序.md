@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-714：流式 patch 的应用顺序
 
-**答**:
+**答**：
 - 流式 patch 的应用顺序协议：1) **到达序 = 应用序**（Flight chunk 按 HTTP 流到达顺序应用——每个 chunk 到达即渲染（不等后续）；2) **乱序的风险**：HTTP/2 多路复用可能乱序？——Flight 是单一 TCP 流（单响应内有序——HTTP/1.1 和 HTTP/2 的单 response 内 chunk 有序）；3) **重复 chunk**（网络重传——chunk id 去重（已应用的 chunk 忽略 RBL-501 引用解析的幂等）；4) chunk 的依赖序：chunk A 引用 chunk B 的数据——B 未到时 A 挂起（$L 引用 RBL-503 的延迟绑定——到达序≠依赖序：B 后到时 A resolve）。
 - 应用序的错误恢复：chunk 解析失败（部分 chunk 损坏——跳过该 chunk（后续 chunk 继续——流式容错）；「跳过的 chunk 的影响」（缺失的 UI 区域——error boundary 兜底 RBL-536）。
 - 追问钩子：为什么「Flight 流内 chunk 有序」是协议的重要保证？——有序 = 解析器可以线性处理（到达即解析——无需排序缓冲）；若乱序 = 需要排序缓冲（等待所有 chunk——流式优势消失）；「单响应内有序」是 HTTP 协议层保证（TCP 字节流有序）——Flight 利用 HTTP 有序性设计协议（行式 + 线性解析），避免排序复杂度——协议设计对传输层特性的利用。

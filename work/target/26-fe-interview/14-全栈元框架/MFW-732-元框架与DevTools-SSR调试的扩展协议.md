@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-732：SSR 调试的扩展协议
 
-**答**:
+**答**：
 - RSC 的调试挑战：1) **双环境断点**（server 组件在 server 断点（Node debugger）；client 组件在 browser 断点——「两个调试上下文」的切换成本）；2) **Flight 流的调试**（payload 的数据流——不能像 client state 一样 inspect（Flight 是流式序列化——调试工具需要解析 Flight 协议）；3) **props 传递链**（server → client 的 props 传递——数据在哪被转换的追踪）。
 - 调试协议的扩展：React DevTools 的 Server Components 支持（server 树的可视化——tree 中标注 server/client）；Next 的 dev overlay（错误/日志的统一面板——server console.error → client overlay）；「RSC payload 的 inspect」（dev 模式下 Flight 的可读格式——结构化数据 RBL-501 协议的调试形态）。
 - dev overlay 的信息：渲染错误（error boundary 触发）、水合 mismatch（RBL-914）、慢查询（RBL-542 trace）、缓存命中/miss（RBL-508）——「开发时的可观测性面板」。

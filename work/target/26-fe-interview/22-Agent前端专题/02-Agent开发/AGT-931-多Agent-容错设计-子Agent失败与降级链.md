@@ -1,12 +1,12 @@
 ---
-title: [931] 多 Agent 系统里子 Agent 挂了怎么保证整体可用
+title: [AGT-931] 多 Agent 系统里子 Agent 挂了怎么保证整体可用
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, 多Agent, 容错]
 type: 面试题
 ---
 
-## 931：多 Agent 系统里子 Agent 挂了怎么保证整体可用
+## AGT-931：多 Agent 系统里子 Agent 挂了怎么保证整体可用
 
 **答**：
 - 失败分级：可重试错误（网络/限流）走指数退避重试；确定性失败（工具不存在、参数非法）不重试直接换路径；子 Agent 超预算（轮次/token）强制终止并上报。
@@ -16,16 +16,18 @@ type: 面试题
 
 ```ts
 async function runStep(step, budget) {
+  let last;
   for (let i = 0; i < budget.retry; i++) {
     try { return await workers[step.type].run(step); }
     catch (e) {
-      if (!e.retryable || budget.retryLeft <= 0) break;  // 全局重试预算
+      last = e;
+      if (!e.retryable || budget.retryLeft <= 0) break;  // 确定性失败不重试 / 全局重试预算用尽
       budget.retryLeft--;
       await sleep(2 ** i * 500);                          // 指数退避
     }
   }
-  if (step.critical) throw e;
-  return { ok: false, degraded: true, reason: String(e) }; // 非关键降级继续
+  if (step.critical) throw last;
+  return { ok: false, degraded: true, reason: String(last) }; // 非关键降级继续
 }
 ```
 

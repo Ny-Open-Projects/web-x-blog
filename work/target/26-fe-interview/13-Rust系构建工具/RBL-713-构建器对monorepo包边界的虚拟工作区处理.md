@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-713：构建器的虚拟工作区：root 目录假设与多包同进程构建
 
-**答**:
+**答**：
 - 构建器普遍假设「单 root」（一个 config 一个工作目录）——monorepo 多包同进程构建（一次跑 N 个包的构建任务）时，root 假设破裂：resolve 的 node_modules 上溯（从 /apps/web 找到 /node_modules）依赖目录结构、相对路径配置（./src）相对 root。解法是「虚拟工作区」：每个构建任务绑定显式 root（不用 cwd），文件系统操作全部相对 root 归一。
 - 实现要点：1) root 注入一切路径 API（fs 适配层传入 base）；2) resolve 上下文按包隔离（每包独立的 tsconfig paths/aliases 作用域——包 A 的 alias 不影响包 B）；3) 产物输出路径校验（包 A 不许写包 B 的 dist——RBL-659 路径越界校验在包粒度）。
 - 并发多包构建的共享面：跨包可共享的资源是「只读的」——node_modules 解析缓存、类型定义缓存；不可共享的是「包内状态」（模块图/插件实例）——共享边界搞错就是串包 bug（包 A 的模块出现在包 B 产物里）。

@@ -13,7 +13,7 @@ type: 面试题
 - 重点看「累积效应」：单 PR 都合理，合起来却让模块边界糊掉——AI 擅长跨 PR 归纳。
 - 触发式深审：漂移指标（耦合度、重复度）超阈值才启动专项评审。
 
-```javascript
+```ts
 // 架构漂移月报（跨 PR 归纳）
 async function driftReport(prs: PR[]) {
   const findings = await Promise.all(prs.map(p => preReview(p)));

@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-662：CDN 精细失效 API
 
-**答**:
+**答**：
 - CDN 失效的 API 面：1) **purge by URL**（Cloudflare/Akamai 的精确 URL 失效——单页更新）；2) **purge by tag/surrogate-key**（CDN 级 tag：响应头 `Surrogate-Key: product:123` → purge by key——CDN 层的 revalidateTag RBL-577）；3) purge everything（全站失效——最后手段：缓存全灭回源风暴 RBL-638 雪崩）；「tag 失效在 CDN 层的等价物」：Surrogate-Key（Fastly/Varnish 的标准——元框架的 revalidateTag 透传到 CDN）。
 - 失效的传播链：框架 revalidateTag（Data Cache）+ CDN purge by surrogate key（边缘缓存）——「双层失效的同步」（RBL-581 对齐的失效面）：漏 CDN 失效 = CDN 缓存旧内容（框架缓存新——用户拿旧）。
 - CDN 失效的成本：Akamai/Cloudflare 的 purge 配额（免费层限量——失效风暴的配额瓶颈 RBL-599；purge 的合并（N URL 一次 API 调用——批量失效）。

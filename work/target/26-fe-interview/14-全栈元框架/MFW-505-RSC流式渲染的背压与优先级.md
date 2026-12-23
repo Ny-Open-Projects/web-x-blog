@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-505：RSC 流式渲染的背压：可读流暂停与渲染调度
 
-**答**:
+**答**：
 - Flight 流的背压：RenderToPipeableStream 输出是 ReadableStream——消费端（HTTP 响应）读取慢时（客户端慢网络）流 backpressure → 渲染暂停？实际行为：**框架不暂停渲染**（渲染继续产出塞缓冲区）——内存增长风险；工程缓解：响应缓冲上限 + 慢客户端超时断开（僵尸连接治理）。
 - 调度优先级：Suspense 边界的 resolve 顺序 = 数据到达顺序（不是 importance）——「关键内容后到」的体验问题需要显式调度：关键 Suspense 外层优先（组件树层次控制优先级）+ `renderToReadableStream` 的 onError/onShellReady 时机控制。
 - 流的阶段语义：shell ready（同步部分完成，可立即发送 HTML）→ 后续流式补丁；「shell 最小化」是 TTFB 优化的核心（shell 只含骨架——RBL-14 目录的流式基座）。

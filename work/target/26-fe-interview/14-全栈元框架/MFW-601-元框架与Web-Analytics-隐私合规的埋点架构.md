@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-601：隐私合规的埋点架构
 
-**答**:
+**答**：
 - GDPR 下的埋点分层：1) **无 cookie 统计**（Plausible/Fathom 类：不设 cookie 不做跨站追踪——「匿名聚合」：同意前可用的统计层）；2) **同意后全量**（用户行为流：GA/自建——consent gate 后加载 RBL-827）；3) **同意状态管理**（CMP SDK → consent 事件 → 埋点系统订阅——「同意状态的单一来源」）。
 - 埋点的事件 schema：版本化（RBL-912 新旧版本并存——schema registry）；「事件的最小化原则」：只收业务必需字段（GDPR data minimization——location 只到国家级）。
 - server 侧埋点的优势：RSC 的服务端事件（action 完成即埋点——server 侧天然无 cookie 依赖、无 consent 问题？——不：匿名用户标识仍是个人信息——「IP/设备指纹 = 个人数据」GDPR 认定：server 埋点也要最小化）。

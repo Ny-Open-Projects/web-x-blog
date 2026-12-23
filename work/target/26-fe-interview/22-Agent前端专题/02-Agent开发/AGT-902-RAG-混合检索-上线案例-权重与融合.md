@@ -1,12 +1,12 @@
 ---
-title: [902] 混合检索（BM25 + 向量）上线的决策过程与踩坑
+title: [AGT-902] 混合检索（BM25 + 向量）上线的决策过程与踩坑
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, RAG, 混合检索]
 type: 面试题
 ---
 
-## 902：混合检索（BM25 + 向量）上线的决策过程与踩坑
+## AGT-902：混合检索（BM25 + 向量）上线的决策过程与踩坑
 
 **答**：
 - 纯向量检索在「精确词」场景失灵：错误码、型号名、专有名词，向量把它们泛化了；BM25 在「同义改写」场景失灵。生产知识库两类 query 都存在，所以混合检索几乎是必选项。
@@ -16,17 +16,23 @@ type: 面试题
 
 ```ts
 function rrfFuse(rankedList: Doc[][], k = 60): Doc[] {
-  const score = new Map<Doc, number>();
+  const score = new Map<Doc['id'], number>();      // 两路返回的不是同一个对象，按 id 累加
+  const byId = new Map<Doc['id'], Doc>();
   for (const list of rankedList) {
     list.forEach((doc, i) => {
-      score.set(doc, (score.get(doc) || 0) + 1 / (k + i + 1)); // 排名越靠前贡献越大
+      score.set(doc.id, (score.get(doc.id) || 0) + 1 / (k + i + 1)); // 排名越靠前贡献越大
+      byId.set(doc.id, doc);
     });
   }
   return [...score.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, TOP_K)
-    .map(([doc]) => doc);
+    .map(([id]) => byId.get(id)!);
 }
-const fused = rrfFuse([bm25Search(q, 50), vectorSearch(q, 50)]);
+async function hybridSearch(q: string): Promise<Doc[]> {
+  // 两路各取 topN 后融合：RRF 只看排名，不受两路分数量纲影响
+  const [bm25, vec] = await Promise.all([bm25Search(q, 50), vectorSearch(q, 50)]);
+  return rrfFuse([bm25, vec]);
+}
 ```
 

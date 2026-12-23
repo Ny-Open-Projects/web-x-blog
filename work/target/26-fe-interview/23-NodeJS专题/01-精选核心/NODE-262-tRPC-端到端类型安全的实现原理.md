@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-262：tRPC 端到端类型安全的实现原理？
-**答**:
+**答**：
 - 原理：零代码生成——服务端 procedure 的 TS 类型通过"类型导入"直接流到客户端（tsc 编译期串起两端），运行时只是 JSON-RPC（fetch/WS）。
 - 对比：OpenAPI 代码生成（NODE-157 有产物依赖）vs tRPC（Monorepo 内类型直接共享，ARC-024 源码直引策略）。
 - 边界：类型安全只在同一 TS 工程内（跨仓需要发布类型包）；多语言客户端不适用（那是 GraphQL/OpenAPI 场景）。

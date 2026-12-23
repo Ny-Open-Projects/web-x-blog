@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-624：元框架与 GraphQL 融合
 
-**答**:
+**答**：
 - GraphQL 在 RSC 架构的三个落点：1) **server 组件直接调 GraphQL**（fetch GraphQL API——RSC 是 BFF 的 GraphQL client RBL-550）；2) **/graphql route handler**（暴露自己的 GraphQL 端点—— Yoga/helix 集成——RSC 页面也可直调（同进程）；3) client 组件的 GraphQL（urli/apollo client——client 状态层）。
 - RSC + GraphQL 的组合语义：RSC 内 GraphQL 查询（server 端去重/缓存 tag——Data Cache 包 GraphQL 响应 RBL-526）；「GraphQL 的 N+1」在 RSC 下的形态：组件各自查 = N 次请求——batching（dataloader/批量端点 RBL-930）。
 - 融合的边界：GraphQL server（route handler）与 RSC 数据层重叠——「同进程直调 vs GraphQL 查询」：内部数据 RSC 直调 repo（类型安全 RBL-946）；外部 GraphQL API（第三方）→ RSC 调——「自建数据的直调 × 外部 API 的 GraphQL」混合。

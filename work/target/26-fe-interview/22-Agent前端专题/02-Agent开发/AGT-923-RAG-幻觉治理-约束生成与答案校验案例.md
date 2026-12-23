@@ -1,12 +1,12 @@
 ---
-title: [923] RAG 幻觉率从 12% 降到 3% 的完整案例怎么做
+title: [AGT-923] RAG 幻觉率从 12% 降到 3% 的完整案例怎么做
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 面试题, RAG, 幻觉]
 type: 面试题
 ---
 
-## 923：RAG 幻觉率从 12% 降到 3% 的完整案例怎么做
+## AGT-923：RAG 幻觉率从 12% 降到 3% 的完整案例怎么做
 
 **答**：
 - 先归因再动手：badcase 复盘发现 70% 幻觉来自「检索不足时模型硬答」，20% 来自「多源冲突时模型自己挑」，10% 才是纯生成失控——治理重点不在 prompt 措辞。
@@ -25,7 +25,11 @@ async function guardedAnswer(q, hits) {
       return degrade(ans, f);                     // 替换/降级，并计入幻觉率
     }
   }
+  // 数字双盲：数字类幻觉零容忍，不走同义改写豁免
+  const stray = (ans.match(NUM_RE) ?? []).filter(n => !hits.some(h => h.text.includes(n)));
+  if (stray.length) return degrade(ans, `数字未在材料中出现：${stray.join('、')}`);
   return ans;
 }
+const NUM_RE = /\d+(?:\.\d+)?(?:%|元|万|亿|年|个月|天|小时|分钟)?/g;   // 时间 / 金额 / 百分比
 ```
 

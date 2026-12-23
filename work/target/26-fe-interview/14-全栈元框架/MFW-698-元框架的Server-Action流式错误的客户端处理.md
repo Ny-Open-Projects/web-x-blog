@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-698：Action 流式错误的 client 处理
 
-**答**:
+**答**：
 - 流式 action 的错误时序：1) **流中途错误**（generator yield 了部分 token → 抛错——client 已渲染部分内容：错误处理策略（部分内容保留 + 错误提示 or 全部回滚 RBL-580 乐观语义）；2) **流开始前错误**（无 token yield 即错——正常 error path）；3) 流的错误传播（AsyncGenerator 的 throw → client 的 for-await 抛出——try/catch 消费）。
 - 部分内容的处理策略：1) **保留 + 标注**（部分生成保留 + 「生成中断」提示——用户看到部分结果（多数有用——LLM 的部分输出仍有价值）；2) 全部回滚（清空——适合不可信部分输出（结构化数据：半截 JSON 无用——全清）；3) 「部分内容的价值」决定策略：文本类保留、结构化类清空。
 - 流的错误后的重试：新 generator 调用（从头生成——部分内容被替换；「续传」（LLM 的 continue prompt——从断点继续——工程上复杂：stream 状态保存 + prompt 续写）——多数场景全重做（简单可靠）。

@@ -8,7 +8,7 @@ type: 面试题
 
 ## MFW-550：元框架的 BFF 裁剪：聚合路由与协议适配
 
-**答**:
+**答**：
 - 元框架作为 BFF 的三职责：1) **聚合**（page 数据来自 N 个后端服务——RSC 组件级并行 fetch 组合（RBL-930 trace））；2) **协议适配**（老后端 SOAP/XML → 前端友好 JSON——route handler 的转换层）；3) **安全边界**（密钥留在 server（第三方向 key）、限流、鉴权（RBL-803））。
 - 聚合的形态选择：RSC 组件自取（分散式——每个组件自己 fetch 自己的数据：耦合低、瀑布风险）vs route handler 聚合（集中式——单端点返回组合数据：页面级编排）。RSC 时代倾向「组件自取 + cache() 去重」（数据与 UI 同源——组件自治 RBL-547）；「编排逻辑的归属」：跨组件数据依赖 → route handler/单一数据函数。
 - BFF 的版本管理：后端 API 变化 → BFF 适配层隔离（前端类型只看 BFF 契约 RBL-946——BFF 是防腐层 antifray layer）。

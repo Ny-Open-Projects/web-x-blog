@@ -13,7 +13,7 @@ type: 面试题
 - 量化：记录每次请求的输入 token、TTFT、产出修改行数，画趋势图找异常规则。
 - 缓存友好：规则内容稳定可命中 prompt cache，频繁改规则会让缓存失效。
 
-```javascript
+```ts
 function reportPerf(logs: Array<{ ruleId: string; inTok: number; ttft: number; edits: number }>) {
   const by = new Map<string, { tok: number; ttft: number; n: number }>();
   for (const l of logs) {

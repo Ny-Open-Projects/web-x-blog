@@ -1,12 +1,12 @@
 ---
-title: [995] 笔试手写：实现短窗口请求合并（micro-batching）
+title: [AGT-995] 笔试手写：实现短窗口请求合并（micro-batching）
 date: 2026-11-17
 categories: [AI与Agent]
 tags: [前端面试, 笔试题, 成本延迟, 合并]
 type: 笔试题
 ---
 
-## 995：笔试手写：实现短窗口请求合并（micro-batching）
+## AGT-995：笔试手写：实现短窗口请求合并（micro-batching）
 
 **答**：实现 createBatcher(fn, { maxWait=50, maxSize=8 })：多个并发调用 fn(item) 时，50ms 窗口内到达的合并为一次 fn(batch) 批量执行（fn 返回数组按序对应），结果分发给各调用方；窗口满 maxSize 立即执行；fn 失败则本批所有调用 reject 同一错误。
 
@@ -31,8 +31,12 @@ function createBatcher(fn, { maxWait = 50, maxSize = 8 } = {}) {
     timer ??= setTimeout(flush, maxWait);                // 首个请求开窗口
   });
 }
-const batchEmbed = createBatcher(items => embedAll(items));
-const [a, b] = await Promise.all([batchEmbed('x'), batchEmbed('y')]); // 合并为一次调用
+// 用法：窗口内到达的请求合并成一次批量调用
+async function demo() {
+  const batchEmbed = createBatcher(items => embedAll(items));
+  const [a, b] = await Promise.all([batchEmbed('x'), batchEmbed('y')]); // 合并为一次调用
+  return [a, b];
+}
 ```
 
 **评分点**：

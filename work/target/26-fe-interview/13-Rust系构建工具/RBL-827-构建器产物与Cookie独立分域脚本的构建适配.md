@@ -8,7 +8,7 @@ type: 面试题
 
 ## RBL-827：场景题：合规 Cookie 交互层与构建的配合——同意门控的产物注入
 
-**答**:
+**答**：
 - GDPR/个保法下的 Cookie 同意门控：追踪类脚本（埋点/广告 SDK）必须在用户同意后加载——构建器的配合：1) **脚本分级**（essential（必需，直接加载）/tracking（同意后）/unknown（默认按 tracking 处理——保守默认））；2) 同意门控注入（产物中的 tracking 脚本改为「consent gate 包裹」——同意事件触发才加载）；3) manifest 的 consent 角色标注（RBL-618 的角色扩展）。
 - 门控的实现模式：动态 import 包裹（`consentGranted('analytics').then(() => import('./analytics'))`）——构建器把「直接 import tracking 模块」转换为门控形态（AST 转换）或要求显式 API（门控 API 更可审计——转换魔法 vs 显式契约）。
 - 合规审计：产物扫描「未门控的追踪脚本」（第三方 SDK 的 URL 模式/已知埋点包名）→ blocker；同意前的 cookie 写入检测（document.cookie 在同意前执行）→ 诊断。
