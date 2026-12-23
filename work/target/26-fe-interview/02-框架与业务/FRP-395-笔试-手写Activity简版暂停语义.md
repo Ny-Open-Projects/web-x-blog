@@ -10,7 +10,7 @@ type: 笔试题
 
 **答**：实现 `<Activity mode>` 语义的 mini 版：① mode='hidden'：children「状态保留」（vnode 树与 fiber/实例缓存）——React 官方 Activity hidden 实际是 **display:none 隐藏、DOM 保留在树中**，同时**销毁 Effects**（清订阅，可见时重建），隐藏期间子组件仍以低优先级响应更新；本 mini 实现用离屏容器 + effect 暂停模拟；② effect 暂停协议：hidden 时 pause 所有 effects（FRP-380 协议），visible 时 resume；③ 与手写 display:none 的真正差异在 **Effect 生命周期与更新优先级**（display:none 时 effect 照跑），而非 DOM 是否移除；④ visible 切换即显（预渲染保留——无重渲染成本）；⑤ 多 Activity 嵌套（子 hidden 独立）。写出实现。
 
-```javascript
+```jsx
 const activityRegistry = new Map();   // key -> { vnode, container, effects }
 
 function renderActivity(key, vnode, effects) {

@@ -15,7 +15,7 @@ type: 面试题
 - 降级：API 不可用（Firefox/Safari 部分）→ 直接渲染无动画——特性检测包装（RBL-751 能力清单）。
 - 追问钩子：为什么 View Transitions 与流式 SSR 的组合有「时序张力」？——过渡动画依赖「新旧快照」同步可得；流式 SSR 的新内容异步到达（动画启动时可能只有骨架）——策略：过渡用「预取完成的数据」（确定性）而非流式（不确定性）；「确定性快照」是动画的前提——与 RBL-921 游标/快照的「确定性状态」要求同源：视觉系统需要确定状态，数据流是概率性的——两者接口处要显式缓冲。
 
-```javascript
+```jsx
 // Next App Router 的 VT 集成（实验性）
 import { unstable_ViewTransition as ViewTransition } from 'react';
 export default function ProductList({ products }) {

@@ -9,7 +9,7 @@ type: 笔试题
 ## BLD-306：手写 manifest 校验
 
 **需求与边界**：
-- 需求：生成统一 manifest（SCN-BLD-240 schema）并校验——① 完整性（entry/chunks/assets 引用的文件全部存在于产物目录）；② 依赖图一致性（chunk.imports 中的 chunk 在 manifest 内）；③ 无环校验（chunk 依赖图——SCN-BLD-214 死锁防御）；④ schema 版本与消费端兼容。
+- 需求：生成统一 manifest（BLD-240 schema）并校验——① 完整性（entry/chunks/assets 引用的文件全部存在于产物目录）；② 依赖图一致性（chunk.imports 中的 chunk 在 manifest 内）；③ 无环校验（chunk 依赖图——BLD-214 死锁防御）；④ schema 版本与消费端兼容。
 - 边界：① 文件存在性是绝对校验（缺失即阻断——HTML 悬空引用防御）；② 环检测输出环路径；③ schemaVersion 兼容检查（消费端只认 v2 时 v1 拒绝）。
 
 **答**：
@@ -35,6 +35,7 @@ function verifyManifest(manifest, dist) {
     if (color[n] === 2) return;
     color[n] = 1; path.push(n);
     (manifest.chunks[n]?.imports ?? []).forEach(i => dfs(i, path));
+    path.pop();                                        // 回溯（不弹栈会把已完成分支的节点误并入环路径）
     color[n] = 2;
   };
   Object.keys(manifest.chunks).forEach(n => dfs(n, []));
@@ -48,6 +49,6 @@ function verifyManifest(manifest, dist) {
 
 **评分点**:
 - 四项校验（文件存在/依赖一致/无环/schema 兼容）。
-- 环检测输出环路径（SCN-BLD-214 死锁防御）。
+- 环检测输出环路径（BLD-214 死锁防御）。
 - 阻断级别区分（文件缺失阻断/schema 不兼容可降级）。
 - 消费端兼容显式检查（多消费方版本协商）。

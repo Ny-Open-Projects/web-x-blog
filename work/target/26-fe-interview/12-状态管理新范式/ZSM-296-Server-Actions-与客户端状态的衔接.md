@@ -14,7 +14,7 @@ type: 面试题
 - 状态归属判断：RSC 树上的数据交给 revalidate；客户端组件消费的跨页数据交给 Query；纯客户端临时态交给 Zustand/Jotai——三者边界清晰才不打架
 - 错误衔接：Action 抛错要被客户端 catch 并呈现（useActionState/ErrorBoundary），不能静默吞掉导致 UI 与服务端不一致
 
-```javascript
+```jsx
 // 服务端
 const action = async (formData) => {
   'use server'

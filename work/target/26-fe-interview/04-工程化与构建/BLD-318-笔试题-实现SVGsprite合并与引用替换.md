@@ -9,7 +9,7 @@ type: 笔试题
 ## BLD-318：手写 SVG sprite
 
 **需求与边界**：
-- 需求：图标目录 → sprite 产物 + 引用替换（SCN-BLD-284）——① 扫描源码中使用的图标（只打包用到的——按需 sprite）；② sprite 生成（symbol 元素 + id）；③ 源码引用替换（<img src> → <use href>）；④ 清理（SVGO 参数化——precision/去元数据）。
+- 需求：图标目录 → sprite 产物 + 引用替换（BLD-284）——① 扫描源码中使用的图标（只打包用到的——按需 sprite）；② sprite 生成（symbol 元素 + id）；③ 源码引用替换（<img src> → <use href>）；④ 清理（SVGO 参数化——precision/去元数据）。
 - 边界：① 只含使用到的图标（全量 sprite 体积黑洞——使用分析）；② id 冲突防御（同 name 不同目录——加前缀）；③ 清理保留必要属性（viewBox/aria——可访问性不能删）。
 
 **答**：

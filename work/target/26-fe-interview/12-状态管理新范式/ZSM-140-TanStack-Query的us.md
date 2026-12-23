@@ -13,7 +13,7 @@ type: 面试题
 - 数组元素可用 `enabled: !!id` 过滤未就绪项；`combine` 选项（v5）可把多项聚合成一个派生值，减少组件重渲染。
 - 追问钩子：串行依赖用依赖查询（085 已覆盖）或多级 useQuery 的 enabled 链，不要在 queryFn 里手写 await 链（缓存粒度变粗）。
 
-```javascript
+```jsx
 import { useQueries } from '@tanstack/react-query'
 
 function RepoBadges({ repoIds }) {

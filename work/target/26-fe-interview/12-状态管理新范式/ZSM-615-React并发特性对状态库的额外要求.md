@@ -15,7 +15,7 @@ type: 面试题
 - useDeferredValue：外部 store 的值不能直接塞进去——deferred 的值要经过 React 状态/内部订阅流转，直接读 store 会绕过并发调度。
 - 追问钩子：官方 `useSyncExternalStore` 就是并发时代状态库的接线标准——v4 之前的 Zustand 用自定义 hook 在 StrictMode/并发下都会出撕裂 bug。
 
-```javascript
+```jsx
 // 并发要求的正反例
 // 反例 1：渲染期间 setState（渲染可能被丢弃）
 function Bad({ id }) {

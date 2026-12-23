@@ -13,7 +13,7 @@ type: 面试题
 - IM 典型结构：`['/api/messages', roomId]` 存历史消息分页，新消息 mutate 到最后一页缓存；未读数走另一个轻 key 单独缓存。
 - 追问钩子：本地灌入的数据要标记 `pending: true`，重验证时与服务端对账去重，防止断线重连后重复消息。
 
-```javascript
+```jsx
 import useSWRSubscription from 'swr/subscription'
 import { mutate } from 'swr'
 import useSWR from 'swr'

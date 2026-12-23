@@ -9,8 +9,8 @@ type: 笔试题
 ## NODE-1009：手写 SLA 可视化
 
 **需求与边界**：
-- 需求：SLA 可视化（SCN-SLA-968/1009）——① 热力矩阵（指标×月份达标率——SCN-联想-751 分级）；② 趋势线（SCN-SLA-708）；③ 违约标注（SCN-OPS-716）；④ 下钻（SCN-SLA-705）。
-- 边界：① 分级色阶（SCN-联想-751）；② 标注联动（SCN-SLA-708）；③ 下钻链接（SCN-SLA-705）。
+- 需求：SLA 可视化——① 热力矩阵（指标×月份达标率——SCN-751 分级）；② 趋势线；③ 违约标注；④ 下钻。
+- 边界：① 分级色阶（SCN-751）；② 标注联动；③ 下钻链接。
 
 **答**：
 ```javascript
@@ -18,14 +18,15 @@ function slaHeatmap(metrics, months) {
   const cells = metrics.flatMap(m =>
     months.map(month => {
       const rate = compliance(m, month);
-      return { metric: m, month, rate, level: levelOf(rate, thresholds()),   // 分级（SCN-联想-751）
-        drill: { metric: m, month, status: 'BREACH' } };
+      const breach = rate < sloTarget(m);             // 达标率低于该指标的承诺值，才算违约
+      return { metric: m, month, rate, level: levelOf(rate, thresholds()),   // 分级（SCN-751）
+        drill: { metric: m, month, status: breach ? 'BREACH' : 'OK' } };
     }));
-  return { cells, annotations: eventsIn(months),       // 标注（SCN-SLA-708）
-    trend: trendLine(metrics), drill: (c) => slaDetail(c) };   // 下钻（SCN-SLA-705）
+  return { cells, annotations: eventsIn(months),       // 标注
+    trend: trendLine(metrics), drill: (c) => slaDetail(c) };   // 下钻
 }
 ```
 
 **评分点**:
-- 热力矩阵 + 分级色阶（SCN-联想-751）。
-- 违约标注 + 下钻（SCN-SLA-708/705）。
+- 热力矩阵 + 分级色阶（SCN-751）。
+- 违约标注 + 下钻。

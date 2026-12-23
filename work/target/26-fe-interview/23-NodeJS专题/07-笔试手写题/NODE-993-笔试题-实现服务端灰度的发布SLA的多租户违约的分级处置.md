@@ -9,24 +9,34 @@ type: 笔试题
 ## NODE-993：手写违约分级
 
 **需求与边界**：
-- 需求：租户违约分级（SCN-SLA-993/891）——① 租户等级 × 违约级别的处置矩阵（金 P0 优先——SCN-OPS-891）；② 处置的时效（金租户即时——SCN-OPS-210）；③ 处置的审计（SCN-OPS-220）；④ 处置的闭环（SCN-OPS-227）。
-- 边界：① 分级的时效（SCN-OPS-210）；② 处置的资源（SCN-NODE-678）；③ 处置的闭环（SCN-OPS-227）。
+- 需求：租户违约分级——① 租户等级 × 违约级别的处置矩阵（金 P0 优先）；② 处置的时效（金租户即时——OPS-210）；③ 处置的审计（OPS-220）；④ 处置的闭环（OPS-227）。
+- 边界：① 分级的时效（OPS-210）；② 处置的资源（NODE-678）；③ 处置的闭环（OPS-227）。
 
 **答**：
 ```javascript
-const HANDLING_MATRIX = {                       // 租户等级 × 违约级别（SCN-OPS-891）
-  'gold-P0': { escalate: 'immediate', team: 'gold-team' },
-  'bronze-P1': { escalate: 'next-day', team: 'shared' },
+// 处置的时效（OPS-210）：金租户即时，其余按违约级别
+const ESCALATION_BY_TIER = {
+  gold: { P0: 'immediate', P1: 'immediate', P2: 'immediate' },
+  silver: { P0: 'immediate', P1: '4h', P2: 'next-day' },
+  bronze: { P0: 'immediate', P1: 'next-day', P2: 'next-day' },
 };
+// 租户等级 × 违约级别的处置矩阵：9 个组合全覆盖，金租户走专属团队
+const HANDLING_MATRIX = Object.fromEntries(
+  Object.entries(ESCALATION_BY_TIER).flatMap(([tier, byLevel]) =>
+    Object.entries(byLevel).map(([level, escalate]) => [
+      `${tier}-${level}`, { escalate, team: tier === 'gold' ? 'gold-team' : 'shared' },
+    ])));
 async function handleTenantBreach(breach) {
-  const handling = HANDLING_MATRIX[`${breach.tier}-${breach.level}`] ?? HANDLING_MATRIX['bronze-P0'];
-  await escalate(handling.team, { breach, within: handling.escalate });   // 时效（SCN-OPS-210）
-  await track(breach);                                 // 闭环（SCN-OPS-227）
-  audit({ breach: breach.id, handling });              // 审计（SCN-OPS-220）
+  const handling = HANDLING_MATRIX[`${breach.tier}-${breach.level}`];
+  if (!handling) throw new Error(`NO_HANDLING:${breach.tier}-${breach.level}`);   // 矩阵没覆盖到的组合：显式报错，别悄悄按错的处理
+  await escalate(handling.team, { breach, within: handling.escalate });   // 时效（OPS-210）
+  await track(breach);                                 // 闭环（OPS-227）
+  await audit({ breach: breach.id, handling });        // 审计（OPS-220）
+  return handling;
 }
 ```
 
 **评分点**:
-- 租户等级×违约矩阵（SCN-OPS-891）。
-- 分级时效（SCN-OPS-210）。
-- 闭环 + 审计（SCN-OPS-227/220）。
+- 租户等级×违约矩阵。
+- 分级时效（OPS-210）。
+- 闭环 + 审计（OPS-227/OPS-220）。

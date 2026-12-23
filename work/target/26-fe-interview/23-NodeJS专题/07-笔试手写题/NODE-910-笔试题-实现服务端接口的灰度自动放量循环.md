@@ -9,26 +9,29 @@ type: 笔试题
 ## NODE-910：手写放量循环
 
 **需求与边界**：
-- 需求：自动放量（SCN-OPS-242/876）——① 分档推进（1→5→25→50→100——SCN-OPS-204）；② 每档观察窗（SCN-OPS-242）；③ 判定（硬指标自动——SCN-OPS-239）；④ 中断条件（熔断/告警——SCN-OPS-222）。
-- 边界：① 自动上限 25%（SCN-OPS-242）；② 观察窗的业务周期（SCN-OPS-268 周期覆盖）；③ 循环的事件审计（SCN-OPS-273）。
+- 需求：自动放量（OPS-242）——① 分档推进（1→5→25→50→100——OPS-204）；② 每档观察窗（OPS-242）；③ 判定（硬指标自动——OPS-239）；④ 中断条件（熔断/告警——OPS-222）。
+- 边界：① 自动上限 25%（OPS-242）；② 观察窗的业务周期（OPS-268 周期覆盖）；③ 循环的事件审计（OPS-273）。
 
 **答**：
 ```javascript
-const STAGES = [1, 5, 25, 50, 100];
-async function autoRamp(release) {
-  for (const stage of STAGES) {
-    if (stage > 25) await requireHuman(stage);         // 上限（SCN-OPS-242）
-    await setGray(stage);                              // 推进（SCN-OPS-292）
-    const ok = await observeWindow(release, { window: dwell(stage),   // 观察窗（SCN-OPS-242）
-      coverCycle: stage >= 25 });                      // 周期覆盖（SCN-OPS-268）
-    if (!ok) { await circuitBreak(release); break; }   // 中断（SCN-OPS-222）
-    audit({ stage, verdict: ok });                     // 审计（SCN-OPS-273）
+const STAGES = [1, 5, 25, 50, 100], AUTO_LIMIT = 25;   // 自动上限 25%（OPS-242）
+async function autoRamp(release, { current = 0 } = {}) {
+  let lastStage = current, failedAt = null;            // 从当前档位接着放：重复调用不会把流量打回 1%
+  for (const stage of STAGES.filter(s => s > current)) {
+    if (stage > AUTO_LIMIT) await requireHuman(stage);   // 超过自动上限：必须有人批准（拒绝会让这里抛出）
+    await setGray(stage);                              // 推进（OPS-292）
+    // 观察窗（OPS-242）；进大流量档之前先覆盖一个完整业务周期（OPS-268）
+    const ok = await observeWindow(release, { window: dwell(stage), coverCycle: stage >= 25 });
+    audit({ stage, verdict: ok });                     // 循环的事件审计（OPS-273）：成败都记
+    if (!ok) { failedAt = stage; await circuitBreak(release); break; }   // 中断（OPS-222）
+    lastStage = stage;
   }
+  return { completed: failedAt === null, lastStage, failedAt };
 }
 ```
 
 **评分点**:
-- 分档推进 + 观察窗（SCN-OPS-242）。
-- 自动上限 25%（SCN-OPS-242）。
-- 周期覆盖（SCN-OPS-268）。
-- 中断（熔断——SCN-OPS-222）+ 审计（SCN-OPS-273）。
+- 分档推进 + 观察窗（OPS-242）。
+- 自动上限 25%（OPS-242）。
+- 周期覆盖（OPS-268）。
+- 中断（熔断——OPS-222）+ 审计（OPS-273）。

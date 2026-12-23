@@ -13,7 +13,7 @@ type: 面试题
 - 三个总开关：`revalidateOnFocus`、`revalidateOnReconnect`、`revalidateIfStale`，都可全局配置或按请求覆盖；低频后台类页面建议关 focus 重验证省流量。
 - 追问钩子：配合 `refreshInterval` 可做轮询，`refreshWhenHidden: true` 还能在后台标签继续轮询（默认暂停），面试可延伸到「可见性驱动的取数」设计。
 
-```javascript
+```jsx
 import { SWRConfig } from 'swr'
 
 // 全局默认：办公内网看板场景

@@ -9,7 +9,7 @@ type: 笔试题
 ## ZSM-829：手写 useOptimistic 的 Polyfill（React 18 兼容实现）
 **答**：React 18 项目要用 useOptimistic——实现 polyfill：1) `useOptimisticImpl(state, setState, reducer)` 返回 `[displayValue, addOptimistic]`；2) 乐观值只在该次 transition 渲染期间生效：`addOptimistic(payload)` 先算乐观值并强制本次渲染使用；transition 完成后自动丢弃乐观值回滚真实 state；3) 并发乐观合并（多次 addOptimistic 按 reducer 叠加）；4) 附用例：乐观显示 → 完成回滚 → 失败回滚。
 
-```javascript
+```jsx
 import { useState, useRef, useCallback } from 'react'
 
 function useOptimisticImpl(state, setState, reducer) {

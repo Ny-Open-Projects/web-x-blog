@@ -13,7 +13,7 @@ type: 面试题
 - 与 TanStack Query 的取舍：SWR 体量小、API 少（useSWR / mutate / useSWRInfinite 三件套）适合中小应用；TanStack Query 的 staleTime/gcTime 分离、mutation 体系、devtools、乐观更新工具链更完整，适合重服务端交互的中后台。
 - 一句话定位：SWR 是「缓存优先的取数 Hook」，TanStack Query 是「服务端状态管理框架」，面试时先说清自己项目里选了哪个、为什么。
 
-```javascript
+```jsx
 import useSWR from 'swr'
 
 const fetcher = (url) => fetch(url).then(r => {

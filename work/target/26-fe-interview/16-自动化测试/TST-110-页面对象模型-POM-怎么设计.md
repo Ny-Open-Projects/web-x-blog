@@ -14,7 +14,7 @@ type: 面试题
 - 过度设计警告：为每页写全套 POM 但只用两个方法；正确做法是「用到才加」，YAGNI。
 - 追问钩子：什么时候干脆不用 POM？——小型项目/一次性验证脚本直接 `page.getByRole` 足够；POM 是维护成本超过收益时的投资。
 
-```javascript
+```ts
 // pages/CartPage.ts —— Locator 化的 POM
 import { type Page, type Locator, expect } from '@playwright/test';
 

@@ -15,7 +15,7 @@ type: 面试题
 - 边界：hidden 组件的 timer/WS 订阅该不该跑？——语义上「隐藏=降级」：UI 更新暂停但数据订阅可保留（恢复时快速对齐），这正是 ZSM-585 可见性分级的状态版本。
 - 追问钩子：Activity 与 bfcache（ZSM-772）的区别——Activity 是应用内组件级保留（跨 tab 切换），bfcache 是浏览器级页面保留（跨导航）；两者恢复纪律不同但都遵循「冻结→恢复→对齐」三步。
 
-```javascript
+```jsx
 import { Activity, useState } from 'react'
 
 function AppTabs({ activeTab }) {

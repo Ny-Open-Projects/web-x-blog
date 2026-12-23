@@ -12,7 +12,7 @@ type: 面试题
 - 标准防御：序列化后**转义 `<` → `\u003c`**（JSON 兼容转义，JSON.parse 无感知）；或 Base64 编码后客户端 decode。同时输出属性时不可用 `dangerouslySetInnerHTML` 承接未消毒数据。
 - 附带：`Content-Security-Policy` 头做纵深防御；`__INITIAL_STATE__` 中剔除 token 等敏感信息（HTML 源码所有人可见）。
 
-```javascript
+```jsx
 const { renderToPipeableStream } = require('react-dom/server');
 
 // 安全注入：转义 < 与 >，防 </script> 逃逸

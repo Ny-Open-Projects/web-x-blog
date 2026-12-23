@@ -14,7 +14,7 @@ type: 面试题
 - JSX 的空间：可以做到"编译期生成 h() 调用"，但**信息量止步于此**——无法保证 `props` 对象哪些字段动态（依赖 JS 全程序分析，跨组件/跨包分析不现实），所以 React 选择在运行时做（reconciler、memo、selector）。
 - 中间路线：Vue 支持写 render 函数/h()（放弃优化），Solid/Svelte 证明"更受限的组件模型 + 编译器"能两全，但代价见 FRP-104。
 
-```javascript
+```jsx
 // 简化实验，帮助理解静态分析能力的边界
 // ===== 模板（可静态分析）=====
 // <div class="box"><span>static</span><i>{{ msg }}</i></div>

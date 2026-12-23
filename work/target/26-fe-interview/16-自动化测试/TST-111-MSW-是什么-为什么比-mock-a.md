@@ -14,7 +14,7 @@ type: 面试题
 - 工作流：`setupServer(...handlers)` 用于单测（`server.listen/resetHandlers/close` 三件套放 setupFiles/afterEach）；`setupWorker` 用于浏览器调试与 E2E。
 - 追问钩子：SSR/Node 端请求怎么拦？——`setupServer` 走 Node 的 http 拦截，同样生效。
 
-```javascript
+```jsx
 // src/mocks/handlers.js —— 一处定义
 import { http, HttpResponse, delay } from 'msw';
 export const handlers = [

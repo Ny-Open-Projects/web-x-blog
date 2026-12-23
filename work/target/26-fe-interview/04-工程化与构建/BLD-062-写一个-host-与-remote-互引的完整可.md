@@ -13,7 +13,7 @@ type: 面试题
 - async 边界：shared 依赖要求入口必须是异步 bootstrap（import('./bootstrap') 模式），否则初始化时容器尚未协商好依赖版本。
 - remote 也可反引 host，形成互引；注意循环引用时的加载时序。
 
-```javascript
+```tsx
 // host/src/bootstrap.jsx：异步入口（shared 协商需要）
 import { createRoot } from 'react-dom/client';
 import App from './App';

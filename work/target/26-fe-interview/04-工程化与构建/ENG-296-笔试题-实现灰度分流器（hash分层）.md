@@ -26,7 +26,7 @@ function createSplitter(rules, { salt = '' } = {}) {
     else if (rule.state === 'on') result = 'treatment';
     else {
       const bucket = fnv1a(`${userId}:${layer}:${salt}`) % 10000;     // 分层盐正交
-      result = bucket < rule.pct * 100 ? 'treatment' : 'control';
+      result = bucket < rule.pct * 10000 ? 'treatment' : 'control';   // pct 为 0~1 比例（0.1 = 10%）；bucket 0~9999，乘 100 只命中千分之一
     }
     cache.set(key, result);
     return result;
@@ -48,7 +48,7 @@ console.assert(Math.max(...dist) < 1200, '分布不均');
 ```
 
 **评分点**:
-- 稳定哈希（fnv1a）+ 分层盐正交（SCN-ENG-253 同源）。
+- 稳定哈希（fnv1a）+ 分层盐正交（ENG-253 同源）。
 - 白名单 > 开关 > 百分比的优先级。
 - 会话缓存（同会话同决策防抖）。
 - 分布均匀性自检（简单 hash 聚簇的防御）。

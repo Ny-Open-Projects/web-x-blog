@@ -14,7 +14,7 @@ type: 面试题
 - 合成事件的 `e.stopPropagation()` 只阻止**合成传播**（React 模拟的冒泡链），原生事件已到达 root——要阻止原生传播需 `e.nativeEvent.stopImmediatePropagation()` 或在 root 外层挂原生监听。
 - 附加变化：onScroll 不再冒泡（对齐原生）、事件池在 17 移除（e 对象可异步持有）。
 
-```javascript
+```jsx
 // 简化实现，帮助理解委托层级与时序
 // —— React16：document 委托 ——
 document.addEventListener('click', dispatchSimulatedClick);      // 冒泡阶段

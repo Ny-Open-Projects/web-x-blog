@@ -9,25 +9,25 @@ type: 笔试题
 ## NODE-1024：手写报告聚合
 
 **需求与边界**：
-- 需求：报告聚合（SCN-SLA-995/1024）——① 分层报告聚合（SCN-SLA-995）；② 全景看板（SCN-SLA-968）；③ 公平性（SCN-SLA-1000）；④ 报告的消费（SCN-OPS-728）。
-- 边界：① 分层聚合（SCN-SLA-995）；② 公平性（SCN-SLA-1000）；③ 报告（SCN-OPS-728）。
+- 需求：报告聚合——① 分层报告聚合；② 全景看板；③ 公平性；④ 报告的消费。
+- 边界：① 分层聚合；② 公平性；③ 报告。
 
 **答**：
 ```javascript
 async function tenantSlaAggregate(month) {
   const byTier = await Promise.all(Object.keys(TENANT_TIERS).map(t =>
-    tenantSlaBoard(t, month)));                        // 分层（SCN-SLA-995）
-  const fairness = await tenantFairnessCheck();        // 公平性（SCN-SLA-1000）
+    tenantSlaBoard(t, month)));                        // 分层
+  const fairness = await tenantFairnessCheck();        // 公平性
   const report = {
     byTier, fairness,
     overall: weightedAverage(byTier, { by: 'tier', weights: TENANT_TIERS }),   // 加权
-    drill: (t) => tenantDetail(t),                     // 下钻（SCN-SLA-705）
+    drill: (t) => tenantDetail(t),                     // 下钻
   };
-  return { report, archive: archiveSlaReport(report) };   // 消费（SCN-OPS-728/248）
+  return { report, archive: await archiveSlaReport(report) };   // 消费（OPS-248）：等归档落地再返回
 }
 ```
 
 **评分点**:
-- 分层聚合 + 加权（SCN-SLA-995）。
-- 公平性（SCN-SLA-1000）。
-- 消费归档（SCN-OPS-728/248）。
+- 分层聚合 + 加权。
+- 公平性。
+- 消费归档（OPS-248）。

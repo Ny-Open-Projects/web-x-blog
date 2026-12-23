@@ -9,8 +9,8 @@ type: 笔试题
 ## NODE-747：手写大 key 治理
 
 **需求与边界**：
-- 需求：Redis 大 key 治理（SCN-NODE-689）——① SCAN 扫描（非阻塞——不用 KEYS 全量阻塞）；② 大 key 检测（type+size——MEMORY USAGE 采样）；③ 渐进删除（hscan 分批 hdel + unlink 异步）；④ 拆分建议（大 hash 拆桶——阈值报告）。
-- 边界：① SCAN 的 COUNT 调优（每批大小——扫描时长控制）；② 删除排程低峰（阻塞影响窗口）；③ 写入预防（应用层单值上限——SCN-NODE-689 预防优于治理）。
+- 需求：Redis 大 key 治理（NODE-689）——① SCAN 扫描（非阻塞——不用 KEYS 全量阻塞）；② 大 key 检测（type+size——MEMORY USAGE 采样）；③ 渐进删除（hscan 分批 hdel + unlink 异步）；④ 拆分建议（大 hash 拆桶——阈值报告）。
+- 边界：① SCAN 的 COUNT 调优（每批大小——扫描时长控制）；② 删除排程低峰（阻塞影响窗口）；③ 写入预防（应用层单值上限——NODE-689 预防优于治理）。
 
 **答**：
 ```javascript
@@ -37,13 +37,13 @@ async function scanBigKeys(redis, { thresholdMB = 1 } = {}) {
   } while (cursor !== '0');
   return big.sort((a, b) => b.mem - a.mem);
 }
-// ③ 写入预防：应用层限制单值大小（预防优于治理，SCN-NODE-689）
+// ③ 写入预防：应用层限制单值大小（预防优于治理，NODE-689）
 const MAX_VALUE_BYTES = 64 * 1024;
 function assertWritable(value) {
   const bytes = Buffer.byteLength(typeof value === 'string' ? value : JSON.stringify(value));
   if (bytes > MAX_VALUE_BYTES) throw new Error(`单值 ${bytes}B 超过上限 ${MAX_VALUE_BYTES}B，拒绝写入`);
 }
-async function gradualDelete(redis, key) {             // 渐进删除（SCN-NODE-689）
+async function gradualDelete(redis, key) {             // 渐进删除（NODE-689）
   let cursor = 0;
   do {
     const [next, items] = await redis.hscan(key, cursor, { COUNT: 100 });
@@ -51,12 +51,12 @@ async function gradualDelete(redis, key) {             // 渐进删除（SCN-NOD
     cursor = next;
     await sleep(50);                                   // 限速（不阻塞主线程）
   } while (cursor !== '0');
-  await redis.unlink(key);                             // 异步删壳（SCN-NODE-689）
+  await redis.unlink(key);                             // 异步删壳（NODE-689）
 }
 ```
 
 **评分点**:
 - SCAN 非阻塞（不用 KEYS——主线程保护）。
-- 渐进删除（hscan 分批 + sleep 限速 + unlink 异步——SCN-NODE-689）。
+- 渐进删除（hscan 分批 + sleep 限速 + unlink 异步——NODE-689）。
 - 大 key 报告排序（治理优先级）。
 - 写入预防意识（应用层单值上限——治理优于修复）。

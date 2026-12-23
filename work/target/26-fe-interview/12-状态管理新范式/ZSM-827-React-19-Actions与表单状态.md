@@ -15,7 +15,7 @@ type: 面试题
 - 仍然要手写的部分：1) 重入防护——form action 默认可重复触发（双击仍需 disabled/idempotency key）；2) 跨步骤表单向导——多 form 编排还是 ZSM-533 的状态机；3) 文件上传进度——action 是一次性的，分片进度仍要自定义。
 - 追问钩子：useActionState 与 TanStack mutation 的选型——form 语义（submit → state）用 action，数据变更语义（改了要失效别的查询）用 mutation + invalidate；两者可混用但同一条链路别混。
 
-```javascript
+```jsx
 'use client'
 import { useActionState, useFormStatus } from 'react'
 

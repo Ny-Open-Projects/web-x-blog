@@ -13,7 +13,7 @@ type: 面试题
 - SWR 缓存本身不响应式暴露在组件外，组件外要用数据就走请求层函数或订阅 store 里的「派生冗余」小字段。
 - 追问钩子：被问到「为什么不全放 Zustand」时答——SWR 提供去重/重验证/失效语义，手写进 store 等于重新实现一遍缓存层且容易漏。
 
-```javascript
+```jsx
 import useSWR from 'swr'
 import { create } from 'zustand'
 import { mutate } from 'swr'

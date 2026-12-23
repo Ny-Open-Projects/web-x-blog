@@ -13,7 +13,7 @@ type: 面试题
 - 线上方案：devtools 按环境挂载（仅 dev/staging），或用 `process.env.NODE_ENV` 控制；更重的问题用「缓存快照上报」——把 keys + dataUpdateCount 序列化进错误上报。
 - 面试要点：能说出 fetchStatus（idle/fetching/paused）和 status 的区别，devtools 里两列颜色不同正是这两维。
 
-```javascript
+```jsx
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
 function App() {

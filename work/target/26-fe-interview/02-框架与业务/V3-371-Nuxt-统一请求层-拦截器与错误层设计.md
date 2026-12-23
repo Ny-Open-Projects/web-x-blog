@@ -13,7 +13,7 @@ type: 面试题
 - 错误处理策略：useAsyncData 的 error 交给页面级 error.vue / createError(404)；Server API 内部 throw createError 保持状态码语义。
 - 失败重试：ofetch retry 对幂等 GET 开启，POST 不重试（防重复下单）；网络层错误与服务端 5xx 分开埋点。
 - 落地形态：composable `useApi()` 返回增强版 useFetch，业务层禁止裸 $fetch 散落。
-```javascript
+```ts
 export function useApi<T>(url, opts) {
   return useFetch<T>(url, {
     ...opts,

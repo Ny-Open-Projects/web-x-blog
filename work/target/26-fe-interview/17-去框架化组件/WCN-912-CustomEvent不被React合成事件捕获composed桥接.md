@@ -15,7 +15,7 @@ type: 面试题
 - 事件命名规范：与框架事件区分用命名空间前缀（如 `ds-change`），避免和原生 `change` 混淆导致双重处理。
 - 追问钩子：面试官问「事件在 shadow DOM 里 retarget 后 target 变了怎么办」——答：用 `event.composedPath()[0]` 拿到真实派发元素，做精确判断。
 
-```javascript
+```jsx
 // WC 派发（composed 穿透影子树）+ React ref 手动桥接
 class DsInput extends HTMLElement {
   connectedCallback() {

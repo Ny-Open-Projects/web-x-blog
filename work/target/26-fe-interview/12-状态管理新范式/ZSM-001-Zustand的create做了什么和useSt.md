@@ -14,7 +14,7 @@ type: 面试题
 - 无 Provider 包裹，全局唯一 store 也可以用 `create` 工厂函数按需创建多个 store（如每个购物车实例一个）。
 - 追问钩子：为什么不用 useEffect 同步？因为 useSyncExternalStore 保证了并发安全的一致快照。
 
-```javascript
+```jsx
 import { create } from 'zustand'
 
 // fn 返回的对象就是初始 state；set 是浅合并（类似 this.setState）

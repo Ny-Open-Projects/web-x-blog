@@ -15,7 +15,7 @@ type: 面试题
 - 与 Server Action 的组合是官方预期形态：`useOptimistic + startTransition(async () => { await serverAction() })`——服务端成功后 revalidate 或返回值 setState 转正，失败 transition 异常自动回滚乐观值。
 - 追问钩子：useOptimistic 的局限——乐观值的「作用域是组件」且不能持久（刷新即失）、不支持乐观队列（多个并发乐观会合并 reducer，注意 reducer 幂等）；复杂乐观场景（部分失败选择性保留）仍要手写。
 
-```javascript
+```jsx
 'use client'
 import { useOptimistic, useState, useTransition } from 'react'
 

@@ -15,7 +15,7 @@ type: 笔试题
 **答**：
 ```javascript
 function releaseConsole(planId) {
-  const plan = planStore.get(planId);                  // SCN-OPS-291 解析器
+  const plan = planStore.get(planId);                  // OPS-291 解析器
   return {
     plan: {
       risk: riskLevel(plan),                           // OPS-297 分级

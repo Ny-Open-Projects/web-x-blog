@@ -15,7 +15,7 @@ type: 面试题
 - abort 语义：客户端断开 → 渲染 abort（onError 收到 abort 错误——数据获取取消传播到 DB 查询——AbortSignal 贯穿 RBL-639 的 SSR 版）。
 - 追问钩子：为什么 SSR 流式「不暂停渲染」而 API 流式（SSE）要背压？——SSR 渲染的产出是「一次性的」（这次请求的数据），暂停渲染只延迟不省计算（数据已在内存）；SSE 的生产端可能是持续源（DB CDC）需要真背压；理解「背压的价值 = 生产可再生」——不可再生的渲染选择缓冲 + 超时，可再生的流选择暂停。
 
-```javascript
+```jsx
 // SSR 流式渲染的背压治理
 import { renderToPipeableStream } from 'react-dom/server';
 app.get('/', (req, res) => {

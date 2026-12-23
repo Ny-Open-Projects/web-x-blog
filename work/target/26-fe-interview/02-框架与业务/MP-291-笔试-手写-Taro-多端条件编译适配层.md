@@ -9,7 +9,7 @@ type: 笔试题
 ## MP-291：笔试：手写多端适配层
 **答**：实现 platform.ts 适配层：统一 storage/request/share 三组 API——内部按 process.env.TARO_ENV 分支（weapp/h5/rn），对外零平台差异签名；TS 类型按环境收窄；禁止业务层直接调 wx.*（ESLint 约束）。
 
-```javascript
+```ts
 // adapter/storage.ts
 export const storage = {
   get<T>(key: string): T | null {

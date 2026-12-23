@@ -15,7 +15,7 @@ type: 面试题
 - 性能陷阱：把整个快照传给子组件（props 下传大快照）会把父组件的跟踪范围传染给子组件的比较——子组件应自己 useSnapshot 只取所需。
 - 追问钩子：`subscribe(proxy, cb, notifyInSync?)` 的第三个参数——true 时同步逐次触发回调，默认在微任务里批量异步触发（同 tick 多次变更合并为一次）；回调收到的是 ops 变更操作数组，不是快照 diff。
 
-```javascript
+```jsx
 import { proxy, useSnapshot } from 'valtio'
 
 const state = proxy({ user: { name: 'a', age: 1 }, config: { theme: 'dark' }, items: [1, 2] })

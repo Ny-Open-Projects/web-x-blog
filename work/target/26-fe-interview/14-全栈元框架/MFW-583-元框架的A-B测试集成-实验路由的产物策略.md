@@ -14,7 +14,7 @@ type: 面试题
 - 实验的生命周期：实验结束 → 败者代码清理（RBL-798 清偿清单的元框架版：变体路由/组件删除 + 分流逻辑摘除）。
 - 追问钩子：为什么「middleware + URL 变体」在缓存与 SEO 上最优？——URL 变体 = 变体有独立 URL → CDN 缓存独立键（变体页面可静态缓存）；cookie/组件变体 = 缓存键污染（CDN 缓存按 URL——同 URL 两内容 = 缓存串变体）；SEO：URL 变体的 canonical 指向控制组（避免重复内容）——「实验变体的可寻址性」决定缓存与 SEO 的健康度（RBL-548 locale URL 同理）。
 
-```javascript
+```jsx
 // middleware 分流（URL 变体）
 export function middleware(req) {
   const exp = getExperiment('checkout-v2', req);         // cookie 分桶（稳定）

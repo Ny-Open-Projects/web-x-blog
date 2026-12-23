@@ -9,8 +9,8 @@ type: 笔试题
 ## BLD-317：手写配置校验器
 
 **需求与边界**：
-- 需求：构建配置的 schema 校验（SCN-BLD-248）——① 未知字段检测（拼写建议——编辑距离最近字段）；② 互斥冲突检测（同一模块同时配 loader 与 plugins）；③ 值校验（路径存在/define 字面量——SCN-BLD-229）；④ 输出全部问题（非首个）+ 可行动修复。
-- 边界：① 未知字段警告级（合法扩展不破坏——SCN-BLD-248 甜点）；② 路径校验延迟到运行时（构建时才解析）；③ 建议（did you mean）用编辑距离阈值（<3）。
+- 需求：构建配置的 schema 校验（BLD-248）——① 未知字段检测（拼写建议——编辑距离最近字段）；② 互斥冲突检测（同一模块同时配 loader 与 plugins）；③ 值校验（路径存在/define 字面量——BLD-229）；④ 输出全部问题（非首个）+ 可行动修复。
+- 边界：① 未知字段警告级（合法扩展不破坏——BLD-248 甜点）；② 路径校验延迟到运行时（构建时才解析）；③ 建议（did you mean）用编辑距离阈值（<3）。
 
 **答**：
 ```javascript
@@ -28,7 +28,7 @@ function validateConfig(config, schema) {
       }
       if (known.type === 'literal' && (typeof v !== 'string' && typeof v !== 'boolean' && typeof v !== 'number'))
         issues.push({ path: p, type: 'NOT_LITERAL', level: 'error',
-          note: 'define 值必须字面量（否则 DCE 失效——SCN-BLD-229）' });
+          note: 'define 值必须字面量（否则 DCE 失效——BLD-229）' });
       if (known.pathExists && !fs.existsSync(v))
         issues.push({ path: p, type: 'PATH_MISSING', level: 'error', fix: `检查路径 ${v}` });
       if (typeof v === 'object' && !Array.isArray(v)) walk(v, [...path, k]);
@@ -45,5 +45,5 @@ function validateConfig(config, schema) {
 **评分点**:
 - 四类校验（未知/字面量/路径/互斥）全输出。
 - 拼写建议（编辑距离最近字段——可行动）。
-- define 字面量约束（DCE 协作——SCN-BLD-229）。
-- 未知字段警告级不阻断（扩展性平衡——SCN-BLD-248）。
+- define 字面量约束（DCE 协作——BLD-229）。
+- 未知字段警告级不阻断（扩展性平衡——BLD-248）。

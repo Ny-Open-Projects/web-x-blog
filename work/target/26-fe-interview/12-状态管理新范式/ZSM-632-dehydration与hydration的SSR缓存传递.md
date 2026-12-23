@@ -15,7 +15,7 @@ type: 面试题
 - 版本一致性：HTML 里的缓存和 JS bundle 版本要一致（CDN 缓存错位会让客户端 hydrate 出旧 schema 数据）——dehydrated state 里带 data 结构版本号做防御。
 - 追问钩子：React 19 的 `<QueryClientProvider>` + RSC 环境（Next.js App Router）下，Server Components 直接传 dehydrated state 作为 props 是标准接法，避免 window 全局。
 
-```javascript
+```jsx
 // 服务端（Next.js App Router 示例）
 export default async function Page() {
   const queryClient = new QueryClient()          // ① 每请求新实例

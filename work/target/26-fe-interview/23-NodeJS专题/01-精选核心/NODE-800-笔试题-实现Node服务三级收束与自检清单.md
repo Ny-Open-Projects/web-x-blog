@@ -9,25 +9,25 @@ type: 笔试题
 ## NODE-800：手写服务自检清单
 
 **需求与边界**：
-- 需求：把 NODE-633~700 的方法论变成可执行自检（CI/上线前跑）——① 运行时检查（ELD 采样/heap 基线/GC 频率——SCN-NODE-671/635）；② 可靠性检查（优雅关闭演练/探针语义/池水位——SCN-NODE-738/743/726）；③ 一致性检查（幂等中间件存在/对账任务注册/缓存键维度——SCN-NODE-709/682/718）；④ 输出体检报告（分数 + 短板——SCN-ENG-330 成熟度模型复用）。
-- 边界：① 检查项自动可执行（非人工勾选——每项有脚本断言）；② 检查分级（阻断/建议——SCN-OPS-229 分级）；③ 清单版本化（新方法论加入清单——演进）。
+- 需求：把 NODE-633~700 的方法论变成可执行自检（CI/上线前跑）——① 运行时检查（ELD 采样/heap 基线/GC 频率——NODE-671/NODE-635）；② 可靠性检查（优雅关闭演练/探针语义/池水位——NODE-738/NODE-743/NODE-726）；③ 一致性检查（幂等中间件存在/对账任务注册/缓存键维度——NODE-709/NODE-682/NODE-718）；④ 输出体检报告（分数 + 短板——ENG-330 成熟度模型复用）。
+- 边界：① 检查项自动可执行（非人工勾选——每项有脚本断言）；② 检查分级（阻断/建议——OPS-229 分级）；③ 清单版本化（新方法论加入清单——演进）。
 
 **答**：
 ```javascript
 const CHECKS = {
   runtime: [
-    { name: 'eld-p99', run: () => eldP99() < 100, level: 'warn' },          // SCN-NODE-721
-    { name: 'heap-baseline', run: () => heapAfterGCStable(), level: 'warn' },   // SCN-NODE-672
-    { name: 'graceful-drill', run: () => lastDrill('graceful') < 90, level: 'block' },   // SCN-NODE-722 演练
+    { name: 'eld-p99', run: () => eldP99() < 100, level: 'warn' },          // NODE-721
+    { name: 'heap-baseline', run: () => heapAfterGCStable(), level: 'warn' },   // NODE-672
+    { name: 'graceful-drill', run: () => lastDrill('graceful') < 90, level: 'block' },   // NODE-722 演练
   ],
   reliability: [
-    { name: 'probe-semantics', run: () => livenessNotCheckingDeps(), level: 'block' },   // SCN-NODE-743
-    { name: 'pool-leak', run: () => leakedConns() === 0, level: 'warn' },    // SCN-NODE-726
+    { name: 'probe-semantics', run: () => livenessNotCheckingDeps(), level: 'block' },   // NODE-743
+    { name: 'pool-leak', run: () => leakedConns() === 0, level: 'warn' },    // NODE-726
   ],
   consistency: [
-    { name: 'idempotent-middleware', run: () => hasIdempotent('/pay'), level: 'block' },   // SCN-NODE-735
-    { name: 'recon-task', run: () => hasReconciliation(), level: 'block' },  // SCN-NODE-755
-    { name: 'cache-key-dims', run: () => cacheKeysComplete(), level: 'warn' },   // SCN-NODE-718
+    { name: 'idempotent-middleware', run: () => hasIdempotent('/pay'), level: 'block' },   // NODE-735
+    { name: 'recon-task', run: () => hasReconciliation(), level: 'block' },  // NODE-755
+    { name: 'cache-key-dims', run: () => cacheKeysComplete(), level: 'warn' },   // NODE-718
   ],
 };
 async function selfCheck() {
@@ -39,16 +39,16 @@ async function selfCheck() {
     }
   const blocked = results.filter(r => !r.ok && r.level === 'block');
   return { score: results.filter(r => r.ok).length / results.length,
-    blocked,                                            // 阻断项（SCN-OPS-229）
-    weakest: worstDim(results) };                       // 短板（SCN-ENG-330 木桶）
+    blocked,                                            // 阻断项（OPS-229）
+    weakest: worstDim(results) };                       // 短板（ENG-330 木桶）
 }
 ```
 
 **评分点**:
 - 方法论 → 可执行检查（每项有脚本断言——非人工勾选）。
-- 三维检查（运行时/可靠性/一致性）+ 分级（block/warn——SCN-OPS-229）。
+- 三维检查（运行时/可靠性/一致性）+ 分级（block/warn——OPS-229）。
 - 阻断项语义（不通过不发布）。
-- 短板输出（木桶——SCN-ENG-330）。
+- 短板输出（木桶——ENG-330）。
 
 ## 变体与延伸（补充）
 

@@ -12,7 +12,7 @@ type: 面试题
 - 统一封装图片 URL 生成函数，全站收敛出口，杜绝业务方直拼原图 URL。
 - 建立按域名/路径的流量日报，异常大图与异常路径报警，防止降本成果回潮。
 
-```javascript
+```jsx
 // 图片降本：格式协商 + 宽度裁剪 + 懒加载统一封装
 function cdnImg(url, { width, quality = 75 } = {}) {
   const u = new URL(url, location.origin);

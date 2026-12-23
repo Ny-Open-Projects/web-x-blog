@@ -13,7 +13,7 @@ type: 面试题
 - 硬性条款建议：① 禁止内联 queryFn；② 禁止魔法字符串 key；③ mutation 与其 query 定义放同一文件（失效清单就近维护）；④ queryOptions 工厂复用（094 已考形态，这里考团队规范落地）。
 - 追问钩子：能说出「封装层的边界是资源而非页面」——按页面封装会导致同资源多份定义、失效漏项。
 
-```javascript
+```ts
 // api/goods.ts —— 资源级封装
 import { queryOptions } from '@tanstack/react-query'
 

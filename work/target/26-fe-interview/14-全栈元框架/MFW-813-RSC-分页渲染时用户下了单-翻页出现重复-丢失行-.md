@@ -13,7 +13,7 @@ type: 面试题
 - 落地：首页返回 { items, cursor, snapshotTs }；下一页带 cursor + snapshotTs，查询按 id 游标 + 版本上界（MVCC 快照读）。
 - 追问钩子：快照太老被 GC 怎么办？——回退「当前快照 + 数据已变化」提示，或限制可回溯窗口。
 
-```javascript
+```jsx
 // ❌ offset 分页：并发插入新行 → 下一页重复
 async function pageByOffset(page, size) {
   return db.items.orderBy('createdAt').offset(page*size).limit(size);

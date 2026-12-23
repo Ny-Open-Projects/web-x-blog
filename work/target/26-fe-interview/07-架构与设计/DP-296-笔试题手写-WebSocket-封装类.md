@@ -13,7 +13,7 @@ type: 笔试题
 - 心跳超时判死主动 close（不依赖 close 事件）。
 - 队列 flush 时机正确（open 后按序发送）。
 - destroy 清理定时器/监听/队列。
-```javascript
+```ts
 class WsClient {
   #ws; #queue = []; #subs = new Map(); #attempt = 0; #timers = [];
   constructor(private url, private opts = { maxRetries: 10, heartbeat: 25000 }) {}
@@ -39,7 +39,8 @@ class WsClient {
   }
   send(msg) { this.#ws.readyState === 1 ? this.#ws.send(JSON.stringify(msg)) : this.#queue.push(msg); }  // 3)
   #flush() { this.#queue.splice(0).forEach(m => this.#ws.send(JSON.stringify(m))); }
-  on(type, fn) { this.#subs.get(type) ?? this.#subs.set(type, new Set()).get(type).add(fn);
+  on(type, fn) { const set = this.#subs.get(type) ?? this.#subs.set(type, new Set()).get(type);
+    set.add(fn);                                            // 原写法 ?? 短路：同 type 第二个订阅者永不加入
     return () => this.#subs.get(type)?.delete(fn); }
   destroy() { this.#clearTimers(); this.#ws?.close(); this.#queue = []; this.#subs.clear(); }  // 5)
   #clearTimers() { this.#timers.splice(0).forEach(clearTimeout); }

@@ -15,7 +15,7 @@ type: 面试题
 - `getInitialState` 的另一个用途：重置 store（回到初始快照）不需要手动列字段，`set(getInitialState())` 即可；也可用于服务端把非序列化字段剔除后再注入。
 - 追问钩子：`getServerSnapshot` 若返回新对象引用，React 18 的 useSyncExternalStore 会在注水时直接 throw（服务端快照必须稳定）。
 
-```javascript
+```jsx
 // SSR 每请求 store 模式（Next.js App Router）
 // storeFactory.ts
 import { createStore } from 'zustand'

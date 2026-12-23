@@ -9,26 +9,44 @@ type: 笔试题
 ## NODE-960：手写决策执行
 
 **需求与边界**：
-- 需求：决策自动执行（SCN-OPS-960/242）——① 决策→动作映射（放行/熔断/回滚——SCN-OPS-242）；② 执行的权限（SCN-OPS-253）；③ 执行的验证（SCN-联想-865）；④ 执行的审计（SCN-OPS-273）。
-- 边界：① 自动执行的边界（≤25% 自动——SCN-OPS-242）；② 执行的幂等（SCN-NODE-655）；③ 执行失败的处理（SCN-OPS-227）。
+- 需求：决策自动执行（OPS-242）——① 决策→动作映射（放行/熔断/回滚——OPS-242）；② 执行的权限（OPS-253）；③ 执行的验证（SCN-865）；④ 执行的审计（OPS-273）。
+- 边界：① 自动执行的边界（≤25% 自动——OPS-242）；② 执行的幂等（NODE-655）；③ 执行失败的处理（OPS-227）。
 
 **答**：
 ```javascript
-const ACTIONS = { ramp: setGray, break: circuitBreak, rollback: multidimRollback };
+const AUTO_RAMP_LIMIT = 25;                             // 自动执行的边界（OPS-242）：自动放量不超过 25%，再往上要人来点
+const ACTIONS = {                                      // 决策→动作映射（OPS-242）：按名字延迟取，模块顶层不直接引用处理函数
+  ramp: (ctx) => setGray(ctx), break: (ctx) => circuitBreak(ctx), rollback: (ctx) => multidimRollback(ctx),
+};
 async function executeDecision(decision) {
-  requireRole(decision.by, decision.requires ?? 'release-owner');   // 权限（SCN-OPS-253）
-  const idem = await withIdempotency(`dec:${decision.id}`, async () => {   // 幂等（SCN-NODE-655）
-    const r = await ACTIONS[decision.action](decision.context);
-    const verified = await verify(decision.verify ?? 'metric-stable');   // 验证（SCN-联想-865）
-    return { r, verified };
-  });
-  audit({ decision, result: idem });                   // 审计（SCN-OPS-273）
-  return idem;
+  requireRole(decision.by, decision.requires ?? 'release-owner');   // 权限（OPS-253）
+  if (decision.by === 'auto' && decision.action === 'ramp' && decision.context.to > AUTO_RAMP_LIMIT)
+    throw new Error('AUTO_LIMIT_EXCEEDED');            // 自动决策越界：拒绝执行
+  const action = ACTIONS[decision.action];
+  if (!action) throw new Error(`UNKNOWN_ACTION:${decision.action}`);
+  let outcome;
+  try {
+    outcome = await withIdempotency(`dec:${decision.id}`, async () => {   // 幂等（NODE-655）
+      const r = await action(decision.context);
+      const verified = await verify(decision.verify ?? 'metric-stable');   // 验证（SCN-865）
+      return { r, verified };
+    });
+  } catch (e) {
+    await audit({ decision, ok: false, error: String(e) });   // 执行失败也留审计（OPS-273）
+    throw e;
+  }
+  let compensated = null;
+  if (!outcome.verified) {                              // 执行后指标没稳住：放量动作自动收回（OPS-227 善后）
+    if (decision.action === 'ramp') compensated = await ACTIONS.rollback({ ...decision.context, reason: 'unverified' });
+    await alert({ type: 'DECISION_UNVERIFIED', decision, compensated });
+  }
+  await audit({ decision, ok: true, result: outcome, compensated });   // 审计（OPS-273）
+  return { ...outcome, compensated };
 }
 ```
 
 **评分点**:
-- 决策→动作映射（SCN-OPS-242）。
-- 权限 + 幂等（SCN-OPS-253/655）。
-- 执行验证（SCN-联想-865）。
-- 审计（SCN-OPS-273）。
+- 决策→动作映射（OPS-242）。
+- 权限 + 幂等（OPS-253）。
+- 执行验证（SCN-865）。
+- 审计（OPS-273）。

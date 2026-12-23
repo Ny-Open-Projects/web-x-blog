@@ -9,8 +9,8 @@ type: 笔试题
 ## NODE-877：手写安全基线
 
 **需求与边界**：
-- 需求：安全基线扫描（NODE-719）——① 响应头基线（CSP/XFO/HSTS/Referrer-Policy——helmet 基线，BLD-246）；② CORS 配置审计（origin 白名单——credentials 冲突防御）；③ Cookie 安全（Secure/HttpOnly/SameSite）；④ 基线漂移（配置变更检测——）。
-- 边界：① CORS 的 credentials 与通配符冲突（origin: * + credentials 冲突——浏览器拒绝但配置层就拦）；② Cookie 属性逐项（SameSite=Lax 默认——CSRF 防御）；③ 扫描进 CI（配置漂移——）。
+- 需求：安全基线扫描（NODE-719）——① 响应头基线（CSP/XFO/HSTS/Referrer-Policy——helmet 基线，BLD-246）；② CORS 配置审计（origin 白名单——credentials 冲突防御）；③ Cookie 安全（Secure/HttpOnly/SameSite）；④ 基线漂移（配置变更检测）。
+- 边界：① CORS 的 credentials 与通配符冲突（origin: * + credentials 冲突——浏览器拒绝但配置层就拦）；② Cookie 属性逐项（SameSite=Lax 默认——CSRF 防御）；③ 扫描进 CI（配置漂移）。
 
 **答**：
 ```javascript

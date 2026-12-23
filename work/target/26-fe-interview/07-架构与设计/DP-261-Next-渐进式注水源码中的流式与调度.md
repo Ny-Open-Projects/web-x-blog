@@ -13,7 +13,7 @@ type: 面试题
 - 命令：水合完成边界发送的脚本（$RC(resolve, node)）是"占位替换"命令。
 - 识别要点：能说清"SSR 流式的 TTFB 与 FCP 解耦"——慢模块不再阻塞整个 HTML。
 
-```javascript
+```jsx
 // 补桩：Streaming SSR（修前 renderToPipeableStream 未定义 + 裸 JSX）
 import React, { Suspense } from 'react';
 const renderToPipeableStream = (el, opts) => { opts.onShellReady(); return { pipe: (res) => res }; };

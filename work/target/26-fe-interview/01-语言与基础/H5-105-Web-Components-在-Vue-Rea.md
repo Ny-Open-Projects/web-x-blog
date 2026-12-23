@@ -14,7 +14,7 @@ type: 面试题
 - 高频坑一：复杂数据只能走 **property** 而非 attribute，框架如果默认设 attribute 会导致 `[object Object]`——组件内应同时实现 attribute 反序列化或框架侧强制 property。
 - 高频坑二：shadow 内样式与框架 CSS 隔离，框架的全局 reset 不会进入组件，必要时用 adoptedStyleSheets 注入主题变量。
 
-```javascript
+```jsx
 // ===== React 18：手写 wrapper（React 19 可省略此包装）=====
 import { useEffect, useRef } from 'react';
 

@@ -26,7 +26,7 @@ function remap(minMap, babelMap) {
       const [, bSrcIdx, bLine, bCol] = mid;
       const bSrc = babelMap.sources[bSrcIdx];
       const tIdx = minMap.sources.length;              // TS 源追加
-      return [gCol, tIdx, bLine, bCol];                // 二级跳（SCN-BLD-207 链式）
+      return [gCol, tIdx, bLine, bCol];                // 二级跳（BLD-207 链式）
     }));
   return {
     version: 3,

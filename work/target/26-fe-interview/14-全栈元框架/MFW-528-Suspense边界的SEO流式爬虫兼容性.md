@@ -14,7 +14,7 @@ type: 面试题
 - 检测矩阵：用「首包截断测试」（curl 不等流结束看内容）模拟非渲染爬虫——「哪些内容必须进首包」的验收测试。
 - 追问钩子：为什么「fallback 是空 div」对流式 SEO 特别危险？——非渲染爬虫拿到首包 = shell + fallback：空 fallback = 爬虫看到空页面（内容全在流末尾）；fallback 带语义文本（标题骨架写「加载商品A」不如直接写商品名——能同步就同步）——流式的 SEO 策略本质是「为最弱的读者设计首包」，与渐进增强（RBL-512）的分层读者哲学一致。
 
-```javascript
+```jsx
 // SEO 安全的流式页面
 export async function generateMetadata({ params }) {
   const p = await getProduct(params.id);                 // 并行 fetch（RBL-515）

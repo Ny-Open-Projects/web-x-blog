@@ -14,7 +14,7 @@ type: 面试题
 - 与显式断言的关系：关键行为（金额、状态码、文案）用 toBe/toHaveText 显式断言，快照只做兜底防意外变化。
 - 追问钩子：inline 快照把期望直接嵌进代码，review 时必然被看到，可读性优于外部文件。
 
-```javascript
+```jsx
 // 推荐写法：小粒度快照 + 关键行为显式断言
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';

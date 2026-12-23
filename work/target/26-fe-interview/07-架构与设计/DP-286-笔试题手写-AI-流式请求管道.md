@@ -13,12 +13,12 @@ type: 笔试题
 - [DONE] 终止处理与 reader.cancel。
 - 批量 token 回调（rAF/定时器合并）。
 - AbortController 清理（unmount 取消）。
-```javascript
+```ts
 async function streamChat(prompt, { onToken, onDone, onError, signal }) {
   const ac = signal ?? new AbortController();
   let buffer = ''; let batch = '';
   let flushTimer;
-  const flush = () => { if (batch) { onToken(batch); batch = ''; } };
+  const flush = () => { clearTimeout(flushTimer); flushTimer = null; if (batch) { onToken(batch); batch = ''; } };  // 置空便于下批重排（否则 ??= 永不再武装，首刷后 token 全丢）
   try {
     const res = await fetch('/api/chat', { method: 'POST', body: JSON.stringify({ prompt }), signal: ac.signal });
     const reader = res.body.getReader();

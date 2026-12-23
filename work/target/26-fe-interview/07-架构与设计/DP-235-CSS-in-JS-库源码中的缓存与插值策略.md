@@ -13,7 +13,7 @@ type: 面试题
 - 策略：运行时注入（动态主题便利）vs 构建期提取（零运行时，linaria/panda 风格）是两条策略路线。
 - 识别要点：能说出"className 稳定性"问题——序列化 hash 受 props 影响，不稳定 props（函数/对象字面量）会导致 class 膨胀。
 
-```javascript
+```jsx
 // emotion 序列化缓存（源码级简化）
 const cache = new Map();                     // serialized → className
 function serialize(styles, props) {

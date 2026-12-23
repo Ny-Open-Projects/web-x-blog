@@ -8,7 +8,7 @@ type: 面试题
 
 ## BLD-245：dev 请求优化怎么做？
 **答**：
-- 请求瀑布治理：模块请求瀑布（index → a → b 链式发现）——预构建依赖（SCN-BLD-210）+ import 分析预推（vite 预推 import 链并行请求）。
+- 请求瀑布治理：模块请求瀑布（index → a → b 链式发现）——预构建依赖（BLD-210）+ import 分析预推（vite 预推 import 链并行请求）。
 - 协商缓存：dev 转换结果带 ETag（模块内容 hash），304 免重传——HMR 触发前的常规请求秒回。
 - HTTP/2 的前提：dev server 开 h2（多路复用让 unbundled 的多请求不再致命）。
 - 请求上限场景：巨型依赖树（几千模块）即使 h2 也慢——预打包整个大依赖（optimizeDeps.include 强制）。
@@ -16,8 +16,10 @@ type: 面试题
 
 ```javascript
 // vite dev 请求优化
-optimizeDeps: { include: ['antd/es', 'lodash-es'] },   // 大依赖强制预打包（压平瀑布）
-server: { https: true, hmr: { port: 24678 } },        // h2 多路复用
-// ETag 协商缓存（304）
-transformMiddleware: etagByContentHash
+const viteConfig = {
+  optimizeDeps: { include: ['antd/es', 'lodash-es'] },   // 大依赖强制预打包（压平瀑布）
+  server: { https: true, hmr: { port: 24678 } },        // h2 多路复用
+  // ETag 协商缓存（304）
+  transformMiddleware: etagByContentHash,
+};
 ```

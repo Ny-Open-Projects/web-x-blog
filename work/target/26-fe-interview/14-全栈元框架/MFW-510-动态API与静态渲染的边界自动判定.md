@@ -14,7 +14,7 @@ type: 面试题
 - 边界的隐性陷阱：1) 深层组件隐式读 cookie（不明显的动态化——「为什么我的首页每请求渲染」排查第一站）；2) fetch 传染（一个 no-store fetch 让整路由动态——粒度是路由级不是组件级）；3) generateStaticParams 缺失的动态路由 → 按需 ISR 而非构建期全量。
 - 追问钩子：为什么「动态化粒度是路由级」而不是组件级？——静态化单位 = Full Route Cache 的键（整条路由的 payload）；组件级动态化需要「payload 部分静态部分动态」——这正是 PPR（Partial Prerendering）的解法：静态壳构建期生成 + 动态洞流式填充；路由级粒度是当前实现，PPR 是粒度演进的终点——「缓存键的粒度演进」是元框架的主线矛盾（RBL-596 chunk 粒度同构）。
 
-```javascript
+```jsx
 // 动态化判定的调试（找出谁让路由动态了）
 export const dynamic = 'auto';
 import { cookies } from 'next/headers';

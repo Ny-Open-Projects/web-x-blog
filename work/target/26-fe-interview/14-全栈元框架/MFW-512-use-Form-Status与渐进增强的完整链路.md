@@ -14,7 +14,7 @@ type: 面试题
 - hidden 字段的绑定协议：formData 序列化（action 的参数从 form 字段取）——`bind` 的参数走 hidden input（`$ACTION_ID_xxx` 与 `$ACTION_KEY`）——「action 参数与表单字段的编码」是渐进增强的协议核心。
 - 追问钩子：为什么「无 JS 可用」要作为一等场景而非边缘 case？——1) 首访 JS 未加载（网络慢时用户已可交互——提交不丢）；2) SEO/爬虫；3) 无障碍与脆弱性冗余——渐进增强的价值在「JS 加载失败时网站仍完成核心任务」；RSC 架构把 server 优先做到极致，JS 是增强层——这与 RBL-724 分层产物哲学同源：核心层不依赖增强层。
 
-```javascript
+```tsx
 // 渐进增强表单（无 JS 也能提交）
 import { submitOrder } from './actions';
 export default function OrderForm() {

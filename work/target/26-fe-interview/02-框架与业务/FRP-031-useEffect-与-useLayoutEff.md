@@ -14,7 +14,7 @@ type: 面试题
 - 因此 useLayoutEffect 会阻塞渲染：适合"测量 DOM 后立刻改样式"防闪烁的场景（tooltip 定位）；useEffect 适合订阅、请求等不阻塞首帧的工作。
 - cleanup 同理：上轮 useLayoutEffect 的 destroy 在本轮 layout 阶段同步跑，useEffect 的 destroy 在下轮 passive 阶段跑。
 
-```javascript
+```jsx
 // 一一对应：执行顺序实测
 import { useEffect, useLayoutEffect, useRef } from 'react';
 

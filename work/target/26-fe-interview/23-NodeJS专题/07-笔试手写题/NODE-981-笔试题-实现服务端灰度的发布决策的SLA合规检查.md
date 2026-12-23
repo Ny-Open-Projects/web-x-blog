@@ -9,25 +9,30 @@ type: 笔试题
 ## NODE-981：手写 SLA 合规
 
 **需求与边界**：
-- 需求：决策 SLA 合规（SCN-OPS-970/981）——① 决策时效合规检查（历史决策延迟 vs SLA——SCN-OPS-970）；② 违规报告（SCN-OPS-970）；③ 合规的改进（SCN-OPS-227）；④ 合规的审计（SCN-OPS-273）。
-- 边界：① 合规的分位（P50/P99——SCN-SLA-725）；② 分级（SCN-OPS-210）；③ 报告（SCN-OPS-868）。
+- 需求：决策 SLA 合规——① 决策时效合规检查（历史决策延迟 vs SLA）；② 违规报告；③ 合规的改进（OPS-227）；④ 合规的审计（OPS-273）。
+- 边界：① 合规的分位（P50/P99）；② 分级（OPS-210）；③ 报告。
 
 **答**：
 ```javascript
 async function decisionSlaCompliance(period) {
-  const decisions = decisionChain(period);
+  const decisions = await decisionChain(period);
   const byLevel = groupBy(decisions, d => d.level);
   const compliance = Object.fromEntries(Object.entries(byLevel).map(([lvl, list]) => {
     const delays = list.map(d => d.decidedAt - d.triggeredAt).sort((a, b) => a - b);
-    return [lvl, { p50: quantile(delays, 0.5), p99: quantile(delays, 0.99),   // 分位（SCN-SLA-725）
-      withinSla: delays.every(d => d <= SLA_TIERS[lvl].maxDelay) }];   // SCN-OPS-970
+    const maxDelay = SLA_TIERS[lvl]?.maxDelay ?? Infinity;
+    const p50 = quantile(delays, 0.5), p99 = quantile(delays, 0.99);   // 分位
+    return [lvl, { p50, p99, samples: delays.length, maxDelay,
+      withinSla: p99 <= maxDelay,                     // SLA 按分位判：P99 不超过该级别的时限
+      breaches: delays.filter(d => d > maxDelay).length }];
   }));
-  return { compliance, violations: violationsOf(compliance),
-    actions: violations.map(v => improvementItem(v)) };   // 改进（SCN-OPS-227）
+  const violations = Object.entries(compliance)        // 分级约束（OPS-210）
+    .filter(([, c]) => !c.withinSla).map(([level, c]) => ({ level, ...c }));
+  await audit({ period, compliance, violations });     // 审计（OPS-273）
+  return { compliance, violations, actions: violations.map(v => improvementItem(v)) };   // 改进（OPS-227）
 }
 ```
 
 **评分点**:
-- 分位合规（SCN-SLA-725）。
-- 分级约束（SCN-OPS-210）。
-- 改进项（SCN-OPS-227）。
+- 分位合规。
+- 分级约束（OPS-210）。
+- 改进项（OPS-227）。

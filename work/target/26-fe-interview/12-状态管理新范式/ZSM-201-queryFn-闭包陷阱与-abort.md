@@ -14,7 +14,7 @@ type: 面试题
 - 取消后抛出的是 AbortError，库会吞掉它不计为错误，不要自己 catch 后再 setState
 - ESLint 规则 `@tanstack/query/exhaustive-deps` 能静态检查 queryKey 与 queryFn 依赖一致性，建议 CI 强制开启
 
-```javascript
+```jsx
 import { useQuery } from '@tanstack/react-query'
 
 function Search({ keyword, lang }) {
@@ -24,7 +24,8 @@ function Search({ keyword, lang }) {
     queryFn: async ({ signal, queryKey }) => {
       // 也可以从 queryKey 反取参数，避免闭包漂移
       const [, kw, lg] = queryKey
-      const res = await fetch(`/api/search?q=${kw}&lang=${lg}`, { signal })
+      const qs = new URLSearchParams({ q: kw, lang: lg })   // 编码：kw 里的 & # = 不会把查询串拆坏
+      const res = await fetch(`/api/search?${qs}`, { signal })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       return res.json()
     },

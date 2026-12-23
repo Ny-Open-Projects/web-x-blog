@@ -15,7 +15,7 @@ type: 面试题
 - 缓存注意：派生函数返回布尔是标量，天然稳定引用；返回「可操作列表」时记得 useShallow。路由守卫也是同一派生：`can('view', route)` 不过就重定向 403 页。
 - 追问钩子：权限下发的时机差异——SSR 里在服务端读 session 先算好 permissions 注入初始状态，客户端首帧就有权限结果，不会闪「先显示再隐藏」。
 
-```javascript
+```jsx
 // 权限矩阵：角色 → 操作集
 const ROLE_MATRIX = {
   admin: ['view', 'edit', 'delete', 'invite'],

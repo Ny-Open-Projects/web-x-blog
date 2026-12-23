@@ -15,7 +15,7 @@ type: 面试题
 - 替代方案对比：Valtio 支持 Map/Set、immer 需要 `enableMapSet()`、zustand 里直接用普通对象 + Set 建模（ZSM-526）更简单——Map 状态的选型上「真的需要 Map 语义（O(1) has/delete）」才用 proxy 库，否则对象字典更省心。
 - 追问钩子：Proxy + Map 的兼容问题是「Proxy 库」性能与实现复杂度的缩影——这也是 valtio 源码里 proxyHandler 比想象中长的原因。
 
-```javascript
+```jsx
 import { proxy, useSnapshot } from 'valtio'
 
 const state = proxy({

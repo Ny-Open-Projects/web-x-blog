@@ -14,7 +14,7 @@ type: 面试题
 - 选择器必须配合稳定引用：返回新对象/新数组的 selector 要用 `createSelector` 类记忆化，否则引用每次都变照样重渲。
 - 深层列表场景：selector 直接定位到 `items[i].sub[j]`，上层节点变化不触发订阅该叶子节点的组件。
 
-```javascript
+```jsx
 // 一一对应：细粒度选择器 + 记忆化，只有真正依赖的叶子变化才重渲
 import { createSelector } from 'reselect';
 import { useSyncExternalStore } from 'react';

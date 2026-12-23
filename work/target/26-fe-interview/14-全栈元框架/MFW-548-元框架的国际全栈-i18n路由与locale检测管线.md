@@ -14,7 +14,7 @@ type: 面试题
 - 翻译资源加载：全量 vs 按命名空间（RBL-695 管线——locale chunk 独立缓存）；server 组件的 i18n（next-intl 的 getRequestConfig——ALS 上下文携带 locale RBL-519 多租户模式同构）。
 - 追问钩子：为什么 locale 必须进 URL 而不是只靠 cookie？——URL = 可分享/可缓存/可 SEO（每种 locale 独立 URL 才能被搜索引擎索引——hreflang 对）；cookie-only locale = 缓存键缺失（CDN 缓存会串 locale——不同用户看到不同语言缓存的同一 URL = 灾难）；「状态进 URL」原则（RBL-936 的 state）在 i18n 的必然性：用户可见状态必须可寻址。
 
-```javascript
+```jsx
 // middleware：locale 检测与重定向
 export function middleware(req) {
   const { pathname } = req.nextUrl;

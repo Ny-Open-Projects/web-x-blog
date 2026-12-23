@@ -9,13 +9,16 @@ type: 笔试题
 ## NODE-753：手写配置热更
 
 **需求与边界**：
-- 需求：配置热更管理器（SCN-NODE-663）——① schema 校验（坏配置拒绝——保留旧值）；② 分类目路由（hotReload 回调 / needsRestart 标记）；③ 变更审计（diff 记录——SCN-OPS-219）；④ 灰度生效（按实例百分比——SCN-OPS-228）。
-- 边界：① 回调异常隔离（某组件 reload 失败不影响其他——逐个 try）；② 旧值快照（回滚通道——SCN-OPS-228 快照回滚）；③ 配置拉取失败的兜底（保留旧值 + 告警）。
+- 需求：配置热更管理器（NODE-663）——① schema 校验（坏配置拒绝——保留旧值）；② 分类目路由（hotReload 回调 / needsRestart 标记）；③ 变更审计（diff 记录——OPS-219）；④ 灰度生效（按实例百分比——OPS-228）。
+- 边界：① 回调异常隔离（某组件 reload 失败不影响其他——逐个 try）；② 旧值快照（回滚通道——OPS-228 快照回滚）；③ 配置拉取失败的兜底（保留旧值 + 告警）。
 
 **答**：
 ```javascript
 class HotConfig {
-  constructor(schema, components) { this.schema = schema; this.current = null; }
+  constructor(schema, components) {
+    this.schema = schema; this.components = components; this.current = null;
+    this.snapshots = [];                                // 旧值快照栈（回滚通道）
+  }
   onPush(newRaw) {                                     // 配置中心推送
     const parsed = this.schema.safeParse(newRaw);
     if (!parsed.success) {                             // fail-safe：坏配置保留旧值
@@ -24,7 +27,7 @@ class HotConfig {
     }
     const old = this.current;
     const diff = diffConfig(old, parsed.data);
-    for (const c of this.components.hotReload) {       // 分类目路由（SCN-NODE-663）
+    for (const c of this.components.hotReload) {       // 分类目路由（NODE-663）
       try { c.reload(diff, parsed.data); }             // 逐组件回调
       catch (e) { alert({ type: 'RELOAD_FAIL', comp: c.name, err: e.message }); }   // 隔离
     }
@@ -34,11 +37,22 @@ class HotConfig {
     this.snapshotOld(old);                             // 旧值快照（回滚通道）
     this.current = parsed.data;
   }
+  snapshotOld(old) { if (old) this.snapshots.push(old); }   // 旧值快照（回滚通道——OPS-228）
+  rollback() {                                          // 回到上一版：热更组件按 diff 重载
+    const prev = this.snapshots.pop();
+    if (!prev) return false;
+    const diff = diffConfig(this.current, prev);
+    this.current = prev;
+    for (const c of this.components.hotReload)
+      try { c.reload(diff, prev); } catch (e) { alert({ type: 'RELOAD_FAIL', comp: c.name, err: e.message }); }
+    audit({ diff, rollback: true });
+    return true;
+  }
 }
 ```
 
 **评分点**:
-- fail-safe（坏配置保留旧值——SCN-NODE-663 容错）。
-- 分类目路由（hotReload/needsRestart 诚实分类——SCN-NODE-663 假热更防御）。
+- fail-safe（坏配置保留旧值——NODE-663 容错）。
+- 分类目路由（hotReload/needsRestart 诚实分类——NODE-663 假热更防御）。
 - 回调异常隔离（逐组件 try——单个失败不影响）。
-- 审计 + 旧值快照（SCN-OPS-228 回滚通道）。
+- 审计 + 旧值快照（OPS-228 回滚通道）。

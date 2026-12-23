@@ -13,7 +13,7 @@ type: 面试题
 - 错误也进缓存：失败后 data 仍可能是旧值，error 与 data 同时存在时 UI 要「降级展示旧数据 + 提示刷新」，这是 SWR 典型考点。
 - 全局兜底用 `<SWRConfig value={{ onError: report }}> `统一上报，组件层再按业务决定展示方式。
 
-```javascript
+```jsx
 import useSWR from 'swr'
 
 function Goods({ id }) {

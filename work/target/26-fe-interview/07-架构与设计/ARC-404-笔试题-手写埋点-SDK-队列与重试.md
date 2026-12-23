@@ -13,7 +13,7 @@ type: 笔试题
 - 指数退避正确（1s/2s/4s）且重试期间不阻塞新入队。
 - unload 兜底 sendBeacon（异步不阻断关闭）。
 - 队列上限防内存膨胀（满了丢弃最旧或立即 flush）。
-```javascript
+```ts
 class Tracker {
   #queue = []; #retry = 0; #timer = null;
   constructor(private url: string, private max = 20, private flushMs = 5000) {

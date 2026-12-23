@@ -14,7 +14,7 @@ type: 面试题
 - 分页合并：加载下一页时用 `concat` 追加而不是"用新数组整体替换 state"，替换会让 diff 认为全部节点可能变化；追加时旧节点 key 不变，直接跳过。
 - 在头部插入新数据的场景（信息流"最新"刷新），用倒序 key 设计或保留旧数据区间 key，避免下标漂移。
 
-```javascript
+```jsx
 // 一一对应：key 稳定性 + 分页 concat 合并的 diff 优化
 // 反例：state = setState(newList) 整体替换 + key={index}
 // 正例实现：

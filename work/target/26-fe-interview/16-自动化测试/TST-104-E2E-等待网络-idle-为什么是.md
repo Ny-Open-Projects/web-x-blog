@@ -15,7 +15,7 @@ type: 面试题
 - 反模式清单：`waitForTimeout(3000)`（死等）、`waitForLoadState('networkidle')`、sleep 后立即断言。唯一可接受的死等：无法观测的第三方动画兜底，且必须写注释说明。
 - 追问钩子：流式响应（SSE/打字机）怎么断言？——等最后一条内容出现或 `expect.poll(() => page.getByTestId('stream').textContent())` 收敛。
 
-```javascript
+```ts
 test('网络等待三种正确姿势', async ({ page }) => {
   await page.goto('/orders');
 

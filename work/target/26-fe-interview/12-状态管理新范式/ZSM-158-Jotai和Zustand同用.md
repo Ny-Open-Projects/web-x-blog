@@ -13,7 +13,10 @@ type: 面试题
 - 判断口令：「状态的形状」决定工具——多而小的原子值、复杂派生链用 Jotai；少而大的领域对象、需要组件外读写用 Zustand。
 - 面试风险提示：主动说「理想情况是收敛到一个，混用要有 ADR 说明边界」，否则 onboarding 成本会翻倍——展示治理意识比展示会两个库更值钱。
 
-```javascript
+```jsx
+import { create } from 'zustand'
+import { atom, useAtomValue } from 'jotai'
+
 // Zustand：少而稳的应用级领域状态
 const useSessionStore = create((set) => ({
   user: null, cart: [], setUser: (user) => set({ user }),

@@ -13,7 +13,7 @@ type: 笔试题
 - 语义：**只在挂载时生效一次**，后续父组件重渲染传新值不覆盖（这是与 setState 的关键区别）。
 - 必须在渲染期同步写入（不能 setTimeout），保证 SSR/CSR 首帧一致。
 
-```javascript
+```jsx
 import { useSyncExternalStore, useRef } from 'react'
 
 export function useHydrateAtoms(entries, store = defaultStore) {

@@ -13,7 +13,7 @@ type: 面试题
 - 灰色地带用「URL + store 混合」：URL 存可分享的主条件，store 存临时副条件（如勾选的行），提交时把 store 条件合入 URL。
 - 迁移路径：老项目 store 筛选迁 URL 时，先做双向同步（store 变化写 URL，URL 变化写 store）过渡一版，稳定后删掉 store 侧 owner，避免一次性大改。
 
-```javascript
+```jsx
 // 混合方案：主条件 URL 化，临时勾选留 store
 function GoodsListPage() {
   const [sp, setSp] = useSearchParams()                 // owner：URL

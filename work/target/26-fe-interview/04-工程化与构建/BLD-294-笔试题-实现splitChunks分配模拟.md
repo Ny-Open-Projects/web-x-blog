@@ -9,7 +9,7 @@ type: 笔试题
 ## BLD-294：手写 chunk 分配
 
 **需求与边界**：
-- 需求：入口集 + 模块图 → chunk 分配——① 入口专属模块归入口 chunk；② 被多个入口共享的模块提升公共 chunk（minChunks 阈值，SCN-BLD-233）；③ chunk 图无环（提升后校验）；④ 共享 chunk 大小下限（太小不值得独立 chunk）。
+- 需求：入口集 + 模块图 → chunk 分配——① 入口专属模块归入口 chunk；② 被多个入口共享的模块提升公共 chunk（minChunks 阈值，BLD-233）；③ chunk 图无环（提升后校验）；④ 共享 chunk 大小下限（太小不值得独立 chunk）。
 - 边界：① 阈值参数化（minChunks/minSize）；② 提升后重新校验无环（提升可能制造环——把公共 chunk 提到被依赖方）；③ 输出分配报告（每 chunk 的模块数/体积估算）。
 
 **答**：
@@ -40,7 +40,7 @@ function assignChunks(entries, graph, { minChunks = 3, minSize = 20_000 } = {}) 
 ```
 
 **评分点**:
-- 双重阈值（minChunks + minSize——SCN-BLD-233 平衡点）。
+- 双重阈值（minChunks + minSize——BLD-233 平衡点）。
 - 提升后无环校验（提升可能制造环——回退机制）。
 - 共享计数正确（跨入口模块统计）。
 - 分配报告输出（可度量）。

@@ -13,9 +13,10 @@ type: 面试题
 - **进程模型**：cluster 多进程榨干多核；渲染超时（如 3s）后中断返回壳；监控 `event loop lag`，超阈值告警。
 - 经验值：单核 React SSR 渲染吞吐约几十到几百 RPS，取决于组件树大小——缓存命中率是关键。
 
-```javascript
+```jsx
 const { renderToPipeableStream } = require('react-dom/server');
 const Redis = require('ioredis');
+const { Writable } = require('node:stream');
 const redis = new Redis();
 
 // 1. 整页渲染缓存（匿名用户）
@@ -27,7 +28,7 @@ async function renderPage(url) {
     const stream = renderToPipeableStream(<App url={url} />, {
       onAllReady() {                          // 缓存场景等全部就绪
         let buf = '';
-        stream.pipe(new require('stream').Writable({
+        stream.pipe(new Writable({
           write(c, _e, cb) { buf += c; cb(); },
           final(cb) { resolve(buf); cb(); },
         }));
@@ -51,17 +52,19 @@ function rateLimit(ip, capacity = 20, refillPerSec = 5) {
   return true;
 }
 
-app.get('*', async (req, res) => {
-  if (!rateLimit(req.ip)) {
-    // 过载：降级为 CSR 壳，不让渲染队列堆积
-    return res.status(503).sendFile('shell.html', { root: 'public' });
-  }
-  const isAnonymous = !req.cookies.sid;
-  if (isAnonymous) {
-    const { html } = await renderPage(req.url);  // 命中缓存直接返回
-    return res.type('html').send(html);
-  }
-  // 登录用户：个性化渲染 + 3s 超时中断
-  renderWithTimeout(req, res, 3000);
-});
+function registerSsrRoutes(app) {
+  app.get('*', async (req, res) => {
+    if (!rateLimit(req.ip)) {
+      // 过载：降级为 CSR 壳，不让渲染队列堆积
+      return res.status(503).sendFile('shell.html', { root: 'public' });
+    }
+    const isAnonymous = !req.cookies.sid;
+    if (isAnonymous) {
+      const { html } = await renderPage(req.url);  // 命中缓存直接返回
+      return res.type('html').send(html);
+    }
+    // 登录用户：个性化渲染 + 3s 超时中断
+    renderWithTimeout(req, res, 3000);
+  });
+}
 ```

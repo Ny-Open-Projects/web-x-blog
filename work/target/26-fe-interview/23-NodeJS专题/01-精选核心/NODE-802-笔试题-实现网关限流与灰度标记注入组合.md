@@ -9,15 +9,15 @@ type: 笔试题
 ## NODE-802：手写网关组合
 
 **需求与边界**：
-- 需求：网关横切组合（SCN-NODE-701）——① 顺序语义（trace 注入 → 灰度重写 → 限流 → 转发——每层职责单一）；② trace 先注入（限流日志带 traceId——SCN-NODE-645）；③ 灰度重写在限流前（限流按桶维度——SCN-OPS-216）；④ 网关不做业务（SCN-NODE-701 边界断言——注册表校验无业务字段）。
-- 边界：① 各层失败透传（trace 失败不阻断——非关键层容错）；② 限流的维度从灰度桶取（桶维度限流——SCN-OPS-216 联动）；③ 组合顺序可配置（per 路由覆盖）。
+- 需求：网关横切组合（NODE-701）——① 顺序语义（trace 注入 → 灰度重写 → 限流 → 转发——每层职责单一）；② trace 先注入（限流日志带 traceId——NODE-645）；③ 灰度重写在限流前（限流按桶维度——OPS-216）；④ 网关不做业务（NODE-701 边界断言——注册表校验无业务字段）。
+- 边界：① 各层失败透传（trace 失败不阻断——非关键层容错）；② 限流的维度从灰度桶取（桶维度限流——OPS-216 联动）；③ 组合顺序可配置（per 路由覆盖）。
 
 **答**：
 ```javascript
 const gatewayPipeline = [
   tracing(),                                           // 1. trace 注入（限流日志带 traceId）
-  grayMark(),                                          // 2. 灰度重写（SCN-OPS-216 权威）
-  rateLimit({ dims: ['gray', 'ip'] }),                 // 3. 限流（桶维度——SCN-NODE-731）
+  grayMark(),                                          // 2. 灰度重写（OPS-216 权威）
+  rateLimit({ dims: ['gray', 'ip'] }),                 // 3. 限流（桶维度——NODE-731）
   forward(),
 ];
 app.use(compose(gatewayPipeline));                     // 顺序语义（compose）
@@ -28,7 +28,7 @@ function compose(mws) {
     catch (e) { if (mw.critical) throw e; logger.warn(e); next(); }   // 非关键容错
   }, (req, res) => forward(req, res));
 }
-// 网关边界断言（SCN-NODE-701）
+// 网关边界断言（NODE-701）
 test('网关不含业务逻辑', () => {
   for (const mw of gatewayPipeline)
     assert(!mw.businessFields?.length, '网关不得引用业务字段');
@@ -38,8 +38,8 @@ test('网关不含业务逻辑', () => {
 **评分点**:
 - 顺序语义（trace→灰度→限流——依赖关系明确）。
 - 非关键层容错（trace 失败不阻断——可用性分层）。
-- 网关边界断言（不含业务——SCN-NODE-701 纪律 CI 化）。
-- 限流按灰度桶维度（SCN-OPS-216 联动）。
+- 网关边界断言（不含业务——NODE-701 纪律 CI 化）。
+- 限流按灰度桶维度（OPS-216 联动）。
 
 ## 变体与延伸（补充）
 

@@ -27,7 +27,7 @@ sequenceDiagram
   P->>U: 模糊到清晰平滑过渡 无跳动
 ```
 
-```javascript
+```jsx
 // 一一对应：blurhash 渐进加载图片组件（React 版）
 import { Blurhash } from 'react-blurhash';
 import { useState, useEffect } from 'react';

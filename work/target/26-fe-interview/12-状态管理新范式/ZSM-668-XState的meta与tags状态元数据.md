@@ -15,7 +15,7 @@ type: 面试题
 - 与 context 的分工：meta/tags 是「静态描述」（同一状态永远一样），context 是「运行数据」（每实例不同）——可枚举的伴随信息放 meta，实例数据放 context。
 - 追问钩子：tags 让状态机的「语义面」与「结构面」解耦——产品说「转圈时不能点提交」，实现就是 `hasTag('busy')` 而不是列举所有转圈状态名。
 
-```javascript
+```jsx
 import { setup, createActor } from 'xstate'
 
 const machine = setup({}).createMachine({

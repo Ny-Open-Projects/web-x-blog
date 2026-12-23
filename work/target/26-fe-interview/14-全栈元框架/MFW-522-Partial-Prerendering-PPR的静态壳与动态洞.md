@@ -15,7 +15,7 @@ type: 面试题
 - 工程约束：动态洞内不能触发「整树动态」（洞内 fetch 必须显式缓存策略）；洞的粒度影响流式成本（洞越小 patch 越多——网络开销 vs 个性化粒度）。
 - 追问钩子：为什么 PPR 需要「编译器切分」而不是「开发者手写 Suspense」？——手写 Suspense 的语义是「异步显示占位」（运行时），PPR 需要的是「静态/动态的编译期二分」（切分点决定缓存键）——同一语法两种语义，编译器必须区分「这个 Suspense 是流式占位还是动态洞标记」；experimental_ppr 标志 + 动态 API 检测的自动切分让「意图与机制解耦」——开发者表达意图，编译器决定机制。
 
-```javascript
+```jsx
 // PPR 页面
 export const experimental_ppr = true;
 export default async function Page({ params }) {

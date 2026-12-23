@@ -9,8 +9,8 @@ type: 笔试题
 ## NODE-801：手写协议转换层
 
 **需求与边界**：
-- 需求：REST↔gRPC 双桥（SCN-NODE-702）——① REST 请求转 gRPC 调用（字段映射 schema 化）；② gRPC 响应转 REST（驼峰/嵌套展开）；③ 错误码映射（gRPC status → HTTP——SCN-NODE-676 错误码联动）；④ deadline 传播（SCN-NODE-728 双协议贯穿）。
-- 边界：① 字段映射表驱动（配置化——非硬编码 per 接口）；② streaming gRPC 的 REST 降级（SSE 转换——SCN-NODE-716）；③ 错误映射表完整（16 个 gRPC status 全覆盖）。
+- 需求：REST↔gRPC 双桥（NODE-702）——① REST 请求转 gRPC 调用（字段映射 schema 化）；② gRPC 响应转 REST（驼峰/嵌套展开）；③ 错误码映射（gRPC status → HTTP——NODE-676 错误码联动）；④ deadline 传播（双协议贯穿）。
+- 边界：① 字段映射表驱动（配置化——非硬编码 per 接口）；② streaming gRPC 的 REST 降级（SSE 转换——NODE-716）；③ 错误映射表完整（16 个 gRPC status 全覆盖）。
 
 **答**：
 ```javascript
@@ -30,7 +30,7 @@ const GRPC_TO_HTTP = {
 };
 function restToGrpc(route, req) {
   const msg = mapFields(req.body, route.reqMap);       // schema 映射（配置驱动）
-  const deadline = remaining();                        // SCN-NODE-728
+  const deadline = remaining();                        // 
   return new Promise((resolve, reject) => {
     // 一元调用走回调：client 方法返回的 call 对象不派发 data / error 事件，挂 on('data') 永远等不到
     client[route.method](msg, { deadline: Date.now() + deadline }, (err, res) => {
@@ -49,7 +49,7 @@ function restToGrpc(route, req) {
 ```
 
 **评分点**:
-- 映射表 schema 化驱动（非硬编码——SCN-ENG-247 契约）。
-- 错误码映射表完整 + retryable 语义（SCN-NODE-676）。
-- deadline 双协议贯穿（SCN-NODE-728）。
+- 映射表 schema 化驱动（非硬编码——ENG-247 契约）。
+- 错误码映射表完整 + retryable 语义（NODE-676）。
+- deadline 双协议贯穿。
 - 响应字段反向映射（驼峰/嵌套——客户端友好）。

@@ -9,20 +9,20 @@ type: 笔试题
 ## NODE-1032：手写 SLA 综合控制台（NODE 收束）
 
 **需求与边界**：
-- 需求：整合 NODE-921~1031——① 发布控制台（SCN-NODE-921 全流程）；② SLA 看板（SCN-SLA-999 五区）；③ 多服务协同（SCN-OPS-924/929）；④ 合规审计（SCN-SLA-1014）；⑤ 知识沉淀（SCN-SLA-998）——全链聚合。
-- 边界：① 各环节复用前文实现（编号引用）；② 控制台只编排不决策（SCN-OPS-333）；③ NODE 能力地图收束（633~1031）。
+- 需求：整合 NODE-921~1031——① 发布控制台（NODE-921 全流程）；② SLA 看板（五区）；③ 多服务协同；④ 合规审计；⑤ 知识沉淀——全链聚合。
+- 边界：① 各环节复用前文实现（编号引用）；② 控制台只编排不决策（OPS-333）；③ NODE 能力地图收束（633~1031）。
 
 **答**：
 ```javascript
 function nodeSlaConsole() {
   return {
-    pipeline: grayReleaseConsole(),                    // ① 发布全流程（SCN-NODE-921）
-    sla: slaConsole(),                                 // ② SLA 五区（SCN-SLA-999）
-    multiService: { board: multiServiceBoard, combo: comboRiskAssessment, drill: crossServiceDrill },   // ③ 协同（SCN-OPS-929/935/931）
-    compliance: { audit: slaAuditExtended, chain: complianceChainVerify, drift: configDriftDetect },   // ④ 合规（SCN-SLA-1014/1019/OPS-861）
-    knowledge: { how: feHowRelease, slaHow, deposit: knowledgeLoop },   // ⑤ 沉淀（SCN-NODE-961/1008/950）
+    pipeline: grayReleaseConsole(),                    // ① 发布全流程（NODE-921）
+    sla: slaConsole(),                                 // ② SLA 五区
+    multiService: { board: multiServiceBoard, combo: comboRiskAssessment, drill: crossServiceDrill },   // ③ 协同
+    compliance: { audit: slaAuditExtended, chain: complianceChainVerify, drift: configDriftDetect },   // ④ 合规（OPS-861）
+    knowledge: { how: feHowRelease, slaHow, deposit: knowledgeLoop },   // ⑤ 沉淀（NODE-961/NODE-950）
     map: NODE_FULL_MAP,                                // 能力地图
-    note: '只聚合不决策——SCN-OPS-333',
+    note: '只聚合不决策——OPS-333',
   };
 }
 // NODE 能力地图（633~1031 全链索引）
@@ -38,6 +38,6 @@ const NODE_FULL_MAP = {
 
 **评分点**:
 - 五区聚合（发布/SLA/协同/合规/知识）全链引用编号。
-- 只聚合不决策（SCN-OPS-333）。
+- 只聚合不决策（OPS-333）。
 - NODE 能力地图收束（633~1031 全链索引）。
 - ③08-服务端与全栈收官（NODE-633~1032 = 400 张，笔试约 312 张含评分点）。

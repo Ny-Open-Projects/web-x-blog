@@ -10,7 +10,7 @@ type: 笔试题
 
 **答**：实现 `decomposeTask(task, { maxSteps })`。task: `{ goal: string, hasTests: boolean, files: string[] }`. 规则：1) **步骤生成**：基于 goal 类型生成步骤序列（refactor → read→plan→modify→test→fix；feature → read→design→code→test；bugfix → reproduce→fix→verify）；2) **测试步骤的条件**：hasTests=true → 包含 run-tests 步骤（Agent 的传感器）；hasTests=false → 包含 write-tests-first 步骤（先写测试再写代码 RBL-518）；3) maxSteps 上限（超出 → 需要人类介入——任务过大）；4) 返回 `Array<{ action, tool, description }>`。边界：goal 空；files 空（无法 read——跳过 read 步骤）；maxSteps=0。
 
-```javascript
+```ts
 function decomposeTask(task = { goal: '', hasTests: false, files: [] },
   { maxSteps = 15 } = {}) {
   if (!task.goal) return [];

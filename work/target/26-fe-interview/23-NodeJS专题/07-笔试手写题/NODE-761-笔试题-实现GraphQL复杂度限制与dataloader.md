@@ -9,7 +9,7 @@ type: 笔试题
 ## NODE-761：手写 GraphQL 防护
 
 **需求与边界**：
-- 需求：GraphQL 网关防护（SCN-NODE-662）——① 复杂度计算（depth + 字段成本——恶意深查询防御）；② per-request Dataloader（SCN-NODE-742）；③ 错误脱敏（不泄露堆栈）；④ APQ（持久查询——防任意查询注入）。
+- 需求：GraphQL 网关防护（NODE-662）——① 复杂度计算（depth + 字段成本——恶意深查询防御）；② per-request Dataloader（NODE-742）；③ 错误脱敏（不泄露堆栈）；④ APQ（持久查询——防任意查询注入）。
 - 边界：① 复杂度按字段声明（每字段 cost——列表字段 ×分页大小）；② introspection 生产禁用（schema 泄露防御）；③ 错误统一格式（errors 数组——message 脱敏 + extensions.code）。
 
 **答**：
@@ -26,17 +26,18 @@ function complexityRule({ maxCost = 1000 } = {}) {
     return cost;
   };
 }
-app.use('/graphql', graphqlHTTP({
-  schema,
-  context: () => ({ loaders: { user: new DataLoader(batch) } }),   // per-request（SCN-NODE-662）
-  validationRules: [depthLimit(10)],
-  customValidateFn: (schema, doc) => validate(schema, doc, [complexityRule()]),
-  formatError: (e) => ({ message: mask(e.message), extensions: { code: e.extensions?.code } }),   // 脱敏
-}));
+function mountGraphQL(app) {
+  app.use('/graphql', graphqlHTTP({
+    schema,
+    context: () => ({ loaders: { user: new DataLoader(batch) } }),   // per-request（NODE-662）
+    validationRules: [depthLimit(10), complexityRule()],   // 深度 + 复杂度都作为校验规则（graphql-http 没有 customValidateFn 选项）
+    formatError: (e) => new GraphQLError(mask(e.message), { extensions: { code: e.extensions?.code } }),   // 脱敏
+  }));
+}
 ```
 
 **评分点**:
 - 复杂度按字段 cost + 列表放大（恶意深查询/大分页防御）。
-- per-request Dataloader（SCN-NODE-742 安全红线）。
-- formatError 脱敏（message 掩码 + code——SCN-NODE-676）。
+- per-request Dataloader（NODE-742 安全红线）。
+- formatError 脱敏（message 掩码 + code——NODE-676）。
 - APQ/depthLimit 双防（任意查询注入）。

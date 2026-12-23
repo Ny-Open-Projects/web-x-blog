@@ -13,7 +13,7 @@ type: 面试题
 - 乐观更新标准姿势：用函数式更新拿到旧值 → 立即写本地 → 发请求 → 失败时 `mutate(key, oldData, { revalidate: false })` 回滚。
 - 与 TanStack Query 对比：Query 靠 onMutate 快照 + onError 回滚 + onSettled invalidate 三段式，SWR 更轻但要自己写快照与回滚。
 
-```javascript
+```jsx
 import useSWR, { mutate as globalMutate } from 'swr'
 
 async function likeGoods(id) {

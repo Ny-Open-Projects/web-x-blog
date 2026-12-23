@@ -15,7 +15,7 @@ type: 面试题
 - 与 RSC 的关系：Next.js App Router 服务端 prefetch（`prefetchQuery` 在 server component）→ dehydrate 传给客户端 → useSuspenseQuery 首帧命中缓存不挂起——「服务端拉数据 + 客户端 Suspense 兜底」是标准组合。
 - 追问钩子：useSuspenseQuery 的 keepPreviousData 场景（分页切换）——切换 key 会再次挂起（每个 key 独立挂起），要防闪烁得用 placeholderData 或把分页参数放 select 之外。
 
-```javascript
+```jsx
 import { useSuspenseQuery, useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Suspense } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'

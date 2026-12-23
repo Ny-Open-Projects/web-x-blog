@@ -9,25 +9,30 @@ type: 笔试题
 ## NODE-925：手写数据可复核
 
 **需求与边界**：
-- 需求：灰度数据可复核（SCN-OPS-284）——① 灰度面板的预注册（判定口径锁定——SCN-OPS-284）；② 数据完整性校验（样本占比 100%——SCN-OPS-850）；③ 可复核包（配置快照+数据引用——SCN-OPS-284）；④ 探索性发现标注（SCN-OPS-284）。
-- 边界：① 预注册的时机（灰度开始前——SCN-OPS-284）；② 探索性发现的分级（SCN-OPS-284）；③ 可复核包的消费（第三方重算——SCN-OPS-284）。
+- 需求：灰度数据可复核（OPS-284）——① 灰度面板的预注册（判定口径锁定——OPS-284）；② 数据完整性校验（样本占比 100%）；③ 可复核包（配置快照+数据引用——OPS-284）；④ 探索性发现标注（OPS-284）。
+- 边界：① 预注册的时机（灰度开始前——OPS-284）；② 探索性发现的分级（OPS-284）；③ 可复核包的消费（第三方重算——OPS-284）。
 
 **答**：
 ```javascript
-async function grayPanelIntegrity(release, prereg) {
-  const share = await versionTrafficShare();           // SCN-OPS-850 占比
-  const srm = chiSquareSF(share.counts, prereg.expectedPcts);   // SRM（SCN-OPS-293）
-  const coverage = sampleCoverage(release);            // 采集覆盖（SCN-OPS-850）
+async function grayPanelIntegrity(release, prereg, { analysisVersion } = {}) {
+  const share = await versionTrafficShare();           // 占比
+  const srm = await chiSquareSF(share.counts, prereg.expectedPcts);   // SRM（OPS-293）
+  const coverage = await sampleCoverage(release);      // 采集覆盖
+  // 预注册的时机（OPS-284）：必须在灰度开始之前锁定口径，事后补的预注册不算数
+  const preregOnTime = !release.grayStartAt || !prereg.ts || prereg.ts < release.grayStartAt;
+  const reasons = [
+    !srm.ok && 'SRM', coverage < 0.999 && 'COVERAGE_INCOMPLETE', !preregOnTime && 'PREREG_LATE',
+  ].filter(Boolean);
   return {
-    integrity: srm.ok && coverage === 1,
-    prereg: { metrics: prereg.metrics, hash: prereg.hash },   // 预注册（SCN-OPS-284）
-    replicationPack: { config: prereg.config, dataRef: release.dataRef, code: ANALYSIS_VER },   // 可复核包
-    exploratory: exploratoryFindings(release).map(f => ({ ...f, note: '未预注册，仅假设' })),   // 分级
+    integrity: reasons.length === 0, reasons,          // 数据完整性：带容差比较，不用 === 1
+    prereg: { metrics: prereg.metrics, hash: prereg.hash, onTime: preregOnTime },   // 灰度面板的预注册（OPS-284）
+    replicationPack: { config: prereg.config, dataRef: release.dataRef, code: analysisVersion },   // 可复核包：第三方可重算（OPS-284）
+    exploratory: exploratoryFindings(release).map(f => ({ ...f, note: '未预注册，仅假设' })),   // 探索性发现标注
   };
 }
 ```
 
 **评分点**:
-- 预注册 + 可复核包（SCN-OPS-284）。
-- SRM + 覆盖完整性（SCN-OPS-293/850）。
-- 探索性分级（SCN-OPS-284）。
+- 预注册 + 可复核包（OPS-284）。
+- SRM + 覆盖完整性（OPS-293）。
+- 探索性分级（OPS-284）。

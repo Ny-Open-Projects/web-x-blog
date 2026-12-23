@@ -13,7 +13,7 @@ type: 笔试题
 - TTL 惰性检查与容量淘汰分离清晰。
 - 命中率统计（hits/misses）线程安全无需考虑（JS 单线程）。
 - 过期条目也占容量（put 时跳过过期条目清理）。
-```javascript
+```ts
 class LRUCache {
   #map = new Map();
   constructor(private maxLen = 100, private ttl = 60_000) { this.hits = 0; this.misses = 0;

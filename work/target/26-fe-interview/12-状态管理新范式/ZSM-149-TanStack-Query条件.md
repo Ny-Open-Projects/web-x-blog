@@ -13,7 +13,7 @@ type: 面试题
 - enabled 变 false 时不会取消已发出的请求，需要硬取消配 `queryClient.cancelQueries`；恢复 true 时数据若 stale 会自动重取。
 - 边界：依赖链中下游组件首渲染是 pending 态，UI 要区分「等待上游」与「请求中」（fetchStatus 都会是 idle，用 isPlaceholderData/enabled 判断）。
 
-```javascript
+```jsx
 function OrderFlow({ orderId }) {
   // 第一段：订单
   const order = useQuery({

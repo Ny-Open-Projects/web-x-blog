@@ -14,7 +14,7 @@ type: 面试题
 - React 用 `swr` / `react-query(TanStack Query)`，Vue 用 `vue-query`；关键在 key 设计：key 变化 = 数据变化 = 自动重新请求。
 - 配合 `keepPreviousData` 可实现分页无闪烁翻页。
 
-```javascript
+```jsx
 // 一一对应：swr 库的标准落地（缓存优先 + 后台校验）
 import useSWR from 'swr';
 

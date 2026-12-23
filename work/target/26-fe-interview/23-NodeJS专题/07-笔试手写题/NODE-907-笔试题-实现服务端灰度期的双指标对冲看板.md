@@ -9,25 +9,31 @@ type: 笔试题
 ## NODE-907：手写对冲看板
 
 **需求与边界**：
-- 需求：对冲看板（SCN-OPS-252）——① 主指标与守护指标成对（SCN-OPS-252 映射）；② 合取判定（主达标 AND 守护不劣化——SCN-OPS-252）；③ 成对展示（看板纪律）；④ 判定失败的修复建议（SCN-OPS-252）。
-- 边界：① 映射表配置化（SCN-OPS-252）；② 守护指标基线动态（SCN-OPS-304）；③ 判定的样本量（SCN-OPS-203）。
+- 需求：对冲看板（OPS-252）——① 主指标与守护指标成对（OPS-252 映射）；② 合取判定（主达标 AND 守护不劣化——OPS-252）；③ 成对展示（看板纪律）；④ 判定失败的修复建议（OPS-252）。
+- 边界：① 映射表配置化（OPS-252）；② 守护指标基线动态（OPS-304）；③ 判定的样本量（OPS-203）。
 
 **答**：
 ```javascript
 const HEDGE = { conversion: 'complaint_rate', latencyImprovement: 'cpu', deployFreq: 'changeFailRate' };
+const MIN_SAMPLES = 100;                               // 判定的样本量（OPS-203）：样本不够不下结论
 async function hedgeBoard(gray) {
-  const pairs = Object.entries(HEDGE).map(([main, guard]) => ({
-    main: metricVs(gray, main), guard: metricVs(gray, guard),   // 成对（SCN-OPS-252）
-    pass: mainOk(gray, main) && guardOk(gray, guard),           // 合取（SCN-OPS-252）
+  const pairs = (await Promise.all(Object.entries(HEDGE).map(async ([name, guardName]) => ({
+    name, main: await metricVs(gray, name), guard: await metricVs(gray, guardName),   // 成对（OPS-252）；基线动态取（OPS-304）
+    n: await sampleSize(gray),
+  })))).map(p => ({
+    ...p,
+    pass: p.n < MIN_SAMPLES ? null : mainOk(gray, p.name) && guardOk(gray, HEDGE[p.name]),   // 合取（OPS-252）；样本不足记 null
   }));
-  return { pairs: pairs.map(p => ({ ...p, fix: p.pass ? null : hedgeFix(p) })),
-    allPass: pairs.every(p => p.pass),
-    note: '合取判定——单指标优化不代表净收益（SCN-OPS-252）' };
+  const judged = pairs.filter(p => p.pass !== null);
+  return { pairs: pairs.map(p => ({ ...p, fix: p.pass === false ? hedgeFix(p) : null })),
+    allPass: judged.length === pairs.length && judged.every(p => p.pass),   // 样本不足的不能算通过
+    insufficient: pairs.length - judged.length,
+    note: '合取判定——单指标优化不代表净收益（OPS-252）' };
 }
 ```
 
 **评分点**:
-- 成对展示（SCN-OPS-252 看板纪律）。
-- 合取判定（主 AND 守护——SCN-OPS-252）。
-- 修复建议映射 + 动态基线（SCN-OPS-304）。
-- 样本量约束（SCN-OPS-203）。
+- 成对展示（OPS-252 看板纪律）。
+- 合取判定（主 AND 守护——OPS-252）。
+- 修复建议映射 + 动态基线（OPS-304）。
+- 样本量约束（OPS-203）。

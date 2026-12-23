@@ -15,7 +15,7 @@ type: 面试题
 - stateMatches 模式：`snapshot.matches('loading')` 的渲染分支是状态机的核心消费形态——`if (snapshot.matches({ a: 'b' }))` 支持嵌套/并行匹配。
 - 追问钩子：XState 的 value 比较（matches）与 context 比较（eq）分别用什么——value 是结构匹配，context 要自己写等值函数；把「渲染依赖的 context」选出来用 `useSelector(actor, selector)` 才能控制重渲粒度。
 
-```javascript
+```jsx
 import { useActor, useSelector } from '@xstate/react'
 import { useActorRef } from '@xstate/react'
 

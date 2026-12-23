@@ -12,7 +12,7 @@ type: 面试题
 - 关键选项：`onShellReady`（骨架可发送，开始 pipe）、`onAllReady`（全部完成，适合爬虫/SEO 全量场景）、`onError`（错误记录并可回退客户端渲染）。
 - 自定义服务器的职责：接管路由（app.render / renderToPipeableStream）、注入状态数据、设置缓存头、错误兜底为 CSR（`bootstrapScripts` 让客户端 hydrate）。
 
-```javascript
+```jsx
 const { renderToPipeableStream } = require('react-dom/server');
 const express = require('express');
 const app = express();
@@ -24,7 +24,7 @@ app.get('/', async (req, res) => {
   ]);
 
   const stream = renderToPipeableStream(
-    <App user={user} posts={posts} />,        // React 18 RSC 或 CSR 组件树
+    <App user={user} posts={posts} />,        // React 18 组件树：服务端流式渲染，客户端再 hydrate
     {
       bootstrapScripts: ['/static/main.js'],  // 客户端 hydration 入口
       onShellReady() {                        // 骨架就绪：立即可流式发送

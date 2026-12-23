@@ -13,7 +13,7 @@ type: 面试题
 - 坑一：buster（缓存版本号）必须随数据结构升级递增，否则 hydrate 旧结构直接崩；坑二：序列化体积失控，要配 `dehydrateOptions` 只挑白名单 key；坑三：多标签页同时写互相覆盖，需要节流或 IndexedDB。
 - 追问钩子：与 service worker 缓存的分工——SW 管 HTTP 层、Query persist 管「应用视角的响应缓存」，两层叠加要防语义冲突。
 
-```javascript
+```jsx
 import { persistQueryClient } from '@tanstack/react-query-persist-client'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 

@@ -13,10 +13,11 @@ type: 面试题
 - _flush(cb)：收尾（如压缩尾部块），必须调用 cb，否则流永不结束。
 - objectMode：对象流（JSON 行处理）背压按"对象个数"计——highWaterMark 语义是数量。
 
-```javascript
+```ts
 import { Transform } from 'node:stream';
 class LineCounter extends Transform {
   #buf = '';
+  count = 0;                                         // 计数器要初始化，否则 += 之后是 NaN
   constructor() { super(); }
   _transform(chunk, enc, cb) {
     this.#buf += chunk.toString();

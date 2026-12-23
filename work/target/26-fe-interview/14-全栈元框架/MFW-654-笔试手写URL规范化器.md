@@ -10,7 +10,7 @@ type: 笔试题
 
 **答**：实现 `canonicalize(url, { stripParams, paramOrder })`。规则：1) 路径规范化：尾部斜杠去除、`//` 压缩、`../`/`./` 解析（RBL-898 normalize 扩展）；2) query 参数：stripParams 列表内的参数删除（utm_* 追踪参数——缓存键统一）；paramOrder 白名单排序（白名单内按声明序、白名单外按字典序——规范化顺序）；3) 重复参数保留第一个（cat=a&cat=b → cat=a）；4) 空 query（?）去除；5) 返回规范化 URL。边界：纯 query 无路径（?a=1——错误 URL 原样）；带 hash 的 URL（hash 保留）；相对路径。
 
-```javascript
+```ts
 function canonicalize(url, { stripParams = [], paramOrder = [] } = {}) {
   const [rawPath, rawQuery = '', hash = ''] = url.split(/([?#])/).reduce((acc, part, i) => {
     if (part === '?' || part === '#') acc.push(part);

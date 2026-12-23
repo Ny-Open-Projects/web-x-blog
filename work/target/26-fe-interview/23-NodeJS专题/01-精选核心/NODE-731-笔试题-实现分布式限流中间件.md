@@ -9,8 +9,8 @@ type: 笔试题
 ## NODE-731：手写分布式限流
 
 **需求与边界**：
-- 需求：Redis Lua 令牌桶（SCN-NODE-641）——① 多维度（ip/user/api——键组合）；② 限流头（Remaining/Retry-After——客户端友好）；③ 超限响应 429（可重试语义——Retry-After）；④ 降级（Redis 挂 → 本地限流兜底——fail-open 有界）。
-- 边界：① Lua 原子（读-判-写——SCN-NODE-641）；② key 过期（计数器 TTL——无限增长防御）；③ Redis 故障降级（本地桶——有界的 fail-open，声明降级）。
+- 需求：Redis Lua 令牌桶（NODE-641）——① 多维度（ip/user/api——键组合）；② 限流头（Remaining/Retry-After——客户端友好）；③ 超限响应 429（可重试语义——Retry-After）；④ 降级（Redis 挂 → 本地限流兜底——fail-open 有界）。
+- 边界：① Lua 原子（读-判-写——NODE-641）；② key 过期（计数器 TTL——无限增长防御）；③ Redis 故障降级（本地桶——有界的 fail-open，声明降级）。
 
 **答**：
 ```javascript
@@ -40,9 +40,9 @@ function rateLimit(dims) {
 ```
 
 **评分点**:
-- Lua 令牌桶原子（读-判-写——SCN-NODE-641）。
+- Lua 令牌桶原子（读-判-写——NODE-641）。
 - 多维度键组合 + TTL（计数器过期——无限增长防御）。
-- 限流头三件套（Remaining/Retry-After/429 retryable——SCN-OPS-585 协同）。
+- 限流头三件套（Remaining/Retry-After/429 retryable——协同）。
 - Redis 故障本地兜底（有界 fail-open + 降级声明）。
 
 ## 变体与延伸（补充）

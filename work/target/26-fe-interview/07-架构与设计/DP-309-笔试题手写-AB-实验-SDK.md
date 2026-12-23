@@ -13,7 +13,8 @@ type: 笔试题
 - 曝光事件直发不进批量队列（ARC-283）。
 - 会话锁定读写正确（切换实验 key 粒度）。
 - 埋点快照是当前全量分组 map。
-```javascript
+```ts
+function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }  // #assign 分桶依赖（原文缺失）
 class Experiments {
   #ctx = {};
   constructor(private config, private track) {}

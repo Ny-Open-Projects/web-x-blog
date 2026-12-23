@@ -15,7 +15,7 @@ type: 面试题
 - 判别技巧：探针里打 `console.count` 看倍数——2 倍 = StrictMode（dev only），不稳定倍数 = 并发渲染中断重放，要按 seq 去重。
 - 追问钩子：StrictMode 下的「双跑」不是 bug，是工具——写状态层时应该先在 StrictMode 下跑通，否则并发特性开启后（transition/offscreen）问题会以更隐蔽的方式出现。
 
-```javascript
+```jsx
 // 探针去重：内容指纹合并
 function dedupeProbe(onEvent) {
   let last = null

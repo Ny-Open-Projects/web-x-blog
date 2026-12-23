@@ -13,21 +13,22 @@ type: 面试题
 - URL 层反馈：路由切换的 Suspense/transition，Next 的 loading.js 约定文件，页面级 loading 归它。
 - 统一原则：错误三问——能重试吗（给重试按钮）、有旧数据吗（降级）、是权限问题吗（引导登录/申请权限）；约定写成组件库级别的 `<AsyncBoundary>`，业务不重复造。
 
-```javascript
+```jsx
 // 统一异步边界组件：业务组件只关心成功态渲染
-function AsyncBoundary({ queryKey, children, skeleton }) {
-  const { data, error, isLoading, refetch } = useQuery({ queryKey, enabled: false })
-  const loading = isLoading
-  if (loading) return skeleton ?? <Skeleton/>
-  if (error) {
+function AsyncBoundary({ queryKey, queryFn, options, children, skeleton }) {
+  const { data, error, isLoading, isFetching, refetch } = useQuery({ queryKey, queryFn, ...options })
+  if (isLoading || (data === undefined && !error)) return skeleton ?? <Skeleton/>   // 首取：骨架屏
+  if (error && data === undefined) {                  // 错误三问：是权限问题吗 → 引导；能重试吗 → 给重试按钮
     if (error.status === 401) return <LoginPrompt/>
-    return <ErrorView onRetry={refetch}/>
+    return <ErrorView error={error} onRetry={refetch}/>
   }
-  return typeof children === 'function' ? children(data) : children
+  return typeof children === 'function' ? children(data, { error, isFetching }) : children   // 有旧数据吗 → 有就降级展示，重取失败不砸掉已有内容
 }
 
 // 业务侧一行接入
-<AsyncBoundary queryKey={['goods', id]} skeleton={<DetailSkeleton/>}>
-  {(goods) => <GoodsDetail goods={goods}/>}
-</AsyncBoundary>
+function GoodsPage({ id }) {
+  return <AsyncBoundary queryKey={['goods', id]} queryFn={() => api.goods(id)} skeleton={<DetailSkeleton/>}>
+    {(goods, { isFetching }) => <GoodsDetail goods={goods} refreshing={isFetching}/>}
+  </AsyncBoundary>
+}
 ```

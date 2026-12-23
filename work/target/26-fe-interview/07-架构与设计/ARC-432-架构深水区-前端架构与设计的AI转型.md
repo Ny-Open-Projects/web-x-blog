@@ -13,7 +13,7 @@ type: 面试题
 - 架构应对：把"AI 可执行的规范"结构化（lint 规则/类型/ADR 即 prompt 上下文，ARC-147）；组件协议化（schema 描述能力，供 AI 编排）；验收自动化（测试即规格）。
 - 生成式 UI 架构：意图 → 组件编排引擎（受控物料集合 + 权限与安全边界内渲染），AI 输出受限 DSL 而非自由 HTML——可控性优先于表达力。
 - 团队转型：工程师从实现者转向"规格定义者 + AI 产出验收者"；架构师负责设计 AI 友好的工程环境（强类型/自动测试/清晰边界）。
-```javascript
+```jsx
 // 生成式 UI 的受控渲染
 const allowedMaterials = { card: GoodsCard, table: DataTable, form: SchemaForm }; // 白名单物料
 function renderAIUI(dsl) {

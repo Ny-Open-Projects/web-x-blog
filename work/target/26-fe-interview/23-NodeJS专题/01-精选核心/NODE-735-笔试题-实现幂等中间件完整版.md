@@ -9,7 +9,7 @@ type: 笔试题
 ## NODE-735：手写幂等中间件
 
 **需求与边界**：
-- 需求：框架级幂等（SCN-NODE-709）——① DB 唯一约束兜底（并发原子——SCN-NODE-655）；② 三态（RUNNING/DONE/FAILED——失败不缓存可重试，SCN-NODE-709）；③ 并发同 key 等待首请求结果（SCN-NODE-697）；④ 结果快照重放（状态码+体）。
+- 需求：框架级幂等（NODE-709）——① DB 唯一约束兜底（并发原子——NODE-655）；② 三态（RUNNING/DONE/FAILED——失败不缓存可重试，NODE-709）；③ 并发同 key 等待首请求结果（NODE-697）；④ 结果快照重放（状态码+体）。
 
 **答**：
 ```javascript
@@ -22,7 +22,7 @@ function idempotent({ ttl = 86_400_000 } = {}) {
       try {
         await db.query('INSERT INTO idem (key, status) VALUES ($1, $2)', [key, 'RUNNING']);   // 唯一约束兜底
       } catch (e) {
-        if (e.code === '23505') {                      // 并发：等首请求结果（SCN-NODE-697）
+        if (e.code === '23505') {                      // 并发：等首请求结果（NODE-697）
           for (let i = 0; i < 100; i++) {
             const row = await db.query('SELECT status, body, code FROM idem WHERE key=$1', [key]);
             if (row?.status === 'DONE') return res.status(row.code).json(row.body);
@@ -33,7 +33,7 @@ function idempotent({ ttl = 86_400_000 } = {}) {
         }
         throw e;
       }
-      capture(res, async (code, body) => {             // 结果捕获（成功才缓存——SCN-NODE-709）
+      capture(res, async (code, body) => {             // 结果捕获（成功才缓存——NODE-709）
         await db.query(`UPDATE idem SET status='DONE', code=$2, body=$3, expire_at=now()+$4 WHERE key=$1`,
           [key, code, JSON.stringify(body), ttl]);
       });
@@ -48,8 +48,8 @@ function idempotent({ ttl = 86_400_000 } = {}) {
 ```
 
 **评分点**:
-- DB 唯一约束兜底并发（竞态原子——SCN-NODE-655）。
-- 三态语义（DONE 重放/RUNNING 等待/FAILED 可重试——SCN-NODE-709）。
+- DB 唯一约束兜底并发（竞态原子——NODE-655）。
+- 三态语义（DONE 重放/RUNNING 等待/FAILED 可重试——NODE-709）。
 - 并发等待首请求结果（轮询——不重复执行）。
 - 失败不缓存（5xx 标记 FAILED——错误固化防御）。
 

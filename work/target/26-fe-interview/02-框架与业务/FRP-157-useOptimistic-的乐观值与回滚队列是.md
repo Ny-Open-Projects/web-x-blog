@@ -14,7 +14,7 @@ type: 面试题
 - 失败回滚：action 抛错或返回与乐观假设不符的真值时，未决队列清空，显示回落到真实 state——乐观值"自动消失"。
 - 关键细节：action 执行期间 `useOptimistic` 的 dispatch 持续生效（第二次提交叠加在第一次的乐观结果上），保证连续操作时 UI 累积乐观。
 
-```javascript
+```jsx
 // 简化实现，帮助理解 useOptimistic
 function useOptimistic(passthrough, reducer) {
   const [optimisticState, setOptimisticState] = useState(null); // 未决队列的叠加结果

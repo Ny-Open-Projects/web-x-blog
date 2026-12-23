@@ -14,7 +14,7 @@ type: 面试题
 - size-adjust 的原理：fallback 字体的 metrics 调整（ascent/descent 缩放对齐主字体——字宽一致 → 换字体时布局不跳）。
 - 追问钩子：为什么「字体自托管 + metrics 对齐」能同时解决隐私与 CLS？——自托管消第三方请求（GDPR 合规 + 中国网络可用性——Google Fonts 在国内不稳定）；metrics override 让 fallback 与 webfont 宽度一致（swap 期间布局不跳——FOUT 的 CLS 归零）；两个问题的解法交汇在「构建期处理字体」：构建期拿到字体才能计算 metrics 对齐——构建期处理的价值 = 跨关切（合规/性能/体验）的统一解。
 
-```javascript
+```jsx
 // next/font 构建期管线
 import { Inter } from 'next/font/google';
 const inter = Inter({ subsets: ['latin'], display: 'swap' });

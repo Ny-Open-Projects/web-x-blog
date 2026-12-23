@@ -9,23 +9,23 @@ type: 笔试题
 ## NODE-803：手写 SSR 失效
 
 **需求与边界**：
-- 需求：SSR 页面缓存失效（SCN-NODE-756/688）——① 数据版本键（页面数据版本 hash——SCN-NODE-718 全维度）；② 数据更新触发失效（写路径失效页面缓存——SCN-FIN-688 删缓存）；③ 跨实例失效（pub/sub 广播——SCN-NODE-727）；④ 降级兜底（失效消息丢失——短 TTL 兜底）。
-- 边界：① 失效粒度（页面级 vs 组件级——SCN-NODE-718 三级）；② 失效风暴（批量更新时合并失效——SCN-OPS-320 降噪）；③ 版本键的传递（数据版本从 BFF 到渲染层——SCN-NODE-718）。
+- 需求：SSR 页面缓存失效（NODE-756/NODE-688）——① 数据版本键（页面数据版本 hash——NODE-718 全维度）；② 数据更新触发失效（写路径失效页面缓存——删缓存）；③ 跨实例失效（pub/sub 广播——NODE-727）；④ 降级兜底（失效消息丢失——短 TTL 兜底）。
+- 边界：① 失效粒度（页面级 vs 组件级——NODE-718 三级）；② 失效风暴（批量更新时合并失效——OPS-320 降噪）；③ 版本键的传递（数据版本从 BFF 到渲染层——NODE-718）。
 
 **答**：
 ```javascript
-// 数据版本键（SCN-NODE-718）
+// 数据版本键（NODE-718）
 async function renderPage(req) {
   const dataVer = await dataVersion(req.url);          // 数据版本 hash（BFF 下发）
   const key = hash([req.url, dataVer, req.grayBucket, req.profile]);
   return cache.get(key) ?? renderAndCache(key, req);   // 版本变 → 自然失效
 }
-// 写路径触发失效（SCN-FIN-688 删缓存——版本推进）
+// 写路径触发失效（删缓存——版本推进）
 async function afterDataUpdate(url) {
   await bumpDataVersion(url);                          // 版本号推进（原子）
-  pub.publish('ssr:invalidate', url);                  // 跨实例广播（SCN-NODE-727）
+  pub.publish('ssr:invalidate', url);                  // 跨实例广播（NODE-727）
 }
-// 合并失效（批量更新——SCN-OPS-320）
+// 合并失效（批量更新——OPS-320）
 const pending = new Set(); let timer;
 function invalidateMany(urls) {
   urls.forEach(u => pending.add(u));
@@ -37,9 +37,9 @@ function invalidateMany(urls) {
 
 **评分点**:
 - 数据版本键驱动失效（版本变 → 自然 miss——比删缓存更稳）。
-- 跨实例广播 + 短 TTL 兜底（SCN-NODE-727/640 双保险）。
-- 批量失效合并（失效风暴防御——SCN-OPS-320）。
-- 版本键全维度（SCN-NODE-718）。
+- 跨实例广播 + 短 TTL 兜底（NODE-727/NODE-640 双保险）。
+- 批量失效合并（失效风暴防御——OPS-320）。
+- 版本键全维度（NODE-718）。
 
 ## 变体与延伸（补充）
 

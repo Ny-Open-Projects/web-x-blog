@@ -15,7 +15,7 @@ type: 面试题
 - 竞态：连续两次提交的乐观值覆盖（第二次的乐观基线含第一次的乐观值——顺序敏感）；框架按提交序处理，UI 侧要防重复提交（disable/pending）。
 - 追问钩子：为什么预期错误用「返回值」而不是「throw」？——throw 会落到 error boundary（整页/整段错误 UI——过度反应：表单校验失败只需行内提示）；返回值让错误成为「数据」（useActionState 精确渲染）——「错误分级」决定传播通道：业务错误是数据、系统错误是异常（与 RBL-568 诊断分级同构）。
 
-```javascript
+```jsx
 // 分层错误处理 + 乐观回滚
 'use server';
 export async function addToCart(formData) {

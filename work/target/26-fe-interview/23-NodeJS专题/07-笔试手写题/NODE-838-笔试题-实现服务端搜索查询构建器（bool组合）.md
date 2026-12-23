@@ -9,30 +9,34 @@ type: 笔试题
 ## NODE-838：手写查询构建器
 
 **需求与边界**：
-- 需求：ES 查询构建器（SCN-NODE-658）——① 多条件 bool 组合（must/should/filter——SCN-联想-803 词源）；② 字段权重（multi_match boost——相关性）；③ 过滤器分离（filter 不算分——性能）；④ 分页与深度限制（SCN-NODE-696 游标 search_after）。
-- 边界：① 用户输入的安全构建（注入防御——ES 查询注入参数化）；② 深分页限制（search_after 替代 from+size——ES 深分页限制）；③ 高亮与裁剪（SCN-联想-658 结果加工）。
+- 需求：ES 查询构建器（NODE-658）——① 多条件 bool 组合（must/should/filter——SCN-803 词源）；② 字段权重（multi_match boost——相关性）；③ 过滤器分离（filter 不算分——性能）；④ 分页与深度限制（NODE-696 游标 search_after）。
+- 边界：① 用户输入的安全构建（注入防御——ES 查询注入参数化）；② 深分页限制（search_after 替代 from+size——ES 深分页限制）；③ 高亮与裁剪（SCN-658 结果加工）。
 
 **答**：
 ```javascript
-function buildQuery({ q, filters, sort, after }) {
+const FILTERABLE = new Set(['status', 'categoryId', 'tenantId', 'price']);   // 可过滤字段白名单
+const SORTABLE = ['ts', 'price', '_score'];          // 可排序字段白名单
+function buildQuery({ q, filters, sort, after } = {}) {
+  const safeSort = Array.isArray(sort) && sort.length > 0 && sort.every(s => Object.keys(s).every(k => SORTABLE.includes(k)));
   const bool = {
-    must: { multi_match: { query: q, fields: ['title^3', 'desc'],     // 字段权重（SCN-NODE-658）
-      fuzziness: 'AUTO' } },
-    filter: Object.entries(filters ?? {}).map(([f, v]) =>   // filter 不算分（性能）
-      ({ term: { [f]: v } })),
+    must: q ? { multi_match: { query: q, fields: ['title^3', 'desc'],     // 字段权重（NODE-658）
+      fuzziness: 'AUTO' } } : { match_all: {} },      // 只有过滤条件、没有关键词
+    filter: Object.entries(filters ?? {})
+      .filter(([f]) => FILTERABLE.has(f))             // 注入防御：字段名走白名单，值只进参数位——不拼接 DSL
+      .map(([f, v]) => ({ [Array.isArray(v) ? 'terms' : 'term']: { [f]: v } })),   // filter 不算分（性能）
   };
-  return {
+  const body = {
     query: { bool },
-    sort: sort ?? [{ _score: 'desc' }, { ts: 'desc' }],
-    search_after: after,                               // 深分页（SCN-NODE-696 游标）
-    size: 20, highlight: { fields: { title: {}, desc: {} } },   // 高亮（SCN-联想-658）
+    sort: safeSort ? sort : [{ _score: 'desc' }, { ts: 'desc' }],   // 排序字段同样白名单
+    size: 20, highlight: { fields: { title: {}, desc: {} } },   // 高亮（SCN-658）
   };
+  if (Array.isArray(after)) body.search_after = after;   // 深分页游标（NODE-696）：与 sort 一一对应
+  return body;
 }
-// 注入防御：用户输入只进参数位（term/multi_match query）——不拼接 DSL
 ```
 
 **评分点**:
-- bool 组合 + 字段权重（SCN-NODE-658 相关性）。
+- bool 组合 + 字段权重（NODE-658 相关性）。
 - filter 分离（不算分——ES 性能）。
-- search_after 深分页（SCN-NODE-696 游标语义）。
+- search_after 深分页（NODE-696 游标语义）。
 - 注入防御（用户输入参数化——不拼 DSL）。

@@ -13,20 +13,26 @@ type: 面试题
 - 注意点：对象流不做字节拷贝，性能好但对象引用共享要小心（下游修改影响上游数据）；序列化成本在边界处理。
 - 典型链：fs 行读（文本流）→ CSV parse（对象流）→ 聚合（对象流）→ JSON.stringify（文本流出）。
 
-```javascript
+```ts
 import { Transform } from 'node:stream';
+import { StringDecoder } from 'node:string_decoder';
 // Buffer 进 → 对象出（只 readableObjectMode）
 class CsvParse extends Transform {
   #buf = '';
+  #decoder = new StringDecoder('utf8');           // 多字节字符跨 chunk 边界时不出乱码
   constructor() { super({ readableObjectMode: true }); }
   _transform(chunk, enc, cb) {
-    this.#buf += chunk;
+    this.#buf += this.#decoder.write(chunk);
     const lines = this.#buf.split('\n');
     this.#buf = lines.pop()!;
     lines.forEach(l => this.push(parseCsv(l)));          // 对象逐行 push
     cb();
   }
-  _flush(cb) { if (this.#buf) this.push(parseCsv(this.#buf)); cb(); }
+  _flush(cb) {
+    this.#buf += this.#decoder.end();
+    if (this.#buf) this.push(parseCsv(this.#buf));
+    cb();
+  }
 }
 // 对象进 → Buffer 出
 class ToJson extends Transform {

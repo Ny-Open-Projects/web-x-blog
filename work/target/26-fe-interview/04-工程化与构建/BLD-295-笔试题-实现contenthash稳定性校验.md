@@ -9,7 +9,7 @@ type: 笔试题
 ## BLD-295：手写 hash 稳定性校验
 
 **需求与边界**：
-- 需求：验证「无关变更不传染」——变更模块 A 后，只有包含 A（或受 A 影响）的 chunk hash 变化，其余 chunk hash 不变（SCN-BLD-219 长缓存核心）。
+- 需求：验证「无关变更不传染」——变更模块 A 后，只有包含 A（或受 A 影响）的 chunk hash 变化，其余 chunk hash 不变（BLD-219 长缓存核心）。
 - 边界：① module ID 稳定性检测（自增 ID 平移会让全部 chunk 变——检测方式：插入新模块后对比其他模块的 ID）；② 跨 chunk 引用传染（shared chunk 变化传染所有引用者——预期行为，报告区分）；③ 输出传染报告（哪些 chunk 变了/为什么）。
 
 **答**：
@@ -29,7 +29,7 @@ async function hashStabilityCheck(bundler, project) {
     contagion: { changed: changed.map(c => c.name), expected: expected.map(c => c.name),
                  unexpected },                        // 传染报告
     verdict: !idShift && unexpected.length === 0 ? 'STABLE' : 'UNSTABLE',
-    fix: idShift ? '启用 deterministic moduleIds（SCN-BLD-219）' : null,
+    fix: idShift ? '启用 deterministic moduleIds（BLD-219）' : null,
   };
 }
 ```

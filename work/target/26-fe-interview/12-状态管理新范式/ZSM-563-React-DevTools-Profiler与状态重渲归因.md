@@ -15,7 +15,7 @@ type: 面试题
 - 局限：Profiler 本身有开销（录制模式慢 2~5 倍），数据只能做相对比较不能当绝对性能；生产环境要换 RUM（INP/长任务）验证。
 - 追问钩子：Why did this render 不会告诉你「谁改了 store」——那是状态溯源层的事，两层工具要连起来看。
 
-```javascript
+```jsx
 // CI 重渲门禁示例：Profiler API + 断言
 import { Profiler } from 'react'
 

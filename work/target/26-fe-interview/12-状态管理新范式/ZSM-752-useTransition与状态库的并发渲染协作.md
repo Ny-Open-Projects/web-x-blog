@@ -15,7 +15,7 @@ type: 面试题
 - 效果度量：优化前后跑「输入响应延迟」——transition 后输入 keydown 到输入框回显 <16ms（不被列表渲染阻塞），列表切换耗时不变但可打断。这就是 INP 优化的典型手段。
 - 追问钩子：transition 里的错误边界——低优先级渲染抛错会重试到高优先级，配合 Suspense 需要注意「过渡中 Suspense 挂起会回退到旧内容」（React 18 行为）而非显示 fallback。
 
-```javascript
+```jsx
 import { useTransition, useDeferredValue } from 'react'
 
 function FilterableList() {

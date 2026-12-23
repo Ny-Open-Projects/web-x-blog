@@ -9,7 +9,7 @@ type: 笔试题
 ## NODE-969：手写沟通成本
 
 **需求与边界**：
-- 需求：沟通成本（/267）——① 沟通成本构成（通知次数/人工确认耗时——OPS-267 人力）；② 沟通的 ROI（通知带来的避免损失——）；③ 成本与收益的平衡（降噪优化——OPS-320）；④ 度量的消费（通知策略优化——）。
+- 需求：沟通成本——① 沟通成本构成（通知次数/人工确认耗时——OPS-267 人力）；② 沟通的 ROI（通知带来的避免损失）；③ 成本与收益的平衡（降噪优化——OPS-320）；④ 度量的消费（通知策略优化）。
 - 边界：① 成本的人力折算（OPS-267）；② ROI 的假设声明；③ 度量的反博弈（OPS-284）。
 
 **答**：
@@ -19,7 +19,7 @@ function commCostAnalysis(notifications) {
     human: sum(notifications.map(n => n.ackTime ?? 0)) / 3600 * HOURLY_RATE,   // 人力（OPS-267）
     count: notifications.length,
   };
-  const avoided = estimateAvoidedIncidents(notifications);   // 避免损失（假设声明——）
+  const avoided = estimateAvoidedIncidents(notifications);   // 避免损失（假设声明）
   return { cost, avoided, roi: avoided / cost,
     optimize: cost.count > 100 && roi < 1 ? '增加降噪/合并' : null };   // 优化建议（OPS-320）
 }
