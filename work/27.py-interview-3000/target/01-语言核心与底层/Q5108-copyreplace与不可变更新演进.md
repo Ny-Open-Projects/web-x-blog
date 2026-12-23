@@ -12,7 +12,7 @@ type: 面试题
 
 **问**：3.13 新增的 `copy.replace()` 解决了什么问题？和 dataclass `replace`、frozen 更新各是什么关系？
 
-**答**：结论：不可变对象「改一个字段」过去没有统一协议，dataclass 有 `dataclasses.replace`，namedtuple 有 `_replace`，datetime 有 `datetime.replace`，各自命名、泛型代码没法通用。PEP 734 相关演进里，3.13 在 `copy` 模块新增 `copy.replace(obj, **changes)`，把「带参不可变克隆」上升为通用协议：对象实现 `__replace__` 即可被替换。取舍：dataclass 自动获得该协议（3.13 起）；namedtuple/datetime 3.13 内置支持；自研 frozen 类要自己实现 `__replace__` 才能接入。工程收益：仓储/领域模型的「纯函数式更新」从此可以写成与类型无关的通用代码。基线：仅 3.13+，降级方案是按类型分支调 `dataclasses.replace` 或 `_replace`。
+**答**：结论：不可变对象「改一个字段」过去没有统一协议，dataclass 有 `dataclasses.replace`，namedtuple 有 `_replace`，datetime 有 `datetime.replace`，各自命名、泛型代码没法通用。3.13 在 `copy` 模块新增 `copy.replace(obj, **changes)`，把「带参不可变克隆」上升为通用协议：对象实现 `__replace__` 即可被替换。取舍：dataclass 自动获得该协议（3.13 起）；namedtuple/datetime 3.13 内置支持；自研 frozen 类要自己实现 `__replace__` 才能接入。工程收益：仓储/领域模型的「纯函数式更新」从此可以写成与类型无关的通用代码。基线：仅 3.13+，降级方案是按类型分支调 `dataclasses.replace` 或 `_replace`。
 
 ```python
 import sys, copy

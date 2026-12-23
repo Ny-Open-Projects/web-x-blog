@@ -10,10 +10,10 @@ type: 面试题
 
 > 难度：★★★☆☆ | 标签：asyncio / 版本演进 / asyncio.Runner / 生命周期
 
-**问**：`asyncio.run()` 3.10 才转正，`get_event_loop` 3.12 开始弃用，3.11 又冒出 `asyncio.Runner`。事件循环的生命周期 API 这几年到底怎么变的？一个库要同时兼容三种环境怎么写？
+**问**：`asyncio.run()` 3.7 就有、3.10 后成为主流入口，`get_event_loop` 3.12 开始弃用，3.11 又冒出 `asyncio.Runner`。事件循环的生命周期 API 这几年到底怎么变的？一个库要同时兼容三种环境怎么写？
 
 **答**：
-- **结论**：演进主线是「**从隐式全局 loop 走向显式实例**」：3.8 前 `get_event_loop()` 在主线程隐式创建全局 loop(副作用魔法)；3.10 `asyncio.run()` 成为官方入口（临时 loop + 优雅关闭 + 取消残留任务）；3.10 起 `get_event_loop` 在无运行 loop 时发 DeprecationWarning，3.12 起更严（无运行 loop 直接报错的方向）；3.11 引入 **`asyncio.Runner`**：把 run 的能力做成可复用对象，支持在同一个 loop 上**顺序执行多个顶层协程**（共享 loop 状态，不必反复建拆），contextvars 传播更可控。库侧的兼容规则始终一条：**协程代码只依赖「运行中的 loop」（`asyncio.get_running_loop()`），绝不触碰事件循环的创建**。
+- **结论**：演进主线是「**从隐式全局 loop 走向显式实例**」：3.8 前 `get_event_loop()` 在主线程隐式创建全局 loop(副作用魔法)；3.7 起 `asyncio.run()` 提供（3.10 后被广泛当作官方入口；临时 loop + 优雅关闭 + 取消残留任务）；3.10 起 `get_event_loop` 在无运行 loop 时发 DeprecationWarning，3.12 起更严（无运行 loop 直接报错的方向）；3.11 引入 **`asyncio.Runner`**：把 run 的能力做成可复用对象，支持在同一个 loop 上**顺序执行多个顶层协程**（共享 loop 状态，不必反复建拆），contextvars 传播更可控。库侧的兼容规则始终一条：**协程代码只依赖「运行中的 loop」（`asyncio.get_running_loop()`），绝不触碰事件循环的创建**。
 - **取舍**：`Runner` 的适用面：测试夹具（一个 loop 跑多个用例，夹具间共享连接池）、嵌入宿主事件循环的应用（桌面/插件体系）。普通服务入口用 `asyncio.run` 就够；两者都不该出现在「库」里。兼容降级：库代码用 `get_running_loop()`（3.7+，无版本分歧），需要 loop 对象时 `try: loop = get_running_loop() except RuntimeError: loop = asyncio.new_event_loop() + 显式管理`；`typing_extensions` 无关此题，重点是不用已弃用的 `get_event_loop` 默认创建行为。
 - **实战**：迁移检查：1）grep `get_event_loop`，主线程隐式创建点全部改 `asyncio.run` / `get_running_loop`；2）测试里 `pytest-asyncio` 的 loop scope 用 Runner 语义；3）`asyncio.run` 会 `shutdown_asyncgens` + `shutdown_default_executor` + 取消残留 task，依赖「进程退出时 loop 还活着」的 hack 全部要改。
 

@@ -32,23 +32,31 @@ except OSError as e:
     print("标准姿势握手失败（环境问题）:", type(e).__name__, str(e)[:80])
 
 # 2) 事故重演：按 IP 连接且不传 server_hostname → 拿到错误/默认证书
-ip = socket.gethostbyname(host)
 try:
-    with socket.create_connection((ip, port), timeout=10) as sock:
-        no_sni = ctx.wrap_socket(sock)                    # 无 server_hostname
-        print("不该成功:", no_sni.getpeercert())
-except (ssl.SSLCertVerificationError, ValueError) as e:
-    # 默认 ctx 下：无 server_hostname 先在客户端侧拒绝（check_hostname requires...）；
-    # 若关掉校验，则会在服务端侧拿到错误的默认证书
-    print("SNI 缺失被拦:", type(e).__name__, str(e)[:80])
+    ip = socket.gethostbyname(host)
+except OSError as e:  # DNS 超时/不可用也是环境问题，不能让它把演示打断
+    ip = None
+    print("DNS 解析失败（环境问题，跳过 IP 直连两段）:", type(e).__name__, str(e)[:80])
 
-# 3) 正确的"IP 直连 + 域名校验"：显式补 server_hostname
-try:
-    with socket.create_connection((ip, port), timeout=10) as sock:
-        tls = ctx.wrap_socket(sock, server_hostname=host)
-        print("IP 直连但 SNI 正确 → 校验通过:", tls.version())
-except OSError as e:
-    print("IP 直连失败（环境网络受限可忽略）:", type(e).__name__)
+if ip:
+    try:
+        with socket.create_connection((ip, port), timeout=10) as sock:
+            no_sni = ctx.wrap_socket(sock)                    # 无 server_hostname
+            print("不该成功:", no_sni.getpeercert())
+    except (ssl.SSLCertVerificationError, ValueError) as e:
+        # 默认 ctx 下：无 server_hostname 先在客户端侧拒绝（check_hostname requires...）；
+        # 若关掉校验，则会在服务端侧拿到错误的默认证书
+        print("SNI 缺失被拦:", type(e).__name__, str(e)[:80])
+    except OSError as e:  # 连接超时/网络受限
+        print("IP 直连握手失败（环境网络受限可忽略）:", type(e).__name__, str(e)[:80])
+
+    # 3) 正确的"IP 直连 + 域名校验"：显式补 server_hostname
+    try:
+        with socket.create_connection((ip, port), timeout=10) as sock:
+            tls = ctx.wrap_socket(sock, server_hostname=host)
+            print("IP 直连但 SNI 正确 → 校验通过:", tls.version())
+    except OSError as e:
+        print("IP 直连失败（环境网络受限可忽略）:", type(e).__name__)
 
 # 4) 观测侧：本机无 openssl 也能看 ClientHello 是否带 SNI —— 用 s_client 命令
 #    openssl s_client -connect host:443 -servername host   <- 带 SNI

@@ -71,7 +71,7 @@ print("迁移清单: 共享可变状态全量加锁 / 双检锁单例复查 / lr
 
 ## 背诵要点
 - free-threading(3.13 PEP 703，可选构建)：threading 原语 API 不变，消失的是「GIL 兜底隐式原子性」，单操作有内部细粒度锁、复合操作必须显式锁。
-- 实现侧三件套：deferred/biased reference counting + mimalloc 线程本地分配器；代价是单线程约 5-10% 开销、refcount 观测不稳定。
+- 实现侧三件套：deferred/biased reference counting + mimalloc 线程本地分配器；代价是单线程开销（3.13 约 40%，3.14 收窄到 5-10%）、refcount 观测不稳定。
 - 迁移清单：无锁共享状态全量加锁、复合操作（get-then-set）排查、与 per-interpreter GIL 按隔离需求选型（Q5501）。
 
 ## 复盘追问

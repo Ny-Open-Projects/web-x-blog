@@ -6,6 +6,7 @@
 > **数字是快照**：接手后以实盘为准，对不上时按第 13 节末尾的办法处理。
 > **2026-12-22 目录迁移**：「课程优先」重构把 27 号三段迁到 `work/27.py-interview-3000/{target,source,blog}`（见 `ai/MIGRATION-PLAN-20261222.md`、`ai/memory/migration-20261222/moves.json`），本文全部旧路径已同步为新路径；工具目录 `ai/scripts/py27` 与数据目录 `ai/memory/py27-audit` 未移动。此时旧路径 13135 条 D + 新目录未跟踪 + 5 个脚本 M 尚未提交，严禁 `git add -A`。`fm_check.js` 依赖的 `work/blog/node_modules/hexo-front-matter` 随 hexo 骨架移走，报 `MODULE_NOT_FOUND`；用户已裁定 hexo 暂不管，这道门禁跳过即可。
 > **2026-12-22 晚增量**：新增 60 张经典算法 A 卡 `work/27.py-interview-3000/target/07-算法专题/A303-*.md`～`A362-*.md`，A 卡 269 / 题库 5060；另对 66 张卡做 self_ref 措辞归一、抽检修复 Q081 / Q5003 / Q5002，`blog` 已同步 5060。本文其余位置出现的 5000 / 209 为历史快照。
+> **2026-12-23 增量**：版本敏感 Q 卡批量复核修 13 张卡 21 处版本事实错误（Q5108 / Q5007 / Q5109 / Q5214 / Q5617 / Q5539 / Q5038 / Q5577 / Q7156 / Q596 / Q5588 / Q2620 / Q5159）；新增 38 张 P1 薄弱专项 Q 卡 `work/27.py-interview-3000/target/01-语言核心与底层/Q7901-*.md`～`Q7914-*.md`、`02-并发与网络工程/Q7915-*.md`～`Q7934-*.md`、`04-数据库与缓存/Q7935-*.md`～`Q7938-*.md`（含操作系统专题 6 张）。A 卡 269 / Q 卡 4829 / 题库 5098，`blog` 已同步 5098；门禁 PASS 7 / SKIP 1 / FAIL 0，结构扫描 18 项异常全 0，另顺带修 3 张计时/环境敏感旧卡（Q577、Q5612、Q5524），全量 5098 块隔离实跑 PASS、失败 0。详见 `_AUDIT_LOG.md` 第十二节。
 > **细账**在 `/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target/_AUDIT_LOG.md`，这里只写接手要用到的。
 
 全文里有三个简称，含义固定如下，别的地方都写全路径：

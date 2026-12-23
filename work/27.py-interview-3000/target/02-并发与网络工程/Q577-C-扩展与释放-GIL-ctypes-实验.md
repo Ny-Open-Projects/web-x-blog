@@ -18,6 +18,7 @@ type: 面试题
 # file: code/02_并发与网络工程/q577_release_gil.py
 import ctypes
 import ctypes.util
+import sys
 import threading
 import time
 
@@ -37,7 +38,6 @@ def python_spin() -> None:
 
 
 if __name__ == "__main__":
-    import sys
     if sys.platform == "darwin":
         path = ctypes.util.find_library("libc.dylib") or "/usr/lib/libc.dylib"
     else:
@@ -55,7 +55,7 @@ if __name__ == "__main__":
 
     iterations[0] = 0
     t0 = time.perf_counter()
-    n = 3000000
+    n = 300000  # 30 万次足够看出趋势，全量 300 万次在慢机/CI 上会超过 45s
     libc.rand.restype = ctypes.c_int
     for _ in range(n):  # 大量微小 C 调用: 每次调用都要抢 GIL
         libc.rand()
