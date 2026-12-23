@@ -11,10 +11,11 @@ type: 笔试题
 **答**：实现 traceActions(store) 返回包装 store：wrapAction(name, fn) 执行时记录 { name, start, end, duration, ok, error }；trace() 返回记录列表；slowThan(ms) 过滤慢 action；由 action 触发的嵌套 action 用栈结构记 parent（形成调用树）。
 
 ```js
-function traceActions() {
+function traceActions(store) {
   const log = [];
   const stack = [];
   return {
+    ...store,                                   // 返回包装 store（保留原方法）
     async wrapAction(name, fn) {
       const parent = stack.at(-1)?.name ?? null; // 嵌套归因
       const start = Date.now();

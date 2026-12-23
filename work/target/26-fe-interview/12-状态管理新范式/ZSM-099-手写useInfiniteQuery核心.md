@@ -20,15 +20,24 @@ function useInfiniteQuery({ key, fn, initialPageParam, getNextPageParam }) {
     cache.get(kstr) ?? { pages: [], pageParams: [], loading: false })
 
   const loadPage = async (pageParam, append) => {
+    if (cache.get(kstr)?.loading) return                  // 并发锁：同 key 已有请求在飞（同步可见）
+    const base = cache.get(kstr) ?? { pages: [], pageParams: [], loading: false }
+    cache.set(kstr, { ...base, loading: true })          // 先占位再加锁
     setState(s => ({ ...s, loading: true }))
-    const page = await fn({ pageParam })
-    const prev = cache.get(kstr) ?? { pages: [], pageParams: [], loading: false }
-    // Map.set 只存值不执行 updater——必须自己算出 next 再写入
-    const next = append
-      ? { pages: [...prev.pages, page], pageParams: [...prev.pageParams, pageParam], loading: false }
-      : { pages: [page], pageParams: [pageParam], loading: false }
-    cache.set(kstr, next)
-    setState(next)
+    try {
+      const page = await fn({ pageParam })
+      const prev = cache.get(kstr) ?? base
+      // Map.set 只存值不执行 updater——必须自己算出 next 再写入
+      const next = append
+        ? { pages: [...prev.pages, page], pageParams: [...prev.pageParams, pageParam], loading: false }
+        : { pages: [page], pageParams: [pageParam], loading: false }
+      cache.set(kstr, next)
+      setState(next)
+    } catch (e) {
+      cache.set(kstr, { ...(cache.get(kstr) ?? base), loading: false })   // 失败释放锁
+      setState(s => ({ ...s, loading: false }))
+      throw e
+    }
   }
 
   useEffect(() => { if (!state.pages.length) loadPage(initialPageParam, false) }, [kstr])
@@ -42,7 +51,7 @@ function useInfiniteQuery({ key, fn, initialPageParam, getNextPageParam }) {
     hasNextPage: hasData && nextCursor !== undefined,
     isFetchingNextPage: state.loading,
     fetchNextPage: async () => {
-      if (state.loading) return                            // loading 中拒绝再次触发
+      if (state.loading || cache.get(kstr)?.loading) return   // loading 中拒绝再次触发（含同 tick 连点）
       if (nextCursor === undefined) return
       await loadPage(nextCursor, true)                     // append 而非替换
     },

@@ -19,22 +19,29 @@ export function dehydrate(cache) {
   for (const [kstr, e] of cache) {
     if (e.error) continue                    // 错误态不传输
     try {
-      entries.push({ key: JSON.parse(kstr), data: e.data, ts: e.ts }) // 校验可序列化
+      const key = JSON.parse(kstr)
+      JSON.stringify(e.data)                 // 校验可序列化（循环引用等在此拦截）
+      entries.push({ key, data: e.data, ts: e.ts })
     } catch { /* 不可序列化数据跳过 */ }
   }
   return JSON.stringify({ entries })
 }
 
-export function hydrate(cache, dehydrated, staleTime = 0) {
+export function hydrate(cache, dehydrated, staleTime = 0, now = Date.now()) {
   const { entries } = JSON.parse(dehydrated)
+  const restored = []
+  const stale = []
   for (const { key, data, ts } of entries) {
     const kstr = JSON.stringify(key)
     const local = cache.get(kstr)
     // 客户端已有更新数据则不覆盖
     if (local && local.ts >= ts) continue
     cache.set(kstr, { data, ts }) // 保留服务端时间戳
-    // 新鲜度：Date.now() - ts < staleTime 的条目客户端直接复用不重取
+    restored.push(key)
+    // 新鲜度：按同一 staleTime 判定，超时的条目交给调用方触发重取
+    if (now - ts >= staleTime) stale.push(key)
   }
+  return { restored: restored.length, stale }
 }
 ```
 

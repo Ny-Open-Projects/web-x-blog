@@ -13,23 +13,36 @@ type: 笔试题
 ```js
 function createCachedMutation(queryCache, submit, invalidator) {
   const snapshots = new Map();
+  let seq = 0;
   return {
-    async mutate(key, payload, mergeFn, relatedKeys = []) {
+    mutate(key, payload, mergeFn, relatedKeys = []) {
+      const opId = `op${++seq}`;
       const existed = queryCache.has(key);
-      snapshots.set(key, existed ? structuredClone(queryCache.get(key)) : null); // 快照
+      const prev = existed ? structuredClone(queryCache.get(key)) : null;
+      snapshots.set(opId, { key, existed, prev }); // 快照按 opId 存，支持 undo
       if (existed) queryCache.set(key, mergeFn(queryCache.get(key), payload)); // 乐观写
-      try {
-        const res = await submit(payload);
-        invalidator(relatedKeys); // 精准失效关联（不全量刷新）
-        snapshots.delete(key);
-        return { ok: true, res };
-      } catch (e) {
-        // 回滚
-        if (existed) queryCache.set(key, snapshots.get(key));
-        else queryCache.delete(key);
-        snapshots.delete(key);
-        return { ok: false, error: String(e) };
-      }
+      const task = Promise.resolve()
+        .then(() => submit(payload))
+        .then(
+          (res) => { invalidator(relatedKeys); snapshots.delete(opId); // 精准失效关联（不全量刷新）
+            return { ok: true, res, opId }; },
+          (e) => {                                 // 回滚
+            if (existed) queryCache.set(key, prev);
+            else queryCache.delete(key);
+            snapshots.delete(opId);
+            return { ok: false, error: String(e), opId };
+          },
+        );
+      task.opId = opId;                            // 调用方可立即拿 opId 做 undo
+      return task;
+    },
+    undo(opId) {                                  // 手动撤销尚未结算的乐观写
+      const snap = snapshots.get(opId);
+      if (!snap) return false;
+      if (snap.existed) queryCache.set(snap.key, snap.prev);
+      else queryCache.delete(snap.key);
+      snapshots.delete(opId);
+      return true;
     },
   };
 }
