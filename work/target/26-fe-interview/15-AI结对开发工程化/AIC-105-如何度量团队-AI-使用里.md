@@ -18,10 +18,10 @@ type: 面试题
 // 依赖结构健康度计算
 function health(members) {
   return members.map(m => {
-    const explainRate = m.explainedOK / m.reviewedCommits;
+    const explainRate = m.reviewedCommits ? m.explainedOK / m.reviewedCommits : 0;
     return {
       name: m.name,
-      aiShare: m.aiCommits / m.totalCommits,
+      aiShare: m.totalCommits ? m.aiCommits / m.totalCommits : 0,
       soloPass: m.noAiAssessment.pass,       // 季度无AI演练
       explainRate,
       flag: explainRate < 0.6 || !m.noAiAssessment.pass ? 'TALK' : 'OK',
