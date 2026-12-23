@@ -12,12 +12,20 @@ type: 笔试题
 ```javascript
 function validateMessage(registry, topic, body, ajv) {
   const versions = registry[topic];
-  if (!versions) throw new Error(`未知 topic: ${topic}`);
-  const v = body.schemaVersion ?? Math.max(...Object.keys(versions).map(Number));
-  const schema = versions[v];
-  if (!schema) throw new Error(`版本不存在: ${topic}@v${v}；可用: ${Object.keys(versions)}`);
+  const keys = versions ? Object.keys(versions) : [];
+  if (!versions || keys.length === 0) throw new Error(`未知 topic 或版本表为空: ${topic}`);
+  const verNum = k => { const m = String(k).match(/^v?(\d+)$/); return m ? Number(m[1]) : NaN; };
+  const nums = keys.map(verNum).filter(Number.isFinite);
+  if (nums.length === 0) throw new Error(`版本键需形如 v1/v2: ${keys.join(', ')}`);
+  const latest = Math.max(...nums);
+  const want = body.schemaVersion;
+  const key = want === undefined || want === null
+    ? keys.find(k => verNum(k) === latest)                  // 无版本默认最新
+    : keys.find(k => k === String(want) || verNum(k) === verNum(want));
+  const schema = versions[key];
+  if (!schema) throw new Error(`版本不存在: ${topic}@${want}；可用: ${keys.join(', ')}`);
   const ok = ajv.validate(schema, body.payload);
-  return { ok, errors: ok ? [] : ajv.errors.map(e => `${e.instancePath} ${e.message}`), version: v };
+  return { ok, errors: ok ? [] : (ajv.errors || []).map(e => `${e.instancePath} ${e.message}`), version: key };
 }
 
 ```
