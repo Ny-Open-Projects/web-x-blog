@@ -14,21 +14,30 @@ type: 面试题
 - 面试加分：指出 flow 模式下 'readable' 事件与 'data' 事件的互斥关系。
 
 ```javascript
+import { Readable } from 'node:stream';
 // paused 模式（显式拉取）
-readable.on('readable', () => {
-  let chunk;
-  while ((chunk = readable.read()) !== null) process(chunk);
-});
+function readPaused(readable) {
+  readable.on('readable', () => {
+    let chunk;
+    while ((chunk = readable.read()) !== null) process(chunk);
+  });
+}
 // flowing 模式
-readable.on('data', chunk => process(chunk));
-readable.pause(); readable.resume();
+function readFlowing(readable) {
+  readable.on('data', chunk => process(chunk));
+  readable.pause(); readable.resume();
+}
 // async iterator（推荐）
-for await (const chunk of readable) process(chunk);   // 内部 pause/read/push 封装
+async function consume(readable) {
+  for await (const chunk of readable) process(chunk);   // 内部 pause/read/push 封装
+}
 // 水位线与 push 背压（自定义可读流）
 class Source extends Readable {
   _read() {
-    const ok = this.push(nextChunk());               // 返回 false = 缓冲区满
-    if (!ok) setTimeout(() => this._read(), 10);     // 等待消费消化，勿暴力继续 push
+    const ok = this.push(nextChunk());               // 返回 false = 到达 highWaterMark
+    // 返回 false 时直接返回即可：消费者读走数据后 Node 会自动再次调用 _read
+    // 不要手动 setTimeout 递归调 _read，否则会绕过背压把缓冲区撑爆
+    if (!ok) return;
   }
 }
 ```

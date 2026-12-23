@@ -18,14 +18,14 @@ function RangePicker({ disabledDate }) {
   const [[start, end], setRange] = useState<[Date?, Date?]>([]);
   const [hover, setHover] = useState<Date | null>(null);
   const pick = (d: Date) => {
+    setHover(null);                                                       // 选完清 hover 预览，避免残留
     if (start == null || (start && end)) { setRange([d]); return; }       // 1) 状态机
-    const next = endOfPick(start, d);                                     // 2) 交换
-    setRange(next);
+    setRange(endOfPick(start, d));                                        // 2) 交换
   };
   const endOfPick = (s: Date, d: Date) => (d < s ? [d, s] : [s, d]);      // 2) 交换而非报错
   const isDisabled = (d: Date) => {
-    if (disabledDate?.(d)) return true;
-    if (start && !end) return false; // end 端约束：3) 已选 start，禁用逻辑拿到暂定上下文
+    if (disabledDate?.(d, { start, end, hover })) return true;   // 3) 传入「暂定区间」上下文
+    if (start && !end) return d < start;                          // 已选 start：end 端禁用早于 start 的日期
     return false;
   };
   const preview = (d: Date) => { if (start && !end) setHover(d); };       // 4) hover 预览

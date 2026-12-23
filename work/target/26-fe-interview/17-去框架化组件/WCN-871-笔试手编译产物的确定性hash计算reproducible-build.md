@@ -24,13 +24,13 @@ function fnv1a(str) {
 function stableHash(bundle, { root = '' } = {}) {
   if (!bundle || !bundle.length) return fnv1a('empty');
   const normalize = (f) => {
-    const rel = f.path.replace(root, '').replace(/^\/+/, '');
+    const rel = (root && f.path.startsWith(root) ? f.path.slice(root.length) : f.path).replace(/^\/+/, '');   // 前缀锚定，避免子串误删
     const code = f.code.replace(/\r\n/g, '\n')
       .replace(/\/\*\s*build:\d+\s*\*\//g, '/* build:X */'); // 固定时间戳
     const imports = [...(f.imports || [])].sort();
     return JSON.stringify({ rel, code, imports });
   };
-  const perFile = [...bundle].sort((a, b) => a.path.localeCompare(b.path))
+  const perFile = [...bundle].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))   // 按码点排序，跨平台一致
     .map(f => fnv1a(normalize(f))).sort();     // 文件哈希排序，忽略输入顺序
   return fnv1a(perFile.join('|'));
 }

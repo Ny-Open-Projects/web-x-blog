@@ -15,35 +15,45 @@ type: 笔试题
 
 ```javascript
 function parseSnippet(tpl) {
-  let text = '', stops = [], i = 0, n = 1;
+  const stops = new Map();                                     // id -> { id, ranges }，Map 无洞
+  const addStop = (k, start, end) => {
+    if (!stops.has(k)) stops.set(k, { id: k, ranges: [] });
+    stops.get(k).ranges.push({ start, end });                  // 同号占位符共用 id，多段 ranges 联动
+  };
+  let text = '', i = 0;
   while (i < tpl.length) {
     if (tpl[i] === '\\' && tpl[i + 1] === '$') { text += '$'; i += 2; continue; }   // 转义
-    if (tpl[i] === '$' && /\d/.test(tpl[i + 1] ?? '')) {
-      let j = i + 1, num = '';
-      while (/\d/.test(tpl[j] ?? '')) num += tpl[j++];
-      const k = +num;
-      stops[k] ??= { id: k, ranges: [] };
-      stops[k].ranges.push({ start: [...text].length, end: [...text].length });   // 同号联动
-      i = j; continue;
+    if (tpl[i] === '$') {
+      const m = /^\$(?:\{(\d+)(?::([^}]*))?\}|(\d+))/.exec(tpl.slice(i));
+      if (m) {
+        const k = +(m[1] ?? m[3]), def = m[2] ?? '';
+        const start = [...text].length;
+        text += def;                                           // ${1:默认值} 把默认文本写进结果
+        addStop(k, start, start + [...def].length);
+        i += m[0].length; continue;
+      }
     }
-    if (tpl[i] === '$' && tpl[i + 1] === '0') { stops[0] = { id: 0, ranges: [{ start: [...text].length, end: [...text].length }] }; i += 2; continue; }
     text += tpl[i++];
   }
-  return { text, stops: stops.filter(Boolean) };
+  // 遍历顺序：正序号升序，$0 最后
+  const ordered = [...stops.values()].filter(s => s.id !== 0).sort((a, b) => a.id - b.id)
+    .concat(stops.has(0) ? [stops.get(0)] : []);
+  return { text, stops: ordered };
 }
 class SnippetEngine {
   expand(tpl) {
     const { text, stops } = parseSnippet(tpl);
     editor.insert(text);
-    this.stops = stops; this.idx = 1;
-    return this.stops[1] ? this.select(this.stops[1]) : this.select(this.stops[0] ?? null);
+    this.stops = stops; this.idx = -1;
+    return this.next();
   }
-  select(stop) { stop && editor.selectRange(stop.ranges[0]); }
-  tab() {                                                      // 下一占位符
+  select(stop) { stop && editor.selectRange(stop.ranges[0]); }  // 同号多段由编辑器按占位符 id 同步编辑
+  next() {
     const next = this.stops[++this.idx];
     if (!next) { this.exit(); return 'done'; }
     this.select(next); return 'move';
   }
+  tab() { return this.next(); }                                // 下一占位符
   exit() { editor.clearStops(); }
 }
 ```

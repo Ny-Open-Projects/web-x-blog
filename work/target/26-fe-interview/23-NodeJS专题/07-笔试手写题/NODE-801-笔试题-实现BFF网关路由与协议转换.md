@@ -14,22 +14,35 @@ type: 笔试题
 
 **答**：
 ```javascript
+import * as grpc from '@grpc/grpc-js';
+
+// gRPC status → HTTP（16 个 status 全覆盖；按 code.proto 的 HTTP 映射）
 const GRPC_TO_HTTP = {
-  [grpc.status.OK]: 200, [grpc.status.INVALID_ARGUMENT]: 400,
-  [grpc.status.NOT_FOUND]: 404, [grpc.status.PERMISSION_DENIED]: 403,
-  [grpc.status.RESOURCE_EXHAUSTED]: 429, [grpc.status.UNAVAILABLE]: 503,
-  [grpc.status.DEADLINE_EXCEEDED]: 504, [grpc.status.INTERNAL]: 500,
-  [grpc.status.UNAUTHENTICATED]: 401,
+  [grpc.status.OK]: 200,
+  [grpc.status.CANCELLED]: 499, [grpc.status.UNKNOWN]: 500,
+  [grpc.status.INVALID_ARGUMENT]: 400, [grpc.status.DEADLINE_EXCEEDED]: 504,
+  [grpc.status.NOT_FOUND]: 404, [grpc.status.ALREADY_EXISTS]: 409,
+  [grpc.status.PERMISSION_DENIED]: 403, [grpc.status.RESOURCE_EXHAUSTED]: 429,
+  [grpc.status.FAILED_PRECONDITION]: 400, [grpc.status.ABORTED]: 409,
+  [grpc.status.OUT_OF_RANGE]: 400, [grpc.status.UNIMPLEMENTED]: 501,
+  [grpc.status.INTERNAL]: 500, [grpc.status.UNAVAILABLE]: 503,
+  [grpc.status.DATA_LOSS]: 500, [grpc.status.UNAUTHENTICATED]: 401,
 };
 function restToGrpc(route, req) {
   const msg = mapFields(req.body, route.reqMap);       // schema 映射（配置驱动）
   const deadline = remaining();                        // SCN-NODE-728
   return new Promise((resolve, reject) => {
-    const call = client[route.method](msg, { deadline: Date.now() + deadline });
-    call.on('data', (chunk) => resolve(mapFields(chunk, route.resMap)));   // 响应映射
-    call.on('error', (e) => {
-      const http = GRPC_TO_HTTP[e.code] ?? 500;
-      reject(new AppError(`RPC-${e.code}`, e.details, { http, retryable: e.code === grpc.status.UNAVAILABLE }));
+    // 一元调用走回调：client 方法返回的 call 对象不派发 data / error 事件，挂 on('data') 永远等不到
+    client[route.method](msg, { deadline: Date.now() + deadline }, (err, res) => {
+      if (err) {
+        const http = GRPC_TO_HTTP[err.code] ?? 500;
+        // 5xx 只回通用文案，上游 details 留在内部字段排查，避免内部细节外泄
+        const message = http >= 500 ? '上游服务异常，请稍后重试' : (err.details || '请求失败');
+        return reject(new AppError(`RPC-${err.code}`, message, {
+          http, retryable: err.code === grpc.status.UNAVAILABLE, detail: err.details,
+        }));
+      }
+      resolve(mapFields(res, route.resMap));           // 响应映射（驼峰 / 嵌套展开——客户端友好）
     });
   });
 }

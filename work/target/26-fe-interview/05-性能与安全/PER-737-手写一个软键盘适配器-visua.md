@@ -21,7 +21,11 @@ class KeyboardAdapter {
     this.container = container; this.anchorY = scrollY;
     const vv = window.visualViewport;
     if (!vv) return;
-    vv.addEventListener('resize', () => this.onViewportChange());
+    vv.addEventListener('resize', () => {                         // 防抖：软键盘动画期间连续 resize 只处理最后一次
+      clearTimeout(this._t);
+      this._t = setTimeout(() => this.onViewportChange(), 100);
+    });
+    document.addEventListener('focusin', (e) => this.onFocus(e.target));   // 聚焦时记录 anchor
   }
   onViewportChange() {
     const vv = window.visualViewport;

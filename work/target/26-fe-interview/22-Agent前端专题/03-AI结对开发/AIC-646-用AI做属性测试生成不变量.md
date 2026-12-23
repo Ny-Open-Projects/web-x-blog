@@ -31,11 +31,18 @@ function checkProperty<T>(
   return { passed: true };
 }
 
+function sameBag<T>(a: T[], b: T[]) {                     // 多重集相等（置换检查，不依赖 sort）
+  if (a.length !== b.length) return false;
+  const m = new Map<T, number>();
+  for (const x of a) m.set(x, (m.get(x) ?? 0) + 1);
+  for (const x of b) { const c = m.get(x); if (!c) return false; m.set(x, c - 1); }
+  return true;
+}
 const intArb = { generate: () => Array.from({ length: 5 }, () => Math.floor(Math.random() * 100)) };
 const result = checkProperty(intArb, xs => {
-  const sorted = [...xs].sort((a, b) => a - b);
-  return sorted.length === xs.length
-    && [...sorted].sort((a, b) => a - b).join(',') === [...xs].sort((a, b) => a - b).join(',');
+  const sorted = [...xs].sort((a, b) => a - b);         // 被测实现
+  const nonDecreasing = sorted.every((v, i) => i === 0 || sorted[i - 1] <= v);   // 不变量 1：非降序
+  return nonDecreasing && sameBag(xs, sorted);          // 不变量 2：是原数组的置换
 });
-console.log(result.passed); // true —— 排序不变量成立
+console.log(result.passed); // true —— 两个不变量都成立（换成字典序 sort 会立刻失败）
 ```

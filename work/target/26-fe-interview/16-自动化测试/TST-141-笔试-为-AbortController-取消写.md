@@ -13,7 +13,7 @@ type: 笔试题
 - 两个易错点：① 只断言 UI 不变是不够的，要断言请求层真的取消；② AbortError 应被组件识别为「预期中断」而非错误——用例要断言无错误 toast。
 
 ```jsx
-import { render, screen, unmount } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
 import { server } from '@/mocks/server';

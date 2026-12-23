@@ -60,7 +60,7 @@ export default ErrorBoundary;
 
 // **评分点**
 // 1. getDerivedStateFromError 与 componentDidCatch 职责区分：前者改渲染，后者做副作用上报。
-// 2. reset 通过 retryKey 强制 remount，而不是只清 error state（子树内部脏 state 会被保留是常见 bug）。
+// 2. 捕获错误时 React 会把整棵子树卸载，清 error 后本来就会重新挂载；retryKey 作为显式保险，确保 reset 后子树 state 一定全新。
 // 3. fallback 抛错的防御性处理，避免「错误边界里再抛错」的死循环。
 // 4. 明确局限：不捕获事件回调、异步回调、SSR 错误——这是 class 边界的天然边界，说明出来加分。
 ```

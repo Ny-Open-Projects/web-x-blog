@@ -9,7 +9,7 @@ type: 笔试题
 ## XP-196：Electron 性能监控：主进程与渲染进程指标
 
 **答**：
-- 题目：Electron 性能监控——主进程 CPU/内存（process.memoryUsage）、渲染进程指标（Chromium metrics）、GPU 进程崩溃、启动耗时分解。
+- 题目：Electron 性能监控，主进程 CPU/内存（process.memoryUsage）、渲染进程指标（Chromium metrics）、GPU 进程崩溃、启动耗时分解，这一点展开说。
 - 思路：主进程 process.memoryUsage()（heap/external）；app.getAppMetrics()（全进程指标含渲染进程）；启动分段（ready 事件前各阶段耗时）；崩溃监听（render-process-gone）。
 - 评分点：进程级指标；启动分段；崩溃监听。
 
@@ -28,8 +28,15 @@ class ElectronMonitor {
       fire('renderer-crash', { reason: details.reason, exitCode: details.exitCode });
       recoverRenderer(details);                                        // 恢复（重建窗口）
     });
-    // 启动分段：main-ready → window-created → dom-ready → first-paint
-    const stages = [];                                               // 逐段记录
+    // 启动分段：main-ready → window-created → dom-ready → first-paint（逐段打点）
+    this.stages = [];
+    const mark = (name) => this.stages.push({ name, at: Date.now() });
+    app.whenReady().then(() => mark('main-ready'));
+    app.on('browser-window-created', () => mark('window-created'));
+    app.on('web-contents-created', (_e, wc) => wc.on('dom-ready', () => mark('dom-ready')));
+    app.on('browser-window-created', (_e, win) => {
+      win.webContents.on('did-finish-load', () => mark('first-paint'));
+    });
   }
 }
 ```

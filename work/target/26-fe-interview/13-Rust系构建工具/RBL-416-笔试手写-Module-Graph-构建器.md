@@ -37,7 +37,10 @@ export function buildGraph(entries, { readFile, resolve, extractImports }) {
   }
 
   const entryIds = entries.map((e) => resolve(null, e))
-  entryIds.forEach((id) => visit(id, []))
+  entryIds.forEach((id) => {
+    if (!id) throw new Error(`cannot resolve entry: ${entries[entryIds.indexOf(id)] ?? ''}`)
+    visit(id, [])
+  })
   return { modules, entry: entryIds[0], cycles }
 }
 

@@ -22,22 +22,29 @@ function useInfiniteQuery({ key, fn, initialPageParam, getNextPageParam }) {
   const loadPage = async (pageParam, append) => {
     setState(s => ({ ...s, loading: true }))
     const page = await fn({ pageParam })
-    cache.set(kstr, next => append
-      ? { pages: [...next.pages, page], pageParams: [...next.pageParams, pageParam], loading: false }
-      : { pages: [page], pageParams: [pageParam], loading: false })
-    setState(cache.get(kstr))
+    const prev = cache.get(kstr) ?? { pages: [], pageParams: [], loading: false }
+    // Map.set 只存值不执行 updater——必须自己算出 next 再写入
+    const next = append
+      ? { pages: [...prev.pages, page], pageParams: [...prev.pageParams, pageParam], loading: false }
+      : { pages: [page], pageParams: [pageParam], loading: false }
+    cache.set(kstr, next)
+    setState(next)
   }
 
   useEffect(() => { if (!state.pages.length) loadPage(initialPageParam, false) }, [kstr])
 
   const last = state.pages[state.pages.length - 1]
+  const hasData = state.pages.length > 0
+  // 首页未加载时不调用 getNextPageParam（last 为 undefined，真实库也不在首屏调用）
+  const nextCursor = hasData ? getNextPageParam(last, state.pages, state.pageParams) : undefined
   return {
     data: { pages: state.pages, pageParams: state.pageParams },
-    hasNextPage: getNextPageParam(last, state.pages, state.pageParams) !== undefined,
+    hasNextPage: hasData && nextCursor !== undefined,
     isFetchingNextPage: state.loading,
     fetchNextPage: async () => {
-      const cursor = getNextPageParam(last, state.pages, state.pageParams)
-      if (cursor !== undefined) await loadPage(cursor, true) // append 而非替换
+      if (state.loading) return                            // loading 中拒绝再次触发
+      if (nextCursor === undefined) return
+      await loadPage(nextCursor, true)                     // append 而非替换
     },
   }
 }

@@ -16,7 +16,12 @@ type: 笔试题
 ```javascript
 class CanvasText {
   constructor(ctx, { font = '14px sans-serif' } = {}) { this.ctx = ctx; this.font = font;
-    this.cache = new Map(); }
+    this.cache = new Map();
+    this.seg = typeof Intl !== 'undefined' && Intl.Segmenter
+      ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null; }
+  graphemes(text) {                                          // 按字素簇切分，ZWJ emoji 不被拆碎
+    return this.seg ? [...this.seg.segment(text)].map((s) => s.segment) : [...text];
+  }
   setFont(f) { if (f !== this.font) { this.font = f; this.cache.clear(); }   // 字体失效缓存
     this.ctx.font = f; }
   charW(ch) {
@@ -25,7 +30,7 @@ class CanvasText {
   }
   offsetAt(text, x) {                                      // 点击 → 偏移
     let acc = 0;
-    const chars = [...text];                               // 码点迭代（emoji 安全）
+    const chars = this.graphemes(text);                    // 字素簇迭代（emoji 安全）
     for (let i = 0; i < chars.length; i++) {
       const w = this.charW(chars[i]);
       if (x < acc + w / 2) return i;                       // 过半归右
@@ -35,7 +40,7 @@ class CanvasText {
   }
   posAt(text, offset) {                                    // 偏移 → x
     let acc = 0;
-    for (const ch of [...text].slice(0, offset)) acc += this.charW(ch);
+    for (const ch of this.graphemes(text).slice(0, offset)) acc += this.charW(ch);
     return acc;
   }
   drawCursor(text, offset, x0, y, lineH) {                 // 光标竖线

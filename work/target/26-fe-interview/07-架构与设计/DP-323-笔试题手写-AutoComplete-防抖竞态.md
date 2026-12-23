@@ -21,20 +21,36 @@ function AutoComplete({ fetcher, onSelect }) {
   const search = (v) => {
     clearTimeout(timer.current);
     ctrl.current?.abort();
-    if (!v.trim()) { setOpts([]); return; }                  // 4)
+    if (!v.trim()) { setOpts([]); setActive(-1); return; }   // 4)
     timer.current = setTimeout(async () => {
       ctrl.current = new AbortController();
       try { setOpts(await fetcher(v, { signal: ctrl.current.signal })); setActive(-1); }
-      catch (e) { if (!(e instanceof DOMException && e.name === 'AbortError')) throw e; }  // 2) 吞 abort
+      catch (e) {
+        if (e instanceof DOMException && e.name === 'AbortError') return;   // 2) 吞 abort
+        console.error('autocomplete failed', e);                            // 非 abort 就地处理，避免 unhandled rejection
+        setOpts([]);
+      }
     }, 300);
   };
   const onKey = (e) => {                                     // 3)
     if (e.key === 'ArrowDown') setActive(a => Math.min(a + 1, opts.length - 1));
     if (e.key === 'ArrowUp') setActive(a => Math.max(a - 1, 0));
-    if (e.key === 'Enter' && opts[active]) { onSelect(opts[active]); setOpts([]); }
-    if (e.key === 'Escape') setOpts([]);
+    if (e.key === 'Enter' && opts[active]) { onSelect(opts[active]); setOpts([]); setActive(-1); }
+    if (e.key === 'Escape') { setOpts([]); setActive(-1); }
   };
-  return <input value={q} onChange={e => { setQ(e.target.value); search(e.target.value); }}
-    onKeyDown={onKey} list="ac-list"/>;
+  return (
+    <>
+      <input value={q} onChange={e => { setQ(e.target.value); search(e.target.value); }}
+        onKeyDown={onKey} role="combobox" aria-expanded={opts.length > 0} aria-controls="ac-list"/>
+      <ul id="ac-list" role="listbox">
+        {opts.map((o, i) => (
+          <li key={i} role="option" aria-selected={i === active}
+            onMouseDown={e => { e.preventDefault(); onSelect(o); setOpts([]); setActive(-1); }}>
+            {String(o)}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }
 ```

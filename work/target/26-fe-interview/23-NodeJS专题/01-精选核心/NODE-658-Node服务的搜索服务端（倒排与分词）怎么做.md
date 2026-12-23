@@ -23,7 +23,7 @@ consumer.run({ eachMessage: async ({ message }) => {
 }});
 // 搜索网关
 app.get('/search', auth(), rateLimit(), async (req, res) => {
-  const q = await es.search({ index: 'goods', body: buildQuery(req.query) });
+  const q = await es.search({ index: 'goods', ...buildQuery(req.query) });   // @elastic/elasticsearch v8+ 不再用 body 包裹
   res.json(hydrate(q.hits, { highlight: true }));      // 结果加工
 });
 ```

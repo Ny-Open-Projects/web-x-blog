@@ -17,7 +17,7 @@ type: 笔试题
 class FlagsSDK {
   constructor(flags) { this.flags = new Map(Object.entries(flags)); this.subs = new Set(); this.cache = new Map(); }
   evaluate(key, userCtx = {}) {
-    const ck = key + JSON.stringify(userCtx);
+    const ck = key + '|' + JSON.stringify(this.pickCtx(this.flags.get(key), userCtx));   // 只序列化规则用到的字段
     const c = this.cache.get(ck);
     if (c && Date.now() - c.t < 5000) return c.v;            // 评估缓存
     const def = this.flags.get(key);
@@ -28,6 +28,11 @@ class FlagsSDK {
     this.cache.set(ck, { v: value, t: Date.now() });
     track('flag-eval', { key, value });                      // 评估埋点
     return value;
+  }
+  pickCtx(def, ctx) {
+    const o = {};
+    for (const rule of def?.rules ?? []) for (const k of Object.keys(rule.if ?? {})) o[k] = ctx[k];
+    return o;
   }
   onUpdate(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }
   startChannels() {
@@ -50,6 +55,9 @@ class FlagsSDK {
     }
   }
 }
-function matchRule(cond, ctx) { return Object.entries(cond ?? {}).every(([k, v]) =>
-  Array.isArray(v) ? v.includes(ctx[k]) : ctx[k] === v); }
+function matchRule(cond, ctx) { return Object.entries(cond ?? {}).every(([k, v]) => {
+  if (Array.isArray(v)) return v.includes(ctx[k]);                                   // in
+  if (v && typeof v === 'object' && 'exists' in v) return (ctx[k] !== undefined) === !!v.exists;   // exists
+  return ctx[k] === v;                                                               // eq
+}); }
 ```

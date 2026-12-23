@@ -18,27 +18,46 @@ type: 面试题
 ```jsx
 // app/product/[id]/page.tsx
 import { Suspense } from 'react';
+import { SlotErrorBoundary as SlotBoundary } from './SlotBoundary'; // client 组件，逐块兜底
 export default function Page({ params }) {
   return (
     <div>
-      {/* 主内容：失败只降级这一块 */}
+      {/* 用 section 级 ErrorBoundary 包住，失败只降级这一块 */}
       <Suspense fallback={<ProductSkeleton />}>
-        <ProductInfo id={params.id} />
+        <SlotBoundary fallbackText="商品信息加载失败">
+          <ProductInfo id={params.id} />
+        </SlotBoundary>
       </Suspense>
       <Suspense fallback={<ReviewSkeleton />}>
-        <Reviews id={params.id} /> {/* 挂了不影响上面 */}
+        <SlotBoundary fallbackText="评价加载失败"> {/* 挂了不影响上面 */}
+          <Reviews id={params.id} />
+        </SlotBoundary>
       </Suspense>
     </div>
   );
 }
 async function ProductInfo({ id }) {
-  const data = await getProduct(id); // 抛错 -> 被最近的 Suspense 捕获
+  const data = await getProduct(id); // 抛错 -> 被所在区块的 ErrorBoundary 捕获（Suspense 只处理 loading，不捕错）
   return <h1>{data.name}</h1>;
 }
 
-// app/product/[id]/error.tsx —— client 组件，slot 级兜底
+// app/product/[id]/SlotBoundary.tsx —— client 组件，slot 级错误兜底
 'use client';
-export default function Error({ error, reset }) {
-  return <button onClick={reset}>加载失败（{error.digest}），点我重试</button>;
+import { Component } from 'react';
+export class SlotErrorBoundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    if (this.state.error) {
+      return (
+        <div>
+          {this.props.fallbackText ?? '加载失败'}
+          <button onClick={() => this.setState({ error: null })}>点我重试</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
+// 仅靠 page 级 error.tsx 会把整个 segment 换掉；逐块降级必须每块自带 ErrorBoundary
 ```

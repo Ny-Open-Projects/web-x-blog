@@ -19,10 +19,11 @@ class DsRating extends HTMLElement {
     this._value = 0;
   }
   set value(v) { this._value = v; this.#internals.setFormValue(String(v));
-    this.#internals.setValidity(v > 0 ? this.#internals.validity : { valueMissing: true },
+    this.#internals.setValidity(v > 0 ? {} : { valueMissing: true },
       v > 0 ? '' : '请评分'); this._render(); }
   get value() { return this._value; }
   formResetCallback() { this.value = 0; }
+  _render() { /* 同步内部控件展示（示意） */ }
 }
 customElements.define('ds-rating', DsRating);
 

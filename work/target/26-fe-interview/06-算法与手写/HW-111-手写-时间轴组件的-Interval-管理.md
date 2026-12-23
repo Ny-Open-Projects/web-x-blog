@@ -26,8 +26,8 @@ class TimerHub {
   }
   clear(key) { const t = this.timers.get(key); if (t) { clearInterval(t.id); this.timers.delete(key); } }
   pauseAll() { for (const [, t] of this.timers) { clearInterval(t.id); t.paused = true; } }
-  resumeAll() { for (const [, t] of this.timers) {
-    if (t.paused) { t.id = setInterval(() => { try { t.fn(); } catch (e) { console.error(e); } }, t.ms); t.paused = false; } } }
+  resumeAll() { for (const [key, t] of this.timers) {
+    if (t.paused) { t.id = setInterval(() => { try { t.fn(); } catch (e) { console.error(`[timer:${key}]`, e); } }, t.ms); t.paused = false; } } }
   destroy() { for (const [, t] of this.timers) clearInterval(t.id); this.timers.clear(); }
 }
 // 用法：轮询 + 时间轴统一管理

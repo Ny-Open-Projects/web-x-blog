@@ -10,8 +10,12 @@ type: 笔试题
 
 ```javascript
 const CAPABILITIES = {
-  camera: async () => !!(navigator.mediaDevices?.getUserMedia)
-    && (await navigator.permissions.query({ name: 'camera' })).state !== 'denied',
+  camera: async () => {
+    if (!navigator.mediaDevices?.getUserMedia) return false;
+    try {
+      return (await navigator.permissions.query({ name: 'camera' })).state !== 'denied';
+    } catch { return true; }   // 非安全上下文/旧浏览器没有 permissions.query：以 API 存在为准
+  },
   clipboardWrite: async () => !!navigator.clipboard?.writeText,
   notifications: () => 'Notification' in window,
   sab: () => typeof SharedArrayBuffer === 'function',     // 需要 COOP/COEP 头
@@ -33,6 +37,9 @@ const ScannerComponent = {
 // 降级链：full（实时识别）→ basic（单张拍照识别）→ none（手动输入编号）—— 功能逐级可用
 // Permissions-Policy 头（camera=() 禁用）时 capability 检测失败 → 自动走降级——策略与运行时统一
 // 权限变更监听：permissions.onchange → 清缓存重查（用户授权后组件升级 full）
+navigator.permissions?.query({ name: 'camera' }).then((p) => {
+  p.onchange = () => cache.delete('camera');
+}).catch(() => {});
 ```
 
 **评分点**：

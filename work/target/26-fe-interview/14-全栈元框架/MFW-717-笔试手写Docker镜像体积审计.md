@@ -22,12 +22,12 @@ function auditDockerLayers(layers = [], { budgetMB = 200 } = {}) {
     if (l.sizeMB > 100 && l.instruction?.includes('COPY') && !l.instruction.includes('standalone'))
       warnings.push({ layer: l.instruction.slice(0, 40), type: 'heavy-layer',
         detail: `层 ${l.sizeMB}MB——检查是否泄漏 node_modules` });
-    // 层序优化：install 在源码 COPY 前
-    if (l.instruction?.includes('COPY . .') &&
-        layers.findIndex(x => x === l) > layers.findIndex(x =>
-          x.instruction?.includes('pnpm install')))
-      suggestions.push('COPY . . 在 install 之后（当前）——保持层序（lockfile 缓存友好）');
   }
+  // 层序优化：依赖安装必须在源码 COPY 之前，否则每次改代码都让依赖层缓存失效
+  const copyAllIdx = layers.findIndex(x => x.instruction?.includes('COPY . .'));
+  const installIdx = layers.findIndex(x => x.instruction?.includes('pnpm install'));
+  if (copyAllIdx !== -1 && installIdx !== -1 && copyAllIdx < installIdx)
+    suggestions.push('COPY . . 在 pnpm install 之前——把 install 移到 COPY 源码前（lockfile 缓存友好）');
   if (totalMB > budgetMB * 0.8)
     suggestions.push('体积接近预算——考虑 standalone + alpine + 多阶段');
   return { totalMB, blockers, warnings, suggestions };

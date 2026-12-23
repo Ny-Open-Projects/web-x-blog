@@ -37,7 +37,7 @@ export async function requireUser(request: Request): Promise<User> {
   return user;
 }
 
-export async function requireRole(request: Request, roles: Array<User extends null ? never : User['role']>): Promise<User> {
+export async function requireRole(request: Request, roles: Array<NonNullable<User>['role']>): Promise<User> {
   const user = await requireUser(request);
   if (!roles.includes(user.role)) {
     throw new Response('Forbidden', { status: 403 }); // RRv7 ErrorBoundary 捕获

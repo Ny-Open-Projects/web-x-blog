@@ -17,11 +17,9 @@ function checkDefenseReadiness(config = { hasInputFilter: false, tools: [],
   // L1: 输入过滤
   if (!config.hasInputFilter)
     findings.push({ layer: 1, type: 'no-input-filter', severity: 'warn' });
-  // L2: 权限最小化
-  const hasWrite = config.tools?.some(t => t.permission === 'write');
-  const hasExecute = config.tools?.some(t => t.permission === 'execute');
-  const overPrivileged = config.tools?.some(t =>
-    t.permission === 'write' && t.permission === 'execute');
+  // L2: 权限最小化（单工具可声明 permission 或 permissions 数组）
+  const hasWrite = config.tools?.some(t => t.permission === 'write' || t.permissions?.includes('write'));
+  const hasExecute = config.tools?.some(t => t.permission === 'execute' || t.permissions?.includes('execute'));
   if (hasWrite && hasExecute)
     findings.push({ layer: 2, type: 'over-privileged', severity: 'warn',
       detail: 'Agent 同时有 write+execute——攻击面过大' });

@@ -13,7 +13,10 @@ type: 笔试题
 import { createHash } from 'node:crypto'
 
 export class ShellRegistry {
-  constructor() { this.shells = new Map(); this.queue = []; this.draining = false }
+  constructor({ rebuild } = {}) {
+    this.shells = new Map(); this.queue = []; this.draining = false
+    this.rebuild = rebuild ?? (async () => {})   // 注入真实重建函数（默认空实现）
+  }
 
   publish(route, html, { deps = [] } = {}) {
     const fp = createHash('sha1').update(html).digest('hex').slice(0, 12)
@@ -39,7 +42,7 @@ export class ShellRegistry {
     this.draining = true
     while (this.queue.length) {
       const r = this.queue.shift()
-      await rebuildShell(r)            // 实际重建（略）
+      await this.rebuild(r)            // 实际重建由外部注入
       this.shells.get(r).valid = true
     }
     this.draining = false

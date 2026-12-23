@@ -35,8 +35,11 @@ export class SyncEngine {
     let page = await api.pullSince(this.#cursor);
     for (const m of page.msgs.sort((a, b) => a.seq! - b.seq!)) {
       if (m.seq! <= this.#cursor) continue;             // 去重（服务端可能重复下发）
+      if (m.seq! > this.#cursor + 1 && api.pullRange) { // 补洞：seq 跳跃 → 拉取缺口段
+        const gap = await api.pullRange(this.#cursor + 1, m.seq! - 1);
+        for (const g of gap.sort((a, b) => a.seq! - b.seq!)) { this.db.upsert(g); this.#cursor = g.seq!; }
+      }
       this.db.upsert(m); this.#cursor = m.seq!;         // 按 seq 单调推进
-      // 补洞：发现 seq 跳跃（m.seq > cursor+1）→ 回退拉取缺口
     }
     if (page.hasMore) return this.onConnect();
   }

@@ -44,6 +44,9 @@ class LayerSystem {
     for (const name of this.layers.keys()) this.renderLayer(name, scene.nodes);
     this.composite();
   }
-  resize(w, h) { for (const l of this.layers.values()) { l.canvas.width = w; l.canvas.height = h; l.dirty = true; } }
+  resize(w, h) {
+    this.main.canvas.width = w; this.main.canvas.height = h;   // 主 canvas 一并同步
+    for (const l of this.layers.values()) { l.canvas.width = w; l.canvas.height = h; l.dirty = true; }
+  }
 }
 ```

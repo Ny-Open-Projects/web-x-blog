@@ -27,13 +27,13 @@ export async function cachedFetch(
       revalidateEntry(url); // ② 过期即视为失效（简化：不返回旧值）
       // 若要 SWR：可 return entry.value 同时触发后台 refresh
     } else {
-      return entry.value; // ① 命中
+      return entry.value.clone(); // ① 命中；Response body 只能读一次，返回克隆
     }
   }
 
-  if (inflight.has(url)) return inflight.get(url)!; // ④ 并发共享首取
+  if (inflight.has(url)) return inflight.get(url)!.then((r) => r.clone()); // ④ 并发共享首取（各自拿克隆）
   const p = fetch(url).then((res) => {
-    data.set(url, { value: res, fetchedAt: Date.now(), tags });
+    data.set(url, { value: res.clone(), fetchedAt: Date.now(), tags });   // 缓存克隆，原响应交回调用方
     inflight.delete(url);
     return res;
   }).catch((e) => { inflight.delete(url); throw e; });

@@ -27,8 +27,12 @@ async function detectDivergence(prompt: string, generate: () => Promise<string>,
       if (normalized[i] !== normalized[j])
         divergentPairs.push([i, j]);
   const consistent = divergentPairs.length === 0;
+  // 部分共识（某输出重复出现且过半）→ medium；全不同 → low
+  const counts = new Map<string, number>();
+  for (const s of normalized) counts.set(s, (counts.get(s) ?? 0) + 1);
+  const top = Math.max(0, ...counts.values());
   return { outputs, consistent, divergentPairs,
-    confidence: consistent ? 'high' : divergentPairs.length >= runs - 1 ? 'low' : 'medium' };
+    confidence: consistent ? 'high' : top > runs / 2 ? 'medium' : 'low' };
 }
 ```
 

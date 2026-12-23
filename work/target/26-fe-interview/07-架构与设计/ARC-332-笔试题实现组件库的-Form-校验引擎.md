@@ -30,19 +30,21 @@ function matchPaths(obj, pattern) {           // 'users.*.name' → ['users.0.na
 }
 async function validate(values, rules, { abortFirst = false } = {}) {
   const errors = {};
+  let aborted = false;
   await Promise.all(Object.entries(rules).map(async ([pattern, fieldRules]) => {
     for (const path of matchPaths(values, pattern)) {
+      if (aborted) return;
       for (const rule of fieldRules) {        // 2) 字段内串行
         const ok = await rule.validator(getPath(values, path), values);
         if (!ok) {
           (errors[path] ??= []).push(rule.message);
-          if (abortFirst) throw { abort: true, errors };                  // 4) 短路
+          if (abortFirst) { aborted = true; return; }                    // 4) 短路：标记后停止派发，但仍返回 errors 聚合
           break;
         }
       }
     }
   }));
-  return errors;                                                          // 3) 聚合
+  return errors;                                                          // 3) 聚合（调用方始终拿到错误表）
 }
 ```
 

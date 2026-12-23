@@ -36,8 +36,12 @@ function SchemaForm({ schema, values, setValues, onSubmit }) {
   return <form onSubmit={submit}>
     {schema.filter(visible).map(f => {                                  // 1) 注册表渲染
       const W = widgets[f.type];
-      return <W key={f.name} {...f} value={values[f.name]} error={errors[f.name]}
-        onChange={v => setValues(s => ({ ...s, [f.name]: v }))}/>;
+      const { name, options } = f;                                      // 显式传参，不透传 validate/visibleWhen
+      return <W key={name} value={values[name]} error={errors[name]} options={options}
+        onChange={v => {
+          setValues(s => ({ ...s, [name]: v }));
+          if (errors[name]) setErrors(e => ({ ...e, [name]: undefined }));   // 输入即清旧错
+        }}/>;
     })}
     <button type="submit">提交</button>
   </form>;

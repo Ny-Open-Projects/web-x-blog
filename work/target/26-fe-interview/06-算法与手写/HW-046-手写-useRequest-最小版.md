@@ -65,7 +65,7 @@ function useRequestPro(fn, { manual = false, onSuccess, onError, defaultParams =
     }
   }, []);
   useEffect(() => {
-    if (!manual) run(...defaultParams); // auto 模式：挂载即请求
+    if (!manual) run(...defaultParams).catch(() => {}); // auto 模式：挂载即请求；错误已写入 state/onError，这里只防 unhandledrejection
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const cancel = useCallback(() => {

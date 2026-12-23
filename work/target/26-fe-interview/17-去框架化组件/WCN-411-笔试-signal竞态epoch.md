@@ -11,12 +11,13 @@ type: 笔试题
 
 ```javascript
 function asyncComputed(fn) {
-  let epoch = 0;
+  let epoch = 0, prev = null;
   const state = signal({ state: 'loading', data: null, error: null });
   effect(() => {
     const ep = ++epoch;
-    state.set({ state: 'loading', data: state.get().data, error: null });
-    fn().then(data => { if (ep === epoch) state.set({ state: 'data', data, error: null }); })
+    // 用闭包 prev 记住上次数据，避免在 effect 里读 state 造成自依赖/自触发
+    state.set({ state: 'loading', data: prev, error: null });
+    fn().then(data => { if (ep === epoch) { prev = data; state.set({ state: 'data', data, error: null }); } })
         .catch(e => { if (ep === epoch) state.set({ state: 'error', data: null, error: e }); });
   });
   return state;

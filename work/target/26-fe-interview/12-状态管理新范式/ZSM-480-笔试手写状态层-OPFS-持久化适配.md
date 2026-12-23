@@ -34,7 +34,7 @@ export async function createOPFSStorage() {
       await w.write(JSON.stringify(value))
       await w.close()
       const src = await dir.getFileHandle(`${sanitize(key)}.tmp`)
-      await src.move(await fileHandle(key))                       // 原子 rename
+      await src.move(dir, `${sanitize(key)}.json`)                // 原子 rename（规范重载：move(父目录句柄, 新文件名)）
     },
     async removeItem(key) {
       try { await dir.removeEntry(`${sanitize(key)}.json`) } catch { /* 幂等 */ }

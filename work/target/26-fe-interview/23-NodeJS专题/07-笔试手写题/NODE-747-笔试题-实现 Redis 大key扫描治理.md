@@ -23,13 +23,25 @@ async function scanBigKeys(redis, { thresholdMB = 1 } = {}) {
     for (const k of keys) {
       const type = await redis.type(k);
       let size = 0;
-      if (type === 'hash' || type === 'zset') size = await redis.hlen(k) ?? 0;   // 元素数
+      if (type === 'hash') size = await redis.hlen(k);   // 元素数
+      else if (type === 'zset') size = await redis.zcard(k);   // zset 要用 ZCARD（HLEN 会 WRONGTYPE）
       const mem = await redis.memory('usage', k).catch(() => 0);   // 内存采样
-      if (mem > thresholdMB * 1e6)
-        big.push({ key: k, type, mem, elems: size });
+      if (mem > thresholdMB * 1e6) {
+        const advice = type === 'hash' && size > 5000 ? '大 hash 按字段分桶（hash tag/分片 key），单 hash 建议 ≤ 5000 字段'
+          : type === 'zset' && size > 5000 ? '大 zset 按时间/业务维度拆多个 zset'
+          : type === 'string' ? '大字符串压缩或拆分到多个 key'
+          : '评估压缩/拆分，并限制单值大小';
+        big.push({ key: k, type, mem, elems: size, advice });   // ④ 拆分建议随报告输出
+      }
     }
   } while (cursor !== '0');
   return big.sort((a, b) => b.mem - a.mem);
+}
+// ③ 写入预防：应用层限制单值大小（预防优于治理，SCN-NODE-689）
+const MAX_VALUE_BYTES = 64 * 1024;
+function assertWritable(value) {
+  const bytes = Buffer.byteLength(typeof value === 'string' ? value : JSON.stringify(value));
+  if (bytes > MAX_VALUE_BYTES) throw new Error(`单值 ${bytes}B 超过上限 ${MAX_VALUE_BYTES}B，拒绝写入`);
 }
 async function gradualDelete(redis, key) {             // 渐进删除（SCN-NODE-689）
   let cursor = 0;

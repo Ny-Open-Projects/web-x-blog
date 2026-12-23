@@ -16,12 +16,12 @@ function applyFieldError(input, msg) {
     errEl = document.createElement('p');
     errEl.id = `${input.id || input.name}-error`;
     errEl.className = 'field-error';
-    errEl.setAttribute('role', 'alert');            // 读屏主动播报
+    errEl.setAttribute('role', 'alert');            // 读屏主动播报（隐式 assertive）
+    errEl.setAttribute('aria-live', 'polite');      // 温和播报，挂在错误元素而非 input 上
     input.insertAdjacentElement('afterend', errEl);
     input.setAttribute('aria-describedby', errEl.id);
   }
   errEl.textContent = msg;
-  input.setAttribute('aria-live', 'polite');
 }
 function clearFieldError(input) {
   input.removeAttribute('aria-invalid');
@@ -36,9 +36,8 @@ function focusFirstError(formEl) {
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const errs = validate(form);                      // { name: '必填', ... }
-  for (const [name, msg] of Object.entries(errs)) applyFieldError(form.elements[name], msg);
   for (const el of form.querySelectorAll('[aria-invalid="true"]')) clearFieldError(el); // 先清旧错
-  Object.entries(errs).forEach(([n, m]) => applyFieldError(form.elements[n], m));
+  for (const [name, msg] of Object.entries(errs)) applyFieldError(form.elements[name], msg);
   if (Object.keys(errs).length) focusFirstError(form); else form.submit();
 });
 ```

@@ -9,7 +9,7 @@ type: 面试题
 ## RBL-138：SWC 在 Next/Vite/Rspack 里的集成形态有什么不同
 
 **答**：
-- Next.js：深度定制嵌入——编译、压缩、react-refresh、字体优化全走内置 SWC fork，用户无法直接改 .swcrc；提供 next/babel 兼容层兜底自定义 Babel 插件（但会退回 JS 编译路径，变慢）。
+- Next.js：深度定制嵌入，编译、压缩、react-refresh、字体优化全走内置 SWC fork，用户无法直接改 .swcrc；提供 next/babel 兼容层兜底自定义 Babel 插件（但是会退回 JS 编译路径，变慢）。
 - Rspack：内置 swc 编译内核（builtin:swc-loader，零 FFI 复制成本），js 层 swc-loader 是兜底；minify 也默认 SWC。配置在 rspack.config 的 module.rule 里写 jsc 结构。
 - Vite：可选 swc 插件（vite-plugin-swc / @vitejs/plugin-react-swc）替代 Babel/esbuild transform，主要为了 React HMR 稳定与大型项目编译提速；dev 时 esbuild 已很快，收益集中在 HMR 重编译场景。
 - 共同点：都是把 SWC 当"编译函数库"用，而不是 CLI 产品；差异在宿主对配置的暴露程度（Next 收敛、Rspack 灵活、Vite 折中）。
@@ -23,10 +23,9 @@ import react from '@vitejs/plugin-react-swc';
 export default defineConfig({
   plugins: [
     react({
-      // 透传 swc 配置（subset）
-      swcOptions: {
-        jsc: { target: 'es2020', transform: { react: { runtime: 'automatic' } } },
-      },
+      // 该插件没有 swcOptions 字段；公开选项为 plugins / tsDecorators / jsxImportSource / devTarget 等
+      tsDecorators: false,
+      plugins: [],      // SWC wasm 插件示例：['@swc/plugin-styled-components', {}]
     }),
   ],
 });

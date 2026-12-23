@@ -16,11 +16,17 @@ const RULES = [
   { re: /\b\d+px\b/, kind: 'spacing', allow: /var\(|0px/ },
   { re: /font(-size)?:\s*(?!var)/, kind: 'font' },
 ];
+function matchRule(line) {
+  return RULES.find(r => r.re.test(line) && !(r.allow?.test(line)));
+}
 function lintTokens(css) {
   return css.split('\n').map((line, i) => ({ line, n: i + 1 }))
-    .filter(({ line }) => RULES.some(r => r.re.test(line) && !(r.allow?.test(line))))
-    .map(({ line, n }) => ({ line: n, text: line.trim(),
-      suggest: RULES.find(r => r.re.test(line))?.kind }));
+    .filter(({ line }) => matchRule(line))
+    .map(({ line, n }) => {
+      const rule = matchRule(line);
+      const raw = rule.suggest && Object.keys(rule.suggest).find(k => line.includes(k));
+      return { line: n, text: line.trim(), suggest: raw ? rule.suggest[raw] : rule.kind };
+    });
 }
 
 ```

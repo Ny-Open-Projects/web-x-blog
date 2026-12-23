@@ -16,8 +16,17 @@ duplicate_of: TST-553   # 与 TST-553 语义重复，保留该条即可
 ```javascript
 function observeLongTasks(thresholdMs = 50, callback) {
   if (typeof PerformanceObserver === 'undefined') {
-    callback({ unsupported: true, tasks: [] });
-    return () => {};
+    // 降级：轮询 getEntriesByType('longtask')，按 startTime 去重
+    const seen = new Set();
+    const timer = setInterval(() => {
+      const entries = performance.getEntriesByType?.('longtask') ?? [];
+      const fresh = entries.filter(e => e.duration >= thresholdMs && !seen.has(e.startTime));
+      if (!fresh.length) return;
+      fresh.forEach(e => seen.add(e.startTime));
+      callback({ unsupported: true, tasks: fresh.map(e =>
+        ({ duration: Math.round(e.duration), source: 'unknown', start: e.startTime })) });
+    }, 1000);
+    return () => clearInterval(timer);
   }
   const tasks = [];
   let lastAttr = null;

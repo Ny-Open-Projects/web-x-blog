@@ -23,7 +23,7 @@ function deepSignal(obj, path = '') {
       return getNode(p, t[k]).get();
     },
     set(t, k, v) { getNode(path ? `${path}.${k}` : k, v).set(v); t[k] = v; return true; },
-    deleteProperty(t, k) { getNode(`${path}.${k}`).set(undefined); delete t[k]; return true; },
+    deleteProperty(t, k) { getNode(path ? `${path}.${k}` : String(k)).set(undefined); delete t[k]; return true; },
   });
 }
 const s = deepSignal({ user: { name: 'x' } });

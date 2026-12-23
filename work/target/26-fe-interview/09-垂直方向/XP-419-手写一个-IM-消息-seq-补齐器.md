@@ -15,12 +15,17 @@ type: 笔试题
 
 ```javascript
 class SeqGapFiller {
-  constructor(fetchGap) {
+  constructor(fetchGap, { maxQueue = 5000 } = {}) {
     this.fetchGap = fetchGap; this.queue = new Map();
     this.gapFetching = new Set(); this.gaps = [];
+    this.maxQueue = maxQueue;
   }
   add(msg) {
     this.queue.set(msg.seq, msg);
+    if (this.queue.size > this.maxQueue) {                 // 溢出：丢弃最旧的一条
+      const oldest = Math.min(...this.queue.keys());
+      this.queue.delete(oldest);
+    }
     const gap = this.findGap();
     if (gap && !this.gapFetching.has(gap.from)) {
       this.gapFetching.add(gap.from);
@@ -40,8 +45,12 @@ class SeqGapFiller {
   flush() {
     const seqs = [...this.queue.keys()].sort((a, b) => a - b);
     const ordered = seqs.map(s => this.queue.get(s));
+    const gaps = [];                               // 现算缺口（原 this.gaps 从未填充，恒空数组）
+    for (let i = 1; i < seqs.length; i++)
+      if (seqs[i] - seqs[i-1] > 1)
+        gaps.push({ from: seqs[i-1] + 1, to: seqs[i] - 1 });
     this.queue.clear();
-    return { ordered, gaps: this.gaps };
+    return { ordered, gaps };
   }
 }
 ```

@@ -23,10 +23,13 @@ const isInternal = (s) => s.startsWith('.') || s.startsWith('/');
 
 export function scanDeps(file) {
   const out = { external: [], internal: [], dynamic: [], reexport: [], errors: [] };
-  let ast;
+  let parsed;
   try {
-    ast = parseSync(file, readFileSync(file, 'utf8'), { sourceType: 'module', lang: 'tsx' }).program;
+    parsed = parseSync(file, readFileSync(file, 'utf8'), { sourceType: 'module', lang: 'tsx' });
   } catch (e) { out.errors.push(e.message); return out; }
+  if (parsed.errors?.length) out.errors.push(...parsed.errors.map((e) => e.message));   // 解析错误在返回值里而非 throw
+  const ast = parsed.program;
+  if (!ast) return out;
 
   walk(ast, {
     ImportDeclaration(n) {
