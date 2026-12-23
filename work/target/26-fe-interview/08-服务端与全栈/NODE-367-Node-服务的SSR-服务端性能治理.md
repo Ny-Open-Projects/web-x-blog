@@ -16,10 +16,13 @@ type: 面试题
 ```javascript
 // SSR 渲染预算控制
 async function renderWithBudget(ctx) {
-  return Promise.race([
-    renderApp(ctx),                                              // 正常渲染
-    renderTimeout(800).then(() => renderCSRShell(ctx))            // 超时降级壳
-  ]);
+  let timer;
+  let settled = false;
+  const timeout = new Promise((res) => {
+    timer = setTimeout(() => { if (!settled) { settled = true; res(renderCSRShell(ctx)); } }, 800);
+  });
+  try { return await Promise.race([renderApp(ctx), timeout]); }
+  finally { settled = true; clearTimeout(timer); }               // 正常完成时不跑降级壳
 }
 // 微缓存：key = url + cookieHash(用户维度)；TTL 3s + stale-while-revalidate
 ```

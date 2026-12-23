@@ -16,11 +16,16 @@ type: 面试题
 ```javascript
 // 幂等键表实现
 async function createOrder(idemKey, params) {
-  const existing = await db.query('select * from idem where key=$1 and expires > now()', [idemKey]);
-  if (existing) return existing.response;                       // 重放首次结果
+  const reqHash = crypto.createHash('sha256').update(JSON.stringify(params)).digest('hex');
+  const rows = await db.query('select * from idem where key=$1 and expires > now()', [idemKey]);
+  if (rows[0]) {
+    if (rows[0].req_hash !== reqHash) throw new Error('幂等键参数冲突');
+    return rows[0].response;                                    // 重放首次结果
+  }
   const order = await db.tx(async t => {
     const o = await doCreateOrder(t, params);
-    await t.query(`insert into idem(key, response, expires) values($1,$2,now()+interval '24 hours')`, [idemKey, JSON.stringify(o)]);
+    await t.query(`insert into idem(key, req_hash, response, expires) values($1,$2,$3,now()+interval '24 hours')`,
+      [idemKey, reqHash, JSON.stringify(o)]);                   // 唯一索引兜底并发竞态
     return o;
   });                                                           // 业务+幂等记录同事务
   return order;

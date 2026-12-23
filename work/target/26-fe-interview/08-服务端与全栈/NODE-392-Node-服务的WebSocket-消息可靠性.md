@@ -17,14 +17,16 @@ type: 面试题
 class ReliableChannel {
   async push(uid, msg) {
     const seq = await redis.incr(`seq:${uid}`);
-    await redis.zadd(`pending:${uid}`, seq, JSON.stringify(msg)); // 暂存
+    await redis.hset(`pending:${uid}`, seq, JSON.stringify({ ...msg, seq })); // 按 seq 精确暂存
     this.sendLocal(uid, { ...msg, seq });
     this.scheduleAckTimeout(uid, seq);                            // 超时重发
   }
-  onAck(uid, seq) { redis.zremrangebyscore(`pending:${uid}`, 0, seq); } // 滚动清理
+  onAck(uid, seq) { return redis.hdel(`pending:${uid}`, seq); }   // 只删确认的那条，乱序 ack 不误删
   async onReconnect(uid, lastSeq) {
-    const gap = await redis.zrangebyscore(`pending:${uid}`, lastSeq + 1, '+inf');
-    gap.forEach(m => this.sendLocal(uid, m));                     // 补发 gap
+    const all = await redis.hgetall(`pending:${uid}`);
+    for (const [seq, raw] of Object.entries(all)) {
+      if (Number(seq) > lastSeq) this.sendLocal(uid, JSON.parse(raw)); // 补发 gap
+    }
   }
 }
 ```

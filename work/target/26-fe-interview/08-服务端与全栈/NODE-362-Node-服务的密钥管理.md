@@ -15,6 +15,7 @@ type: 面试题
 - 泄漏应急：轮换流程（旧密钥进入过渡期 → 全量换发 → 废旧）；泄漏密钥立即失效而非等待轮换周期。
 ```javascript
 // config 集中与校验
+const z = require('zod');
 const envSchema = z.object({
   DB_URL: z.string().url(), JWT_SECRET: z.string().min(32), REDIS_URL: z.string().url()
 });

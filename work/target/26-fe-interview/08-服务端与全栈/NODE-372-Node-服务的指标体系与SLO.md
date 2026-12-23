@@ -20,8 +20,10 @@ const hist = new client.Histogram({ name: 'http_duration_seconds', help: 'req du
   labelNames: ['route', 'method', 'status', 'gray'] });          // route 归一化防基数爆炸
 app.use(async (ctx, next) => {
   const t = Date.now();
-  await next();
-  hist.observe({ route: normalize(ctx.path), method: ctx.method,
-    status: ctx.status, gray: ctx.state.gray ?? 'stable' }, (Date.now() - t) / 1000);
+  try { await next(); }
+  finally {
+    hist.observe({ route: normalize(ctx.path), method: ctx.method,
+      status: ctx.status, gray: ctx.state.gray ?? 'stable' }, (Date.now() - t) / 1000);
+  }
 });
 ```

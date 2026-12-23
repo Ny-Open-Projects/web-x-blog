@@ -25,5 +25,8 @@ function verifySign(raw, sig, pub) {
   const ok = crypto.verify('sha256', Buffer.from(raw), pub, Buffer.from(sig, 'base64'));
   return ok;
 }
-const tokenEq = crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b)); // 时序安全
+const tokenEq = (a, b) => {                                      // 长度不等直接 false，否则 timingSafeEqual 抛 RangeError
+  const ba = Buffer.from(a), bb = Buffer.from(b);
+  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+};
 ```

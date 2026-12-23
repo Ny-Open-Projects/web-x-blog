@@ -14,6 +14,7 @@ type: 面试题
 - 与风控联动：WS 侧异常行为（消息频率/内容违规）上报风控中心；封禁用户的连接立即踢出并拒绝重连。
 - 日志与取证：连接生命周期日志（connect/auth/fail/disconnect + uid + IP），攻击可回溯。
 ```javascript
+const wss = new WebSocketServer({ noServer: true }); // 自定义握手必须用 noServer，避免内置 upgrade 抢先处理
 wss.on('upgrade', async (req, socket, head) => {
   const token = new URL(req.url, 'http://x').searchParams.get('token');
   const user = await verify(token).catch(() => null);

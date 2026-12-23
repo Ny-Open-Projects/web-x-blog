@@ -19,6 +19,7 @@ const logger = pino({ redact: {
   censor: '[REDACTED]'
 }});
 // 深度兜底：dump 前扫描
+const mask = (s) => s.slice(0, 3) + '****' + s.slice(7);          // 手机号掩码
 function scrub(obj) { return deepMap(obj, v =>
   typeof v === 'string' ? v.replace(/1[3-9]\d{9}/g, m => mask(m)) : v); }
 ```

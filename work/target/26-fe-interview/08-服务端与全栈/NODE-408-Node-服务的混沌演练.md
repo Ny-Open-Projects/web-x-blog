@@ -15,10 +15,10 @@ type: 面试题
 - 节奏：月度例行（单场景）、季度大演练（组合故障 + 容灾切换 ARC-459）、新能力上线必演练（降级框架 NODE-390 的每个声明）。
 ```javascript
 // 应用层故障注入开关（配合演练）
-app.use((ctx, next) => {
+app.use(async (ctx, next) => {
   const rule = chaos.match(ctx.path);                 // { path:/api/goods, delayMs:3000, errRate:0.5 }
   if (rule && chaos.enabled && ctx.gray === 'chaos') {
-    if (rule.delayMs) ctx.delay = rule.delayMs;
+    if (rule.delayMs) await new Promise((r) => setTimeout(r, rule.delayMs)); // 真正注入延迟
     if (Math.random() < rule.errRate) return ctx.throw(503);
   }
   return next();

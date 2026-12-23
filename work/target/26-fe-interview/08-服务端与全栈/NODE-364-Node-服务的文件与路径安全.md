@@ -15,9 +15,13 @@ type: 面试题
 - 权限与隔离：文件服务进程最小权限（只读写指定目录）、容器文件系统只读 + 显式挂载可写卷。
 ```javascript
 function safePath(baseDir, userPath) {
-  const full = path.resolve(baseDir, userPath);
-  if (!full.startsWith(path.resolve(baseDir) + path.sep)) throw new Error('路径越界'); // 穿越防护
-  return fs.realpathSync(full);                                  // 防软链逃逸
+  const base = path.resolve(baseDir);
+  const full = path.resolve(base, userPath);
+  if (!full.startsWith(base + path.sep)) throw new Error('路径越界'); // 词法层穿越防护
+  const real = fs.realpathSync(full);                            // 解析软链
+  const realBase = fs.realpathSync(base);
+  if (!real.startsWith(realBase + path.sep)) throw new Error('软链逃逸'); // 真实路径必须二次校验
+  return real;
 }
 // zip 解压：entry.name 必须无 ../ 并且 resolve 后在目标目录内；总解压大小上限
 ```

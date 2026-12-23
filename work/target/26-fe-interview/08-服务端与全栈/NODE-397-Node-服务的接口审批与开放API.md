@@ -17,11 +17,12 @@ type: 面试题
 // 开放 API 签名校验
 async function verifyOpenApi(req) {
   const { appKey, timestamp, nonce, sign } = req.headers;
-  if (Math.abs(Date.now() - timestamp) > 300e3) throw new Error('时间窗过期');   // 防重放
-  if (await redis.get(`nonce:${nonce}`)) throw new Error('重复请求');            // nonce 去重
-  await redis.set(`nonce:${nonce}`, 1, 'PX', 300e3);
+  // 先验签再写 nonce：否则未认证请求可任意灌入 Redis 键（DoS）
+  if (Math.abs(Date.now() - Number(timestamp)) > 300e3) throw new Error('时间窗过期');
   const expected = hmacSign(appSecret(appKey), `${appKey}${timestamp}${nonce}${req.rawBody}`);
   if (!timingSafeEq(expected, sign)) throw new Error('签名错误');
+  const fresh = await redis.set(`nonce:${nonce}`, 1, 'NX', 'PX', 300e3); // 原子去重
+  if (!fresh) throw new Error('重复请求');
   await quota.take(appKey);                                       // appKey 配额
 }
 ```

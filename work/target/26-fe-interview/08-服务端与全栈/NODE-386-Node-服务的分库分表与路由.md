@@ -16,7 +16,7 @@ type: 面试题
 ```javascript
 // 应用层分片路由
 function routeOrder(userId) {
-  const slot = hash(userId) % 1024;                             // 逻辑槽
+  const slot = (hash(userId) >>> 0) % 1024;                     // 转无符号，避免负槽位
   const shard = SLOT_MAP[slot];                                 // 槽 → 物理库（扩容只改映射）
   return pools[shard];
 }

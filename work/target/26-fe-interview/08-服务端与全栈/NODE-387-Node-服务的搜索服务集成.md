@@ -17,9 +17,13 @@ type: 面试题
 // CDC 同步消费（binlog → ES）
 consumer.subscribe('db.goods');
 consumer.on('data', async (msg) => {
-  const { op, after } = msg;
-  if (op === 'delete') await es.delete({ index: 'goods', id: after.id });
-  else await es.index({ index: 'goods', id: after.id, document: toEsDoc(after) }); // upsert
+  const { op, before, after } = msg;
+  if (op === 'delete') {
+    if (!before) return;                                        // 删除事件无 after，取 before.id
+    await es.delete({ index: 'goods', id: before.id });
+  } else if (after) {
+    await es.index({ index: 'goods', id: after.id, document: toEsDoc(after) }); // upsert
+  }
 });
 // 重建：新索引 goods_v2 → bulk 全量 → 别名 goods 切换 → 删 goods_v1
 ```

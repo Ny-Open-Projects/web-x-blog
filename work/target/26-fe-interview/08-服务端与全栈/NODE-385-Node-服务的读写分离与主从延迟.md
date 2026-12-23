@@ -15,6 +15,7 @@ type: 面试题
 - 数据不一致的用户感知设计：涉账场景不做"乐观读从库"（ARC-460），文案给"处理中"状态而非旧数据。
 ```javascript
 // 请求级读写路由（AsyncLocalStorage）
+const { AsyncLocalStorage } = require('node:async_hooks');
 const als = new AsyncLocalStorage();
 function withMasterWindow(fn) { return als.run({ readMaster: true, until: Date.now() + 5000 }, fn); }
 function pickPool() {

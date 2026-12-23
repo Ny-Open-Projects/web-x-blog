@@ -18,6 +18,6 @@ livenessProbe: { httpGet: { path: /healthz, port: 3000 }, periodSeconds: 10 }   
 readinessProbe: { httpGet: { path: /readyz, port: 3000 }, periodSeconds: 5 }    # 查依赖
 resources:
   requests: { cpu: 500m, memory: 512Mi }
-  limits:   { cpu: '2',  memory: 1Gi }
+  limits:   { memory: 1Gi }          # 不设 CPU limit，避免 CFS 限流（NODE-184）
 # Node 启动参数: node --max-old-space-size=768 server.js   # < limit 1Gi，留 native 余量
 ```

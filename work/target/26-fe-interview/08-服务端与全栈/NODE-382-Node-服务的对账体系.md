@@ -17,9 +17,10 @@ type: 面试题
 async function reconcile(day) {
   const ours = await db.query('select * from pay_flow where day=$1', [day]);   // 本方流水
   const theirs = await channel.downloadFlow(day);                              // 渠道流水
-  const { matched, oursOnly, theirsOnly } = diffByKey(ours, theirs, 'tradeNo');
+  const { matched, oursOnly, theirsOnly, mismatched } = diffByKey(ours, theirs, 'tradeNo');
   for (const t of theirsOnly) await compensate(t);              // 单边：渠道有我们没有 → 补单
   for (const o of oursOnly) await openTicket(o, 'ours-only');   // 我方有渠道无 → 人工核实
-  return { day, diffRate: (oursOnly.length + theirsOnly.length) / ours.length };
+  const diffs = oursOnly.length + theirsOnly.length + (mismatched?.length ?? 0);
+  return { day, diffRate: ours.length ? diffs / ours.length : 0 };
 }
 ```

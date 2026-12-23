@@ -15,7 +15,7 @@ type: 面试题
 - 传播保护：请求携带超时预算向下传递（上游剩 200ms，下游调用只给 150ms，避免总超时后下游还在白白计算——deadline propagation）。
 ```javascript
 // 带预算的下游调用
-async function callWithDeadline(url, budgetMs) {
+async function callWithDeadline(ctx, url, budgetMs) {
   const remaining = ctx.budget.remaining();                     // 剩余预算
   const t = Math.min(budgetMs, remaining - 50);                 // 留 50ms 给响应
   if (t <= 0) return FALLBACK;                                  // 预算耗尽直接降级

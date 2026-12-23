@@ -15,8 +15,11 @@ type: 面试题
 - 泄漏测试：串户专项测试（A 租户上下文访问 B 租户 ID 必须返回 not found）进回归。
 ```javascript
 // 请求级租户上下文 + 自动注入
+const { AsyncLocalStorage } = require('node:async_hooks');
+const TABLES = new Set(['orders', 'goods']);                     // 表名白名单，禁外部传入
 const als = new AsyncLocalStorage();
 function tenantRepo(table) {
+  if (!TABLES.has(table)) throw new Error('非法表名');
   return {
     async find(id) {
       const t = als.getStore().tenant;

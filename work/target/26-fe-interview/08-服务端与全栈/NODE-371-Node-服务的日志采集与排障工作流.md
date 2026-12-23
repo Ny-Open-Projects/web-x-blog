@@ -17,6 +17,7 @@ type: 面试题
 // 排障入口：reqId 全链路
 async function debug(reqId) {
   const logs = await logQuery({ 'reqId': reqId });               // BFF 内日志
+  if (!logs.length) return { logs: [], waterfall: [], slowest: null };
   const trace = await traceQuery({ traceId: logs[0].traceId });  // 全链路瀑布
   return { logs, waterfall: trace.spans, slowest: trace.slowestSpan() };
 }

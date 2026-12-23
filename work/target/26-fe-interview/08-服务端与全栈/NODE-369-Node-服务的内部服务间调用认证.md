@@ -18,7 +18,7 @@ type: 面试题
 function internalFetch(url, { user, ...init }) {
   const payload = { uid: user.id, exp: Date.now() + 60e3 };
   const token = signJwt(payload, INTERNAL_KEY, { kid: 'svc' });  // 短时签名
-  return fetch(url, { ...init, headers: { 'x-internal-auth': token, 'x-internal-user': user.id } });
+  return fetch(url, { ...init, headers: { ...init.headers, 'x-internal-auth': token, 'x-internal-user': user.id } });
 }
 // 网关强制剥离外部请求的 x-internal-* 头 —— 内部头只能由网关注入
 ```
