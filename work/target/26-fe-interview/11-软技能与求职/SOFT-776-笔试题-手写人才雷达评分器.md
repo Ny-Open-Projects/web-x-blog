@@ -27,9 +27,9 @@ function talentRadar(people, { topN = 3 } = {}) {
       flags: unverified ? ['判断准确率UNVERIFIED——需补验证记录'] : [],
       actions: [
         p.leverage <= 3 && '给舞台：关键项目给一个owner位子',
-        p.problemDef >= 4 && '给视野：拉入方向级讨论',
         '给反馈：1次具体成长反馈（本月）',
         '给连接：介绍1个关键人脉',
+        '给保护：挡掉低价值打扰，关键决策兜底一次',
       ].filter(Boolean) };
   }).sort((a, b) => b.score - a.score);
   return { top: rows.slice(0, topN), all: rows,

@@ -10,7 +10,7 @@ type: 笔试题
 
 **需求与边界**：
 - 实现 memoryAudit(decisions, docs)。
-- 边界要求：① decisions 每条含 { id, date, kind: 'rfc'|'adr'|'memo', archived }；② 缺口清单：决策未归档（archived=false 超 30 天——组织记忆断层）；③ 文档时效：ADR 超 2 年未复核的提示（结论可能失效——带时间戳的判断 SOFT-763）；④ 输出审计报告（归档率/缺口/建议）。
+- 边界要求：① decisions 每条含 { id, date, kind: 'rfc'|'adr'|'memo', archived }；② 缺口清单：决策未归档（archived=false 超 30 天，即组织记忆断层）；③ 文档时效：ADR 超 2 年未复核的提示（结论可能失效，即带时间戳的判断 SOFT-763）；④ 输出审计报告（归档率/缺口/建议）。
 
 **答**：
 ```javascript
@@ -20,7 +20,7 @@ function memoryAudit(decisions, docs, { now = Date.now() } = {}) {
     && now - d.date > 30 * 864e5);
   const staleDocs = (docs ?? []).filter(d => d.kind === 'adr'
     && now - d.date > 2 * 365 * 864e5 && !d.reviewed);
-  const archived = decisions.length - unarchived.length;
+  const archived = decisions.filter(d => d.archived).length;   // 归档率按 archived 真实计数
   return {
     archiveRate: +(archived / decisions.length * 100).toFixed(1) + '%',
     gaps: unarchived.map(d => ({
@@ -36,6 +36,6 @@ function memoryAudit(decisions, docs, { now = Date.now() } = {}) {
 
 **评分点**:
 - 决策未归档 30 天即缺口（组织记忆断层的前置发现）。
-- ADR 超 2 年未复核提示（结论带时间戳可失效——非教条）。
+- ADR 超 2 年未复核提示（结论带时间戳可失效，即非教条）。
 - 归档率阈值触发责任人指定（审计有牙齿）。
 

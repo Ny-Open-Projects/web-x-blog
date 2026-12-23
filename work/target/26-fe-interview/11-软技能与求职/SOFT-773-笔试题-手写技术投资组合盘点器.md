@@ -24,6 +24,8 @@ function techPortfolio(investments, stage, { today = Date.now() } = {}) {
   let total = 0;
   const stale = [];
   for (const inv of investments) {
+    if (!(inv.layer in layers))                      // 枚举校验：非法层直接报错而非 NaN
+      throw new Error(`未知投入层「${inv.layer}」（应为 maintain|build|explore）`);
     if (inv.layer === 'explore' && !inv.timeboxed)
       throw new Error(`探索项「${inv.name}」必须设时间盒`);
     layers[inv.layer] += inv.hours; total += inv.hours;
@@ -32,7 +34,7 @@ function techPortfolio(investments, stage, { today = Date.now() } = {}) {
       stale.push(inv.name);                        // 超时盒未决策
   }
   const actual = Object.fromEntries(Object.entries(layers)
-    .map(([k, v]) => [k, +(v / total * 100).toFixed(1)]));
+    .map(([k, v]) => [k, total ? +(v / total * 100).toFixed(1) : 0]));
   return { actual, target,
     deviate: Object.keys(target).filter(k =>
       Math.abs(actual[k] - target[k]) > 10),

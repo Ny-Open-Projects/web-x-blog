@@ -28,7 +28,7 @@ function narrativeUpdator(experiences, narrative, { resume, defense,
           .filter(Boolean) });                        // 三件套检查
   }
   const md = sorted.map(e =>
-    `**${e.level}：${e.keyword}**\n${e.period}——${e.summary}\n` +
+    `**${e.level}：${e.keyword}**\n${e.period}——${e.summary ?? '（待补一句话成果）'}\n` +
     `证据：${(e.evidence ?? []).filter(Boolean).join('｜')}`).join('\n\n');
   const inconsistencies = [];
   for (const e of sorted) {
@@ -47,6 +47,6 @@ function narrativeUpdator(experiences, narrative, { resume, defense,
 
 **评分点**:
 - 证据三件套缺一标 GAP（每段经历都有数字+文档+他人评价）。
-- 跨场景一致性校验（简历/答辩口径比对——叙事不一致的防御）。
+- 跨场景一致性校验（简历/答辩口径比对，即叙事不一致的防御）。
 - 半年更新提醒（叙事是活文档）。
 

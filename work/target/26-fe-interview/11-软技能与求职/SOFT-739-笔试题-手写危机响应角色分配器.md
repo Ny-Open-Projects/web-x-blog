@@ -14,6 +14,7 @@ type: 笔试题
 
 **答**：
 ```javascript
+const PLAYBOOKS = {};                               // 预案库：incident.type -> 步骤（示意占位）
 function crisisAssign(incident, people) {
   const hasPlaybook = PLAYBOOKS[incident.type];
   const ranked = people
@@ -21,17 +22,22 @@ function crisisAssign(incident, people) {
     .sort((a, b) =>
       (b.seniority + (b.skills.includes(incident.domain) ? 2 : 0))
       - (a.seniority + (a.skills.includes(incident.domain) ? 2 : 0)));
+  const playbook = hasPlaybook ? `执行预案${incident.type}` :
+    '⚠️无预案——先建最小止血方案（影响面确认→止损开关→恢复验证）';
+  if (!ranked.length)                                // 无可用人员：不崩溃，明确升级求助
+    return { playbook,
+      roles: { commander: null, executors: [], comms: null, recorder: null },
+      note: '⚠️无可用人员——立即升级求助；指挥与执行互斥；同步节奏5min' };
   const commander = ranked[0];
   const executors = ranked.slice(1)
     .sort((a, b) => (b.skills.includes(incident.domain) ? 1 : 0)
       - (a.skills.includes(incident.domain) ? 1 : 0));
-  const comms = people.find(p => p.id !== commander.id
-    && p.goodAtWriting) ?? people[people.length - 1];
-  const recorder = people.find(p => p.id !== commander.id
+  const comms = ranked.find(p => p.id !== commander.id && p.goodAtWriting)
+    ?? ranked[ranked.length - 1];                    // 仅从可用人员中选
+  const recorder = ranked.find(p => p.id !== commander.id
     && p.id !== comms?.id) ?? ranked[ranked.length - 1];
   return {
-    playbook: hasPlaybook ? `执行预案${incident.type}` :
-      '⚠️无预案——先建最小止血方案（影响面确认→止损开关→恢复验证）',
+    playbook,
     roles: { commander: commander.id,
       executors: executors.map(p => p.id),
       comms: comms?.id, recorder: recorder?.id },

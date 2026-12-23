@@ -35,11 +35,13 @@ function buildDepGraph(deps) {
       .filter(([, v]) => v === max && max > 1).map(([k]) => k),
       note: '被依赖最多=全局风险节点——重点保护+断点预案（SOFT-823）' };
   };
-  const cycles = (() => {                         // 环检测
-    const found = [];
+  const cycles = (() => {                         // 环检测（双向边只报一次）
+    const seen = new Set(); const found = [];
     for (const d of edges)
-      if (edges.some(x => x.from === d.to && x.to === d.from))
-        found.push([d.from, d.to]);
+      if (edges.some(x => x.from === d.to && x.to === d.from)) {
+        const key = [d.from, d.to].sort().join('↔');
+        if (!seen.has(key)) { seen.add(key); found.push([d.from, d.to]); }
+      }
     return found;
   })();
   return { impactOf, bottleneck,
