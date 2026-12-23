@@ -14,7 +14,7 @@ type: 面试题
 - 全局状态的归属：服务端状态放 db/服务端缓存（用 revalidate 控制）；客户端交互状态收敛到 client island 内部或客户端 store。
 - 分层模式：server 组件做"数据获取 + 布局 + 静态渲染"，client island 做"交互与本地状态"，跨 island 共享用 URL 参数/客户端 store/Server Action。
 
-```javascript
+```jsx
 // 简化实现，帮助理解 RSC 的状态边界
 // —— 错误示范：server 组件里用状态 ——
 // async function Counter() {

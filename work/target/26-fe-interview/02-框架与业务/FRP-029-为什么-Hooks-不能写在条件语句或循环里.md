@@ -14,7 +14,7 @@ type: 面试题
 - React 的对策：每个 hook 节点带 `DebugName`/调试器检查，开发环境会在错位时报 "Rendered fewer hooks than expected"。
 - 正确做法：把条件移进 hook 的**回调内部**（`useEffect(() => { if (ready) { ... } }, [ready])`）或拆组件，而不是条件化 hook 调用本身——`if (ready) useEffect(...)` 这种写法本身就是条件化调用 Hook，正是要避免的。
 
-```javascript
+```jsx
 // 一一对应：条件调用导致的链表错位（演示性代码）
 // 简化实现，帮助理解
 function badComponent({ enabled }) {

@@ -14,7 +14,7 @@ type: 面试题
 - 用法四：错误恢复 `<Boundary key={retryCount} />`，重试次数变化作为 key 强制重建边界内子树。
 - 对比手动重置（useEffect 里清 state）：key 重置在 commit 内一次完成，**无中间态闪现**、无 effect 时序问题、清理函数自动执行。
 
-```javascript
+```jsx
 // 简化实现，帮助理解 key 触发的"销毁重建"
 function reconcileChildren(parent, newChildren) {
   for (const child of newChildren) {
@@ -31,13 +31,13 @@ function reconcileChildren(parent, newChildren) {
 
 // —— 用法速查 ——
 // 1. 数据源切换
-<UserProfile key={userId} />            // userId 变 -> 整个组件重建，包括内部缓存
+<UserProfile key={userId} />;           // userId 变 -> 整个组件重建，包括内部缓存
 // 2. 草稿表单
-<DraftEditor key={draftId} />           // 新建草稿 -> 表单回到初始值
+<DraftEditor key={draftId} />;          // 新建草稿 -> 表单回到初始值
 // 3. 路由级刷新（保留组件但强制重置状态）
-<Routes key={location.pathname} />      // 每次导航都重建页面组件
+<Routes key={location.pathname} />;     // 每次导航都重建页面组件
 // 4. 错误恢复
-<ErrorBoundary key={attempt} onRetry={() => setAttempt(a => a + 1)} />
+<ErrorBoundary key={attempt} onRetry={() => setAttempt(a => a + 1)} />;
 
 // —— 对比手动重置方案 ——
 function EditorManual({ draftId }) {

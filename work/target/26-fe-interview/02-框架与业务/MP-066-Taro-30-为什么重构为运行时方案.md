@@ -12,7 +12,7 @@ type: 面试题
 - 渲染层是固定的模板（base template：view/text/image 全量枚举），通过模板递归 + 绑定数据渲染任意树。
 - 优点：完整支持 React/Vue 动态特性、JSX 写法无限制；缺点：多一层虚拟 DOM 与 setData 同步，性能依赖优化（diff 粒度、setData 频率）。
 
-```javascript
+```jsx
 // Taro 3 运行时：React 操作 taro-runtime 的假 DOM，diff 后 setData
 import { View, Text } from '@tarojs/components'
 import { useShareAppMessage } from '@tarojs/taro'

@@ -9,12 +9,12 @@ type: 面试题
 ## FRP-033：useRef 是如何实现的？为什么改 ref 不触发重渲染？
 
 **答**：
-- 实现：mount 时创建 `{ current: initialValue }` 对象存进 hook 节点的 memoizedState；update 时**直接返回同一个对象**——跨渲染的稳定性来自 Fiber 节点本身长存。
-- 修改 `ref.current` 只是普通对象属性赋值，**不触发任何更新调度**，所以不重渲；这正是它"跨渲染存值但不驱动视图"的定位。
+- 实现：mount 时创建 `{ current: initialValue }` 对象存进 hook 节点的 memoizedState；update 时**直接返回同一个对象**，跨渲染的稳定性来自 Fiber 节点本身长存。
+- 修改 `ref.current` 只是普通对象属性赋值，**不触发任何更新调度**，所以说不重渲；这正是它"跨渲染存值但不驱动视图"的定位。
 - 挂到 DOM 的 ref（`ref={inputRef}`）在 commit 阶段由 React 写入 `current`（ref attach/detach 在 mutation/layout 子阶段）。
 - 与 useState 的对比：state 是"改了要重渲的值"，ref 是"改了不想重渲的值"（定时器 ID、上一次值、DOM 引用、可变标志位）。
 
-```javascript
+```jsx
 // 简化实现，帮助理解 useRef
 function useRef(initialValue) {
   const hook = workInProgressHook;
@@ -26,8 +26,7 @@ function useRef(initialValue) {
   return hook.memoizedState; // 引用跨渲染稳定，改 current 不触发 render
 }
 
-// 一一对应：三个典型用法
-import { useRef, useState, useEffect } from 'react';
+// 一一对应：三个典型用法（与上方简化实现同名，这里不再重复 import）
 
 function Demo() {
   const inputRef = useRef(null);       // 1. DOM 引用

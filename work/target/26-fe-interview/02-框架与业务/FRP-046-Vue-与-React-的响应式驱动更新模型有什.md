@@ -14,7 +14,7 @@ type: 面试题
 - 带来的差异：Vue 改 state 后依赖它的 computed/watch 自动精确更新；React 必须重跑函数组件（所以 React 的 render 必须是纯函数、可重复执行）。
 - React 选择 pull 是为了 Concurrent（可中断重算，最新状态总是对的）；Vue3 的响应式精确性使其天然知道"最小更新范围"，两者是设计取舍而非优劣。
 
-```javascript
+```jsx
 // 一一对应：同一需求的两种驱动模型
 // —— Vue push 模型：框架知道依赖关系，只更新用到的组件 ——
 // Child.vue

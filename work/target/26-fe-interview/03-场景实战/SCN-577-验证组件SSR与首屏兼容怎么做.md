@@ -14,7 +14,7 @@ type: 面试题
 - 双端一致性测试：SSR 快照测试保证占位输出稳定，避免每次渲染随机 ID 导致 mismatch。
 - 追问钩子：占位期间用户点击怎么办——占位按钮 disable + tooltip「安全组件加载中」，或先走服务端可判定的无感通道。
 
-```javascript
+```jsx
 export function RiskSlot({ scene }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {                                // 客户端挂载

@@ -22,7 +22,7 @@ function SearchPage({ query }) {
   const isStale = query !== deferredQuery;         // 可用于展示过渡态
   return (
     <>
-      <input value={query} onChange={/* ... */} />           {/* 紧急：INP 友好 */}
+      <input value={query} onChange={() => {}} />           {/* 紧急：INP 友好 */}
       <div style={{ opacity: isStale ? 0.6 : 1 }}>
         <BigList keyword={deferredQuery} />                   {/* 昂贵：延迟渲染 */}
       </div>

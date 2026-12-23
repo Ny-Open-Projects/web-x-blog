@@ -20,6 +20,10 @@ node_modules/.vite/deps_temp → lockfile/config/vite version 变化 → 重跑 
 ```
 ```javascript
 // vite.config
-optimizeDeps: { include: ['lodash-es', 'react-dom/client'],   // 提前预构建（防瀑布）
-                exclude: ['@my/ui'] }                          // link 包排除
+export default defineConfig({
+  optimizeDeps: {
+    include: ['lodash-es', 'react-dom/client'],   // 提前预构建（防瀑布）
+    exclude: ['@my/ui'],                          // link 包排除
+  },
+})
 ```
