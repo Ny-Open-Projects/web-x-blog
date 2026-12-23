@@ -15,7 +15,7 @@ type: 面试题
 
 ```ts
 async function adrReview(diff: string) {
-  const adrs = await searchADR(diffModules); // 按模块检索相关决策
+  const adrs = await searchADR(extractModules(diff)); // 按模块检索相关决策
   return llm(`你是架构评审员。以下是相关 ADR：
 ${adrs.map(a => `[${a.id}] ${a.decision}（理由：${a.rationale}）`).join('\n')}
 变更 diff：${diff}

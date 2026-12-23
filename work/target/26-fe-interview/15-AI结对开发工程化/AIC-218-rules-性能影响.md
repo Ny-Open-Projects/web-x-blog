@@ -15,12 +15,14 @@ type: 面试题
 
 ```ts
 function reportPerf(logs: Array<{ ruleId: string; inTok: number; ttft: number; edits: number }>) {
-  const by = new Map<string, { tok: number; ttft: number; n: number }>();
+  const by = new Map<string, { tok: number; ttft: number; edits: number; n: number }>();
   for (const l of logs) {
-    const s = by.get(l.ruleId) ?? { tok: 0, ttft: 0, n: 0 };
-    s.tok += l.inTok; s.ttft += l.ttft; s.n++;
+    const s = by.get(l.ruleId) ?? { tok: 0, ttft: 0, edits: 0, n: 0 };
+    s.tok += l.inTok; s.ttft += l.ttft; s.edits += l.edits; s.n++;
     by.set(l.ruleId, s);
   }
-  return [...by].map(([id, s]) => ({ id, avgTok: s.tok / s.n, avgTTFT: s.ttft / s.n }));
+  return [...by].map(([id, s]) => ({
+    id, avgTok: s.tok / s.n, avgTTFT: s.ttft / s.n, avgEdits: s.edits / s.n }));
+
 }
 ```

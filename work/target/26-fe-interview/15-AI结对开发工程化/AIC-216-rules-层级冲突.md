@@ -20,9 +20,11 @@ function detectConflict(rules: Array<{ name: string; globs: string[]; body: stri
     for (let j = i + 1; j < rules.length; j++) {
       const overlap = intersectGlobs(rules[i].globs, rules[j].globs);
       if (!overlap.length) continue;
-      const must = /必须|只能/.exec(rules[i].body)?.[0];
-      const ban = /禁止|不要/.exec(rules[j].body)?.[0];
-      if (must && ban) conflicts.push({ a: rules[i].name, b: rules[j].name, overlap });
+      const ai = /必须|只能|禁止|不要/.exec(rules[i].body)?.[0];
+      const bj = /必须|只能|禁止|不要/.exec(rules[j].body)?.[0];
+      const isBan = (w?: string) => !!w && /禁止|不要/.test(w);
+      if (ai && bj && isBan(ai) !== isBan(bj)) // 双向检查：一条要求、一条禁止才算冲突
+        conflicts.push({ a: rules[i].name, b: rules[j].name, overlap });
     }
   return conflicts; // CI 中非空即失败
 }

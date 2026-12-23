@@ -16,7 +16,8 @@ type: 面试题
 ```ts
 const triage = (finding: Finding) => {
   if (inWhitelist(finding.file)) return 'suppressed';
-  if (finding.severity === 'high' && finding.confidence > 0.8) return 'blocking';
+  if (finding.severity === 'high')
+    return finding.confidence > 0.8 ? 'blocking' : 'comment'; // 高危低置信 → 提示不阻塞
   if (finding.severity === 'medium') return 'comment';
   return 'appendix'; // 低危折叠
 };

@@ -20,7 +20,8 @@ ${bug.report}\n${bug.fixDiff}\n步骤：${bug.steps.join(';')}
 要求：在旧代码上必失败，命名含 ${bug.id}`);
   const red = await runTestOn(tc, { checkout: 'pre-fix' }); // 旧代码必须红
   if (!red.failed) throw new Error('用例未捕获 bug，废弃');
-  await runTestOn(tc, { checkout: 'post-fix' }); // 新代码必须绿
+  const green = await runTestOn(tc, { checkout: 'post-fix' }); // 新代码必须绿
+  if (!green.passed) throw new Error('新代码未转绿，用例或修复有误');
   return tc;
 }
 ```

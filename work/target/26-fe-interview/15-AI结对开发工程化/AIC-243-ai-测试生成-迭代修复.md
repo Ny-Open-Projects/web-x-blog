@@ -18,6 +18,7 @@ async function fixFailingTest(testFile: string) {
   const run = await runTest(testFile);
   const verdict = await llm(`测试失败：${run.error}
 判断根因是「实现 bug」还是「测试错误」，给出依据，不要直接改代码。`);
+  if (!await humanConfirm(verdict)) return { pendingReview: verdict }; // 归因先人确认
   if (verdict.root === 'impl-bug') return fixImpl(verdict);
   return relaxTestReviewGate(verdict); // 放宽断言 → 必须人审
 }
