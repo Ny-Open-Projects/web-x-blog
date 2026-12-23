@@ -13,24 +13,39 @@ type: 笔试题
 export function createRenderPool(make, reset, { size = 8 } = {}) {
   const idle = [], waiters = []
   let made = 0, discarded = 0
+  const stats = { checkouts: 0, reused: 0, waitMs: 0, discardCount: 0 }
   const drainWaiters = () => {                             // 归还实例后唤醒排队者
     while (waiters.length && idle.length) waiters.shift()(idle.pop())
   }
   const enqueue = () => new Promise((resolve) => waiters.push(resolve))
+  function checkIn(inst, ctx, err) {
+    const dirt = err ? [`render-error:${err?.message ?? err}`] : detectForeignKeys(inst, ctx)  // 白名单外新键/渲染崩溃
+    if (dirt.length || ctx.aborted) {
+      discarded++; stats.discardCount = discarded
+      idle.push(make())                                    // 丢弃不可信实例并重建（不回池污染扩散）
+    } else {
+      idle.push(inst)
+    }
+    drainWaiters()
+  }
   return {
     async checkout() {
+      stats.checkouts++
       let inst = idle.pop()
-      if (!inst) { if (made < size) { inst = make(); made++ } else inst = await enqueue() }
+      if (inst) stats.reused++
+      else if (made < size) { inst = make(); made++ }
+      else {
+        const waitStart = Date.now()
+        inst = await enqueue()                             // 池满排队等待
+        stats.waitMs += Date.now() - waitStart             // waitMs：扩容信号
+        stats.reused++
+      }
       reset(inst)                                            // 复用前重置框架内部状态
       const ctx = freshRequestScope()                        // 上下文必新建——残渣防线
-      return { inst, ctx, done: () => checkIn(inst, ctx) }
+      return { inst, ctx, done: (err) => checkIn(inst, ctx, err) }
     },
-    checkIn(inst, ctx) {
-      const dirt = detectForeignKeys(inst, ctx)              // 白名单外新键？
-      if (dirt.length || ctx.aborted) { discarded++; idle.push(make()) }  // 丢弃重建
-      else idle.push(inst)
-      drainWaiters()
-    },
+    checkIn,
+    stats: () => ({ ...stats, reuseRate: stats.checkouts ? stats.reused / stats.checkouts : 0 }),
   }
 }
 ```
