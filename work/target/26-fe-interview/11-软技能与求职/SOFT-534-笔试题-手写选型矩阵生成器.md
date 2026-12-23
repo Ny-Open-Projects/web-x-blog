@@ -28,6 +28,10 @@ function genMatrix(dims, options) {
       missing: warns.length };
   });
   const valid = rows.filter(r => !r.missing);
+  if (!valid.length)                                 // 全部候选缺证据：不再产出 undefined 结论
+    return { rows,
+      conclusion: '全部候选均存在缺证据维度，无法给出结论；请补齐 evidence 后重评',
+      warnings: rows.filter(r => r.missing) };
   const max = Math.max(...valid.map(r => r.score));
   const top = valid.filter(r => r.score === max);
   return { rows,

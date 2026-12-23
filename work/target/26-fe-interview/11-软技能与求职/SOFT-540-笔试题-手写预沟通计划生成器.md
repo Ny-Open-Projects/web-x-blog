@@ -25,19 +25,29 @@ function preAlignPlan(doc, stakeholders, { reviewAt }) {
     expert: (s) => ({ decisions: doc.decisions,
       ask: '帮看技术决策点有没有坑' }),
   };
-  const plan = stakeholders
-    .sort((a, b) => order[a.role] - order[b.role])
-    .map((s, i) => ({
+  const windowStart = reviewAt - 72 * 3600e3;        // 预沟通窗口：评审前 72h ~ 48h
+  const sorted = [...stakeholders].sort((a, b) => order[a.role] - order[b.role]);
+  const n = sorted.length;
+  const plan = sorted.map((s, i) => {
+    // 以 1h 为刻度从 cutoff 向前排（决策人排最后=时隙最贴近 cutoff）
+    const slotAt = new Date(cutoff.getTime() - (n - 1 - i) * 3600e3);
+    const daysBefore = Math.max(1, Math.ceil((reviewAt - slotAt.getTime()) / 86400e3));
+    return {
       who: s.name, role: s.role,
       pack: pack[s.role](s),
-      slot: `评审前第${3 - i}天`,                   // 时隙分配
-      due: cutoff.toISOString().slice(0, 10),
-    }));
+      slot: `评审前第${daysBefore}天`,               // 时隙分配（恒 ≥1 天）
+      slotAt: slotAt.toISOString(),
+      due: slotAt.toISOString().slice(0, 10),
+    };
+  });
+  const inWindow = plan.every(p => {                // 真实比对时隙时间而非恒真日期串
+    const t = new Date(p.slotAt).getTime();
+    return t >= windowStart && t <= cutoff.getTime();
+  });
   return { plan,
     ledger: { columns: ['意见', '来自', '采纳/不采纳', '理由'],
       rule: '每条意见24h内回应' },
-    gate: plan.every(p => new Date(p.due) <= cutoff)
-      ? '可进评审' : '预沟通未完成，评审应延期' };
+    gate: inWindow ? '可进评审' : '预沟通未完成，评审应延期' };
 }
 ```
 

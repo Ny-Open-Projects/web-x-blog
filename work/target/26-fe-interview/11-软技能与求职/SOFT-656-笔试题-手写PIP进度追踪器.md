@@ -24,8 +24,9 @@ class PipTracker {
       const s = updates[g.name];
       if (s) g.history.push({ week, status: s });
       const h = g.history.slice(-2);
-      if (h.length === 2 && h.every(x => x.status === 'at-risk'))
-        alert({ type: 'pip-risk', goal: g.name,
+      if (h.length === 2 && h[1].week === h[0].week + 1 &&   // 校验周次连续
+          h.every(x => x.status === 'at-risk'))
+        console.warn({ type: 'pip-risk', goal: g.name,
           action: '连续2周at-risk——立即求助或调整方法' });
     }
   }
