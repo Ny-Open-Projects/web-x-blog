@@ -22,15 +22,22 @@ function twinRUM() {
     const fps = frames / 5; frames = 0;            // 5s 窗口内的帧数换算成每秒帧数
     fpsHist[Math.min(9, Math.floor(fps / 6))]++;
   }, 5000);
+  setInterval(() => {                                    // 分钟级直方图上报
+    report({ type: 'FPS_HIST', buckets: fpsHist.slice() });
+    fpsHist.fill(0);
+  }, 60_000);
   requestAnimationFrame(function f() { frames++; requestAnimationFrame(f); });
   // 泄漏判定：线性回归（每小时采样一次，≥4 点算斜率）
   const heapSamples = [];
   setInterval(() => {
-    heapSamples.push(performance.memory?.usedJSHeapSize ?? 0);
+    const heap = performance.memory?.usedJSHeapSize;
+    if (heap == null) return;                            // 不支持时不采，避免 0 污染斜率
+    heapSamples.push(heap);
     if (heapSamples.length >= 4) {
       const slope = linearRegression(heapSamples).slope;
       if (slope > 5e7) report({ type: 'LEAK_SUSPECT', slope, window: heapSamples.length });  // 50MB/采样周期
     }
+    if (heapSamples.length > 24) heapSamples.shift();    // 滑动窗口，防样本无限增长
   }, 3600_000);
 }
 ```

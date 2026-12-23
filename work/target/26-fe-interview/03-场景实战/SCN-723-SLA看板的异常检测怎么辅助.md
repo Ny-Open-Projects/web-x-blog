@@ -19,6 +19,7 @@ function anomalyMark(series) {
   const baseline = seasonalBaseline(series, { period: 'week', exclude: EVENTS });
   const residual = series.map((p, i) => p.v - baseline[i].v);
   const std = stdOf(residual.filter((_, i) => !EVENTS.has(series[i].t)));
+  if (!std) return series.map(p => ({ ...p, anomaly: false, kind: null })); // 零方差不误标
   return series.map((p, i) => ({
     ...p, anomaly: Math.abs(residual[i]) > 3 * std,
     kind: residual[i] > 3 * std ? 'spike' : Math.abs(residual[i]) > 1.5 * std && trending(residual, i) ? 'drift' : null,

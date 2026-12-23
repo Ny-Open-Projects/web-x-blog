@@ -25,7 +25,10 @@ function reportSLI(sli) {
   });
 }
 // 流侧（示意）：分钟窗口 t-digest
-const windowDigest = new TDigest(0.01);              // 1% 相对误差
+let windowDigest = new TDigest(0.01);                // 1% 相对误差
 window.on('rum.sli', e => windowDigest.push(e.value));
-setInterval(() => tdstore.write(sliKey, windowDigest), 60_000);   // 分钟物化
+setInterval(() => {                                  // 分钟物化后重置窗口，避免累积成全量
+  tdstore.write(sliKey, windowDigest);
+  windowDigest = new TDigest(0.01);
+}, 60_000);
 ```

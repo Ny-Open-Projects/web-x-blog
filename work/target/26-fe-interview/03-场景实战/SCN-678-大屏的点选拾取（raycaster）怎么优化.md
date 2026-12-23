@@ -17,6 +17,7 @@ type: 面试题
 ```javascript
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
+THREE.InstancedMesh.prototype.raycast = acceleratedRaycast; // 实例网格覆盖了 Mesh.raycast
 THREE.Mesh.prototype.computeBoundsTree = computeBoundsTree;
 mesh.computeBoundsTree();                        // 静态场景建一次
 
@@ -26,6 +27,7 @@ function onPointerMove(e) {
   if (now - lastPick < 50) return;               // hover 节流
   lastPick = now;
   const ray = raycasterFrom(e);
+  ray.firstHitOnly = true;                       // BVH 命中即停
   const hit = ray.intersectObject(mesh, false)[0];
   if (hit) showTooltip(hit.instanceId);          // InstancedMesh 实例 id
 }

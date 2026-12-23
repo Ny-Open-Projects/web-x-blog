@@ -17,10 +17,10 @@ type: 面试题
 ```javascript
 const boardMetrics = {
   core: [
-    { key: 'ux.core_page.availability', slo: 0.999, owner: 'web-team' },
-    { key: 'ux.core_page.lcp_p95', slo: 2500, owner: 'perf-team', unit: 'ms' },
-    { key: 'ux.js_error.rate', slo: 0.005, owner: 'fe-stability' },
-    { key: 'api.core.success_rate', slo: 0.995, owner: 'gateway-team' },
+    { key: 'ux.core_page.availability', slo: 0.999, owner: 'web-team', actionable: true },
+    { key: 'ux.core_page.lcp_p95', slo: 2500, owner: 'perf-team', unit: 'ms', actionable: true },
+    { key: 'ux.js_error.rate', slo: 0.005, owner: 'fe-stability', actionable: true },
+    { key: 'api.core.success_rate', slo: 0.995, owner: 'gateway-team', actionable: true },
   ],
   rules: {
     onBoard: (m) => m.slo && m.owner && m.actionable,

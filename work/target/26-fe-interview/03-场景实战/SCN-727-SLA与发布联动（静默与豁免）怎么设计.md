@@ -16,14 +16,16 @@ type: 面试题
 
 ```javascript
 async function deployWithGuard(release) {
-  await silence.metrics(affectedMetrics(release), { window: 15 * 60_000 });
-  const after = await canary.observe(release, { window: 30 * 60_000 });
-  const compare = await diffMetrics(release.before, after);
-  if (compare.burnRate > 6) {
-    await unpublish(release);                        // 自动提示回滚（人确认）
-    report({ type: 'DEPLOY_ROLLBACK_SUGGESTED', release, compare });
+  const metrics = affectedMetrics(release);
+  await silence.metrics(metrics, { window: 15 * 60_000 });
+  try {
+    const after = await canary.observe(release, { window: 30 * 60_000 });
+    const compare = await diffMetrics(release.before, after);
+    if (compare.burnRate > 6)
+      report({ type: 'DEPLOY_ROLLBACK_SUGGESTED', release, compare }); // 提示人工确认回滚
+    return compare;
+  } finally {
+    await silence.release(metrics);                  // 异常路径也必须解除静默并补发检查
   }
-  await silence.release(affectedMetrics(release));   // 解除静默并补发检查
-  return compare;
 }
 ```

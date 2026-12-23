@@ -17,11 +17,14 @@ type: 面试题
 ```javascript
 function drillDown(state, dim) {
   const PATH = { root: ['biz'], biz: ['page'], page: ['api', 'resource'], api: ['trace'] };
-  const next = { ...state, dim: dim.value, level: PATH[state.level][0] };
+  const dims = PATH[state.level];
+  if (!dims) return state;                             // trace 为下钻终点
+  const next = { ...state, [state.level]: dim.value, level: dims[0] };
   location.href = buildUrl('/board', next);          // 状态入 URL 可分享
   return next;
 }
 function contribution(dimRows, baselineP95, totalWeight) {
+  if (!totalWeight) return [];
   return dimRows
     .map(r => ({ ...r, contrib: (r.p95 - baselineP95) * (r.weight / totalWeight) }))
     .sort((a, b) => b.contrib - a.contrib)           // 贡献度排序：谁拖差了大盘
