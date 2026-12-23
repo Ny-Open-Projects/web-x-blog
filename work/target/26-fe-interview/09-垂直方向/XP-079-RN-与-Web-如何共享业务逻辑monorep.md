@@ -40,7 +40,7 @@ export interface Storage {
   set(key: string, value: any): Promise<void>;
 }
 // apps/mobile/container.ts（RN 侧装配）：
-//   export const storage: Storage = { get: k => mmkvStorage.getString(k), ... }
+//   export const storage: Storage = { get: k => Promise.resolve(mmkvStorage.getString(k)), ... }
 // apps/web/container.ts（Web 侧装配）：
 //   export const storage: Storage = { get: k => Promise.resolve(localStorage.getItem(k)), ... }
 // 边界 lint：shared 内出现 "react-native"/"react-dom" import 直接 CI 报错

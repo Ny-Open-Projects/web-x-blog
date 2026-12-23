@@ -44,7 +44,7 @@ function ImagePreview({ src }) {
   };
   return <div onWheel={wheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
     onPointerUp={() => (drag.current = null)} onTouchMove={onTouchMove} onTouchEnd={() => (pinch.current = null)}>
-    <img src={src} draggable={false} style={{ transform: `translate(${st.x}px,${st.y}px) scale(${st.s})` }}/> {/* 5) */}
+    <img src={src} draggable={false} style={{ transformOrigin: '0 0', transform: `translate(${st.x}px,${st.y}px) scale(${st.s})` }}/> {/* 5) 原点置左上，缩放中心公式才成立 */}
   </div>;
 }
 ```

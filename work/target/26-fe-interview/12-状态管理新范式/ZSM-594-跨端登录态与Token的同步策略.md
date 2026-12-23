@@ -47,11 +47,15 @@ ch.onmessage = (e) => {
   }
 }
 
-// refresh 竞态：tab 间单飞
+// refresh 竞态：同 tab 复用 Promise；跨 tab 用 Web Locks 串行（模块变量无法跨 tab 共享）
 let refreshing = null
 async function refreshToken() {
-  if (refreshing) return refreshing          // 其他 tab/调用已在刷：复用
-  refreshing = api.refresh().finally(() => { refreshing = null })
+  if (refreshing) return refreshing          // 同 tab 在刷：复用
+  const run = () => api.refresh()
+  refreshing = (navigator.locks
+    ? navigator.locks.request('auth-refresh', run)   // 跨 tab 互斥：后到者等锁后再刷
+    : run()
+  ).finally(() => { refreshing = null })
   return refreshing
 }
 ```

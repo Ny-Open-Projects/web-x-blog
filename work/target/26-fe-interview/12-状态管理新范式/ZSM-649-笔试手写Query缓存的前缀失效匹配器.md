@@ -11,12 +11,18 @@ type: 笔试题
 
 ```javascript
 // hashKey：对象键排序（等价性）
+const isPlainObject = (v) => {
+  if (v === null || typeof v !== 'object') return false
+  const proto = Object.getPrototypeOf(v)
+  return proto === Object.prototype || proto === null
+}
 function hashKey(key) {
-  return JSON.stringify(key, (_, val) =>
-    val && typeof val === 'object' && !Array.isArray(val)
-      ? Object.keys(val).sort().reduce((acc, k) => ((acc[k] = val[k]), acc), {})
-      : val
-  )
+  return JSON.stringify(key, (_, val) => {
+    if (isPlainObject(val)) {
+      return Object.keys(val).sort().reduce((acc, k) => ((acc[k] = val[k]), acc), {})
+    }
+    return val   // Date/Map 等非普通对象交给 JSON.stringify（Date → ISO），不再被序列化成 {}
+  })
 }
 
 // 深度相等（用于对象元素比较）
@@ -25,10 +31,10 @@ function deepEqual(a, b) {
 }
 function sortish(v) {
   if (Array.isArray(v)) return v.map(sortish)
-  if (v && typeof v === 'object') {
+  if (isPlainObject(v)) {
     return Object.keys(v).sort().reduce((acc, k) => ((acc[k] = sortish(v[k])), acc), {})
   }
-  return v
+  return v   // Date/类实例保持原值，由 JSON.stringify 走 toJSON
 }
 
 // 前缀匹配

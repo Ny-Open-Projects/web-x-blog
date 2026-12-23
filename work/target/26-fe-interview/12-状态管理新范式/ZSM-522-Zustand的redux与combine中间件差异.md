@@ -13,7 +13,7 @@ type: 面试题
 - `combine` 中间件：把「初始状态对象」和「actions 函数」合并成一个 store 定义，等价于语法糖 `create((set) => ({ ...initialState, ...actions }))`，让「状态字段声明」和「行为」在视觉上分层。
 - 本质差异：redux 是**约束写路径**（所有变更必须走 reducer，可预测、可回放），combine 是**组织代码结构**（不改变任何运行时行为）。
 - 可以共存：`combine(redux(...))` 之类组合没有冲突，但一般不叠加——redux 模式下 store 结构已经被 dispatch 协议占据，combine 会破坏 action 类型推断。
-- 追问钩子：redux 中间件让 DevTools 无需 devtools 中间件也能工作（dispatch 协议原生兼容），这是老 Redux 项目迁移的隐形福利。
+- 追问钩子：redux 中间件只提供 dispatch 协议与 dispatchFromDevtools 标记，要连 Redux DevTools 面板仍需 devtools 中间件（由它连接 __REDUX_DEVTOOLS_EXTENSION__ 并 send）；迁移的隐形福利是旧 reducer/action 形态可复用，而不是免配 DevTools。
 
 ```javascript
 import { create } from 'zustand'

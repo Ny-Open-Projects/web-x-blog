@@ -52,12 +52,15 @@ function createMirror(workerUrl, initial) {
   const listeners = new Set()
   let pending = 0
   let latest = 0
+  let lastApplied = 0
 
   w.onmessage = (e) => {
     const { reqId, patch } = e.data
     pending--
-    if (reqId !== latest) return        // 过期结果丢弃（新请求已发出）
+    // 增量 patch 不能跳号：按 reqId 顺序应用，只丢弃乱序/重复的旧结果
+    if (reqId <= lastApplied) return
     for (const { path, value } of patch) applyPath(state, path, value)
+    lastApplied = reqId
     listeners.forEach((fn) => fn(state))
   }
 

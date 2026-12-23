@@ -15,14 +15,14 @@ type: 笔试题
 
 ```javascript
 class CRDTGC {
-  constructor(doc) { this.doc = doc; this.clock = new Map(); }  // site -> maxCounter seen
-  observe(op) {
-    const [site, counter] = op.id;
-    this.clock.set(site, Math.max(this.clock.get(site) ?? 0, counter));
+  constructor(doc) { this.doc = doc; this.clock = new Map(); }  // site -> Map(originSite -> maxCounter seen)
+  observe(site, vector) {                                  // 站点上报自己的版本向量：它已见各源站点的最高 counter
+    this.clock.set(site, new Map(vector));
   }
-  canCollect(item) {                                       // 所有站点都已见该元素
-    const [site, counter] = item.id;
-    return [...this.clock.entries()].every(([s, c]) => s === site || c >= counter);
+  canCollect(item) {                                       // 所有已知站点都已见该元素
+    const [origin, counter] = item.id;
+    return this.clock.size > 0 &&
+      [...this.clock.values()].every(v => (v.get(origin) ?? 0) >= counter);
   }
   collect({ minRun = 50 } = {}) {                          // 连续墓碑压缩
     const items = this.doc.items;

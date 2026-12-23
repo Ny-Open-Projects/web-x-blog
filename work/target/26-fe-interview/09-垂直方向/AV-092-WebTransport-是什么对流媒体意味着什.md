@@ -17,14 +17,15 @@ type: 面试题
 ```javascript
 // WebTransport 拉流：可靠流走元数据，datagram 走实时帧
 async function wtStreamingPlayer(url, videoRenderer) {
-  const wt = new WebTransport(url); // wss 协商
+  const wt = new WebTransport(url); // url 为 https://（走 HTTP/3），不是 wss
   await wt.ready;
   console.log('拥塞控制侧', wt.congestionControl); // throughput/low-latency
 
   // 1. 元数据/关键信息：可靠双向流
   const bi = await wt.createBidirectionalStream();
   const writer = bi.writable.getWriter();
-  writer.write(new TextEncoder().encode(JSON.stringify({ cmd: 'init', codec: 'av01' })));
+  await writer.ready;   // 背压：等 writer 可写
+  await writer.write(new TextEncoder().encode(JSON.stringify({ cmd: 'init', codec: 'av01' })));
 
   // 2. 实时帧数据：不可靠 datagram（超时即丢，不做重传 —— 适合实时）
   const reader = wt.datagrams.readable.getReader();

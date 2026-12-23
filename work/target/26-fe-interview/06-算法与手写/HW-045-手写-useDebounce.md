@@ -9,7 +9,7 @@ type: 笔试题
 ## HW-045：手写 useDebounce
 
 **答**：
-- 评分点：返回的是**延迟后的值**（与防抖函数相反——防抖防的是函数调用，useDebounce 防的是值更新），高频输入时下游昂贵渲染（如请求）只拿最终值；实现：state 保存 debounce 后的值 + useEffect 监听 value 变化 setTimeout 更新；**cleanup 里 clearTimeout 是精髓**——value 再变时上一轮定时器被取消，天然实现防抖；依赖数组 `[value, delay]` 必须写全；配套追问：useThrottledValue 用时间戳版实现。
+- 评分点：返回的是**延迟后的值**（与防抖函数相反，也就是说防抖防的是函数调用，useDebounce 防的是值更新），高频输入时下游昂贵渲染（如请求）只拿最终值；实现：state 保存 debounce 后的值 + useEffect 监听 value 变化 setTimeout 更新；**cleanup 里 clearTimeout 是精髓**，value 再变时上一轮定时器被取消，天然实现防抖；依赖数组 `[value, delay]` 必须写全；配套追问：useThrottledValue 用时间戳版实现。
 
 ```javascript
 // ===== 5 分钟速写版 =====
@@ -38,13 +38,10 @@ function useDebouncePro(value, { delay = 300, leading = false } = {}) {
     const timer = setTimeout(() => setDebounced(value), delay);
     return () => clearTimeout(timer);
   }, [value, delay]);
-  // 组件卸载时把最新值同步出去，避免最后一次输入丢失。
-  // 注意不能写成 useEffect(() => () => setDebounced(value), [value])：
-  // 那样每次 value 变化都会先执行 cleanup，把上一轮旧值刷进 state，防抖就失效了。
-  // 用 ref 保存最新值 + 空依赖数组，保证 cleanup 只在卸载时执行。
-  const latestRef = useRef(value);
-  latestRef.current = value;
-  useEffect(() => () => setDebounced(latestRef.current), []);
+  // 注意：组件卸载时 setState 是 no-op，不能用 cleanup 把最新值"刷出去"。
+  // 需要让父级拿到最新输入值时，应通过回调 prop（如 onLatest(value)）或 ref 暴露；
+  // 也不要写成 useEffect(() => () => setDebounced(value), [value])：
+  // 既刷不出去，又会在每次 value 变化时先执行 cleanup 把上一轮旧值写回 state，防抖反而失效。
   return debounced;
 }
 // 节流值版（对照理解）：

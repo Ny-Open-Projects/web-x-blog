@@ -38,7 +38,8 @@ focusManager.setup((onFocus) => {
 cache.subscribe((event) => {
   if (event.type === 'focus') {
     cache.getAll().forEach((query) => {
-      if (query.isStaleByTime() && query.options.refetchOnWindowFocus) {
+      // 必须传 staleTime：默认 0 会恒 stale，fresh 的 query 也会被 refetch
+      if (query.isStaleByTime(query.options.staleTime) && query.options.refetchOnWindowFocus) {
         query.fetch()   // 在途请求自动去重（fetch 复用同一 promise）
       }
     })

@@ -42,9 +42,10 @@ window.__onNativeMessage = (msg) => {
   applyingRemote = false                   // 应用但不回传
 }
 
-// store 订阅：只有本地变更才回传
-store.subscribe((s, patch, meta) => {
-  if (meta.fromRemote || applyingRemote) return   // 回环剪断
+// store 订阅：只有本地变更才回传（zustand subscribe 回调是 (state, prevState)，没有 meta 参数）
+store.subscribe((s, prev) => {
+  if (applyingRemote) return   // 回环剪断：native 推送引发的变更不回传
+  const patch = diff(prev, s)  // 简化：由业务层提供浅 diff
   window.ReactNativeWebView.postMessage(
     JSON.stringify({ origin: 'web', action: 'sync', patch, schemaVersion: 2 })
   )
