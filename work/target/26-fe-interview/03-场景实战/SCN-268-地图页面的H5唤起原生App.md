@@ -16,11 +16,14 @@ type: 面试题
 
 ```javascript
 function openNav(target, { lat, lng }) {
+  const [glat, glng] = toGCJ02(lat, lng);    // 业务 WGS-84 → 高德 GCJ-02（成对转换，幂等）
+  const [blat, blng] = toBD09(lat, lng);     // 业务 WGS-84 → 百度 BD-09（不可混用）
+  const name = encodeURIComponent(target);
   const schemes = [
     { name: '高德', url: isIOS()
-      ? `iosamap://navi?sourceApplication=app&poiname=${target}&lat=${gcj(lat)}&lon=${gcj(lng)}&dev=0`
-      : `androidamap://navi?sourceApplication=app&poiname=${target}&lat=${gcj(lat)}&lon=${gcj(lng)}&dev=0` },
-    { name: '百度', url: `bdapp://map/direction?destination=${target}` },
+      ? `iosamap://navi?sourceApplication=app&poiname=${name}&lat=${glat}&lon=${glng}&dev=0`
+      : `androidamap://navi?sourceApplication=app&poiname=${name}&lat=${glat}&lon=${glng}&dev=0` },
+    { name: '百度', url: `bdapp://map/direction?destination=latlng:${blat},${blng}|name:${name}&coord_type=bd09ll` },
   ];
   showPicker(schemes, (s) => {
     const t0 = Date.now();

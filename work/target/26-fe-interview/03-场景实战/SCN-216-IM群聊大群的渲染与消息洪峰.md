@@ -16,9 +16,10 @@ type: 面试题
 
 ```javascript
 class MessageRenderer {
-  constructor() { this.queue = []; this.rendering = false; }
+  constructor() { this.queue = []; this.rendering = false; this.floodMode = false; this.pendingCount = 0; }
   onMessages(msgs) {
     this.queue.push(...msgs);
+    this.floodMode = this.queue.length > 50;  // >50 条/秒进入洪峰折叠
     if (!this.rendering) this.flush();       // 聚合渲染
   }
   flush() {

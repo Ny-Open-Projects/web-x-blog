@@ -22,12 +22,15 @@ async function recall(msg) {
   if (r.ok) applyRecall(msg.serverId);       // 本端即时更新
   else toast(r.reason);
 }
-ws.on('recall', (e) => {
-  const m = store.get(e.serverId);
-  if (!m) return pendingRecalls.add(e.serverId); // 消息未到达先缓存
-  store.update(e.serverId, { type: 'recalled' });
+const pendingRecalls = new Set();
+function applyRecall(serverId) {
+  const m = store.get(serverId);
+  if (!m) return pendingRecalls.add(serverId); // 消息未到达先缓存，落地时补应用
+  store.update(serverId, { type: 'recalled' });
   clearMediaCache(m);                        // 清理媒体缓存
-});
+}
+ws.on('recall', (e) => applyRecall(e.serverId));
+// 消息落地时：consumePendingRecalls(m.serverId) = pendingRecalls.delete(id) && applyRecall(id)
 // 编辑同理：ws.on('edit', e => store.update(e.serverId,
 //   { content: e.content, edited: true }))。
 ```
