@@ -11,22 +11,28 @@ type: 笔试题
 
 ```javascript
 export function lazyActions(store, loaders) {
-  const modules = new Map()   // name → Promise<module>
-  const cache = new Map()     // name → { mod, error? }
+  const cache = new Map()     // name → 已加载模块命名空间
+  const inflight = new Map()  // name → Promise<命名空间>（在途共享）
 
   for (const name of Object.keys(loaders)) {
     store[name] = async (...args) => {
-      let entry = cache.get(name)
-      if (entry?.mod) return entry.mod[name](store, ...args)
-      if (entry?.error) throw entry.error                      // 失败不缓存语义：这里应重试
-      if (!modules.has(name)) {
-        const p = loaders[name]()
-          .then((mod) => { cache.set(name, { mod: mod.default ?? mod }); return mod })
-          .catch((e) => { cache.delete(name); throw e })       // 失败清缓存允许重试
-        modules.set(name, p)
+      let mod = cache.get(name)
+      if (!mod) {
+        let p = inflight.get(name)
+        if (!p) {
+          p = Promise.resolve()
+            .then(() => loaders[name]())
+            .then((m) => {
+              const ns = m.default ?? m
+              cache.set(name, ns)
+              return ns
+            })
+            .finally(() => inflight.delete(name))              // 失败不缓存：下次调用重新 import
+          inflight.set(name, p)
+        }
+        mod = await p
       }
-      const mod = await modules.get(name)
-      return (mod.default ?? mod)[name](store, ...args)
+      return mod[name](store, ...args)                         // 共享 import，不共享执行
     }
   }
   return store

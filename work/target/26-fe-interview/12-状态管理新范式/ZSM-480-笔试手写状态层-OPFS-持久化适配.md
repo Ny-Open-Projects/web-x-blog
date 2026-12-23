@@ -10,36 +10,84 @@ type: 笔试题
 **答**：实现 OPFS（Origin Private File System）存储适配器 `createOPFSStorage(dir)`：1) 符合 persist 的 storage 接口：getItem/setItem/removeItem（异步）；2) 每个状态一个文件（`/state/${key}.json`），原子写：写临时文件 → rename（OPFS move 原子性）；3) 读取容错：文件不存在返回 null、JSON 损坏删除重读 null；4) 大状态（>5MB）自动分片存储（`key.part0/part1`，读取时拼接）；5) 能力检测：OPFS 不可用回退 IndexedDB/null（调用方降级）。
 
 ```javascript
-export async function createOPFSStorage() {
+export async function createOPFSStorage({ shardBytes = 5 * 1024 * 1024 } = {}) {
   const hasOPFS = 'storage' in navigator && 'getDirectory' in navigator.storage
   if (!hasOPFS) return null                                       // 能力检测 → 调用方降级
 
   const root = await navigator.storage.getDirectory()
   const dir = await root.getDirectoryHandle('state', { create: true })
+  const enc = new TextEncoder()
 
-  async function fileHandle(key) { return dir.getFileHandle(`${sanitize(key)}.json`, { create: true }) }
-
-  return {
-    async getItem(key) {
-      try {
-        const fh = await fileHandle(key)
-        const text = await (await fh.getFile()).text()
-        try { return JSON.parse(text) }
-        catch { await this.removeItem(key); return null }         // 损坏删除重读 null
-      } catch { return null }                                     // 不存在 → null
-    },
-    async setItem(key, value) {
-      const tmp = await dir.getFileHandle(`${sanitize(key)}.tmp`, { create: true })
-      const w = await tmp.createWritable()                        // 先写临时
-      await w.write(JSON.stringify(value))
-      await w.close()
-      const src = await dir.getFileHandle(`${sanitize(key)}.tmp`)
-      await src.move(dir, `${sanitize(key)}.json`)                // 原子 rename（规范重载：move(父目录句柄, 新文件名)）
-    },
-    async removeItem(key) {
-      try { await dir.removeEntry(`${sanitize(key)}.json`) } catch { /* 幂等 */ }
-    },
+  async function writeText(name, text) {
+    const fh = await dir.getFileHandle(name, { create: true })
+    const w = await fh.createWritable()
+    await w.write(text)
+    await w.close()
   }
+  async function atomicWrite(name, text) {                         // 先写临时再 move（rename 原子）
+    const tmpName = `${name}.tmp`
+    await writeText(tmpName, text)
+    const src = await dir.getFileHandle(tmpName)
+    await src.move(dir, name)                                      // 规范重载：move(父目录句柄, 新文件名)
+  }
+  async function readText(name) {
+    const fh = await dir.getFileHandle(name)
+    return (await fh.getFile()).text()
+  }
+  function splitByBytes(text, limit) {                             // 按码点切分，不截断多字节字符
+    const parts = []
+    let cur = '', curBytes = 0
+    for (const ch of text) {
+      const n = enc.encode(ch).length
+      if (cur && curBytes + n > limit) { parts.push(cur); cur = ''; curBytes = 0 }
+      cur += ch; curBytes += n
+    }
+    if (cur) parts.push(cur)
+    return parts
+  }
+  async function dropParts(base) {                                 // 清理分片
+    for (let i = 0; ; i++) {
+      try { await dir.removeEntry(`${base}.part${i}`) } catch { break }
+    }
+  }
+  async function removeItem(key) {
+    const base = sanitize(key)
+    try { await dir.removeEntry(`${base}.json`) } catch { /* 幂等 */ }
+    await dropParts(base)
+  }
+  async function getItem(key) {
+    const base = sanitize(key)
+    try {
+      const meta = JSON.parse(await readText(`${base}.json`))
+      if (meta && typeof meta === 'object' && typeof meta.__opfsShards === 'number') {
+        const parts = []
+        for (let i = 0; i < meta.__opfsShards; i++) parts.push(await readText(`${base}.part${i}`))
+        try { return JSON.parse(parts.join('')) }
+        catch { await removeItem(key); return null }               // 分片损坏 → 删除重读 null
+      }
+      return meta
+    } catch (e) {
+      if (e instanceof SyntaxError) { await removeItem(key); return null }   // JSON 损坏
+      return null                                                  // 不存在 → null
+    }
+  }
+  async function setItem(key, value) {
+    const base = sanitize(key)
+    const text = JSON.stringify(value)
+    if (enc.encode(text).length <= shardBytes) {                   // 小状态：单文件
+      await atomicWrite(`${base}.json`, text)
+      await dropParts(base)
+      return
+    }
+    const parts = splitByBytes(text, shardBytes)                   // 大状态：分片 + manifest
+    for (let i = 0; i < parts.length; i++) await atomicWrite(`${base}.part${i}`, parts[i])
+    await atomicWrite(`${base}.json`, JSON.stringify({ __opfsShards: parts.length }))
+    for (let i = parts.length; ; i++) {                            // 清理旧的多余分片
+      try { await dir.removeEntry(`${base}.part${i}`) } catch { break }
+    }
+  }
+
+  return { getItem, setItem, removeItem }
 }
 
 function sanitize(key) { return key.replace(/[^a-zA-Z0-9_-]/g, '_') }
