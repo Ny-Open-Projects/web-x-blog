@@ -11,36 +11,77 @@ type: 笔试题
 
 ```javascript
 const ch = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('swr') : null
-const TAB = Math.random().toString(36).slice(2)
-const mem = new Map()   // key -> { data, at, ver }
-const inflight = new Map()
+export const TAB = Math.random().toString(36).slice(2)
+const mem = new Map()      // key -> { data, at, ver }
+const inflight = new Map() // key -> Promise（本标签单飞：同 key 并发复用同一 promise）
+const waiters = new Map()  // key -> { resolve: fn[], reject: fn[] }
+
+function settleWaiters(key, ok, value) {
+  const w = waiters.get(key); waiters.delete(key)
+  for (const fn of w?.[ok ? 'resolve' : 'reject'] ?? []) fn(value)
+}
+function applyResult(key, data, ver) {   // 本地写回：BC 不回投发送方，中标标签必须自己落缓存并唤醒本标签等待者
+  mem.set(key, { data, at: Date.now(), ver })
+  inflight.delete(key)
+  settleWaiters(key, true, data)
+}
+function applyError(key, err) {
+  inflight.delete(key)
+  settleWaiters(key, false, err)
+}
 
 export function swr(key, fetcher, { ttl = 30000 } = {}) {
   const hit = mem.get(key)
   if (hit && Date.now() - hit.at < ttl) return Promise.resolve(hit.data)
   if (inflight.has(key)) return inflight.get(key)
-  const p = new Promise(resolve => {
-    let elected = false
-    const onMsg = ({ data: m }) => {
-      if (m.type === 'claim' && m.key === key && m.tab < TAB) elected = true
-      if (m.type === 'result' && m.key === key) {
-        mem.set(key, { data: m.data, at: Date.now(), ver: m.ver })
-        ch?.removeEventListener('message', onMsg); inflight.delete(key); resolve(m.data)
-      }
-    }
-    ch?.addEventListener('message', onMsg)
-    ch?.postMessage({ type: 'claim', key, tab: TAB })
-    setTimeout(() => { // 兜底：300ms 没人自称中标 → 自己刷
-      if (!elected || TAB <= TAB) { run(key, fetcher) }
-    }, 300)
-  })
-  inflight.set(key, p)
+  const p = refresh(key, fetcher)
+  if (hit) return Promise.resolve(hit.data)   // SWR：过期先回旧值（stale），刷新在后台进行
   return p
 }
 
-async function run(key, fetcher) {
-  const data = await fetcher()
-  ch?.postMessage({ type: 'result', key, data, ver: Date.now() })
+function refresh(key, fetcher) {
+  if (inflight.has(key)) return inflight.get(key)
+  const p = new Promise((resolve, reject) => {
+    waiters.set(key, { resolve: [resolve], reject: [reject] })
+    let yielded = false                       // 收到更小 TAB 的 claim / 他人 run → 让位等结果（后到的更小 id 同样生效）
+    let started = false
+    const stop = () => ch?.removeEventListener('message', onMsg)
+    const onMsg = ({ data: m }) => {
+      if (!m || m.key !== key) return
+      if (m.type === 'claim') {
+        if (m.tab < TAB) yielded = true       // 更小 id 胜出（确定性选举）
+      } else if (m.type === 'run') {
+        yielded = true                        // 已有标签发起真实请求 → 等它的 result
+      } else if (m.type === 'result') {
+        stop(); clearTimeout(timer)
+        applyResult(key, m.data, m.ver)       // result 广播：全标签写回缓存
+      } else if (m.type === 'error') {
+        stop(); clearTimeout(timer)
+        applyError(key, new Error(m.message || 'swr refresh failed'))
+      }
+    }
+    const timer = setTimeout(() => {          // 兜底：300ms 无人中标/发起 → 自己刷（防丢消息集体饿死）
+      if (yielded || started) return
+      started = true
+      stop()
+      ch?.postMessage({ type: 'run', key, tab: TAB })
+      Promise.resolve().then(() => fetcher()).then(
+        (data) => {
+          const ver = Date.now()
+          applyResult(key, data, ver)         // 本地写回（发送方收不到自己的 broadcast）
+          ch?.postMessage({ type: 'result', key, data, ver })
+        },
+        (err) => {
+          applyError(key, err)
+          ch?.postMessage({ type: 'error', key, message: String(err?.message ?? err) })
+        })
+    }, 300)
+    timer.unref?.()
+    ch?.addEventListener('message', onMsg)
+    ch?.postMessage({ type: 'claim', key, tab: TAB })
+  })
+  inflight.set(key, p)
+  return p
 }
 ```
 

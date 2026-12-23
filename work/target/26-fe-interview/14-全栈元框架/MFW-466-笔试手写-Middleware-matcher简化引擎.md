@@ -24,9 +24,18 @@ export function matchMiddleware(pathname, { rules = [] } = {}) {
 }
 
 function tryMatch(path, rule) {
-  if (rule.startsWith('/blog/') && !rule.includes(':')) {
-    const m = path.match(new RegExp(rule.replace('/blog/', '/blog/')))
-    return m ? m.groups || {} : null
+  // 正则规则：不含 :param 语法且带正则元字符（如 /blog/(?<year>\\d+)）→ 按整路径锚定匹配
+  if (!rule.includes(':') && /[\\()[\]{}^$|+?]/.test(rule)) {
+    try {
+      const m = path.match(new RegExp('^' + rule + '$'))
+      if (!m) return null
+      if (m.groups) return { ...m.groups }      // 命名组优先（(?<year>\d+)）
+      const params = {}
+      m.slice(1).forEach((v, i) => { params[i] = v })   // 无名捕获组按序号回落
+      return params
+    } catch {
+      return null                             // 非法正则 → 不匹配（不把异常抛进每请求路径）
+    }
   }
   const rs = rule.split('/').filter(Boolean)
   const ps = path.split('/').filter(Boolean)

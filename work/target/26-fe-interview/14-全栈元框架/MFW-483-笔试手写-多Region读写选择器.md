@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## MFW-483：多 Region 写主读从选择器
-**答**：实现 `pickDb(req, { primary, replicas, lag })`：1) 写操作（POST/PUT/DELETE/Action）一律走 primary（无论其距离）；2) 读走最近副本，但页面有"读己之写"需求（header 带 `x-after-write: <ts>`）且副本滞后 > ts 时强制回落 primary；3) 副本健康不佳（lag 超阈值 5s）摘除；4) 全副本摘除时回落 primary 并打标 `degraded`（读压力转移比拒绝服务好）。
+**答**：实现 `pickDb(req, { primary, replicas, lag })`：1) 写操作（POST/PUT/DELETE/Action）一律走 primary（无论其距离）；2) 读走最近副本，但页面有"读己之写"需求（header 带 `x-after-write: <ts>`）且副本滞后（ms）大于「写入至今已过时间」（now − ts）时强制回落 primary；3) 副本健康不佳（lag 超阈值 5s）摘除；4) 全副本摘除时回落 primary 并打标 `degraded`（读压力转移比拒绝服务好）。
 
 ```javascript
 const LAG_LIMIT = 5000
@@ -20,10 +20,13 @@ export function pickDb(req, { primary, replicas = [], lag = {}, afterWrite }) {
   const writeTs = afterWrite || Number(req.headers.get('x-after-write') || 0)
   const healthy = replicas.filter(r => (lag[r] ?? 0) < LAG_LIMIT)
 
-  // 读己之写：副本落后于本次写入时间 → 回主库
+  // 读己之写：lag 是「副本落后毫秒数」，与「写入至今已过毫秒数」同量纲比较——
+  // 副本滞后 > 写入已过时间 → 该副本还追不上这次写入 → 回主库
   if (writeTs && healthy.length) {
     const best = nearest(healthy)
-    if ((lag[best] ?? 0) >= writeTs) return { url: primary, reason: 'read-your-write', degraded: false }
+    const elapsed = Date.now() - writeTs
+    if (elapsed < 0 || (lag[best] ?? 0) > elapsed)
+      return { url: primary, reason: 'read-your-write', degraded: false }
     return { url: best, reason: 'replica-fresh-enough', degraded: false }
   }
   if (healthy.length) return { url: nearest(healthy), reason: 'replica', degraded: false }

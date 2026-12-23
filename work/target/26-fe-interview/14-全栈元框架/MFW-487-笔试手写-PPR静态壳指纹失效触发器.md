@@ -13,9 +13,19 @@ type: 笔试题
 import { createHash } from 'node:crypto'
 
 export class ShellRegistry {
-  constructor({ rebuild } = {}) {
+  constructor({ rebuild, renderShell } = {}) {
     this.shells = new Map(); this.queue = []; this.draining = false
-    this.rebuild = rebuild ?? (async () => {})   // 注入真实重建函数（默认空实现）
+    this.renderShell = renderShell               // 可选：route → 新壳 HTML（真实项目传 renderShell）
+    // 注入真实重建函数；未注入时走默认 rebuildShell（确有实现，不再留空实现）
+    this.rebuild = rebuild ?? ((route) => this.rebuildShell(route))
+    this.errors = new Map()                      // route → 最近一次重建失败原因（可观测）
+  }
+
+  async rebuildShell(route) {                    // 默认重建：有 renderShell 用新 HTML，否则重发布现有壳
+    const s = this.shells.get(route)
+    if (!s) throw new Error(`no shell for ${route}`)
+    const html = typeof this.renderShell === 'function' ? await this.renderShell(route) : s.html
+    return this.publish(route, html, { deps: s.deps })
   }
 
   publish(route, html, { deps = [] } = {}) {
@@ -40,12 +50,22 @@ export class ShellRegistry {
   async drain() {
     if (this.draining) return
     this.draining = true
-    while (this.queue.length) {
-      const r = this.queue.shift()
-      await this.rebuild(r)            // 实际重建由外部注入
-      this.shells.get(r).valid = true
+    try {
+      while (this.queue.length) {
+        const r = this.queue.shift()
+        try {
+          await this.rebuild(r)            // 实际重建由外部注入（默认 rebuildShell）
+          const s = this.shells.get(r)
+          if (s) { s.valid = true; this.errors.delete(r) }
+        } catch (e) {
+          this.errors.set(r, e)            // 单路由失败不毒化队列：记录错误、保持 invalid、继续下一条
+          const s = this.shells.get(r)
+          if (s) s.valid = false
+        }
+      }
+    } finally {
+      this.draining = false                // 异常也必须复位，否则后续失效永久卡死
     }
-    this.draining = false
   }
 
   status(route) {

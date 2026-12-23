@@ -10,20 +10,28 @@ type: 笔试题
 **答**：实现 `coalesce(key, fetcher, { windowMs = 10 })`：1) 10ms 窗口内同 key 的并发调用合并为一次真实 fetch（热门商品页数百并发同 key 是常态）；2) 首个调用立刻发车（不等待窗口攒满——首响优先），窗口内的后来者直接搭车；3) 失败传播：fetch reject 时所有搭车者一起 reject（同 key 同命运）；4) 跨 isolate 不保证（说明注释）——需要全局去重用共享缓存（如 Data Cache），本函数只做请求级合并。
 
 ```javascript
-const inflight = new Map() // key -> Promise（请求级，isolate 生命周期）
+const inflight = new Map() // key -> { promise, timer }（请求级，isolate 生命周期）
 
 export function coalesce(key, fetcher, { windowMs = 10 } = {}) {
-  if (inflight.has(key)) return inflight.get(key) // 搭车
+  const cur = inflight.get(key)
+  if (cur) return cur.promise                         // 窗口内同 key：搭车（共享同一 promise/结果）
+  const entry = { promise: null, timer: null }
+  // 首个调用即刻发车（不等待窗口攒满——首响优先）；窗口只决定「后来者还能不能搭车」
   const p = new Promise((resolve, reject) => {
-    // 首个调用即刻执行，不 delay——窗口只对"晚到的同 key"生效
-    const deadline = Date.now() + windowMs
-    fetcher().then(resolve, reject)
-    // 窗口期内到达的调用会命中 inflight；窗口结束清理，允许下一次真实请求
-    setTimeout(() => inflight.delete(key), deadline)
+    try { fetcher().then(resolve, reject) } catch (e) { reject(e) }
   })
-  inflight.set(key, p)
-  // 失败后立即清理：后来者重新发车，而不是搭上一趟失败车
-  p.catch(() => inflight.delete(key) === undefined && inflight.get(key) === undefined)
+  entry.promise = p
+  // 窗口期 windowMs 毫秒后清理（原式把绝对时间戳当 delay 传给 setTimeout，导致永不清理）
+  entry.timer = setTimeout(() => {
+    if (inflight.get(key) === entry) inflight.delete(key)
+  }, windowMs)
+  entry.timer.unref?.()
+  inflight.set(key, entry)
+  // 失败后立即清理：后来者重新发车，而不是搭上一趟失败车（已搭车者同命运）
+  p.catch(() => {
+    clearTimeout(entry.timer)
+    if (inflight.get(key) === entry) inflight.delete(key)
+  })
   return p
 }
 ```
