@@ -15,7 +15,7 @@ type: 面试题
 - 协议扩展：多内容类型（文本/图片/视频片段——各类型 viewer 协议——前端渲染器注册）。
 ```javascript
 // 队列任务协议
-task = { id, content: { type: 'video', url, clip }, context: { user, history, machine: { verdict, score } },
+const task = { id, content: { type: 'video', url, clip }, context: { user, history, machine: { verdict, score } },
   priority, sla }
 // 动作：approve / reject({ reasonTree }) / escalate —— 判定留痕 audit.log
 // 质检：sample(rate) → qcQueue —— 复核一致率

@@ -14,11 +14,12 @@ type: 面试题
 - 安全：客户端认证（confidential client secret/私钥 JWT——public client 仅 PKCE）、令牌内省（资源服务校验 token——introspection 端点或本地 JWKS 验签）、授权审计（谁在何时授权了什么应用——用户可查）。
 ```javascript
 // 授权端点核心校验
-app.get('/oauth/authorize', async (req) => {
+app.get('/oauth/authorize', async (req, res) => {
+  if (!req.user) return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`); // 登录态校验
   if (!clients.verifyRedirect(req.clientId, req.redirectUri)) throw new InvalidRedirect(); // 精确匹配
   const code = await issueCode({ userId: req.user.id, clientId: req.clientId,
     scope: req.scope, challenge: req.codeChallenge, exp: 600 }); // 10min 一次性
-  redirect(`${req.redirectUri}?code=${code}&state=${req.state}`);
+  return res.redirect(`${req.redirectUri}?code=${encodeURIComponent(code)}&state=${encodeURIComponent(req.state ?? '')}`);
 });
 // token：issueToken({ code 校验一次性 + PKCE verifier 比对 }) → access(15m) + refresh(轮换)
 ```

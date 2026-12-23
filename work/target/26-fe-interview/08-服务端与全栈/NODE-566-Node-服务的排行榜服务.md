@@ -15,6 +15,6 @@ type: 面试题
 - 边界：超大榜（百万成员——ZSET 拆桶 topN 汇总 / 只保留 topN 全量+分位数近似）、隐私（榜单展示的用户信息脱敏配置）。
 ```javascript
 // 实时榜（并列按时间）
-await redis.zadd(`rank:${period}`, score * 1e8 - (1e9 - Date.now() % 1e8), uid);
+await redis.zadd(`rank:${period}`, score * 1e8 + (1e8 - 1 - Date.now() % 1e8), uid); // 尾数 <1e8 不串档，先达标者排前
 // 归档：cron → ZREVRANGE 快照存档 → 新周期 DEL + 重建（先归档后清零）
 ```

@@ -17,11 +17,13 @@ type: 面试题
 // 下单编排（幂等）
 async function createOrder(idemKey, cmd) {
   const hold = await stock.hold(cmd.sku, cmd.qty, idemKey);      // 预扣（幂等）
-  const price = await price.calc(cmd, { coupons: cmd.coupons }); // 价格快照
-  const order = await orderRepo.create({ ...cmd, price, idemKey }); // 幂等创建
-  scheduleClose(order.id, 15 * 60e3);                            // 超时关单
-  await outbox('order.created', order);                          // 事件
-  return order;
+  try {
+    const price = await price.calc(cmd, { coupons: cmd.coupons }); // 价格快照
+    const order = await orderRepo.create({ ...cmd, price, idemKey }); // 幂等创建
+    scheduleClose(order.id, 15 * 60e3);                          // 超时关单
+    await outbox('order.created', order);                        // 事件
+    return order;
+  } catch (e) { await stock.release(cmd.sku, cmd.qty, idemKey); throw e; } // 失败回补预扣
 }
 // 关单：sm transition pending→closed + stock.release + coupon.return —— 全幂等
 ```

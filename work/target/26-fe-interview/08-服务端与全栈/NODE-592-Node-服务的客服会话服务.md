@@ -19,6 +19,6 @@ async function toHuman(session) {
   const ctx = { summary: await robot.summarize(session), userCtx: await userSnapshot(session) };
   const pos = await queue.push({ ...ctx, skill: classify(ctx) });
   emit(session, { queuePos: pos, eta: estimateEta(pos) });       // 排队反馈
-  dispatcher.onFree(async (agent) => { const t = await queue.pop(agent.skills); bind(t, agent); });
+  dispatcher.onFree(async (agent) => { const t = await queue.pop(agent.skills); if (t) await bind(t, agent); });
 }
 ```

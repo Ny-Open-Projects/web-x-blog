@@ -18,7 +18,7 @@ type: 面试题
 consumer.on('goods.change', async (e) => {
   const cur = await es.get(e.id).catch(() => null);
   if (cur && cur._source.version >= e.version) return skip();    // 旧事件丢弃
-  await es.index({ id: e.id, document: project(e.row) });        // 投影写入
+  await es.index({ id: e.id, document: { ...project(e.row), version: e.version } }); // 写入版本号供后续乱序丢弃
 });
 // 每日对账：sample(1000) → compare(db, es) → diffRate > 0.1% → 重建评估
 ```

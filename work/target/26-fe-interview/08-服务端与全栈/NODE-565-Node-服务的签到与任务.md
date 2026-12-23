@@ -17,9 +17,10 @@ type: 面试题
 // 签到（业务日幂等）
 const bizDay = bizDayOf(serverNow(), 'Asia/Shanghai');           // 业务日切
 await db.tx(async (t) => {
-  await t.query(`insert into checkin(uid, biz_day) values($1,$2)
+  const r = await t.query(`insert into checkin(uid, biz_day) values($1,$2)
     on conflict (uid, biz_day) do nothing`, [uid, bizDay]);     // 业务日唯一
-  await streak.inc(uid, bizDay);                                 // 连签（断签规则）
-  await points.grant(uid, rewardFor(streak), { src: `checkin:${bizDay}` });
+  if (!r.rowCount) return;                                       // 当日已签到，幂等返回不重复发奖
+  const s = await streak.inc(uid, bizDay);                       // 连签（断签规则）
+  await points.grant(uid, rewardFor(s), { src: `checkin:${bizDay}` });
 });
 ```

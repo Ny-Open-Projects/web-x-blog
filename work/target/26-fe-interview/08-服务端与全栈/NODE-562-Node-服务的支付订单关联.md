@@ -18,7 +18,9 @@ type: 面试题
 bus.on('pay.succeeded', async (pay) => {
   const orders = await payRepo.linkedOrders(pay.payNo);
   verifyAmount(pay, orders);                                     // 金额校验
-  await db.tx(t => orders.forEach(o => orderRepo.markPaid(o.id, pay.payNo, t))); // 批量状态同事务
-  orders.forEach(o => outbox('order.paid', o));                  // 事件分发
+  await db.tx(t => Promise.all(orders.map(async (o) => {          // 返回 Promise，事务等待完成
+    await orderRepo.markPaid(o.id, pay.payNo, t);
+    await outbox('order.paid', o, t);                            // 事件与状态同事务
+  })));
 });
 ```

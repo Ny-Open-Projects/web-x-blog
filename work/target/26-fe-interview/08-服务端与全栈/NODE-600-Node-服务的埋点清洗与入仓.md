@@ -14,8 +14,8 @@ type: 面试题
 - 消费质量：下游对账（上游量 vs 入仓量——断链检测 NODE-424）、schema 变更通知（事件 schema 变更 → 消费方通知——ARC-447 思想）。
 ```javascript
 // 接收网关清洗管道
-gateway.use(async (events) => {
+gateway.pipe(mapEvents((events) => {
   const valid = events.filter(e => schema.ok(e));                // 校验（失败计数+隔离区）
   return valid.map(e => enrich(dedupe(sanitize(normalize(e))))); // 清洗：去重/脱敏/归一/补维度
-}).pipe(warehouse.write, { partitionBy: 'day', idempotent: 'eventId' });
+})).pipe(warehouse.write, { partitionBy: 'day', idempotent: 'eventId' });
 ```

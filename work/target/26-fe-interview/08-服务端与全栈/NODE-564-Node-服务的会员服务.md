@@ -17,10 +17,12 @@ type: 面试题
 // 成长值与升级
 async function addGrowth(uid, points, src) {
   await db.tx(async t => {                                       // 流水幂等
-    await t.query(`insert into growth_flow(uid, points, src, idem) values($1,$2,$3,$4) on conflict do nothing`, [uid, points, src, `${uid}:${src}`]);
+    const f = await t.query(`insert into growth_flow(uid, points, src, idem) values($1,$2,$3,$4)
+      on conflict (idem) do nothing`, [uid, points, src, `${uid}:${src}`]);
+    if (!f.rowCount) return;                                     // 幂等重放：不重复加分
     const total = await t.query(`update growth set value = value + $1 where uid=$2 returning value`, [points, uid]);
     const lvl = levelOf(total.value);                            // 规则版本化
-    if (lvl !== await currentLevel(uid)) await upgrade(uid, lvl);// 升级通知/权益刷新
+    if (lvl !== await currentLevel(uid, t)) await upgrade(uid, lvl, t); // 升级通知/权益刷新
   });
 }
 ```

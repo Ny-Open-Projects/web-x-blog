@@ -15,11 +15,11 @@ type: 面试题
 - 审计：汇率来源审计（每次换汇记录汇率来源与时间——可复核）、损益报表（换汇损益独立报表）。
 ```javascript
 // 换汇账务事件
-async function exchange(from, to, rate) {
-  await ledger.tx(t => {
-    t.debit({ account: from.account, amount: from.amount, currency: from.currency });
-    t.credit({ account: to.account, amount: to.amount, currency: to.currency });
-    t.record({ type: 'fx', rate, source: rateSource, spread: spreadOf(rate) }); // 损益追溯
+async function exchange(from, to, rate, rateSource) {
+  await ledger.tx(async t => {
+    await t.debit({ account: from.account, amount: from.amount, currency: from.currency });
+    await t.credit({ account: to.account, amount: to.amount, currency: to.currency });
+    await t.record({ type: 'fx', rate, source: rateSource, spread: spreadOf(rate) }); // 损益追溯
   });
 }
 ```

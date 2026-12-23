@@ -22,6 +22,6 @@ async function incrMetric(name, dim) {
 }
 async function readLast(name, dim, minutes = 5) {
   const buckets = range(minutes).map(i => Math.floor(Date.now() / 60000) - i);
-  return sum(await redis.mget(buckets.map(b => `m:${name}:${dim}:${b}`)));
+  return sum((await redis.mget(buckets.map(b => `m:${name}:${dim}:${b}`))).map(v => Number(v) || 0));
 }
 ```

@@ -15,11 +15,16 @@ type: 面试题
 - 观测：签名失败率（客户端版本签名 bug/攻击尝试分类）、重放拦截率。
 ```javascript
 // 服务端校验
+const crypto = require('node:crypto');
+function timingSafeEq(a, b) {
+  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
 async function verifySign(req) {
   const expected = hmac(deviceSecret(req.uid),
     [req.method, req.path, sortedParams(req), req.ts, req.nonce].join('\n'));
   if (!timingSafeEq(expected, req.sign)) throw new BadSign();
-  if (Math.abs(now - req.ts) > 300e3) throw new Stale();         // 时间窗
+  if (Math.abs(Date.now() - Number(req.ts)) > 300e3) throw new Stale(); // 时间窗
   if (!(await nonce.put(req.nonce, '300s'))) throw new Replayed(); // nonce 去重
 }
 ```

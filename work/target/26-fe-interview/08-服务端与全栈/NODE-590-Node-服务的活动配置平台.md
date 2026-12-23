@@ -17,7 +17,7 @@ type: 面试题
 // 活动上线校验
 async function launch(campaignId) {
   const cfg = await loadConfig(campaignId);
-  validate(cfg, { probSum: 1, budget: sufficient, timeConflict: checkCalendar,
+  validate(cfg, { probSum: 1, budget: cfg.budget > 0, timeConflict: checkCalendar(cfg),
     stockLinked: cfg.prizes });                                  // 发布前校验
   await dryRun(cfg, { sample: 1000 });                           // 配置试演
   await reviewApprove(cfg, { dual: cfg.involvesMoney });         // 涉资双人

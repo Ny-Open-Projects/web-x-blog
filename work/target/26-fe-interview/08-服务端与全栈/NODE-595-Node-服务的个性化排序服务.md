@@ -16,7 +16,7 @@ type: 面试题
 ```javascript
 // 排序重排（BFF 侧规则层）
 function rerank(items, ctx) {
-  let ranked = modelScores ? sortDesc(items, 'score') : hotFallback(items);  // 模型或兜底
+  let ranked = ctx.modelScores ? sortDesc(items, 'score') : hotFallback(items); // 模型或兜底
   ranked = diversify(ranked, { maxPerShop: 3 });                 // 打散规则
   return interleaveOps(ranked, ctx.opsSlots);                    // 运营位插入
 }

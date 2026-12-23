@@ -17,13 +17,14 @@ type: 面试题
 // 导入流水线
 async function runImport(task) {
   const rows = await streamExcel(task.file);                     // 流式解析
-  const errors = [];
+  const errors = [], batches = [];
   for (const batch of chunk(rows, 500)) {
     const errs = await validateBatch(batch);                     // 业务/依赖批量校验
     errors.push(...errs);
     if (errors.length > LIMIT) break;                            // 错误上限提前终止
-    if (!errs.some(fatal)) await insertBatch(batch, task.batchId); // 分批入库（幂等键）
+    batches.push(batch);
   }
+  if (!errors.some(fatal)) for (const batch of batches) await insertBatch(batch, task.batchId); // 预检全过才分批入库
   return report(errors);                                         // 错误标注报告
 }
 ```

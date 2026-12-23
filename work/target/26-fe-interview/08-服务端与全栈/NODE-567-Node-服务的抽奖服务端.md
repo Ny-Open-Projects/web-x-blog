@@ -16,7 +16,8 @@ type: 面试题
 ```javascript
 async function draw(uid, activityId) {
   await quota.take(`draw:${uid}:${activityId}`);                 // 次数扣减幂等
-  const prize = weightedRandom(config.probabilities);            // 概率（版本化配置）
+  const seed = crypto.randomBytes(16).toString('hex');           // 可复现随机种子
+  const prize = weightedRandom(config.probabilities, seed);      // 概率（版本化配置）
   const final = await stock.tryTake(prize) ?? fallbackPrize();   // 库存降级
   const rec = await record({ uid, prize: final, seed });         // 中奖记录（含种子审计）
   await fulfill.dispatch(rec);                                   // 履约分发（幂等）

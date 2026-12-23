@@ -17,7 +17,7 @@ type: 面试题
 // 分流服务核心
 async function assign(uid, experimentId) {
   const exp = await experiments.get(experimentId);               // {layer, buckets, traffic}
-  const bucket = hash(`${exp.layer}:${exp.salt}:${uid}`) % exp.totalBuckets;
+  const bucket = (hash(`${exp.layer}:${exp.salt}:${uid}`) >>> 0) % exp.totalBuckets; // 防负桶
   if (bucket >= exp.rolloutBuckets) return 'control';            // 未放量桶 → control
   return bucketToVariant(bucket, exp.variants);                  // 桶 → 变体
 }

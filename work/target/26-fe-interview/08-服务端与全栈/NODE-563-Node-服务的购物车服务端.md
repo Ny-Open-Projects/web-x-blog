@@ -16,10 +16,10 @@ type: 面试题
 ```javascript
 // 加购 RMW
 async function addItem(uid, sku, qty) {
-  const r = await redis.eval(`local c = redis.call('hget',K1,ARGV1) or 0
-    if c + tonumber(ARGV2) > tonumber(ARGV3) then return 0 end   -- 上限校验
-    redis.call('hincrby',K1,ARGV1,ARGV2) return 1`, cartKey(uid), sku, qty, MAX_QTY);
-  if (r) await db.tx(t => upsertCartItem(t, uid, sku, qty));     // 落库（最终持久）
+  const r = await redis.eval(`local c = tonumber(redis.call('hget',KEYS[1],ARGV[1]) or '0')
+    if c + tonumber(ARGV[2]) > tonumber(ARGV[3]) then return 0 end -- 上限校验
+    redis.call('hincrby',KEYS[1],ARGV[1],ARGV[2]) return 1`, 1, cartKey(uid), sku, qty, MAX_QTY);
+  if (r) await db.tx(t => upsertCartItem(t, uid, sku, Number(qty))); // 落库增量累加，非绝对值覆盖
   await invalidate(cartCache(uid));                              // 失效展示缓存
 }
 ```
