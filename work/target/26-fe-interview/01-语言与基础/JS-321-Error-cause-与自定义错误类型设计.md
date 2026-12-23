@@ -16,6 +16,8 @@ type: 面试题
 - 上报规范：错误对象进埋点要脱敏 + 序列化（name/message/code/cause 链）
 
 ```javascript
+async function fetchUser(id) { /* 实际请求 */ return { id }; }
+const id = 1;
 class ApiError extends Error {
   constructor(message, code, cause) {
     super(message, { cause });

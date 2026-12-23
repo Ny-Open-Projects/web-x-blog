@@ -34,6 +34,7 @@ function once(el, type) {
   el.addEventListener(type, resolve, { once: true });
   return promise;
 }
+const button = document.querySelector('#btn');
 await once(button, 'click');
 ```
 

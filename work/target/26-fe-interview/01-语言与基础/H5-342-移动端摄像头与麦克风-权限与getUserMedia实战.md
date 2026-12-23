@@ -16,17 +16,24 @@ type: 面试题
 - iOS 特有：需要 HTTPS（所有浏览器强制）、video 元素必须 playsinline 否则全屏接管预览
 
 ```javascript
+const video = document.querySelector('video');
+let currentStream = null;
+function guideToSettings() { /* 引导用户去设置页开启权限 */ }
 async function openCamera() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false,
     });
+    currentStream = stream;                    // 记录以便页面隐藏时释放
     video.srcObject = stream; video.play();
     return stream;
   } catch (e) {
     if (e.name === 'NotAllowedError') guideToSettings();
-    else if (e.name === 'OverconstrainedError')
-      return navigator.mediaDevices.getUserMedia({ video: true }); // 降级约束
+    else if (e.name === 'OverconstrainedError') {
+      const s = await navigator.mediaDevices.getUserMedia({ video: true }); // 降级约束
+      currentStream = s; video.srcObject = s; video.play();
+      return s;
+    }
     throw e;
   }
 }

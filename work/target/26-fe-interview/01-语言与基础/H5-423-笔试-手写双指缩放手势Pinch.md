@@ -22,9 +22,13 @@ class PinchZoom {
         startDist = dist(e.touches); startScale = this.scale;
         cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
         cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        const r = el.getBoundingClientRect();                // 以两指中点为缩放原点
+        el.style.transformOrigin =
+          `${(cx - r.left) / this.scale}px ${(cy - r.top) / this.scale}px`;
       } else if (e.touches.length === 1) {                    // 双击判定
         const now = Date.now();
-        if (now - lastTap < 300) this._animate(this.scale > 1.5 ? this.min : 2);
+        if (now - lastTap < 300)
+          this.scale > 1.5 ? this._animate(this.min, 0, 0) : this._animate(2);
         lastTap = now;
       }
     }, { passive: true });
@@ -46,11 +50,14 @@ class PinchZoom {
     });
   }
   _render() { this.el.style.transform = `translate(${this.tx}px,${this.ty}px) scale(${this.scale})`; }
-  _animate(target) {
-    const from = this.scale, t0 = performance.now();
+  _animate(target, ttx = this.tx, tty = this.ty) {
+    const from = this.scale, fromTx = this.tx, fromTy = this.ty, t0 = performance.now();
     const step = (t) => {
       const p = Math.min(1, (t - t0) / 200);
-      this.scale = from + (target - from) * (1 - Math.pow(1 - p, 3));
+      const e = 1 - Math.pow(1 - p, 3);
+      this.scale = from + (target - from) * e;
+      this.tx = fromTx + (ttx - fromTx) * e;
+      this.ty = fromTy + (tty - fromTy) * e;
       this._render();
       if (p < 1) requestAnimationFrame(step);
     };

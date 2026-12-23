@@ -28,10 +28,15 @@ flowchart TD
 
 ```javascript
 // Figma 式无限画布：视口矩阵 + 空间索引 + culling + 分块缓存
+const canvas = document.querySelector('canvas');
 const viewport = { scale: 1, x: 0, y: 0 };
 const toWorld = (sx, sy) => ({ x: (sx - viewport.x) / viewport.scale,
                                y: (sy - viewport.y) / viewport.scale });
-const index = new GridIndex(256);            // 网格哈希，见 H5-138
+class GridIndex {                            // 网格哈希占位，见 H5-138
+  constructor(cell) { this.cell = cell; }
+  query() { return []; }
+}
+const index = new GridIndex(256);
 
 // 1) 平移：直接改偏移；缩放不动点见 H5-135
 let pan = null;

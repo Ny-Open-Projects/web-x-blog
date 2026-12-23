@@ -16,6 +16,8 @@ type: 面试题
 - 弱网策略：RTT/丢包统计（getStats）驱动降码率、关闭视频保音频；断线重连（ICE restart）与「通话重建」流程要设计
 
 ```javascript
+const remoteVideo = document.querySelector('#remote-video');
+function downgradeVideo() { /* 降码率或关闭视频轨道, 保音频 */ }
 const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.example.com' }] });
 const stream = await navigator.mediaDevices.getUserMedia({
   video: { facingMode: 'user', width: { ideal: 640 }, frameRate: { ideal: 15 } }, // 移动端省电约束

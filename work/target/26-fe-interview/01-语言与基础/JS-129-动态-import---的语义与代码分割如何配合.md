@@ -16,6 +16,8 @@ type: 面试题
 
 ```javascript
 // 1. 事件触发按需加载
+const button = document.querySelector('#load-chart');
+const el = document.querySelector('#chart');
 button.addEventListener('click', async () => {
   const { default: Chart } = await import('./chart.js'); // 点击才拉取
   new Chart(el);

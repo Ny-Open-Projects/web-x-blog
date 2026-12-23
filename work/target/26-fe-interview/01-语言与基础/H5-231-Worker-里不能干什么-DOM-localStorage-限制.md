@@ -17,6 +17,13 @@ type: 面试题
 
 ```javascript
 // worker.js 里能/不能的边界
+function openIndexedDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('app');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
 self.addEventListener('message', async ({ data }) => {
   // const el = document.querySelector(...)  ❌ ReferenceError
   const res = await fetch(data.url);          // ✅

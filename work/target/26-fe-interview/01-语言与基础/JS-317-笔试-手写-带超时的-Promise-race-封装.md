@@ -30,6 +30,8 @@ function withTimeoutValue(p, ms, fallback) {
 }
 
 // 用法
+const DEFAULT_CONFIG = {};
+function loadConfig() { return Promise.resolve({}); }
 const data = await withTimeout(fetch('/api').then(r => r.json()), 3000);
 const cfg = await withTimeoutValue(loadConfig(), 500, DEFAULT_CONFIG);
 ```

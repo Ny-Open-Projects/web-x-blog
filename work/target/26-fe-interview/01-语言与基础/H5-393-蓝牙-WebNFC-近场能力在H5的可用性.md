@@ -16,6 +16,8 @@ type: 面试题
 - 实战场景取舍：IoT 配网/扫码类功能如果浏览器支持差，直接引导 App 是更优解——不要硬做全兼容
 
 ```javascript
+function handleText(text) { /* 处理读到的 NDEF 文本 */ }
+const bridge = window.__HYBRID__ ? { call: (method) => { /* 调原生通道 */ } } : null;
 async function readTag() {
   if ('NDEFReader' in window) {              // Android Chrome
     const nfc = new NDEFReader();
