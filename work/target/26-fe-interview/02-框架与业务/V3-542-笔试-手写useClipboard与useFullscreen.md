@@ -14,6 +14,7 @@ type: 笔试题
 export function useClipboard({ copiedTimeout = 1500 } = {}) {
   const copied = ref(false);
   const text = ref('');
+  let resetTimer = null;
   async function copy(value = text.value) {
     try {
       await navigator.clipboard.writeText(value);       // 异步 API 优先
@@ -29,8 +30,10 @@ export function useClipboard({ copiedTimeout = 1500 } = {}) {
     }
     text.value = value;
     copied.value = true;
-    setTimeout(() => copied.value = false, copiedTimeout);
+    clearTimeout(resetTimer);                         // 连续复制时重置上一次的复位定时器，防 UI 反馈提前熄灭
+    resetTimer = setTimeout(() => { copied.value = false; resetTimer = null; }, copiedTimeout);
   }
+  onScopeDispose(() => clearTimeout(resetTimer));
   return { text, copied, copy };
 }
 

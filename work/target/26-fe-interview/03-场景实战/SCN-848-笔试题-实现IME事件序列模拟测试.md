@@ -35,9 +35,13 @@ test('composing 期间零请求，上屏后恰一次', async () => {
   expect(calls[0]).toBe('计算器');
 });
 test('快速连续输入合并为一次请求', async () => {
-  jest.advanceTimersByTime(150);                       // fake timers 过防抖窗
-  await typeChinese(input, 'jsq', { perChar: 10 });
+  jest.useFakeTimers();
+  const typing = typeChinese(input, 'jsq', { perChar: 10 });   // 逐字间隔 10ms
+  await jest.advanceTimersByTimeAsync(30);             // 走完 3 个字（compositionend 上屏）
+  await typing;
+  await jest.advanceTimersByTimeAsync(150);            // 上屏后再过防抖窗：应只合并为 1 次
   expect(calls).toHaveLength(1);
+  expect(calls[0]).toBe('jsq');
 });
 ```
 

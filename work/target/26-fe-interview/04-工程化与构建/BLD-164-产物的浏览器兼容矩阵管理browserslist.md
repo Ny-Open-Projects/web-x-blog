@@ -11,7 +11,7 @@ type: 面试题
 - 单一事实源：项目根的 `browserslist` 配置被 **babel（preset-env）、postcss/autoprefixer、vite（build.target）、terser/esbuild（语法降级目标）、core-js（polyfill 注入量）** 共同消费——改一处矩阵，全链路产物目标同步变化。
 - 联动缺口与补法：vite 的 `build.target` 与 browserslist 不是自动同步的（vite 有自己的 esbuild target），需要插件（如 `browserslist-to-esbuild`）桥接；webpack 需要 `@babel/preset-env` 读 browserslist、terser 的 `ecma` 手动对齐。
 - 矩阵治理：季度 review 覆盖率（`browserslist --coverage`）、dead browser 淘汰（`not dead`）、灰度新目标（先 `defaults` 后收紧）；降级产物（legacy build 双份 + `nomodule`）是矩阵的执行手段之一。
-- 验证：`npx browserslist` 列出实际命中、`esbuild --target` 与 babel debug 输出对比、产物跑 `eslint-plugin-compat`? （源码层 API 检查）。
+- 验证：`npx browserslist` 列出实际命中、`esbuild --target` 与 babel debug 输出对比、产物跑 `eslint-plugin-compat`（源码层 API 检查）。
 
 ```json
 // package.json：兼容矩阵（单一事实源）
@@ -36,7 +36,11 @@ export default defineConfig({
 });
 // webpack 侧对齐检查（webpack.config.js）：
 // babel: preset-env 不写 targets（自动读 browserslist）
-// terser: terserOptions.ecma = 2018（按矩阵下限手写或脚本生成）
+// terser: terserOptions.ecma 只接受年份（5/2015/2016/2017/2018/2019/2020），需从 browserslist 引擎下限换算：
+//   例 chrome 87 / safari 14 → 支持 ES2020 → ecma: 2020；chrome 60 / ios 12 → ES2018 → ecma: 2018
+//   脚本化：browserslist-to-esbuild() 输出 ['chrome87','safari14'] → 查表取最小值映射年份
+const TERSER_ECMA = { chrome87: 2020, safari14: 2020, chrome60: 2018, ios12: 2018 };  // 示例映射表
+// terserOptions.ecma = 2018（按矩阵下限手写或脚本生成）
 // autoprefixer/postcss-preset-env：自动读 browserslist（零配置联动）
 // 产物验证链：
 //   npx browserslist --coverage        覆盖率报告

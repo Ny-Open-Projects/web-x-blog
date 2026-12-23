@@ -36,7 +36,14 @@ function createSuggestCache({ cap = 20, ttl = 30_000 } = {}) {
     for (const [k, e] of store) if (e.ver !== newVer) store.delete(k);
   }
   function serialize() { return [...store.entries()]; }        // 会话恢复
-  function restore(entries) { entries.forEach(([k, v]) => store.set(k, v)); }
+  function restore(entries) {
+    const now = Date.now();
+    const valid = entries.filter(([k, e]) =>
+      e && typeof e.ts === 'number' && now - e.ts <= ttl &&      // 恢复时剔除过期
+      (serverVersion === null || e.ver === serverVersion));      // 剔除旧版本条目
+    store.clear();
+    for (const [k, e] of valid.slice(-cap)) store.set(k, e);     // 只保留最近 cap 条，不突破上限
+  }
   return { get, set, onVersionChange, serialize, restore, get size() { return store.size; } };
 }
 ```

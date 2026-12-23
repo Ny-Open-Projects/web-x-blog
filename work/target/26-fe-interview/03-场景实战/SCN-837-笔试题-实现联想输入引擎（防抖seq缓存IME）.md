@@ -22,7 +22,7 @@ function createSuggestEngine(api, { debounceMs = 150, ttl = 30_000, cap = 20 } =
     if (q.length < 2) return { items: [] };            // 短前缀不请求
     clearTimeout(timer);
     timer = setTimeout(() => fire(q), debounceMs);
-    return { pending: true };
+    return { pending: true, cancel: () => clearTimeout(timer) };   // 编排层需自行控制 fire 时机时可撤销防抖
   }
   async function fire(q) {
     const hit = cache.get(q);
@@ -44,8 +44,8 @@ function createSuggestEngine(api, { debounceMs = 150, ttl = 30_000, cap = 20 } =
       throw e;
     }
   }
-  function onCompositionEnd() {                        // IME 上屏立即触发（跳过防抖）
-    return fire(currentQuery());
+  function onCompositionEnd(q) {                       // IME 上屏立即触发（跳过防抖）
+    return fire(q);                                    // 原引用未定义的 currentQuery()，改为显式传参
   }
   return { onInput, onCompositionEnd, markComposing: (v) => { composing = v; } };
 }

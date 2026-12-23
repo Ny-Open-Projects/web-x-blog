@@ -33,7 +33,7 @@ export const messages = Object.fromEntries(
 // 旧：new Worker(require.resolve('./worker.js'))
 // 新：new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
 
-// 坑四：VITE_ 前缀批量重命名
-// bash 代码块：
-// grep -rl "REACT_APP_" src | xargs sed -i '' 's/REACT_APP_/VITE_/g'
+// 坑四：VITE_ 前缀批量重命名（注意平台差异：macOS BSD sed 用 -i ''，GNU sed 用 -i）
+// macOS:  grep -rl "REACT_APP_" src | xargs sed -i '' 's/REACT_APP_/VITE_/g'
+// Linux:  grep -rl "REACT_APP_" src | xargs sed -i 's/REACT_APP_/VITE_/g'
 ```

@@ -15,23 +15,35 @@ type: 笔试题
 **答**：
 ```javascript
 function slaBoard(rows, { slas }) {            // rows: [{biz, feature, api, ms, ts}]
-  const agg = (group) => ({
-    p50: quantile(group.map(r => r.ms), 0.5),
-    p95: quantile(group.map(r => r.ms), 0.95),
-    sla: slas[group.key],
-    ok: quantile(group.map(r => r.ms), 0.95) <= slas[group.key],
-    count: group.length,
-  });
-  const byBiz = groupBy(rows, 'biz').map(agg);       // 业务级
-  const byFeature = groupBy(rows, 'feature').map(agg);   // 功能级（钻取）
-  // P95 热力：时段(hour) × api 矩阵
-  const heat = groupBy(rows, r =>
-    `${hour(r.ts)}:${r.api}`).map(agg);
+  const agg = (key, group) => {
+    const p95 = quantile(group.map(r => r.ms), 0.95);
+    const sla = slas[key];
+    return {
+      key,
+      p50: quantile(group.map(r => r.ms), 0.5),
+      p95,
+      sla: sla ?? null,
+      ok: sla == null ? null : p95 <= sla,     // SLA 缺失：不参与达标判定（不再 NaN 恒 false）
+      count: group.length,
+    };
+  };
+  const groups = (keyFn) => {                  // 显式返回 [key, rows]，不依赖 groupBy 的隐藏属性
+    const m = new Map();
+    for (const r of rows) {
+      const k = keyFn(r);
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(r);
+    }
+    return [...m.entries()].map(([k, g]) => agg(k, g));
+  };
+  const byBiz = groups(r => r.biz);            // 业务级
+  const byFeature = groups(r => r.feature);    // 功能级（钻取）
+  const heat = groups(r => `${hour(r.ts)}:${r.api}`); // P95 热力：时段(hour) × api 矩阵
   return {
-    biz: sortBy(byBiz, 'p95').reverse(),      // 最慢置顶
+    biz: sortBy(byBiz, 'p95').reverse(),       // 最慢置顶
     feature: byFeature, heat,
-    breaches: rows.filter(r => r.ms > slas[r.api]).slice(0, 20),
-  };                                           // 超限明细（可下钻）
+    breaches: rows.filter(r => slas[r.api] != null && r.ms > slas[r.api]).slice(0, 20),
+  };
 }
 // 钻取：biz → feature → 超限明细行（trace 定位）；
 // 预算对照：sla vs 实测 p95（偏差标红）。

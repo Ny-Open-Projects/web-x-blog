@@ -15,7 +15,7 @@ type: 面试题
 - 追问钩子：为什么 babel-loader 开 thread-loader 有时反而更慢——每模块任务经 IPC 序列化传输（源码+options），小模块的传输开销超过转换本身；并行收益的阈值是「单模块转换耗时 > 通信开销」，所以 thread-loader 对大文件项目有效、小模块海量项目负收益——粒度决定并行有效性。
 
 ```javascript
-// webpack 历史方案（现多为原生替代）
+// webpack 历史方案（现多为原生替代；thread-loader 已被 webpack 官方标记 deprecated，新项目不建议引入）
 const rules = [
   { loader: 'thread-loader', options: { workers: 4, poolTimeout: 2000 } },   // 批处理池
   { loader: 'babel-loader' },

@@ -36,12 +36,17 @@ export function useImagePreload(urls) {
   return { loaded, failed, progress, ready };
 }
 
-const scriptMap = new Map();    // 全局去重: 同 src 共享加载
+const scriptMap = new Map();    // 全局去重: 同 src 共享加载（value 为加载中/已完成的单例 promise）
 export function useScript(src, { attrs = {} } = {}) {
-  const status = ref(scriptMap.get(src) ? 'done' : 'idle');
+  const status = ref(scriptMap.has(src) ? 'loading' : 'idle');
   async function load() {
-    if (scriptMap.has(src)) { status.value = 'done'; return scriptMap.get(src); }
-    const p = new Promise((resolve, reject) => {
+    let p = scriptMap.get(src);
+    if (p) {
+      status.value = 'loading';                  // 共享中的 promise 仍可能 pending，不能直接标 done
+      try { await p; status.value = 'done'; return p; }
+      catch (e) { status.value = 'error'; throw e; }
+    }
+    p = new Promise((resolve, reject) => {
       const s = document.createElement('script');
       Object.assign(s, attrs, { src, async: true });
       s.onload = () => resolve(s);
@@ -51,7 +56,7 @@ export function useScript(src, { attrs = {} } = {}) {
     scriptMap.set(src, p);                       // 单例 promise
     status.value = 'loading';
     try { await p; status.value = 'done'; }
-    catch { status.value = 'error'; throw new Error('script failed'); }
+    catch { scriptMap.delete(src); status.value = 'error'; throw new Error('script failed'); }
   }
   return { status, load };
 }

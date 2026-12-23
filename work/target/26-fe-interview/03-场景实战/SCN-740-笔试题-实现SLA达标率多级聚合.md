@@ -31,10 +31,17 @@ function aggregateSLA(days, level = 'week') {
   });
 }
 function periodKey(dateStr, level) {
-  const d = new Date(dateStr);
-  return level === 'week'
-    ? `W${isoWeek(d)}-${d.getUTCFullYear()}`
-    : dateStr.slice(0, 7);
+  if (level !== 'week') return dateStr.slice(0, 7);
+  const { week, year } = isoWeekInfo(new Date(dateStr));
+  return `W${String(week).padStart(2, '0')}-${year}`;   // ISO 周年，跨年周（12/29~1/4）归属正确
+}
+function isoWeekInfo(date) {                           // ISO 8601：周四所在年即周年
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  const year = d.getUTCFullYear();
+  const week = Math.ceil(((d - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7);
+  return { week, year };
 }
 // 注意：绝不用 mean(list.map(d => d.ok / d.total)) —— 天数平均对低流量天权重过高
 ```

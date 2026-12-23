@@ -20,6 +20,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 // 1. 生成内容清单（contenthash 文件名 + 双重校验）
+// 需要 Node >= 18.17（readdirSync 的 recursive 选项）；更低版本改用 fast-glob 或手写递归
 const files = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('.js') || f.endsWith('.css'));
 const manifest = Object.fromEntries(files.map((f) => [f, sha256(readFileSync(`dist/${f}`))]));
 manifest['manifest.json'] = sha256(JSON.stringify(manifest));
@@ -33,6 +34,7 @@ await upload('aliyun', `releases/v${process.env.RELEASE}.json`, JSON.stringify(m
 // 3. 一致性校验：各 CDN 边缘节点拉取对比（含多地域探测点）
 for (const cdn of ['https://cdn1.example.com', 'https://cdn2.example.net']) {
   for (const [f, hash] of Object.entries(manifest)) {
+    if (f === "manifest.json") continue;             // 自引用条目不参与回读校验（其值是清单自身的 hash，恒不等）
     const probe = await fetch(`${cdn}/${f}`).then((r) => r.arrayBuffer());
     if (sha256(Buffer.from(probe)) !== hash) {
       // 半发布/缓存未刷新的捕获点

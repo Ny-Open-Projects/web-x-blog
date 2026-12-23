@@ -15,7 +15,7 @@ type: 面试题
 - 追问钩子：为什么产物 lint 要查「语法残留」而不是信任编译配置——browserslist 只作用于特定 loader 链（babel/swc 的 targets 选项独立配置），某条链（如 worker 的 loader）漏配 targets 时现代语法直接透传——低版本浏览器白屏；产物级语法扫描是编译配置错误的最后防线。
 
 ```javascript
-// 产物语法扫描
+// 产物语法扫描（以下 scanSyntax/detectDuplicateInstances/targetsInclude 为产物检查工具的伪代码接口）
 const es2019Plus = scanSyntax(bundle);
 if (es2019Plus.length && targetsInclude('ios 12'))
   fail(`产物含未编译语法: ${es2019Plus[0].feature}（检查 worker loader 的 targets）`);

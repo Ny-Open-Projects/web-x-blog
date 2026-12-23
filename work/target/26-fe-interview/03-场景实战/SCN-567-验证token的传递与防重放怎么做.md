@@ -15,7 +15,7 @@ type: 面试题
 - 追问钩子：token 过期了但用户刚验证完——体验上给「验证已过期，请重新验证」明确提示并自动重新发起，而不是报系统错误。
 
 ```javascript
-async function payWithVerify(order) {
+async function payWithVerify(order, attempt = 0) {
   const { token } = await riskGuard('pay');       // 一次性 token，存内存
   try {
     return await api.post('/pay', {
@@ -24,9 +24,9 @@ async function payWithVerify(order) {
       bizDigest: sha256(JSON.stringify({ id: order.id, fen: order.amountFen })), // 参数绑定
     });
   } catch (e) {
-    if (e.code === 'TOKEN_USED' || e.code === 'TOKEN_EXPIRED') {
+    if ((e.code === 'TOKEN_USED' || e.code === 'TOKEN_EXPIRED') && attempt < 1) {
       toast('验证已过期，正在重新验证');
-      return payWithVerify(order);                // 重新走验证，不吞错误
+      return payWithVerify(order, attempt + 1);   // 最多自动重验一次，防 token 服务异常时无限递归
     }
     throw e;
   }

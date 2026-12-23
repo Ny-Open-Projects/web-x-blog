@@ -36,7 +36,10 @@ type: 面试题
 
 ```javascript
 // scripts/ci-error-assistant.js：构建失败 → 命中手册 → 自动评论
-const errors = require('../docs/build-errors/errors.yaml').default ?? require('../docs/build-errors/errors.yaml');
+// 前提：Node 原生 require 不支持 .yaml，需先装 yaml 依赖（pnpm add -D yaml）并显式 parse
+const fs = require('node:fs');
+const YAML = require('yaml');
+const errors = YAML.parse(fs.readFileSync('docs/build-errors/errors.yaml', 'utf8'));
 const stderr = process.env.CI_STDERR ?? '';
 const hits = errors.filter((e) => stderr.includes(e.match));
 if (hits.length) {
