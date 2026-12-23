@@ -20,23 +20,31 @@ class Recorder {
     this.mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
       .find(m => MediaRecorder.isTypeSupported(m));
     this.pausedMs = 0; this._pauseAt = null; this.started = false;
+    this._writes = Promise.resolve();                // 分片写入串行链
   }
   start({ timeslice = 5000 } = {}) {
     this.started = true;
     this.t0 = performance.now();
+    this._writes = Promise.resolve();
     this.rec = new MediaRecorder(this.stream, { mimeType: this.mime });
-    this.rec.ondataavailable = e => e.data.size &&
-      idbAppend('rec-chunks', e.data);
+    this.rec.ondataavailable = e => {
+      if (!e.data.size) return;
+      this._writes = this._writes.then(() => idbAppend('rec-chunks', e.data));   // 串行落盘
+    };
     this.rec.start(timeslice);
   }
-  pause() { this._pauseAt = performance.now(); this.rec.pause(); }
-  resume() { this.pausedMs += performance.now() - this._pauseAt;
+  pause() { if (!this.started) return;               // 未 start 时 rec 未建
+    this._pauseAt = performance.now(); this.rec.pause(); }
+  resume() { if (!this.started || this._pauseAt == null) return;
+    this.pausedMs += performance.now() - this._pauseAt;
     this.rec.resume(); }
   async stop() {
     if (!this.started) throw new Error('未开始');
     await new Promise(r => { this.rec.onstop = r; this.rec.stop(); });
+    await this._writes;                              // 等末段分片写入完成后再读，避免 stop 与落盘竞态
     const chunks = await idbAll('rec-chunks');
     const blob = new Blob(chunks, { type: this.mime });
+    this.started = false;
     return { url: URL.createObjectURL(blob), size: blob.size,
       durationMs: Math.round(performance.now() - this.t0 - this.pausedMs) };
   }

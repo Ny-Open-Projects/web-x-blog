@@ -42,11 +42,16 @@ class Renegotiator {
 }
 async function waitIceGathering(pc, timeout = 2000) {
   if (pc.iceGatheringState === 'complete') return;
-  await new Promise(r => {
-    const t = setTimeout(r, timeout);                 // 超时兜底
-    pc.onicegatheringstatechange = () => {
-      if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); }
+  await new Promise((resolve) => {
+    let t;
+    const done = () => {
+      clearTimeout(t);
+      pc.removeEventListener('icegatheringstatechange', onChange);
+      resolve();
     };
+    const onChange = () => { if (pc.iceGatheringState === 'complete') done(); };
+    t = setTimeout(done, timeout);                    // 超时兜底
+    pc.addEventListener('icegatheringstatechange', onChange);   // 不覆盖外部已有监听
   });
 }
 ```

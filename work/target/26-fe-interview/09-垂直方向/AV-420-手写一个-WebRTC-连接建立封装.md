@@ -15,10 +15,18 @@ type: 笔试题
 
 ```javascript
 async function createPeer(config, { onTrack, onState, signal } = {}) {
-  if (!config.iceServers?.some(s => s.urls.includes('turn')))
+  const hasTurn = config.iceServers?.some(s =>
+    [].concat(s.urls).some(u => /^turns?:/.test(u)));   // urls 可为 string 或数组，需按前缀判断
+  if (!hasTurn)
     throw new Error('必须配置 TURN');
   const pc = new RTCPeerConnection(config);
   let restarted = false;
+  let remoteReady = false;
+  const pendingCandidates = [];                        // 远端描述就绪前到达的 candidate 先缓存
+  const flushCandidates = async () => {
+    remoteReady = true;
+    for (const c of pendingCandidates.splice(0)) await pc.addIceCandidate(c).catch(() => {});
+  };
   pc.ontrack = e => onTrack?.(e.streams[0]);
   pc.onicecandidate = e => e.candidate &&
     signal?.send({ type: 'candidate', candidate: e.candidate });
@@ -33,8 +41,13 @@ async function createPeer(config, { onTrack, onState, signal } = {}) {
   };
   return {
     pc,
+    async addRemoteCandidate(candidate) {               // trickle 接收：未 setRemoteDescription 前入队
+      if (!remoteReady) { pendingCandidates.push(candidate); return; }
+      await pc.addIceCandidate(candidate);
+    },
     async acceptOffer(sdp) {
       await pc.setRemoteDescription({ type: 'offer', sdp });
+      await flushCandidates();
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       signal?.send({ type: 'answer', sdp: answer.sdp });
@@ -44,7 +57,10 @@ async function createPeer(config, { onTrack, onState, signal } = {}) {
       await pc.setLocalDescription(offer);
       signal?.send({ type: 'offer', sdp: offer.sdp });
     },
-    async acceptAnswer(sdp) { await pc.setRemoteDescription({ type: 'answer', sdp }); },
+    async acceptAnswer(sdp) {
+      await pc.setRemoteDescription({ type: 'answer', sdp });
+      await flushCandidates();
+    },
   };
 }
 ```
