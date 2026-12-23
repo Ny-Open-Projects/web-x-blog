@@ -15,9 +15,9 @@ type: 面试题
 
 ```ts
 function schedule(tasks: TaskCard[]) {
-  const groups = packByFileConflict(tasks); // 文件冲突分桶
+  const groups = packByFileConflict(tasks); // 文件冲突分桶：同桶任务互相冲突
   return groups.map(g => ({
-    mode: g.length > 1 ? 'worktree-parallel' : 'direct',
+    mode: g.length > 1 ? 'serial' : 'direct',        // 同桶冲突任务串行，桶间并行
     serialQueue: g.filter(t => t.touchesMigration).map(t => t.id), // 全局串行
   }));
 }
