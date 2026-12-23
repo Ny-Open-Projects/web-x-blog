@@ -16,7 +16,7 @@ type: 笔试题
 ```javascript
 class SchedulerAgent {
   constructor({ maxConcurrent = 3 }) {
-    this.maxConcurrent = maxConcurrent;         // 并发上限（修前未赋值恒 undefined）
+    this.maxConcurrent = maxConcurrent;         // 全局并发上限
     this.jobs = []; this.running = 0; this.queue = [];
   }
   register({ id, cron, check, deep, notify, catchUp = 'last' }) {

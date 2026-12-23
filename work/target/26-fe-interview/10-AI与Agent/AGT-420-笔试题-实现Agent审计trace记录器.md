@@ -42,8 +42,8 @@ class Tracer {
     const t = this.tasks.get(taskId); if (!t) return;
     await this.sink.save(t); this.tasks.delete(taskId);
   }
-  replay(taskId) {                                  // 回放决策链
-    const t = this.sink.load(taskId);
+  async replay(taskId) {                            // 回放决策链
+    const t = await this.sink.load(taskId);
     return t.spans.map(s => ({ step: s.id, parent: s.parent,
       type: s.type, input: s.input, output: s.output,
       integrity: hash(s.input) === s.storedInputHash &&

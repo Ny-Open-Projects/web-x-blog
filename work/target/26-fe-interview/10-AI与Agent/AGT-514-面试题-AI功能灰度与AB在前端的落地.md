@@ -17,7 +17,7 @@ type: 面试题
 function assignGroup(sessionId, exp) {
   const pinned = stickyBucket(exp.key, sessionId);  // 会话级粘性分桶
   if (pinned) return pinned;                       // 已分过组沿用
-  return hash(exp.key + sessionId) % 100 < exp.ratio * 100
+  return ((hash(exp.key + sessionId) >>> 0) % 100) < exp.ratio * 100
     ? 'treat' : 'ctrl';
 }
 function trackTurn(msg, group, exp) {   // 每轮消息带完整归因维度

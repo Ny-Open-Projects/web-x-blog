@@ -21,7 +21,7 @@ async function exportUserData(userId) {
     memory.longTerm(userId), tasks.all(userId),
     docs.originals(userId)]);                   // 完整域覆盖
   const pack = zip(bundle, { schema: SCHEMA_DOC,
-    generatedAt: now() });
+    generatedAt: Date.now() });
   await audit.log({ userId, action: 'export' });
   return asyncDownload(pack);                   // 异步+通知
 }

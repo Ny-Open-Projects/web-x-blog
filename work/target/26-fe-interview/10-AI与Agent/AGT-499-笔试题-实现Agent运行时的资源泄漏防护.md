@@ -60,12 +60,17 @@ class ResourceGuard {
     this.resources.delete(taskId);
     return { released: n };
   }
-  sweep() {                                   // 泄漏检测
+  sweep() {                                   // 泄漏检测 + 强制回收
     for (const [taskId, set] of this.resources) {
-      for (const r of set)
-        if (Date.now() - r.ts > this.leakMs && !this.alive(taskId))
+      for (const r of [...set]) {
+        if (Date.now() - r.ts > this.leakMs && !this.alive(taskId)) {
           alert('LEAK_SUSPECTED', { taskId, kind: r.kind,
             age: Date.now() - r.ts });
+          try { r.release(); } catch (e) { /* 告警已记录 */ }
+          set.delete(r);                      // 强制回收
+        }
+      }
+      if (!set.size) this.resources.delete(taskId);
     }
   }
   alive(taskId) { return this.running.has(taskId); }

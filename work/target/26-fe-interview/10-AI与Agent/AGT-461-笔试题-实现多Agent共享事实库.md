@@ -48,7 +48,8 @@ class SharedFacts {
   }
   get(query, { dim }) {
     return [...this.facts.values()]
-      .filter(f => !dim || f.dim === dim)
+      .filter(f => (!dim || f.dim === dim) &&
+        (!query || f.text.includes(query)))
       .sort((a, b) => b.confidence - a.confidence);
   }
   subscribe(dim, fn) {

@@ -49,16 +49,16 @@ class Canary {
     return 'running';
   }
   async rollback(reason) {
-    this.state = 'rolledback';
+    this.state = 'rollback';
     await traffic.set('candidate', 0);          // 流量归零
     await alert({ type: 'canary_rollback', reason,
       stats: { good: this.good, bad: this.bad } });
   }
   // 人工覆盖：观察窗口内强制决策（记录操作者，可审计）
-  override(decision, by) {
+  async override(decision, by) {
     archive({ decision, by, state: this.state });
     this.state = decision;
-    traffic.set('candidate', decision === 'promote' ? 1.0 : 0);
+    await traffic.set('candidate', decision === 'promote' ? 1.0 : 0);
   }
 }
 // 与灰度控制器（AGT-418）衔接：Canary 通过 → 交灰度控制器放量；

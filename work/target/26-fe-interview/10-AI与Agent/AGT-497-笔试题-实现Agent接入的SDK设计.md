@@ -19,6 +19,7 @@ class AgentSDK {
     this.convId = convId; this.t = transport;
     this.handlers = new Map();
     this.retry = 0; this.cancelled = false;
+    this.lastSeq = 0;                             // 续传游标初始化为 0
   }
   on(type, fn) {                                 // 类型化订阅
     (this.handlers.get(type) ?? this.handlers.set(type, [])
