@@ -16,18 +16,21 @@ type: 面试题
 - 深水点：上传失败的重试矩阵（网络切换重试/凭证过期重签/服务端 5xx 退避）+ 上传完成的「孤儿文件清理」（业务失败后 OSS 文件清理——生命周期对齐）
 
 ```javascript
-async function uploadWithRetry(filePath, retries = 2) {
+// Page 内方法：onLoad 里 this._tasks = []
+const page = {
+async uploadWithRetry(filePath, idx, retries = 2) {       // 页面方法（内部用 this.setData/_tasks）
   const { credential } = await api.getUploadCredential();   // STS(15min, 最小权限)
   return new Promise((resolve, reject) => {
     const task = wx.uploadFile({
       url: credential.url, filePath, name: 'file',
       formData: { ...credential.fields },
       success: (r) => { api.confirmUpload(JSON.parse(r.data).key).then(resolve); },
-      fail: (e) => { retries > 0 ? uploadWithRetry(filePath, retries - 1).then(resolve, reject) : reject(e); },
+      fail: (e) => { retries > 0 ? this.uploadWithRetry(filePath, idx, retries - 1).then(resolve, reject) : reject(e); },
     });
     task.onProgressUpdate((p) => this.setData({ [`progress[${idx}]`]: p.progress }));   // 进度
     this._tasks.push(task);                        // 页面卸载 abort
   });
-}
+},
 onUnload() { this._tasks.forEach((t) => t.abort()); }
+};
 ```

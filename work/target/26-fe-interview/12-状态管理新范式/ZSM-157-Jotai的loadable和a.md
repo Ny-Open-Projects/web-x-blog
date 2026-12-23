@@ -13,7 +13,7 @@ type: 面试题
 - 组合套路：列表页用 loadable（骨架/错误/数据三态就近渲染），详情页用 Suspense（上提边界），切换型数据用 abortable（搜索联想）。
 - 追问钩子：能对比「Jotai 三态手动 vs Suspense 隐式」的取舍——手动三态代码多但边界粒度细，Suspense 简洁但边界层级要设计。
 
-```javascript
+```jsx
 import { loadable, abortableAtom } from 'jotai/utils'
 import { atom } from 'jotai'
 
@@ -30,7 +30,7 @@ const suggestionsAtom = abortableAtom((get, { signal }) => {
 function SuggestBox() {
   const lw = useAtomValue(loadable(suggestionsAtom))
   if (lw.state === 'loading') return <Spinner/>       // 三态手动渲染
-  if (lw.state === 'hasError') return <ErrorView retry={/* re-set kw */}/>
+  if (lw.state === 'hasError') return <ErrorView retry={() => { /* re-set kw */ }}/>
   return <List items={lw.data}/>
 }
 ```

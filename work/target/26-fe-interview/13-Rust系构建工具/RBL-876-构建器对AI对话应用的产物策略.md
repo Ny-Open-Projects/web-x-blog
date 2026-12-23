@@ -38,5 +38,5 @@ class StreamingRenderer {
 // 虚拟列表 + 分页
 const conv = useVirtualList(messages, { overscan: 5 });   // 千条消息只渲染可视区
 // 构建配置：渲染器按需
-manualChunks: { chat: ['src/lib/md-lite', 'src/lib/stream'] },   // RBL-597 共享 chunk
+const manualChunks = { chat: ['src/lib/md-lite', 'src/lib/stream'] };   // RBL-597 共享 chunk
 ```

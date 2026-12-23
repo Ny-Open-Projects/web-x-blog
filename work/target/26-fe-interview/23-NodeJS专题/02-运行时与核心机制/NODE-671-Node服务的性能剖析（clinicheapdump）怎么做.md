@@ -24,5 +24,5 @@ setInterval(() => {
   obs.reset();
 }, 10_000);
 // 生产剖析：单实例摘流
-kubectl exec pod -- kill -USR2 1                     // heapdump 信号（仅摘流实例）
+// kubectl exec pod -- kill -USR2 1                  // heapdump 信号（仅摘流实例）
 ```

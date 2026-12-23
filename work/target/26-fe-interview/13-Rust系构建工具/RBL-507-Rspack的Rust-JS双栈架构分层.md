@@ -19,19 +19,19 @@ type: 面试题
 ```javascript
 // Rspack 双栈归属决策
 const OWNERSHIP = {
-  rust 内建: {
+  'rust 内建': {
     items: ['模块解析 resolve', 'SWC 转换', 'Module Graph', 'chunking', '压缩', 'SourceMap', 'HMR 增量'],
     rule: '高频 × 高成本 = 必须 Rust',
   },
-  js 保留: {
+  'js 保留': {
     items: ['webpack loader/plugin 生态', '用户自定义钩子', 'dev server / Node API'],
     rule: '生态资产 + 低频灵活钩子',
   },
-  混合热点治理: {
-    builtin 等价物: '高频社区 loader（babel/ts）→ 内置 swc-loader（差 10x）',
-    批量钩子: '每模块触发的 plugin hook → Rust 侧批量钩子（减跨桥次数）',
+  '混合热点治理': {
+    'builtin 等价物': '高频社区 loader（babel/ts）→ 内置 swc-loader（差 10x）',
+    '批量钩子': '每模块触发的 plugin hook → Rust 侧批量钩子（减跨桥次数）',
   },
-  桥成本公式: '跨桥成本 ≈ 序列化(数据量) + 主线程调度(次数) → 批量 + 瘦身',
-  一致性: 'webpack 官方测试集对齐语义，兼容率 = 发布门槛',
-}
+  '桥成本公式': '跨桥成本 ≈ 序列化(数据量) + 主线程调度(次数) → 批量 + 瘦身',
+  '一致性': 'webpack 官方测试集对齐语义，兼容率 = 发布门槛',
+};
 ```

@@ -10,15 +10,17 @@ type: 笔试题
 **答**：实现 `pruneExperimentMatrix(fullMatrix, liveRoutes)`（MFW-450 扩展路由维度）：1) 全组合 = 实验变体 × 环境，但「变体未被任何活路由消费」→ 整支裁剪（死实验不产产物）；2) 路由消费图：route → flags[](从蓝图 MFW-363 取)——倒排：flag → routes[]；3) 产物合并优化：裁剪后若某 flag 只剩单值 → 降维（DefinePlugin 常量折叠进基础构建——少一次全量）；4) 输出 { builds: [...], eliminated: [{ reason } ], dimsRemoved: [flags] }。
 
 ```javascript
-export function pr ueMatrix/combo = (matrix, blue) {
-  const flagRoutes = invertIndex(blue)                    // flag → Set<route>
-  const live = new Set(Object.keys(blue))
-  const keep = matrix.filter((b) => Object.entries(b.flags).every(([f, v]) =>
+export function pruneExperimentMatrix(fullMatrix, liveRoutes) {
+  const flagRoutes = invertIndex(liveRoutes)              // flag → Set<route>
+  const live = new Set(Object.keys(liveRoutes))
+  const keep = fullMatrix.filter((b) => Object.entries(b.flags).every(([f, v]) =>
     v === baseOf(f) || (flagRoutes[f] ?? []).some((r) => live.has(r))))   // 死实验整支剪
+  const eliminated = fullMatrix.filter((b) => !keep.includes(b))
   // 降维：某 flag 全矩阵只剩 base 值 → 折叠为常量
-  const dims = Object.keys(flags).filter((f) => new Set(strip.map((b) => b.flags[f])).size === 1)
-  dims.forEach((f) => strip.forEach((b) => (b.defines[`__FLAG_${f}__`] = JSON.stringify(baseOf(f)))))
-  return { builds: strip, eliminated: diffs, dimsRemoved: dims }
+  const flags = [...new Set(fullMatrix.flatMap((b) => Object.keys(b.flags)))]
+  const dims = flags.filter((f) => new Set(keep.map((b) => b.flags[f])).size === 1)
+  dims.forEach((f) => keep.forEach((b) => (b.defines[`__FLAG_${f}__`] = JSON.stringify(baseOf(f)))))
+  return { builds: keep, eliminated, dimsRemoved: dims }
 }
 ```
 **评分点**：

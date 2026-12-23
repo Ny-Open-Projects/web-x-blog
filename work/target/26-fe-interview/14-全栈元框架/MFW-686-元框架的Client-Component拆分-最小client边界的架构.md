@@ -29,7 +29,7 @@ export default async function Page() {
   );
 }
 // components/Counter.tsx ('use client')
-export function Counter() { const [n, setN] = useState(0); ... }
+export function Counter() { const [n, setN] = useState(0); /* ... */ }
 // children 模式：client 壳 + server 内容
 // components/Modal.tsx ('use client')
 export function Modal({ children }: { children: ReactNode }) {  // children 是 server 渲染的
@@ -38,5 +38,5 @@ export function Modal({ children }: { children: ReactNode }) {  // children 是 
     <button onClick={() => setOpen(!open)}>Toggle</button></>;
 }
 // server 页面
-<Modal><ServerData id={1} /></Modal>                     {/* children 是 server 组件 */}
+<Modal><ServerData id={1} /></Modal>                     /* children 是 server 组件 */
 ```

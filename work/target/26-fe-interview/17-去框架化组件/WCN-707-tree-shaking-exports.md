@@ -15,19 +15,19 @@ type: 面试题
 
 ```javascript
 // package.json
-{
+const pkg = {
   "sideEffects": ["**/*.css"],
   "exports": {
     "./button": "./dist/button.js",
     "./table": "./dist/table.js"
   }
-}
+};
 // dist/button.js —— 具名导出，无顶层注册副作用
 export class DsButton extends HTMLElement {}
 export function registerButton() {
   if (!customElements.get('ds-button')) customElements.define('ds-button', DsButton);
 }
 // 消费者：只引入 button，table 不会进包
-import { registerButton } from '@ds/button';
-registerButton();
+import { registerButton as registerDsButton } from '@ds/button';
+registerDsButton();
 ```

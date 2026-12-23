@@ -23,8 +23,8 @@ type: 面试题
 function UserAvatar({ userId }: { userId: string }) {
   const [dim, setDim] = useState<{ w: number; h: number } | null>(null);
   return (
-    <div style={dim ? undefined : { aspectRatio: '1/1' }}>   {/* 未知时方占位 */}
-      <img src={...} onLoad={(e) => {
+    <div style={dim ? undefined : { aspectRatio: '1/1' }} /* 未知时方占位 */>
+      <img src={`/avatar/${userId}`} onLoad={(e) => {
         setDim({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight });
       }} style={dim ? undefined : { visibility: 'hidden' }} />
     </div>

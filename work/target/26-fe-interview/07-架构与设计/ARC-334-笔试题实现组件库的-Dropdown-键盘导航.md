@@ -46,7 +46,7 @@ function DropdownMenu({ items }) {
       {open && <ul role="menu" ref={listRef} onKeyDown={onKey}>
         {items.map((it, i) =>
           <li key={i} role="menuitem" data-index={i} aria-disabled={it.disabled || undefined}
-            tabIndex={i === active ? 0 : -1}                       {/* 1) roving tabindex */}
+            tabIndex={i === active ? 0 : -1} /* 1) roving tabindex */
             onClick={() => !it.disabled && it.onSelect?.()}>{it.label}</li>)}
       </ul>}
     </>

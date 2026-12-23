@@ -15,7 +15,7 @@ type: 面试题
 - 与 tokio 的分工：Rayon 管 CPU 密集（转换/压缩），tokio 管 IO 密集（文件读写/网络）——混用会饿死（CPU 任务占满 Rayon 线程阻塞 tokio runtime），Rspack 用独立 runtime 隔离。
 - 追问钩子：并行的 Amdahl 定律约束——串行部分（模块图构建/依赖解析的拓扑排序）决定加速上限：并行化 90% 的部分 8 核只加速 ~4.7x——所以「先找串行瓶颈再并行」是构建器优化的顺序。
 
-```javascript
+```rust
 // Rayon 并行与构建任务切分
 use rayon::prelude::*;
 

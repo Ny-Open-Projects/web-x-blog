@@ -16,10 +16,16 @@ type: 面试题
 
 ```javascript
 // vite/webpack 分割配置
-build.rollupOptions.output.manualChunks(id) {
-  if (id.includes('node_modules/react')) return 'vendor-react';   // 高频稳定
-  if (id.includes('node_modules')) return 'vendor';               // 一般依赖
-}
+const build = {
+  rollupOptions: {
+    output: {
+      manualChunks(id) {
+        if (id.includes('node_modules/react')) return 'vendor-react';   // 高频稳定
+        if (id.includes('node_modules')) return 'vendor';               // 一般依赖
+      },
+    },
+  },
+};
 // 组件级
 const Editor = lazy(() => import(/* webpackPrefetch: true */ './Editor'));
 ```

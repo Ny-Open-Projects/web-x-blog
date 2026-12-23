@@ -15,12 +15,14 @@ type: 面试题
 - 追问钩子：为什么「自增模块 ID」是长缓存的隐形杀手——webpack 默认按发现顺序给模块编号，新增一个 import 后所有后续模块 ID 平移，引用它们的 chunk 全部内容变化（hash 全变）；deterministic ID（基于路径 hash）让 ID 与发现顺序无关——这是缓存命中率的关键开关。
 
 ```javascript
-output: {
-  filename: '[name].[contenthash:8].js',
-  chunkFilename: 'chunks/[name]-[contenthash:8].js',
-},
-optimization: {
-  moduleIds: 'deterministic',                        // 稳定 ID（长缓存关键）
-  runtimeChunk: 'single',                            // runtime 单独缓存
-}
+const buildConfig = {
+  output: {
+    filename: '[name].[contenthash:8].js',
+    chunkFilename: 'chunks/[name]-[contenthash:8].js',
+  },
+  optimization: {
+    moduleIds: 'deterministic',                        // 稳定 ID（长缓存关键）
+    runtimeChunk: 'single',                            // runtime 单独缓存
+  },
+};
 ```

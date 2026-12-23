@@ -44,6 +44,8 @@ function usePrefetchControl({ maxConcurrent = 3, rootMargin = '200px' } = {}) {
   return { observer, disconnect: () => observer.disconnect() };
 }
 // hover 预取（意图信号——最精确）
-<Link href={href} prefetch={false}                    // 关闭自动预取
-  onMouseEnter={() => router.prefetch(href)}>         // hover 才预取
+<Link href={href} prefetch={false}                    /* 关闭自动预取 */
+  onMouseEnter={() => router.prefetch(href)}>         {/* hover 才预取 */}
+  详情
+</Link>
 ```

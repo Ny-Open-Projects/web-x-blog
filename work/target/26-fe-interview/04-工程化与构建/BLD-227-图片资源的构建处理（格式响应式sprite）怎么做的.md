@@ -14,11 +14,11 @@ type: 面试题
 - SVG 特殊处理：sprite 合并（svg-sprite）或按需加载（大 SVG 独立文件）；SVG 内容哈希 + 安全清理（去掉注释/元数据）。
 - 追问钩子：为什么小图内联的阈值要考虑「chunk 体积」而不只是请求数——内联进 JS 后图片随 chunk 下载，不命中浏览器图片缓存（每 chunk 变化重新下载）；且 JS 中 base64 比 binary 大 33%——阈值不是越小越好，重复使用的小图标才值得内联，一次性大图宁可独立请求（可缓存）。
 
-```javascript
+```jsx
 // vite: 资源管线
 import logo from './logo.png?url';                   // 产物 URL
 // vite-plugin-image: 自动 avif/webp + srcset
-<img srcSet={`${logo.avif} 1x, ${logo@2x.avif} 2x`} type="image/avif">
+<img srcSet={`${logo.avif} 1x, ${logo2x.avif} 2x`} type="image/avif" />
 // 内联阈值
-assetsInlineLimit: 4096
+const assetsInlineLimit = 4096;
 ```

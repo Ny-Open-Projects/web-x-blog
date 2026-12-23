@@ -40,13 +40,11 @@ function deriveCacheControl(route, config = {}) {
 }
 
 // 自测
-console.log(deriveCacheControl('/_next/static/x.js', { type: 'static' }).cacheControl)
+console.log(deriveCacheControl('/_next/static/x.js', { type: 'static' }).cacheControl
   .includes('immutable'));
-console.log(deriveCacheControl('/products', { type: 'isr', revalidate: 60 }).cacheControl)
-  === 'public, s-maxage=60, stale-while-revalidate=60');
+console.log(deriveCacheControl('/products', { type: 'isr', revalidate: 60 }).cacheControl === 'public, s-maxage=60, stale-while-revalidate=60');
 console.log(deriveCacheControl('/account', { type: 'dynamic' }).cacheControl === 'private, no-cache');
-console.log(deriveCacheControl('/api/products', { type: 'handler', revalidate: 60 }).cacheControl)
-  === 'public, s-maxage=60');
+console.log(deriveCacheControl('/api/products', { type: 'handler', revalidate: 60 }).cacheControl === 'public, s-maxage=60');
 console.log(deriveCacheControl('/api/user', { type: 'handler' }).cacheControl === 'no-store');
 
 // 语义矛盾
@@ -54,14 +52,14 @@ let e; try { deriveCacheControl('/x', { type: 'dynamic', revalidate: 60 }); } ca
 console.log(/语义矛盾/.test(e.message));
 
 // private 覆盖
-r = deriveCacheControl('/products', { type: 'isr', revalidate: 60, private: true });
+let r = deriveCacheControl('/products', { type: 'isr', revalidate: 60, private: true });
 console.log(r.cacheControl.startsWith('private') && r.warnings.length === 0);
 
 r = deriveCacheControl('/x', { type: 'static', private: true });
 console.log(r.warnings[0].includes('存疑'));
 
 // isr 默认 revalidate
-console.log(deriveCacheControl('/blog', { type: 'isr' }).cacheControl).includes('s-maxage=60'));
+console.log(deriveCacheControl('/blog', { type: 'isr' }).cacheControl.includes('s-maxage=60'));
 ```
 
 **评分点**：

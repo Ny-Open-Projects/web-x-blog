@@ -17,7 +17,7 @@ type: 面试题
 ```javascript
 // rspack.config.js —— webpack 兼容
 module.exports = {
-  resolve: { alias: {...} },                          // 大部分配置直接复用
+  resolve: { alias: { '@': './src' } },                          // 大部分配置直接复用
   plugins: [new HtmlWebpackPlugin()],                 // 兼容插件
   experiments: { css: true },
 };

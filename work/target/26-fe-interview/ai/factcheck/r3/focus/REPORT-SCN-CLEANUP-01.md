@@ -34,10 +34,26 @@
   - 非 JS 代码标 `javascript`（Rust `use rayon::` / `#[napi]`、Dart `Future<int>`、WXML `<web-view>`、Flutter）：约 9 处
   - JSX 混排/`.jsx` 围栏不合法（`<img src=...>` 片段、`<!-- -->` 等）：约 10 处
   - 其他小语法错（`throw` 作函数名、`case` 作函数名、`①_澄清` 键名、`100万条` 占位、`breaches` 裸写、`class` 内 `() =>` 等）：约 11 处
-- 这 83 处需逐块判断「补成可运行」还是「降级为伪代码围栏」，留待下一批处理。
+- 这 83 处已在本报告第四节逐块收口（最终 0 失败）。
 
 ## 三、验证
 
-- `esbuild` 全库复扫：9411 块中失败 268→83（重标 144 + 手工修 41，余 83 为存量示意片段）。
+- `esbuild` 全库复扫：9411 块中失败 268→83（重标 144 + 手工修 41），余 83 已在第四节收口至 0（9399 可执行块 0 失败）。
 - 格式化：畸形引用 0、`（/数字）` 0、括号空组 0、`——）` 0。
 - 未改 front-matter / date / 标题 / 代码语义；仅替换引用、围栏语言与文本碎片。
+
+## 四、存量 83 块收口（本批完成）
+
+对上一节剩余的 83 个失败块逐块判定并修复（**83 个文件**），处理后全库可执行块 **0 失败**：
+
+| 处理方式 | 块数 | 说明 / 示例 |
+|---|---:|---|
+| 围栏语言归位 | 21 | `text` 5（BLD-217/230/237/239、XP-212 伪码/箭头流）；`rust` 4（RBL-501/502/504/560）；`jsonc` 2（PER-082/PER-903 带注释配置）；`jsx` 8（ZSM-157/542/639/753/828/831、MFW-543/556）；`tsx`/`jsx` 2（TST-088 `as any`、TST-191 JSX） |
+| 拆分混合块 | 3 | MP-334（WXML→`html` + 页面方法→`Page({...})`）、BLD-236（内联 HTML→`html` + 决策函数→`js`）、ENG-224（manifest→`jsonc` + 子集化命令→`bash`） |
+| 片段包进合法容器 | 19 | `const page = { async uploadWithRetry... }`、`const keepAlive = { render() {...} }`、`const build = { rollupOptions: {...} }`、`const manifest = {...}`、`const pkg = {...}`、`const strykerConfig = {...}` 等 |
+| 占位符 `...`/`{...}` 改注释或空值 | 12 | `artifacts: {}`、`user: { /* ... */ }`、`db.orders.create({ /* ... */ })`、`sticky: true, /* ... */`、`{ product }) { /* ... */ }`、`srmMonitor(plan)` 等 |
+| 保留字/非法标识符改名或加引号 | 6 | `function export`→`exportData`（返回对象保留 `export` 键）、`function throw`→`raise`、`function case`→`addCase`、`①_澄清`/`rust 内建`/`缓存语义(...)` 等键加引号 |
+| 真实小语法错修正 | 22 | 多余/缺失括号（MFW-572/582/673、TST-191、OPS-333）、缺 `;` 致 JSX 相邻解析（ZSM-542/639、MFW-543）、JSX 属性内注释位置（HW-127、ARC-334、MFW-565、MFW-724）、多根 JSX 包 fragment（ZSM-753）、重复声明（ARC-330 timers、ZSM-828 Row、MFW-682 Card）、`await` 补 `async`（ZSM-535、MFW-519/595）、`join('\n')` 真实换行改转义（AIC-652/660）、`[...100万条]`→`[...new Array(1000000)]`、`logo@2x`→`logo2x`、`slos.rollbackP95 breaches`→`rollbackP95Breaches`、`pr ueMatrix/combo` 还原为 `pruneExperimentMatrix` 等 |
+
+- 复扫：**10849 张卡 / 9399 个可执行块（js/javascript/jsx/ts/tsx）/ 0 失败**（较上轮减少 12 个可执行块，为 13 块改标 `text/rust/jsonc` 与拆分所致，代码内容未删减）。
+- 抽查 83 个文件围栏配对均为偶数；未改 front-matter、标题与正文语义。

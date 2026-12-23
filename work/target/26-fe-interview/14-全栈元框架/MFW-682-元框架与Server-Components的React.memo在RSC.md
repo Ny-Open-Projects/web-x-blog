@@ -18,14 +18,14 @@ type: 面试题
 // server: <ProductCard product={{ ... }} />  ← 每次渲染新对象
 'use client';
 // 反模式：直接 memo（RSC patch 总是 re-render）
-const Card = memo(function Card({ product }) { ... });   // 浅比较：新引用 → 失效
+const Card = memo(function Card({ product }) { /* ... */ });   // 浅比较：新引用 → 失效
 // 修正：自定义比较（值比较）
-const Card = memo(function Card({ product }) { ... },
+const CardFixed = memo(function CardFixed({ product }) { /* ... */ },
   (prev, next) => prev.product.id === next.product.id &&
     prev.product.price === next.product.price);          // 值级比较
 // 或：client 内部 store selector（RBL-547）
 'use client';
-function Card({ productId }) {
+function CardFromStore({ productId }) {
   const product = useProductStore(s => s.products[productId]);   // selector：值稳定
   return <span>{product.price}</span>;
 }

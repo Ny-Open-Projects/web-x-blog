@@ -15,12 +15,12 @@ type: 面试题
 
 ```javascript
 // package.json 关键片段（组件库）
-{
+const pkg = {
   "name": "@corp/ds-button",
   "peerDependencies": { "react": ">=17 <20" },
   "peerDependenciesMeta": { "react": { "optional": false } },
   "dependencies": { "@corp/ds-core": "workspace:*" }
-}
+};
 // 发布脚本：把 workspace:* 替换为实际语义化版本
 function resolveWorkspace(pkg, versions) {
   for (const [k, v] of Object.entries(pkg.dependencies || {})) {

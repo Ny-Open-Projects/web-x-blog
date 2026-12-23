@@ -14,7 +14,7 @@ type: 面试题
 - 大仓 watch 的优化：只监听受影响包（filtered watch）+ 忽略规则（node_modules/.git）。
 - 追问钩子：为什么「改动不触发更新」比「全量重建」更需要治理——全量重建慢但正确；漏监听导致开发者看到旧产物，开始不信任工具（重启/清缓存），DevEx 崩塌且掩盖真实 bug——失效图完整性（动态路径/外部依赖进监听）是 watch 模式的生命线。
 
-```javascript
+```text
 // 失效传播
 fileChanged('utils.ts')
   → invalidate('utils.ts')

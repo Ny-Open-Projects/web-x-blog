@@ -16,10 +16,16 @@ type: 面试题
 
 ```javascript
 // vite MPA
-input: Object.fromEntries(glob.sync('./pages/*/index.html').map(
-  f => [path.basename(dirname(f)), resolve(f)]))
-// rollup 公共提取
-output.manualChunks(id) {
-  if (sharedBy(id) >= 3) return 'common';             // minChunks 阈值
-}
+const build = {
+  rollupOptions: {
+    input: Object.fromEntries(glob.sync('./pages/*/index.html').map(
+      f => [path.basename(dirname(f)), resolve(f)])),
+    // rollup 公共提取
+    output: {
+      manualChunks(id) {
+        if (sharedBy(id) >= 3) return 'common';             // minChunks 阈值
+      },
+    },
+  },
+};
 ```

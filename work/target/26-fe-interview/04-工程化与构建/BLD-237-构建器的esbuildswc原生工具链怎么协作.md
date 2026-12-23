@@ -14,7 +14,7 @@ type: 面试题
 - 版本与一致：原生工具链版本 pin（esbuild 版本影响产物——cache 键入版本）。
 - 追问钩子：为什么 vite 要「esbuild 转 + rollup 编」而不是全 esbuild 打包——dev 需要极速转换（esbuild）；prod 需要成熟产物编排（代码分割/摇树/插件生态——rollup）；esbuild 的 splitting 尚不能覆盖 rollup 的产物能力——这是「转换速度」与「产物质量」的分工，不是工具偏好。
 
-```javascript
+```text
 // vite 的分工
 dev:  esbuild transform (毫秒级) + 原生 ESM 服务
 prod: esbuild transform → rollup bundle → esbuild minify

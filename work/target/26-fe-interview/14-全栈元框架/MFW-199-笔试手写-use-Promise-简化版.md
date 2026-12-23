@@ -17,21 +17,22 @@ interface Wrapped<T> {
 
 export function useFake<T>(promise: Promise<T>): T {
   const w = (promise as any).__wrapped as Wrapped<T> | undefined;
-  const record: Wrapped<T> = w ?? (promise as any).__wrapped = { status: 'pending' }; // ① 状态挂 promise 上
+  if (!w) (promise as any).__wrapped = { status: 'pending' };
+  const record: Wrapped<T> = (promise as any).__wrapped; // ① 状态挂 promise 上
 
   if (record.status === 'ok') return record.value as T;         // ③
   if (record.status === 'err') throw record.error;              // ④ 稳定抛同一错误
 
-  record.then(
+  promise.then(
     (value: T) => { record.status = 'ok'; record.value = value; },
     (error: unknown) => { record.status = 'err'; record.error = error; },
-  );
+  ); // 状态更新挂在 promise 上（record 是普通对象，没有 then）
   // ⑤ 用 Error 标记挂起信号，误被 try/catch 吞掉时提示更可读
   const suspension = new Error(
     'A component suspended while responding to synchronous input. ' +
     'This will cause the UI to be replaced with a loading indicator.',
   );
-  (suspension as any).then = record.then; // React 内部靠 promise 的 then 恢复
+  (suspension as any).then = promise.then.bind(promise); // React 内部靠 promise 的 then 恢复
   throw suspension;                        // ② 同一 promise → 同一引用 → Suspense 去重
 }
 
@@ -46,5 +47,5 @@ function Profile({ userPromise }: { userPromise: Promise<{ name: string }> }) {
 1. 状态缓存在 promise 对象上（而非组件 state）：同一 promise 多次 use 是幂等的，重渲染不重复订阅。
 2. pending 时抛出的挂起信号引用稳定（React 靠 promise 身份做 Suspense 去重），每次抛新 promise 会导致 fallback 闪烁。
 3. 错误只记录一次、稳定重抛：reject 后重渲染必须抛同一错误，避免错误边界状态漂移。
-4. resolve/reject 都要更新 record 状态后才能让重渲染拿到终值——能说出「需要一次调度触发重渲染」是加分（真实实现靠 internal scheduler）。
+4. resolve/reject 都要更新 record 状态后才能让重渲染拿到终值，能说出「需要一次调度触发重渲染」是加分（真实实现靠 internal scheduler）。
 5. 知道真实 use() 的额外约束：可以在渲染中调用但不能在事件回调中、不能 try/catch 吞掉 promise 挂起。

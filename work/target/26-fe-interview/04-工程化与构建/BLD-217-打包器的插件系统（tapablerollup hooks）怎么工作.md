@@ -14,7 +14,7 @@ type: 面试题
 - 治理：插件注册表/性能开销声明（ENG-245）。
 - 追问钩子：为什么 tapable 的「waterfall 钩子」最容易出顺序 bug——waterfall 把上一个插件的返回值作为下一个的输入（如 transform 链），插件 A 修改了资源后插件 B 基于修改后的处理——顺序错了产出就错且难以察觉；写插件时必须声明对前序插件产物的假设。
 
-```javascript
+```text
 // tapable 类型语义
 SyncBailHook:        任一插件返回非 undefined → 停止
 AsyncSeriesWaterfallHook: 返回值传递给下一插件（顺序敏感）

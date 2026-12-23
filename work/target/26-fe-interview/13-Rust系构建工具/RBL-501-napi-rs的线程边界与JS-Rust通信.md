@@ -14,7 +14,7 @@ type: 面试题
 - 线程边界纪律：Rust 侧可多线程并行（Rayon），但「碰 JS 数据」的临界区必须回主线程——所以 napi 桥的吞吐 = 主线程回调频率上限，高频小回调（每模块一次）会成为瓶颈，批量回传是优化手段。
 - 追问钩子：为什么 Rspack loader 生态兼容 webpack 但慢于此预期？——JS loader 每次调用都要跨桥两次（JS in / JS out），「Rust 引擎 + JS 插件」的混合架构里桥是第一成本，这也是 Rolldown 推原生 loader 的动机。
 
-```javascript
+```rust
 // napi-rs 三种通信模式（概念代码）
 #[napi]
 pub fn hash_sync(input: Buffer) -> String {          // ① 同步：阻塞主线程，<1ms 场景

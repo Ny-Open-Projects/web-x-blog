@@ -24,9 +24,14 @@ type: 面试题
 </script>
 ```
 
-```javascript
-// 小程序侧
+```html
+<!-- 小程序侧 WXML -->
 <web-view src="{{url}}" bindmessage="onMessage" bindload="onLoad" />
-onMessage(e) { const data = e.detail.data.at(-1); }   // 数组: 累积消息, 取最后
+```
+
+```javascript
+Page({
+  onMessage(e) { const data = e.detail.data.at(-1); },   // 数组: 累积消息, 取最后
+});
 // token 透传: url 拼接 ticket (一次性短时效) → H5 换正式 token
 ```

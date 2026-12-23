@@ -17,9 +17,11 @@ type: 面试题
 ```javascript
 // 一一对应：setData 优化前后的对照实现
 // 反例 1：高频调用 + 全量数据
-onScroll(e) {
-  this.setData({ scrollY: e.detail.scrollTop, list: this.data.list }); // 每帧全量传整列表
-}
+const badExample = {
+  onScroll(e) {
+    this.setData({ scrollY: e.detail.scrollTop, list: this.data.list }); // 每帧全量传整列表
+  },
+};
 
 // 反例 2：把非渲染数据也塞进 data
 this.setData({

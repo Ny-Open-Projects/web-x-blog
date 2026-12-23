@@ -20,8 +20,12 @@ function fromWebpack(stats) {
     name: a.name, role: roleOf(a), bytes: a.size, hash: a.contenthash ?? null,
   }));
   const closures = stats.entrypoints
-    ? Object.fromEntries(Object.entries(stats.entrypoints).map(([e, v]) =>
-        [e, v.assets.map(n => ({ name: n, role: roleOf(stats.assets.find(a => a.name === n) ?? {})) }))])
+    ? Object.fromEntries(
+        Object.entries(stats.entrypoints).map(([e, v]) => [
+          e,
+          v.assets.map(n => ({ name: n, role: roleOf(stats.assets.find(a => a.name === n) ?? {}) })),
+        ]),
+      )
     : {};
   return { version: '1.0', outputs, closures };
 }

@@ -24,7 +24,7 @@ function releaseConsole(planId) {
     },
     gray: {
       fsm: grayFSM(plan.id),                           // OPS-292 档位状态机
-      srm: srmMonitor(...),                            // OPS-293 分流检测
+      srm: srmMonitor(plan),                            // OPS-293 分流检测
       sentinel: releaseSentinel(plan.metric),          // OPS-295 哨兵
       verdict: hedgeVerdict(gray, stage),              // OPS-323 对冲判定
     },
@@ -33,9 +33,9 @@ function releaseConsole(planId) {
       break: circuitBreak,                             // OPS-222 熔断（冻结不回滚）
     },
     governance: {
-      health: grayHealth(...),                         // OPS-310 机制健康度
-      budget: releaseErrorBudget(...),                 // OPS-312 SLO 预算
-      audit: releaseAudit(...),                        // OPS-309 审计链
+      health: grayHealth(plan),                         // OPS-310 机制健康度
+      budget: releaseErrorBudget(plan),                 // OPS-312 SLO 预算
+      audit: releaseAudit(planId),                        // OPS-309 审计链
     },
     notify: notifyRouter,                              // OPS-303 通知矩阵
     note: '控制台只编排，决策在子模块（单一事实源）',

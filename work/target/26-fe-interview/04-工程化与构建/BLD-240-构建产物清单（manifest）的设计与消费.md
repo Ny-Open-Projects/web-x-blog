@@ -15,11 +15,11 @@ type: 面试题
 
 ```javascript
 // 统一 manifest schema
-{ schemaVersion: 2,
+const manifest = { schemaVersion: 2,
   entry: { main: 'index-abc123.js' },
   chunks: { 'route-home': { file: 'home-def456.js', imports: ['vendor-react'], css: ['home.css'] } },
   assets: { 'logo': { file: 'logo-789.webp', type: 'image' } },
-  build: { commit: 'abc', builtAt: 0 } }
+  build: { commit: 'abc', builtAt: 0 } };
 // 消费：SSR 注入
-assetsFor(route) → manifest.chunks[route] → <script src>...
+// assetsFor(route) → manifest.chunks[route] → <script src>...
 ```

@@ -29,8 +29,7 @@ function restResponse(method, ctx = {}) {
 
 // 自测
 // 读成功
-console.log(restResponse('GET', { payload: { id: 1 } }))
-  .status === 200);
+console.log(restResponse('GET', { payload: { id: 1 } }).status === 200);
 // 创建 → 201
 console.log(restResponse('POST', { payload: { id: 2 } }).status === 201);
 // 删除 → 204 无体

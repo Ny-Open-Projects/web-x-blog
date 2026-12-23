@@ -30,8 +30,8 @@ async function incrementalBuild({ pages, lastManifest, render }) {
     const html = await render(p);
     await atomicWrite(p.path, html);                     // 原子写 RBL-583
   }
-  await saveManifest(pages.map(p => ({ path: p.path, hash: await contentHash(p.source),
-    renderHash: p.renderHash })));
+  await saveManifest(await Promise.all(pages.map(async p => ({ path: p.path, hash: await contentHash(p.source),
+    renderHash: p.renderHash }))));
   return { rendered: changed.length, removed };
 }
 // 依赖闭包：组件变更 → 引用页失效

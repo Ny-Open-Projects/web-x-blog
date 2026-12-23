@@ -13,7 +13,7 @@ type: 笔试题
 - 思路：MethodChannel（名称唯一 + 编解码 StandardMethodCodec）→ Native handler 响应；EventChannel（Stream 流式推送）；FFI（Dart FFI 直接调 C——性能敏感）。
 - 评分点：三种通道选型；编解码成本；FFI 场景。
 
-```javascript
+```text
 // Dart 侧 MethodChannel
 const channel = MethodChannel('com.example/battery');
 Future<int> getBatteryLevel() async {

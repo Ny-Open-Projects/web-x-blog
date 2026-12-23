@@ -16,7 +16,8 @@ type: 面试题
 
 ```javascript
 // KeepAlive 渲染核心（简化）
-render() {
+const keepAlive = {
+  render() {
   const children = this.$slots.default();
   const rawVnode = children[0];
   const comp = rawVnode.type;
@@ -28,6 +29,7 @@ render() {
   }
   rawVnode.shapeFlag |= ShapeFlags.COMPONENT_KEPT_ALIVE;
   return rawVnode;
-}
+  },
+};
 // Teleport 挂载：mount children 到 target 容器 + 在父容器留 targetAnchor 占位
 ```

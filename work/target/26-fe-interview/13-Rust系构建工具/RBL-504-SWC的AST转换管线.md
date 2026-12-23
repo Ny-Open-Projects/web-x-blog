@@ -15,7 +15,7 @@ type: 面试题
 - SourceMap 的生成点：codegen 时同步产出 mappings——transform 阶段节点的 span（源码位置）必须精确传递，任何 pass 丢 span 都会导致 sourcemap 断链（RBL 正确性工程的高频 bug）。
 - 追问钩子：为什么「Rust 转换器比 Babel 快 20x 而整体构建只快 5x」？——三段成本之外还有 JS 桥/loader/IO，加速比被稀释（Amdahl），回答要带全局观。
 
-```javascript
+```rust
 // SWC 三段管线（概念代码）
 use swc_ecma_parser::{parse_file_as_module, Syntax, TsSyntax};
 use swc_ecma_visit::{VisitMut, FoldWith};

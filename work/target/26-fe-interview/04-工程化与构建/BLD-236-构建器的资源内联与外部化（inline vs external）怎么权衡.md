@@ -13,11 +13,14 @@ type: 面试题
 - 特殊层：CSS 内联进 HTML（关键 CSS——首屏样式内联消 FOUC）vs 独立文件（全量样式可缓存）——首屏/全量的双通道。
 - 追问钩子：为什么「关键 CSS 内联 + 全量 CSS 外链」是双通道而非二选一——内联首屏样式消除渲染阻塞（FOUC 消失），全量样式异步加载供后续路由；全内联则每路由样式都阻塞首屏，全外链则首屏有瀑布——双通道让「首屏速度」与「后续缓存」各取所得。
 
+```html
+<!-- 关键 CSS 双通道 -->
+<style>${criticalCss}</style>                        <!-- 首屏内联（构建提取） -->
+<link rel="preload" href="full.css" as="style" onload="this.rel='stylesheet'">   <!-- 全量异步 -->
+```
+
 ```javascript
-// 关键 CSS 双通道
-<style>${criticalCss}</style>                        // 首屏内联（构建提取）
-<link rel="preload" href="full.css" as="style" onload="this.rel='stylesheet'">   // 全量异步
 // 内联决策
-assetsInlineLimit: (file, content) =>
-  content.length < 4096 && isReused(file)            // 高频复用小图才内联
+const assetsInlineLimit = (file, content) =>
+  content.length < 4096 && isReused(file);           // 高频复用小图才内联
 ```

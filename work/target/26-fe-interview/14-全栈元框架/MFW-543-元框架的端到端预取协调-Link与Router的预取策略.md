@@ -15,11 +15,11 @@ type: 面试题
 - prefetch={false} 的语义：hover 时才拉（视口不自动）——交互意图明确才花流量。
 - 追问钩子：为什么动态路由的预取「只到 loading 边界」？——动态 payload 含每用户数据（预取 = 为不存在的用户拉数据——浪费 + 隐私）；「骨架预取」= 导航瞬时反馈（loading.js 骨架秒显）+ 数据流式——预取的「内容分层」由数据性质决定：静态内容可完整预取、个性化内容只预取结构——预取预算的资源分配（RBL-765）框架化了。
 
-```javascript
+```jsx
 // Link 预取策略矩阵
-<Link href="/about" prefetch={true} />                   // 静态：完整 payload
-<Link href="/product/1" />                               // 动态：prefetch 到 loading 边界
-<Link href="/search" prefetch={false} />                 // hover 才拉
+<Link href="/about" prefetch={true} />;                  // 静态：完整 payload
+<Link href="/product/1" />;                              // 动态：prefetch 到 loading 边界
+<Link href="/search" prefetch={false} />;                // hover 才拉
 // app/router 配置：prefetch 全局开关 + 并发预算
 // 长列表的预取税控制
 function ProductRow({ id }) {

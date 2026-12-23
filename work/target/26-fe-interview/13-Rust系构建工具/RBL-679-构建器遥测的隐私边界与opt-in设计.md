@@ -18,7 +18,7 @@ type: 面试题
 ```javascript
 // 遥测 SDK 的合规实现
 class Telemetry {
-  constructor({ enabledFile, ciDetect, endpoint }) { ... }
+  constructor({ enabledFile, ciDetect, endpoint }) { this.endpoint = endpoint; /* ... */ }
   get enabled() {
     if (this.ciDetected && !process.env.TELEMETRY_CI_OPTIN) return false;  // CI 默认关
     return this.localOptIn === true;                     // 显式 opt-in

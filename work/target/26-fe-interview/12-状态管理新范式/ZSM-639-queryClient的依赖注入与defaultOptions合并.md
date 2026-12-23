@@ -15,14 +15,14 @@ type: 面试题
 - 运行期全局控制：`client.isFetching()`（在途计数）、`client.mount()`/`unmount()`（observer 生命周期）、`client.resumePausedMutations()`（恢复离线 mutation）——这些能力让 client 成为「全局网络状态的控制器」，WS 事件/路由切换时可以程序化批控。
 - 追问钩子：SSR 每请求 client + defaultOptions 也要每请求新建（defaultOptions 里若有闭包可变状态会串请求）。
 
-```javascript
+```jsx
 // 多 client 场景
 const mainClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 2 } },
 })
 const billingClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 0, retry: 1 } },   // 交易域：短缓存少重试
-})
+});
 <QueryClientProvider client={mainClient}>
   <BillingSection client={billingClient} />   // 局部覆盖 provider
 </QueryClientProvider>

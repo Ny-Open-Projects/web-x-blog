@@ -19,7 +19,7 @@ type: 面试题
 const events = [
   { type: 'PlanCreated', planId, by, ts },
   { type: 'StepStarted', step: 'sdk@2.0' },
-  { type: 'StepSucceeded', step: 'sdk@2.0', artifacts: {...} },
+  { type: 'StepSucceeded', step: 'sdk@2.0', artifacts: {} },
   { type: 'RollbackTriggered', reason, by },           // 只追加不可改
 ];
 const stateAt = (n) => events.slice(0, n).reduce(applyEvent, initialState);   // 时间旅行

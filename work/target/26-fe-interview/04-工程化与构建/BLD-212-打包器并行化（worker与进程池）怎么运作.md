@@ -16,8 +16,10 @@ type: 面试题
 
 ```javascript
 // webpack 历史方案（现多为原生替代）
-{ loader: 'thread-loader', options: { workers: 4, poolTimeout: 2000 } },   // 批处理池
-{ loader: 'babel-loader' }
+const rules = [
+  { loader: 'thread-loader', options: { workers: 4, poolTimeout: 2000 } },   // 批处理池
+  { loader: 'babel-loader' },
+];
 // 压缩并行
-new TerserPlugin({ parallel: 4, terserOptions: {...} })
+new TerserPlugin({ parallel: 4, terserOptions: {} });
 ```

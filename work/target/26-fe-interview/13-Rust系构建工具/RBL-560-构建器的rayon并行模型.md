@@ -15,7 +15,7 @@ type: 面试题
 - 同步原语选择：模块图结构用 `RwLock<ModuleGraph>` 或更细的 per-module 锁（dashmap）——粗粒度全局锁是并行扩展性的头号杀手；写少读多场景优先 snapshot + COW。
 - 追问钩子：为什么不全异步？——Rust 的 async 对 CPU 任务无收益（没有线程切换的让出点），且 async fn 里的阻塞会传染；「IO 用 async、CPU 用 rayon」是生态共识（如 turbopack 也是混合运行时）。
 
-```javascript
+```rust
 // 概念示意：构建管线的并行分层（Rust 伪代码）
 // 阶段1 IO：tokio 并发读取
 let sources = futures::stream::iter(paths)

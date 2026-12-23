@@ -16,9 +16,9 @@ type: 面试题
 
 ```javascript
 // dev: alias 直指源码
-resolve: { alias: { '@org/ui': path.resolve('../ui/src') } }
+const dev = { resolve: { alias: { '@org/ui': path.resolve('../ui/src') } } };
 // prod: 产物引用
-resolve: { alias: { '@org/ui': '../ui/dist' } }
+const prod = { resolve: { alias: { '@org/ui': '../ui/dist' } } };
 // turbo 跨包增量
-turbo run build --filter=app...   // ui 变更 → app 自动重建
+// turbo run build --filter=app...   // ui 变更 → app 自动重建
 ```

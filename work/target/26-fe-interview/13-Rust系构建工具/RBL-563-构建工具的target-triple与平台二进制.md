@@ -17,7 +17,7 @@ type: 面试题
 
 ```javascript
 // package.json 平台分发示意
-{
+const pkg = {
   "name": "rolldown",
   "optionalDependencies": {
     "@rolldown/binding-darwin-arm64": "1.0.0",
@@ -25,7 +25,7 @@ type: 面试题
     "@rolldown/binding-linux-x64-musl": "1.0.0",  // 静态链接，Alpine/容器可用
     "@rolldown/binding-wasm32-wasi": "1.0.0"       // 兜底：慢但全平台
   }
-}
+};
 
 // 启动时显式校验，失败给出可操作报错
 function loadBinding() {

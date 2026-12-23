@@ -16,8 +16,8 @@ type: 面试题
 
 ```javascript
 // map 结构
-{ version: 3, sources: ['src/app.ts'], sourcesContent: ['...'],
-  mappings: 'AAAA,SAASA;;AACA' }                     // VLQ 编码
+const map = { version: 3, sources: ['src/app.ts'], sourcesContent: ['...'],
+  mappings: 'AAAA,SAASA;;AACA' };                     // VLQ 编码
 // 链式合成
 import { remapping } from '@ampproject/remapping';
 const final = remapping(minMap, () => babelMap);     // min→babel→ts 链合成

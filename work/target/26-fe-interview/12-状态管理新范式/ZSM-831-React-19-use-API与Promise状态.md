@@ -15,7 +15,7 @@ type: 面试题
 - use(Context) 也统一了：条件 use context（hook 规则外的动态读取）——对状态库的意义：`use(Context)` 可在条件分支读取，状态分层（ZSM-796）的判定更灵活。
 - 追问钩子：use(Promise) 与 ErrorBoundary 的组合——promise reject 会被最近的 ErrorBoundary 接（不进 try/catch），错误处理路径与 useSuspenseQuery 一致（ZSM-648）。
 
-```javascript
+```jsx
 // use(Promise) 的三种姿势
 // 1) 配合缓存层（TanStack Query 的内部形态）
 function TodoList() {
@@ -40,7 +40,7 @@ function Bad() {
 // 与状态库的分工判断
 const DECISION = {
   一次性请求: 'use(promise) 直接读，缓存用 useMemo/模块级',
-  缓存语义(失效/去重/失效传播): 'TanStack Query——复杂度没消失只是被库封装',
+  '缓存语义(失效/去重/失效传播)': 'TanStack Query——复杂度没消失只是被库封装',
   中间态: 'useSuspenseQuery = Query 缓存 promise + use 的官方组合（648）',
 }
 ```

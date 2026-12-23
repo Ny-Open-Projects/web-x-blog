@@ -18,7 +18,7 @@ type: 面试题
 // Action 导航后的 server 侧继续执行
 'use server';
 export async function placeOrder(fd: FormData) {
-  const order = await db.orders.create({...});           // 用户导航走了也执行
+  const order = await db.orders.create({ /* ... */ });           // 用户导航走了也执行
   await emailService.send(order);                        // 后续操作继续
   revalidateTag('orders');                               // 缓存失效（导航后也生效）
   return { orderId: order.id };

@@ -16,8 +16,8 @@ type: 面试题
 
 ```javascript
 // terser 关键开关与代价
-{ compress: { passes: 2, inline: 3, drop_console: true },   // passes↑慢
-  mangle: true, format: { comments: false } }
+const terserOptions = { compress: { passes: 2, inline: 3, drop_console: true },   // passes↑慢
+  mangle: true, format: { comments: false } };
 // esbuild minify：快但略大
-minify: 'esbuild'   // 构建时间优先时选它（体积差 ~2%）
+const minify = 'esbuild';   // 构建时间优先时选它（体积差 ~2%）
 ```

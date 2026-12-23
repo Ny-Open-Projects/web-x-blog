@@ -27,7 +27,7 @@ export default function Error({ error, reset }) {
   );
 }
 // app/not-found.tsx —— 404 的软导航
-export default function NotFound() {
+export function NotFound() {
   return <h2>404 - 页面不存在</h2>;                       {/* URL 保持——404 语义 */}
 }
 // Router 的错误处理层

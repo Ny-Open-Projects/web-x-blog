@@ -27,8 +27,7 @@ function retryDecision(error, { idempotencyKey, attempt = 0, maxRetries = 3 } = 
 
 // 自测
 // 幂等有键：自动重试（退避递增）
-console.log(retryDecision({ type: 'network' }, { idempotencyKey: 'k1', attempt: 0 }))
-  .action === 'auto-retry'));
+console.log(retryDecision({ type: 'network' }, { idempotencyKey: 'k1', attempt: 0 }).action === 'auto-retry');
 console.log(retryDecision({ type: 'network' }, { idempotencyKey: 'k1', attempt: 1 }).backoffMs === 2000);
 // 无键：人工确认
 console.log(retryDecision({ type: 'network' }, {}).action === 'manual-check');

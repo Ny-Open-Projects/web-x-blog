@@ -15,7 +15,7 @@ type: 面试题
 - 对笔试卡的影响：useShallow/memoSelector 类手写题仍有价值（理解闸门原理），但「组件 memo 优化」类答案要更新——面试答「我会先确认 Compiler 是否启用，没启用才手写 memo」体现版本意识。
 - 追问钩子：Compiler 与状态库的兼容性风险——库内部的手写 memo/forwardRef 混用可能触发编译器的保守降级（不优化）；状态库升级时关注 Compiler 兼容矩阵。
 
-```javascript
+```jsx
 // React Compiler 前后的优化分工
 // 编译前（React 18）
 const Row = memo(function Row({ id }) {
@@ -24,7 +24,7 @@ const Row = memo(function Row({ id }) {
   return <td>{label}</td>
 })
 // 编译后（React 19 + Compiler）
-function Row({ id }) {
+function RowCompiled({ id }) {
   const row = useTable((s) => s.rows.get(id))       // 保留：订阅粒度是库层职责
   const label = formatLabel(row)                     // ← Compiler 自动缓存
   return <td>{label}</td>

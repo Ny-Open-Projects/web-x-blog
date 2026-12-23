@@ -17,7 +17,7 @@ type: 笔试题
 function releaseErrorBudget(slos, month) {
   const budgets = {
     availability: (1 - slos.availability) * monthMs(month),   // 可用性预算
-    latency: slos.rollbackP95 breaches * allowance,           // 时效违规次数预算
+    latency: slos.rollbackP95Breaches * allowance,           // 时效违规次数预算
     correctness: 0,                                           // 硬约束：零预算
   };
   const burn = {
