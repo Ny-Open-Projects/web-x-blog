@@ -19,6 +19,7 @@ export async function updateProfile(
   id: string, data: ProfileInput, expectedVersion: number
 ) {
   const session = await auth();
+  if (!session?.user || session.user.id !== id) return { error: 'forbidden' };   // 鉴权：只能改自己的资料（防 IDOR）
   const result = await db.$queryRaw`
     UPDATE users SET name = ${data.name}, version = version + 1
     WHERE id = ${id} AND version = ${expectedVersion}

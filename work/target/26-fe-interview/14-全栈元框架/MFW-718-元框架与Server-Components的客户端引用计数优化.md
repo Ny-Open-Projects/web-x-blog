@@ -15,18 +15,19 @@ type: 面试题
 
 ```typescript
 // client 引用计数分析
-function analyzeClientRefs(routes: Record<string, string[]>) {
+function analyzeClientRefs(routes: Record<string, string[]>, { sharedThreshold = 2 } = {}) {
   // routes: { '/home': ['Button', 'Header', 'ProductCard'], ... }
+  // 阈值与演示一致：≥2 路由引用即共享；单路由引用并入路由 chunk（原阈值 5 与下方 Button 3 路由→shared 的注释矛盾）
   const refCount = new Map<string, number>();
   for (const components of Object.values(routes))
     for (const c of components)
       refCount.set(c, (refCount.get(c) ?? 0) + 1);
   return [...refCount.entries()].map(([name, count]) => ({
     name, count,
-    strategy: count >= 5 ? 'shared-chunk' : 'inline-route',
-    reason: count >= 5
-      ? `${count} 路由引用——独立 chunk 复用 CDN 缓存`
-      : '低引用——并入路由 chunk 减少请求',
+    strategy: count >= sharedThreshold ? 'shared-chunk' : 'inline-route',
+    reason: count >= sharedThreshold
+      ? `${count} 路由引用 ≥ ${sharedThreshold}——独立 chunk 复用 CDN 缓存`
+      : '单路由引用——并入路由 chunk 减少额外请求',
   })).sort((a, b) => b.count - a.count);
 }
 // chunk 分割决策

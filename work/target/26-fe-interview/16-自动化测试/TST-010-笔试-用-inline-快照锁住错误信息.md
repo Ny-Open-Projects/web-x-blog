@@ -32,6 +32,14 @@ describe('formatOrder', () => {
 // 更新命令：npx vitest run -u
 // 手动删除快照内容留空 expect(out).toMatchInlineSnapshot() 再 -u 可整段重新生成。
 ```
+
+```typescript
+// src/format.ts —— 被测实现（最小可运行版，供上方快照期望对照）
+export function formatOrder(order: { id: string; items: string[]; total: number }) {
+  const money = (n: number) => `¥${n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+  return `订单 ${order.id}\n商品: ${order.items.join('、')}\n合计: ${money(order.total)}`;
+}
+```
 **评分点**：
 - 知道 inline 快照首跑自动写入源码、-u 更新的机制。
 - 动态字段固定化处理（时间/随机值）。

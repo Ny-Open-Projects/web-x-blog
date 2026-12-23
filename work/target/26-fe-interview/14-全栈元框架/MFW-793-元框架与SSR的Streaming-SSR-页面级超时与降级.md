@@ -27,12 +27,21 @@ export default async function CampaignPage() {
     </>
   );
 }
+// 超时工具：TimeoutError 显式定义 + 结算后清除定时器（避免每次请求泄漏 3s timer）
+class TimeoutError extends Error {
+  constructor(ms: number) { super(`timeout after ${ms}ms`); this.name = 'TimeoutError'; }
+}
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new TimeoutError(ms)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 // 超时组件
 async function HeroWithTimeout() {
-  const data = await Promise.race([
-    getCampaignData(),
-    new Promise((_, rej) => setTimeout(() => rej(new TimeoutError()), 3000)),
-  ]).catch(() => getCachedCampaign());                   // 超时 → 缓存数据降级
+  const data = await withTimeout(getCampaignData(), 3000)
+    .catch(() => getCachedCampaign());                    // 超时 → 缓存数据降级
   return <Hero data={data} />;
 }
 // 超时降级层次

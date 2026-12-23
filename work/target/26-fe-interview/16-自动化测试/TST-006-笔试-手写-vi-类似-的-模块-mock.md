@@ -38,14 +38,14 @@ function requireModule(path) {
 // ---- 用法演示 ----
 mockModule('./config', () => ({ host: 'mock.example.com' }));
 const config = requireModule('./config');
-expect(config.host).toBe('mock.example.com');
+console.log(config.host);            // mock.example.com
 
 const again = requireModule('./config');
-expect(again).toBe(config);      // 单例：多次获取同一实例
+console.log(again === config);       // true —— 单例：多次获取同一实例
 
 resetMocks();
-const real = requireModule('./config'); // 恢复真实模块
-console.log(real.host);
+const real = requireModule('node:path'); // 恢复真实加载：未 mock 走 require（演示改用内置模块，避免依赖不存在的 ./config）
+console.log(typeof real.join === 'function'); // true
 ```
 **评分点**：
 - 注册表 + 缓存两层结构，说出「工厂只实例化一次、多引用共享同一 mock」是核心得分点。

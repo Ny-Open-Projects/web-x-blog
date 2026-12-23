@@ -33,7 +33,7 @@ it.each = (rows) => (title, fn) => {
 async function run() {
   let passed = 0, failed = 0, skipped = 0;
   const only = cases.filter((c) => c.mode === 'only');
-  const list = only.length ? only : cases;           // 有 only 只跑 only
+  const list = [...(only.length ? only : cases)];    // 有 only 只跑 only（快照列表，防执行期变更）
   for (const c of list) {
     if (c.mode === 'skip') { skipped++; console.log(`○ ${c.name}`); continue; }
     try { await c.fn(); passed++; console.log(`✔ ${c.name}`); }
@@ -41,6 +41,13 @@ async function run() {
   }
   console.log(`${passed} passed / ${failed} failed / ${skipped} skipped`);
   process.exitCode = failed ? 1 : 0;
+}
+
+// ---- 被测函数（最小实现，演示用）----
+function formatMoney(n) {
+  const sign = n < 0 ? '-' : '';
+  const [int, dec] = Math.abs(n).toFixed(2).split('.');
+  return `${sign}¥${int.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${dec}`;
 }
 
 // ---- 用法 ----
@@ -53,6 +60,15 @@ it.each([
 });
 it.skip('优惠券叠加（规则待定）', () => {});
 run();
+
+// ---- it.only 行为演示：存在 only 时只执行 only 用例（普通/skip 全部短路）----
+(async () => {
+  await new Promise((r) => setTimeout(r, 0));   // 等主演示 run() 跑完
+  cases.length = 0;                             // 独立演示：清空主列表
+  it('普通用例（有 only 时不应被执行）', () => { throw new Error('should not run'); });
+  it.only('仅调试用例', () => {});
+  await run();
+})();
 ```
 **评分点**：
 - each 展开：占位符替换 + 参数透传，错误报告能定位到具体数据行。

@@ -26,8 +26,14 @@ function makeHLC(node) {
   return (remote) => {
     const pt = Date.now();
     if (remote) {
-      last = { p: Math.max(pt, last.p, remote.p),
-               l: pt <= last.p && remote.p <= last.p ? Math.max(last.l, remote.l) + 1 : 0 };
+      const p = Math.max(pt, last.p, remote.p);
+      // 标准 HLC：仅当物理时钟 pt 严格大于两边逻辑时间才重置 l=0；
+      // 否则按胜出的最大 p 来自哪一方继承/递增 l（两方相同取双方 l 最大值 +1）
+      const l = p === last.p && p === remote.p ? Math.max(last.l, remote.l) + 1
+        : p === last.p ? last.l + 1
+        : p === remote.p ? remote.l + 1
+        : 0;
+      last = { p, l };
     } else if (pt > last.p) last = { p: pt, l: 0 };
     else last = { p: last.p, l: last.l + 1 };
     return { ...last, node };

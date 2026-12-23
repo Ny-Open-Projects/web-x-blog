@@ -21,8 +21,9 @@ const server = http.createServer((req, res) => {
   res.write('<html><head>...</head><body>');              // 块 1
   // 流式渲染
   const { pipe } = renderToPipeableStream(<App />, {
-    onShellReady() { pipe(res); },                       // React 写入块
-    onAllReady() { res.end(); },                         // 零长度块 = 结束
+    onShellReady() { pipe(res); },                       // React 写入块；流结束由 pipe 自行 res.end()（零长度块=结束）
+    onError(err) { console.error(err); },                // 段错误：记录告警；已发头部不改状态码，由 Suspense fallback 兜底
+    // 注意：不要在 onAllReady 里调 res.end()——此时 pipe 可能还有 Suspense 后续块未写完，提前 end 会截断流
   });
 });
 // chunked 协议格式

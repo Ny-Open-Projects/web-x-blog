@@ -19,11 +19,16 @@ interface ModuleRef { module: string; importedBy: Set<string>; sizeKB: number; }
 function autoChunk(modules: ModuleRef[]) {
   return modules.map(m => {
     const refCount = m.importedBy.size;
-    if (refCount >= 5 && m.sizeKB >= 10)
-      return { module: m.module, chunk: 'shared', reason: `${refCount} 引用 × ${m.sizeKB}KB` };
+    if (refCount === 0)
+      return { module: m.module, chunk: 'unused', reason: '无引用（可 tree-shake 移除）' };
     if (refCount === 1)
       return { module: m.module, chunk: 'route-specific', reason: '单路由引用' };
-    return { module: m.module, chunk: 'shared', reason: '多路由引用（<5 但 >1）' };
+    if (refCount >= 5 && m.sizeKB >= 10)
+      return { module: m.module, chunk: 'shared', reason: `高引用大模块：${refCount} 引用 × ${m.sizeKB}KB` };
+    return { module: m.module, chunk: 'shared',
+      reason: refCount >= 5
+        ? `高引用但体积小（${m.sizeKB}KB < 10KB）：并入共享（独立 chunk 额外请求不划算）`
+        : `多路由引用（${refCount} 个，<5）：共享收益有限，优先级低` };
   });
 }
 // 对比 manualChunks（webpack 手动）

@@ -17,8 +17,9 @@ type: 笔试题
 // const mockData = [{ id: 1 }];
 // vi.mock('./api', () => ({ list: () => mockData }));  // 提升后 TDZ 报错
 
-// ✅ 修复方案一：vi.hoisted
-const { mockData } = vi.hoisted(() => [{ id: 1, name: '键盘' }]);
+// ✅ 修复方案一：vi.hoisted（返回对象再解构——hoisted 原样返回工厂结果，直接解构数组会得到 undefined）
+import { vi } from 'vitest';
+const { mockData } = vi.hoisted(() => ({ mockData: [{ id: 1, name: '键盘' }] }));
 vi.mock('./api', () => ({ list: () => mockData }));
 import { list } from './api';
 
