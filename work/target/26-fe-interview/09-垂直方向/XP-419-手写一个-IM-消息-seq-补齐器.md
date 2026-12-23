@@ -21,19 +21,33 @@ class SeqGapFiller {
     this.maxQueue = maxQueue;
   }
   add(msg) {
+    if (this.queue.has(msg.seq)) return;                   // 重复 seq 丢弃
     this.queue.set(msg.seq, msg);
-    if (this.queue.size > this.maxQueue) {                 // 溢出：丢弃最旧的一条
+    this.trim();
+    this.checkGap();
+  }
+  trim() {                                                 // 溢出：丢弃最旧的一条，直至不超上限
+    while (this.queue.size > this.maxQueue) {
       const oldest = Math.min(...this.queue.keys());
       this.queue.delete(oldest);
     }
+  }
+  checkGap() {
     const gap = this.findGap();
-    if (gap && !this.gapFetching.has(gap.from)) {
-      this.gapFetching.add(gap.from);
-      this.fetchGap(gap.from, gap.to).then(msgs => {
-        msgs.forEach(m => this.queue.set(m.seq, m));
-        this.gapFetching.delete(gap.from);
-      }).catch(() => this.gapFetching.delete(gap.from));
-    }
+    if (!gap) return;
+    const key = `${gap.from}-${gap.to}`;
+    if (this.gapFetching.has(key)) return;                 // 并发去重
+    this.gapFetching.add(key);
+    this.fetchGap(gap.from, gap.to).then(msgs => {
+      msgs.forEach(m => this.queue.set(m.seq, m));
+      this.trim();                                         // 回填同样守上限
+      this.gapFetching.delete(key);
+      const next = this.findGap();                         // 回填后继续补下一个缺口
+      if (next && (next.from !== gap.from || next.to !== gap.to)) this.checkGap();
+    }).catch(() => {
+      this.gapFetching.delete(key);
+      this.gaps.push(gap);                                 // 补拉失败保留缺口标记
+    });
   }
   findGap() {
     const seqs = [...this.queue.keys()].sort((a, b) => a - b);
@@ -45,11 +59,12 @@ class SeqGapFiller {
   flush() {
     const seqs = [...this.queue.keys()].sort((a, b) => a - b);
     const ordered = seqs.map(s => this.queue.get(s));
-    const gaps = [];                               // 现算缺口（原 this.gaps 从未填充，恒空数组）
+    const gaps = [];                               // 当前仍未补齐的缺口（含补拉失败留存）
     for (let i = 1; i < seqs.length; i++)
       if (seqs[i] - seqs[i-1] > 1)
         gaps.push({ from: seqs[i-1] + 1, to: seqs[i] - 1 });
     this.queue.clear();
+    this.gaps = [];
     return { ordered, gaps };
   }
 }
