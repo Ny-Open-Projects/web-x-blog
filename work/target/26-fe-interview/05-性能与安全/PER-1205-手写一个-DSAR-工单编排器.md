@@ -27,7 +27,18 @@ class DsarOrchestrator {
       uid, type, createdAt: Date.now(),
       systems: this.systems.map(s => ({ name: s, status: 'pending' })) };
     this.tickets.set(t.id, t);
+    setTimeout(() => this.checkOverdue(t.id), this.sla * 86400_000);   // 到期自动检查，不依赖再次 dispatch
     return t;
+  }
+  checkOverdue(id) {
+    const t = this.tickets.get(id);
+    if (!t || Date.now() - t.createdAt < this.sla * 86400_000) return;
+    for (const s of t.systems) {
+      if (s.status === 'pending') {
+        s.status = 'timeout';
+        this.escalate?.(t.id, s.name);
+      }
+    }
   }
   async dispatch(id) {
     const t = this.tickets.get(id);
@@ -38,9 +49,7 @@ class DsarOrchestrator {
         s.status = 'done'; }
       catch { s.status = 'failed'; }
     }));
-    const overdue = Date.now() - t.createdAt > this.sla * 86400_000;
-    if (overdue) t.systems.filter(s => s.status === 'pending')
-      .forEach(s => { s.status = 'timeout'; this.escalate?.(t.id, s.name); });
+    this.checkOverdue(id);                             // 派发结束后顺带复核超时（后台定时器为主）
   }
   status(id) {
     const t = this.tickets.get(id);

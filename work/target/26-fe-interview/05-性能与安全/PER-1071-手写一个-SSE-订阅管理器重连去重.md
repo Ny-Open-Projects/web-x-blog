@@ -23,21 +23,33 @@ function createSSE(url) {
     es.onopen = () => retries = 0;
     es.onerror = () => {
       es.close();
-      if (++retries >= 5) { stopped = true; report({ type: 'sse-dead', url }); return; }
+      if (++retries >= 5) { stopped = true; console.warn('[sse] dead', url); return; }
       setTimeout(connect, 1000);
     };
-    es.onmessage = e => {
+    es.onmessage = dispatchFor('message');
+    for (const t of handlers.keys())                     // 重连后重新挂具名事件监听
+      if (t !== 'message') es.addEventListener(t, dispatchFor(t));
+  }
+  function dispatchFor(type) {                         // 统一分发：message 与具名事件都走这里
+    return (e) => {
       let data;
       try { data = JSON.parse(e.data); }
-      catch { report({ type: 'sse-parse-fail', raw: e.data.slice(0, 80) }); return; }
-      (handlers.get('message') ?? []).forEach(fn => fn(data));
+      catch {
+        console.warn('[sse] parse-fail', String(e.data).slice(0, 80));
+        report?.({ type: 'sse-parse-fail', url });
+        return;
+      }
+      (handlers.get(type) ?? []).forEach(fn => fn(data));
     };
   }
   connect();
   return {
     on(type, fn) {
       if (stopped) return () => {};
-      if (!handlers.has(type)) handlers.set(type, []);
+      if (!handlers.has(type)) {
+        handlers.set(type, []);
+        if (type !== 'message') es?.addEventListener(type, dispatchFor(type));   // 具名事件（event: xxx）不走 onmessage
+      }
       handlers.get(type).push(fn);
       return () => {
         const arr = handlers.get(type);

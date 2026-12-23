@@ -39,7 +39,11 @@ function safeMerge(target, source) {
     const value = source[key];
     safeTarget[key] = (value && typeof value === 'object') ? safeMerge({}, value) : value;
   }
-  return Object.assign(Object.create(Object.getPrototypeOf(target)), safeTarget, target);
+  const out = Object.create(Object.getPrototypeOf(target));
+  for (const key of Object.keys(target)) {             // 先拷 target 自有属性（同样过滤危险键）
+    if (!DANGEROUS_KEYS.has(key)) out[key] = target[key];
+  }
+  return Object.assign(out, safeTarget);               // source 覆盖 target（后者优先）
 }
 safeMerge({}, JSON.parse('{"__proto__": {"isAdmin": true}}'));
 console.log(({}).isAdmin); // undefined —— 污染被拦截

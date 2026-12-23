@@ -20,26 +20,49 @@ function auditDisables(files, waiverList, { densityThreshold = 1 } = {}) {
   for (const f of files) {
     const lines = f.content.split('\n');
     let disables = 0;
+    let blockStart = -1, blockRules = [], blockReason = false;
+    const checkRule = (rule, lineNo, hasReason) => {
+      if (!hasReason) issues.push({ file: f.path, line: lineNo, type: 'NO_REASON', rule });
+      const waiver = waiverList.find(w => w.rule === rule && f.path.startsWith(w.scope));
+      if (!waiver) issues.push({ file: f.path, line: lineNo, type: 'NOT_IN_WAIVER', rule });
+      else if (waiver.expiresAt && new Date(waiver.expiresAt) < new Date())
+        issues.push({ file: f.path, type: 'WAIVER_EXPIRED', rule });
+    };
     lines.forEach((line, i) => {
-      const m = line.match(/eslint-disable(?:-next-line)?\s+(.*)/);
-      if (!m) return;
-      const rules = m[1].trim().split(/[\s,]+/).filter(Boolean);
-      const hasReason = /--\s+\S/.test(m[1]) || reasonAbove(lines, i);   // 行内或上一行原因
-      if (!hasReason) issues.push({ file: f.path, line: i + 1, type: 'NO_REASON' });
-      for (const rule of rules) {
-        const waiver = waiverList.find(w =>
-          w.rule === rule && f.path.startsWith(w.scope));
-        if (!waiver) issues.push({ file: f.path, line: i + 1, type: 'NOT_IN_WAIVER', rule });
-        else if (waiver.expiresAt && new Date(waiver.expiresAt) < new Date())
-          issues.push({ file: f.path, type: 'WAIVER_EXPIRED', rule });
+      if (blockStart >= 0) {                           // 区间形式：区间内每行都计入密度
+        if (/eslint-enable/.test(line)) {
+          for (const rule of blockRules) checkRule(rule, blockStart + 1, blockReason);
+          blockStart = -1; blockRules = [];
+        } else {
+          disables++;
+        }
+        return;
       }
-      disables++;
+      const text = line.replace(/\*\/\s*$/, '');       // 去掉块注释收尾，避免污染规则/原因
+      const m = text.match(/eslint-disable(-next-line)?\s+([^*]+?)(?:\s*--\s+(.+))?$/);
+      if (!m) return;
+      const rules = m[2].trim().split(/[\s,]+/).filter(Boolean);
+      const hasReason = Boolean(m[3]?.trim()) || reasonAbove(lines, i);   // 行内或上一行原因
+      if (m[1]) {                                      // eslint-disable-next-line
+        disables++;
+        for (const rule of rules) checkRule(rule, i + 1, hasReason);
+      } else {                                         // eslint-disable 区间开始
+        blockStart = i; blockRules = rules; blockReason = hasReason;
+        disables++;
+      }
     });
+    if (blockStart >= 0)                               // 区间未闭合：按区间起点校验
+      for (const rule of blockRules) checkRule(rule, blockStart + 1, blockReason);
     counts[f.path] = disables / (lines.length / 1000);   // 千行密度
     if (counts[f.path] > densityThreshold)
       issues.push({ file: f.path, type: 'DENSITY_HIGH', value: counts[f.path].toFixed(2) });
   }
   return issues;
+}
+// 上一行（或上一行注释）是否带 -- 原因说明
+function reasonAbove(lines, i) {
+  const prev = lines[i - 1] ?? '';
+  return /--\s+\S/.test(prev) || /^\s*(\/\/|\/\*)\s*(原因|reason)/i.test(prev);
 }
 ```
 

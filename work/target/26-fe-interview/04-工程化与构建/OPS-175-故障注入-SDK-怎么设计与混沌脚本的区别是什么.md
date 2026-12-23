@@ -22,6 +22,7 @@ interface FaultRule {
   type: 'latency' | 'error' | 'offline';
   probability: number;
   ttlMs: number;             // 自动过期，防忘关
+  latencyMs?: number;        // type=latency 时的注入延迟
 }
 
 class FaultInjector {
@@ -35,14 +36,14 @@ class FaultInjector {
     this.expiredAt = Date.now() + cfg.ttlMs;
   }
 
-  shouldFail(url: string): FaultRule | null {
+  match(url: string): FaultRule | null {           // 命中规则，由调用方按 type 执行（error→503 / latency→延迟 / offline→断网）
     if (Date.now() > this.expiredAt) return null;   // TTL 过期自动失效
     return this.rules.find((r) => r.target.test(url) && Math.random() < r.probability) ?? null;
   }
 }
 
 export const injector = new FaultInjector();
-// 用法：fetch 拦截器中 injector.shouldFail(url) 命中即返回 503/延迟
+// 用法：fetch 拦截器中 const rule = injector.match(url)；按 rule.type 执行：'error' 返回 503，'latency' 延迟 rule.latencyMs 后放行，'offline' 直接抛网络错误
 // 与 OPS-171 的区别：混沌脚本验证开发态健壮性，本 SDK 在生产验证降级矩阵真实生效（OPS-174）
 ```
 
@@ -50,4 +51,4 @@ export const injector = new FaultInjector();
 
 ## 二十、值班与流程（OPS-176 ~ OPS-200）
 
-技术之外的组织能力：oncall 机制、SOP、降噪、复盘、无责文化、工具化与体系搭建路线图——运维体系最终是"人 + 流程 + 工具"的组合。
+技术之外的组织能力：oncall 机制、SOP、降噪、复盘、无责文化、工具化与体系搭建路线图，运维体系最终还是要靠"人 + 流程 + 工具"的组合。

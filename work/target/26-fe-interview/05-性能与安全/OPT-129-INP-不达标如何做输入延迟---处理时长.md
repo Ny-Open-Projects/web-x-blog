@@ -36,8 +36,10 @@ new PerformanceObserver(list => {
     if (!e.interactionId) continue;
     const prev = interactions.get(e.interactionId);
     if (!prev || e.duration > prev.duration) {
-      const inputDelay = e.startTime - (e.processingStart ?? e.startTime);
-      const processing = (e.processingEnd ?? 0) - e.processingStart;
+      const processingStart = e.processingStart ?? e.startTime;   // 字段缺失兜底，防 NaN
+      const processingEnd = e.processingEnd ?? processingStart;
+      const inputDelay = processingStart - e.startTime;            // 段1 = 回调开始 - 事件时间戳
+      const processing = processingEnd - processingStart;          // 段2 = 回调执行时长
       interactions.set(e.interactionId, {
         duration: e.duration,
         target: e.target?.tagName + (e.target?.textContent || '').slice(0, 12),

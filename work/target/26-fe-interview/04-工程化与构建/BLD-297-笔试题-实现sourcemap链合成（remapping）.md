@@ -18,20 +18,19 @@ import { decode, encode } from '@jridgewell/sourcemap-codec';
 function remap(minMap, babelMap) {
   const bdecoded = decode(babelMap.mappings);          // 行 → 段数组
   const bIndex = indexByGenerated(bdecoded);           // 生成行列 → 段（最近前序查找）
+  const tsSources = babelSourcesToTs(babelMap);        // babelMap.sources → TS 源文件
   const mappings = decode(minMap.mappings).map((line, genLine) =>
     line.map(seg => {
-      const [gCol, srcIdx, srcLine, srcCol] = seg;     // min 生成位置 → babel 产物位置
+      const [gCol] = seg;                              // min 生成位置
       const mid = bIndex.find(genLine, gCol);          // 最近前序映射（sourcemap 语义）
       if (!mid) return [gCol];                         // 无匹配：只保留生成列
-      const [, bSrcIdx, bLine, bCol] = mid;
-      const bSrc = babelMap.sources[bSrcIdx];
-      const tIdx = minMap.sources.length;              // TS 源追加
-      return [gCol, tIdx, bLine, bCol];                // 二级跳（BLD-207 链式）
+      const [, bSrcIdx, bLine, bCol] = mid;            // babelMap 段里的源下标
+      return [gCol, bSrcIdx, bLine, bCol];             // 二级跳：源下标直接用 babelMap 的 TS 源下标
     }));
   return {
     version: 3,
-    sources: [...minMap.sources, ...babelSourcesToTs(babelMap)],   // TS 源文件
-    sourcesContent: [null, ...babelMap.sourcesContent],            // TS 内容传递
+    sources: tsSources,                                // 输出源直接是 TS 源文件
+    sourcesContent: babelMap.sourcesContent ?? tsSources.map(() => null),   // 与 sources 一一对应
     mappings: encode(mappings),
   };
 }

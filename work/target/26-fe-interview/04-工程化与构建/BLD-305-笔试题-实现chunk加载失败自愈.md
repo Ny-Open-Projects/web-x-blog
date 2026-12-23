@@ -19,10 +19,11 @@ window.addEventListener('error', async (e) => {
   if (!src || !/\/assets\//.test(src)) return;         // 只处理产物资源
   e.preventDefault();
   report({ type: 'CHUNK_FAIL', src, version: window.__BUILD__.commit });
+  const healCount = Number(sessionStorage.getItem('chunk-heal-count') ?? 0);   // 会话级持久计数（刷新后不归零）
   if (healCount >= 2) return showManualReload();       // 频率保护：2 次后人工
   const expected = await fetch('/api/expected-version').then(r => r.text()).catch(() => null);
   if (expected && expected !== window.__BUILD__.commit) {   // 版本过期 → 自愈刷新
-    healCount++;
+    sessionStorage.setItem('chunk-heal-count', String(healCount + 1));
     sessionStorage.setItem('route-snapshot', JSON.stringify({
       path: location.pathname + location.search,
       form: snapshotForms(),                           // 表单状态保存
@@ -34,7 +35,7 @@ window.addEventListener('error', async (e) => {
     showManualReload();                                // 真版本一致仍 404——人工处理
   }
 }, true);
-// 恢复：路由回位 + 表单回填
+// 恢复：路由回位 + 表单回填（snapshotForms/retryWithBackoff/restoreForms 为伪代码助手：表单快照 / 退避重试资源 / 回填表单）
 const snap = JSON.parse(sessionStorage.getItem('route-snapshot') ?? 'null');
 if (snap) { history.replaceState(null, '', snap.path); restoreForms(snap.form); }
 ```

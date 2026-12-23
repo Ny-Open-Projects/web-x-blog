@@ -27,8 +27,11 @@ function trackINP() {
   ['pointerdown', 'keydown'].forEach(t =>
     addEventListener(t, e => {
       if (document.visibilityState === 'hidden') return;
-      const id = `${e.type}@${e.timeStamp}`;
-      if (seen.has(id)) return; seen.add(id);
+      const id = `${e.type}@${Math.round(e.timeStamp)}`;
+      if (seen.has(id)) return;
+      seen.add(id);
+      if (seen.size > 500) seen.delete(seen.values().next().value);   // 限量，防长会话内存增长
+      if (pending) return;                          // 同一交互的连续事件（pointerdown→click）只记一次
       pending = { start: e.timeStamp, target: sel(e.target), t0: performance.now() };
     }, { capture: true, passive: true }));
   function frame(now) {

@@ -37,7 +37,8 @@ el.addEventListener('pointermove', e => {
 
 function endGesture() {
   // 记录最终位移作为下次基准，并释放图层，避免常驻内存
-  const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+  const t = getComputedStyle(el).transform;
+  const m = t && t !== 'none' ? new DOMMatrixReadOnly(t) : new DOMMatrixReadOnly();  // 首次无 transform 时用单位阵
   baseX = m.m41; baseY = m.m42;
   el.style.willChange = 'auto';
 }

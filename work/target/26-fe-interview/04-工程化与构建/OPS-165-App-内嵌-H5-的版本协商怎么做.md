@@ -33,6 +33,15 @@ function getAppInfo(): AppBridgeInfo | null {
 }
 
 const MIN_APP_VERSION = '8.2.0';
+// 语义化版本比较（示例实现；生产可用 semver.compare）
+function compare(a: string, b: string): number {
+  const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
 function ensureSupported(): boolean {
   const info = getAppInfo();
   if (!info) return true;

@@ -35,7 +35,10 @@ function safeEqual(a, b) {
   return d === 0;                                          // 时序安全比较
 }
 function parseCookie(s) {
-  return Object.fromEntries((s ?? '').split(';').filter(Boolean)
-    .map(p => p.trim().split('=')));
+  return Object.fromEntries((s ?? '').split(';').filter(Boolean).map(p => {
+    const i = p.indexOf('=');                        // 只按首个 = 切分，保留 base64 的 = padding
+    if (i < 0) return [p.trim(), ''];
+    return [p.slice(0, i).trim(), decodeURIComponent(p.slice(i + 1).trim())];
+  }));
 }
 ```

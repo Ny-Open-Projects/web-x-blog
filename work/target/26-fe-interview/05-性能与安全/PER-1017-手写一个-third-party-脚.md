@@ -34,7 +34,7 @@ function loadThirdParty(src, { timeoutMs = 3000, maxFail = 3, cooldown = 60_000 
           report({ type: '3p-circuit-open', src }); }
         inflight = null; reject(e);
       }
-      s.onload = () => { clearTimeout(timer); loaded = true; inflight = null; resolve(); };
+      s.onload = () => { clearTimeout(timer); loaded = true; fails = 0; inflight = null; resolve(); };   // 成功重置失败计数
       s.onerror = () => { clearTimeout(timer); fail(new Error('load-error')); };
       document.head.appendChild(s);
     });
