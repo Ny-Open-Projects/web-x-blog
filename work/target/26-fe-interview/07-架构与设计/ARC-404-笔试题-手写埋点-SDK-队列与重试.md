@@ -15,7 +15,7 @@ type: 笔试题
 - 队列上限防内存膨胀（满了丢弃最旧或立即 flush）。
 ```ts
 class Tracker {
-  #queue = []; #retry = 0; #timer = null;
+  #queue = []; #timer = null; #flushing = false;
   constructor(private url: string, private max = 20, private flushMs = 5000) {
     addEventListener('pagehide', () => this.#beacon());           // 卸载兜底
     this.#timer = setTimeout(() => this.flush(), this.flushMs);
@@ -24,18 +24,16 @@ class Tracker {
     this.#queue.push({ ...event, ts: Date.now() });
     if (this.#queue.length >= this.max) this.flush(); else this.#schedule();
   }
-  async flush() {
-    if (!this.#queue.length) return;
-    const batch = this.#queue.splice(0, this.max);                // 取走一批
+  async flush(retry = 0) {
+    if (this.#flushing || !this.#queue.length) return;          // 互斥：重试与定时 flush 不并发
+    this.#flushing = true;
+    const batch = this.#queue.splice(0, this.max);
     try {
       await fetch(this.url, { method: 'POST', body: JSON.stringify(batch), keepalive: true });
-      this.#retry = 0;
     } catch {
-      if (++this.#retry <= 3) {
-        setTimeout(() => { this.#queue.unshift(...batch); this.flush(); },
-          2 ** this.#retry * 500);                                // 1s/2s/4s 退避
-      }                                                          // 3 次失败丢批（埋点允许）
-    }
+      if (retry < 3) setTimeout(() => { this.#queue.unshift(...batch); this.flush(retry + 1); },
+        2 ** (retry + 1) * 500);                                 // 1s/2s/4s 退避，按批计数不互相污染
+    } finally { this.#flushing = false; }
   }
   #beacon() { if (this.#queue.length) navigator.sendBeacon(this.url, JSON.stringify(this.#queue)); }
   #schedule() { clearTimeout(this.#timer); this.#timer = setTimeout(() => this.flush(), this.flushMs); }

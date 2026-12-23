@@ -18,18 +18,23 @@ function Tree({ data, expandedKeys: ek, defaultExpandedKeys = [], selectedKeys, 
   const [inner, setInner] = useState(new Set(defaultExpandedKeys));       // 1) 双模式
   const expanded = ek ? new Set(ek) : inner;
   const [loading, setLoading] = useState(new Map());                      // key → attempt
+  const [loaded, setLoaded] = useState(new Map());                         // key → kids（不 mutate props.data）
   const toggle = async (node) => {
     const next = new Set(expanded);
-    if (next.has(node.key)) { next.delete(node.key); ek ? onSelectChange() : setInner(next); return; }
+    if (next.has(node.key)) { next.delete(node.key); if (!ek) setInner(next); return; }
     next.add(node.key);
     if (node.hasChildren && !node.children) {                             // 2) 懒加载
       const attempt = (loading.get(node.key) ?? 0) + 1;
       setLoading(m => new Map(m).set(node.key, attempt));
       try {
         const kids = await loadData(node);                                // 3) 失败重试：attempt 供显示
-        node.children = kids;                                             // 缓存挂回（或上抛更新）
+        setLoaded(m => new Map(m).set(node.key, kids));                    // 结果存本地状态，不直接改 props
         setLoading(m => { const n = new Map(m); n.delete(node.key); return n; });
-      } catch { /* 保留 loading，UI 显示"加载失败，点击重试" */ }
+      } catch {
+        next.delete(node.key);                                            // 失败不展开空 children，保留重试入口
+        ek ? undefined : setInner(next);
+        return;
+      }
     }
     ek ? undefined : setInner(next);
   };
@@ -38,7 +43,8 @@ function Tree({ data, expandedKeys: ek, defaultExpandedKeys = [], selectedKeys, 
       <span onClick={() => { toggle(n); selectedKeys !== undefined && onSelect?.(n.key); }}
         aria-selected={selectedKeys === n.key}>{n.title}</span>
       {loading.has(n.key) && <Spinner attempt={loading.get(n.key)}/>}
-      {expanded.has(n.key) && n.children && <Tree data={n.children} {...passDown}/>}
+      {expanded.has(n.key) && (loaded.get(n.key) ?? n.children) &&
+        <Tree data={loaded.get(n.key) ?? n.children} expandedKeys={ek} selectedKeys={selectedKeys} onSelect={onSelect} loadData={loadData}/> /* 递归透传受控与懒加载 props */}
     </li>)}</ul>;
 }
 ```

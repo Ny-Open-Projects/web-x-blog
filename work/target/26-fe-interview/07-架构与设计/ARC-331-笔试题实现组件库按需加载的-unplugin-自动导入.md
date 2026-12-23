@@ -24,13 +24,22 @@ function createUiResolver({ components } /* components: { ElButton: 'button', El
       for (const name of Object.keys(components)) {
         if (new RegExp(`<${name}[\\s/>]`).test(code) || new RegExp(`\\b${name}\\.`).test(code)) used.add(name);
       }
-      if (!used.size) return null;
-      let out = code;
-      for (const name of used) {
-        if (new RegExp(`import\\s*{[^}]*${name}[^}]*}\\s*from\\s*['"]ui['"]`).test(out)) continue; // 2) 去重
-        out = `import { ${name} } from 'ui';\nimport 'ui/es/${kebab(name)}/style/index.css';\n` + out;
+      const imported = new Set();                                       // 精确解析已导入具名，避免 ElButton/ElButtonGroup 前缀误判
+      for (const m of code.matchAll(/import\s+(?:[\w*$,]+\s*from\s+)?\{([^}]+)\}\s*from\s*['"]ui['"]/g)) {
+        for (const p of m[1].split(',')) {
+          const n = p.trim().replace(/^default\s+as\s+/, '').split(/\s+as\s+/).pop().trim();
+          if (n) imported.add(n);
+        }
       }
-      return { code: out, map: null };
+      for (const name of used) if (imported.has(name)) used.delete(name);   // 2) 去重
+      if (!used.size) return null;
+      const names = [...used];
+      const inject = names.map(n => `import 'ui/es/${kebab(n)}/style/index.css';`).join('\n');
+      const existing = /import\s*\{([^}]+)\}\s*from\s*['"]ui['"]/.exec(code);
+      const out = existing
+        ? code.replace(existing[0], `import { ${existing[1].trim().replace(/,\s*$/, '')}, ${names.join(', ')} } from 'ui';`)
+        : `import { ${names.join(', ')} } from 'ui';\n` + code;
+      return { code: `${inject}\n` + out, map: null };
     },
   };
 }

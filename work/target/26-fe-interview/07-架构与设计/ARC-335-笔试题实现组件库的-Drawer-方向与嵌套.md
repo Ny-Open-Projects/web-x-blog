@@ -16,7 +16,7 @@ type: 笔试题
 ```tsx
 let drawerCount = 0;
 let scrollLock = 0;
-function Drawer({ open, placement = 'right', width = 378, dir = 'ltr', onClose, children }) {
+function Drawer({ open, placement = 'right', width = 378, height = 378, dir = 'ltr', onClose, children }) {
   useEffect(() => {
     if (open) {
       drawerCount++;
@@ -32,11 +32,11 @@ function Drawer({ open, placement = 'right', width = 378, dir = 'ltr', onClose, 
   const style = {                                                        // 1) 方向映射
     position: 'fixed', zIndex: 1000 + drawerCount,                       // 3) 层级递增
     [flip]: 0,
-    ...(placement === 'top' || placement === 'bottom' ? { height: width } : { width }),
+    ...(flip === 'top' || flip === 'bottom' ? { height } : { width }),  // top/bottom 用 height，不复用 width
     background: '#fff',
   } as React.CSSProperties;
   const maskStyle = { position: 'fixed', inset: 0, zIndex: 999 + drawerCount,
-    background: drawerCount > 1 ? 'transparent' : 'rgba(0,0,0,.45)' };   // 3) 内层不叠黑
+    background: drawerCount > 0 ? 'transparent' : 'rgba(0,0,0,.45)' };   // 3) 共享遮罩：渲染期 drawerCount 尚未自增（effect 里 ++），首个为 0 画黑、后续 ≥1 全透明不叠黑
   return <>
     <div style={maskStyle} onClick={onClose}/>
     <div role="dialog" style={style}>{children}</div>

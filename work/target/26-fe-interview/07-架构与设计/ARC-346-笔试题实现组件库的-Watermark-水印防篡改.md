@@ -26,16 +26,18 @@ function Watermark({ text, rotate = -20, opacity = 0.15, gap = 100, children }) 
     ctx.globalAlpha = opacity;
     ctx.rotate((rotate * Math.PI) / 180);
     ctx.font = '14px sans-serif';
-    ctx.strokeText(text, 10, gap / 2);
+    for (let x = -gap; x < gap * 5; x += gap)                       // 旋转后平铺覆盖全幅，避免裁出画布
+      for (let y = -gap; y < gap * 5; y += gap) ctx.strokeText(text, x, y);
     const url = cvs.toDataURL();
     const host = hostRef.current!;
     const paint = () => { Object.assign(host.style, { backgroundImage: `url(${url})` }); };  // 1) 平铺
     paint();
-    const mo = new MutationObserver(() => {                         // 2) 防篡改
-      if (!host.style.backgroundImage.includes(url.slice(32, 64))) paint();   // 被改 → 恢复（节流由浏览器合并）
+    const mo = new MutationObserver(() => {                         // 2) 防篡改（属性改写 + 节点删除，浏览器批量合并回调）
+      if (!host.contains(cvs)) host.appendChild(cvs);               // canvas 被删 → 重新挂回
+      if (!host.style.backgroundImage.includes(url.slice(32, 64))) paint();   // 背景被改 → 恢复
     });
-    mo.observe(host, { attributes: true, childList: false, subtree: false });
-    return () => mo.disconnect();                                   // 3) 清理
+    mo.observe(host, { attributes: true, childList: true, subtree: true });
+    return () => { mo.disconnect(); host.style.backgroundImage = ''; };   // 3) 清理 observer 与水印背景，防残留
   }, [text, rotate, opacity, gap]);
   return <div ref={hostRef} style={{ position: 'relative' }}>
     <canvas ref={cvsRef} style={{ display: 'none' }}/>

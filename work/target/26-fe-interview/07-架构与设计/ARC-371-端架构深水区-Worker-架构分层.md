@@ -16,7 +16,12 @@ type: 面试题
 ```javascript
 // Worker RPC 封装
 class WorkerClient {
-  constructor(worker) { this.w = worker; this.seq = 0; this.pending = new Map();
+  constructor(worker) {
+    this.w = worker; this.seq = 0; this.pending = new Map(); this.sleeping = false; this.idleQueue = [];
+    document?.addEventListener?.('visibilitychange', () => {      // 页面隐藏时休眠，暂停新派发避免空转
+      this.sleeping = document.hidden;
+      if (!this.sleeping) this.idleQueue.splice(0).forEach(fn => fn());
+    });
     worker.onmessage = ({ data }) => {
       const p = this.pending.get(data.id); if (!p) return;
       data.error ? p.reject(data.error) : p.resolve(data.result);
@@ -24,6 +29,8 @@ class WorkerClient {
     };
   }
   call(method, payload, transfer = []) {
+    if (this.sleeping) return new Promise((resolve, reject) =>
+      this.idleQueue.push(() => this.call(method, payload, transfer).then(resolve, reject)));
     const id = ++this.seq;
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });

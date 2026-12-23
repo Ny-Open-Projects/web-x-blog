@@ -37,10 +37,12 @@ function ColorPicker({ value, onChange }) {
   };
   const [r, g, b] = hsv2rgb(hsv.h, hsv.s, hsv.v);
   return <div>
-    <div ref={areaRef} onPointerDown={onArea}
+    <div ref={areaRef}
+      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); onArea(e); }}
+      onPointerMove={e => { if (e.buttons & 1) onArea(e); }}      // 拖动映射闭环
       style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(${hsv.h} 100% 50%))`, height: 160 }}/> {/* 3) hue 决定底色 */}
-    <input type="range" min={0} max={360} value={hsv.h}
-      onChange={e => { const next = { ...hsv, h: +e.target.value }; setHsv(next);
+    <input type="range" min={0} max={359} value={hsv.h}       // 360 与 0 同色，范围 0..359
+      onChange={e => { const next = { ...hsv, h: +e.target.value % 360 }; setHsv(next);
         const [r2, g2, b2] = hsv2rgb(next.h, next.s, next.v); onChange(toHex(r2, g2, b2)); }}/>
   </div>;
 }

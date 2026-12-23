@@ -35,8 +35,8 @@ function Anchor({ links, offset = 80 }) {
   }, [links, offset]);
   const jump = (id: string) => {
     const el = document.getElementById(id);
-    el?.scrollTo ? window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset,
-      behavior: 'smooth' }) : null;                                 // 3) header 偏移
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset,
+      behavior: 'smooth' });                                       // 3) header 偏移（元素总支持 scrollTo）
   };
   return <nav className="anchor">
     {links.map(l => <a key={l.id} className={l.id === active ? 'on' : ''}

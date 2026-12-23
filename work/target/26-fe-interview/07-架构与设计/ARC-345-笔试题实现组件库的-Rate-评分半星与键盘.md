@@ -30,12 +30,12 @@ function Rate({ value, allowHalf = true, allowClear = false, onChange, count = 5
   const onKey = (e: React.KeyboardEvent) => {
     const stepV = { ArrowRight: 0.5, ArrowLeft: -0.5, ArrowUp: 1, ArrowDown: -1 }[e.key];
     if (stepV) { e.preventDefault();
-      onChange(Math.min(count, Math.max(0, value + stepV))); }        // 4) 半星/整星两档
+      onChange(Math.min(count, Math.max(0, display + stepV))); setHover(null); }  // 4) 基于当前预览值步进，避免 hover 中按键跳变
   };
   return <div role="radiogroup" tabIndex={0} onKeyDown={onKey} onMouseLeave={() => setHover(null)}>
     {Array.from({ length: count }, (_, i) => {
       const fill = display >= i + 1 ? 'full' : display >= i + 0.5 ? 'half' : 'empty';
-      return <span key={i} role="radio" aria-checked={value === i + 1}
+      return <span key={i} role="radio" aria-checked={display >= i + 1 ? true : display >= i + 0.5 ? 'mixed' : false}  // 半星无障碍语义
         onMouseMove={e => onMove(i, e)}
         onClick={e => onPick(i, (e.clientX - (e.currentTarget as HTMLElement).getBoundingClientRect().left) < ((e.currentTarget as HTMLElement).clientWidth / 2))}>
         <Star fill={fill}/>

@@ -19,8 +19,9 @@ function TimePicker({ value = '09:00', onChange, hourStep = 1, minuteStep = 15,
   const parse = (s: string) => {
     const m = s.match(/^(\d{1,2}):(\d{1,2})$/);
     if (!m) return null;
-    const [h, min] = [Math.min(+m[1], 23), Math.min(+m[2], 59)];
-    return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;   // 4) 补零校验
+    const [h, min] = [+m[1], +m[2]];
+    if (h > 23 || min > 59) return null;                                     // 4) 范围校验：越界非法直接拒绝（不 clamp 提交）
+    return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;   // 补零
   };
   const options = useMemo(() => {                                            // 1)+2)
     const dh = new Set(disabledHours());
@@ -36,10 +37,12 @@ function TimePicker({ value = '09:00', onChange, hourStep = 1, minuteStep = 15,
     return out;                                                              // 为空则 UI 提示"无可选时段"
   }, [hourStep, minuteStep, disabledHours, disabledMinutes]);
   const step = (dir: 1 | -1) => {                                            // 3) 跳禁用（options 已剔除）
-    const i = options.indexOf(parse(value)!);
-    const next = options[(i + dir + options.length) % options.length];
+    if (!options.length) return;
+    const i = options.indexOf(parse(value) ?? '');
+    const next = i < 0 ? options[dir > 0 ? 0 : options.length - 1]   // value 被禁用时回退首/末项
+      : options[(i + dir + options.length) % options.length];
     onChange(next);
   };
-  return <Picker options={options} value={value} onStep={step} onSubmit={s => parse(s) && onChange(parse(s))}/>;
+  return <Picker options={options} value={value} onStep={step} onSubmit={s => { const p = parse(s); if (p) onChange(p); }}/>;
 }
 ```
