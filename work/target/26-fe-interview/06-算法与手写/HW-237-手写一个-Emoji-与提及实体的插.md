@@ -15,9 +15,9 @@ type: 笔试题
 
 ```javascript
 class EntityEditor {
-  constructor() { this.doc = ''; this.entities = new Map(); }   // key(占位符) -> entity
+  constructor() { this.doc = ''; this.entities = new Map(); this.seq = 0; }  // seq 单调，避免删除后 key 碰撞
   insert(entity, pos) {
-    const key = '\uFFFC' + this.entities.size + '\uFFFC';
+    const key = '\uFFFC' + (++this.seq) + '\uFFFC';
     this.entities.set(key, entity);
     this.doc = this.doc.slice(0, pos) + key + this.doc.slice(pos);
     return pos + key.length;                                   // 光标在实体后
@@ -27,19 +27,22 @@ class EntityEditor {
     const m = /\uFFFC\d+\uFFFC$/.exec(before);
     if (m) { this.doc = before.slice(0, -m[0].length) + this.doc.slice(pos);
       this.entities.delete(m[0]); return pos - m[0].length; }
-    this.doc = before.slice(0, -1) + this.doc.slice(pos);
-    return pos - 1;
+    const chars = Array.from(before);                       // 按码点回退，避免拆 emoji 代理对
+    const kept = chars.slice(0, -1).join('');
+    this.doc = kept + this.doc.slice(pos);
+    return kept.length;
   }
   serialize() {                                                // 占位符 → 实体标记
     return this.doc.replace(/\uFFFC\d+\uFFFC/g, k => {
       const e = this.entities.get(k);
-      return e.type === 'mention' ? `[mention:${e.id}]` : e.value;
+      return e.type === 'mention' ? `[mention:${e.id}]`
+        : String(e.value ?? '').replace(/\uFFFC/g, '');       // 阻止实体值内占位符破坏序列化
     });
   }
   static deserialize(str, resolveMention) {                    // 反序列化重建映射
     const ed = new EntityEditor();
     ed.doc = str.replace(/\[mention:(\d+)\]/g, (_, id) => {
-      const key = '\uFFFC' + ed.entities.size + '\uFFFC';
+      const key = '\uFFFC' + (++ed.seq) + '\uFFFC';
       ed.entities.set(key, { type: 'mention', id, label: resolveMention(id) });
       return key;
     });

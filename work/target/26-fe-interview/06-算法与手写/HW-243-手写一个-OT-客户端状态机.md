@@ -21,6 +21,7 @@ class OTClient {
     else this.buffer.push(op);                            // awaiting 状态进缓冲
   }
   serverOp(op) {                                          // 服务端并发 op（先于 ack）
+    if (this.state === 'sync') { applyLocal(op); return; }  // 本地无 pending：直接应用
     if (this.state === 'awaiting') {
       const { a1, b1 } = transform(this.pending, op);
       this.pending = a1; applyLocal(b1);                  // 本地应用变换后的服务端 op

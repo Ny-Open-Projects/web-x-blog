@@ -16,22 +16,27 @@ type: 笔试题
 ```javascript
 class CRDTMerger {
   constructor(doc) { this.doc = doc; this.waiting = []; this.seen = new Set(); }
+  #depsReady(op) {                                          // 左侧与右侧依赖均需就绪
+    return (!op.left?.[0] || this.seen.has(key(op.left)))
+      && (!op.right?.[0] || this.seen.has(key(op.right)));
+  }
+  #applyReady(op) { this.doc.remoteApply(op); this.seen.add(key(op.id)); }
   apply(op) {
     if (this.seen.has(key(op.id))) return;                 // 幂等
-    const depReady = !op.left[0] || this.seen.has(key(op.left));
-    if (!depReady) { this.waiting.push(op); return; }
-    this.doc.remoteApply(op);
-    this.seen.add(key(op.id));
+    if (!this.#depsReady(op)) { this.waiting.push(op); return; }
+    this.#applyReady(op);
     this.flushWaiting();                                   // 依赖链释放
   }
   flushWaiting() {
     let progressed = true;
     while (progressed) {
       progressed = false;
-      this.waiting = this.waiting.filter(op => {
-        if (this.seen.has(key(op.left))) { this.apply(op); progressed = true; return false; }
-        return true;                                       // 依赖未齐：继续等
-      });
+      const remaining = [];                                 // 不在 filter 期间递归修改 waiting
+      for (const op of this.waiting) {
+        if (this.#depsReady(op)) { this.#applyReady(op); progressed = true; }
+        else remaining.push(op);
+      }
+      this.waiting = remaining;
     }
   }
   converged(others) {                                      // 多站点收敛断言

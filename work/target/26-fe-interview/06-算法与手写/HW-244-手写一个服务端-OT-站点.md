@@ -17,11 +17,11 @@ type: 笔试题
 class OTServer {
   constructor() { this.ops = []; this.doc = ''; }         // ops[i] 产生版本 i+1
   get lastRev() { return this.ops.length; }
-  receive(clientRev, op) {
+  receive(clientRev, op, tie = -1) {                       // 迟到 op 让位于已提交 op（tie<0），与 HW-242 约定一致
     if (clientRev > this.lastRev) return { err: 'rev-too-new' };
     let o = { ...op };
     for (let i = clientRev; i < this.lastRev; i++) {      // 对已提交 op 逐个变换
-      const { a1, b1 } = transform(o, this.ops[i]);
+      const { a1 } = transform(o, this.ops[i], tie);
       o = a1;
     }
     this.ops.push(o);

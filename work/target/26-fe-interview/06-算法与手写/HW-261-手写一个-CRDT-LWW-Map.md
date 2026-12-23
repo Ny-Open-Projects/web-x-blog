@@ -16,10 +16,10 @@ type: 笔试题
 ```javascript
 class LWWMap {
   constructor(siteId) { this.site = siteId; this.state = new Map(); this.lastTs = 0; }
-  set(key, value) {
-    const ts = Math.max(Date.now(), this.lastTs + 1);       // 本地时钟单调
-    this.lastTs = ts;
-    this.state.set(key, { value, ts, site: this.site, del: value === null });
+  set(key, value, ts) {                                   // 支持外部注入 ts（如服务端校准时钟）
+    const monotonic = Math.max(ts ?? Date.now(), this.lastTs + 1);  // 本地单调钳制，防时钟回拨破坏 LWW
+    this.lastTs = monotonic;
+    this.state.set(key, { value, ts: monotonic, site: this.site, del: value === null });
   }
   merge(entries) {                                          // 远端状态合并
     for (const [key, e] of entries) {
@@ -29,7 +29,7 @@ class LWWMap {
     }
   }
   read(key) { const e = this.state.get(key); return e && !e.del ? e.value : undefined; }
-  delta(sinceTs) {                                          // 增量：某时刻后变化
+  delta(sinceTs) {                                          // 增量：基于单调时钟 sinceTs 之后的变化（时钟回拨站点不依赖裸 Date.now）
     return [...this.state].filter(([, e]) => e.ts > sinceTs);
   }
   dump() { return [...this.state]; }                        // 含墓碑全量

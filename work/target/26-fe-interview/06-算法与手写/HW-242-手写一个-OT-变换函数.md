@@ -14,18 +14,24 @@ type: 笔试题
 - 评分点：TP1 性质；同位插入破平；区间重叠处理。
 
 ```javascript
-function transform(a, b, tie = 0) {                       // tie: 优先级（服务器破平）
-  const shift = (pos, op) => {                            // op 对 pos 的影响
-    if (op.type === 'insert') return pos < op.pos || (pos === op.pos && tie < 0) ? op.text.length : 0;
+function transform(a, b, tie = 0) {                       // tie>0：a 优先；tie<0：b 优先
+  const shift = (pos, op, prio) => {                      // op 对 pos 的影响
+    if (op.type === 'insert') return pos < op.pos || (pos === op.pos && prio < 0) ? op.text.length : 0;
     const s = op.pos, e = op.pos + op.text.length;        // delete
     if (pos <= s) return 0;
     if (pos >= e) return -op.text.length;
     return s - pos;                                       // pos 在删除区间内
   };
-  const a1 = { ...a, pos: a.pos + shift(a.pos, b) };
-  const b1 = { ...b, pos: b.pos + shift(b.pos, a) };
-  // 删除区间随对方操作收缩
-  if (a.type === 'delete' && b.type === 'insert') { /* a 区间被插入切分：简化为平移 */ }
+  let a1 = { ...a, pos: a.pos + shift(a.pos, b, tie) };   // b 优先级低则 a 让位
+  let b1 = { ...b, pos: b.pos + shift(b.pos, a, -tie) };  // TP1：两侧优先级必须相反
+  // 删除区间被对方插入切分：拆成两段删除（apply 侧支持 op 数组）
+  if (a.type === 'delete' && b.type === 'insert' && b.pos > a.pos && b.pos < a.pos + a.text.length) {
+    const leftLen = b.pos - a.pos;
+    a1 = [
+      { type: 'delete', pos: a.pos, text: a.text.slice(0, leftLen) },
+      { type: 'delete', pos: a.pos + leftLen + b.text.length, text: a.text.slice(leftLen) },
+    ];
+  }
   if (a.type === 'delete' && b.type === 'delete') {
     const bs = b.pos, be = b.pos + b.text.length;
     const as = a.pos, ae = a.pos + a.text.length;
