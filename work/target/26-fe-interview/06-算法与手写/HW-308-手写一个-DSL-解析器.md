@@ -21,7 +21,11 @@ function lex(src) {
     if (/\s/.test(c)) { i++; continue; }
     if (c === '"' || c === "'") {                            // 字符串
       let j = i + 1, s = '';
-      while (src[j] && src[j] !== c) s += src[j++];
+      while (src[j] && src[j] !== c) {
+        if (src[j] === '\\' && j + 1 < src.length) { s += src[j + 1]; j += 2; continue; }  // 转义 \" \\ \n
+        s += src[j++];
+      }
+      if (src[j] !== c) throw new Error(`unterminated-string at ${i}`);
       tokens.push({ t: 'str', v: s, pos: i }); i = j + 1; continue;
     }
     if (/[\w.-]/.test(c)) {                                  // 标识符/数字
@@ -39,9 +43,16 @@ function parse(src) {
   function command() {
     const name = t[p++];
     if (!name || name.t !== 'word') throw new Error(`expect-command at ${name?.pos}`);
-    const args = [];
-    while (t[p] && t[p].t === 'word' || t[p]?.t === 'str') args.push(t[p++].v);
-    if (t[p]?.t === ',') p++;                                // 容忍逗号
+    const args = [];                                        // 参数仅以逗号分隔，消除空格/逗号歧义
+    if (t[p]?.t === 'word' || t[p]?.t === 'str') {
+      args.push(t[p++].v);
+      while (t[p]?.t === ',') {
+        p++;
+        const a = t[p];
+        if (!a || (a.t !== 'word' && a.t !== 'str')) throw new Error(`expect-arg at ${a?.pos}`);
+        args.push(a.v); p++;
+      }
+    }
     const children = [];
     if (t[p]?.t === '{') { p++;
       while (t[p] && t[p].t !== '}') children.push(command());

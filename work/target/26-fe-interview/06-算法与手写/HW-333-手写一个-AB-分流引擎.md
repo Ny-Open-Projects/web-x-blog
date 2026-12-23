@@ -21,12 +21,16 @@ class ABEngine {
     const exp = this.exps.get(expKey);
     const layer = exp.layer ?? 'default';
     const layerExps = this.layers[layer] ?? [expKey];
-    const layerShare = Math.floor(10000 / layerExps.length);  // 层内均分流量空间
     const space = hashStr(uid + layer) % 10000;               // 层级哈希定空间
-    const mySpace = layerExps.indexOf(expKey);
-    if (space < mySpace * layerShare || space >= (mySpace + 1) * layerShare)
-      return null;                                            // 不在本实验流量空间（互斥）
-    const inSpace = space - mySpace * layerShare;
+    const shareOf = (k) => this.exps.get(k)?.layerShare ?? Math.floor(10000 / layerExps.length);
+    let cursor = 0, layerShare = 0;
+    for (const k of layerExps) {
+      const share = shareOf(k);
+      if (k === expKey) { layerShare = share; break; }
+      cursor += share;
+    }
+    if (space < cursor || space >= cursor + layerShare) return null;  // 不在本实验流量空间（互斥）
+    const inSpace = space - cursor;
     const total = exp.variants.reduce((s, v) => s + v.weight, 0);
     let acc = 0;
     for (const v of exp.variants) {                           // 权重切分

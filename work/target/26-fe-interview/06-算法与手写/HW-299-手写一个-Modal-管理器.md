@@ -22,8 +22,10 @@ class ModalManager {
     el.style.zIndex = z;
     const trigger = document.activeElement;                  // 记录触发者
     const entry = { el, z, onClose, trigger,
-      handler: e => { if (e.key === 'Escape') this.close(entry); } };
+      handler: e => { if (e.key === 'Escape') this.close(entry); },
+      trap: e => this.trapTab(e, el) };
     document.addEventListener('keydown', entry.handler);
+    document.addEventListener('keydown', entry.trap);        // document 级：焦点跑到 body 也不逃逸
     document.body.appendChild(el);
     this.stack.push(entry);
     if (++this.scrollLocks === 1) document.body.style.overflow = 'hidden';   // 滚动锁计数
@@ -31,7 +33,6 @@ class ModalManager {
       const focusable = el.querySelectorAll('button,input,[tabindex]:not([tabindex="-1"])');
       focusable[0]?.focus();                                 // 聚焦第一个可聚焦
     });
-    el.addEventListener('keydown', e => this.trapTab(e, el));
     return entry;
   }
   trapTab(e, el) {                                           // Tab 循环陷阱
@@ -40,6 +41,7 @@ class ModalManager {
       .filter(x => !x.disabled);
     if (!f.length) return;
     const first = f[0], last = f.at(-1);
+    if (!el.contains(document.activeElement)) { first.focus(); e.preventDefault(); return; }  // 焦点逃逸时拉回
     if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
     else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
   }
@@ -47,6 +49,7 @@ class ModalManager {
     const i = this.stack.indexOf(entry);
     if (i < 0 || i !== this.stack.length - 1) return false;  // 只关栈顶
     document.removeEventListener('keydown', entry.handler);
+    document.removeEventListener('keydown', entry.trap);
     entry.el.remove();
     entry.trigger?.focus?.();                                // 焦点归还
     this.stack.pop();

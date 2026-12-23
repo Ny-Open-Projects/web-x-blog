@@ -17,8 +17,10 @@ type: 笔试题
 class MiniORM {
   constructor(dbName, version = 1) { this.dbName = dbName; this.version = version; this.models = new Map(); }
   define(name, { schema, indexes = [] }) { this.models.set(name, { schema, indexes }); return this; }
+  #dbPromise = null;
   async open() {
-    return new Promise((res, rej) => {
+    if (this.#dbPromise) return this.#dbPromise;           // 缓存连接 promise，避免每次 open
+    this.#dbPromise = new Promise((res, rej) => {
       const req = indexedDB.open(this.dbName, this.version);
       req.onupgradeneeded = e => {                           // 版本升级建索引
         const db = e.target.result;
@@ -31,7 +33,8 @@ class MiniORM {
       };
       req.onsuccess = () => res(req.result);
       req.onerror = () => rej(req.error);
-    });
+    }).catch((e) => { this.#dbPromise = null; throw e; });  // 失败清缓存以便重试
+    return this.#dbPromise;
   }
   async tx(name, mode, fn) {                                 // 事务封装
     const db = await this.open();
@@ -39,7 +42,7 @@ class MiniORM {
       const t = db.transaction(name, mode);
       const store = t.objectStore(name);
       const out = fn(store);
-      t.oncomplete = () => res(out.__result);
+      t.oncomplete = () => res(out && typeof out === 'object' && '__result' in out ? out.__result : out);  // 支持任意返回值
       t.onerror = () => rej(t.error);                        // 原子回滚
     });
   }
@@ -57,9 +60,9 @@ class MiniORM {
         const c = e.target.result;
         if (!c || out.length >= limit) return res(out);
         const v = c.value[index];
-        if (op === 'gt' && v > value || op === 'lt' && v < value
-          || op === 'eq' && v === value || op === 'in' && value.includes(v))
-          out.push(c.value);
+        const pass = (op === 'gt' && v > value) || (op === 'lt' && v < value)
+          || (op === 'eq' && v === value) || (op === 'in' && value.includes(v));
+        if (pass) out.push(c.value);
         c.continue();                                        // 游标分页
       };
       req.onerror = () => rej(req.error);
