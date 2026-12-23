@@ -16,23 +16,26 @@ type: 笔试题
 
 ```javascript
 
+const nowNano = () =>                              // 纳秒时间戳：微秒部分走 BigInt，避免 float 精度损失
+  String(BigInt(Math.round(performance.timeOrigin * 1000)) * 1_000n + BigInt(Math.round(performance.now() * 1e6)));
 class SpanExporter {
   constructor(collector) {
     this.collector = collector; this.buf = []; this.rootSpanId = null;
     setInterval(() => this.flush(), 5000);
     addEventListener('pagehide', () => this.flush());
   }
-  start(name, attrs = {}) {
+  start(name, attrs = {}, { root = false } = {}) {
+    const traceId = (window.__traceId ??= crypto.randomUUID().replace(/-/g, ''));  // 无外部注入则自生成
     const span = {
-      traceId: window.__traceId, spanId: crypto.randomUUID().replace(/-/g, '').slice(0, 16),
-      parentSpanId: this.rootSpanId, name, kind: 'INTERNAL',
-      startTimeUnixNano: String(BigInt(Math.round(performance.timeOrigin + performance.now()) * 1e6)),
+      traceId, spanId: crypto.randomUUID().replace(/-/g, '').slice(0, 16),
+      parentSpanId: root ? null : this.rootSpanId, name, kind: 'INTERNAL',
+      startTimeUnixNano: nowNano(),
       attributes: attrs, status: 'UNSET',
     };
-    if (!this.rootSpanId) this.rootSpanId = span.spanId;  // 首个 span 为根
+    if (root || !this.rootSpanId) this.rootSpanId = span.spanId;  // 显式 root 优先，否则首个 span 兜底
     return { ...span, end: (status = 'OK') => {
       span.status = status;
-      span.endTimeUnixNano = String(BigInt(Math.round(performance.timeOrigin + performance.now()) * 1e6));
+      span.endTimeUnixNano = nowNano();
       this.push(span);
     }};
   }

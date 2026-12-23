@@ -20,15 +20,22 @@ class FpsMonitor {
   constructor(bridge, { windowMs = 10000 } = {}) {
     this.bridge = bridge; this.jank = 0; this.frames = 0; this.visible = true;
     document.addEventListener('visibilitychange', () => this.visible = document.visibilityState === 'visible');
-    let last = performance.now();
+    let last = null;
     const loop = (t) => {
       if (this.visible) {
-        const gap = t - last;
-        this.frames++;
-        if (gap > 32) this.jank++;                              // 掉一帧
-        if (gap > 250) reportHeavyJank(gap);                    // 严重卡顿单报
+        if (last === null) {
+          last = t;                                   // 首帧只建立基准，不计 gap
+        } else {
+          const gap = t - last;
+          this.frames++;
+          if (gap > 32) this.jank++;                  // 掉一帧
+          if (gap > 250) report({ type: 'heavy-jank', gapMs: Math.round(gap), route: location.pathname });   // 严重卡顿单报
+          last = t;
+        }
+      } else {
+        last = null;                                  // 不可见重置，恢复后首帧不误报
       }
-      last = t; requestAnimationFrame(loop);
+      requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
     setInterval(() => this.flush(), windowMs);

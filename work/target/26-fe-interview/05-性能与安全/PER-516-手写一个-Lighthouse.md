@@ -17,7 +17,7 @@ type: 笔试题
 ```javascript
 
 const { Audit } = require('lighthouse');
-const NetworkRecords = require('lighthouse/core/audits/audit.js');
+// 工件键名随 Lighthouse 版本不同：LH 10+ 用 DevtoolsLog/NetworkRecords，旧版为 devtoolsLog/networkRequest（按实际版本核对）
 
 class BigJsAudit extends Audit {
   static get meta() {
@@ -26,13 +26,13 @@ class BigJsAudit extends Audit {
       title: '未压缩的超大 JS',
       failureTitle: '存在超过 200KB 的未压缩 JS',
       description: '检测 transferSize/resourceSize 比值异常的脚本资源',
-      requiredArtifacts: ['devtoolsLog', 'networkRequest'],  // 声明依赖工件
+      requiredArtifacts: ['DevtoolsLog', 'NetworkRecords'],  // 声明依赖工件（键名与下方取用一致）
       scoringMode: Audit.SCORING_MODES.NUMERIC,
     };
   }
   static audit(artifacts, context) {
     const LIMIT = 200 * 1024;
-    const offenders = artifacts.networkRequest.filter(req =>
+    const offenders = artifacts.NetworkRecords.filter(req =>
       req.resourceType === 'Script' &&
       req.transferSize > 0 &&                                // 缓存/无 TAO 的样本跳过
       req.resourceSize > LIMIT &&

@@ -17,19 +17,22 @@ type: 笔试题
 ```javascript
 
 const healedKey = '__chunk_healed__';
+const HEAL_TTL = 30 * 60_000;                           // 标记 30 分钟过期（避免发版窗口内长期禁用自愈）
 async function safeImport(loader) {
   try {
     return await loader();
   } catch (err) {
     if (!/Loading chunk \d+ failed|ChunkLoadError/i.test(err.message)) throw err;
-    if (localStorage.getItem(healedKey)) throw err;         // 已自愈过，不再循环
-    localStorage.setItem(healedKey, '1');
+    const last = Number(localStorage.getItem(healedKey) ?? 0);
+    if (last && Date.now() - last < HEAL_TTL) throw err;    // 窗口内已自愈过，不再循环
+    localStorage.setItem(healedKey, String(Date.now()));
     // 拉最新资源清单，更新运行时 base
     const manifest = await fetch('/asset-manifest.json', { cache: 'no-store' })
       .then(r => r.json()).catch(() => null);
     if (manifest) {
       window.__webpack_public_path__ = manifest.publicPath; // 更新 publicPath
-      __webpack_require__.p = manifest.publicPath;          // webpack 运行时
+      if (typeof __webpack_require__ !== 'undefined' && __webpack_require__.p !== undefined)
+        __webpack_require__.p = manifest.publicPath;        // 仅 webpack 运行时暴露 p 时可用，否则需靠 publicPath 配置
     }
     reportEvent('chunk-selfheal', { manifest: !!manifest });
     return await loader();                                  // 重试一次

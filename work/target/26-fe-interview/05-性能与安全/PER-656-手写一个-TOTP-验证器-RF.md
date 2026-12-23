@@ -20,7 +20,9 @@ function base32Decode(s) {
   const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   let bits = 0, val = 0; const out = [];
   for (const c of s.replace(/=+$/, '').toUpperCase()) {
-    val = (val << 5) | A.indexOf(c); bits += 5;
+    const idx = A.indexOf(c);
+    if (idx < 0) throw new Error(`invalid base32 char: ${c}`);   // 非法字符防御
+    val = (val << 5) | idx; bits += 5;
     if (bits >= 8) { out.push((val >>> (bits - 8)) & 0xff); bits -= 8; }
   }
   return new Uint8Array(out);
@@ -28,7 +30,9 @@ function base32Decode(s) {
 async function totp(secretB32, { t0 = 0, step = 30, digits = 6, offset = 0 } = {}) {
   const counter = Math.floor((Date.now() / 1000 - t0 + offset * step) / step);
   const msg = new ArrayBuffer(8);
-  new DataView(msg).setUint32(4, counter);                     // 大端 8 字节
+  const dv = new DataView(msg);
+  dv.setUint32(0, Math.floor(counter / 2 ** 32));              // 高 4 字节（当前时间下恒 0，仍按 64 位大端写）
+  dv.setUint32(4, counter >>> 0);                              // 低 4 字节
   const key = await crypto.subtle.importKey('raw', base32Decode(secretB32),
     { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
   const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg));

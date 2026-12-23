@@ -40,11 +40,13 @@ function bridgeCall(method, params = {}) {
     if (typeof v !== type) return Promise.reject({ code: 'BRIDGE_SCHEMA', field: k });
   }
   return new Promise((resolve, reject) => {
-    const cbId = `cb_${crypto.randomUUID()}`;
-    window[cbId] = (res) => { delete window[cbId]; res.ok ? resolve(res.data) : reject(res); };
-    window.NativeBridge?.invoke(method, JSON.stringify(params), cbId) ??
-      reject({ code: 'BRIDGE_UNSUPPORTED' });
-    setTimeout(() => { delete window[cbId]; reject({ code: 'BRIDGE_TIMEOUT' }); }, 8000);
+    let settled = false, timer = null;
+    const cbId = `__bridge_cb_${crypto.randomUUID().replace(/-/g, '')}`;   // 命名空间前缀降低全局覆盖风险
+    const finish = (fn, v) => { if (settled) return; settled = true; if (timer) clearTimeout(timer); delete window[cbId]; fn(v); };
+    window[cbId] = (res) => finish(res.ok ? resolve : reject, res.ok ? res.data : res);
+    if (!window.NativeBridge?.invoke) return finish(reject, { code: 'BRIDGE_UNSUPPORTED' });
+    timer = setTimeout(() => finish(reject, { code: 'BRIDGE_TIMEOUT' }), 8000);
+    window.NativeBridge.invoke(method, JSON.stringify(params), cbId);
   });
 }
 ```

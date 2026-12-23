@@ -26,9 +26,9 @@ function auditIframes(doc = document) {
     const src = f.getAttribute('src');
     const origin = new URL(src, location.href).origin;
     const sb = (f.getAttribute('sandbox') ?? '').split(/\s+/).filter(Boolean);
+    const isSameOrigin = origin === location.origin;       // 用解析后的 origin，兼容相对路径/协议相对 URL
     if (!sb.length) issues.push({ src, level: 'high', why: '无 sandbox，第三方全权' });
-    else if (sb.includes('allow-scripts') && sb.includes('allow-same-origin') &&
-             !src.startsWith(location.origin))
+    else if (sb.includes('allow-scripts') && sb.includes('allow-same-origin') && !isSameOrigin)
       issues.push({ src, level: 'high', why: 'scripts+same-origin 组合等于无沙箱' });
     (f.getAttribute('allow') ?? '').split(';').filter(Boolean).forEach(cap => {
       const c = cap.trim().split('=')[0].trim();

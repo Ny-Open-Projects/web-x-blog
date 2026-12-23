@@ -23,9 +23,10 @@ function genSBOM(pkgJson, lockFile) {
     .filter(([k]) => k.startsWith('node_modules/'))
     .map(([k, v]) => {
       const name = k.replace(/^node_modules\//, '').replace(/.*node_modules\//, ''); // 去嵌套前缀
+      const purlName = name.startsWith('@') ? name.replace('/', '%2F') : name;   // scoped 包 %2F 编码
       return {
         type: 'library', name, version: v.version,
-        purl: `pkg:npm/${name}@${v.version}`,
+        purl: `pkg:npm/${purlName}@${v.version}`,
         scope: v.dev ? 'excluded' : 'required',           // dev 依赖暴露面分层
       };
     });
