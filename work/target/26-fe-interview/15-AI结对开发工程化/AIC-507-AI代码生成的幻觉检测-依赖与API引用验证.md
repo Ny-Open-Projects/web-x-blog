@@ -20,8 +20,11 @@ type: 面试题
 // 2) 构建期：依赖审计
 function auditImports(code: string, lockfile: Record<string, string>) {
   const imports = [...code.matchAll(/from\s+['"]([^.'"][^'"]*)['"]/g)]
-    .map(m => m[1].split('/')[0]);
-  return imports.filter(pkg => !(pkg in lockfile))
+    .map(m => {
+      const parts = m[1].split('/');
+      return m[1].startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]; // scoped 包保留 scope/name
+    });
+  return [...new Set(imports)].filter(pkg => !(pkg in lockfile))
     .map(pkg => ({ pkg, type: 'hallucinated-dependency' }));
 }
 // 3) 运行时：测试
