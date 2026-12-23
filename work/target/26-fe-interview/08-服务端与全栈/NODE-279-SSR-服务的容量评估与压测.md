@@ -21,5 +21,5 @@ const scenarios = [
 // autocannon 按权重轮询路径；下游故障注入：
 chaos.inject({ match: /\/api\/recommend/, delay: 3000 });   // 模拟慢下游
 // 验证：降级率（fallback 比例）上升但 P95 不爆炸 —— NODE-272 队列生效
-// 容量：单实例 100 QSS × 40 实例 → 大促峰值 4000 QPS 渲染（其余走 CDN 缓存）
+// 容量：单实例 100 QPS × 40 实例 → 大促峰值 4000 QPS 渲染（其余走 CDN 缓存）
 ```

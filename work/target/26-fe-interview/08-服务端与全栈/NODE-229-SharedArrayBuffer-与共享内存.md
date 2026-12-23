@@ -14,12 +14,12 @@ type: 面试题
 - 风险：竞态条件——Atomics 是唯一安全访问方式；无 GC 越界问题但要自己管理长度（Atomics.load/store）。
 
 ```javascript
-// const { SharedArrayBuffer } = require('node:worker_threads'); // 或全局（Node 22 全局可用）
+// SharedArrayBuffer 是全局对象（Node 12+ 全局可用），worker_threads 并不导出它
 // 主线程
 const sab = new SharedArrayBuffer(1024);
 const counter = new Int32Array(sab);
 const worker = new Worker('./w.js', { workerData: { sab } });
-Atomics.store(counter, 0, 0);
+Atomics.store(counter, 0, 1);                      // 把值改成非 0，才能唤醒 wait(..., 0)
 Atomics.notify(counter, 0);                    // 唤醒等待的 worker
 // worker（w.js，独立文件，这里改名 counterW 避免同块重复声明）
 const counterW = new Int32Array(workerData.sab);

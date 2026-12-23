@@ -15,8 +15,8 @@ type: 面试题
 - 为什么容器里不用 PM2？简单说，进程管理上移 K8s（NODE-239），单进程容器更符合云原生。
 - 收束：PM2 五件套，cluster 扩容、reload 零停机、日志切割、指标监控、deploy 脚本。
 
-```bash
-# 面试现场可写出的最小 ecosystem
+```javascript
+// 面试现场可写出的最小 ecosystem
 module.exports = {
   apps: [{
     name: 'api',

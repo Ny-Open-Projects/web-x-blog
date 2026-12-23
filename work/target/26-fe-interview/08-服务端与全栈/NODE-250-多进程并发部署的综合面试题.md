@@ -15,6 +15,7 @@ type: 面试题
 
 ```javascript
 // 容量与保护配置单
+const os = require('node:os');
 const plan = {
   instances: os.cpus().length,                 // cluster ×8
   keepAliveTimeout: 5,                         // Nginx upstream keepalive 匹配

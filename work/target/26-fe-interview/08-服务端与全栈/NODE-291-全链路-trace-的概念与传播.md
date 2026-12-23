@@ -17,15 +17,19 @@ type: 面试题
 // OTel Node 初始化
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
+import { parentBased, traceIdRatioBased } from '@opentelemetry/sdk-trace-base';
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
+const otlpExporter = new OTLPTraceExporter();
 const sdk = new NodeSDK({
   instrumentations: [getNodeAutoInstrumentations()],   // 自动：http/express/pg/redis/mongoose
   traceExporter: otlpExporter,
   sampler: parentBased(traceIdRatioBased(0.1)),        // 10% 采样；错误全留（尾部采样在 collector）
 });
 sdk.start();
-// 前端：fetch 时带 traceparent 头（RUM SDK 生成）→ BFF 透传（洋葱中间件）
+// 前端：fetch 时带 traceparent 头（RUM SDK 生成）→ BFF 透传到下游请求头
 app.use(async (ctx, next) => {
-  if (!ctx.get('traceparent')) ctx.set('traceparent', newTraceparent());
+  ctx.state.traceparent = ctx.get('traceparent') ?? newTraceparent(); // ctx.set 是写响应头，不会传给下游
+  // 调下游时：fetch(downstream, { headers: { traceparent: ctx.state.traceparent } })
   await next();
 });
 ```

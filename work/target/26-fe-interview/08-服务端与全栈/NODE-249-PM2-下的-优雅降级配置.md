@@ -15,6 +15,7 @@ type: 面试题
 
 ```javascript
 // 应用侧水位上报（供网关决策）
+const { eventLoopUtilization } = require('node:perf_hooks');
 app.get('/__health', (req, res) => {
   const elu = eventLoopUtilization().utilization;
   const rss = process.memoryUsage().rss / 1024 / 1024;

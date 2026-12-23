@@ -22,5 +22,5 @@ const matrix = [
   { factor: '类型安全（TS 集成）', weight: 2, koa: 2, fastify: 4 },
   { factor: '自研框架底座灵活性', weight: 2, koa: 5, fastify: 3 },
 ];
-// koa=34 fastify=41 → 结论：BFF/底座 Koa，领域服务 Fastify
+// 加权合计：koa=9+15+4+4+10=42，fastify=15+9+10+8+6=48 → 结论：BFF/底座 Koa，领域服务 Fastify
 ```

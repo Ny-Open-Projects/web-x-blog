@@ -10,7 +10,7 @@ type: 面试题
 **答**：
 - 核心问题：多 worker 内存独立，内存态 session/缓存/限流计数器各一份且不一致，这一点展开说。
 - 原则：cluster 下**进程内状态不可依赖**，session/缓存/计数器全部外置（Redis/集中缓存），本地内存只做无一致性要求的辅助缓存（NODE-175 RBAC 服务设计原则）。
-- 需要进程间广播时：ClusterIPC（cluster.ipc）/外部 pub-sub（Redis pub/sub），广播限流阈值变更等配置类消息。
+- 需要进程间广播时：Node 原生 IPC（worker 内 `process.send`、primary 内 `worker.send`）/外部 pub-sub（Redis pub/sub），广播限流阈值变更等配置类消息。
 - sticky session：WS 场景 Nginx ip_hash 或 cookie 粘滞，与 NODE-240 呼应。
 
 ```javascript

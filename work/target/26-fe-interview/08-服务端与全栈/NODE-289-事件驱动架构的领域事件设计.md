@@ -21,7 +21,7 @@ interface OrderPaidEvent {
   type: 'order.paid';
   version: 2;                 // schema 版本
   occurredAt: string;
-  data: { orderId: string; userId: string; amount: number; payMethod: string };
+  data: { orderId: string; userId: string; amount: number; payMethod?: string };
 }
 // 兼容演进：v2 加 payMethod（可选）；消费端按 version 分支处理
 // 发布：outbox → Kafka topic: order-events（key=orderId 保序）

@@ -16,15 +16,20 @@ type: 面试题
 ```ts
 // DataLoader 防 N+1（BFF 聚合核心）
 import DataLoader from 'dataloader';
-const userLoader = new DataLoader(async (ids: string[]) => {
-  const users = await userService.batchGet(ids);      // 一次批量
-  return ids.map(id => users.find(u => u.id === id) ?? null);
-});
+// DataLoader 必须每请求新建（模块级共享会跨请求缓存旧数据并泄漏内存）
+function createLoaders() {
+  return { user: new DataLoader(async (ids: string[]) => {
+    const users = await userService.batchGet(ids);    // 一次批量
+    return ids.map(id => users.find(u => u.id === id) ?? null);
+  }) };
+}
+// context: () => ({ loaders: createLoaders() })
 // resolver：N 个 order 各要 user → 合并为一次 batchGet
 const resolvers = {
-  Order: { user: (order) => userLoader.load(order.userId) },   // DataLoader 请求内去重+合批
+  Order: { user: (order, _args, ctx) => ctx.loaders.user.load(order.userId) }, // 请求内去重+合批
 };
 // 复杂度限制
 import depthLimit from 'graphql-depth-limit';
-new ApolloServer({ validationRules: [depthLimit(5), queryComplexity({ maximumComplexity: 1000 })] });
+import { createComplexityLimitRule } from 'graphql-validation-complexity';
+new ApolloServer({ validationRules: [depthLimit(5), createComplexityLimitRule(1000)] });
 ```

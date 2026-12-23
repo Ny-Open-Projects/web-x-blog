@@ -18,7 +18,7 @@ type: 面试题
 // 反模式：模块级缓存
 // const pageCache = new Map(); pageCache.set(url, html)   // 无上限 → 泄漏
 // 修复：LRU + 上限
-const pageCache = new LRUCache(500, 60_000);      // NODE-283
+const pageCache = new LRUCache({ max: 500, ttl: 60_000 }); // NODE-283，v7+ 传 options 对象
 // 请求级上下文：ALS 自动释放
 const als = new AsyncLocalStorage();
 app.use((ctx, next) => als.run({ reqId: ctx.id }, next));   // 请求结束 GC 自动回收

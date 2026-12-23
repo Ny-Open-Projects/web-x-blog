@@ -16,11 +16,14 @@ type: 面试题
 ```javascript
 // PM2 编程接口（发布平台调用）
 const pm2 = require('pm2');
+const call = (fn, ...args) => new Promise((res, rej) => fn(...args, (e, r) => e ? rej(e) : res(r)));
 pm2.connect(async (err) => {
-  await pm2.promise.reload('api');                    // 编程化 reload
-  const list = await pm2.promise.list();
-  const bad = list.filter(p => p.pm2_env.restart_time > 10);
-  if (bad.length) await pm2.promise.rollback?.() ?? report(bad);
-  pm2.disconnect();
+  if (err) throw err;
+  try {
+    await call(pm2.reload.bind(pm2), 'api');           // 编程化 reload（回调式 API 需 promisify）
+    const list = await call(pm2.list.bind(pm2));
+    const bad = list.filter(p => p.pm2_env.restart_time > 10);
+    if (bad.length) report(bad);                       // PM2 无 rollback API，需自研版本目录切回
+  } finally { pm2.disconnect(); }
 });
 ```

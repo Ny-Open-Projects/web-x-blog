@@ -14,12 +14,14 @@ type: 面试题
 - 配合摘流：健康探针带饱和度（NODE-249），网关把流量导向空闲实例。
 
 ```javascript
+import os from 'node:os';
 import PQueue from 'p-queue';
 const renderQueue = new PQueue({ concurrency: os.cpus().length * 2 });
 app.get('*', async (req, res) => {
   if (renderQueue.size > 100) return serveFallbackShell(res);    // 队列超限：快速降级
   const critical = isCriticalPage(req.path);                     // 秒杀页：不排队
-  if (!critical && renderQueue.size > 20 && renderQueue.pending > 4) 
+  if (critical && renderQueue.size > 0) return res.status(503).end('busy'); // 关键页满载即快速失败
+  if (!critical && renderQueue.size > 20 && renderQueue.pending > 4)
     return serveFallbackShell(res);
   await renderQueue.add(() => renderAndPipe(req, res));
 });

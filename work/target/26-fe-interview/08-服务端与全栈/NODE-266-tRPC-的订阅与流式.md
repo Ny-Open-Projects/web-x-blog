@@ -14,7 +14,8 @@ type: 面试题
 - 连接管理：鉴权在 WS 握手（token 随协议头），断线重连 + 订阅状态恢复（重订阅 key 列表）。
 
 ```typescript
-// tRPC 订阅
+// tRPC 订阅（v10）
+import { observable } from '@trpc/server/observable';
 const router = t.router({
   onOrderUpdate: protectedProcedure
     .input(z.object({ orderId: z.string() }))

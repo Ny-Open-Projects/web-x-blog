@@ -17,11 +17,13 @@ type: 面试题
 // APQ 流程
 app.post('/graphql', async (req, res) => {
   const hash = req.body.extensions?.persistedQuery?.hash;
-  if (hash) {
-    const query = await registry.get(hash);             // 白名单查 query 全文
-    if (!query) return res.status(404).json({ errors: [{ message: 'PersistedQueryNotFound' }] });  // 客户端回退发全文
-    req.body.query = query;
-  }
+  const query = req.body.query;
+  // 强制 APQ：必须带 hash；若同时带全文，需校验与注册 hash 一致
+  if (!hash) return res.status(400).json({ errors: [{ message: 'PersistedQueryRequired' }] });
+  const registered = await registry.get(hash);         // 白名单查 query 全文
+  if (!registered) return res.status(404).json({ errors: [{ message: 'PersistedQueryNotFound' }] });
+  if (query && query !== registered) return res.status(400).json({ errors: [{ message: 'PersistedQueryMismatch' }] });
+  req.body.query = registered;
   return graphqlHandler(req, res);
 });
 // 注册：CI 把前端用到的 query 全文按 hash 入注册表 → 未知 query 直接拒绝（防滥用）

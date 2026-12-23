@@ -21,7 +21,7 @@ mkdir -p /app/releases/$BUILD_ID
 rsync -a dist/ /app/releases/$BUILD_ID/
 ln -sfn /app/releases/$BUILD_ID /app/current
 pm2 reload api --update-env
-for i in 1..10; do curl -sf http://localhost:3000/health || { sleep 2; continue; }; ok=1; break; done
+for i in $(seq 1 10); do curl -sf http://localhost:3000/health || { sleep 2; continue; }; ok=1; break; done
 if [ -z "$ok" ]; then ln -sfn /app/releases/$PREV /app/current; pm2 reload api; exit 1; fi   # 回滚
 pm2 save      # 进程表持久化（重启机器后恢复）
 ```

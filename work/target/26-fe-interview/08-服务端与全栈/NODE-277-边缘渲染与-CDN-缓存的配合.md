@@ -23,7 +23,7 @@ Cache-Control: s-maxage=60, stale-while-revalidate=300
 ```javascript
 // Edge Worker 渲染（概念）
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {                      // 第三参 ctx 提供 waitUntil
     const cache = caches.default;
     const hit = await cache.match(req);
     if (hit) return hit;                            // 边缘命中
