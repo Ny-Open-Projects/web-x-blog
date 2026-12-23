@@ -19,6 +19,11 @@ type: 面试题
 class ResilientCache {
   private l1 = new Map<string, { value: unknown; exp: number; logicalExp: number }>();
   private inflight = new Map<string, Promise<unknown>>();
+  private refreshing = new Set<string>();
+
+  private ttlOf(baseTtlMs: number): number {
+    return baseTtlMs * (0.8 + Math.random() * 0.4);               // TTL ±20% 打散（防雪崩，首取与后台刷新同口径）
+  }
 
   async get<T>(key: string, loader: () => Promise<T>, baseTtlMs: number): Promise<T> {
     const hit = this.l1.get(key);
@@ -34,8 +39,9 @@ class ResilientCache {
     if (this.inflight.has(key)) return this.inflight.get(key) as Promise<T>;
     const p = loader()
       .then((value) => {
-        const jitter = baseTtlMs * (0.8 + Math.random() * 0.4);      // TTL ±20% 打散（防雪崩）
-        this.l1.set(key, { value, exp: now + jitter, logicalExp: now + jitter * 2 });
+        const jitter = this.ttlOf(baseTtlMs);                        // 与后台刷新共用同一 ±20% jitter 口径
+        const now2 = Date.now();
+        this.l1.set(key, { value, exp: now2 + jitter, logicalExp: now2 + jitter * 2 });
         this.inflight.delete(key);
         return value;
       })
@@ -48,10 +54,14 @@ class ResilientCache {
     return p as Promise<T>;
   }
 
-  private refresh(key: string, loader: () => Promise<unknown>, ttl: number): void {
+  private refresh(key: string, loader: () => Promise<unknown>, baseTtlMs: number): void {
+    if (this.refreshing.has(key)) return;                           // 刷新也单飞，避免过期瞬间重复回源
+    this.refreshing.add(key);
     loader().then((value) => {
-      this.l1.set(key, { value, exp: Date.now() + ttl, logicalExp: Date.now() + ttl * 2 });
-    }).catch(() => {});
+      const now = Date.now();
+      const ttl = this.ttlOf(baseTtlMs);                             // 后台刷新同样打散 TTL，避免同步到期再雪崩
+      this.l1.set(key, { value, exp: now + ttl, logicalExp: now + ttl * 2 });
+    }).catch(() => {}).finally(() => this.refreshing.delete(key));
   }
 }
 ```

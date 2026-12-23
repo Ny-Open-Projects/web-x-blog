@@ -42,6 +42,16 @@ function serializeProps(props) {
   return JSON.parse(JSON.stringify(props)); // 保证可序列化
 }
 
+// 入口：ctx 与模块清单由序列化器持有，调用方不需手工构造 clientIds/payload
+export function serializeRSC(el) {
+  const ctx = { clientIds: new Map(), payload: [] };
+  const tree = renderRSC(el, ctx);
+  return {
+    tree,
+    modules: [...ctx.clientIds.entries()].map(([type, id]) => ({ id, name: type.name ?? 'Anonymous' })),
+  };
+}
+
 // ===== 客户端：根据 registry 重建树 =====
 function hydrateRSC(node, registry) {
   if (typeof node === 'string' || typeof node === 'number') return node;
@@ -50,7 +60,11 @@ function hydrateRSC(node, registry) {
     const Comp = registry[node.$client]; // 引用 -> 客户端真实组件
     if (!Comp) throw new Error(`missing client module ${node.$client}`);
     const { children, ...rest } = node.props;
-    return { ...Comp(rest), ...(children ? { children: hydrateRSC(children, registry) } : {}) };
+    const hydratedChildren = Array.isArray(children)
+      ? children.map((c) => hydrateRSC(c, registry))
+      : children !== undefined ? hydrateRSC(children, registry) : undefined;
+    // 不直接调用 Comp：返回元素描述 { type, props }，交给 createElement/渲染器执行（遵守 Hooks 规则）
+    return { type: Comp, props: hydratedChildren !== undefined ? { ...rest, children: hydratedChildren } : rest };
   }
   return {
     type: node.type,

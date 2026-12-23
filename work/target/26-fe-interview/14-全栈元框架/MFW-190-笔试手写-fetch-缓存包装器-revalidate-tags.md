@@ -14,6 +14,16 @@ type Entry = { value: Response; fetchedAt: number; tags: string[] };
 const data = new Map<string, Entry>();
 const inflight = new Map<string, Promise<Response>>();
 
+function fetchAndCache(url: string, tags: string[]): Promise<Response> {
+  if (inflight.has(url)) return inflight.get(url)!;
+  const p = fetch(url).then((res) => {
+    data.set(url, { value: res.clone(), fetchedAt: Date.now(), tags });   // 缓存克隆，原响应交回调用方
+    return res;
+  }).finally(() => { inflight.delete(url); });                            // 成功/失败都清 inflight
+  inflight.set(url, p);
+  return p;
+}
+
 export async function cachedFetch(
   url: string,
   { revalidate = Infinity, tags = [] as string[] } = {},
@@ -24,28 +34,20 @@ export async function cachedFetch(
   if (entry) {
     const age = (Date.now() - entry.fetchedAt) / 1000;
     if (age > revalidate) {
-      revalidateEntry(url); // ② 过期即视为失效（简化：不返回旧值）
-      // 若要 SWR：可 return entry.value 同时触发后台 refresh
-    } else {
-      return entry.value.clone(); // ① 命中；Response body 只能读一次，返回克隆
+      // ② stale-while-revalidate：先返回旧值，同时单飞触发后台刷新（保留旧值直到新值到达）
+      void fetchAndCache(url, tags).catch(() => {});
+      return entry.value.clone();
     }
+    return entry.value.clone(); // ① 命中；Response body 只能读一次，返回克隆
   }
 
-  if (inflight.has(url)) return inflight.get(url)!.then((r) => r.clone()); // ④ 并发共享首取（各自拿克隆）
-  const p = fetch(url).then((res) => {
-    data.set(url, { value: res.clone(), fetchedAt: Date.now(), tags });   // 缓存克隆，原响应交回调用方
-    inflight.delete(url);
-    return res;
-  }).catch((e) => { inflight.delete(url); throw e; });
-  inflight.set(url, p);
-  return p;
+  // ④ 并发共享首取：每个调用方拿独立克隆，避免重复消费同一 Response
+  return fetchAndCache(url, tags).then((r) => r.clone());
 }
 
 export function revalidateTag(tag: string) {
   for (const [url, e] of data) if (e.tags.includes(tag)) data.delete(url); // ③ 立即失效
 }
-
-function revalidateEntry(url: string) { data.delete(url); }
 ```
 
 **评分点**：

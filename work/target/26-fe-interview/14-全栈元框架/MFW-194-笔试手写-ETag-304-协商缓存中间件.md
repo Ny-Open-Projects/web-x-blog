@@ -23,7 +23,7 @@ function ifNoneMatchHit(header: string | null, etag: string) {
   return list.some((t) => t === etag || t === `W/${etag}`); // 弱比较语义
 }
 
-export function etagMiddleware({ enabled = () => true } = {}) {
+export function etagMiddleware({ enabled = () => true, vary = 'Accept-Encoding' } = {}) {
   return async (ctx: any, next: () => Promise<void>) => {
     await next(); // 先渲染拿到 body
     const body = ctx.body;
@@ -31,7 +31,7 @@ export function etagMiddleware({ enabled = () => true } = {}) {
     const etag = etagOf(body);
     ctx.set('ETag', etag);
     ctx.set('Cache-Control', 'no-cache'); // 必须重校验，缓存的 ETag 才有意义
-    ctx.set('Vary', 'Cookie');            // ⑤ 个性化差异参与缓存键
+    ctx.set('Vary', typeof vary === 'function' ? vary(ctx) : vary); // ⑤ 默认 Accept-Encoding（与 MFW-162 一致）；Vary: Cookie 会摧毁共享缓存，个性化页应 enabled=false
     if (ifNoneMatchHit(ctx.get('If-None-Match'), etag)) {
       ctx.status = 304;
       ctx.body = null; // ② 无 body

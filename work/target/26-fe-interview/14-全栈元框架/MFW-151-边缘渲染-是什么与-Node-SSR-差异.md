@@ -15,7 +15,16 @@ type: 面试题
 - 选型直觉：全球受众、轻个性化页面 → Edge 收益大；国内单区域 + 重 DB 渲染 → Node 容器够用。
 
 ```ts
-// Edge 渲染的分层姿势（Cloudflare Workers 为例）
+// cloudflare Workers 为例）
+
+type Env = { ASSETS?: { fetch(req: Request): Promise<Response> } }
+const htmlHeaders = { 'content-type': 'text/html; charset=utf-8' }
+async function renderShell(): Promise<string> {
+  return '<!doctype html><html><body><span id="cart-total">--</span></body></html>'
+}
+function renderStatic(url: URL): Response {
+  return new Response(`static:${url.pathname}`, { headers: { 'content-type': 'text/plain' } })
+}
 
 // edge/middleware.ts —— 边缘层：轻判断 + 数据从中心 API 取
 export default {
@@ -34,7 +43,7 @@ export default {
         .on('#cart-total', { element(e) { e.setInnerContent(data.ok ? '已同步' : '同步失败'); } })
         .transform(new Response(await renderShell(), htmlHeaders));
     }
-    return renderStatic(url); // 静态资源直接边缘命中
+    return env.ASSETS ? env.ASSETS.fetch(req) : renderStatic(url); // 静态资源命中边缘资源或回退示意
   },
 };
 ```

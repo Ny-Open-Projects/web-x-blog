@@ -14,25 +14,37 @@ type Segment = { name: string; render: () => Promise<string>; fallback: string; 
 
 export async function streamPage(segments: Segment[], deadlineMs: number, signal: AbortSignal) {
   const DEADLINE = Date.now() + deadlineMs;
-  const write = (s: string) => process.stdout.write(s); // 简化：真实场景写 res
+  const write = (s: string) => { if (!signal.aborted) process.stdout.write(s); }; // 简化：真实场景写 res
 
   write('<main>');
   await Promise.all(segments.map(async (seg) => {
+    if (signal.aborted) return;
     const budget = Math.min(seg.timeout, Math.max(1, DEADLINE - Date.now())); // ③ 段级与整页取小
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let onAbort: (() => void) | undefined;
     try {
       const html = await Promise.race([
         seg.render(),
-        new Promise<never>((_, rej) =>
-          setTimeout(() => rej(new Error('timeout')), budget)),
+        new Promise<never>((_, rej) => {
+          timer = setTimeout(() => rej(new Error('timeout')), budget);
+        }),
+        new Promise<never>((_, rej) => {
+          onAbort = () => rej(new DOMException('aborted', 'AbortError'));
+          if (signal.aborted) onAbort();
+          else signal.addEventListener('abort', onAbort, { once: true });
+        }),
       ]);
       if (signal.aborted) throw new DOMException('aborted', 'AbortError'); // ⑤ 断连
       write(segHtml(seg.name, html, false));
     } catch (e) {
-      if ((e as Error).name === 'AbortError') throw e;      // ⑤ 断连直接终止整页
+      if ((e as Error).name === 'AbortError' || signal.aborted) return; // ⑤ 断连：停止本段且不写兜底
       write(segHtml(seg.name, seg.fallback, true));          // ①② 超时兜底，不拖死整页
+    } finally {
+      if (timer) clearTimeout(timer);                        // 段完成/失败后清定时器，避免悬挂
+      if (onAbort) signal.removeEventListener('abort', onAbort);
     }
   }));
-  write('</main>');
+  if (!signal.aborted) write('</main>');
 }
 
 function segHtml(name: string, html: string, degraded: boolean) {
