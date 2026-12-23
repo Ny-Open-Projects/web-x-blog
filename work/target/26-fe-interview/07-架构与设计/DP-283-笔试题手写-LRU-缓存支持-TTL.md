@@ -16,8 +16,12 @@ type: 笔试题
 ```ts
 class LRUCache {
   #map = new Map();
-  constructor(private maxLen = 100, private ttl = 60_000) { this.hits = 0; this.misses = 0;
-    this.sweeper = setInterval(() => this.sweep(), this.ttl); }
+  constructor(private maxLen = 100, private ttl = 60_000, sweepInterval = Math.min(ttl, 60_000)) {
+    this.hits = 0; this.misses = 0;
+    this.sweeper = setInterval(() => this.sweep(), sweepInterval);  // 清扫周期与 TTL 解耦
+    this.sweeper.unref?.();                                         // Node 下不阻塞进程退出
+  }
+  destroy() { clearInterval(this.sweeper); this.#map.clear(); }    // 显式销毁路径
   get(key) {
     const item = this.#map.get(key);
     if (!item) { this.misses++; return undefined; }

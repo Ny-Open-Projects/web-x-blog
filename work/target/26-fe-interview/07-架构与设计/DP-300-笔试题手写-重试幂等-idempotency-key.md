@@ -33,8 +33,10 @@ function apiPost(url, body) {
       const err = new Error(`${r.status}`);
       err.retryable = r.status >= 500;                 // 2) 4xx 不重试
       throw err;
-    });
+    })
+    .catch((e) => { inflight.delete(key); throw e; }); // 失败清缓存，允许后续重试
   inflight.set(key, p);
+  setTimeout(() => { if (inflight.get(key) === p) inflight.delete(key); }, 60000);  // TTL 清理防内存增长
   return p;
 }
 async function retry(fn, times = 3) {                  // 3) 指数退避+抖动

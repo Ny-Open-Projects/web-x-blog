@@ -17,18 +17,24 @@ type: 笔试题
 const grid = 10;   // 10% 网格
 const heat = new Map();   // 'path|gx|gy' → count
 function collect(e) {
-  const x = e.clientX / innerWidth, y = e.clientY / innerHeight;    // 2) 百分比归一
+  const rect = (e.currentTarget?.getBoundingClientRect?.() ?? document.documentElement.getBoundingClientRect());
+  const w = rect.width || innerWidth, h = rect.height || innerHeight;
+  const x = (e.clientX - rect.left) / w, y = (e.clientY - rect.top) / h;  // 2) 相对页面容器归一，不随滚动漂移
+  if (x < 0 || x > 1 || y < 0 || y > 1) return;            // 弹窗/越界点击不计入页面热区
   const key = `${location.pathname}|${Math.floor(x * grid)}|${Math.floor(y * grid)}`;   // 1)
   heat.set(key, (heat.get(key) ?? 0) + 1);
 }
 document.addEventListener('pointerdown', collect, { passive: true });   // 4) 触摸兼容
-setInterval(() => {                                      // 3) 批量上报
+const timer = setInterval(() => {                        // 3) 批量上报
   if (!heat.size) return;
   const batch = { path: location.pathname, vw: innerWidth, vh: innerHeight,
     points: [...heat.entries()].map(([k, n]) => { const [, gx, gy] = k.split('|');
       return { gx: +gx, gy: +gy, n }; }) };
+  const body = JSON.stringify(batch);
+  if (body.length > 60000) return;                        // sendBeacon 64KB 上限保护
   heat.clear();
-  navigator.sendBeacon('/heatmap', JSON.stringify(batch));
+  navigator.sendBeacon('/heatmap', body);
 }, 10000);
+const stopHeatmap = () => { clearInterval(timer); document.removeEventListener('pointerdown', collect); };  // 销毁路径
 // 服务端回放：x = (gx + 0.5) / grid * vw
 ```

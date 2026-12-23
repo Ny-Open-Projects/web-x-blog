@@ -14,7 +14,7 @@ type: 笔试题
 - 白名单优先级高于分桶。
 - SRM：比例偏差 > 阈值报异常（z 检验近似即可）。
 ```javascript
-function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function hash(s) { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; }  // FNV-1a 均匀分桶
 function assign(userId, layer, experiments) {
   const result = {};
   for (const exp of experiments) {                       // 3) 层间正交：layer+salt 进 hash
@@ -28,7 +28,8 @@ function srm(observedTreat, observedControl, configuredRatio) {    // 5)
   const n = observedTreat + observedControl;
   if (!n) return { ok: false, reason: 'no sample' };
   const expectTreat = n * configuredRatio;
-  const z = (observedTreat - expectTreat) / Math.sqrt(expectTreat * (1 - configuredRatio));
+  const diff = Math.sign(observedTreat - expectTreat) * Math.max(0, Math.abs(observedTreat - expectTreat) - 0.5);  // Yates 连续性校正
+  const z = diff / Math.sqrt(expectTreat * (1 - configuredRatio));
   return { z, ok: Math.abs(z) < 3 };                     // |z|<3 近似 p>0.001
 }
 ```

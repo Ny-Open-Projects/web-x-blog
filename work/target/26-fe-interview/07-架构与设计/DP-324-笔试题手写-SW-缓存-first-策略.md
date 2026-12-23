@@ -15,7 +15,8 @@ type: 笔试题
 - respondWith 请求 clone 语义正确（res.clone() 再 put）。
 ```javascript
 const CACHE = 'app-v1';
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE)));
+const PRECACHE = ['/', '/index.html'];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE))));  // 预缓存种子资源
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))));  // 4)
 self.addEventListener('fetch', e => {
@@ -37,7 +38,8 @@ async function networkFirst(req) {
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(req);
-  const net = fetch(req).then(res => { cache.put(req, res.clone()); return res; });  // 4) clone
+  const net = fetch(req).then(res => { cache.put(req, res.clone()); return res; })
+    .catch(() => cached);                                   // 后台刷新失败不产生 unhandled rejection
   return cached ?? net;
 }
 ```

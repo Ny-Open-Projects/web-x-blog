@@ -19,17 +19,18 @@ class Experiments {
   #ctx = {};
   constructor(private config, private track) {}
   init(uid) {
-    const locked = JSON.parse(sessionStorage.getItem('__exp') ?? '{}');
+    let locked = {};
+    try { locked = JSON.parse(sessionStorage.getItem('__exp') ?? '{}') ?? {}; } catch { locked = {}; }  // 损坏数据安全回退
     for (const exp of this.config) {                        // 4) 层互斥由层 salt 决定
       const v = locked[exp.name] ?? this.#assign(uid, exp);
       locked[exp.name] = v;
       if (!locked[`__assigned:${exp.name}`]) {
-        this.track.sendNow('experiment:assignment', { exp: exp.name, value: v });  // 2) 曝光直发
+        this.track?.sendNow?.('experiment:assignment', { exp: exp.name, value: v });  // 2) 曝光直发（track 缺失安全降级）
         locked[`__assigned:${exp.name}`] = true;
       }
       this.#ctx[exp.name] = v;
     }
-    sessionStorage.setItem('__exp', JSON.stringify(locked));
+    try { sessionStorage.setItem('__exp', JSON.stringify(locked)); } catch { /* 隐私模式静默降级 */ }
   }
   #assign(uid, exp) {
     return hash(`${exp.layer}:${exp.salt}:${uid}`) % 100 < exp.ratio ? exp.value : 'control';

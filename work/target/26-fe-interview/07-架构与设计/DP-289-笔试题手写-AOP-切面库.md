@@ -16,19 +16,26 @@ type: 笔试题
 ```javascript
 function before(obj, method, hook) {
   const orig = obj[method];
-  obj[method] = function (...args) {
-    if (hook.apply(this, args) === false) return;           // 1) 阻断
+  const wrapped = function (...args) {
+    const gate = hook.apply(this, args);
+    if (gate && typeof gate.then === 'function')            // 异步 hook 返回 Promise<false> 也阻断
+      return gate.then((ok) => ok === false ? undefined : orig.apply(this, args));
+    if (gate === false) return;                             // 1) 同步阻断
     return orig.apply(this, args);
   };
-  return () => { obj[method] = orig; };                     // 5) unweave
+  obj[method] = wrapped;
+  return () => { if (obj[method] === wrapped) obj[method] = orig; };  // 5) 仅在顶层时解绑，避免打乱叠加顺序
 }
 function after(obj, method, hook) {
   const orig = obj[method];
-  obj[method] = async function (...args) {
-    const result = await orig.apply(this, args);            // 4) 异步
-    return hook.call(this, result, args) ?? result;         // 2) hook 可改写返回值
+  const wrapped = function (...args) {                      // 保持同步方法的同步返回，不强转为 Promise
+    const result = orig.apply(this, args);
+    return result && typeof result.then === 'function'      // 原方法异步时才异步链
+      ? result.then((r) => hook.call(this, r, args) ?? r)
+      : hook.call(this, result, args) ?? result;            // 2) hook 可改写返回值
   };
-  return () => { obj[method] = orig; };
+  obj[method] = wrapped;
+  return () => { if (obj[method] === wrapped) obj[method] = orig; };
 }
 function around(obj, method, hook) {
   const orig = obj[method];

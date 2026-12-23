@@ -16,13 +16,15 @@ type: 笔试题
 ```javascript
 function createPinia() { const stores = new Map(); const plugins = [];
   return { stores, plugins, use: p => plugins.push(p) }; }
+let globalPinia = createPinia();                       // 默认全局 Pinia 实例
 function defineStore(id, setup) {
   return function useStore(pinia = globalPinia) {
     if (pinia.stores.has(id)) return pinia.stores.get(id);
     const listeners = new Set();
     let state = { ...setup() };
-    const subscribe = (fn) => { listeners.add(fn);
-      return () => listeners.delete(fn); };                  // 4) 立即回放可加 once 参数
+    const subscribe = (fn, { immediate = false } = {}) => { listeners.add(fn);
+      if (immediate) fn(state);                             // 4) 立即回放当前 state
+      return () => listeners.delete(fn); };
     const store = {
       $state: state,
       $patch(partial) { Object.assign(state, partial); notify(); },  // 3) 合并后单次通知
@@ -35,7 +37,9 @@ function defineStore(id, setup) {
     return store;
   };
 }
-const persist = ({ store }) => store.$subscribe(s =>
-  localStorage.setItem(store.$id, JSON.stringify(s)));
+const persist = ({ store }) => store.$subscribe(s => {
+  try { localStorage.setItem(store.$id, JSON.stringify(s)); }
+  catch { /* 隐私模式/配额满静默降级，不影响 store 功能 */ }
+});
 // 用：const useUser = defineStore('user', () => ({ name: 'a', age: 1 })); pinia.use(persist)
 ```

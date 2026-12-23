@@ -19,8 +19,8 @@ function generate(dsl) {
   const template = (node, indent = '  ') => {
     const tag = kebabCase(node.componentName);
     const attrs = Object.entries(node.props ?? {}).map(([k, v]) => {
+      if (k === 'onClick') { const fn = exprFnName(v, methods); methods.add(fn); return `@click="${fn}"`; }  // 3) 事件先判，防 expression 走 :onClick
       if (v && v.type === 'expression') return `:${k}="${v.value}"`;   // 2) 表达式绑定
-      if (k === 'onClick') { const fn = exprFnName(v); methods.add(fn); return `@click="${fn}"`; }  // 3)
       return typeof v === 'string' ? `${k}="${v}"` : `:${k}="${JSON.stringify(v)}"`;
     }).join(' ');
     const kids = (node.children ?? []).map(c => template(c, indent + '  ')).join('\n');
@@ -31,6 +31,11 @@ function generate(dsl) {
   const script = `<script setup>\n${[...methods].map(m => `const ${m} = () => { /* TODO */ };`).join('\n')}\n</script>`;  // 4)
   return `<template>\n${body}\n</template>\n\n${script}`;
 }
-const kebabCase = s => s.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-const exprFnName = (v) => `on_${v.replace(/\W+/g, '_').slice(0, 20)}`;
+const kebabCase = s => s.replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2').replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();  // ABTest → ab-test
+const exprFnName = (v, methods) => {                       // 截断哈希撞名时追加序号
+  const base = 'on_' + String(v?.value ?? v).replace(/\W+/g, '_').slice(0, 20);
+  let name = base, i = 1;
+  while (methods?.has(name)) name = `${base}_${i++}`;
+  return name;
+};
 ```

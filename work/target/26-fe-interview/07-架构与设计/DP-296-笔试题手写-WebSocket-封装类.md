@@ -15,7 +15,7 @@ type: 笔试题
 - destroy 清理定时器/监听/队列。
 ```ts
 class WsClient {
-  #ws; #queue = []; #subs = new Map(); #attempt = 0; #timers = [];
+  #ws; #queue = []; #subs = new Map(); #attempt = 0; #timers = []; #pongHandler = null;
   constructor(private url, private opts = { maxRetries: 10, heartbeat: 25000 }) {}
   connect() {
     this.#ws = new WebSocket(this.url);
@@ -33,7 +33,8 @@ class WsClient {
     const t = setInterval(() => { this.send({ type: 'ping' });
       const dead = setTimeout(() => this.#ws.close(), 5000);   // 2) 超时判死
       this.#timers.push(dead);
-      this.#ws.addEventListener('message', function once({ data }) { if (JSON.parse(data).type === 'pong') clearTimeout(dead); }, { once: true });
+      this.#pongHandler = ({ data }) => { if (JSON.parse(data).type === 'pong') clearTimeout(dead); };
+      this.#ws.addEventListener('message', this.#pongHandler, { once: true });
     }, this.opts.heartbeat);
     this.#timers.push(t);
   }
@@ -42,7 +43,15 @@ class WsClient {
   on(type, fn) { const set = this.#subs.get(type) ?? this.#subs.set(type, new Set()).get(type);
     set.add(fn);                                            // 原写法 ?? 短路：同 type 第二个订阅者永不加入
     return () => this.#subs.get(type)?.delete(fn); }
-  destroy() { this.#clearTimers(); this.#ws?.close(); this.#queue = []; this.#subs.clear(); }  // 5)
-  #clearTimers() { this.#timers.splice(0).forEach(clearTimeout); }
+  destroy() {                                              // 5) 完整清理
+    this.#clearTimers();
+    if (this.#ws) {
+      if (this.#pongHandler) this.#ws.removeEventListener?.('message', this.#pongHandler);
+      this.#ws.onopen = this.#ws.onmessage = this.#ws.onclose = null;
+      this.#ws.close();
+    }
+    this.#queue = []; this.#subs.clear();
+  }
+  #clearTimers() { this.#timers.splice(0).forEach((id) => { clearTimeout(id); clearInterval(id); }); }  // 定时器和 interval 均清
 }
 ```

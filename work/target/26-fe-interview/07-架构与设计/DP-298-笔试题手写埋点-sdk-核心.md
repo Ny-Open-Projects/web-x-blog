@@ -14,6 +14,12 @@ type: 笔试题
 - pagehide + sendBeacon（而非 unload + fetch）。
 - 失败落 localStorage，下次启动重放。
 ```javascript
+function sessionId() {                                    // 自包含会话 id（sessionStorage 持久化）
+  let id = sessionStorage.getItem('__sid');
+  if (!id) { id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+    try { sessionStorage.setItem('__sid', id); } catch { /* 隐私模式降级 */ } }
+  return id;
+}
 class Tracker {
   #queue = [];
   #timer = null;
@@ -33,13 +39,24 @@ class Tracker {
     if (!this.#queue.length) return;
     clearTimeout(this.#timer); this.#timer = null;
     const batch = this.#queue.splice(0);
-    if (beacon && navigator.sendBeacon) { navigator.sendBeacon(this.endpoint, JSON.stringify(batch)); return; }
+    if (beacon && navigator.sendBeacon) {
+      const body = JSON.stringify(batch);
+      if (navigator.sendBeacon(this.endpoint, body)) return;
+      fetch(this.endpoint, { method: 'POST', body, keepalive: true }).catch(() => this.#saveLocal(batch));  // beacon 拒收兜底
+      return;
+    }
     fetch(this.endpoint, { method: 'POST', body: JSON.stringify(batch), keepalive: true })
       .catch(() => this.#saveLocal(batch));              // 失败落盘
   }
   #saveLocal(batch) { const prev = JSON.parse(localStorage.getItem('__track_retry') ?? '[]');
     localStorage.setItem('__track_retry', JSON.stringify(prev.concat(batch).slice(-200))); }
-  #replayLocal() { const saved = localStorage.getItem('__track_retry');
-    if (saved) { navigator.sendBeacon?.(this.endpoint, saved); localStorage.removeItem('__track_retry'); } }
+  #replayLocal() {                                         // 落盘事件并入发送队列，与服务端去重共用批量通道
+    const saved = localStorage.getItem('__track_retry');
+    if (!saved) return;
+    localStorage.removeItem('__track_retry');
+    try { this.#queue.push(...JSON.parse(saved)); } catch { return; }
+    if (this.#queue.length >= 50) this.#flush();
+    else this.#timer ??= setTimeout(() => this.#flush(), 5000);
+  }
 }
 ```
