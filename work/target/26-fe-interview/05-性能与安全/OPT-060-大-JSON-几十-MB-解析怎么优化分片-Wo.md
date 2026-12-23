@@ -43,7 +43,9 @@ async function streamNdjson(url, onRow) {
     buf = lines.pop(); // 最后一段可能不完整，留到下一轮
     for (const line of lines) onRow(JSON.parse(line)); // 每行独立小对象，无大阻塞
   }
-  if (buf) onRow(JSON.parse(buf));
+  buf += decoder.decode();                          // 冲刷尾随多字节字符
+  for (const line of buf.split('\n')) if (line.trim()) onRow(JSON.parse(line));
+  reader.releaseLock();
 }
 // streamNdjson('/api/huge-list?format=ndjson', (row) => appendVirtualRow(row));
 ```

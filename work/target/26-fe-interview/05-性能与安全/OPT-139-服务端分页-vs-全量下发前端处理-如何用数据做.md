@@ -29,10 +29,10 @@ async function benchmark(table, pageSize = 20) {
 
   return {
     table,
-    all_bytes: allText.length,
+    all_bytes: new TextEncoder().encode(allText).length,  // UTF-8 字节数，不是字符数
     all_parse_ms: +(t2 - t1).toFixed(1),                 // JSON.parse 是主线程同步阻塞点
-    page_bytes: pageText.length,
-    page_payload_ratio: +(pageText.length / allText.length).toFixed(3),
+    page_bytes: new TextEncoder().encode(pageText).length,
+    page_payload_ratio: allText.length ? +(pageText.length / allText.length).toFixed(3) : 0,
     fields_note: '分页侧同时做了字段裁剪，体积比通常 < 5%',
   };
 }

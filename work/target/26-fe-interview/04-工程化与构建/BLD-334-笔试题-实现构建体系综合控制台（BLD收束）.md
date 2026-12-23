@@ -14,7 +14,7 @@ type: 笔试题
 
 **答**：
 ```javascript
-function buildConsole(buildId) {
+async function buildConsole(buildId) {              // 聚合多个异步校验器
   const build = buildStore.get(buildId);
   return {
     pipeline: {
@@ -27,15 +27,15 @@ function buildConsole(buildId) {
       syntax: scanSyntaxArtifacts(build.bundle, build.targets),   // BLD-310 语法残留
     },
     correctness: {
-      hashStability: moduleIdStability(bundler, project),   // BLD-311
-      manifest: verifyManifest(build.manifest, dist),  // BLD-306
-      buildinfo: verifyBuildinfo(build.buildinfo, dist),   // BLD-303
+      hashStability: await moduleIdStability(bundler, project),   // BLD-311
+      manifest: await verifyManifest(build.manifest, dist),  // BLD-306
+      buildinfo: await verifyBuildinfo(build.buildinfo, dist, git), // BLD-303
     },
     governance: {
       ratchet: ratchetFile, budgets: build.budgets,    // ENG-291/265
       plugins: pluginGovernance(registry, measured),   // BLD-331
     },
-    trust: { provenance: verifyProvenance(build.provenance, pubKey) },   // BLD-322
+    trust: { provenance: await verifyProvenance(build.provenance, pubKey) }, // BLD-322
     note: '只聚合不做决策——与 OPS-333 同原则',
   };
 }

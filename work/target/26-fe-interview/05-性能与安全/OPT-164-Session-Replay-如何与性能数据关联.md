@@ -29,17 +29,20 @@ record({
   maskInputOptions: { password: true, tel: true },     // 隐私脱敏
 });
 
-// 性能事件：作为自定义事件进时间轴 + 叠加慢分数
+// 性能事件：作为自定义事件进时间轴 + 叠加慢分数（rrweb 用绝对时间戳）
+const origin = performance.timeOrigin;
 new PerformanceObserver(l => {
   for (const e of l.getEntries()) {
-    events.push({ type: 'custom', tag: 'perf:lcp', timestamp: e.startTime, value: e.startTime });
+    events.push({ type: 'custom', data: { tag: 'perf:lcp', payload: { ms: e.startTime } },
+      timestamp: origin + e.startTime });
     if (e.startTime > 4000) slowScore += 2;   // LCP 超 4s 加权
   }
 }).observe({ type: 'largest-contentful-paint', buffered: true });
 
 new PerformanceObserver(l => {
   const n = l.getEntries().length;
-  events.push({ type: 'custom', tag: 'perf:longtask', count: n });
+  events.push({ type: 'custom', data: { tag: 'perf:longtask', payload: { count: n } },
+    timestamp: origin + performance.now() });
   slowScore += n;
 }).observe({ type: 'longtask', buffered: true });
 

@@ -17,15 +17,23 @@ type: 面试题
 ```javascript
 class EvalEngine {
   constructor(rulesSnapshot, userSnapshot) {           // 双快照：规则 + 用户属性
-    this.rules = rulesSnapshot; this.user = userSnapshot;
+    this.rules = rulesSnapshot.rules ?? rulesSnapshot;
+    this.defaults = rulesSnapshot.defaults ?? {};
+    this.user = userSnapshot;
+    this.log = [];
   }
   evaluate(flagKey) {
     for (const rule of this.rules[flagKey] ?? []) {
-      if (rule.match(this.user))                       // 本地求值，零网络
-        return { value: rule.value, matched: rule.id };
+      if (rule.match(this.user)) {                     // 本地求值，零网络
+        const res = { value: rule.value, matched: rule.id };
+        this.log.push({ flagKey, ...res });
+        return res;
+      }
     }
-    return { value: this.defaults[flagKey], matched: 'default' };
+    const res = { value: this.defaults[flagKey], matched: 'default' };
+    this.log.push({ flagKey, ...res });
+    return res;
   }
-  debug(flagKey) { return this.decisionLog(flagKey); } // 决策可查询
+  debug(flagKey) { return this.log.filter(x => x.flagKey === flagKey); } // 决策可查询
 }
 ```

@@ -29,7 +29,7 @@ function bootstrapP75Diff(a, b, iterations = 2000) {
   for (let i = 0; i < iterations; i++) {
     const ra = Array.from({ length: a.length }, () => a[Math.random() * a.length | 0]);
     const rb = Array.from({ length: b.length }, () => b[Math.random() * b.length | 0]);
-    diffs.push(p75(ra) - p75(rb));   // 正数 = 实验组更快
+    diffs.push(p75(ra) - p75(rb));   // 耗时差：负数 = 实验组更快
   }
   diffs.sort((x, y) => x - y);
   const ci = [diffs[Math.floor(iterations * 0.025)], diffs[Math.floor(iterations * 0.975)]];

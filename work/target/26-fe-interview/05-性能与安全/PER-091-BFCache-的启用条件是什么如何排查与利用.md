@@ -28,9 +28,10 @@ window.addEventListener('pageshow', (e) => {
     Promise.all([
       fetch('/api/me', { credentials: 'include' }),
       fetch('/api/cart/count', { credentials: 'include' }),
-    ]).then(([me, cart]) => {
-      if (me.status === 401) location.assign('/login'); // 快照期间登录态失效
-      updateCartBadge(cart.count);
+    ]).then(async ([me, cart]) => {
+      if (me.status === 401) { location.assign('/login'); return; } // 快照期间登录态失效
+      const { count } = await cart.json();
+      updateCartBadge(count);
     });
     reconnectWebSocket(); // 快照里的 WS 已断，必须重连
   }

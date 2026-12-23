@@ -32,7 +32,6 @@ npx svgo icon.svg -o icon.opt.svg \
 module.exports = {
   multipass: true, // 反复优化直到不再变小
   plugins: [
-    'preset-default',
     { name: 'preset-default', params: {
       overrides: {
         removeViewBox: false,        // 关键保命项

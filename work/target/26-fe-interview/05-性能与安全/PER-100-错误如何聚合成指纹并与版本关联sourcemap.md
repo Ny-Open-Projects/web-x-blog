@@ -44,7 +44,8 @@ const { SourceMapConsumer } = require('source-map');
 
 async function resolveStack(errorReport) {
   const maps = await symbolServer.load(errorReport.appVersion, errorReport.stackFiles); // 按版本号取
-  const consumers = new Map(maps.map((m) => [m.file, new SourceMapConsumer(m.content)]));
+  const consumers = new Map(await Promise.all(maps.map(async (m) =>
+    [m.file, await new SourceMapConsumer(m.content)]))); // source-map v0.7+ 需 await
   const resolved = errorReport.frames.map((f) => {
     const smc = consumers.get(f.file);
     if (!smc) return f;
