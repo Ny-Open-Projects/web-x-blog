@@ -20,7 +20,11 @@ export async function createCdnWarmer(manifest, { baseUrl, regions = [baseUrl], 
   async function warmOne(p, base) {
     const url = `${base}/${p}`
     const head = await fetch(url, { method: 'HEAD' })
-    if (head.ok && +head.headers.get('content-length') === manifest.files[p].size) return   // 已热
+    const expectEtag = manifest.files[p].etag
+    const headEtag = head.headers.get('etag')
+    // 已热跳过：长度一致且（manifest 声明了 etag 时必须同时匹配）
+    if (head.ok && +head.headers.get('content-length') === manifest.files[p].size &&
+        (!expectEtag || headEtag === expectEtag)) return
     const res = await fetch(url)                                   // 拉取触发回源
     if (!res.ok) throw new Error(`warm ${p}: ${res.status}`)
     const buf = await res.arrayBuffer()

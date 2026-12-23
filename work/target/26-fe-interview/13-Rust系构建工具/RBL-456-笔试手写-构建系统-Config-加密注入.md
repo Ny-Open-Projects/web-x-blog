@@ -31,14 +31,21 @@ export function createSecretInjector(kms) {
         tag: tag.toString('base64'), data: encrypted.toString('base64'),
         version: secrets.__version ?? 1 },
     }
-    // 运行时解密辅助（产物内）
-    injected.__decrypt = `(function(env){const d=Buffer.from(env.data,'base64'),k=kmsUnwrap(Buffer.from(env.wrapped,'base64'));const c=crypto.createDecipheriv('aes-256-gcm',k,Buffer.from(env.iv,'base64'));c.setAuthTag(Buffer.from(env.tag,'base64'));return JSON.parse(Buffer.concat([c.update(d),c.final()]).toString())})`
+    // 运行时解密辅助（产物内）：依赖由调用方显式注入，不引用未定义的自由变量
+    injected.__decrypt = `(function(env, kmsUnwrap, crypto){const d=Buffer.from(env.data,'base64'),k=kmsUnwrap(Buffer.from(env.wrapped,'base64'));const c=crypto.createDecipheriv('aes-256-gcm',k,Buffer.from(env.iv,'base64'));c.setAuthTag(Buffer.from(env.tag,'base64'));return JSON.parse(Buffer.concat([c.update(d),c.final()]).toString())})`
     return injected
   }
 
   function scanForLeaks(bundleContent, secrets) {
+    const text = typeof bundleContent === 'string' ? bundleContent : JSON.stringify(bundleContent)
     const leaks = Object.entries(secrets)
-      .filter(([k, v]) => k !== '__version' && bundleContent.includes(v))
+      .filter(([k, v]) => {
+        if (k === '__version' || v == null || v === '') return false
+        const s = String(v)
+        // 同时检查原文、JSON 转义形式与 base64 形式（防简单编码绕过）
+        return text.includes(s) || text.includes(JSON.stringify(s).slice(1, -1)) ||
+          text.includes(Buffer.from(s).toString('base64'))
+      })
       .map(([k]) => k)
     if (leaks.length) throw new Error(`secret 明文泄露进产物: ${leaks.join(',')}`)   // 构建门禁
     return { clean: leaks.length === 0 }

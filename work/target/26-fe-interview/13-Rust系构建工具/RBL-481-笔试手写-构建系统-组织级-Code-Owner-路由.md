@@ -11,19 +11,34 @@ type: 笔试题
 
 ```javascript
 function matchGlob(file, pattern) {
-  const re = new RegExp('^' + pattern.replace(/\./g, '\\.').replace(/\*\*/g, '.*').replace(/\*/g, '[^/]*') + '$')
-  return re.test(file)
+  // glob → 正则：支持 **、*、? 与字符类 []；其余正则元字符转义
+  let re = ''
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i]
+    if (ch === '*') {
+      if (pattern[i + 1] === '*') { re += '.*'; i++ } else re += '[^/]*'
+    } else if (ch === '?') re += '[^/]'
+    else if (ch === '[') {
+      const end = pattern.indexOf(']', i + 1)
+      if (end === -1) re += '\\['
+      else { re += '[' + pattern.slice(i + 1, end).replace(/^!/, '^') + ']'; i = end }
+    } else re += ch.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+  }
+  return new RegExp('^' + re + '$').test(file)
 }
 
 export function routeReviewers(changedFiles, owners, { buildFiles, platformTeam, dualApproval }) {
   const reviewers = new Set()
   const matched = []
   for (const file of changedFiles) {
-    for (const rule of owners) {                            // 后者优先（按声明顺序覆盖）
-      if (matchGlob(file, rule.pattern)) {
-        reviewers.add(rule.owner)
-        matched.push({ file, owner: rule.owner, pattern: rule.pattern })
-      }
+    // 后者优先：同一文件按声明顺序取最后一条命中的规则（CODEOWNERS 覆盖语义）
+    let winner = null
+    for (const rule of owners) {
+      if (matchGlob(file, rule.pattern)) winner = rule
+    }
+    if (winner) {
+      reviewers.add(winner.owner)
+      matched.push({ file, owner: winner.owner, pattern: winner.pattern })
     }
     // 构建专项强制路由（独立于 CODEOWNERS）
     if (buildFiles.some((p) => file.startsWith(p))) reviewers.add(platformTeam)
@@ -37,9 +52,9 @@ export function routeReviewers(changedFiles, owners, { buildFiles, platformTeam,
 // 用法
 // owners = [{ pattern: '**', owner: '@frontend/all' },
 //           { pattern: 'packages/core/**', owner: '@team/core' }]
-// routeReviewers(['rsbuild.config.ts', 'src/a.ts'], owners,
+// routeReviewers(['rsbuild.config.ts', 'packages/core/a.ts'], owners,
 //   { buildFiles: ['rsbuild.config', 'turbo.json', '.cache'], platformTeam: '@team/build', dualApproval: 2 })
-// → reviewers: ['@frontend/all', '@team/core', '@team/build'], requiredApprovals: 2
+// → reviewers: ['@frontend/all', '@team/build', '@team/core'], requiredApprovals: 2
 ```
 **评分点**：
 - 后者优先语义（CODEOWNERS 规则覆盖顺序——常用语义）

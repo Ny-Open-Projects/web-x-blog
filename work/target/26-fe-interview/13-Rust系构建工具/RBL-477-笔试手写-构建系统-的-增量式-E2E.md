@@ -18,17 +18,30 @@ export function selectE2E(changedFiles, coverage, { globalPatterns = ['layout', 
   const mustRun = [...(coverage.smoke ?? [])]
   mustRun.forEach((id) => reason.set(id, 'smoke: always runs'))
 
-  const matches = (pattern, files) => {     // 支持 * / ** glob，否则精确匹配
-    if (!pattern.includes('*')) return files.has(pattern)
-    const re = new RegExp('^' + pattern.split('**').map((part) =>
-      part.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')).join('.*') + '$')
+  const matches = (pattern, files) => {     // 支持 * / ** / ? glob，否则精确匹配
+    if (!pattern.includes('*') && !pattern.includes('?')) return files.has(pattern)
+    let src = ''
+    for (let i = 0; i < pattern.length; i++) {
+      const ch = pattern[i]
+      if (ch === '*') {
+        if (pattern[i + 1] === '*') {
+          if (pattern[i + 2] === '/') { src += '(?:.*/)?'; i += 2 }   // **/ 匹配零层或多层目录
+          else { src += '.*'; i++ }
+        } else src += '[^/]*'
+      } else if (ch === '?') src += '[^/]'
+      else src += ch.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    }
+    const re = new RegExp('^' + src + '$')
     return [...files].some((f) => re.test(f))
   }
 
   // 全局资源 → 全量（保守正确）
   if (changedFiles.some((f) => globalPatterns.some((g) => f.includes(g)))) {
-    coverage.e2e.forEach((t) => { selected.add(t.id); reason.set(t.id, 'global resource changed') })
-    return { mustRun: [], selected: [...selected], reason, fullRun: true }
+    coverage.e2e.forEach((t) => {
+      selected.add(t.id)
+      if (!reason.has(t.id)) reason.set(t.id, 'global resource changed')   // 保留 smoke 必跑原因
+    })
+    return { mustRun, selected: [...selected], reason, fullRun: true }
   }
 
   // 模块 → 页面 → E2E
@@ -39,7 +52,9 @@ export function selectE2E(changedFiles, coverage, { globalPatterns = ['layout', 
   for (const t of coverage.e2e) {
     if (t.routes.some((r) => affectedPages.has(r))) {
       selected.add(t.id)
-      reason.set(t.id, `covers affected route: ${t.routes.find((r) => affectedPages.has(r))}`)
+      // 不覆盖 smoke 等已有的必跑原因，保持选择可解释
+      if (!reason.has(t.id))
+        reason.set(t.id, `covers affected route: ${t.routes.find((r) => affectedPages.has(r))}`)
     }
   }
   // 配置变更 → 路由全量

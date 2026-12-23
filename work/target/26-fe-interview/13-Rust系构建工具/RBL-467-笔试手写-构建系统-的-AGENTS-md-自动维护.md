@@ -22,21 +22,34 @@ export function syncBuildDocs(schema, currentDocs) {
     return [AUTO_START, ...lines, AUTO_END].join('\n')
   }
 
+  function autoRange(docs) {
+    const start = docs.indexOf(AUTO_START)
+    if (start === -1) return null
+    const end = docs.indexOf(AUTO_END, start)
+    return end === -1 ? { broken: true, start } : { broken: false, start, end: end + AUTO_END.length }
+  }
+
   function apply(docs) {
     const rendered = renderSchema(schema)
-    if (docs.includes(AUTO_START)) {
+    const range = autoRange(docs)
+    if (range && !range.broken) {
       // 区域替换：保护人工章节
-      const pre = docs.slice(0, docs.indexOf(AUTO_START))
-      const post = docs.slice(docs.indexOf(AUTO_END) + AUTO_END.length)
+      const pre = docs.slice(0, range.start)
+      const post = docs.slice(range.end)
       return { next: pre + rendered + post, changed: true }
+    }
+    if (range?.broken) {                                         // 只有开始标记：补全配对，避免 indexOf(-1) 切错
+      return { next: docs.slice(0, range.start) + rendered, changed: true }
     }
     return { next: docs + '\n\n' + rendered, changed: true }      // 首次插入
   }
 
   function detectDrift(docs) {
     const rendered = renderSchema(schema)
-    if (!docs.includes(AUTO_START)) return { drift: true, reason: 'auto section missing' }
-    const existing = docs.slice(docs.indexOf(AUTO_START), docs.indexOf(AUTO_END) + AUTO_END.length)
+    const range = autoRange(docs)
+    if (!range) return { drift: true, reason: 'auto section missing' }
+    if (range.broken) return { drift: true, reason: 'auto section end marker missing' }
+    const existing = docs.slice(range.start, range.end)
     return { drift: existing !== rendered, reason: existing !== rendered ? 'schema changed' : null }
   }
 

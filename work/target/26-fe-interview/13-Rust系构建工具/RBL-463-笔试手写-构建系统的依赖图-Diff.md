@@ -10,15 +10,19 @@ type: 笔试题
 **答**：实现 `diffGraphs(prev, next)`：1) 节点 diff：新增/移除模块；2) 边 diff：新增/删除依赖边（import 变化的精确归因）；3) 变更影响传播：新增边影响「共享 chunk 划分」的预测（模块进入新 chunk 的风险提示）；4) 输出 { nodes: {added, removed}, edges: {added, removed}, riskNotes }；5) 归因到 commit（结合 git diff——哪个 commit 引入的边）；6) 大图性能（增量 diff：只对比受变更模块的子图——全图 diff 在 10k 模块上不可行）。
 
 ```javascript
-export function diffGraphs(prev, next, gitBlame) {
+export function diffGraphs(prev, next, gitBlame, { changedModules } = {}) {
   const addedNodes = [], removedNodes = [], addedEdges = [], removedEdges = [], riskNotes = []
+  // 增量模式：只扫描受变更影响的子图（未传 changedModules 时退化为全图）
+  const scope = changedModules ? new Set(changedModules) : null
+  const inScope = (id) => !scope || scope.has(id)
 
   for (const [id, m] of next.modules)
-    if (!prev.modules.has(id)) addedNodes.push({ id, size: m.size })
+    if (!prev.modules.has(id) && inScope(id)) addedNodes.push({ id, size: m.size })
   for (const id of prev.modules.keys())
-    if (!next.modules.has(id)) removedNodes.push(id)
+    if (!next.modules.has(id) && inScope(id)) removedNodes.push(id)
 
   for (const [id, m] of next.modules) {
+    if (!inScope(id)) continue
     const old = prev.modules.get(id)
     if (!old) continue
     for (const dep of m.imports)
