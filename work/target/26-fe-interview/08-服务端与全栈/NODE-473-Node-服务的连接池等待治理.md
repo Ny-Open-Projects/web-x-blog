@@ -15,8 +15,12 @@ type: 面试题
 - 容量联动：池参数进容量模型（实例数 × 池 max ≤ DB 上限，HPA 扩容时自动检查 NODE-375/405）。
 ```javascript
 // 池等待监控与快速失败
-pool.on('acquire', () => poolWait.start());
-pool.on('connect', () => poolWait.end());
+async function withConn(fn) {                                 // 等待发生在 pool.connect()
+  const t0 = Date.now();
+  const client = await pool.connect();
+  poolWait.observe(Date.now() - t0);
+  try { return await fn(client); } finally { client.release(); }
+}
 setInterval(() => {
   const w = poolWait.p95();
   metrics.gauge('pool.wait.p95', w);

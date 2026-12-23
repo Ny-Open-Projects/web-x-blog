@@ -15,8 +15,12 @@ type: 面试题
 - 观测：推荐接口 P95/兜底触发率/点击率（推荐质量信号进看板）。
 ```javascript
 async function recommend(ctx) {
-  const { items, exp } = await Promise.race([
-    recoService.for(ctx.user), timeout(200)]);
+  const reco = await Promise.race([
+    recoService.for(ctx.user).catch(() => null),                     // 异常也走兜底，避免未处理拒绝
+    new Promise(r => setTimeout(() => r(null), 200))                // 200ms 预算
+  ]);
+  if (!reco) return hotFallback(ctx);                               // 超时/失败直接兜底
+  const { items, exp } = reco;
   const enriched = await goodsSvc.batchFill(filterSellout(items));  // 装配 + 过滤
   if (!enriched.length) return hotFallback(ctx);                    // 兜底
   return { items: enriched, exp, staleAt: Date.now() + 30e3 };      // 时效标注

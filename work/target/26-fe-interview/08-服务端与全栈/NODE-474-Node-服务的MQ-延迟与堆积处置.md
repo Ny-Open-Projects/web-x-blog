@@ -17,7 +17,7 @@ type: 面试题
 // lag ETA 告警
 setInterval(async () => {
   const { lag, throughput } = await consumer.lag();              // 条数/条每秒
-  const eta = lag / throughput;
+  const eta = throughput > 0 ? lag / throughput : Infinity;
   if (eta > sla()) alert(`topic lag ${lag}, ETA ${eta}s 超 SLA`);
 }, 30e3);
 // 处置：scaleConsumer(+n) → lag 仍增 → 暂停 low-priority topic → 批处理模式

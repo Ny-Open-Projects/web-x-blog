@@ -19,6 +19,7 @@ const profiles = {
   h5:  { fields: ['id', 'name', 'price', 'thumb'], page: 'cursor' },
   app: { fields: ['id', 'name', 'price', 'imgs', 'badges'], page: 'cursor', precompute: true }
 };
+const defaultProfile = profiles.h5;                                // 未覆盖的端走默认 profile
 function assemble(data, client) {
   const p = profiles[client.profile] ?? defaultProfile;
   return pick(data, p.fields, { page: p.page, precompute: p.precompute });

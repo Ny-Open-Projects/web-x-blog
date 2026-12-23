@@ -19,8 +19,7 @@ test('homePageAgg：非关键下游失败走兜底', async () => {
   const stub = stubDownstream({ marketing: timeout(3000), goods: ok(goodsData) });
   const r = await homePageAgg(stub);
   expect(r.goods).toEqual(goodsData);                            // 关键正常
-  expect(r.marketing).toEqual(DEFAULT_BANNERS);                  // 非关键降级
-  expect(r.marketing.degraded).toBe(true);
+  expect(r.marketing).toEqual({ items: DEFAULT_BANNERS, degraded: true }); // 非关键降级并带标记
 });
 // 容错矩阵：{timeout, 500, slow} × {critical, edge} 全组合用例生成
 ```

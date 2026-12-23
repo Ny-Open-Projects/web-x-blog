@@ -18,7 +18,7 @@ type: 面试题
 const lock = await acquireLock('nightly-settle', { fencing: true }); // token=17
 try {
   const r = await db.query(`update settle set status='done', fence=$1
-    where fence=$2 and id=$3`, [17, 16, jobId]);                 // 只有最新 fence 能写
+    where fence < $1 and id=$2`, [lock.token, jobId]);            // 推进 fence 并拒绝旧 token
   if (r.rowCount === 0) throw new StaleFencing('锁已被接管，中止执行'); // 过期持有者自动退出
 } finally { await releaseLock(lock); }
 ```

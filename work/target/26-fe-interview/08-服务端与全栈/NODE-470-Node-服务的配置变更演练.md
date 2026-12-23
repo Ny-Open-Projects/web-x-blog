@@ -15,8 +15,10 @@ type: 面试题
 - 文化：配置变更要求写"为什么改 + 预期效果 + 回滚条件"（发布单同款纪律）。
 ```javascript
 // 配置 schema + 影响面提示
+const z = require('zod');
+const SLOW_QUERY_MS = 500;
 const TimeoutSchema = z.number().int().min(100).max(30000)
-  .refine(v => v > pool.minQueryTime, '低于慢查询阈值会导致误杀');
+  .refine(v => v > SLOW_QUERY_MS, '低于慢查询阈值会导致误杀');
 configCenter.define('downstream.timeout', {
   schema: TimeoutSchema, affects: ['order-svc', 'payment-svc'],  // 影响面声明
   onChange: () => releaseBus.emit('config:changed', { observe: true })  // 进自动观测

@@ -17,7 +17,8 @@ type: 面试题
 // 多地拨测剧本
 probe.register('core-order', {
   every: '1m', regions: ['cn-north', 'cn-east'],
-  steps: [login(testUser), browse('goods/g1'), order({ sandbox: true }), cancel(orderId)],
+  steps: [() => login(testUser), () => browse('goods/g1'),       // 注册时惰性化，执行时才跑
+          () => order({ sandbox: true }), (ctx) => cancel(ctx.orderId)],
   sandbox: true,
   alarm: { onFail: '3 consecutive + 2 regions' }                 // 防脚本问题误报
 });

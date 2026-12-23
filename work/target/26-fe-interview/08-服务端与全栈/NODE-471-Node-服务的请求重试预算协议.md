@@ -16,7 +16,8 @@ type: 面试题
 ```javascript
 // 层级重试协商
 async function callWithBudget(url, { attemptsLeft, deadline }) {
-  if (attemptsLeft <= 1 || deadline.remaining() < rt(url) * 2)   // 没预算/没时间
+  const EST_RTT_MS = 200;                                          // 单次 RTT 估算
+  if (attemptsLeft <= 1 || deadline.remaining() < EST_RTT_MS * 2)     // 没预算/没时间
     return fetch(url, { headers: { 'x-retry-intent': 'no' } });   // 通知下游别指望我重试
   try { return await fetch(url, { headers: { 'x-attempts-left': attemptsLeft - 1 } }); }
   catch (e) {

@@ -17,9 +17,9 @@ type: 面试题
 // 依赖健康分（按依赖维度）
 function depHealth(dep, window = '5m') {
   const m = metrics.of(dep, window);
-  return { avail: m.connectOk / m.connectTotal,
-           p95: m.durationP95, errMix: topErrorTypes(m.errors),
-           score: m.avail * 0.6 + (m.durationP95 < budget(dep) ? 0.4 : 0.2) };
+  const avail = m.connectTotal ? m.connectOk / m.connectTotal : 1;
+  return { avail, p95: m.durationP95, errMix: topErrorTypes(m.errors),
+           score: avail * 0.6 + (m.durationP95 < budget(dep) ? 0.4 : 0.2) };
 }
 // 降级联动：if (depHealth('redis').score < 0.6) degradeRegistry.redis.degradeWhen = true;
 ```

@@ -15,7 +15,7 @@ type: 面试题
 - 观察：失效延迟（变更到缓存新鲜的端到端时长）、失效风暴防护（批量变更→失效合并去重——同 tag 窗口内合并一次）。
 ```javascript
 // 失效映射执行
-const invalidationMap = { 'goods.changed': ['frag:goods:*', 'cdp:/goods/*', 'client:goods'] };
+const invalidationMap = { 'goods.changed': ['frag:goods:*', 'cdn:/goods/*', 'client:goods'] };
 bus.on('goods.changed', async ({ id }) => {
   for (const tag of invalidationMap['goods.changed'])
     await invalidator.purge(tag, { id, dedupeWindow: '5s' });    // 逐级失效 + 合并

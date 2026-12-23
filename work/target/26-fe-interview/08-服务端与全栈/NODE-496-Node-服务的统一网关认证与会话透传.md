@@ -18,8 +18,9 @@ type: 面试题
 app.use((ctx, next) => {
   stripInternalHeaders(ctx);                                     // 防伪造：先剥离
   const s = verifySession(ctx);                                  // 统一认证
-  ctx.set('x-uid', s.uid); ctx.set('x-tenant', s.tenant);
-  ctx.set('x-internal-auth', signInternal({ uid: s.uid, exp: +60e3 })); // 签名防篡改
+  ctx.request.headers['x-uid'] = s.uid;
+  ctx.request.headers['x-tenant'] = s.tenant;
+  ctx.request.headers['x-internal-auth'] = signInternal({ uid: s.uid, exp: +60e3 }); // 注入转发请求，非响应头
   return next();
 });
 // 下游：只认 x-internal-auth 签名有效 + 网络来源 ∈ 网关 IP 段

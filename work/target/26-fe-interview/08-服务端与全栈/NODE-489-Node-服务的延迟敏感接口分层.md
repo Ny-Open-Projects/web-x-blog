@@ -21,5 +21,5 @@ const tiers = {
   slow: { budget: 2000, parallel: 2,    pool: 'batch',        // 独立池隔离
           asyncPreferred: true }
 };
-// 中间件：ctx.tier = tiers[ctx.get('x-tier')] → 超时/缓存/池按 tier 生效
+// 中间件：ctx.tier = tiers[routeTier(ctx.path)]（层级由路由元数据声明，不信客户端 x-tier 头）
 ```

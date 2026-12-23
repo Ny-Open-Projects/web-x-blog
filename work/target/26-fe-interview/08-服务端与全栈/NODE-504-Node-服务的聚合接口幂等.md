@@ -17,10 +17,11 @@ type: 面试题
 ```javascript
 // 状态化聚合编排
 async function createOrderAgg(idemKey, cmd) {
-  const rec = await steps.load(idemKey);                         // {created?, stocked?, points?}
-  if (!rec.created) rec.created = await orderSvc.create(k(idemKey, 'c'), cmd);
-  if (!rec.stocked) rec.stocked = await stockSvc.deduct(k(idemKey, 's'), cmd.sku);
-  if (!rec.points)  rec.points  = await pointsSvc.add(k(idemKey, 'p'), cmd.uid);
-  return rec;                                                    // 重放只补未完成步骤
+  let rec = await steps.load(idemKey) ?? {};                     // {created?, stocked?, points?}
+  const save = async (patch) => { rec = { ...rec, ...patch }; await steps.save(idemKey, rec); };
+  if (!rec.created) await save({ created: await orderSvc.create(k(idemKey, 'c'), cmd) });
+  if (!rec.stocked) await save({ stocked: await stockSvc.deduct(k(idemKey, 's'), cmd.sku) });
+  if (!rec.points)  await save({ points:  await pointsSvc.add(k(idemKey, 'p'), cmd.uid) });
+  return rec;                                                    // 每步落盘，重放只补未完成步骤
 }
 ```

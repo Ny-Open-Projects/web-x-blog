@@ -20,8 +20,8 @@ function tenantQuota(kind, cost = 1) {
     const t = ctx.state.tenant;
     const plan = await plans.of(t);                              // 套餐配额
     if (!(await luaDecr(`tq:${t.id}:${kind}:${period()}`, cost)))
-      return ctx.throw(429, { code: 'QUOTA_EXCEEDED',
-        detail: { used: plan[kind], upgrade: `/billing/${t.id}` } });  // 引导升级
+      return ctx.throw(429, '租户配额已用尽', { code: 'QUOTA_EXCEEDED',
+        detail: { limit: plan[kind], upgrade: `/billing/${t.id}` } });  // 引导升级
     return next();
   };
 }

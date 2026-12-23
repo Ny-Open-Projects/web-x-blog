@@ -17,12 +17,12 @@ type: 面试题
 // 长连接续期 + 防重放
 ws.on('reauth', async ({ token }) => {
   const s = await verify(token);                                 // 过期前续期
-  if (!s) return ws.close(4401, 'reauth failed');
-  ws.session = s;                                                // 绑定新会话
+  if (!s || (ws.session && s.uid !== ws.session.uid)) return ws.close(4401, 'reauth failed');
+  ws.session = s;                                                // 绑定新会话，禁止换账号
 });
 function onUpstream(msg) {
-  if (!nonceCheck(msg.id)) return drop('replay');                // nonce 去重
-  if (Date.now() - msg.ts > 10e3) return drop('stale');          // 时间窗
+  if (Date.now() - msg.ts > 10e3) return drop('stale');          // 先验时间窗，防 nonce 缓存无限膨胀
+  if (!nonceCheck(msg.id, 10e3)) return drop('replay');          // nonce 去重（带 TTL）
   route(msg);
 }
 session.on('revoked', () => ws.close(4403, 'session revoked'));  // 踢出联动
