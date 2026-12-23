@@ -19,12 +19,12 @@ type: 笔试题
   border-right: 2px solid #333;         /* 光标 */
   width: 0;
   animation:
-    typing 2s steps(12) 1s infinite alternate,
+    typing 3s steps(12) infinite,
     blink .8s step-end infinite;
 }
 @keyframes typing {
-  from { width: 0; }
-  to { width: 12ch; }                   /* ch 单位 = 一个「0」的宽度 */
+  0% { width: 0; }
+  66%, 100% { width: 12ch; }            /* 打完停顿 ~1s 再循环重来；ch = 一个「0」的宽度 */
 }
 @keyframes blink { 50% { border-color: transparent; } }
 ```

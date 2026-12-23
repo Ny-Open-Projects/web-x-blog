@@ -36,9 +36,16 @@ type: 笔试题
 
 ```javascript
 const ink = document.querySelector('.inkbar');
+const list = document.querySelector('[role=tablist]');
+const tabs = [...list.querySelectorAll('[role=tab]')];
 function activate(tab) {
-  document.querySelectorAll('[role=tab]').forEach(t =>
-    t.setAttribute('aria-selected', t === tab));
+  tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;                                // roving tabindex
+  });
+  document.querySelectorAll('[role=tabpanel]').forEach(p =>
+    (p.hidden = p.dataset.i !== tab.dataset.i));            // 面板切换（淡入由 animation 触发）
   const r = tab.getBoundingClientRect(), pr = tab.parentElement.getBoundingClientRect();
   ink.style.setProperty('--x', `${r.left - pr.left}px`);   // 位置
   ink.style.width = `${r.width}px`;                        // 宽度直接设值

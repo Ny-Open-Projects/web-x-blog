@@ -34,7 +34,8 @@ details[open] .body {
 }
 /* 现代 Chrome 129+: interpolate-size 支持真实高度动画 */
 @supports (interpolate-size: allow-keywords) {
-  details .body { max-height: 0; transition: height .3s; height: 0; }
+  :root { interpolate-size: allow-keywords; }   /* 开启 height:auto 可插值 */
+  details .body { max-height: none; transition: height .3s; height: 0; }
   details[open] .body { height: auto; }
 }
 summary { list-style: none; cursor: pointer; }

@@ -37,6 +37,7 @@ type: 笔试题
 ```
 ```javascript
 // 重复触发：移除 class 后强制 reflow 再加回
+const btn = document.querySelector('.like');
 btn.onclick = () => {
   btn.classList.remove('liked');
   void btn.offsetWidth; // 强制 reflow，重置动画
