@@ -9,7 +9,7 @@ type: 面试题
 ## NODE-208：node --watch 与本地开发体验？
 **答**：
 - node --watch：官方文件监听重启（22 稳定），--watch-path 可指定目录；替代 nodemon 的常规场景（少一个依赖）。
-- 与 nodemon/nodemon 生态对比：官方版零配置、启动更快；缺 env 重载/自定义事件钩子（复杂项目仍可用 nodemon）。
+- 与 nodemon 生态对比：官方版零配置、启动更快；缺 env 重载/自定义事件钩子（复杂项目仍可用 nodemon）。
 - --watch-preserve-output 保留上次输出（调试日志不刷屏）。
 - 组合开发链：node --watch --experimental-strip-types + env-file（--env-file=.env）= 极简 TS 后端开发链（零构建）。
 

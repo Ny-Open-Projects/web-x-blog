@@ -21,7 +21,7 @@ type: 面试题
 
 // 优化后：并行 + 整页缓存 + 流式
 app.get('/home', async (req, res) => {
-  const isAnonymous = !req.cookies.sid;
+  const isAnonymous = !req.cookies?.sid;
 
   // 1. 匿名流量：CDN/边缘缓存整页（优化点三：绝大多数请求不再回源）
   if (isAnonymous) {
@@ -32,7 +32,7 @@ app.get('/home', async (req, res) => {
 
   // 2. 并行聚合 + 批量合并（优化点一：1.2s → 180ms）
   const [user, feed, ads] = await Promise.all([
-    user ? fetchJSON(`${USER_API}/me`) : Promise.resolve(null),        // 并行
+    isAnonymous ? Promise.resolve(null) : fetchJSON(`${USER_API}/me`), // 不能引用尚未声明的 user        // 并行
     cachedLoader(`feed:${user?.uid ?? 0}`, () => fetchJSON(`${FEED_API}/batch?ids=hot,new`), 120),  // 批量接口 + Redis 缓存
     cachedLoader('ads:home', () => fetchJSON(`${ADS_API}/banners`), 300),
   ]);
