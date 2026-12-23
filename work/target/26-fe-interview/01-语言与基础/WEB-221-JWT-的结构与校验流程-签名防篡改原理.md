@@ -22,7 +22,8 @@ function verify(token, secret) {
   const expect = crypto.createHmac('sha256', secret).update(`${h}.${p}`).digest('base64url');
   if (s !== expect) throw new Error('签名校验失败');
   const payload = JSON.parse(Buffer.from(p, 'base64url').toString());
-  if (payload.exp * 1000 < Date.now()) throw new Error('已过期');
+  if (typeof payload.exp !== 'number' || payload.exp * 1000 < Date.now())
+    throw new Error('已过期');
   return payload;
 }
 ```

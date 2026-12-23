@@ -16,10 +16,20 @@ type: 面试题
 - 心跳与半开检测：ping/pong 周期（服务端 idle timeout 约束）+ 未收到 pong 判死立即重连——「连接活着但消息不通」的半开态检测
 
 ```javascript
+const api = { get: (url) => fetch(url).then((r) => r.json()) };
 class ReliableWS {
   constructor(url) {
     this.url = url; this.cid = 0; this.pending = new Map(); this.lastSeq = 0;
     this.connect();
+  }
+  connect() {
+    this.ws = new WebSocket(this.url);
+    this.ws.onmessage = (e) => this._onMessage(JSON.parse(e.data));
+    this.ws.onopen = () => this._onReconnect();          // 连接建立/重连后补拉并重发
+  }
+  _resend(cid) {
+    const msg = this.pending.get(cid);
+    if (msg && this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg));
   }
   send(type, payload) {
     const cid = ++this.cid;
@@ -37,8 +47,9 @@ class ReliableWS {
     }
   }
   async _onReconnect() {
-    await api.get(`/msg/missed?after=${this.lastSeq}`); // HTTP 补拉增量
-    for (const [cid, msg] of this.pending) this.ws.send(JSON.stringify(msg));  // 重发未 ack
+    const missed = await api.get(`/msg/missed?after=${this.lastSeq}`); // HTTP 补拉增量
+    for (const m of missed?.list ?? []) this._onMessage(m);            // 走同一去重逻辑
+    for (const [, msg] of this.pending) this.ws.send(JSON.stringify(msg));  // 重发未 ack
   }
 }
 ```

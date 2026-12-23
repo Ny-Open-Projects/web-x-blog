@@ -20,6 +20,8 @@ const pkg = {
   base: 'https://cdn.example.com/h5/app/',
   map: { 'js/app.a3f9.js': 'pkg/js/app.a3f9.js', 'css/app.8c2d.css': 'pkg/css/app.8c2d.css' },
 };
+function readLocalFile(path) { /* 读取离线包内文件, 不存在返回 null */ return null; }
+function guessMime(path) { /* 按扩展名返回 MIME, 与线上一致 */ return 'application/octet-stream'; }
 function intercept(requestUrl) {
   const path = requestUrl.replace(pkg.base, '');
   if (!pkg.map[path]) return null;                     // 未命中，走网络

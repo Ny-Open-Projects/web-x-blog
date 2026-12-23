@@ -30,6 +30,7 @@ class ReconnectingWS {
       this.timer = setTimeout(() => this.connect(), delay); // 退避+抖动
     };
   }
+  stopPing() { clearInterval(this.pingTimer); clearTimeout(this.pongTimer); }
   startPing() {
     this.pingTimer = setInterval(() => {
       this.ws.send('ping');

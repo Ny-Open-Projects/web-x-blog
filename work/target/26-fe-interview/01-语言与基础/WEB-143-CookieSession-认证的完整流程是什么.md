@@ -19,6 +19,7 @@ type: 面试题
 const express = require('express');
 const session = require('express-session');
 const RedisStore = require('connect-redis').default;
+const redisClient = { /* 已连接的 Redis 客户端实例 */ };
 const app = express();
 app.use(session({
   store: new RedisStore({ client: redisClient }),   // 会话集中存 Redis

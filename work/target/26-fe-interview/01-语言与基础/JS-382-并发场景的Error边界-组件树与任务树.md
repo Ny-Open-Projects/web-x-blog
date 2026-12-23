@@ -16,6 +16,8 @@ type: 面试题
 - 上报归因：错误按「组件域 + 任务名」聚合，并发错误要带时间线上下文（当时有哪些任务在跑）——定位并发 bug 的关键线索
 
 ```javascript
+function report(payload) { console.error('[task-error]', payload); }
+function activeTasks() { return []; }
 class TaskBoundary {
   #listeners = new Set();
   run(name, task) {

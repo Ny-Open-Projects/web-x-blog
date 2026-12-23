@@ -16,15 +16,28 @@ type: 面试题
 - 消息语义自己定：WebTransport 的 datagram 不可靠、stream 可靠但流间独立，业务要显式设计「哪些消息走哪条通道 + 重传策略」
 
 ```javascript
-const wt = new WebTransport('https://api.example.com/wt');
-await wt.ready;
-// 可靠有序: 用 stream（类似双工流）
-const stream = await wt.createBidirectionalStream();
-// 低延迟可丢: 用 datagram（控制信令/光标位置）
-wt.datagrams.writable.getWriter().write(new TextEncoder().encode(JSON.stringify({ t: 'cursor', x: 12, y: 5 })));
-// 双通道降级: wt.ready 超时 → 切 WebSocket
-const fallback = Promise.race([wt.ready, new Promise((_, r) => setTimeout(() => r(new Error('wt timeout')), 2000))]);
-fallback.catch(() => connectWebSocket());
+function connectWebSocket() { /* 回退到 WebSocket 通道 */ }
+if (!('WebTransport' in window)) {
+  connectWebSocket();                     // 特性不存在直接降级
+} else {
+  const wt = new WebTransport('https://api.example.com/wt');
+  // 先做带超时的就绪探测, 再决定用哪条通道
+  const ready = Promise.race([
+    wt.ready.then(() => true),
+    new Promise((_, r) => setTimeout(() => r(new Error('wt timeout')), 2000)),
+  ]);
+  try {
+    await ready;
+    // 可靠有序: 用 stream（类似双工流）
+    const stream = await wt.createBidirectionalStream();
+    // 低延迟可丢: 用 datagram（控制信令/光标位置）
+    wt.datagrams.writable.getWriter().write(
+      new TextEncoder().encode(JSON.stringify({ t: 'cursor', x: 12, y: 5 })),
+    );
+  } catch {
+    connectWebSocket();                   // 超时或失败 → 切 WebSocket
+  }
+}
 ```
 
 **追问**：

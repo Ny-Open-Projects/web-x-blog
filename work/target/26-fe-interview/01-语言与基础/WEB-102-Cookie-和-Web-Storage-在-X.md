@@ -29,6 +29,7 @@ console.log('XSS 可一次性外传：', leaked);
 //   SameSite   -> 抑制 CSRF 的跨站携带
 
 // 前端输出侧的标配：任何插值先转义，缩小 XSS 面
+const userNick = '用户输入';
 const safe = (s) => s.replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 document.querySelector('#nick').textContent = userNick; // textContent 永不产生 HTML

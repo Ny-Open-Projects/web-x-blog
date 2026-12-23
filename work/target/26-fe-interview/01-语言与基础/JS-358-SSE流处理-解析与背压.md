@@ -39,8 +39,9 @@ async function sseFetch(url, onEvent, { lastId } = {}) {
         if (k === 'event') ev.event = v;
         if (k === 'data') ev.data = (ev.data ?? '') + v + '\n'; // 多 data 行以 \n 连接（规范要求）
       }
-      if (ev.data) ev.data = ev.data.replace(/\n$/, ''); // 分发前去掉结尾换行（规范要求）
-      onEvent(ev);                                       // 消费端可再队列节流
+      if (ev.data !== undefined) ev.data = ev.data.replace(/\n$/, ''); // 分发前去掉结尾换行（规范要求）
+      if (ev.data !== undefined || ev.event || ev.id) onEvent(ev);     // 注释/心跳帧不派发
+      // 消费端可再队列节流
     }
   }
 }

@@ -25,12 +25,12 @@ class EventEmitter<E extends Record<string, unknown[]>> {
     return () => this.off(event, fn); // 返回退订函数
   }
 
-  once<K extends keyof E>(event: K, fn: Listener<E[K]>): void {
+  once<K extends keyof E>(event: K, fn: Listener<E[K]>): () => void {
     const wrap = (...args: E[K]) => {
       this.off(event, wrap as Listener<E[K]>);
       fn(...args);
     };
-    this.on(event, wrap as Listener<E[K]>);
+    return this.on(event, wrap as Listener<E[K]>);   // 同样返回退订函数
   }
 
   off<K extends keyof E>(event: K, fn: Listener<E[K]>): void {
@@ -38,7 +38,9 @@ class EventEmitter<E extends Record<string, unknown[]>> {
   }
 
   emit<K extends keyof E>(event: K, ...args: E[K]): void {
-    this.map.get(event)?.forEach((fn) => fn(...args));
+    const set = this.map.get(event);
+    if (!set) return;
+    for (const fn of [...set]) fn(...args);          // 快照: 遍历中 off 不影响本轮
   }
 }
 

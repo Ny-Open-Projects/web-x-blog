@@ -54,6 +54,7 @@ self.addEventListener('activate', (event) => {
 
 ```javascript
 // 页面侧：检测到新 SW 就提示用户刷新
+function showUpdateToast() { /* 展示"新版本已就绪"提示 */ }
 let refreshing = false;
 navigator.serviceWorker.addEventListener('controllerchange', () => {
   if (refreshing) return;

@@ -26,21 +26,39 @@ class TypedStore<T> {
   get(): T | null {
     const raw = localStorage.getItem(this.key);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Entry<unknown>;
+    let parsed: Entry<unknown>;
+    try {
+      parsed = JSON.parse(raw) as Entry<unknown>;
+    } catch {
+      localStorage.removeItem(this.key);        // 外部写坏: 清掉坏键, 返回 null
+      return null;
+    }
     if (parsed.v === this.version) return this.validate(parsed.data);
-    return this.migrate(parsed.data, parsed.v); // 旧版本数据走迁移链
+    try {
+      return this.migrate(parsed.data, parsed.v); // 旧版本数据走迁移链
+    } catch {
+      localStorage.removeItem(this.key);        // 迁移失败: 回退默认值
+      return null;
+    }
   }
 
-  set(data: T) {
+  set(data: T): boolean {
     const entry: Entry<T> = { v: this.version, data };
-    localStorage.setItem(this.key, JSON.stringify(entry));
+    try {
+      localStorage.setItem(this.key, JSON.stringify(entry));
+      return true;
+    } catch {
+      return false;                             // 写满(QuotaExceededError)等, 交调用方处理
+    }
   }
 }
 
 const prefStore = new TypedStore<{ theme: "dark" | "light" }>(
   "pref",
   2,
-  (raw) => (typeof raw === "object" && raw !== null && "theme" in raw)
+  (raw) => (typeof raw === "object" && raw !== null &&
+    ((raw as { theme?: unknown }).theme === "dark" ||
+     (raw as { theme?: unknown }).theme === "light"))
     ? raw as { theme: "dark" | "light" }
     : null,
   (old) => ({ theme: (old as { dark?: boolean }).dark ? "dark" : "light" }), // v1.dark → v2.theme

@@ -25,6 +25,7 @@ function createGate() {
     pause() { /* gate 已由 resume 重建，暂停点天然生效 */ },
   };
 }
+async function doStep() { /* 执行一步任务 */ }
 const g = createGate();
 async function worker() {
   while (true) {

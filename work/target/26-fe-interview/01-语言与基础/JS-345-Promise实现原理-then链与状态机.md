@@ -20,7 +20,14 @@ class MyPromise {
   #state = 'pending'; #value; #cbs = [];
   constructor(fn) {
     const resolve = (v) => { if (this.#state !== 'pending') return;
-      const adopt = (x) => x instanceof MyPromise ? x.then(resolve, reject) : (this.#state='fulfilled', this.#value=x, this.#flush()); adopt(v); };
+      const adopt = (x) => {
+        if (x && (typeof x === 'object' || typeof x === 'function') && typeof x.then === 'function') {
+          try { x.then(adopt, reject); } catch (e) { reject(e); }   // thenable 递归解包
+        } else {
+          this.#state = 'fulfilled'; this.#value = x; this.#flush();
+        }
+      };
+      adopt(v); };
     const reject = (e) => { if (this.#state !== 'pending') return; this.#state='rejected'; this.#value=e; this.#flush(); };
     try { fn(resolve, reject); } catch (e) { reject(e); }
   }

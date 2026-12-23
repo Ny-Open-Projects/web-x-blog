@@ -16,6 +16,7 @@ type: 面试题
 - 转换器设计：TransformStream 封装「解析/解压/解密」中间步骤——TextDecoderStream/DecompressionStream 现成可用，自定义解析器按同样接口
 
 ```javascript
+function appendToStorage(chunk) { /* 逐块写入 IndexedDB/磁盘 */ return Promise.resolve(); }
 async function streamDownload(url, onProgress) {
   const res = await fetch(url);
   const total = +res.headers.get('content-length');
@@ -23,7 +24,7 @@ async function streamDownload(url, onProgress) {
   const sink = new WritableStream({
     write(chunk) {
       received += chunk.byteLength;
-      onProgress(received / total);           // 进度
+      onProgress(total ? received / total : 0); // 进度（无 content-length 时不除零）
       return appendToStorage(chunk);           // 逐块落盘, 不整驻内存
     },
   });

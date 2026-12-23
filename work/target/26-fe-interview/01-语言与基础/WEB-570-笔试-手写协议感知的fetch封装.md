@@ -16,14 +16,16 @@ const probeCache = new Map();
 async function detectH3(url) {
   const host = new URL(url).host;
   if (probeCache.has(host)) return probeCache.get(host);
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 2000);
   const r = await Promise.race([
-    fetch(url, { method: 'HEAD', cache: 'no-store' })
+    fetch(url, { method: 'HEAD', cache: 'no-store', signal: ctrl.signal })
       .then(res => {
         const [e] = performance.getEntriesByName(res.url);
         return e?.nextHopProtocol?.startsWith('h3') ? 'h3' : 'tcp';
       }),
     new Promise(res => setTimeout(() => res('blocked'), 2000)),
-  ]).catch(() => 'blocked');
+  ]).catch(() => 'blocked').finally(() => clearTimeout(t));
   probeCache.set(host, r);
   return r;
 }

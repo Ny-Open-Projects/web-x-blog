@@ -24,11 +24,13 @@ fetch('https://api.other.com/data', {
   headers: { 'Content-Type': 'application/json', 'X-Token': 'abc' }, // 两个触发点
 });
 // 服务端（Express）
+const express = require('express');
+const app = express();
 app.options('/data', (req, res) => {
   res.set({
     'Access-Control-Allow-Origin': 'https://app.com',
     'Access-Control-Allow-Headers': 'Content-Type, X-Token',
-    'Access-Control-Max-Age': '86400',
+    'Access-Control-Max-Age': '7200',     // Chrome 上限 2 小时
   }).sendStatus(204);
 });
 ```

@@ -19,6 +19,8 @@ type: 面试题
 async function resumableDownload(url) {
   const head = await fetch(url, { method: 'HEAD' });
   const total = +head.headers.get('content-length');
+  if (!total || !/bytes/i.test(head.headers.get('accept-ranges') || ''))
+    throw new Error('服务器不支持 Range 断点续传');
   const chunk = 4 * 1024 * 1024;
   const parts = [];
   for (let start = 0; start < total; start += chunk) {

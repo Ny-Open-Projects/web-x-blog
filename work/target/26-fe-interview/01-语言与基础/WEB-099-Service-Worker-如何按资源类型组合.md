@@ -65,7 +65,9 @@ self.addEventListener('fetch', (e) => {
       caches.open(CACHE).then(async (c) => {
         const hit = await c.match(req);
         const fresh = fetch(req).then((res) => { c.put(req, res.clone()); return res; })
-                                .catch(() => hit);
+                                .catch(() => hit || new Response('{}', {
+                                  status: 504, headers: { 'Content-Type': 'application/json' },
+                                }));
         return hit || fresh;
       })
     );

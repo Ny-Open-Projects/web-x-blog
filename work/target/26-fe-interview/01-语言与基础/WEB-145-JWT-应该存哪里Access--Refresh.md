@@ -15,9 +15,15 @@ type: 面试题
 
 ```javascript
 // axios 拦截器：401 时刷新 token，并把并发请求排队后重放
+import axios from 'axios';
+const api = axios.create({ baseURL: '/api' });
+function setAuthHeader(token) { api.defaults.headers.common.Authorization = `Bearer ${token}`; }
+async function logout() { /* 清凭证并跳转登录 */ }
 let refreshing = null;
 api.interceptors.response.use(null, async (error) => {
   if (error.response?.status !== 401) throw error;
+  if (error.config?._retry) throw error;               // 已重放过一次, 防无限递归
+  error.config._retry = true;
   refreshing = refreshing || refreshToken();           // 多个 401 只触发一次刷新
   try {
     const { accessToken } = await refreshing;
