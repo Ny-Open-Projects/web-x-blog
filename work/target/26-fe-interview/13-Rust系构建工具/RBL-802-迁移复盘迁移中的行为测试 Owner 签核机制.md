@@ -27,8 +27,7 @@ const signoff = {
   signedAt: '2026-11-22T10:00:00Z',
 };
 function requireSignoff(migration) {
-  if (migration.semanticDiff.length === 0 && migration.behaviorTests === 'green')
-    return;                                              // 零差异 + 行为绿：免签核（留痕即可）
+  // 零差异 + 行为绿也要走签核（形式化最小化但仍留痕）：不设免签核分支
   if (!migration.signoff?.owner)
     fail('迁移需要业务 owner 签核（预发验证后）——机器全绿不覆盖业务连续性');
 }

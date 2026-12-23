@@ -20,7 +20,7 @@ const SPACE = [4, 8, 12, 16, 24, 32];
 function suggest(value) {
   if (MAP[value]) return { token: MAP[value], exact: true };
   const px = parseFloat(value);
-  if (!isNaN(px)) { const near = SPACE.reduce((a,b)=>Math.abs(b-px)<Math.abs(a-px)?b:a); return { token: `--space-${near}`, exact: near === px }; }
+  if (!isNaN(px)) { const near = SPACE.reduce((a,b)=>Math.abs(b-px)<Math.abs(a-px)?b:a); return { token: `--space-${SPACE.indexOf(near) + 1}`, exact: near === px }; }  // 12px → --space-3
   return null;
 }
 function codemod(css) {
