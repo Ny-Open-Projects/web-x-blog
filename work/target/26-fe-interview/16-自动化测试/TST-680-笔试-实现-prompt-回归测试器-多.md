@@ -12,7 +12,7 @@ type: 笔试题
 
 **答**：
 - 对每条 golden case 在每个模型 × 每个 temperature 下运行 N 次。
-- 稳定性 = 输出完全一致的比例；一致性低于阈值即判失败。
+- 单组合通过率 = 「runs 次输出全一致且等于 expected」的 case 占比；所有组合通过率均 ≥ 0.9 判为稳定，并输出最差组合。
 - 输出每个组合的通过率与最不稳定 case。
 
 ```javascript
@@ -29,9 +29,9 @@ async function promptRegression(cases, models, temps, call, { runs = 3 } = {}) {
       rate: +(consistent / cases.length).toFixed(2) });
   }
   return {
-    results,
+    results,                                  // 保持模型×温度的生成顺序
     stable: results.every(r => r.rate >= 0.9),
-    worst: results.sort((a, b) => a.rate - b.rate)[0],
+    worst: [...results].sort((a, b) => a.rate - b.rate)[0],   // 拷贝排序，避免原地改动 results
   };
 }
 ```

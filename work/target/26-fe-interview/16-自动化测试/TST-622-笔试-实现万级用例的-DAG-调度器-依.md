@@ -13,7 +13,7 @@ type: 笔试题
 **答**：
 - 拓扑排序保证依赖先于依赖者执行；用入度表 + 队列实现 O(V+E)。
 - 配额用信号量控制并发；抢占允许高优先级任务插队到队首。
-- 检测环并抛错，避免死锁。
+- 用 Kahn 拓扑消解检测环（不修改真实入度），发现环即抛错，避免死锁。
 
 ```javascript
 class DAGScheduler {
@@ -32,11 +32,28 @@ class DAGScheduler {
     if (!q.length) throw new Error('无就绪任务或存在环');
     const t = q[0];
     this.indeg.delete(t.id);
-    (t.dependents || []).forEach(id =>
-      this.indeg.set(id, this.indeg.get(id) - 1));
+    (t.dependents || []).forEach(id => {
+      if (!this.indeg.has(id)) return;          // 未登记/已取出的后继跳过，避免 undefined - 1 = NaN 污染入度表
+      this.indeg.set(id, this.indeg.get(id) - 1);
+    });
     return t;
   }
-  hasCycle() { return this.indeg.size > 0 && !this.ready().length; }
+  hasCycle() {
+    // Kahn 拓扑消解入度表副本：有剩余节点即存在环（不修改真实状态）
+    const indeg = new Map(this.indeg);
+    const q = [...indeg].filter(([, d]) => d === 0).map(([id]) => id);
+    let done = 0;
+    for (let head = 0; head < q.length; head++) {
+      const id = q[head]; done++;
+      for (const nx of (this.tasks.get(id)?.dependents || [])) {
+        if (!indeg.has(nx)) continue;
+        const d = indeg.get(nx) - 1;
+        indeg.set(nx, d);
+        if (d === 0) q.push(nx);
+      }
+    }
+    return done < indeg.size;
+  }
 }
 ```
 
