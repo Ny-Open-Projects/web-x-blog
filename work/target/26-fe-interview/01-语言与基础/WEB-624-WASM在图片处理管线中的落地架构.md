@@ -20,11 +20,14 @@ type: 面试题
 let mod;
 self.onmessage = async ({ data: { bitmap, quality }, }) => {
   mod ||= await loadWasm('/wasm/mozjpeg.wasm');          // 模块级单例
-  const rgba = new Uint8ClampedArray(bitmap.width * bitmap.height * 4);
-  bitmap.data ? rgba.set(bitmap.data) : null;
-  const ptr = mod.alloc(rgba.length);
+  const w = bitmap.width, h = bitmap.height;
+  const canvas = new OffscreenCanvas(w, h);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bitmap, 0, 0);
+  const rgba = ctx.getImageData(0, 0, w, h).data;        // ImageBitmap 没有 .data，需 drawImage 后取像素
+  const ptr = mod.alloc(rgba.byteLength);
   mod.HEAPU8.set(rgba, ptr);                              // 共享线性内存
-  const jpegPtr = mod.encode_jpeg(ptr, bitmap.width, bitmap.height, quality);
+  const jpegPtr = mod.encode_jpeg(ptr, w, h, quality);
   const size = mod.encoded_size();
   const jpeg = new Uint8Array(mod.memory.buffer, jpegPtr, size).slice(); // 拷出结果
   mod.free(ptr);

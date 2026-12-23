@@ -11,7 +11,7 @@ type: 面试题
 **答**：
 - 问题根源：浏览器在滚动前必须等待 touch/wheel 监听器执行完——因为你可能在里面 `preventDefault()` 阻止滚动。
 - `{ passive: true }` 向浏览器承诺「绝不调用 preventDefault」，浏览器不必等监听器就能立即滚动，掉帧明显减少。
-- Chrome 56+ 对 document 级的 touchstart/touchmove 默认 passive；wheel 需要显式声明。
+- Chrome 56+ 对 window/document/document.body 上的 touchstart/touchmove 默认 passive；Chrome 73+ 起这些根节点上的 wheel/mousewheel 也默认 passive；元素级监听默认仍是非 passive，需要时显式声明。
 - 需要阻止滚动的场景（弹层锁滚动）必须显式 `{ passive: false }`，否则 preventDefault 无效并报警告。
 - 优先用 CSS（`overflow: hidden` / `overscroll-behavior`）解决滚动锁，性能与语义都更好。
 

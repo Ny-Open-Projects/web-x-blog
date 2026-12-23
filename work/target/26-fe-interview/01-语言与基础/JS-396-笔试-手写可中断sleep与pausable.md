@@ -27,8 +27,8 @@ async function pauseableInterval(fn, ms, signal) {
       await fn();                       // 执行完才计时, 防重入
       await sleep(ms, signal);
     } catch (e) {
-      if (e.name === 'AbortError') return;
-      await sleep(ms, signal);          // 出错也按间隔继续(或按需退出)
+      if (e?.name === 'AbortError' || signal?.aborted) return;
+      try { await sleep(ms, signal); } catch { return; }   // 出错也按间隔继续；等待期间被中止则退出，避免 AbortError 逃逸成未捕获 rejection
     }
   }
 }

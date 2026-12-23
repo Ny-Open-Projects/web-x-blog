@@ -13,28 +13,32 @@ type: 笔试题
 ```javascript
 // sw.js
 const swStart = Date.now(); // 脚本求值开始 ≈ 冷启动开始
-let lastAlive = 0;
-self.addEventListener('activate', async () => {
+let prevAlive = 0;
+// 启动时读取上次活跃时间（上一次实例在终止前写入）
+const ready = (async () => {
   const db = await openDb();
-  lastAlive = (await db.get('meta', 'lastAlive')) || 0;
-  await db.set('meta', { key: 'lastAlive', t: Date.now() });
-});
+  prevAlive = (await db.get('meta', 'lastAlive')) || 0;
+})();
 self.addEventListener('fetch', (e) => {
-  const coldStartDelay = Date.now() - swStart; // SW 脚本求值到首个 fetch
   e.respondWith((async () => {
+    await ready;                                  // 先拿到上次活跃时间
+    const coldStartDelay = Date.now() - swStart; // SW 脚本求值到首个 fetch
+    const idle = prevAlive ? swStart - prevAlive : -1; // 距上次活跃的空闲时长，>阈值判冷启动
     const res = await fetch(e.request);
     const r = new Response(res.body, res);
     r.headers.set('x-sw-delay', String(coldStartDelay));
-    r.headers.set('x-sw-idle', String(swStart - lastAlive)); // 空闲时长判冷热
+    r.headers.set('x-sw-idle', String(idle));
     return r;
   })());
+  // 每次处理请求都刷新「最后活跃时间」，否则 SW 被终止后无法得知空闲时长
+  e.waitUntil(ready.then(() => openDb()).then((db) => db.set('meta', { key: 'lastAlive', t: Date.now() })));
 });
 // 页面侧
 async function reportSwDelay() {
   const res = await fetch(location.href, { cache: 'no-store' });
   const delay = Number(res.headers.get('x-sw-delay'));
   const idle = Number(res.headers.get('x-sw-idle'));
-  beacon({ cold: delay > 100, delay, idle }); // 分布上报
+  beacon({ cold: idle < 0 || idle > 30_000 || delay > 100, delay, idle }); // idle 缺失或过长均视为冷启动
 }
 ```
 

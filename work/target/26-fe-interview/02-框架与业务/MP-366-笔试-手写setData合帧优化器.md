@@ -8,10 +8,13 @@ type: 笔试题
 
 ## MP-366：笔试：手写 setData 合帧优化器
 
-**答**：实现 `optimizePage(page)`：① 包装 page.setData——16ms 窗口内多次调用合并（深合并 patch）；② 紧急通道：`setDataurgent(data)` 立即发送（不进合帧——交互反馈类）；③ 合并后回调链（所有挂起 cb 在合并发送完成后按序执行）；④ 卸载时 flush 挂起数据（onUnload）；⑤ 统计（合帧节省次数）。写出实现。
+**答**：实现 `optimizePage(page)`（在页面 onLoad 中传入实例 `this` 调用）：① 包装 page.setData——16ms 窗口内多次调用合并（深合并 patch）；② 紧急通道：`setDataUrgent(data)` 立即发送（不进合帧——交互反馈类）；③ 合并后回调链（所有挂起 cb 在合并发送完成后按序执行）；④ 卸载时 flush 挂起数据（onUnload）；⑤ 统计（合帧节省次数）。写出实现。
 
 ```javascript
 function optimizePage(page) {
+  if (typeof page?.setData !== 'function') {
+    throw new TypeError('optimizePage 需传入页面实例（请在 onLoad 中调用 optimizePage(this)）');
+  }
   const orig = page.setData.bind(page);
   let pending = {}, pendingCbs = [], timer = null, saved = 0;
 

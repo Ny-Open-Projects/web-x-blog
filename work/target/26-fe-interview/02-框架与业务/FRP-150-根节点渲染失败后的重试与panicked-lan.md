@@ -10,7 +10,7 @@ type: 面试题
 
 **答**：
 - 并发渲染是**可中断**的：如果 render 到一半出了错（或更新的数据不一致），React 会**丢弃半成品 workInProgress 树**，改用**同步 lane 整树重试**——因为同步路径保证一次 render 一定跑完、一定 commit，绝不会出现"永远渲染不完"。
-- 这就是源码里的"render 阶段 panic -> 恢复"：`attemptSynchronousRetry`，错误同时上报给 error boundary（recoverable error）。
+- 这就是源码里的"render 阶段 panic -> 恢复"：`recoverFromConcurrentError` 捕获后调用 `renderRootSync` 做同步重试，错误同时上报给 error boundary（recoverable error）。
 - 连续失败会升级：重试也失败 -> 走 error boundary；root 级失败 -> 卸载整树（白屏兜底）并打印致命错误。
 - 对开发者的含义：并发渲染中的错误可能被重试"吞掉一次"，DevTools 里会看到 recoverable error 但 UI 正常——这是设计行为不是 bug。
 

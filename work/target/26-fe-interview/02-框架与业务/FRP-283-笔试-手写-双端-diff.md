@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## FRP-283：笔试：手写双端 diff
-**答**：实现 `twoWayDiff(oldChildren, newChildren)`：返回 { unmount: [], mount: [], moves: [{ el, anchor: 'before'|'after', ref }] }；四指针（头头/尾尾/旧头新尾/旧尾新头）匹配 + key Map 兜底；用最小用例验证反转场景零移动。
+**答**：实现 `twoWayDiff(oldChildren, newChildren)`：返回 { unmount: [], mount: [], moves: [{ el, anchor: 'before', ref }] }（ref 为空表示 append 到末尾）；四指针（头头/尾尾/旧头新尾/旧尾新头）匹配 + key Map 兜底；用最小用例验证反转场景（节点全部复用、unmount/mount 为空）。
 
 ```javascript
 function twoWayDiff(oldC, newC) {
@@ -16,14 +16,14 @@ function twoWayDiff(oldC, newC) {
   while (i <= oldEnd && j <= newEnd && oldC[i].key === newC[j].key) { i++; j++ }          // 头头
   while (i <= oldEnd && j <= newEnd && oldC[oldEnd].key === newC[newEnd].key) { oldEnd--; newEnd-- } // 尾尾
   while (i <= oldEnd && j <= newEnd && oldC[i].key === newC[newEnd].key) {                  // 旧头→新尾
-    result.moves.push({ el: oldC[i], ref: newC[newEnd + 1], dir: 'before' }); i++; newEnd-- }
+    result.moves.push({ el: oldC[i], ref: newC[newEnd + 1], anchor: 'before' }); i++; newEnd-- }
   while (i <= oldEnd && j <= newEnd && oldC[oldEnd].key === newC[j].key) {                  // 旧尾→新头
-    result.moves.push({ el: oldC[oldEnd], ref: newC[j], dir: 'before' }); oldEnd--; j++ }
+    result.moves.push({ el: oldC[oldEnd], ref: newC[j], anchor: 'before' }); oldEnd--; j++ }
   const map = new Map(oldC.slice(i, oldEnd + 1).map((c, k) => [c.key, i + k]))
   for (; j <= newEnd; j++) {
     const idx = map.get(newC[j].key)
     if (idx === undefined) result.mount.push(newC[j])
-    else { result.moves.push({ el: oldC[idx], ref: newC[j + 1], dir: 'before' }); map.delete(newC[j].key) }
+    else { result.moves.push({ el: oldC[idx], ref: newC[j + 1], anchor: 'before' }); map.delete(newC[j].key) }
   }
   map.forEach(idx => result.unmount.push(oldC[idx]))
   return result

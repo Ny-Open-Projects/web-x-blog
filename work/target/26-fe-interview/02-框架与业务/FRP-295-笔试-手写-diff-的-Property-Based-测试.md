@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## FRP-295：笔试：手写 diff 的 property-based 测试
-**答**：实现 `randomCase(seed, n)`：生成随机「旧列表/新列表」对（key 池有限、含增删乱序），对每对运行待测 diff，断言：1) 最终顺序等于新列表；2) 保留节点 DOM 引用不变（复用）；3) moves ≤ minimalMoves 理论值。跑 500 组。
+**答**：实现 `randomCase(seed, n)`：生成随机「旧列表/新列表」对（key 池有限、含增删乱序），对每对运行待测 diff，断言：1) 最终顺序等于新列表；2) 保留节点 DOM 引用不变（复用）；3) moves ≤ 旧节点数（合理上限；不要求达到 LIS 最优，否则多数非最优 diff 实现会误报）。跑 500 组。
 
 ```javascript
 function mulberry32(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
@@ -27,8 +27,8 @@ function propertyTest(diffFn, rounds = 500) {
     assert.deepEqual([...container.children].map(n => n.dataset.key), after)
     // 断言 2：复用引用
     before.filter(k => after.includes(k)).forEach(k => assert(nodeOf(k).reused, `key ${k} 未复用`))
-    // 断言 3：移动上限
-    assert(stats.moves <= minimalMoves(before, after))
+    // 断言 3：移动上限（旧节点每个最多移动一次，不要求 LIS 最优）
+    assert(stats.moves <= before.length)
   }
 }
 ```

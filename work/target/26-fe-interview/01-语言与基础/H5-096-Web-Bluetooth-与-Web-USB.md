@@ -9,7 +9,7 @@ type: 面试题
 ## H5-096：Web Bluetooth 与 Web USB 的模型是什么？能用来做什么？
 **答**：
 - 共同模式：**用户手势触发选择器**（浏览器弹设备选择框）→ 连接 → 通过 GATT（蓝牙）或接口/端点（USB）读写。
-- Bluetooth：`navigator.bluetooth.requestDevice({ filters })` 按服务/名称过滤 → `server.getPrimaryService(uuid)` → `getCharacteristic` → `readValue/writeValue`；适合手环、心率带、打印机、智能灯。
+- Bluetooth：`navigator.bluetooth.requestDevice({ filters })` 按服务/名称过滤 → `server.getPrimaryService(uuid)` → `getCharacteristic` → `readValue` / `writeValueWithResponse`（旧 `writeValue` 已废弃，无需响应时用 `writeValueWithoutResponse`）；适合手环、心率带、打印机、智能灯。
 - USB：`navigator.usb.requestDevice({ filters })` → `open()` → `selectConfiguration` → `claimInterface` → `transferIn/Out`；适合硬件调试工具、读卡器。
 - 共同限制：仅安全上下文、需 HTTPS、Chrome/Edge 系为主；iframe 需 `allow="bluetooth; usb"`；BLE 写入有 MTU 限制需分包。
 - 全部操作都需要用户在场，页面刷新后设备句柄失效需重新选择（权限不可持久化到无手势流程）。

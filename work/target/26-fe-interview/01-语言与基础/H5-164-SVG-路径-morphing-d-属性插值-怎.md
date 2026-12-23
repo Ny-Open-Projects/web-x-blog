@@ -37,7 +37,8 @@ function parseNumbers(d) {
   return d.match(/-?\d+(\.\d+)?/g).map(Number);
 }
 function groupSize(cmd) {
-  return { M: 2, L: 2, C: 6, S: 4, Q: 4, T: 2, H: 1, V: 1, Z: 0 }[cmd] ?? 0;
+  // 相对命令（小写）参数个数与绝对命令相同，统一转大写查表
+  return { M: 2, L: 2, C: 6, S: 4, Q: 4, T: 2, H: 1, V: 1, Z: 0 }[cmd.toUpperCase()] ?? 0;
 }
 function morphD(fromD, toD, t) {
   const a = parseNumbers(fromD), b = parseNumbers(toD);

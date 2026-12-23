@@ -11,20 +11,29 @@ type: 笔试题
 **答**：实现 `useIntersectionObserver(targetRef, cb, options)`：① 返回 { stop, isActive }——stop 停止观察、isActive 标记当前可见；② options 透传（root/rootMargin/threshold）；③ 自动生命周期（scope 内自动 stop）；④ 在其上实现 `useExposure(trackFn, { dwellMs = 1000 })`：元素可见持续 dwellMs 后触发一次曝光上报（会话内去重）；⑤ 快速划过不计。写出实现。
 
 ```javascript
-import { ref, onScopeDispose, getCurrentScope } from 'vue';
+import { ref, watch, onScopeDispose, getCurrentScope } from 'vue';
 
 export function useIntersectionObserver(targetRef, cb, options = {}) {
   const isActive = ref(false);
   let io = null;
+  let observed = null;
   function start() {
-    io = new IntersectionObserver((ents) => {
-      isActive.value = ents[0].isIntersecting;
-      cb(ents[0], io);
-    }, options);
-    if (targetRef.value) io.observe(targetRef.value);
+    if (!io) {
+      io = new IntersectionObserver((ents) => {
+        isActive.value = ents[0].isIntersecting;
+        cb(ents[0], io);
+      }, options);
+    }
+    const el = targetRef.value;
+    if (el && el !== observed) {
+      if (observed) io.unobserve(observed);
+      io.observe(el);          // targetRef 挂载/变化后重新绑定
+      observed = el;
+    }
   }
   start();
-  const stop = () => { io?.disconnect(); io = null; };
+  watch(targetRef, start, { flush: 'post' }); // setup 时 targetRef 可能为 null，DOM 挂载后再 observe
+  const stop = () => { io?.disconnect(); io = null; observed = null; };
   if (getCurrentScope()) onScopeDispose(stop);
   return { stop, isActive };
 }
@@ -32,9 +41,11 @@ export function useIntersectionObserver(targetRef, cb, options = {}) {
 export function useExposure(targetRef, trackFn, { dwellMs = 1000, threshold = 0.5 } = {}) {
   let timer = null;
   const reported = new Set();
-  const slot = targetRef.value?.dataset?.slotId ?? crypto.randomUUID();
+  const fallbackId = crypto.randomUUID();
+  const slotOf = () => targetRef.value?.dataset?.slotId ?? fallbackId;
 
   useIntersectionObserver(targetRef, ({ isIntersecting }) => {
+    const slot = slotOf();
     if (isIntersecting) {
       if (sessionStorage.getItem(`exp:${slot}`)) return;   // 会话去重
       timer = setTimeout(() => {

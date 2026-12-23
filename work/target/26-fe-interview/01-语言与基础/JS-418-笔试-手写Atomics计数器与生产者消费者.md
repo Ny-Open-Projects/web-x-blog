@@ -12,7 +12,7 @@ type: 笔试题
 
 ```javascript
 // 主线程(生产者)
-const sab = new SharedArrayBuffer(16 * 4);           // 0,1 控制位 + 8 槽
+const sab = new SharedArrayBuffer(24 * 4);           // [0]=head [1]=tail [2..9]=槽位指针 [10..17]=槽位就绪序号
 const i32 = new Int32Array(sab);
 const CAP = 8;
 
@@ -22,8 +22,10 @@ function produce(dataOffset) {
     const tail = Atomics.load(i32, 1);
     if ((head - tail) >= CAP) continue;               // 满: 自旋(可让步)
     if (Atomics.compareExchange(i32, 0, head, head + 1) === head) {
-      i32[2 + (head % CAP)] = dataOffset;             // 写槽
-      Atomics.notify(i32, 1);                          // 唤醒消费者
+      const slot = head % CAP;
+      i32[2 + slot] = dataOffset;                     // 先写数据
+      Atomics.store(i32, 10 + slot, head + 1);        // 再发布槽位就绪序号，消费者据此确认已写完
+      Atomics.notify(i32, 1);                         // 唤醒消费者
       return head;
     }                                                  // CAS 失败: 重试
   }
@@ -36,7 +38,10 @@ function consume() {
     const tail = Atomics.load(i32w, 1);
     const head = Atomics.load(i32w, 0);
     if (head > tail) {
-      const off = i32w[2 + (tail % CAP)];
+      const slot = tail % CAP;
+      // 生产者 CAS 已占位但可能还没写完槽：等就绪序号发布后再读
+      while (Atomics.load(i32w, 10 + slot) !== tail + 1) { /* 极短自旋 */ }
+      const off = i32w[2 + slot];
       Atomics.store(i32w, 1, tail + 1);                // 消费完推进 tail
       return off;
     }
@@ -47,6 +52,6 @@ function consume() {
 
 **评分点**：
 - SAB 布局设计（控制位与槽位分离）
-- compareExchange 抢槽防两生产者竞争（CAS 语义）
+- compareExchange 抢槽防两生产者竞争（CAS 语义）；写槽后再发布就绪序号，消费者确认写完才读
 - Atomics.wait 只能在 Worker（主线程 wait 会冻结 UI）
 - notify 唤醒点正确（生产后）与 head/tail 环绕取模

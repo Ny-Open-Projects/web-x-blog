@@ -16,11 +16,11 @@ type: 面试题
 
 ```typescript
 // 层级栈管理器
-const stack: { id: symbol; z: number }[] = [];
+const stack: { id: symbol; z: number; onEsc?: () => void }[] = [];
 let base = 2000;
-function openLayer() {
+function openLayer({ onEsc }: { onEsc?: () => void } = {}) {
   const z = base + stack.length * 10;              // 栈顶递增
-  const entry = { id: Symbol('layer'), z };
+  const entry = { id: Symbol('layer'), z, onEsc }; // 把关闭回调随条目入栈，Esc 协议才接线
   stack.push(entry);
   return { z, close: () => closeLayer(entry) };
 }
@@ -35,6 +35,6 @@ window.addEventListener('keydown', (e) => {
 });
 // useDialog 服务
 export function useDialog() {
-  return { confirm: (opts) => openDialog({ ...opts, ...openLayer() }) };
+  return { confirm: (opts) => openDialog({ ...opts, ...openLayer({ onEsc: () => opts.onClose?.() }) }) };
 }
 ```

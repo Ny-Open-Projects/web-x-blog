@@ -9,7 +9,7 @@ type: 面试题
 ## H5-130：createPattern 平铺与渐变（linear/radial）的正确用法与坑？
 **答**：
 - 渐变坐标定义在**当前坐标系**里：translate/scale 画布时旧渐变对象不会跟着"想象中"移动——元素位置变化时按目标矩形重建渐变，不要复用。
-- `addColorStop` 位置必须 0~1 且 stop 是按添加顺序应用的；径向渐变是"内圆到外圆"插值，常用于高光/光晕。
+- `addColorStop` 位置必须 0~1 且 stop 按 offset 升序参与插值（仅相同 offset 时才按添加顺序决定先后）；径向渐变是"内圆到外圆"插值，常用于高光/光晕。
 - `createPattern` 的源可以是 Image/Canvas/Video；Image 必须等 `onload`，Canvas 可立即使用。
 - pattern 的平铺原点跟随当前变换矩阵——想让纹理"固定"需重置变换后绘制。
 

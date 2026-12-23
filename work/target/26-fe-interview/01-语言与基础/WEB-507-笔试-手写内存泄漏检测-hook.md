@@ -14,7 +14,16 @@ type: 笔试题
 ```javascript
 function createLeakDetector() {
   const timers = new Map();  // id -> { type, stack, scope }
-  const listeners = new Map();
+  const listeners = new Map(); // target -> Map(key, rec)，同一 handler 绑多 target 不互相覆盖
+  let fnSeq = 0;
+  const fnIds = new WeakMap();
+  const idOf = (fn) => {
+    if (typeof fn !== 'function' && (typeof fn !== 'object' || fn === null)) return String(fn);
+    let id = fnIds.get(fn);
+    if (!id) fnIds.set(fn, id = ++fnSeq);
+    return id;
+  };
+  const lkey = (t, fn) => `${t}\u0000${idOf(fn)}`;
 
   const _setTimeout = window.setTimeout, _setInterval = window.setInterval,
         _add = EventTarget.prototype.addEventListener, _rm = EventTarget.prototype.removeEventListener;
@@ -35,23 +44,32 @@ function createLeakDetector() {
 
   EventTarget.prototype.addEventListener = function (t, fn, opt) {
     _add.call(this, t, fn, opt);
-    listeners.set(fn, { target: this, t, stack: new Error().stack?.split('\n')[2] || '' });
+    let m = listeners.get(this);
+    if (!m) listeners.set(this, m = new Map());
+    m.set(lkey(t, fn), { target: this, t, stack: new Error().stack?.split('\n')[2] || '' });
   };
   EventTarget.prototype.removeEventListener = function (t, fn, opt) {
     _rm.call(this, t, fn, opt);
-    listeners.delete(fn);
+    const m = listeners.get(this);
+    if (m) { m.delete(lkey(t, fn)); if (!m.size) listeners.delete(this); }
   };
 
   return {
     report() {
       return {
         timers: [...timers.entries()].map(([id, v]) => ({ id, ...v })),
-        listeners: [...listeners.values()],
+        listeners: [...listeners.values()].flatMap(m => [...m.values()]),
       };
     },
     cleanupTimers() {
       timers.forEach((v, id) => v.type === 'interval' ? _clearI(id) : _clear(id));
       timers.clear();
+    },
+    restore() { // 还原所有被 hook 的 API，防重复 hook 叠加
+      window.setTimeout = _setTimeout; window.setInterval = _setInterval;
+      window.clearTimeout = _clear; window.clearInterval = _clearI;
+      EventTarget.prototype.addEventListener = _add;
+      EventTarget.prototype.removeEventListener = _rm;
     },
   };
 }

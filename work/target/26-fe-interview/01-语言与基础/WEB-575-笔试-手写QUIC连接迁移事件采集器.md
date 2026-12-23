@@ -18,13 +18,17 @@ class MigrationCollector {
     bridge.on('conn.migrated', (e) => this._onEvent({ ...e, type: 'conn.migrated' }));
     setInterval(() => this._flush(), 10_000);
   }
-  _onEvent(e) {
+  _onEvent(raw) {
+    const e = { ...raw, ts: raw.ts ?? Date.now() };
     const key = e.cid || `${e.from}→${e.to}`;
     const prev = this.dedup.get(key);
-    if (prev && Date.now() - prev.ts < 2000) {
-      this.dedup.set(key, e);           // 合并保留最后一次
-      this.queue[this.queue.indexOf(prev)] = e;
-      return;
+    if (prev && e.ts - prev.ts < 2000) {
+      const i = this.queue.indexOf(prev);   // prev 可能已被 flush 出队
+      if (i !== -1) {
+        this.queue[i] = e;                  // 合并保留最后一次
+        this.dedup.set(key, e);
+        return;
+      }
     }
     this.dedup.set(key, e);
     this.queue.push(e);

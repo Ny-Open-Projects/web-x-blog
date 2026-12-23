@@ -11,7 +11,7 @@ type: 面试题
 **答**：
 - 三层优先级概念：**事件优先级**（DiscreteEvent=离散点击/keydown、ContinuousEvent=连续 mousemove/input、DefaultEvent、IdleEvent）→ **lane 优先级**（SyncLane、InputContinuousLane、DefaultLane、TransitionLane、IdleLane，按位掩码）→ **Scheduler 优先级**（ImmediatePriority → IdlePriority，决定调度回调的到期时间）。
 - 映射发生点：React 事件系统给原生事件绑定时用 `getEventPriority(domEventName)` 得到事件优先级，处理器里 setState 继承该优先级 → 转换为对应 lane → `lanesToEventPriority` 再转 Scheduler 优先级（SyncLane → ImmediateSchedulerPriority=99）。
-- 结果：点击按钮的更新以 SyncLane 走**同步渲染**；input 持续输入用 InputContinuousLane（有 250ms 前后缓冲，防抖动）；TransitionLane 可被上述所有高优先级打断重放。
+- 结果：点击按钮的更新以 SyncLane 走**同步渲染**；input 持续输入用 InputContinuousLane，映射到 Scheduler 的 UserBlockingPriority（timeout 250ms，表示超时前必须调度，不是对输入做 250ms 防抖缓冲）；TransitionLane 可被上述所有高优先级打断重放。
 - 手写演示要点：一个 `dispatchSetState(fiber, lane, action)` 里 lane 从事件类型推导，`ensureRootIsScheduled` 按 lane 排序选最高者调度。
 
 ```javascript
@@ -47,8 +47,8 @@ function dispatchEvent(e, handler) {
 }
 
 dispatchEvent({ type: 'click' }, () => console.log('  -> 同步渲染更新'));
-dispatchEvent({ type: 'input' }, () => console.log('  -> 250ms 缓冲的连续更新'));
+dispatchEvent({ type: 'input' }, () => console.log('  -> UserBlocking 连续更新（timeout 250ms）'));
 dispatchEvent({ type: 'load' }, () => console.log('  -> 默认优先级更新'));
 // click: discrete -> lane 1 -> scheduler 99 立即执行
-// input: continuous -> lane 2 -> scheduler 98 有 250ms 缓冲
+// input: continuous -> lane 2 -> scheduler 98，timeout 250ms（非防抖窗口）
 ```

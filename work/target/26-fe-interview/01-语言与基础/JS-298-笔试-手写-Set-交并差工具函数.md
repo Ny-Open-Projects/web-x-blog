@@ -8,7 +8,7 @@ type: 笔试题
 
 ## JS-298：笔试：手写 Set 集合运算
 
-**题目**：在 ES2025 原生方法可用前，实现 union/intersection/difference/symmetricDifference/isSubsetOf 五个工具：入参可为任意可迭代对象；返回新 Set。
+**题目**：手写 union/intersection/difference/symmetricDifference/isSubsetOf 五个工具（入参可为任意可迭代对象；返回新 Set），理解实现并兼容旧环境；ES2025 已提供 `Set.prototype.union` 等原生方法，末尾对照。
 
 **答**：
 ```javascript
@@ -37,6 +37,8 @@ intersection(a, b);                // {2,3}
 symmetricDifference(a, b);         // {1,4}
 isSubsetOf(new Set([2, 3]), a);    // true
 ```
+
+ES2025 原生对照：`a.union(b)`、`a.intersection(b)`、`a.difference(b)`、`a.symmetricDifference(b)`、`a.isSubsetOf(b)` 语义一致；生产可直接用原生方法，手写版用于兼容旧运行时与面试考察。
 
 **评分点**：
 - 迭代入参的兼容（toSet 归一化）

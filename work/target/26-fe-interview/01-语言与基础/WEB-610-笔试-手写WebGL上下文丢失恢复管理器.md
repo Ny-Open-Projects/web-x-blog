@@ -16,20 +16,24 @@ class GLContextManager {
     this.canvas = canvas; this.initResources = initResources; this.onPermanentLoss = onPermanentLoss;
     this.lossTimes = []; this.running = false;
     this.gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    this.contextType = this.gl ? (typeof WebGL2RenderingContext !== 'undefined' && this.gl instanceof WebGL2RenderingContext ? 'webgl2' : 'webgl') : null;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();                      // 必须声明可恢复
       this.running = false;
       this.lossTimes.push(Date.now());
       this.lossTimes = this.lossTimes.filter(t => Date.now() - t < 30_000);
-      if (this.lossTimes.length >= 3) this.onPermanentLoss?.(); // GPU 环境不可用
+      if (this.lossTimes.length >= 3) { this.permanent = true; this.onPermanentLoss?.(); } // GPU 环境不可用
     });
     canvas.addEventListener('webglcontextrestored', () => {
-      this.gl = canvas.getContext('webgl2');
+      if (this.permanent) return;
+      // 必须按原上下文类型取回：同一 canvas 已有 webgl 上下文时再取 webgl2 会返回 null
+      this.gl = this.contextType ? canvas.getContext(this.contextType) : null;
+      if (!this.gl) { this.onPermanentLoss?.(); return; }
       this.initResources?.(this.gl);           // 全量重建 GPU 资源
       this.running = true;
     });
   }
-  get state() { return this.running ? 'running' : 'lost'; }
+  get state() { return this.permanent ? 'permanent' : this.running ? 'running' : 'lost'; }
   start(loopFn) {
     this.running = true;
     const loop = () => { if (!this.running) return; loopFn(this.gl); requestAnimationFrame(loop); };

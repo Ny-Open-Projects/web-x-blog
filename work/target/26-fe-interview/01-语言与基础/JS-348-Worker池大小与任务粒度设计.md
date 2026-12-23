@@ -17,14 +17,13 @@ type: 面试题
 
 ```javascript
 class WorkerPool {
-  constructor(url, max = Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) {
+  constructor(url, max = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1))) {
     this.url = url; this.max = max; this.pool = []; this.queue = [];
   }
   async run(msg, transfer = []) {
-    if (this.pool.length < this.max && !this.pool.some(w => !w.busy)) // 无空闲且未达上限才扩容
-      this.pool.push(this._spawn());
-    const w = this.pool.find(w => !w.busy) || await new Promise(r => this.queue.push(r));
-    if (!w) return this.run(msg, transfer);
+    let w = this.pool.find(w => !w.busy);                  // 优先复用空闲 worker
+    if (!w && this.pool.length < this.max) { w = this._spawn(); this.pool.push(w); } // 未达上限才扩容
+    if (!w) w = await new Promise(r => this.queue.push(r)); // 满并发：排队等归还
     w.busy = true;
     return new Promise((resolve, reject) => {
       w.onmessage = ({ data }) => { w.busy = false; resolve(data); this._free(w); };
@@ -32,8 +31,12 @@ class WorkerPool {
       w.postMessage(msg, transfer);
     });
   }
-  _free(w) { const n = this.queue.shift(); if (n) n(w); }
-  _rebuild(w) { this.pool = this.pool.filter(x => x !== w); w.terminate(); this.pool.push(this._spawn()); }
+  _free(w) { const n = this.queue.shift(); if (n) { w.busy = true; n(w); } } // 直接转交：先占位防被其他 run 抢走
+  _rebuild(w) {
+    this.pool = this.pool.filter(x => x !== w); w.terminate();
+    const fresh = this._spawn(); this.pool.push(fresh);
+    this._free(fresh);                                     // 有排队任务时立即补位，避免死等
+  }
   _spawn() { const w = new Worker(this.url); w.busy = false; return w; }
 }
 ```

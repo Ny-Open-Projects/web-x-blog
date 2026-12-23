@@ -17,14 +17,18 @@ function track(event, props = {}) {
   if (buffer.length >= 10) flush()
   else timer ||= setTimeout(flush, 5000)
 }
-function flush() {
+const MAX_BUFFER = 500
+function flush(retry = 0) {
   clearTimeout(timer); timer = null
   const list = buffer.splice(0)
   if (!list.length) return
   wx.request({ url: '/api/track', method: 'POST', data: list,
     fail: () => { // 重试 ≤3 次
-      list.retry = (list.retry || 0) + 1
-      if (list.retry <= 3) buffer.push(...list)
+      if (retry < 3) {
+        buffer.unshift(...list)                            // 保留原有顺序回队
+        if (buffer.length > MAX_BUFFER) buffer.splice(0, buffer.length - MAX_BUFFER) // 超限丢最旧
+        setTimeout(() => flush(retry + 1), 1000 * (retry + 1)) // 退避后再试，避免失败风暴
+      }
     }
   })
 }
@@ -40,7 +44,7 @@ function Page(config) {
   }
   return OriginPage(config)
 }
-wx.onAppHide?.(flush) // 切后台兜底（生命周期内 sendBeacon 不可用，尽快 flush）
+wx.onAppHide?.(() => flush()) // 切后台兜底（生命周期内 sendBeacon 不可用，尽快 flush）
 ```
 **评分点**：
 - Page 包装自动 PV（来源字段）。

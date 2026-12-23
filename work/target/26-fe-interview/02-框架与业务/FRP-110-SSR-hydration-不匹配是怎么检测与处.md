@@ -9,7 +9,7 @@ type: 面试题
 ## FRP-110：SSR hydration 不匹配是怎么检测与处理的？常见的修复流程是什么？
 
 **答**：
-- 检测：hydrate 时客户端 render 会生成 vnode 树，**逐节点与服务端 HTML 的 DOM 比对**——文本内容、属性、元素类型、className 不一致即报 mismatch（开发环境抛详细警告，指明两端各自的值；生产环境静默）。
+- 检测：hydrate 时客户端 render 会生成 vnode 树，**逐节点与服务端 HTML 的 DOM 比对**——文本内容、属性、元素类型、className 不一致即报 mismatch（开发环境抛详细警告，指明两端各自的值；生产环境不输出 diff 细节，但仍会抛压缩后的错误如 #418/#423，并经 onRecoverableError 上报）。
 - 处理策略：文本/属性级不匹配 → **以客户端为准打补丁**（client render 该子树）；元素结构级不匹配 → **丢弃服务端 DOM，整子树走客户端渲染**（`forceClientRender` 标记，React 18 的 hydration 失败回退）。
 - 常见根因：服务端/客户端输出不确定性（`Date.now()/Math.random()/locale 时间格式`）、服务端与客户端渲染了不同分支（`typeof window` 判断）、非法 HTML 嵌套被浏览器重排（如 `<p>` 内嵌 `<div>` 导致 DOM 结构变样）。
 - 修复流程：复现（开发警告定位节点）→ 使输出确定性（时间戳用 UTC/由服务端传入随机种子）→ 结构问题修正 HTML 语义 → 局部无法确定的用 `suppressHydrationWarning`（仅该节点文本/属性层）或懒加载客户端专属部分。

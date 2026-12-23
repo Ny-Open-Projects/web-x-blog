@@ -25,8 +25,14 @@ function authSync() {
     if (e.key === KEY) notify(e.newValue ? 'LOGIN' : 'LOGOUT'); // 跨 tab 兜底
   });
 
+  let last = { sig: '', at: 0 };
   function notify(type) {
-    listeners.forEach(cb => cb({ type, token: localStorage.getItem(KEY) }));
+    const token = localStorage.getItem(KEY) || '';
+    const sig = `${type}:${token}`;
+    const now = Date.now();
+    if (sig === last.sig && now - last.at < 100) return; // BC 与 storage 双通道同事件去重
+    last = { sig, at: now };
+    listeners.forEach(cb => cb({ type, token }));
   }
   return {
     login(token) { localStorage.setItem(KEY, token); bc?.postMessage({ type: 'LOGIN' }); notify('LOGIN'); },

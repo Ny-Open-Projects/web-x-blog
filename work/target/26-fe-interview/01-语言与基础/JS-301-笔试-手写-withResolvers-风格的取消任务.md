@@ -8,7 +8,7 @@ type: 笔试题
 
 ## JS-301：笔试：可取消的异步任务
 
-**题目**：实现 `cancellable(taskFn)`：返回 { promise, cancel }；cancel 后任务尽快终止（协作式：任务内部需检查 signal）；未开始的队列任务直接 reject('cancelled')；取消不视为异常路径（promise 状态区分 resolved/cancelled）。
+**题目**：实现 `cancellable(taskFn)`：返回 { promise, cancel }；cancel 后任务尽快终止（协作式：任务内部需检查 signal，未开始执行的任务因 signal 已 aborted 直接走取消态）；取消不视为异常路径（promise 统一 resolve 为 { status: 'cancelled' }，而不是 reject）。
 
 **答**：
 ```javascript
@@ -16,6 +16,7 @@ function cancellable(taskFn) {
   const ctl = new AbortController();
   let cancelled = false;
   const promise = new Promise((resolve, reject) => {
+    if (ctl.signal.aborted) { resolve({ status: 'cancelled' }); return; } // 未开始就已取消
     taskFn(ctl.signal).then(
       (v) => cancelled ? resolve({ status: 'cancelled' }) : resolve({ status: 'done', value: v }),
       (e) => {

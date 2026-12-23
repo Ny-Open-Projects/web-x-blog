@@ -10,7 +10,7 @@ type: 面试题
 **答**：
 - Battery（`navigator.getBattery()`）存在**指纹识别风险**：电量+充电状态组合可短暂唯一标识设备并做跨站追踪，Firefox/Safari 已移除，Chrome 仍保留但属"待淘汰"。
 - Network Information（`navigator.connection`）返回 `effectiveType`（slow-2g~4g）、`downlink`（Mbps 估算）、`rtt`、`saveData`；兼容 Chrome/Edge，Safari/Firefox 不支持。
-- 两者共同点：都是"环境信号"而非精确数据，浏览器刻意模糊化（如 downlink 取整到 25 档位）防指纹。
+- 两者共同点：都是"环境信号"而非精确数据，浏览器刻意模糊化（如 downlink 按 25 kbps 粒度取整）防指纹。
 - 实用价值主要在弱网优化：`saveData === true` 时关闭自动播放视频、`effectiveType` 慢时降级图片质量；务必按"增强"定位而非功能开关。
 - 网络在线状态判断不依赖它：`navigator.onLine` + `online/offline` 事件（H5-037）才是通用方案。
 

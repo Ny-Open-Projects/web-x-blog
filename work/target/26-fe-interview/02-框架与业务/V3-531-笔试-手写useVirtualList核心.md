@@ -45,10 +45,12 @@ export function useVirtualList(list, { itemHeight: h, overscan = 5 } = {}) {
     containerRef.value.scrollTop = Math.max(0, target);
   }
   onMounted(() => { viewH.value = containerRef.value.clientHeight; });
+  const wrapperStyle = computed(() => ({ height: `${totalHeight.value}px`, position: 'relative' }));
+
   return {
     list: computed(() => visible.value.items),
     containerProps: { ref: containerRef, onScroll, style: { overflowY: 'auto' } },
-    wrapperProps: { style: { height: `${totalHeight.value}px`, position: 'relative' } },
+    wrapperProps: { style: wrapperStyle }, // computed 响应式 style，列表长度变化时撑高自动更新
     scrollToIndex,
   };
 }

@@ -34,14 +34,23 @@ export function createTracker({ url, maxSize = 500, flushMs = 15000 } = {}) {
   }
   function requeue() {
     const prev = wx.getStorageSync('track:pending');
-    if (prev?.length) { wx.removeStorageSync('track:pending'); q.push(...prev.flat()); }
+    if (!Array.isArray(prev) || !prev.length) return;
+    wx.removeStorageSync('track:pending');
+    for (const batch of prev) {
+      const events = Array.isArray(batch) ? batch : (batch.events || []); // 兼容旧格式
+      q.unshift(...events);
+      dropped += batch.dropped || 0;
+    }
+    if (q.length > maxSize) { const cut = q.length - maxSize; q.splice(0, cut); dropped += cut; }
   }
-  setInterval(flush, flushMs);                        // 定时
-  return { track, flush, requeue };
+  const timer = setInterval(() => flush(), flushMs);  // 定时
+  function destroy() { clearInterval(timer); }        // 清理定时器，防泄漏
+  return { track, flush, requeue, destroy };
 }
-// App 接入:
+// App 接入: 模块级单例，避免 onLaunch 时 getApp().tracker 尚未挂载
+const tracker = createTracker({ url: '/api/track' });
 App({
-  onLaunch() { getApp().tracker.requeue(); },         // 启动恢复
+  onLaunch() { tracker.requeue(); },                  // 启动恢复
   onHide() { tracker.flush(true); },                  // 切后台 flush(无 pagehide)
   onError() { tracker.flush(true); },
 });

@@ -27,8 +27,8 @@ console.log('sync-last');
 - async 函数体内 await 前的代码同步执行
 - await 后的代码是微任务；setTimeout(0) 是宏任务
 - 微任务永远在当前宏任务结束前全部排空 → micro 两行先于 macro
-- 规范：setTimeout 的 0 会被钳制为最小 4ms（嵌套超过 5 层后钳制更狠）；
-  所以「setTimeout 0 立即执行」是错误认知
+- 规范：只有定时器嵌套层级 > 5 时，小于 4ms 的延迟才会被提升到 4ms（首层 setTimeout(0) 不受该钳制，实测约 1ms 后执行）；
+  所以「setTimeout 0 立即执行」是错误认知（它仍是宏任务，且可能被浏览器延迟）
 ```
 
 **评分点**：

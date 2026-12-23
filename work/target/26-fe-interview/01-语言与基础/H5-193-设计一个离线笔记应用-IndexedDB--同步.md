@@ -52,27 +52,27 @@ async function sync() {
   });
   for (const local of dirty) {
     const remote = await api.getNote(local.id).catch(() => null);
-    let payload = local;
+    let payload = local, extra = [];
     // 真冲突：服务端在本地基线之后又被别人改过
     if (remote && remote.updated_at > local.base_updated_at &&
         remote.updated_at !== local.updated_at) {
-      payload = resolveConflict(local, remote);
+      ({ payload, extra } = resolveConflict(local, remote));
     }
     await api.putNote(payload);
     const wtx = (await dbp).transaction('notes', 'readwrite');
-    wtx.objectStore('notes').put({
-      ...payload, dirty: false, base_updated_at: Date.now(),
-    });
+    const store = wtx.objectStore('notes');
+    store.put({ ...payload, dirty: false, base_updated_at: Date.now() });
+    extra.forEach((dup) => store.put(dup));        // 副本作为独立记录真正落两条
   }
 }
 
 // 3) 冲突解决三选一（产品决策，面试要讲清取舍）：
 function resolveConflict(local, remote) {
   // a. 字段级合并：标题/正文分开比（多数笔记产品这么做）
-  if (local.title !== remote.title) return { ...remote, title: local.title };
-  // b. 副本保留：冲突版本存成两条，用户手动合并 —— 最安全
-  return { ...remote,
-    duplicate: { ...local, id: crypto.randomUUID() } };
+  if (local.title !== remote.title) return { payload: { ...remote, title: local.title }, extra: [] };
+  // b. 副本保留：冲突版本另存为独立记录（新 id），用户手动合并 —— 最安全
+  const dup = { ...local, id: crypto.randomUUID(), dirty: true, base_updated_at: 0 };
+  return { payload: { ...remote }, extra: [dup] };
 }
 // c. CRDT（Yjs/Automerge）：字符级自动合并，冲突不再存在 —— 协作编辑的正解
 const scheduleSync = (() => { let t; return () => { clearTimeout(t); t = setTimeout(sync, 2000); }; })();

@@ -13,9 +13,13 @@ type: 笔试题
 'use client'
 function SubmitButton({ children, pendingText = '提交中…', done = false, ...rest }) {
   const { pending } = useFormStatus()
-  const doneTimer = useRef(false)
-  const showDone = done || doneTimer.current
-  useEffect(() => { if (done) { doneTimer.current = true; const t = setTimeout(() => doneTimer.current = false, 2000); return () => clearTimeout(t) } }, [done])
+  const [showDone, setShowDone] = useState(done)   // 用 state 而非 ref：超时复位必须触发重渲染
+  useEffect(() => {
+    if (!done) return
+    setShowDone(true)
+    const t = setTimeout(() => setShowDone(false), 2000)
+    return () => clearTimeout(t)
+  }, [done])
   return (
     <button type="submit" disabled={pending || showDone} {...rest}>
       {pending ? pendingText : showDone ? '✓ 已提交' : children}

@@ -27,9 +27,13 @@ const ob = new IntersectionObserver((entries) => {
     img.src = src
     img.onload = () => img.classList.add('loaded')
     img.onerror = () => {
-      img.src = '/placeholder.png'    // 占位
-      img.dataset.retry = (Number(img.dataset.retry) || 0) + 1
-      if (Number(img.dataset.retry) < 2) { img.src = src } // 一次重试
+      const retry = (Number(img.dataset.retry) || 0) + 1
+      img.dataset.retry = String(retry)
+      if (retry === 1) {
+        img.src = img.dataset.src        // 一次重试：回退原始格式（不用被改写过的 webp 地址）
+        return
+      }
+      img.src = '/placeholder.png'       // 重试仍失败才落占位，不被同一 tick 覆盖
     }
     ob.unobserve(img) // 加载后停止观察
   })

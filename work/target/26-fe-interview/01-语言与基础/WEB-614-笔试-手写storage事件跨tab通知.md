@@ -13,7 +13,10 @@ type: 笔试题
 ```javascript
 class TabBus {
   constructor(name) {
-    this.name = name; this.seq = 0; this.handlers = new Map();
+    this.name = name;
+    this.senderId = Math.random().toString(36).slice(2) + Date.now().toString(36); // 每实例唯一发送者 id
+    this.seq = 0; this.handlers = new Map();
+    this.lastSeq = new Map(); // senderId -> 已处理最大 seq，按发送者分别判乱序
     if ('BroadcastChannel' in self) {
       this.bc = new BroadcastChannel(name);
       this.bc.onmessage = ({ data }) => this._dispatch(data);
@@ -28,14 +31,16 @@ class TabBus {
     }
   }
   broadcast(type, payload) {
-    const msg = { type, payload, seq: ++this.seq, ts: Date.now() };
+    const msg = { type, payload, senderId: this.senderId, seq: ++this.seq, ts: Date.now() };
     if (this.bc) this.bc.postMessage(msg);
     else localStorage.setItem(this.key, JSON.stringify(msg));
   }
   on(type, handler) { if (!this.handlers.has(type)) this.handlers.set(type, new Set()); this.handlers.get(type).add(handler); return () => this.handlers.get(type)?.delete(handler); }
-  _dispatch({ seq, type, payload }) {
-    if (seq <= (this.lastSeq || 0)) return; // 乱序/重复过滤
-    this.lastSeq = seq;
+  _dispatch({ senderId, seq, type, payload }) {
+    if (senderId === this.senderId) return;            // 忽略自身（防御性）
+    const last = this.lastSeq.get(senderId) || 0;
+    if (seq <= last) return;                           // 同一发送者的乱序/重复过滤
+    this.lastSeq.set(senderId, seq);
     this.handlers.get(type)?.forEach(h => h(payload));
   }
 }

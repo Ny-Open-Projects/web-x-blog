@@ -23,23 +23,31 @@ export function usePreserveScroll(listKey, containerRef, anchorId) {
   // 保存: 卸载时
   useEffect(() => () => {
     const el = containerRef.current;
-    if (el && anchorId?.current) sessionStorage.setItem(`scroll:${listKey}`, JSON.stringify({
-      top: el.scrollTop,
-      anchor: anchorId.current,                        // 首个可见项 id
-      ts: Date.now(),
-    }));
+    if (el && anchorId?.current) {
+      const anchorEl = document.getElementById(`item-${anchorId.current}`);
+      sessionStorage.setItem(`scroll:${listKey}`, JSON.stringify({
+        top: el.scrollTop,
+        anchor: anchorId.current,                      // 首个可见项 id
+        anchorTop: anchorEl ? anchorEl.offsetTop : null, // 保存时锚点相对容器内容的偏移
+        ts: Date.now(),
+      }));
+    }
   }, [listKey]);
 
-  // 恢复: 数据就绪后
-  function restore(itemsLoaded) {
+  // 恢复: 在数据渲染后的 effect 中调用 restore()；onRestored 用于通知虚拟列表重算
+  function restore(onRestored) {
     const s = saved.current;
     if (!s || Date.now() - s.ts > 30 * 60_000) return false;
     requestAnimationFrame(() => requestAnimationFrame(() => {   // 等 DOM 渲染
       const el = containerRef.current;
+      if (!el) return;
       el.scrollTop = s.top;                            // 初步恢复
       const anchorEl = document.getElementById(`item-${s.anchor}`);
-      if (anchorEl) el.scrollTop = s.top + (anchorEl.offsetTop - s.top);  // 锚点校准
-      itemsLoaded?.();                                 // 通知虚拟列表重算
+      if (anchorEl && s.anchorTop != null) {
+        // 数据高度变化后按锚点新旧 offsetTop 差值补偿（两值同一坐标系，量纲一致）
+        el.scrollTop = s.top + (anchorEl.offsetTop - s.anchorTop);
+      }
+      onRestored?.();                                  // 通知虚拟列表重算
     }));
     return true;
   }
