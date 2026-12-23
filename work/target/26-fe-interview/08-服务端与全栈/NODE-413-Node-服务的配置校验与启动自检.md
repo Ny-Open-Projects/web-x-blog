@@ -16,7 +16,7 @@ type: 面试题
 ```javascript
 async function startup() {
   const checks = [ ['config', () => configReady()], ['db', () => ping(db)],
-    ['migration', () => checkMigrVersion()], ['clock', () => ntpOffset() < 5000] ];
+    ['migration', () => checkMigrVersion()], ['clock', () => Math.abs(ntpOffset()) < 5000] ];
   const results = [];
   for (const [name, fn] of checks) {
     const t = Date.now();

@@ -15,8 +15,8 @@ type: 面试题
 - 一致性验证：跨单元数据抽检（定时 diff 两侧数据，不一致告警），同步链路的健康监控。
 ```javascript
 // 单元路由 + 全局分片
-function routeUnit(uid) { return unitOf(hash(uid) % UNITS); }    // 用户固定单元
-// 全局库存：unitStock[uid] = totalStock * share[unit]             // 预分配配额
+function routeUnit(uid) { return unitOf((hash(uid) >>> 0) % UNITS); } // 用户固定单元，防负槽位
+// 全局库存：stock:${u} = totalStock * share[unit]                 // 预分配配额
 async function decStock(uid, qty) {
   const u = routeUnit(uid);
   if (!await luaDecr(`stock:${u}`, qty))                          // 本单元配额不足

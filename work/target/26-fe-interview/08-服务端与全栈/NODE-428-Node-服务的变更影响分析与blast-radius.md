@@ -19,8 +19,8 @@ async function impactOf(apiDiff) {
   const callers = await gatewayLog.aggCallers(apiDiff.routes, { days: 7 });
   return {
     routes: apiDiff.routes,
-    callers: callers.map(c => ({ svc: c.caller, qpsShare: c.share, sla: c.sla,
-      risk: c.sla === '99.9' ? 'high' : 'normal' })),
+    callers: callers.map(c => ({ svc: c.caller, tier: c.tier, qpsShare: c.share, sla: c.sla,
+      risk: Number(c.sla) >= 99.9 ? 'high' : 'normal' })),
     suggestion: callers.some(c => c.tier === 'core') ? '升级评审 + 强制灰度' : '常规发布'
   };
 }

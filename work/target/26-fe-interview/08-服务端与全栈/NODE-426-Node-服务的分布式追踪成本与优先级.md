@@ -17,8 +17,12 @@ type: 面试题
 // 高频内部调用：span 降级为指标
 async function internalCall(op, fn) {
   const t = Date.now();
+  const span = headSampled(op) ? tracer.startSpan(op) : null;   // 仅采样链路打 span
   try { return await fn(); }
-  finally { if (slowOrSampled(Date.now() - t)) span.record(op, Date.now() - t); // 采样打 span
-            else metrics.histogram('internal.call', Date.now() - t, { op }); }  // 其余只计指标
+  finally {
+    const ms = Date.now() - t;
+    if (span) { span.setAttribute('duration.ms', ms); span.end(); }
+    else metrics.histogram('internal.call', ms, { op });         // 其余只计指标
+  }
 }
 ```

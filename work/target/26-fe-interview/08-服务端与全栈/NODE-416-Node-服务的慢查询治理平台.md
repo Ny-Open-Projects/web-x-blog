@@ -18,6 +18,6 @@ type: 面试题
 db.on('query', q => { const t0 = Date.now();
   q.on('end', () => { const ms = Date.now() - t0;
     if (ms > 500) slowLog.write({ fingerprint: norm(q.sql), ms,
-      codeAt: captureStackTrace(2)[0] }); });                  // ORM 调用点堆栈
+      codeAt: new Error().stack.split('\n')[3]?.trim() }); }); // ORM 调用点堆栈
 });
 ```

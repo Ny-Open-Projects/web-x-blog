@@ -17,6 +17,8 @@ type: 面试题
 // 登录分级响应
 async function login({ account, password, device, ip }) {
   const user = await verifyPassword(account, password);          // 慢哈希校验
+  if (!user) { await dummyVerify(password); throw new InvalidCredentials(); } // 恒定时间防账号枚举
+  const history = await loginHistory(user.id);
   const risk = await riskScore({ user, device, ip, history });   // 特征评分
   if (risk.level === 'high') { notify(user, '登录被拒绝'); throw new Blocked(); }
   if (risk.level === 'mid') return requireOtp(user);             // 二次验证

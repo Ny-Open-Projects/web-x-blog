@@ -15,9 +15,9 @@ type: 面试题
 - 文化：成本数据透明公开（团队看得到自己的成本）、优化激励（节省量进基建价值账本 ARC-430）。
 ```javascript
 // 单位成本与异常定位
-function costReport(cost, usage, lastWeek) {
-  const unit = cost / usage.requests * 10000;                    // 每万次请求成本
-  const wow = cost / lastWeek.cost - 1;
+function costReport(svc, cost, usage, lastWeek) {
+  const unit = usage.requests ? cost / usage.requests * 10000 : 0; // 每万次请求成本
+  const wow = lastWeek.cost ? cost / lastWeek.cost - 1 : 0;
   return { service: svc, unitCost: unit, wow,
     flag: wow > 0.2 ? { reason: topCostDriver(cost, lastWeek) } : null };
 }

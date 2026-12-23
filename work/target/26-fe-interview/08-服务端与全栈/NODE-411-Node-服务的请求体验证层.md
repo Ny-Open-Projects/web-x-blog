@@ -21,7 +21,7 @@ const BodySchema = z.object({
 }).strict();                                                    // 未知字段拒绝（防注入）
 const validate = (schema) => (ctx, next) => {
   const r = schema.safeParse(ctx.request.body);
-  if (!r.success) return ctx.throw(400, { fieldErrors: r.error.issues });
+  if (!r.success) return ctx.throw(400, '请求参数校验失败', { code: 'VALIDATION_ERROR', fieldErrors: r.error.issues });
   ctx.state.parsed = r.data;                                     // 业务只用 parsed
   return next();
 };

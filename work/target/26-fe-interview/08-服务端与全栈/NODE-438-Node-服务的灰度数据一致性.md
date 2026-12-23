@@ -16,10 +16,12 @@ type: 面试题
 ```javascript
 // 影子双跑
 async function withShadow(req, newLogic, oldLogic) {
+  if (grayEnabled(req)) return newLogic(req);                    // 灰度后真切换
   const old = await oldLogic(req);
   if (shadowEnabled) {
-    newLogic(req).then(n => shadowCompare(req, old, n)).catch(e => shadowError(e)); // 不落库
+    Promise.resolve().then(() => newLogic(req))                  // 不阻塞主链路、不落库
+      .then(n => shadowCompare(req, old, n)).catch(e => shadowError(e));
   }
-  return grayEnabled(req) ? newLogic(req) : old;                 // 灰度后真切换
+  return old;
 }
 ```

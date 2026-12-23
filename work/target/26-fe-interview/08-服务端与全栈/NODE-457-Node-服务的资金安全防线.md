@@ -19,7 +19,7 @@ async function withdraw(uid, amountCents) {
   if (amountCents > limits.daily(uid)) throw new LimitExceeded();
   if (await recentlyChangedPayee(uid, '24h')) throw new Cooldown();   // 改绑冷静期
   if (!(await otpVerified(uid, 'withdraw'))) return challengeOtp();    // 二次认证
-  if (!(await risk.decide({ type: 'withdraw', uid, amountCents })).pass) return manualReview();
+  if ((await risk.decide({ type: 'withdraw', uid, amountCents })) !== 'pass') return manualReview();
   return ledger.tx(t => doWithdraw(t, uid, amountCents));        // 事务 + 幂等 + 对账
 }
 ```

@@ -14,11 +14,15 @@ type: 面试题
 - 查询与告警：按主体/对象/时间检索；高危模式实时告警（批量导出/深夜权限变更——风控联动 ARC-159）。
 - 完整性：日志哈希链（每条含前条哈希——防篡改，审计可验证连续性）、访问审计日志本身也要审计（谁能查审计日志）。
 ```javascript
-async function audit(event) {
-  const prev = await auditStore.last();
-  const entry = { id: uuid(), ...event, prevHash: prev?.hash,
-    hash: sha256(JSON.stringify({ ...event, prevHash: prev?.hash })) };  // 哈希链
-  await buffer.push(entry);                                      // 异步批量落库（append-only 表）
-  if (isHighRisk(event)) await riskCenter.notify(entry);         // 高危实时告警
+let chain = Promise.resolve();                                 // 串行化保证哈希链不断裂
+function audit(event) {
+  chain = chain.then(async () => {
+    const prev = await auditStore.last();
+    const entry = { id: uuid(), ...event, prevHash: prev?.hash,
+      hash: sha256(JSON.stringify({ ...event, prevHash: prev?.hash })) };  // 哈希链
+    await buffer.push(entry);                                    // 异步批量落库（append-only 表）
+    if (isHighRisk(event)) await riskCenter.notify(entry);       // 高危实时告警
+  }).catch(e => { auditLossAlert(e); });                         // 不阻塞业务，但缓冲满/写失败要告警
+  return chain;
 }
 ```

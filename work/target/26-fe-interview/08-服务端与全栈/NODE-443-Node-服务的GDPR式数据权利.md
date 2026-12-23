@@ -18,7 +18,9 @@ type: 面试题
 const deletePlan = [
   { store: 'pg', run: () => anonymizeUserTables(uid) },          // 匿名化替代删除
   { store: 'es', run: () => es.deleteByQuery({ query: { term: { uid } } }) },
-  { store: 'cache', run: () => redis.delPattern(`u:${uid}:*`) },
+  { store: 'cache', run: async () => {                       // Redis 无 DEL pattern，须 SCAN + UNLINK
+    for await (const keys of scanBatches(redis, `u:${uid}:*`)) if (keys.length) await redis.unlink(...keys);
+  } },
   { store: 'dw', run: () => scheduleDwPurge(uid, { sla: '30d' }) } // 数仓延迟清除
 ];
 await orchestrate(deletePlan, { onDone: () => markPurged(uid) });// 完成度可追踪

@@ -14,6 +14,7 @@ type: 面试题
 - 上下文丢失检测：日志缺 reqId 的比例监控（丢失即排障黑洞 NODE-371）；开发模式断言关键日志必须带 reqId。
 - 性能：ALS 开销极小（每请求 create 一次 store），高频热点路径避免频繁 run() 嵌套。
 ```javascript
+const { AsyncLocalStorage } = require('node:async_hooks');
 const als = new AsyncLocalStorage();
 app.use((req, res, next) => als.run({ reqId: genId(), uid: req.user?.id,
   tenant: req.tenant }, next));

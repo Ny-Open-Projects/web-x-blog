@@ -15,12 +15,17 @@ type: 面试题
 - 与前端配合：挑战动作（验证码/人脸）的下发协议与前端渲染（ARC-158 行为验证分级）。
 ```javascript
 async function decide(event) {
-  const feats = await Promise.race([features.get(event), timeout(30)]);
-  const hits = rules.evaluate(feats, lists.of(event.uid));       // 条件 + 名单
+  const feats = await Promise.race([
+    features.get(event).then(f => ({ f, timedOut: false })),
+    delay(30).then(() => ({ f: null, timedOut: true }))          // 超时降级放行 + 待审
+  ]);
+  const hits = feats.f ? rules.evaluate(feats.f, lists.of(event.uid)) : [];
+  const shadowHits = feats.f ? shadow.evaluate(feats.f, lists.of(event.uid)) : []; // 影子规则只记录
   const decision = hits.some(h => h.action === 'reject') ? 'reject'
     : hits.some(h => h.action === 'challenge') ? 'challenge'
-    : shadow.some(h => h.match) ? 'pass+shadow' : 'pass';        // 影子规则只记录
-  await record(event, decision, hits);                           // 反馈闭环数据
+    : feats.timedOut ? 'pass+pending-review'
+    : shadowHits.some(h => h.match) ? 'pass+shadow' : 'pass';
+  await record(event, decision, hits, shadowHits);               // 反馈闭环数据
   return decision;
 }
 ```

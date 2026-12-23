@@ -18,7 +18,7 @@ type: 面试题
 async function routeCheckout(ctx, userId) {
   const bucket = await experiments.assign(userId, 'checkout-v2', { layers: ['pay'] });
   ctx.state.experiment = { id: 'checkout-v2', bucket };
-  als.getStore().exp = ctx.state.experiment;                     // 进日志上下文
+  const store = als.getStore(); if (store) store.exp = ctx.state.experiment; // 进日志上下文
   if (bucket === 'treatment') return newCheckout(ctx);           // 变体路由
   return oldCheckout(ctx);
 }

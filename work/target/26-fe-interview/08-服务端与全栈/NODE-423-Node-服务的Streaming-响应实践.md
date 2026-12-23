@@ -17,6 +17,7 @@ type: 面试题
 app.get('/stream/goods', async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'application/x-ndjson',
     'Transfer-Encoding': 'chunked', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no' });
+  const { once } = require('node:events');
   const cur = db.stream('select * from goods');
   for await (const row of cur) {
     if (req.closed) { cur.destroy(); return; }                   // 客户端断开取消

@@ -22,6 +22,7 @@ app.use((ctx, next) => {
   return next();
 });
 // handler：策略对象
+const flagOn = (ctx) => Boolean(ctx.state.flag?.['payment-v3']);
 const flow = flagOn(ctx) ? paymentV3 : paymentV2;                // 同接口两实现
 ctx.body = await flow.pay(ctx.state.parsed);
 ```
