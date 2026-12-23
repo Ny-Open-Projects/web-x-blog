@@ -17,10 +17,12 @@ type: 面试题
 // 机审编排
 async function moderate(content) {
   const r = await Promise.race([
-    vendors.best().check(content), timeout(2000)]);
+    vendors.best().check(content).catch(() => null),
+    new Promise(resolve => setTimeout(() => resolve(null), 2000))]);
+  if (!r) { await humanQueue.push({ content, priority: 'high' }); return hold(content, 'pending-review'); } // 超时转人审
   if (r.verdict === 'pass') return publish(content);             // 直接过
   if (r.verdict === 'reject') return reject(content, r.reason);
   await humanQueue.push({ content, priority: r.risk });          // 疑似进人审
-  return publish(content, { state: 'pending-review' });
+  return hold(content, 'pending-review');                        // 挂起等待人审，不直接对外可见
 }
 ```

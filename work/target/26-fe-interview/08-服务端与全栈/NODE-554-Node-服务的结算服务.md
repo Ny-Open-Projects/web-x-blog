@@ -20,7 +20,7 @@ async function settle(merchantId, period) {
   const bill = computeBill(flows, rules.current(merchantId));    // 佣金/扣项规则版本化
   await db.tx(t => insertSettlement(t, { merchantId, period, ...bill,
     idempotencyKey: `${merchantId}:${period}` }));               // 账期唯一幂等
-  if (bill.net > LARGE) await reviewQueue.push(bill);            // 大额人工复核
+  if (bill.net > LARGE) await reviewQueue.push(bill);            // 大额人工复核（审批通过后回调 payout）
   else await payout(bill);
 }
 ```

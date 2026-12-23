@@ -18,8 +18,9 @@ type: 面试题
 async function issueInvoice(app) {
   const usable = await invoiceQuota(app.orderIds);               // 实付-已开
   if (app.amount > usable) throw new InvoiceOverdraw(usable);    // 防超开
+  const rec = await invoiceRepo.create({ ...app, state: 'applying' }); // 先落库，防税控已提交本地无单
   const task = await taxAdapter.submit(app);                     // 税控队列
-  await invoiceRepo.create({ ...app, state: 'processing', taxTask: task.id });
+  await invoiceRepo.updateTask(rec.id, task.id, 'processing');
 }
 bus.on('refund.done', e => scheduleRedInvoice(e.orderId));       // 退款冲红任务
 ```

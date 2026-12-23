@@ -17,9 +17,9 @@ type: 面试题
 FROM node:20-slim AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci                                            # build 阶段需 devDependencies
 COPY . .
-RUN npm run build
+RUN npm run build && npm prune --omit=dev && npm cache clean --force
 
 FROM node:20-slim
 WORKDIR /app

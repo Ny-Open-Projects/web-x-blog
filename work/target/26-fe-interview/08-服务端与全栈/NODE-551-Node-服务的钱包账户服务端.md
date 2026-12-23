@@ -19,8 +19,9 @@ await db.tx(async (t) => {
   const r = await t.query(`update wallet set frozen = frozen + $1, balance = balance - $1
     where uid = $2 and balance >= $1`, [amt, uid]);              // 冻结：条件更新
   if (r.rowCount === 0) throw new InsufficientBalance();
-  await t.query(`insert into wallet_flow(uid, type, delta, ref, idem_key)
+  const f = await t.query(`insert into wallet_flow(uid, type, delta, ref, idem_key)
     values($1,'freeze',$2,$3,$4) on conflict (idem_key) do nothing`, [uid, -amt, orderId, idemKey]);
+  if (f.rowCount === 0) throw new DuplicateOperation();         // 幂等冲突：回滚本次冻结，防重复扣款
 });
 // 解冻：freeze -= amt；扣减：balance 已扣（冻结即扣可用）——失败解冻回滚
 ```

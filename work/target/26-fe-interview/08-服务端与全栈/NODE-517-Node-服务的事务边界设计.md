@@ -18,6 +18,6 @@ type: 面试题
 await db.tx(async (t) => {
   await orderRepo.markPaid(id, payNo, t);                        // 聚合内一致
   await ledger.recordPayment(t, { id, payNo });                  // 同聚合关联账
-  tx.afterCommit(() => outbox.enqueue('order.paid', { id }));     // 事务外副作用
+  t.afterCommit(() => outbox.enqueue('order.paid', { id }));      // 事务外副作用
 }); // 外部调用（短信/缓存失效）全部 afterCommit——不在锁内
 ```

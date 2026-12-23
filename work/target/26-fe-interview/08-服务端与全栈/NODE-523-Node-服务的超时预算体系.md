@@ -15,10 +15,12 @@ type: 面试题
 - 特殊场景：流式/长轮询的预算语义不同（连接保持 vs 计算预算——分开设）。
 ```javascript
 // deadline 传播
-function propagate(req) {
+function propagate(req, url) {
   const budget = Number(req.get('x-deadline-ms') ?? 5000);
-  const next = { total: budget - elapsed(), forThis: Math.min(200, (budget - elapsed()) * 0.4) };
-  return fetch(url, { headers: { 'x-deadline-ms': next.total },
-    signal: AbortSignal.timeout(next.forThis) });               // 剩余预算内收紧
+  const elapsed = Date.now() - Number(req.get('x-start-ms') ?? Date.now());
+  const remaining = Math.max(0, budget - elapsed);
+  const forThis = Math.min(200, remaining * 0.4);
+  return fetch(url, { headers: { 'x-deadline-ms': String(remaining) },
+    signal: AbortSignal.timeout(Math.max(1, forThis)) });       // 剩余预算内收紧
 }
 ```

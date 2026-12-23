@@ -18,6 +18,7 @@ type: 面试题
 setInterval(() => {
   const byInst = metrics.byInstance('p95', window('5m'));
   const median = medianOf(byInst);
+  if (byInst.size < 3 || median <= 0) return;                           // 样本不足/中位数为 0 不摘流
   for (const [inst, p95] of byInst)
     if (p95 > median * 2) isolate(inst);                         // 离群摘流 + 告警
 }, 60e3);

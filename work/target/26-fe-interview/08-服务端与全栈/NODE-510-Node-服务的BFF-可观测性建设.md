@@ -17,6 +17,6 @@ type: 面试题
 // BFF 特化指标
 metrics.histogram('bff.page.duration', dur, { page: 'home', tier, gray });
 metrics.counter('bff.degrade', 1, { page, dep: 'recommend', reason: 'timeout' });
-metrics.gauge('bff.degrade.ratio', degradedCount / totalCount);  // 兜底占比告警线 5%
+metrics.gauge('bff.degrade.ratio', totalCount ? degradedCount / totalCount : 0); // 兜底占比告警线 5%
 // trace: span(degrade) 标记 + cache hit 标记 → 调用树可视化
 ```

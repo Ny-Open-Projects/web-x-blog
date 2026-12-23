@@ -20,5 +20,5 @@ const edgeCandidates = {
   'order-agg':   { stateful: true,  compute: 'mid',  latency: 'normal',  verdict: 'bff' },
   'html-rewrite':{ stateful: false, compute: 'low',  latency: 'critical', verdict: 'edge' }
 };
-// Edge 只做改写与路由：ctx.set('x-uid', jwt.uid); return fetch(bffUrl)  // 业务全在 BFF
+// Edge 只做改写与路由：return fetch(bffUrl, { headers: { 'x-uid': jwt.uid } })  // 业务全在 BFF
 ```

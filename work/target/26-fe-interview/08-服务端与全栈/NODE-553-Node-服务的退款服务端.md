@@ -16,10 +16,13 @@ type: 面试题
 ```javascript
 async function refund(refundId) {
   const r = await refundRepo.get(refundId);
-  if (r.state === 'done') return done(r);                        // 幂等
+  if (r.state === 'done' || r.state === 'processing') return r;  // 在途不重复发起
+  if (!await refundRepo.claimProcessing(refundId)) return refundRepo.get(refundId); // 原子占位
   const res = await adapter(r.channel).refund({ amount: r.amount, outRefundNo: r.id,
     idempotencyKey: r.id });
-  await refundRepo.updateState(r.id, mapState(res));             // 统一状态机
-  if (res.state === 'success') await settleToWallet(r);          // 退余额同事务冲正
+  await db.tx(t => {                                             // 状态与钱包冲正同事务
+    refundRepo.updateState(t, r.id, mapState(res));              // 统一状态机
+    if (res.state === 'success') settleToWallet(t, r);           // 退余额同事务冲正
+  });
 }
 ```

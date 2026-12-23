@@ -15,8 +15,9 @@ type: 面试题
 - 观测：预扣成功率/回补量/超卖告警（应为 0）、库存周转指标。
 ```javascript
 // 预扣（Redis 原子）+ 超时回补
-const ok = await redis.eval(`if redis.call('get',K1)+0 >= ARGV1 then
-  redis.call('decr',K1); redis.call('incr',K2); return 1 end`, sell, hold, qty);
+const ok = await redis.eval(`if tonumber(redis.call('get', KEYS[1]) or '0') >= tonumber(ARGV[1]) then
+  redis.call('decrby', KEYS[1], ARGV[1]); redis.call('incrby', KEYS[2], ARGV[1]); return 1 end
+  return 0`, 2, sell, hold, qty);
 scheduleRelease(preOrderId, { delay: 15 * 60e3 });               // 15min 未支付回补
 // 落定：支付成功 → db.tx(真扣 + 销预扣) —— DB 条件更新保底防超卖
 ```

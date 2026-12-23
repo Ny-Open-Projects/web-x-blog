@@ -13,7 +13,7 @@ type: 面试题
 - 调试体验：--inspect 即开即调（VS Code launch 配置模板化）、日志本地友好格式（dev 模式 pretty print——生产 JSON 本地彩色可读）、热重载（watch 模式 + 优雅重启——重启保持会话/缓存态的权衡说明）。
 - 反馈闭环：开发者满意度调研（痛点排行→基建改进）、"从 clone 到 debug 断点命中"耗时作为 DevEx 指标（ARC-138/365）。
 - 边界：本地特化代码用环境分支（if dev）最小化——本地与生产行为偏差要显式记录（防"本地好的线上坏"）。
-```json
+```jsonc
 // launch.json 模板（随仓库提供）
 { "type": "node", "request": "attach", "name": "Debug",
   "port": 9229, "restart": true, "skipFiles": ["<node_internals>/**"] }

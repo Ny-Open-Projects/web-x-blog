@@ -19,7 +19,7 @@ const coalescer = new Map();
 async function withCoalesce(key, fn, { window = 10 } = {}) {
   const pending = coalescer.get(key);
   if (pending) return pending;                                   // 共享回源
-  const p = delay(window).then(fn).finally(() => coalescer.delete(key)); // 微窗口攒批
+  const p = delay(window).then(fn).finally(() => coalescer.delete(key)); // 微窗口等待 + 共享单次回源
   coalescer.set(key, p);
   return p;
 }

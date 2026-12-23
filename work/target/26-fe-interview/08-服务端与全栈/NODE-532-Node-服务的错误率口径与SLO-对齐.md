@@ -16,8 +16,8 @@ type: 面试题
 ```javascript
 // 错误分类打标（响应统一出口）
 function classify(e) {
-  if (e instanceof AppError && e.biz) return 'biz';              // 业务错
-  if (e.dep) return 'deps';                                      // 依赖错
+  if (e instanceof AppError && e.httpStatus < 500) return 'biz'; // 4xx 业务错（NODE-516 分类学）
+  if (e.dep || e.cause?.dep) return 'deps';                      // 依赖错
   return 'sys';                                                  // 系统错
 }
 // SLI: sysRate = sys / total；degraded 单列：degradeCount / total

@@ -17,7 +17,11 @@ type: 面试题
 // 领券（库存原子）
 const ok = await redis.eval(DECR_LUA, 1, `coupon:stock:${tplId}`);   // 限量原子扣
 if (!ok) throw new SoldOut();
-await db.tx(t => t.query(`insert into user_coupon(tpl_id, uid, state) values($1,$2,'valid')
-  on conflict (tpl_id, uid) do nothing`, [tplId, uid]));             // 每人限领幂等
+try {
+  await db.tx(t => t.query(`insert into user_coupon(tpl_id, uid, state) values($1,$2,'valid')
+    on conflict (tpl_id, uid) do nothing`, [tplId, uid]));           // 每人限领幂等
+} catch (e) {                                                      // 落库失败回补库存
+  await redis.eval(`return redis.call('incr', KEYS[1])`, 1, `coupon:stock:${tplId}`); throw e;
+}
 // 核销：update user_coupon set state='used' where id=$1 and state='frozen'  —— 条件更新
 ```

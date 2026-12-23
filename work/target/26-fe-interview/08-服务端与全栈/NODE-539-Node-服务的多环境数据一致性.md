@@ -15,6 +15,7 @@ type: 面试题
 - 演练：串环境攻击演练（故意配错连接串——验证各层拦截真实生效 NODE-408）。
 ```javascript
 // 环境自检（连接后校验）
-const env = await db.query('select env from meta');
+const res = await db.query('select env from meta');
+const env = res[0]?.env ?? res.rows?.[0]?.env;                // 兼容 mysql/pg 结果形态
 if (env !== expectedEnv) throw new EnvMismatch(`连到 ${env}，期望 ${expectedEnv}`); // 拒绝启动
 ```

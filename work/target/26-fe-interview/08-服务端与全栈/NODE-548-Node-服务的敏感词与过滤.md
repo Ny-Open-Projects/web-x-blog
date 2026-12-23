@@ -20,7 +20,7 @@ function filter(text) {
   const norm = normalize(text);                                  // 全角/零宽/拆字归一
   const hits = trie.match(norm);
   if (hits.some(h => h.level === 'block')) throw new ContentBlocked(hits);
-  return replaceMasked(text, hits.filter(h => h.level === 'mask'));
+  return replaceMasked(norm, hits.filter(h => h.level === 'mask')); // 下标基于 norm，须在归一化文本上打码
 }
 // 热更：bus.on('dict.updated', v => trieSwap(new AhoCorasick(load(v))))  // 原子切换
 ```

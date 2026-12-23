@@ -16,7 +16,7 @@ type: 面试题
 ```yaml
 # 弹性演练检查单
 - 触发→接流: < 120s？(record: trigger/schedule/pull/start/warm/ready 各段耗时)
-- max 副本容量: 水位 ≥ 1.3？(NODE-433)
+- max 副本容量: headroom ≥ 40%？(NODE-433)
 - DB 连接: replicas × pool ≤ max？(NODE-405)
 - 缩容 drain: 在途请求零失败？
 ```

@@ -16,8 +16,9 @@ type: 面试题
 ```javascript
 // 已读水位服务端
 async function reportRead(convId, uid, seq) {
-  if (seq <= await lastRead(convId, uid)) return skip();         // 单调性
-  await redis.set(`read:${convId}:${uid}`, seq);
+  const ok = await redis.eval(`if tonumber(ARGV[1]) > tonumber(redis.call('get', KEYS[1]) or '0')
+    then redis.call('set', KEYS[1], ARGV[1]); return 1 end return 0`, 1, `read:${convId}:${uid}`, seq);
+  if (!ok) return skip();                                        // 原子单调性，防并发回退
   const members = await convMembers(convId);
   publish(`conv:${convId}`, { type: 'read', uid, seq });         // 通知他人
 }

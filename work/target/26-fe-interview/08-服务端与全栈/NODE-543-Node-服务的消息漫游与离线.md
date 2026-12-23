@@ -16,6 +16,7 @@ type: 面试题
 ```javascript
 // 漫游拉取
 app.get('/conv/:id/messages', async (ctx) => {
+  await assertMember(ctx.params.id, ctx.user.id);               // 会话权限校验，防越权漫游
   const { cursor, limit = 50 } = ctx.query;
   const rows = await msgRepo.bySeq(ctx.params.id, cursor, limit);  // 会话+seq 索引
   ctx.body = { items: rows, nextCursor: rows.at(-1)?.seq ?? null };

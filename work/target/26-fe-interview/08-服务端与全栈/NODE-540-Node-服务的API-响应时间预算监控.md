@@ -16,6 +16,7 @@ type: 面试题
 ```javascript
 // 预算达成率
 const budgets = { '/goods/detail': { tier: 'fast', p95: 200 }, '/report/gen': { tier: 'slow', p95: 2000 } };
-metrics.gauge('budget.ratio', p95(route) / budgets[route].p95);   // <1 达标
+const b = budgets[route]; if (!b) return;                           // 未声明预算的接口不参与
+metrics.gauge('budget.ratio', p95(route) / b.p95);             // <1 达标
 // 周报：违约接口清单按 impact 排序 → 治理例会输入
 ```
