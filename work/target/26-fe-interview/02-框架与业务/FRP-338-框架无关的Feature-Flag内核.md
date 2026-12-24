@@ -22,8 +22,14 @@ export function createFlags({ userId }) {
   const evalFlag = (key, def) => {
     const config = flags.get(key);
     if (!config) return def;
-    if (config.rollout < 1) return hash(`${config.expId}:${userId}`) / 1e6 < config.rollout;  // 哈希分流
-    return config.value;
+    // 分流：命中与未命中都要给出「值」——
+    // 命中给 config.value，未命中回落到默认值 def（不能返回布尔：
+    // 那会让 get() 的返回类型在布尔 flag 与值 flag 之间摇摆）
+    const hit = config.rollout >= 1
+      || hash(`${config.expId}:${userId}`) / 1e6 < config.rollout;
+    if (!hit) return def;
+    // 分流开启时优先取 config.value；布尔型 flag 本身没有 value 时回落到 def
+    return 'value' in config ? config.value : def;
   };
   return {
     get: evalFlag,
