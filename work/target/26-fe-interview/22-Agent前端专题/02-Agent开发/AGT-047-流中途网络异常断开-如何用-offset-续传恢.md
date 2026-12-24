@@ -19,19 +19,21 @@ const streamCache = new Map<string, { events: string[]; done: boolean }>();
 
 app.get('/api/chat/stream', async (req, res) => {
   const { sessionId } = req.query as { sessionId: string };
-  const offset = Number(req.headers['last-event-id'] ?? 0);
+  const lastId = Number(req.headers['last-event-id'] ?? -1);   // 客户端最后收到的事件 id；首次连接没有
   const cache = streamCache.get(sessionId);
   if (!cache) return res.status(404).end();
 
   res.setHeader('Content-Type', 'text/event-stream');
-  // 1) 先幂等回放 offset 之后的全部缓存事件
-  for (let i = offset; i < cache.events.length; i++) {
+  // 1) 先幂等回放 lastId 之后的全部缓存事件
+  for (let i = lastId + 1; i < cache.events.length; i++) {   // 从最后收到的那条之后开始回放，不重发
     res.write(`id: ${i}\ndata: ${cache.events[i]}\n\n`);
   }
   if (cache.done) return res.end();
 
   // 2) 新产生的事件：先写缓存再推送，id 单调递增
-  const live = createResumableUpstream(sessionId); // 内部生成 delta 时同步 push 进 cache.events
+  //    缓存是回放的唯一事实源：事件只在这里入缓存一次（上游只负责产出 delta），
+  //    否则同一条 delta 会被缓存两遍，回放时 id 与内容对不上
+  const live = createResumableUpstream(sessionId);
   live.on('event', (data: string) => {
     const idx = cache.events.push(data) - 1;
     res.write(`id: ${idx}\ndata: ${data}\n\n`);
@@ -41,19 +43,24 @@ app.get('/api/chat/stream', async (req, res) => {
 });
 
 // client：fetch 流手动记录 lastId 并重试（EventSource 则原生携带该头）
-async function consume(sessionId: string, offset = 0): Promise<void> {
-  const res = await fetch(`/api/chat/stream?sessionId=${sessionId}`, { headers: { 'Last-Event-ID': String(offset) } });
-  let lastId = offset;
-  for await (const ev of parseSSE(res.body!)) {
-    if (ev.id) lastId = Number(ev.id);
-    if (ev.data === '[DONE]') return;
-    renderDelta(ev.data);
+async function consume(sessionId: string, lastId = -1, attempt = 0): Promise<void> {
+  try {
+    // 首次连接不带 Last-Event-ID；重连时带最后收到的事件 id
+    const res = await fetch(`/api/chat/stream?sessionId=${sessionId}`,
+      { headers: lastId >= 0 ? { 'Last-Event-ID': String(lastId) } : {} });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    for await (const ev of parseSSE(res.body!)) {
+      if (ev.id) lastId = Number(ev.id);               // 只记服务端下发的事件 id，不自己数
+      if (ev.data === '[DONE]') return;
+      renderDelta(ev.data);
+    }
+  } catch (err) {
+    if (attempt >= 5) throw err;                       // 重连次数用尽，交给上层做可见的失败提示
   }
-  await sleep(1000);            // 退避后从断点续传
-  return consume(sessionId, lastId);
+  // 正常结束但没收到 [DONE] 同样要续传，但重连次数必须有上限，否则会无限重连
+  if (attempt >= 5) throw new Error('流多次中断仍未收到结束标记');
+  await sleep(Math.min(30_000, 1000 * 2 ** attempt));   // 流断开（正常结束或出错）都退避后从断点续传
+  return consume(sessionId, lastId, attempt + 1);
 }
 ```
 
----
-
-## 十三、Prompt 工程进阶

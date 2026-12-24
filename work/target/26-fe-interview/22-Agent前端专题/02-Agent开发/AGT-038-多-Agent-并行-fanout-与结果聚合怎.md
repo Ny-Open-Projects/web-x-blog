@@ -21,17 +21,53 @@ interface ExpertResult {
   answer: string;
 }
 
+// 并发信号量：同时在跑的专家数不超过 limit，避免同时打爆 LLM 限流
+class Semaphore {
+  private active = 0;
+  private waiting: Array<() => void> = [];
+  constructor(private limit: number) {}
+  async acquire(): Promise<void> {
+    if (this.active < this.limit) { this.active++; return; }
+    await new Promise<void>((resolve) => this.waiting.push(resolve));
+    // 名额已由 release 直接移交给本等待者，active 不再变化（避免名额被后来者抢走）
+  }
+  release(): void {
+    const next = this.waiting.shift();
+    if (next) next();                    // 直接把名额移交给下一个等待者
+    else this.active--;
+  }
+}
+
 async function fanOut(
   question: string,
   experts: Array<{ name: string; run: (q: string) => Promise<string> }>,
+  { concurrency = 3, timeoutMs = 30_000 } = {},
 ): Promise<string> {
-  const settled = await Promise.allSettled(experts.map((e) => e.run(question)));
+  const sem = new Semaphore(concurrency);
+  const settled = await Promise.allSettled(
+    experts.map((e) => (async () => {
+      await sem.acquire();
+      try {
+        // 每个分支独立超时：某个专家卡死不影响其它专家
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          return await Promise.race([
+            e.run(question),
+            new Promise<never>((_, rej) => {
+              timer = setTimeout(() => rej(new Error('专家执行超时')), timeoutMs);
+            }),
+          ]);
+        } finally { clearTimeout(timer); }
+      } finally { sem.release(); }
+    })()),
+  );
 
   const results: ExpertResult[] = experts.map((e, i) => {
     const s = settled[i];
     return s.status === 'fulfilled'
       ? { expert: e.name, ok: true, answer: s.value }
-      : { expert: e.name, ok: false, answer: String(s.reason) };
+      // 失败原因取 message：直接把 Error 对象 String() 会带上 "Error: " 前缀，喂给模型是噪声
+      : { expert: e.name, ok: false, answer: s.reason?.message ?? String(s.reason) };
   });
 
   return llmComplete(
@@ -48,6 +84,3 @@ const verdict = await fanOut('这个系统该不该拆微服务', [
 ]);
 ```
 
----
-
-## 十、评测与质量

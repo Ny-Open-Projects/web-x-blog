@@ -15,6 +15,13 @@ type: 面试题
 
 ```typescript
 // 工具执行 trace 包装器
+function safePreview(args: unknown): string {
+  let text: string;
+  try { text = JSON.stringify(args ?? null) ?? 'null'; }   // 循环引用等极端输入也不能炸掉打点
+  catch { text = String(args); }
+  return redact(text).slice(0, 200);
+}
+
 async function tracedToolRun(
   name: string,
   args: unknown,
@@ -28,12 +35,14 @@ async function tracedToolRun(
     const result = await run();
     log.info(JSON.stringify({
       ...base, status: 'ok', ms: Math.round(performance.now() - start),
-      argPreview: JSON.stringify(args).slice(0, 200),   // 脱敏 + 截断
+      argPreview: safePreview(args),
+              // 先脱敏再截断：敏感值被截开后可能正好躲过脱敏规则
       resultLen: result.length, resultHash: stableHash(result),
     }));
     return result;
   } catch (e) {
-    log.error(JSON.stringify({ ...base, status: 'error', ms: Math.round(performance.now() - start), error: String(e) }));
+    // 异常信息同样要脱敏：工具抛出的错误里常带参数、路径或用户数据
+    log.error(JSON.stringify({ ...base, status: 'error', ms: Math.round(performance.now() - start), error: redact(String(e)) }));
     throw e;
   }
 }
