@@ -29,11 +29,22 @@ export function useSignalIn(el, key, render) {
   cleanups.get(el).push(dispose);
   const obs = new MutationObserver(() => {
     if (!el.isConnected) {
-      cleanups.get(el)?.forEach(fn => fn());
-      cleanups.delete(el); obs.disconnect();
+      // 幂等清理：先取出并删除，再逐个执行（单个失败不影响其余）
+      const fns = cleanups.get(el) || [];
+      cleanups.delete(el);
+      fns.forEach(fn => { try { fn(); } catch {} });
+      obs.disconnect();
     }
   });
-  obs.observe(el.parentNode || document.body, { childList: true, subtree: true });
+  // 观察 document.body 与所在根：只观察 el.parentNode 时，父节点整体被移除不会触发回调
+  const roots = new Set([document.body, el.getRootNode?.()].filter(Boolean));
+  roots.forEach(r => obs.observe(r, { childList: true, subtree: true }));
+  return () => {
+    const fns = cleanups.get(el) || [];
+    cleanups.delete(el);
+    fns.forEach(fn => { try { fn(); } catch {} });
+    obs.disconnect();
+  };
 }
 ```
 

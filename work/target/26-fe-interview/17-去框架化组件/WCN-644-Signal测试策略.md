@@ -24,12 +24,16 @@ function createTestScheduler() {
 function makeSystem(scheduler) {
   const count = signal(0);
   const double = computed(() => count.get() * 2);
-  effect(() => scheduler.schedule(() => console.log(double.get())));
+  // 依赖必须在 effect 同步执行期读取：放到调度回调里读会丢失依赖，count 变化后不会重新入队
+  effect(() => {
+    const v = double.get();
+    scheduler.schedule(() => console.log(v));
+  });
   return { count, double };
 }
 const sch = createTestScheduler();
 const sys = makeSystem(sch);
 sys.count.set(2);        // 仅入队，不立即执行
-sch.flush();             // 手动推进 → 输出 4
+sch.flush();             // 手动推进 → 依次输出 0（初始入队）与 4（变更后入队）
 // 断言：expect(sys.double.get()).toBe(4) —— 完全确定性
 ```

@@ -15,29 +15,51 @@ type: 笔试题
 
 ```javascript
 const registry = new Map();
+const subscribers = new Map();
 let currentEffect = null;
 const edges = [];
+const edgeKeys = new Set();
+function addEdge(from, to) {            // 边去重：[effect, signal] 形式
+  const k = `${from}\\u0000${to}`;
+  if (edgeKeys.has(k)) return;
+  edgeKeys.add(k);
+  edges.push([from, to]);
+}
+function notify(name) {
+  const subs = subscribers.get(name);
+  if (subs) subs.forEach(f => f());
+}
 function tracked(name, value) {
   const node = { name, sets: 0, created: Date.now() };
   registry.set(name, node);
   return {
-    get() { if (currentEffect) edges.push([currentEffect, name]); return value; },
+    get() { if (currentEffect) addEdge(currentEffect, name); return value; },
     set(v) { if (v === value) return; value = v; node.sets++; notify(name); },
+    subscribe(f) {
+      if (!subscribers.has(name)) subscribers.set(name, new Set());
+      subscribers.get(name).add(f);
+      return () => subscribers.get(name).delete(f);
+    },
   };
 }
 function effectOf(name, fn) {
-  const run = () => { currentEffect = name; fn(); currentEffect = null; };
+  const run = () => {                    // 嵌套 effect 不丢失外层的边归属
+    const prev = currentEffect;
+    currentEffect = name;
+    try { fn(); } finally { currentEffect = prev; }
+  };
   run(); return run;
 }
 function auditSignals({ maxSets = 10, minAgeMs = 1000 } = {}) {
   const now = Date.now();
   const deg = new Map();
-  edges.forEach(([from, to]) => deg.set(to, (deg.get(to) || 0) + 1));
+  edges.forEach(([, to]) => deg.set(to, (deg.get(to) || 0) + 1));
   const hot = [...registry.values()].filter(n => n.sets > maxSets).map(n => n.name);
+  // 孤立 = 没有任何读取方（写入过但无人读同样是死 signal）
   const orphans = [...registry.values()]
-    .filter(n => now - n.created > minAgeMs && !deg.has(n.name) && n.sets === 0)
+    .filter(n => now - n.created > minAgeMs && !deg.has(n.name))
     .map(n => n.name);
-  return { edges: [...new Set(edges.map(e => e.join('->')))], hotNodes: hot, orphans };
+  return { edges: edges.map(([from, to]) => [from, to]), hotNodes: hot, orphans };
 }
 ```
 

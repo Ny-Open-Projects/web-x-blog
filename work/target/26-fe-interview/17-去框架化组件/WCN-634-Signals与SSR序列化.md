@@ -16,8 +16,17 @@ type: 面试题
 ```javascript
 // 服务端：产出初始状态快照
 const initial = { count: 42, user: { id: 7 } };
+// 序列化后转义 "<>&" 与行分隔符：数据中含 "</script>" 会提前闭合标签造成 XSS
+function serializeState(state) {
+  return JSON.stringify(state)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
 const html = `<script id="__DS_STATE__" type="application/json">${
-  JSON.stringify(initial)
+  serializeState(initial)
 }</script>`;
 // 客户端：先恢复值，再绑定副作用
 function hydrateSignals() {

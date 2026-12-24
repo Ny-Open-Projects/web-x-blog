@@ -16,7 +16,7 @@ type: 笔试题
 ```javascript
 class INPTracker {
   constructor(threshold = 200, sample = 0.1) {
-    this.samples = []; this.pending = null;
+    this.samples = []; this.seen = new WeakSet();
     this.threshold = threshold; this.sample = sample;
   }
   start() {
@@ -24,17 +24,26 @@ class INPTracker {
       document.addEventListener(type, e => this.onEvent(e), true));
   }
   onEvent(e) {
-    if (Math.random() > this.sample || this.pending) return;
-    this.pending = { t: e.timeStamp, target: this.closestWC(e) };
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const d = performance.now() - this.pending.t;
-      this.samples.push({ d, wc: this.pending.target });
-      if (d > this.threshold) this.report(this.pending.target, d);
-      this.pending = null;
+    if (this.seen.has(e)) return;             // 同一事件不重复计时
+    if (Math.random() > this.sample) return;   // 采样率控制数据量
+    this.seen.add(e);
+    const target = this.closestWC(e);
+    const t = e.timeStamp;                     // 与 performance.now() 同一时基
+    // 页面不可见时 rAF 不触发，用定时器兜底，避免样本永久悬挂
+    const nextFrame = fn => (document.hidden ? setTimeout(fn, 0) : requestAnimationFrame(fn));
+    nextFrame(() => nextFrame(() => {
+      const d = performance.now() - t;
+      this.samples.push({ d, wc: target });
+      if (d > this.threshold) this.report(target, d);
     }));
   }
   closestWC(e) {
     return e.composedPath().find(n => n.nodeName?.includes('-'))?.nodeName || 'unknown';
+  }
+  p75() {                                     // INP 取 P75
+    if (!this.samples.length) return 0;
+    const arr = this.samples.map(s => s.d).sort((a, b) => a - b);
+    return arr[Math.min(arr.length - 1, Math.ceil(arr.length * 0.75) - 1)];
   }
   report(wc, d) { console.warn('[INP]', wc, d.toFixed(1), 'ms'); }
 }

@@ -15,10 +15,14 @@ type: 笔试题
 
 ```javascript
 class ExperimentSDK {
-  constructor() { this.exposed = new WeakSet(); }
+  constructor() {
+    this.exposed = new WeakSet();
+    this.sessionId = `sess_${Math.random().toString(36).slice(2)}`;  // 无用户 id 时的会话标识
+  }
   assign(userId, exp) {
+    const uid = userId ?? this.sessionId;   // 边界：用户无 id 时用会话 id
     let h = 0;
-    for (const c of `${userId}:${exp.salt}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    for (const c of `${uid}:${exp.salt}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const version = h % 100 < exp.traffic ? exp.versionB : exp.versionA;
     return { version, bucket: h % 100 };
   }
@@ -27,8 +31,9 @@ class ExperimentSDK {
     this.exposed.add(el);
     this.send({ type: 'exposure', expId, version, userId });
   }
-  trackClick(expId, version, userId) {
-    this.send({ type: 'click', expId, version, userId });
+  trackClick(el, expId, version, userId) {
+    // 与 trackExposure 同一入参口径：el 用于把交互归因到具体元素
+    this.send({ type: 'click', expId, version, userId, target: el?.tagName?.toLowerCase?.() ?? 'unknown' });
   }
   send(payload) {
     try { navigator.sendBeacon?.('/exp', JSON.stringify(payload)); }

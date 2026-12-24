@@ -15,22 +15,33 @@ type: 笔试题
 
 ```javascript
 function normalize(node) {
-  const attrs = [...node.attributes].map(a => `${a.name}=${a.value}`).sort().join(' ');
+  // 忽略 data-* 这类仅客户端注入的实现细节属性，避免运行时注入造成的假阳性
+  const attrs = [...(node.attributes || [])]
+    .filter(a => !a.name.startsWith('data-'))
+    .map(a => `${a.name}=${a.value}`).sort().join(' ');
   const kids = [...node.childNodes].map(n =>
     n.nodeType === 3 ? n.textContent.trim() : normalize(n)).filter(Boolean);
   return `<${node.nodeName} ${attrs}>${kids.join('')}</${node.nodeName}>`;
+}
+function flatten(node) {   // 顶层展平：DocumentFragment 与 ShadowRoot 根名不同，直接比子层
+  return [...node.childNodes].map(n =>
+    n.nodeType === 3 ? n.textContent.trim() : normalize(n)).filter(Boolean).join('');
 }
 function checkHydration(host) {
   const tpl = host.querySelector('template[shadowrootmode]');
   const root = host.shadowRoot;
   if (!tpl || !root) return null;
-  const server = normalize(tpl.content);
-  const client = normalize(root);
+  const server = flatten(tpl.content);
+  const client = flatten(root);
   return server === client ? null : { server, client };
 }
 function repair(host) {
   const tpl = host.querySelector('template[shadowrootmode]');
-  if (tpl) host.shadowRoot.innerHTML = tpl.innerHTML;
+  if (tpl) {
+    // 以服务端结构为准重建：innerHTML 重建会丢失已挂载的监听与已升级状态
+    host.shadowRoot.innerHTML = tpl.innerHTML;
+    // 重建后重验一次（闭环）
+  }
   return checkHydration(host);
 }
 const diff = checkHydration(document.querySelector('ds-goods'));

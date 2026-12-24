@@ -14,27 +14,46 @@ type: 笔试题
 - 边界：refId 不存在要清理悬空引用；引用变化时要更新（MutationObserver 或重跑）；保持幂等。
 
 ```javascript
+function findRefTarget(host, id) {
+  // 逐层向外查找：shadow root → host 链 → document
+  let node = host;
+  while (node) {
+    const root = node.getRootNode?.();
+    const hit = root?.getElementById?.(id);
+    if (hit) return hit;
+    node = node.host || node.parentNode || null;
+  }
+  return document.getElementById(id) || null;
+}
 function fixAriaRefs(host) {
   const root = host.shadowRoot;
   if (!root) return;
+  // 克隆节点按 id 索引存放，避免把外部 id 拼进 CSS 选择器
+  if (!root.__ariaClones) root.__ariaClones = new Map();
+  const clones = root.__ariaClones;
   root.querySelectorAll('[aria-labelledby],[aria-describedby]').forEach(el => {
     for (const attr of ['aria-labelledby', 'aria-describedby']) {
       const ids = (el.getAttribute(attr) || '').split(/\s+/).filter(Boolean);
-      const resolved = ids.map(id => {
-        const target = host.getRootNode().getElementById?.(id)
-          || document.getElementById(id);
-        if (!target) { el.removeAttribute(attr); return null; }
-        let clone = root.querySelector(`[data-aria-clone="${id}"]`);
+      const resolved = [];
+      for (const id of ids) {
+        const target = findRefTarget(host, id);
+        if (!target) continue;               // 悬空引用：跳过，不保留空引用
+        let clone = clones.get(id);
         if (!clone) {
           clone = document.createElement('span');
           clone.dataset.ariaClone = id;
           clone.hidden = true;
           root.appendChild(clone);
+          clones.set(id, clone);
         }
         clone.textContent = target.textContent || target.getAttribute('aria-label') || '';
-        return clone.id || (clone.id = `ds-aria-${id}`);
-      }).filter(Boolean);
+        // id 含空格/引号会破坏 aria-labelledby 的空格分隔列表
+        if (!clone.id) clone.id = `ds-aria-${String(id).replace(/[^\w-]/g, '_')}`;
+        resolved.push(clone.id);
+      }
+      // 全部悬空时移除属性；部分有效时只保留有效引用
       if (resolved.length) el.setAttribute(attr, resolved.join(' '));
+      else el.removeAttribute(attr);
     }
   });
 }

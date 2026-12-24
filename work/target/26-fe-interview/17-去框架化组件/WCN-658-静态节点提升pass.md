@@ -18,12 +18,19 @@ function hoistStatic(root) {
   const hoists = [];
   function walk(node, isRoot = false) {
     if (node.type === 'text') return true;
-    const childrenStatic = (node.children || []).map(c => walk(c)).every(Boolean);
+    const kids = node.children || [];
+    const childrenStatic = kids.map(c => walk(c)).every(Boolean);   // 后序：先判定子树
     const selfStatic = !(node.dynamicProps?.length) && !(node.dynamicText);
     const isStatic = selfStatic && childrenStatic;
     if (isStatic && !isRoot) {
       node.hoisted = true;
       hoists.push(node);
+    }
+    // 静态子节点从父树中替换为对 hoists 的引用（动态节点仍保留在原树）
+    if (kids.length) {
+      node.children = kids.map(c => (c.hoisted
+        ? { type: 'hoisted-ref', index: hoists.indexOf(c), tag: c.tag }
+        : c));
     }
     return isStatic;
   }

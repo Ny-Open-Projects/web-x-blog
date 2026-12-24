@@ -16,8 +16,12 @@ type: 面试题
 ```javascript
 const blockStack = [];
 let currentBlock = null;
-function openBlock() { blockStack.push(currentBlock = []); }
-function closeBlock() { currentBlock = blockStack.pop(); return currentBlock; }
+function openBlock() { blockStack.push(currentBlock); currentBlock = []; }
+function closeBlock() {                    // 关闭后回到外层 Block（栈空则置空）
+  const closed = currentBlock;
+  currentBlock = blockStack.pop() ?? null;
+  return closed;
+}
 function createVNode(tag, dynamic) {
   if (dynamic && currentBlock) currentBlock.push(tag);
   return { tag };

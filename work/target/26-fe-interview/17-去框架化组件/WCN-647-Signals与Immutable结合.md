@@ -14,6 +14,7 @@ type: 面试题
 - 追问钩子：自定义 equals 有什么坑？深比较本身有成本，大对象反而更慢——考察对「比较成本 vs 更新成本」的权衡。
 
 ```javascript
+let active = null;   // 当前正在收集依赖的 effect（宿主框架约定）
 function signal(v, equals = Object.is) {
   let value = v;
   const subs = new Set();
@@ -28,6 +29,13 @@ function signal(v, equals = Object.is) {
 const shallowEq = (a, b) => a === b;
 const arr = signal([1, 2], shallowEq);
 arr.set([1, 2]); // 新引用 → 触发更新
-const obj = signal({ a: 1 }, (a, b) => JSON.stringify(a) === JSON.stringify(b));
+// 深比较：键排序后再序列化，避免键序不同导致的误判（成本仍高，慎用于大对象）
+const stableStringify = v => {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
+  return '{' + Object.keys(v).sort()
+    .map(k => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
+};
+const obj = signal({ a: 1 }, (a, b) => stableStringify(a) === stableStringify(b));
 obj.set({ a: 1 }); // 内容相等 → 不触发（但深比较有成本）
 ```

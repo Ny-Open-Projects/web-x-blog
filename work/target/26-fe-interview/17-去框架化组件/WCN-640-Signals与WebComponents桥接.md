@@ -17,13 +17,22 @@ type: 面试题
 // 模式②：元素内建 signal + 自动绑定/清理
 function bindSignal(el, sig, apply) {
   let dispose;
+  let stopped = false;
   const run = () => { apply(sig.get()); };
   const obs = new MutationObserver(() => {
-    if (!el.isConnected) { dispose?.(); obs.disconnect(); }
+    if (!el.isConnected) stop();
   });
-  obs.observe(el.parentNode || document.body, { childList: true });
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    dispose?.();
+    obs.disconnect();
+  };
+  // 观察 document.body 与所在根：只观察 el.parentNode 时，父节点整体被移除不会触发回调
+  const roots = new Set([document.body, el.getRootNode?.()].filter(Boolean));
+  roots.forEach(r => obs.observe(r, { childList: true, subtree: true }));
   dispose = effect(run);
-  return () => { dispose(); obs.disconnect(); };
+  return stop;
 }
 class DsCounter extends HTMLElement {
   connectedCallback() {

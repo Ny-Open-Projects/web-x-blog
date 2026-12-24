@@ -17,19 +17,41 @@ type: 笔试题
 const sheetCache = new Map();
 function getSheet(id, css) {
   if (sheetCache.has(id)) return sheetCache.get(id);
-  const s = new CSSStyleSheet();
-  try { s.replaceSync(css); }
-  catch (e) { console.warn('[css] 解析失败', e); }
-  sheetCache.set(id, s);
-  return s;
+  let sheet = null;
+  try {
+    const s = new CSSStyleSheet();   // 非 constructable 环境直接抛错
+    s.replaceSync(css);              // 解析失败也会抛错
+    sheet = s;
+  } catch (e) {
+    // 失败不写缓存：否则会把空表当成成功样式，后续实例全部无样式
+    console.warn('[css] 构造或解析失败，降级为 <style>', e);
+    return null;
+  }
+  sheetCache.set(id, sheet);
+  return sheet;
 }
+const mountRegistry = new WeakMap();   // root -> Map<id, mount>
 function injectThirdParty(host, id, css, init) {
   const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
   const sheet = getSheet(id, css);
-  if ('adoptedStyleSheets' in root) root.adoptedStyleSheets = [sheet];
-  else { const st = document.createElement('style'); st.textContent = css; root.appendChild(st); }
-  const mount = document.createElement('div');
-  root.appendChild(mount);
+  if (sheet && 'adoptedStyleSheets' in root) {
+    // 追加而非整表覆盖：同一 shadowRoot 注入多个三方库时互不覆盖
+    const adopted = root.adoptedStyleSheets || [];
+    if (!adopted.includes(sheet)) root.adoptedStyleSheets = [...adopted, sheet];
+  } else {
+    const st = document.createElement('style');
+    st.textContent = css;
+    root.appendChild(st);
+  }
+  // 同一 id 复用挂载点：重复调用不会重复挂载
+  let mounts = mountRegistry.get(root);
+  if (!mounts) { mounts = new Map(); mountRegistry.set(root, mounts); }
+  let mount = mounts.get(id);
+  if (!mount) {
+    mount = document.createElement('div');
+    mounts.set(id, mount);
+    root.appendChild(mount);
+  }
   return init(mount);
 }
 // injectThirdParty(el, 'monaco', globalCss, monaco.editor.create)
