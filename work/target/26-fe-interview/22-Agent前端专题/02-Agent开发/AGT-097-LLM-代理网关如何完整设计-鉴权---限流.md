@@ -44,15 +44,16 @@ const chain: Handler[] = [
 ];
 
 router.post('/v1/chat', ...chain, async (req, res) => {
-  const traceId = (req.headers['x-trace-id'] = crypto.randomUUID());
+  const traceId = (req.headers['x-trace-id'] ||= crypto.randomUUID()); // 透传入站 traceId，缺失才生成
   req.start = Date.now();
   try {
-    const model = routeModel(req.body.messages, req.tenant.tier);            // 路由（AGT-078）
-    const { text, servedBy } = await completeWithFallback(req.body.messages); // 降级链（AGT-079）
+    const route = routeModel(req.body.messages, req.tenant.tier);            // 路由（AGT-078）
+    // 把路由选出的起始模型传入降级链（AGT-079），不再丢弃路由结果
+    const { text, servedBy } = await completeWithFallback(req.body.messages, { model: route.model }); // 降级链（AGT-079）
     await cache.put(lastUserText(req.body.messages), text, PROMPT_VERSION);
     const usage = await lastUsage();                                          // usage 统计
     billUsage({ requestId: traceId, userId: req.user.id, model: servedBy, ...usage }); // 计费（AGT-080）
-    log.info(JSON.stringify({ traceId, tenant: req.tenant.id, model: servedBy, ms: Date.now() - req.start }));
+    log.info(JSON.stringify({ traceId, tenant: req.tenant.id, route: route.model, model: servedBy, ms: Date.now() - req.start }));
     res.json({ text, servedBy, traceId });
   } catch (e) {
     res.status(502).json({ error: '上游不可用', traceId });                   // 全链失败兜底

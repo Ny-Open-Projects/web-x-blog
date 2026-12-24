@@ -19,6 +19,7 @@ async function ingestDoc(doc) {
   const chunks = chunkDoc(doc);
   for (const c of chunks) {
     const h = hash(c.text);
+    if (await refCount.hasDoc(h, doc.id)) continue; // 同一文档重复入库：不重复计数，防删除一次不归零
     if (await dedupe.exists(h)) { await refCount.incr(h, doc.id); continue; } // 近重/精确
     const vec = await embedCache(c.text, MODEL_VER);   // embedding 缓存
     await index.add({ ...c, vec, h });

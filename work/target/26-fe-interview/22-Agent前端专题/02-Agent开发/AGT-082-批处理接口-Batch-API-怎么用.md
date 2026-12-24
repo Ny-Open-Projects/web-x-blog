@@ -33,11 +33,14 @@ async function createBatchJob(tasks: { id: string; messages: ChatMessage[] }[]) 
 export async function runBatch(tasks: Parameters<typeof createBatchJob>[0]) {
   const batch = await createBatchJob(tasks);
   let status = '';
-  while (!['completed', 'failed', 'expired'].includes(status)) {
+  while (!['completed', 'failed', 'expired', 'cancelled'].includes(status)) {
     await sleep(60_000);                                       // 分钟级轮询足够
     status = (await api<{ status: string }>('GET', `/v1/batches/${batch.id}`)).status;
   }
-  const outputText = await downloadFile((await api<{ output_file_id: string }>('GET', `/v1/batches/${batch.id}`)).output_file_id);
+  if (status !== 'completed') return []; // failed/expired/cancelled 无结果文件，交业务逐条补偿
+  const info = await api<{ output_file_id?: string }>('GET', `/v1/batches/${batch.id}`);
+  if (!info.output_file_id) return [];   // 终态下仍可能缺失结果文件
+  const outputText = await downloadFile(info.output_file_id);
   // 结果按 custom_id 关联回业务；error 行单独补偿处理
   return outputText.trim().split('\n').map((l) => {
     const r = JSON.parse(l);

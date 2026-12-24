@@ -13,7 +13,7 @@ type: 面试题
 - 链接校验：协议只允许 http(s)，封杀 `javascript:`/`data:`；外链加 `rel="noopener noreferrer"` 并提示目标域，防钓鱼。
 - React 默认转义，但 `dangerouslySetInnerHTML` 是逃生门——markdown 渲染路径必须先过净化再注入。
 
-```typescript
+```tsx
 import { z } from 'zod';
 
 // 白名单净化：标签 allowlist + 协议校验
@@ -30,7 +30,9 @@ export function sanitizeGeneratedHtml(html: string): string {
       }
       const href = child.getAttribute('href');
       if (href) {
-        const u = new URL(href, location.origin);
+        let u: URL;
+        try { u = new URL(href, location.origin); }
+        catch { child.remove(); continue; } // 畸形 URL 直接剔除，不抛错中断整页净化
         if (u.protocol !== 'http:' && u.protocol !== 'https:') { child.remove(); continue; } // 封杀 javascript 与 data 协议
         if (u.origin !== location.origin) child.setAttribute('rel', 'noopener noreferrer'); // 外链防钓鱼
       }
@@ -46,7 +48,3 @@ function SafeMarkdown({ md }: { md: string }) {
   return <div dangerouslySetInnerHTML={{ __html: sanitizeGeneratedHtml(renderMarkdown(md)) }} />;
 }
 ```
-
----
-
-## 十九、评测与质量工程

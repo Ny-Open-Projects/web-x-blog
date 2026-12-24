@@ -37,10 +37,13 @@ const registry = {
 };
 
 export function GenerativeUI({ modelOutput }) {
-  const parsed = UISchema.safeParse(JSON.parse(extractJson(modelOutput)));
+  let raw;
+  try { raw = JSON.parse(extractJson(modelOutput)); }
+  catch { return <FallbackText text={modelOutput} />; }   // 非法 JSON 降级为文本卡片
+  const parsed = UISchema.safeParse(raw);
   if (!parsed.success) return <FallbackText text={modelOutput} />;    // 降级为纯文本
   return parsed.data.components.map((c, i) => {
-    const comp = registry[c.type];
+    const comp = Object.hasOwn(registry, c.type) ? registry[c.type] : undefined; // 自有键才命中：type 为 constructor 等时不取到原型成员
     if (!comp) return <FallbackText key={i} text={`不支持的组件 ${c.type}`} />;
     const props = comp.schema.safeParse(c.props);
     return props.success
