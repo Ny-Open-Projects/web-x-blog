@@ -26,8 +26,17 @@ type Verdict = z.infer<typeof Verdict>;
 
 export async function arbitrate(conflict: {
   question: string; type: 'fact' | 'judgment' | 'format';
+  redLines?: string[];                                         // 业务红线关键词：命中直接升级人工
   a: { answer: string; evidence: string[] }; b: { answer: string; evidence: string[] };
 }): Promise<{ resolution: string; by: 'rule' | 'judge' | 'human'; verdict?: Verdict }> {
+
+  // 升级层前置：涉及业务红线时直接交人工（不依赖裁判置信度）
+  const hitRedLine = (conflict.redLines ?? []).some(k => k &&
+    (conflict.question.includes(k) || conflict.a.answer.includes(k) || conflict.b.answer.includes(k)));
+  if (hitRedLine) {
+    await humanQueue.push({ question: conflict.question, a: conflict.a, b: conflict.b, reason: '业务红线' });
+    return { resolution: '涉及业务红线，已转人工仲裁，附双方论据', by: 'human' };
+  }
 
   if (conflict.type === 'fact') {                              // 规则层：事实冲突查数据源复核
     const truth = await verifyFacts(conflict.a.evidence, conflict.b.evidence);
@@ -47,7 +56,8 @@ export async function arbitrate(conflict: {
     await humanQueue.push({ question: conflict.question, a: conflict.a, b: conflict.b });
     return { resolution: '已转人工仲裁，附双方论据', by: 'human' };
   }
-  return { resolution: realWinner === 'tie' ? '双方结论各取所长合并' : `采纳方案 ${realWinner}`, by: 'judge', verdict: v };
+  const verdict: Verdict = { ...v, winner: realWinner as Verdict['winner'] }; // winner 还原成调用方的 A / B
+  return { resolution: realWinner === 'tie' ? '双方结论各取所长合并' : `采纳方案 ${realWinner}`, by: 'judge', verdict };
 }
 
 async function verifyFacts(ea: string[], eb: string[]): Promise<string | null> { void ea; void eb; return null; }

@@ -18,11 +18,13 @@ type: 面试题
 import { createHash } from 'crypto';
 
 const memo = new Map<string, string>();
-function llmKey(model: string, promptVersion: string, input: string) {
-  return createHash('sha256').update(`${model}|${promptVersion}|${input}`).digest('hex');
+// memo key = prompt 模板版本 + 输入哈希 + 工具集版本（工具集变化必须让旧缓存失效）
+function llmKey(model: string, promptVersion: string, input: string, toolsVersion = 'v0') {
+  const inputHash = createHash('sha256').update(input).digest('hex');
+  return createHash('sha256').update(`${promptVersion}|${inputHash}|${toolsVersion}|${model}`).digest('hex');
 }
-export async function memoLlm(model: string, promptVersion: string, input: string): Promise<string> {
-  const key = llmKey(model, promptVersion, input);
+export async function memoLlm(model: string, promptVersion: string, input: string, toolsVersion = 'v0'): Promise<string> {
+  const key = llmKey(model, promptVersion, input, toolsVersion);
   const hit = memo.get(key);
   if (hit) { metrics.inc('llm.memo.hit'); return hit; }
   const out = await rawLlm(model, input);
@@ -43,7 +45,7 @@ export async function dispatchDedup(goal: string, run: () => Promise<unknown>): 
 // 三级预算闸门
 const BUDGET = { agent: 2, run: 10, tenant: 100 };
 export function assertBudget(spent: Record<string, number>, who: { agent: string; run: string; tenant: string }) {
-  const levels: [string, number, number][] = [
+  const levels: [number, number, string][] = [ // 已花费, 上限, 标识
     [spent[who.agent] ?? 0, BUDGET.agent, who.agent],
     [spent[who.run] ?? 0, BUDGET.run, who.run],
     [spent[who.tenant] ?? 0, BUDGET.tenant, who.tenant],
