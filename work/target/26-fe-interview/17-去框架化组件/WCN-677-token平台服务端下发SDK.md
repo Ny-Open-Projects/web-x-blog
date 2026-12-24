@@ -36,10 +36,14 @@ function toCssVars(obj, prefix = '--ds') {
 export function getTokens({ brand = 'base', theme = 'base', version = 'latest' } = {}) {
   const key = [brand, theme, version].join(':');
   if (cache.has(key)) return cache.get(key);
+  // version 既进缓存 key，也作为一层覆盖参与合并（version='latest' 时无额外覆盖）
+  const versionLayer = version === 'latest' ? {} : (REGISTRY[version] || {});
   const merged = deepMerge(REGISTRY.base,
-    deepMerge(REGISTRY[brand] || {}, REGISTRY[theme] || {}));
+    deepMerge(REGISTRY[brand] || {}, deepMerge(REGISTRY[theme] || {}, versionLayer)));
   const result = { css: toCssVars(merged), vars: merged };
-  if (cache.size < 200) cache.set(key, result);
+  // 缓存满时淘汰最早插入项（LRU 简化），不再静默丢弃新结果
+  if (cache.size >= 200) cache.delete(cache.keys().next().value);
+  cache.set(key, result);
   return result;
 }
 console.log(getTokens({ theme: 'dark' }).css);
@@ -48,5 +52,5 @@ console.log(getTokens({ theme: 'dark' }).css);
 **评分点**：
 - 分层 deepMerge 覆盖顺序正确（brand/theme 覆盖 base）。
 - 生成 CSS 变量递归处理嵌套对象，前缀正确。
-- 缓存 key 由全部参数构成，且设上限防无限增长。
+- 缓存 key 由全部参数构成，设上限并在满时淘汰最旧项防无限增长。
 - 缺失层级回退默认，不抛异常。

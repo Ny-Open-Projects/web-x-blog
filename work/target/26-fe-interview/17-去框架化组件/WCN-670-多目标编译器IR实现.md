@@ -14,24 +14,27 @@ type: 笔试题
 - 边界：动态属性绑定语法按 target 转换；文本插值转义；自闭合标签处理。
 
 ```javascript
+const escText = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escInterp = (s) => escText(s).replace(/\{\{/g, '&#123;&#123;').replace(/\}\}/g, '&#125;&#125;'); // &lbrace; 非标准实体，用 &#123;
 const emit = {
   react(node) {
-    if (node.type === 'text') return node.value;
+    if (node.type === 'text') return escInterp(node.value);
     const props = (node.props || []).map(p => ` ${p.name}={${p.expr}}`).join('');
     const kids = (node.children || []).map(c => emit.react(c)).join('');
     return `<${node.tag}${props}>${kids}</${node.tag}>`;
   },
   vue(node) {
-    if (node.type === 'text') return node.value.replace(/\{\{/g, '&lbrace;');
+    if (node.type === 'text') return escInterp(node.value);
     const props = (node.props || []).map(p => ` :${p.name}="${p.expr}"`).join('');
     const kids = (node.children || []).map(c => emit.vue(c)).join('');
     return `<${node.tag}${props}>${kids}</${node.tag}>`;
   },
   wc(node) {
-    if (node.type === 'text') return node.value;
-    const tag = node.tag.startsWith('ds-') ? node.tag : `ds-${node.tag}`;
+    if (node.type === 'text') return escText(node.value);
+    const tag = node.tag.startsWith('ds-') ? node.tag.toLowerCase() : `ds-${node.tag.toLowerCase()}`;   // 自定义元素名必须小写
     const props = (node.props || []).map(p => ` ${p.name}="${p.expr}"`).join('');
-    return `<${tag}${props}></${tag}>`;
+    const kids = (node.children || []).map(c => emit.wc(c)).join('');
+    return `<${tag}${props}>${kids}</${tag}>`;
   },
 };
 export function compile(hir, target) {

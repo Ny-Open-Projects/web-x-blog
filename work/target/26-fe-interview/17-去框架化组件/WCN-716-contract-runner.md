@@ -10,7 +10,7 @@ type: 笔试题
 
 **答**：
 - 需求：输入契约对象契约 `{ tag, attributes: {名:类型}, events: string[], parts: string[] }` 与组件描述 `{ attributes, events, parts, slots }`，返回不满足项的错误数组。
-- 要点：逐维度比对，类型用 `typeof` 校验（boolean 对应 'boolean'）；事件/part 用集合比较；边界：契约或实现缺字段时按空集处理。
+- 要点：逐维度比对，类型用 `typeof` 校验（DOM 属性读取恒为字符串，boolean 兼容 'true'/'false'/''）；事件/part 用集合比较；边界：契约或实现缺字段时按空集处理。
 
 ```javascript
 function verifyContract(contract, impl) {
@@ -19,7 +19,11 @@ function verifyContract(contract, impl) {
   const attrs = c.attributes || {}, iAttrs = m.attributes || {};
   for (const [name, type] of Object.entries(attrs)) {
     if (!(name in iAttrs)) { errs.push(`缺少属性 ${name}`); continue; }
-    if (typeof iAttrs[name] !== type) errs.push(`属性 ${name} 类型应为 ${type}`);
+    // DOM 属性读取恒为字符串，boolean 允许布尔值或 'true'/'false'/'' 表达
+    const ok = type === 'boolean'
+      ? typeof iAttrs[name] === 'boolean' || ['true', 'false', ''].includes(iAttrs[name])
+      : typeof iAttrs[name] === type;
+    if (!ok) errs.push(`属性 ${name} 类型应为 ${type}`);
   }
   for (const ev of c.events || []) {
     if (!(m.events || []).includes(ev)) errs.push(`缺少事件 ${ev}`);

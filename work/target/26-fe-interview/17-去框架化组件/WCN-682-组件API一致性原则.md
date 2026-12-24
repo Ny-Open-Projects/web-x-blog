@@ -20,9 +20,19 @@ const API_SCHEMA = {
   disabled: { type: 'boolean', default: false },
 };
 function checkApi(props) {
-  return props.filter(p => !API_SCHEMA[p]).map(p => `未知/不一致属性: ${p}`);
+  const entries = Array.isArray(props) ? props.map(p => [p, undefined]) : Object.entries(props);
+  const issues = [];
+  for (const [name, val] of entries) {
+    const spec = API_SCHEMA[name];
+    if (!spec) { issues.push(`未知/不一致属性: ${name}`); continue; }
+    if (val === undefined) continue;
+    if (spec.type === 'boolean' && typeof val !== 'boolean') issues.push(`${name} 类型应为 boolean`);
+    else if (spec.type === 'enum' && !spec.values.includes(val)) issues.push(`${name} 应为 ${spec.values.join('|')}`);
+  }
+  return issues;
 }
 // 反模式：某组件用 type='primary' 而非 variant → 被检出
 console.log(checkApi(['variant', 'size', 'type']));
 // ['未知/不一致属性: type']
+console.log(checkApi({ variant: 'danger', size: 'md' })); // ['variant 应为 primary|secondary']
 ```

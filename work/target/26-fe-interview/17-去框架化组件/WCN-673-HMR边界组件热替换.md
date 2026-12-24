@@ -14,17 +14,21 @@ type: 笔试题
 - 边界：依赖未注册的 id 报错；状态深拷贝避免污染；连续 update 幂等。
 
 ```javascript
+function cloneState(v) {
+  if (typeof structuredClone === 'function') return structuredClone(v);
+  return JSON.parse(JSON.stringify(v)); // 深拷贝隔离，避免嵌套对象共享引用
+}
 export class HMRLayer {
   constructor() { this.modules = new Map(); }
   register(id, mod, state = {}) {
-    this.modules.set(id, { mod, state: { ...state } });
+    this.modules.set(id, { mod, state: cloneState(state) });
   }
   update(id, newMod) {
     const prev = this.modules.get(id);
     if (!prev) throw new Error(`未注册模块 ${id}`);
     if (newMod.hmrAccept === false) return 'reload';
     try {
-      const merged = { ...prev.state, ...(newMod.initialState || {}) };
+      const merged = cloneState({ ...prev.state, ...(newMod.initialState || {}) });
       newMod.render?.(merged);
       this.modules.set(id, { mod: newMod, state: merged });
       return 'updated';
@@ -41,7 +45,7 @@ console.log(hmr.update('counter', { render: (s) => console.log('新', s.n) }));
 ```
 
 **评分点**：
-- 状态快照在替换时保留并合并（浅拷贝隔离）。
+- 状态快照在替换时保留并合并（深拷贝隔离，嵌套对象不共享引用）。
 - hmrAccept=false 返回 reload 信号（明确回退路径）。
 - render 异常被捕获并返回 reload（不静默失败）。
 - 未注册模块报错，重复 update 幂等。

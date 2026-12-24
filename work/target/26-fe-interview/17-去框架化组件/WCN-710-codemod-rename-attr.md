@@ -19,17 +19,32 @@ function renameJsxAttr(src, oldName, newName) {
   while (i < src.length) {
     if (src[i] === '<' && /[A-Za-z]/.test(src[i + 1] || '')) {
       // 进入标签，找到 '>' 但跳过属性值里的 '>'
-      let j = i + 1, quote = null;
+      let j = i + 1, quote = null, brace = 0;
       while (j < src.length) {
         const ch = src[j];
         if (quote) { if (ch === quote) quote = null; }
         else if (ch === '"' || ch === "'") quote = ch;
-        else if (ch === '>') break;
+        else if (ch === '{') brace++;
+        else if (ch === '}') brace = Math.max(0, brace - 1);
+        else if (ch === '>' && brace === 0) break; // 表达式 {b>c} 里的 '>' 不结束标签
         j++;
       }
       let tag = src.slice(i, j + 1);
-      tag = tag.replace(new RegExp(`\\b${oldName}(?=\\s*=)`, 'g'), newName);
-      out += tag; i = j + 1;
+      // 在标签内做引号/花括号感知的属性名替换，跳过字符串值与 JSX 表达式
+      let t = '', q = null, b = 0, k = 1;
+      while (k < tag.length - 1) {
+        const ch = tag[k];
+        if (q) { t += ch; if (ch === q) q = null; k++; continue; }
+        if (ch === '"' || ch === "'") { q = ch; t += ch; k++; continue; }
+        if (ch === '{') { b++; t += ch; k++; continue; }
+        if (ch === '}') { b = Math.max(0, b - 1); t += ch; k++; continue; }
+        if (b === 0 && tag.slice(k, k + oldName.length) === oldName &&
+            (k === 1 || /\s/.test(tag[k - 1])) && /^\s*=/.test(tag.slice(k + oldName.length))) {
+          t += newName; k += oldName.length; continue;
+        }
+        t += ch; k++;
+      }
+      out += '<' + t + '>'; i = j + 1;
     } else { out += src[i++]; }
   }
   return out;

@@ -23,8 +23,13 @@ const federation = {
 };
 // 注册保护：先到先得
 function safeDefine(tag, cls) {
-  if (!customElements.get(tag)) customElements.define(tag, cls);
-  return customElements.get(tag);
+  const existing = customElements.get(tag);
+  if (existing) {
+    if (existing !== cls) console.warn(`[WC] ${tag} 已由先到版本注册，忽略后到版本`);
+    return existing;
+  }
+  customElements.define(tag, cls);
+  return cls;
 }
 console.log('单例共享避免重复注册与状态割裂');
 ```

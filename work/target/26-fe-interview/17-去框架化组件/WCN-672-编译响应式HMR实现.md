@@ -16,16 +16,26 @@ type: 面试题
 ```javascript
 // 编译注入的 HMR 接口（示意）
 const hot = {
-  accept(deps, cb) { /* 依赖更新时调用 cb */ },
-  dispose(cb) { /* 模块替换前清理 */ },
+  _accept: [], _dispose: [],
+  accept(deps, cb) { this._accept.push({ deps, cb }); },
+  dispose(cb) { this._dispose.push(cb); },
   data: {}, // 跨替换保留的状态
 };
 function applyHotUpdate(newModule, oldState) {
-  // 保留状态：用代理接管新旧实例的读写
+  // 状态代理：读时回退 oldState，写时回写 hot.data，避免更新丢失
+  Object.assign(hot.data, oldState || {});
   const state = new Proxy(hot.data, {
     get(t, k) { return k in t ? t[k] : oldState?.[k]; },
+    set(t, k, v) { t[k] = v; return true; },
+    deleteProperty(t, k) { return delete t[k]; },
   });
-  newModule.mount(state);
+  hot._dispose.splice(0).forEach(cb => cb());
+  if (newModule.hot?.accept || newModule.accept) {
+    newModule.mount?.(state);
+    hot._accept.splice(0).forEach(({ cb }) => cb?.(state));
+    return true;
+  }
+  return false; // 无 accept 边界 → 触发 full reload
 }
 // 若 newModule 改变了顶层副作用或模块图 → 返回 false，触发 full reload
 ```

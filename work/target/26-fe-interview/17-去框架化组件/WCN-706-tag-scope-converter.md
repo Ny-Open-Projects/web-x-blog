@@ -17,7 +17,7 @@ function scopeTags(html, prefix) {
   if (!html) return '';
   // 先用占位保护 script/style 内容，避免误改
   const protectedBlocks = [];
-  let out = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, (m) => {
+  let out = html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, (m) => {
     protectedBlocks.push(m);
     return `\u0000PB${protectedBlocks.length - 1}\u0000`;
   });

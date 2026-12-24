@@ -24,8 +24,10 @@ const TOKENS = {
 const ALLOWED_PREFIX = ['--ds-semantic-', '--ds-component-'];
 function lintTokenUsage(css) {
   const used = [...css.matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1]);
-  return used.filter(t => !ALLOWED_PREFIX.some(p => t.startsWith(p)))
-             .map(t => `禁止直接使用基础层 token: ${t}`);
+  const declared = [...css.matchAll(/(--ds-primitive-[\w-]+)\s*:/g)].map(m => m[1]);
+  const bad = [...new Set([...used, ...declared])];
+  return bad.filter(t => !ALLOWED_PREFIX.some(p => t.startsWith(p)))
+            .map(t => `禁止直接使用基础层 token: ${t}`);
 }
 console.log(lintTokenUsage('color:var(--ds-primitive-blue500)'));
 // ['禁止直接使用基础层 token: --ds-primitive-blue500']

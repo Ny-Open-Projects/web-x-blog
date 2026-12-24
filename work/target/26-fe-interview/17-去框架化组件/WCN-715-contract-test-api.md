@@ -22,8 +22,19 @@ const contract = {
 };
 function verify(impl) {
   const errs = [];
-  for (const [name] of Object.entries(contract.attributes)) {
-    if (!(name in impl.attributes)) errs.push(`缺属性 ${name}`);
+  const attrs = impl.attributes;
+  // 同时兼容普通对象与真实 DOM NamedNodeMap（getNamedItem）
+  const getAttr = (name) => attrs && (
+    typeof attrs.getNamedItem === 'function' ? attrs.getNamedItem(name)?.value : attrs[name]
+  );
+  for (const [name, type] of Object.entries(contract.attributes)) {
+    const val = getAttr(name);
+    if (val == null) { errs.push(`缺属性 ${name}`); continue; }
+    // DOM attribute 恒为字符串，boolean 允许布尔值或 'true'/'false'/''
+    const ok = type === 'boolean'
+      ? typeof val === 'boolean' || ['true', 'false', ''].includes(val)
+      : typeof val === type;
+    if (!ok) errs.push(`属性 ${name} 类型应为 ${type}`);
   }
   for (const ev of Object.keys(contract.events)) {
     if (!impl.events.includes(ev)) errs.push(`缺事件 ${ev}`);

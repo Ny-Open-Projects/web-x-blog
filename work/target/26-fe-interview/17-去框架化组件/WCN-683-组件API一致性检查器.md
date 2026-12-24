@@ -16,20 +16,26 @@ type: 笔试题
 ```javascript
 const ALIASES = { type: 'variant', kind: 'variant', appearance: 'variant' };
 export function checkConsistency(components) {
-  const seen = new Map();
+  const seen = new Map(), rawNames = new Map();
   for (const [comp, def] of Object.entries(components)) {
     for (const [prop, meta] of Object.entries(def.props || {})) {
       const key = ALIASES[prop] || prop;
       if (!seen.has(key)) seen.set(key, []);
-      seen.get(key).push({ comp, prop, type: meta.type, default: meta.default });
+      if (!rawNames.has(key)) rawNames.set(key, new Set());
+      rawNames.get(key).add(prop);
+      seen.get(key).push({ comp, prop, type: meta.type, default: meta.default,
+        hasDefault: Object.prototype.hasOwnProperty.call(meta, 'default') });
     }
   }
   const issues = [];
   for (const [key, entries] of seen) {
+    if (rawNames.get(key).size > 1)
+      issues.push({ key, kind: '命名不一致', detail: [...rawNames.get(key)] });
     const types = new Set(entries.map(e => e.type));
     if (types.size > 1)
       issues.push({ key, kind: '类型不一致', detail: [...types] });
-    const defs = new Set(entries.map(e => String(e.default)));
+    // 区分「未声明默认值」与「显式 default: undefined」，不再 String(undefined) 归并
+    const defs = new Set(entries.map(e => e.hasDefault ? String(e.default) : '<未声明>'));
     if (defs.size > 1)
       issues.push({ key, kind: '默认值不一致',
         detail: entries.map(e => `${e.comp}:${e.default}`) });

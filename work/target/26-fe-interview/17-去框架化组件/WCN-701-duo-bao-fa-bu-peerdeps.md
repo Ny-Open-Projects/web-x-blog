@@ -23,10 +23,15 @@ const pkg = {
 };
 // 发布脚本：把 workspace:* 替换为实际语义化版本
 function resolveWorkspace(pkg, versions) {
-  for (const [k, v] of Object.entries(pkg.dependencies || {})) {
-    if (v === 'workspace:*') pkg.dependencies[k] = versions[k];
+  const out = { ...pkg };
+  for (const field of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+    if (!out[field]) continue;
+    out[field] = { ...out[field] };
+    for (const [k, v] of Object.entries(out[field])) {
+      if (v === 'workspace:*' || v === 'workspace:^') out[field][k] = versions[k];
+    }
   }
-  return pkg;
+  return out;
 }
 console.log(resolveWorkspace(
   { dependencies: { '@corp/ds-core': 'workspace:*' } },

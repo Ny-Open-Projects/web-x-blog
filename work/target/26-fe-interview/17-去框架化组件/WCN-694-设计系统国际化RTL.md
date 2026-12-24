@@ -20,10 +20,10 @@ const css = `
 .ds-arrow { transform: scaleX(1); }
 [dir="rtl"] .ds-arrow { transform: scaleX(-1); }
 `;
+const LOCALE_CURRENCY = { 'ar-EG': 'EGP', 'ar-SA': 'SAR', 'ar-AE': 'AED', 'en-US': 'USD' };
 function formatPrice(n, locale) {
-  return new Intl.NumberFormat(locale, {
-    style: 'currency', currency: locale === 'ar' ? 'AED' : 'USD',
-  }).format(n);
+  const currency = LOCALE_CURRENCY[locale] || (locale.startsWith('ar') ? 'AED' : 'USD');
+  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(n);
 }
 console.log(formatPrice(1234.5, 'en-US'));
 console.log(formatPrice(1234.5, 'ar-EG')); // 本地化数字与货币
