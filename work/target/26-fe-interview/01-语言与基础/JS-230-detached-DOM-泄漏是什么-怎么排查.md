@@ -17,9 +17,9 @@ type: 面试题
 
 ```javascript
 const removed = []; // ❌ 撤销栈存节点
-function remove(row) { removed.push(row); row.remove(); }
+function removeKeepingNode(row) { removed.push(row); row.remove(); }
 // ✅ 存数据快照
-function remove(row) {
+function removeKeepingSnapshot(row) {
   removed.push({ html: row.outerHTML, data: row.dataset });
   row.remove();
 }

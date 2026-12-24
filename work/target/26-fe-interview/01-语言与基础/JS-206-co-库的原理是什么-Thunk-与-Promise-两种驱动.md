@@ -18,17 +18,26 @@ type: 面试题
 function co(gen) {
   return new Promise((resolve, reject) => {
     const g = gen();
-    const step = (val) => {
-      const { value, done } = g.next(val);
+    const step = (val, isThrow) => {
+      let result;
+      try {
+        // 被 await 拒绝的 Promise 要抛回生成器内部，
+        // 这样生成器里的 try/catch 才接得住（await 的运行时语义就是抛回）
+        result = isThrow ? g.throw(val) : g.next(val);
+      } catch (e) { return reject(e); } // 生成器内部没接住，冒到最外层
+      const { value, done } = result;
       if (done) return resolve(value);
-      Promise.resolve(value).then(step, reject); // 结果传回下一个 next
+      // yield 出去的 Promise 被拒绝 → 用 g.throw 回灌，而不是直接 reject 整体
+      Promise.resolve(value).then(v => step(v, false), e => step(e, true));
     };
     step();
   });
 }
+const fetchUser = () => Promise.resolve({ id: 7 });
+const fetchOrders = (uid) => Promise.resolve([`order-${uid}`]);
 co(function* () {
   const user = yield fetchUser();      // 暂停等 Promise
   const orders = yield fetchOrders(user.id);
   return orders;
-});
+}).then(console.log); // [ 'order-7' ]
 ```

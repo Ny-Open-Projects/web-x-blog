@@ -25,6 +25,8 @@ console.log(a === b);    // true
 // 2. 浅比较：React.memo / shouldComponentUpdate 的核心
 function shallowEqual(o1, o2) {
   if (o1 === o2) return true;                        // 引用相等直接通过
+  // null 的 typeof 是 'object'，不特判会走到 Object.keys(null) 抛 TypeError
+  if (o1 === null || o2 === null || o1 === undefined || o2 === undefined) return false;
   if (typeof o1 !== 'object' || typeof o2 !== 'object') return false;
   const k1 = Object.keys(o1), k2 = Object.keys(o2);
   if (k1.length !== k2.length) return false;
@@ -33,7 +35,7 @@ function shallowEqual(o1, o2) {
 
 // 3. 不可变更新让浅比较生效
 const state = { list: [1, 2] };
-const next1 = { ...state, list: [1, 2] };            // 浅拷贝 + 新壳
+const next1 = { ...state };                         // 浅拷贝 + 新壳，list 仍是同一个引用
 console.log(shallowEqual(state, next1));             // true → 跳过渲染（内容相同）
 const next2 = { ...state, list: [1, 2, 3] };         // 换数组引用
 console.log(shallowEqual(state, next2));             // false → 触发重渲染

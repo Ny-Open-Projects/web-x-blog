@@ -17,18 +17,27 @@ type: 面试题
 
 ```javascript
 // 反模式: 每帧分配
-function tick() {
-  const pts = points.map(p => ({ x: p.x * 2, y: p.y * 2 }));   // 每帧新对象数组
-  draw(pts);
-  requestAnimationFrame(tick);
+function makeTickBad(points, draw) {
+  return function tick() {
+    const pts = points.map(p => ({ x: p.x * 2, y: p.y * 2 }));   // 每帧新对象数组
+    draw(pts);
+    requestAnimationFrame(tick);
+  };
 }
 // 正解: 复用缓冲
-const buf = points.map(p => ({ x: 0, y: 0 }));   // 一次性分配
-function tick() {
-  for (let i = 0; i < points.length; i++) {      // 就地更新
-    buf[i].x = points[i].x * 2; buf[i].y = points[i].y * 2;
-  }
-  draw(buf);
-  requestAnimationFrame(tick);
+function makeTick(points, draw) {
+  const buf = points.map(p => ({ x: 0, y: 0 }));   // 一次性分配
+  return function tick() {
+    // 点数会变（数据流场景常见）：缓冲按需扩容，
+    // 否则 buf[i] 是 undefined，循环里直接崩
+    if (buf.length < points.length) {
+      for (let i = buf.length; i < points.length; i++) buf.push({ x: 0, y: 0 });
+    }
+    for (let i = 0; i < points.length; i++) {      // 就地更新
+      buf[i].x = points[i].x * 2; buf[i].y = points[i].y * 2;
+    }
+    draw(buf);
+    requestAnimationFrame(tick);
+  };
 }
 ```

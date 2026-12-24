@@ -17,6 +17,7 @@ type: 面试题
 
 ```javascript
 // reviver：还原类型
+const raw = '{"id":"9007199254740993","createdAt":"2026-11-19T00:00:00Z","_internal":1}';
 const data = JSON.parse(raw, (key, value) => {
   if (key === 'createdAt') return new Date(value);
   if (key === 'id') return BigInt(value);   // Long 精度
@@ -29,4 +30,20 @@ class Money {
   toJSON() { return this.cents / 100; }     // 序列化为元
 }
 JSON.stringify({ price: new Money(9950) }); // {"price":99.5}
+
+// BigInt 没有 toJSON，JSON.stringify 会直接抛 TypeError:
+//   JSON.stringify(data) → TypeError: Do not know how to serialize a BigInt
+// 要能再序列化，reviver 还原出来的 BigInt 得自己带上 toJSON。
+// 注意 BigInt 是原始值，挂不了属性，要用 Object(big) 包成包装对象：
+const dataWithBigInt = JSON.parse(raw, (key, value) => {
+  if (key === 'id') {
+    const big = Object(BigInt(value));   // 包装对象才能挂 toJSON
+    // 序列化时按字符串输出，保留精度又不炸
+    Object.defineProperty(big, 'toJSON', { value: () => value, enumerable: false });
+    return big;
+  }
+  if (key.startsWith('_')) return undefined;
+  return value;
+});
+JSON.stringify(dataWithBigInt); // 正常输出，BigInt 变成字符串
 ```
