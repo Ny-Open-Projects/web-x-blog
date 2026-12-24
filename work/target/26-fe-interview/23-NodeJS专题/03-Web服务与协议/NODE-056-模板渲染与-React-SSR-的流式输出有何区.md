@@ -39,6 +39,11 @@ function registerSsrRoute(app) {
         res.setHeader('content-type', 'text/html; charset=utf-8');
         stream.pipe(res);   // shell 立即发送；Reviews/Ads 完成后 React 自动补发对应片段
       },
+      onShellError(err) {   // shell 都没出来（还没写任何响应）：返回兜底页，别让请求挂死
+        res.statusCode = 500;
+        res.setHeader('content-type', 'text/html; charset=utf-8');
+        res.end('<h1>服务繁忙，请稍后重试</h1>');
+      },
       onError(err) { console.error('流式中出错，该 Suspense 块降级:', err.message); },
     });
   });

@@ -17,21 +17,27 @@ type: 面试题
 // 批处理 + 订阅上限
 // client: httpBatchLink({ maxURLLength: 2000 })   // 自动批
 // server: 订阅限额
-const limits = new Map<string, number>();   // wsId → 当前订阅数
 const MAX_SUBS_PER_CONN = 50;
-export function setupSubscriptionLimits(wss) {
+// 每条连接一个计数：WeakMap 以 socket 本身为键（不假设 ws.id 字段存在，否则所有连接共用一个键）
+const subs = new WeakMap<object, number>();
+// tRPC over WS 的消息就是 JSON 文本：method 取值 query / mutation / subscription / subscription.stop
+function methodOf(msg: unknown): string {
+  try { return JSON.parse(String(msg))?.method ?? ''; } catch { return ''; }
+}
+export function setupSubscriptionLimits(wss: { on(ev: 'connection', cb: (ws: any) => void): void }) {
   wss.on('connection', (ws) => {
-    ws.on('message', (msg) => {
-      if (isUnsubscribe(msg)) {                                     // 退订要减回去，否则只增不减
-        limits.set(ws.id, Math.max(0, (limits.get(ws.id) ?? 0) - 1));
+    ws.on('message', (msg: unknown) => {
+      const method = methodOf(msg);
+      if (method === 'subscription.stop') {                         // 退订要减回去，否则只增不减
+        subs.set(ws, Math.max(0, (subs.get(ws) ?? 0) - 1));
         return;
       }
-      if (!isSubscribe(msg)) return;                                // 只数订阅消息
-      const count = (limits.get(ws.id) ?? 0) + 1;
-      limits.set(ws.id, count);
+      if (method !== 'subscription') return;                        // 只数订阅消息
+      const count = (subs.get(ws) ?? 0) + 1;
+      subs.set(ws, count);
       if (count > MAX_SUBS_PER_CONN) ws.close(4001, 'too many subscriptions');   // 超过上限：断开
     });
-    ws.on('close', () => limits.delete(ws.id));
+    ws.on('close', () => subs.delete(ws));
   });
 }
 ```

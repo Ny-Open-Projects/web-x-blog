@@ -22,8 +22,10 @@ async function pushWebhook(endpoint, event) {
     const res = await fetch(endpoint.url, { method: 'POST', body, signal: AbortSignal.timeout(5000),
       headers: { 'x-signature': sign, 'x-event-id': event.id } });
     if (!res.ok) throw new Error(`webhook responded ${res.status}`);   // fetch 只在网络层失败时 reject：4xx / 5xx 也要进重试
+    endpoint.failCount = 0;                                          // 成功：清零连续失败计数（熔断复位）
     markDelivered(event.id, endpoint.id);
   } catch {
+    endpoint.failCount = (endpoint.failCount ?? 0) + 1;              // 失败累加：驱动退避档位与连续失败熔断
     await retryQueue.add(event, { delay: backoff(endpoint.failCount) });  // 退避重试
   }
 }

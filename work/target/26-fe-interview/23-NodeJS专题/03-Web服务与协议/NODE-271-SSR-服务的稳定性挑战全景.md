@@ -16,7 +16,9 @@ type: 面试题
 ```javascript
 // SSR 渲染超时兜底
 async function ssrHandler(req, res) {
-  const signal = AbortSignal.any([AbortSignal.timeout(2000), req.abortSignal]);
+  const ac = new AbortController();
+  res.on('close', () => { if (!res.writableEnded) ac.abort(); });   // 客户端断开也取消渲染（IncomingMessage 没有 abortSignal）
+  const signal = AbortSignal.any([AbortSignal.timeout(2000), ac.signal]);
   try {
     const { stream } = await renderApp(req, { signal });
     pipeStream(stream, res);                       // 流式：骨架先出

@@ -15,20 +15,29 @@ type: 面试题
 
 ```javascript
 const http2 = require('http2');
+const http = require('http');
 // HTTP/2 客户端：单连接多路复用
-const session = http2.connect('https://upstream.internal');
-function h2get(path) {
+function h2get(session, path) {
   return new Promise((resolve, reject) => {
     const stream = session.request({ ':path': path }); // 无需等前一个响应
+    let status = 0;
+    stream.on('response', (headers) => { status = Number(headers[':status']); });   // HTTP/2 状态码在 :status 伪头
     let data = '';
     stream.setEncoding('utf8');
     stream.on('data', (c) => (data += c));
-    stream.on('end', () => resolve(data));
+    stream.on('end', () => status >= 200 && status < 300
+      ? resolve(data)
+      : reject(new Error(`HTTP ${status}`)));       // 非 2xx 不能当成功
     stream.on('error', reject);
   });
 }
-// 三个请求在同一连接上真并行（HTTP/1.1 需要 3 条连接或串行）
-const [a, b, c] = await Promise.all([h2get('/a'), h2get('/b'), h2get('/c')]);
+async function demo() {
+  const session = http2.connect('https://upstream.internal');
+  // 三个请求在同一连接上真并行（HTTP/1.1 需要 3 条连接或串行）
+  const [a, b, c] = await Promise.all([h2get(session, '/a'), h2get(session, '/b'), h2get(session, '/c')]);
+  session.close();
+  return [a, b, c];
+}
 
 // 对照：HTTP/1.1 + 连接池
 const agent = new http.Agent({ keepAlive: true, maxSockets: 10 });

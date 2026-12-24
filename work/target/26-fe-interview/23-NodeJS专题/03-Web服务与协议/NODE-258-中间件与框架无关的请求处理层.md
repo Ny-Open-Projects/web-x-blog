@@ -14,7 +14,11 @@ type: 面试题
 - 与 DP 模式呼应：适配器模式（DP-204 axios adapter 同款思想）在服务端的应用。
 
 ```typescript
-// 框架无关 handler
+// 框架无关 handler（领域类型示意）
+interface User { id: string }
+interface OrderDto { sku: string; count: number }
+interface Order { id: string; [k: string]: unknown }
+interface OrderRepo { create(dto: OrderDto): Promise<Order> }
 interface HttpInput { method: string; path: string; headers: Record<string, string>; body: unknown; user?: User }
 interface HttpResult { status: number; body: unknown }
 // 业务层（纯函数 + DI）
@@ -24,7 +28,7 @@ export async function createOrder(input: HttpInput, deps: { orderRepo: OrderRepo
   return { status: 200, body: order };
 }
 // Koa 适配（20 行）
-export function registerOrderRoute(router: { post(path: string, handler: (ctx: any) => Promise<void>) }, deps: { orderRepo: OrderRepo }) {
+export function registerOrderRoute(router: { post(path: string, handler: (ctx: any) => Promise<void>): void }, deps: { orderRepo: OrderRepo }) {
   router.post('/orders', async (ctx) => {
     const r = await createOrder({ method: 'POST', path: ctx.path, headers: ctx.headers,
       body: ctx.request.body, user: ctx.state.user }, deps);

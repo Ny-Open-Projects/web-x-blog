@@ -16,18 +16,29 @@ type: 面试题
 ```javascript
 // 批处理 worker 通信
 const batch = [];
-let timer;
+let timer; let seq = 0;
+const pending = new Map();                        // 请求 id → { resolve, reject }
 function submit(task) {
   return new Promise((resolve, reject) => {
-    batch.push({ ...task, resolve, reject });
+    const id = ++seq;
+    pending.set(id, { resolve, reject });
+    batch.push({ ...task, id });
     if (batch.length >= 50) return flush();         // 数量触发
     timer ??= setTimeout(flush, 10);                // 10ms 窗口触发
   });
 }
 function flush() {
   clearTimeout(timer); timer = null;
+  if (!batch.length) return;
   const jobs = batch.splice(0);
-  worker.postMessage({ jobs: jobs.map(j => j.data) }, jobs.map(j => j.transfer).filter(Boolean));
-  // worker 回传 { id, result }[] → jobs.forEach(j => j.resolve(byId.get(j.id)))
+  worker.postMessage({ jobs: jobs.map(j => ({ id: j.id, data: j.data })) }, jobs.map(j => j.transfer).filter(Boolean));
 }
+worker.onmessage = ({ data: results }) => {        // worker 回传 { id, result }[] → 按 id 分发回对应 Promise
+  for (const { id, result } of results) {
+    const p = pending.get(id);
+    if (!p) continue;
+    pending.delete(id);
+    p.resolve(result);
+  }
+};
 ```

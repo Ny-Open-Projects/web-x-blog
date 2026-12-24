@@ -18,7 +18,7 @@ type: 面试题
 function registerTaskRoutes(app) {
   app.post('/tasks/export', async (ctx) => {
     await precheck(ctx.body);                                      // 轻量预检
-    const id = await taskQueue.add('export', ctx.body, { idempotencyKey: ctx.idem });
+    const id = await taskQueue.add('export', ctx.body, { jobId: ctx.idem });   // BullMQ 幂等键是 jobId：重复 add 同 jobId 不会产生新任务
     ctx.body = { taskId: id, eta: estimate(ctx.body) };            // ETA 预估
   });
 }

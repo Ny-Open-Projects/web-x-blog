@@ -14,29 +14,43 @@ type: 面试题
 - 附加：禁跟随重定向（302 跳内网绕过校验）、限制响应大小与超时、出网走统一代理便于审计。
 
 ```javascript
-const dns = require('dns').promises;
-const net = require('net');
+const dns = require('node:dns');
+const net = require('node:net');
+const http = require('node:http');
+const https = require('node:https');
 const ALLOW_HOSTS = new Set(['api.github.com', 'notify.internal.com']);
 
 function isPrivate(ip) {
   if (net.isIPv4(ip)) {
     const [a, b] = ip.split('.').map(Number);
     return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)
-      || a === 127 || (a === 169 && b === 254) || a === 0;
+      || a === 127 || (a === 169 && b === 254) || a === 0
+      || (a === 100 && b >= 64 && b <= 127);               // 100.64.0.0/10 CGNAT
   }
-  return ip === '::1' || ip.startsWith('fc') || ip.startsWith('fd') || ip.startsWith('fe80');
+  const low = ip.toLowerCase();
+  if (low.startsWith('::ffff:')) return isPrivate(low.slice(7));   // IPv4-mapped IPv6：::ffff:127.0.0.1
+  return low === '::1' || low === '::' || low.startsWith('fc') || low.startsWith('fd') || low.startsWith('fe80');
 }
 
-async function safeFetch(raw) {
+function safeFetch(raw) {
   const u = new URL(raw);
   if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('bad protocol');
   if (!ALLOW_HOSTS.has(u.hostname)) throw new Error('host not allowed'); // 出网白名单
-  const { address } = await dns.lookup(u.hostname);
-  if (isPrivate(address)) throw new Error('intranet blocked'); // 解析后校验，防 rebinding
-  const res = await fetch(u, {
-    redirect: 'error',                    // 禁重定向，防 302 跳内网
-    signal: AbortSignal.timeout(5000),
+  // 用建连时的 lookup 校验并直接采用该解析结果：校验与连接是同一次解析，没有 rebinding 窗口
+  const mod = u.protocol === 'https:' ? https : http;
+  return new Promise((resolve, reject) => {
+    const req = mod.request(u, {
+      timeout: 5000,
+      lookup: (hostname, opts, cb) => dns.lookup(hostname, opts, (err, address, family) => {
+        if (err) return cb(err);
+        if (isPrivate(address)) return cb(new Error('intranet blocked'));
+        cb(null, address, family);
+      }),
+    }, resolve);                          // http 模块默认不跟随 3xx，防 302 跳内网
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+    req.end();
   });
-  return res; // 响应体建议流式限长读取，防超大响应打爆内存
 }
+// 响应体建议流式限长读取，防超大响应打爆内存
 ```

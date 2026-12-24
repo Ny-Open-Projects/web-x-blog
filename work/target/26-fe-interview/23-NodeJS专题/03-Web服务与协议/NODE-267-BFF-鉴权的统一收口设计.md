@@ -15,6 +15,11 @@ type: 面试题
 
 ```typescript
 // BFF 鉴权收口
+// 外部依赖（示意）：会话存储 / token 管理器（内含单飞刷新）/ 权限快照构造
+declare function getSession(ctx: any): Promise<{ token: string } | null>;
+declare const tokenMgr: { resolve(session: { token: string }): Promise<User> };
+declare function buildPermSnapshot(user: User): unknown;
+interface User { id: string }
 const auth = async (ctx: any, next: () => Promise<void>) => {
   const session = await getSession(ctx);            // HttpOnly cookie → 会话
   if (!session) return ctx.throw(401);

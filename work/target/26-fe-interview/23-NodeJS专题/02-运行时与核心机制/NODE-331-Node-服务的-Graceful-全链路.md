@@ -21,17 +21,23 @@ class ShutdownManager {
   async run() {
     const failed = [];
     for (const s of this.#items) {                   // 按注册顺序
-      try { await Promise.race([s.close(), sleep(s.timeout)]); }   // 超时兜底
-      catch (e) { failed.push(s.name); }             // 单步失败不阻断：其余组件照常关闭
+      let timer;
+      try {
+        await Promise.race([
+          s.close(),
+          // 超时按失败处理：卡住的组件必须记进 failed，否则失败被吞掉
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), s.timeout ?? 5000); }),
+        ]);
+      } catch (e) { failed.push(s.name); }           // 单步失败不阻断：其余组件照常关闭
+      finally { clearTimeout(timer); }               // 清掉计时器：close 正常返回时不留悬挂定时器
     }
     if (failed.length) throw new Error(`shutdown failed: ${failed.join(', ')}`);
   }
 }
-function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 
 const shutdownManager = new ShutdownManager();
 shutdownManager.register({ name: 'http', close: () => server.close(), timeout: 10_000 });
-shutdownManager.register({ name: 'mq', close: () => consumer.gracefulStop({ timeout: 5000 }) });
+shutdownManager.register({ name: 'mq', close: () => consumer.gracefulStop({ timeout: 5000 }), timeout: 10_000 });
 shutdownManager.register({ name: 'db', close: () => pool.end(), timeout: 5000 });
 process.on('SIGTERM', () => shutdownManager.run()
   .then(() => process.exit(0))

@@ -30,8 +30,12 @@ function registerSseRoute(app) {
 // Fastify：
 function registerChatRoute(fastify) {
   fastify.get('/chat', async (req, reply) => {
-    reply.header('Content-Type', 'text/event-stream');
-    reply.raw.writeHead(200, { 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+    reply.hijack();                                   // 接管原始响应：之后 reply.header 不会再生效，响应头必须自己写全
+    reply.raw.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+    });
     for await (const token of aiStream(req.query.prompt)) {   // aiStream 是异步可迭代对象：用 for await
       reply.raw.write(`data: ${JSON.stringify({ token })}\n\n`);  // raw 直写
     }

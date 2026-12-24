@@ -17,15 +17,32 @@ type: 面试题
 // Node 22 原生 WebSocket 客户端
 class WsClient {
   #ws; #attempt = 0; #queue = []; #closed = false;
+  #pingTimer; #ponged = true;                       // 心跳：每轮 ping 等 pong，超时判死
   connect() {
     this.#ws = new WebSocket(process.env.GATEWAY_WS);
-    this.#ws.onopen = () => { this.#attempt = 0;
-      this.#queue.splice(0).forEach(m => this.send(m)); };
-    this.#ws.onmessage = ({ data }) => this.handle(JSON.parse(data));
-    this.#ws.onclose = () => { if (this.#closed) return;   // 主动关闭：不再重连
-      if (this.#attempt++ < 10)
-        setTimeout(() => this.connect(), Math.min(500 * 2 ** this.#attempt, 30000) * (0.7 + Math.random() * 0.6)); };
+    this.#ws.onopen = () => { this.#attempt = 0;    // 连接成功：退避计数归零
+      this.#queue.splice(0).forEach(m => this.send(m));
+      this.#startHeartbeat(); };
+    this.#ws.onmessage = ({ data }) => {
+      const msg = JSON.parse(data);
+      if (msg.type === 'pong') { this.#ponged = true; return; }   // 心跳应答不打扰业务
+      this.handle(msg);
+    };
+    this.#ws.onclose = () => { clearInterval(this.#pingTimer);    // 停心跳
+      if (this.#closed) return;                     // 主动关闭：不再重连
+      const delay = Math.min(500 * 2 ** this.#attempt++, 30000) * (0.7 + Math.random() * 0.6);  // 指数退避+抖动，上限 30s，持续重连
+      setTimeout(() => this.connect(), delay); };
   }
+  #startHeartbeat() {
+    clearInterval(this.#pingTimer);
+    this.#ponged = true;
+    this.#pingTimer = setInterval(() => {
+      if (!this.#ponged) return this.#ws.close();   // 上一轮 ping 没回 pong → 判死，走 onclose 重连
+      this.#ponged = false;
+      this.send({ type: 'ping' });
+    }, 15000);
+  }
+  handle(msg) { /* 子类/实例注入业务处理；默认忽略 */ }
   send(msg) { this.#ws?.readyState === 1 ? this.#ws.send(JSON.stringify(msg)) : this.#queue.push(msg); }   // 未连接或未打开：先进缓冲
   close() { this.#closed = true; this.#ws?.close(); }      // 进程退出时的优雅关闭
 }
