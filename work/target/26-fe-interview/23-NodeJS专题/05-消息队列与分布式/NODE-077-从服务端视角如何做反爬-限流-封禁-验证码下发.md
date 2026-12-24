@@ -9,7 +9,7 @@ type: 面试题
 ## NODE-077：从服务端视角如何做反爬（限流、封禁、验证码下发）？
 **答**：
 - 分层防御：① **规则层**——IP/uid/设备指纹限流（令牌桶）、UA 与 Referer 校验、频率特征（无鼠标轨迹/请求间隔过于均匀）；② **成本层**——验证码（滑块/点选）下发与校验、JS 质询（动态 token、接口签名）；③ **数据层**——蜜罐字段、混淆数据（价格分单位、字段名动态化）。
-- 处置梯度：限流（429）→ 人机验证（返回 `need_captcha`，前端弹验证码）→ 临时封禁（IP/uid 进黑名单 Redis）→ 永久封禁 + 风控审计。
+- 处置梯度分层：纯限流（429 + Retry-After）放在网关/前置限流层承担；应用层风控按「人机验证（返回 `need_captcha`，前端弹验证码）→ 临时封禁（IP/uid 进黑名单 Redis，带 TTL 自动解除）→ 永久封禁 + 风控审计」逐级升级。
 - 服务端要点：处置必须**可自动解除**（TTL）与可申诉；误杀率监控；验证码校验结果一次性使用防重放。
 
 ```javascript
@@ -20,8 +20,8 @@ async function antiCrawler(ctx, next) {
   const uid = ctx.state.user?.uid;
   const fp = ctx.get('x-device-fp');                  // 前端 SDK 采集的设备指纹
 
-  // 1. 黑名单检查（Redis Set/布隆）
-  if (await redis.sismember('block:ip', ctx.ip) || (uid && await redis.sismember('block:uid', uid))) {
+  // 1. 黑名单检查：带 TTL 的封禁键（到期自动解除）
+  if (await redis.exists(`block:ip:${ctx.ip}`) || (uid && await redis.exists(`block:uid:${uid}`))) {
     ctx.status = 403;
     return (ctx.body = { code: 'BLOCKED' });
   }
@@ -45,9 +45,7 @@ async function antiCrawler(ctx, next) {
 
   // 4. 处置
   if (risk === RISK_LEVELS.BLOCK) {
-    await redis.sadd('block:ip', ctx.ip);
-    await redis.expire('block:ip', 0); // 说明：生产用 zadd/block:ip:{ip} 带 TTL，此处示意
-    await redis.setex(`block:ip:${ctx.ip}`, 3600, '1');   // 1 小时临时封禁
+    await redis.setex(`block:ip:${ctx.ip}`, 3600, '1');   // 1 小时临时封禁，到期自动解除
     log.warn({ event: 'crawler_blocked', ip: ctx.ip, uid });
     ctx.status = 403;
     return (ctx.body = { code: 'BLOCKED' });

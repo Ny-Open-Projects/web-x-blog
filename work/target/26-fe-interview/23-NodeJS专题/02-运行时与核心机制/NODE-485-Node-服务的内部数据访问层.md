@@ -15,12 +15,24 @@ type: 面试题
 - 实现映射：一个 repo 对应一个聚合根（订单/商品），复杂查询（报表类）单独 query 服务（不塞进业务 repo）。
 ```typescript
 // Repository 接口与实现
+type Cursor = { createdAt: string; id: string };   // 与 NODE-400 的 cursor 协议一致：排序值 + id tiebreaker
+const PAGE_SIZE = 20;
 interface OrderRepo {
   findPayableByUser(uid: string, cursor?: Cursor): Promise<Page<Order>>;   // 业务语义
   markPaid(orderId: string, payNo: string, tx?: Tx): Promise<number>;      // 条件更新幂等
 }
 class PgOrderRepo implements OrderRepo {
-  findPayableByUser(uid: string, cursor?: Cursor): Promise<Page<Order>> { return replicaPool.query(cursorSql, [uid]); }  // 读副本
+  findPayableByUser(uid: string, cursor?: Cursor): Promise<Page<Order>> {
+    // cursor 分页：按 (created_at, id) 游标推进，SQL 占位符与参数顺序一一对应
+    const sql = cursor
+      ? `select * from orders where user_id = $1 and status = 'payable'
+           and (created_at, id) < ($2, $3)
+         order by created_at desc, id desc limit ${PAGE_SIZE}`
+      : `select * from orders where user_id = $1 and status = 'payable'
+         order by created_at desc, id desc limit ${PAGE_SIZE}`;
+    const params = cursor ? [uid, cursor.createdAt, cursor.id] : [uid];
+    return replicaPool.query(sql, params);   // 读副本
+  }
   markPaid(id: string, payNo: string, tx?: Tx): Promise<number> {
     return (tx ?? pool).query(`update orders set status='paid', pay_no=$2
       where id=$1 and status='pending'`, [id, payNo]);           // 状态机条件更新

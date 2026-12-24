@@ -16,44 +16,71 @@ type: 面试题
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const Router = require('@koa/router');
 
+const router = new Router();   // Koa 本身没有路由：router.post 是 koa-router 的方法
 const CHUNK_DIR = '/data/uploads/chunks';
 const FINAL_DIR = '/data/uploads/files';
+// fileHash 会参与拼路径：只放行 64 位十六进制，不让 ../ 混进来
+const isSha256 = (h) => /^[a-f0-9]{64}$/.test(h);
 
 // 1. 初始化：查秒传，返回已有分片
 router.post('/upload/init', async (ctx) => {
   const { fileHash, fileName, fileSize, chunkSize } = ctx.request.body;
+  if (!isSha256(fileHash)) ctx.throw(400, '非法 fileHash');
   const finalPath = path.join(FINAL_DIR, fileHash);
   try {
     await fs.access(finalPath);
     return (ctx.body = { skipUpload: true, url: `/files/${fileHash}` });   // 秒传
   } catch { /* 不存在，继续走分片 */ }
 
-  const uploadId = crypto.randomUUID();
-  await fs.mkdir(path.join(CHUNK_DIR, uploadId), { recursive: true });
-  await fs.writeFile(path.join(CHUNK_DIR, `${uploadId}.meta.json`),
-    JSON.stringify({ fileHash, fileName, fileSize, chunkSize, createdAt: Date.now() }));
+  // 断点续传：同一 fileHash 上次没传完，接着用上次的 uploadId；没有记录才新建
+  const metaPath = path.join(CHUNK_DIR, `${fileHash}.meta.json`);
+  let uploadId;
+  try {
+    uploadId = JSON.parse(await fs.readFile(metaPath, 'utf8')).uploadId;
+    await fs.access(path.join(CHUNK_DIR, uploadId));
+  } catch {
+    uploadId = crypto.randomUUID();
+    await fs.mkdir(path.join(CHUNK_DIR, uploadId), { recursive: true });
+    await fs.writeFile(metaPath, JSON.stringify({ uploadId, fileName, fileSize, chunkSize, createdAt: Date.now() }));
+  }
 
   const uploaded = (await fs.readdir(path.join(CHUNK_DIR, uploadId)))
     .filter((f) => f.startsWith('chunk-')).map((f) => Number(f.split('-')[1]));
   ctx.body = { uploadId, uploaded };   // 断点续传：客户端跳过 uploaded 索引
 });
 
-// 2. 分片上传：流式落盘 + 校验分片 hash
-router.post('/upload/chunk/:uploadId/:index', async (ctx) => {
+// 2. 分片上传：流式落盘 + 分片级 hash 校验（整体 hash 在合并时再校验一次）
+router.put('/upload/chunk/:uploadId/:index', async (ctx) => {
   const { uploadId, index } = ctx.params;
+  if (!/^[0-9a-f-]{36}$/.test(uploadId) || !/^\d+$/.test(index)) ctx.throw(400, '非法路径参数');
+  const chunkHash = ctx.get('x-chunk-hash');          // 每片带 hash（答句协议）
+  if (!chunkHash || !/^[a-f0-9]{64}$/.test(chunkHash)) ctx.throw(400, '缺少分片 hash');
   const filePath = path.join(CHUNK_DIR, uploadId, `chunk-${index}`);
+  const hash = crypto.createHash('sha256');
   await new Promise((resolve, reject) => {
     const ws = require('fs').createWriteStream(filePath);
+    ctx.req.on('data', (c) => hash.update(c));         // 边收边算分片 hash
     ctx.req.pipe(ws).on('finish', resolve).on('error', reject);  // 流式：不占内存
   });
+  if (hash.digest('hex') !== chunkHash) {             // 分片级校验：不对就删掉这片，让客户端重传
+    await fs.unlink(filePath).catch(() => {});
+    ctx.throw(422, '分片校验失败，请重传');
+  }
   ctx.body = { ok: true };
 });
 
 // 3. 完成：按序合并 + 整体 hash 校验
 router.post('/upload/complete', async (ctx) => {
   const { uploadId, fileHash, totalChunks } = ctx.request.body;
+  if (!isSha256(fileHash)) ctx.throw(400, '非法 fileHash');
   const dir = path.join(CHUNK_DIR, uploadId);
+  const metaPath = path.join(CHUNK_DIR, `${fileHash}.meta.json`);
+  const cleanup = () => Promise.all([                 // 分片目录与初始化记录一并清掉
+    fs.rm(dir, { recursive: true }),
+    fs.rm(metaPath, { force: true }),
+  ]);
   const hash = crypto.createHash('sha256');
   const finalPath = path.join(FINAL_DIR, fileHash);
   const out = require('fs').createWriteStream(finalPath);
@@ -68,11 +95,11 @@ router.post('/upload/complete', async (ctx) => {
   await new Promise((r) => out.on('close', r));
 
   if (hash.digest('hex') !== fileHash) {              // 完整性校验
-    await fs.rm(dir, { recursive: true });
+    await cleanup();
     await fs.unlink(finalPath).catch(() => {});
     ctx.throw(422, '文件校验失败，请重传');
   }
-  await fs.rm(dir, { recursive: true });              // 清理分片
+  await cleanup();                                    // 校验通过：只清理临时分片
   ctx.body = { url: `/files/${fileHash}` };
 });
 ```
