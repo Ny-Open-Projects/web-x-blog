@@ -12,7 +12,7 @@ type: 面试题
 - thenable：任何带 `then(resolve, reject)` 方法的对象，Promise 会递归展开它。
 - resolve 状态锁定：then 内多次调用 resolve 只有第一次生效（Promise 状态不可逆）。
 - 展开是异步的且会继续展开返回的 thenable，直到拿到普通值或抛错。
-- 自引用 thenable 会触发原生 Promise 的死循环保护，reject 一个 TypeError。
+- 死循环保护只认「Promise 把自己 resolve 给自己」这一种：会 reject 一个 TypeError；**自引用的 thenable（then 里 resolve 自己）没有任何保护**，会无限展开吃光微任务、页面直接卡死。
 
 ```javascript
 // 1. Promise 自动展开 thenable
@@ -36,10 +36,13 @@ Promise.resolve({
   then(_resolve, reject) { reject(new Error('then 内报错')); },
 }).catch((e) => console.log('捕获', e.message)); // then 内报错
 
-// 4. 自引用 thenable：原生 Promise 有循环保护
-const selfRef = {};
-selfRef.then = (resolve) => resolve(selfRef); // resolve 自己 = 死循环
-Promise.resolve()
-  .then(() => selfRef)
-  .catch((e) => console.log('保护触发', e instanceof TypeError)); // true
+// 4. 循环保护只认「Promise 把自己 resolve 给自己」这一种，reject 一个 TypeError
+let resolveSelf;
+const self = new Promise((resolve) => { resolveSelf = resolve; });
+resolveSelf(self); // 把自己 resolve 给自己
+self.catch((e) => console.log('保护触发', e instanceof TypeError)); // true
+// 自引用的 thenable 没有任何保护：
+// const selfRef = {};
+// selfRef.then = (resolve) => resolve(selfRef);
+// Promise.resolve(selfRef); // 微任务被吃光，页面直接卡死，千万不要试
 ```
