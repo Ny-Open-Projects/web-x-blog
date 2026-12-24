@@ -23,7 +23,10 @@ async function tenantSlaAudit() {
   ]);
   const failures = results.filter(r => !r.ok);
   audit({ tenantSlaAudit: true, failures });           // 审计（OPS-289）
-  return { failures, improvements: improvementLoop(failures) };   // 闭环（OPS-227）
+  // 同 NODE-1014：improvementLoop 是 async（NODE-1002），要 await；
+  // 且它返回 { improvements, trend }，字段名对不上。
+  const { improvements } = await improvementLoop(failures);
+  return { failures, improvements };   // 闭环（OPS-227）
 }
 ```
 

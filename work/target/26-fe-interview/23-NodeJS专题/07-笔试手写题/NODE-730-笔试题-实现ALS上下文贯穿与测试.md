@@ -46,6 +46,28 @@ function getCtx() {
   if (!s) report({ type: 'CTX_LOST', stack: captureStack() });   // 链断裂哨兵
   return s;
 }
+// 测试：async 链上的传播用例（评分点要求的测试意识）
+// 断言三点：① 请求域内深层能取到 traceId ② await 之后仍在同一域 ③ 两个并发请求互不串号
+async function testContextPropagation() {
+  const seen = [];
+  await Promise.all([
+    ctx.run({ traceId: 'A' }, async () => {
+      await new Promise(r => setImmediate(r));            // 跨 await 仍在同一域
+      seen.push(anyDeep());
+    }),
+    ctx.run({ traceId: 'B' }, async () => {
+      await new Promise(r => setImmediate(r));
+      seen.push(anyDeep());
+    }),
+  ]);
+  assert.deepEqual(seen.sort(), ['A', 'B']);            // 并发不串号
+  await ctx.run({ traceId: 'C' }, async () => {
+    assert.equal(anyDeep(), 'C');
+    await Promise.resolve();
+    assert.equal(anyDeep(), 'C');                       // await 后不丢域
+  });
+  assert.equal(anyDeep(), undefined);                   // 域外取不到（丢失哨兵覆盖）
+}
 ```
 
 **评分点**:

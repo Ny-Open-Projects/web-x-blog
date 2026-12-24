@@ -23,7 +23,11 @@ async function slaAuditExtended() {
   ];
   const failures = (await Promise.all(checks.map(c => c.run()))).filter(r => !r.ok);
   audit({ slaAudit: 'extended', failures });           // 审计（OPS-289）
-  return { failures, improvements: improvementLoop(failures) };   // 闭环（OPS-227）
+  // 闭环要拿到真正的改进项数组：
+  // improvementLoop 是 async（NODE-1002），不 await 拿到的是 Promise；
+  // 且它返回 { improvements, trend }，字段名也不是 improvements。
+  const { improvements } = await improvementLoop(failures);
+  return { failures, improvements };   // 闭环（OPS-227）
 }
 ```
 

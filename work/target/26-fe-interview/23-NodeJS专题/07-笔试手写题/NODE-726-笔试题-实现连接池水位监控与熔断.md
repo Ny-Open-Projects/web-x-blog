@@ -15,19 +15,27 @@ type: 笔试题
 **答**：
 ```javascript
 class MonitoredPool {
-  constructor(pool) { this.pool = pool; this.leased = new Map(); this.waiting = 0; }
+  constructor(pool) { this.pool = pool; this.leased = new Map(); this.waiting = 0; this.acquired = 0; }
   async acquire(stack = captureStack()) {
     this.waiting++;                                    // 等待借出的调用数（水位）
     let conn;
     try { conn = await this.pool.acquire(); }
     finally { this.waiting--; }
     this.leased.set(conn, { since: Date.now(), stack });   // 借出跟踪（泄漏定位）
+    this.acquired++;                                      // 累计借出次数
+    this.report();                                      // 水位遥测（NODE-639）
     if (this.waiting > threshold) breaker.open('POOL_EXHAUSTED');   // 耗尽熔断
     return conn;
   }
   release(conn) {
     this.leased.delete(conn); this.pool.release(conn);
+    this.report();                                      // 水位遥测（NODE-639）
     if (breaker.isOpen && this.waiting === 0) breaker.close();   // 水位回落恢复
+  }
+  report() {                                            // 水位遥测：using（已借出）/ waiting（等待）/ acquired（累计借出）
+    telemetry.gauge('pool.using', this.leased.size);
+    telemetry.gauge('pool.waiting', this.waiting);
+    telemetry.gauge('pool.acquired', this.acquired);
   }
   leakCheck() {                                        // 定期：借出 >30s 未还
     for (const [conn, l] of this.leased)

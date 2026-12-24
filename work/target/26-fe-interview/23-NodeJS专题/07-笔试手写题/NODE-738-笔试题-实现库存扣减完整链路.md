@@ -14,6 +14,13 @@ type: 笔试题
 
 **答**：
 ```javascript
+// 作废标记：落库失败并回补后，把订单记为「已作废」，
+// MQ 重投时靠它识别，避免二次落库把 Redis 与 DB 拉偏
+const VOID_KEY = (orderId) => `stock:void:${orderId}`;
+const isVoided = async (orderId) => (await redis.get(VOID_KEY(orderId))) === '1';
+const markVoided = async (orderId) => { await redis.set(VOID_KEY(orderId), '1', 'EX', 86400); };
+const ackVoided = async (orderId) => { await redis.del(VOID_KEY(orderId)); };
+
 // 1. Redis Lua 预扣（准入 + 幂等）：库存计数与订单防重记录是两个 key，放进同一个 key 会 WRONGTYPE
 const DEDUCT = `
   if redis.call('hexists', KEYS[2], ARGV[1]) == 1 then return -2 end   -- 幂等：同订单
@@ -30,12 +37,17 @@ async function deduct(sku, orderId) {
 // 3. MQ 消费：DB 条件更新（最后防线）
 function startStockConsumer(consumer) {
   consumer.on('stock-deduct', async ({ sku, orderId }) => {
+    // 已作废的订单（上一轮落库失败并回补过）直接 ack：
+    // 再落一次库会让 Redis 比 DB 多 1（回补加过一次，DB 又真扣了一次）
+    if (await isVoided(orderId)) { ackVoided(orderId); return; }
     let row;
     try {
       row = await db.query(
         'UPDATE stock SET n = n - 1 WHERE sku_id = $1 AND n > 0 RETURNING id', [sku]);
-    } catch (e) {                                      // 落库失败：回补预扣的库存（补偿闭环），错误抛给 MQ
+    } catch (e) {
+      // 落库失败：回补预扣的库存（补偿闭环），并标记本次预扣已作废，错误抛给 MQ
       await redis.incr(`stock:${sku}`);
+      await markVoided(orderId);
       throw e;
     }
     if (row.rowCount === 0) {                           // DB 无库存：回补 Redis + 用户补偿

@@ -15,6 +15,7 @@ type: 笔试题
 **答**：
 ```javascript
 import { LRUCache } from 'lru-cache';
+const SCHEMA_VERSION = 2;                          // 序列化版本：L2 值 schema 变化时靠版本头识别（边界②）
 class TwoLevelCache {
   constructor() {
     this.l1 = new LRUCache({ max: 5000, ttl: 5_000 });
@@ -24,10 +25,17 @@ class TwoLevelCache {
   async get(key, loader) {
     const l1 = this.l1.get(key); if (l1 !== undefined) return l1;
     const l2 = await redis.get(key);
-    if (l2) { const v = deserialize(l2); this.l1.set(key, v); return v; }   // L2 命中：反序列化后回填 L1，与回源拿到的是同一种值
+    if (l2) {
+      const parsed = deserialize(l2);
+      if (parsed.v === SCHEMA_VERSION) {              // 版本头对得上才用，否则当未命中回源
+        const v = parsed.data;
+        this.l1.set(key, v);
+        return v;
+      }
+    }
     return coalesceCrossInstance(key, async () => {              // 单飞（跨实例锁）
       const fresh = await loader(key);
-      await redis.set(key, serialize(fresh), 'EX', 300 + jitter(60));   // TTL 抖动防雪崩
+      await redis.set(key, serialize(fresh, SCHEMA_VERSION), 'EX', 300 + jitter(60));   // TTL 抖动防雪崩
       this.l1.set(key, fresh);
       return fresh;
     });
@@ -36,6 +44,16 @@ class TwoLevelCache {
     await redis.del(key);
     redisPub.publish('cache:invalidate', key);         // 广播失效其他实例 L1
   }
+}
+// 带版本头的序列化：{ v: 版本号, data: 值 }
+function serialize(value, version = SCHEMA_VERSION) {
+  return JSON.stringify({ v: version, data: value });
+}
+function deserialize(raw) {
+  const parsed = JSON.parse(raw);
+  // 兼容没有版本头的旧值：当作上一版 schema 读
+  if (parsed && typeof parsed === 'object' && 'v' in parsed) return parsed;
+  return { v: SCHEMA_VERSION - 1, data: parsed };
 }
 ```
 

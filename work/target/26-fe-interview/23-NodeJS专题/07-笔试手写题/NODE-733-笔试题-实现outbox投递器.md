@@ -41,8 +41,9 @@ async function outboxFlusher({ batch = 100 } = {}) {
     throw e;
   }
 }
-// 2s 扫描（秒级延迟）
-function startOutboxFlusher() { cron('*/2s', outboxFlusher); }
+// 2s 扫描（秒级延迟）：用 6 段 cron（分 时 日 月 周 秒），
+// '*/2s' 不是标准 cron 表达式，只有部分库支持
+function startOutboxFlusher() { cron('*/2 * * * * *', outboxFlusher); }
 ```
 
 **评分点**:

@@ -18,9 +18,16 @@ async function slaExemptionRequest(degradation, sla) {
   const exempt = degradationMatrix[degradation.type]?.slaExempt;   // OPS-329 声明
   if (exempt) return { exempt: true, auto: true };     // 声明豁免自动生效
   const approved = await requireApprovals(['owner', 'sla-team']);   // 审批（OPS-229）
+  // 审批没过就不能有豁免：否则记了豁免、审了计、还计入豁免率，
+  // 等于没审批就把应急降级的责任豁免掉
+  if (!approved) {
+    audit({ exempt: false, approved, degradation, sla });   // 拒绝也要留痕（OPS-273）
+    return { exempt: false, approved: false };
+  }
   await recordExemption({ degradation, sla, approved, expiresAt: inHours(24) });   // 过期（OPS-229）
   audit({ exempt: true, approved });                   // 审计（OPS-273）
   exemptionRate.track(sla);                            // 豁免率（OPS-289）
+  return { exempt: true, approved };
 }
 ```
 

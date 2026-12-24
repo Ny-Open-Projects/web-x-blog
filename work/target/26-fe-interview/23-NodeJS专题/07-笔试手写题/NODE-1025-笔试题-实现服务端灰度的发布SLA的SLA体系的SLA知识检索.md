@@ -19,7 +19,11 @@ function slaHow(query) {                               // 复用
   const results = [...slaCases(), ...slaRunbooks()]
     .map(doc => {
       const title = doc.title.toLowerCase(), body = doc.body.toLowerCase();   // 查询词转了小写，文档也要转，否则大小写对不上
-      return { doc, score: terms.reduce((s, t) => s + (title.includes(t) ? 3 : 0) + (body.includes(t) ? 1 : 0), 0) };
+      let score = terms.reduce((s, t) => s + (title.includes(t) ? 3 : 0) + (body.includes(t) ? 1 : 0), 0);
+      // superseded 降权（ENG-332）：被新版本取代的文档仍可召回，但排名要往下压，
+      // 避免过期 runbook 被当成最新结论
+      if (doc.superseded) score *= 0.3;
+      return { doc, score, superseded: !!doc.superseded };
     })
     .filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
   return results.length ? results : { hint: '零命中——沉淀案例（OPS-248）' };

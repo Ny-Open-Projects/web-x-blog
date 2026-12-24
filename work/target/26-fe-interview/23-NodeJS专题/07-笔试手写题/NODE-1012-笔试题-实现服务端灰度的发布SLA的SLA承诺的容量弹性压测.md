@@ -20,8 +20,10 @@ async function elasticSlaTest(sla) {
   const scaled = await waitForScale({ target: slaQps(sla) * 2 });   // HPA 扩容验证（NODE-834）
   const segments = { base, surge, scaledIn: scaled.scaleInMs };   // 分段（OPS-215）
   const pass = surge.p99 <= sla.latencyP99 && scaled.ok;
-  if (!pass) return proposeSlaChange(sla, { to: measured(surge) });   // 
-  audit({ sla: sla.id, pass });                        // 审计（OPS-273）
+  // 审计要对两条路径都落：压测不通过正是最需要留痕的场景，
+  // 早退 return 会让「失败处置」这条最关键的记录凭空消失
+  audit({ sla: sla.id, pass, segments, measured: measured(surge) });   // 审计（OPS-273）
+  if (!pass) return proposeSlaChange(sla, { to: measured(surge) });   // 失败处置：SLA 修正或扩容上限调高
   return { pass, segments };
 }
 ```
