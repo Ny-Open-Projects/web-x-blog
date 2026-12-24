@@ -32,7 +32,8 @@ export default defineConfig(({ mode }) => ({
   },
   esbuild: {
     // 保留函数名便于部分还原（可选权衡：微小体积代价换更好栈信息）
-    keepNames: false,
+    // 注释说的是「保留」，配置就必须给 true，否则注释与行为相反
+    keepNames: mode === 'production',
   },
 }));
 

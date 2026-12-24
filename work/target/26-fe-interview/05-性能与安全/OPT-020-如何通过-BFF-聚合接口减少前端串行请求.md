@@ -20,10 +20,15 @@ import express from 'express';
 const app = express();
 
 app.get('/api/page-data', async (req, res) => {
-  const timeout = (p, ms) => Promise.race([
-    p,
-    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms)),
-  ]);
+  // 超时包装：定时器必须在 settle 后清掉，
+  // 否则请求先返回时定时器到点 reject，会变成未处理的 promise rejection
+  const timeout = (p, ms) => {
+    let timer;
+    const guard = new Promise((_, rej) => {
+      timer = setTimeout(() => rej(new Error('timeout')), ms);
+    });
+    return Promise.race([p, guard]).finally(() => clearTimeout(timer));
+  };
 
   // 并行调用三个下游服务，互不等待
   const [user, orders, recommend] = await Promise.allSettled([
@@ -35,7 +40,7 @@ app.get('/api/page-data', async (req, res) => {
   // 只取需要的字段，部分失败返回降级默认值
   res.json({
     user: user.status === 'fulfilled' ? user.value : null,
-    orders: orders.status === 'fulfilled' ? orders.value.list.slice(0, 10) : [],
+    orders: orders.status === 'fulfilled' ? (orders.value?.list ?? []).slice(0, 10) : [],
     recommend: recommend.status === 'fulfilled' ? recommend.value : [],
   });
 });

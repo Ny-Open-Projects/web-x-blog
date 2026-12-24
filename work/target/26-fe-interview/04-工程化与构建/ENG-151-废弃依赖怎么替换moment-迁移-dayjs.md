@@ -20,10 +20,13 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   resolve: {
     alias: [
-      // 第一步 API 兼容层 整体替换
-      { find: 'moment', replacement: 'dayjs' },
-      // 第二步 locale 差异 路径映射
-      { find: 'moment/locale/zh-cn', replacement: 'dayjs/locale/zh-cn' },
+      // 第一步 API 兼容层 整体替换。
+      // 用精确正则而不是字符串 'moment'：字符串 find 是前缀匹配，
+      // 'moment/locale/zh-cn' 也会被它命中并替换成 'dayjs/locale/zh-cn'，
+      // 后面的精确规则就再也匹配不到了
+      { find: /^moment$/, replacement: 'dayjs' },
+      // 第二步 locale 差异 路径映射（放在前面才会先生效）
+      { find: /^moment\/locale\/(.*)$/, replacement: 'dayjs/locale/$1' },
     ],
   },
   // 第三步 入口注册插件替代 moment.tz

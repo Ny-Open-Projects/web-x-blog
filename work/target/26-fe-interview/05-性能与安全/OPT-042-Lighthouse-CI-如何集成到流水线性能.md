@@ -23,6 +23,8 @@ async function audit(url) {
   const chrome = await chromeLauncher.launch({ chromeFlags: ['--headless'] });
   const { lhr } = await lighthouse(url, {
     port: chrome.port,
+    // Lighthouse Node API 必须显式指定 output:'json'，否则返回值里没有 lhr
+    output: 'json',
     formFactor: 'mobile',
     screenEmulation: { mobile: true, width: 412, height: 823, deviceScaleFactor: 1.75 },
   });
@@ -34,6 +36,7 @@ async function audit(url) {
   const weights = { fcp: 10, si: 10, lcp: 25, tbt: 30, cls: 25 };
   for (const [id, w] of Object.entries(weights)) {
     const a = lhr.audits[id];
+    if (!a) { console.log(`${id}: 本次报告无该指标 跳过`); continue; }
     console.log(
       `${id}: ${a.numericValue?.toFixed(0)}ms/分=${a.score} 权重=${w}% ` +
         (a.score < 0.9 ? ' <-- 优先治理，对总分拖累最大' : '达标')

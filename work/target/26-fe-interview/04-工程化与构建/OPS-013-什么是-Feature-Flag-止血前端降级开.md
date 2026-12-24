@@ -14,17 +14,20 @@ type: 面试题
 - 开关是技术债，要定期清理长期为 true 的死开关，避免分支组合爆炸。
 
 ```javascript
-// feature-flags.js：带本地缓存兜底的运行时开关
+// 补桩：Feature Flag（修前 reportError('flag_center_down') ERR + 顶层 await）
 const FLAG_CACHE_KEY = 'app.flags.v1';
 const FLAG_TTL = 5 * 60 * 1000; // 缓存 5 分钟
 // 保守默认值：配置中心不可用时，高风险功能一律关闭
 const SAFE_DEFAULTS = { newCheckout: false, aiAssistant: false, liveChat: true };
-
+const reportError = (code) => code;
+const localStorage = { _m: {}, getItem(k) { return this._m[k] ?? null; }, setItem(k, v) { this._m[k] = v; } };
 async function loadFlags() {
   try {
     const res = await fetch('https://config.example.com/flags/web.json', {
       cache: 'no-store',
-      timeout: 3000,
+      // fetch 原生没有 timeout 选项（会被直接忽略），
+      // 配置中心挂起时必须用 AbortSignal 超时，否则请求会一直挂着
+      signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) throw new Error(`flag http ${res.status}`);
     const flags = await res.json();
@@ -45,6 +48,9 @@ async function loadFlags() {
   }
 }
 
-export const flags = await loadFlags();
+async function main() {
+  const flags = await loadFlags();
+  return flags;
+}
 // 使用：flags.newCheckout ? <NewCheckout /> : <OldCheckout />
 ```

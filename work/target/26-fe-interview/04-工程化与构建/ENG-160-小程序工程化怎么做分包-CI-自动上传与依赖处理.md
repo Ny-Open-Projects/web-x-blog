@@ -15,7 +15,11 @@ type: 面试题
 
 ```javascript
 // scripts/mp-upload.mjs —— miniprogram-ci 自动上传
-const ci = require('miniprogram-ci')
+// .mjs 是 ESM：require 未定义，必须用 import（否则一跑就 ReferenceError）
+import ci from 'miniprogram-ci'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)   // 只用于读 package.json 等 CJS 资源
 
 async function main() {
   const project = new ci.Project({

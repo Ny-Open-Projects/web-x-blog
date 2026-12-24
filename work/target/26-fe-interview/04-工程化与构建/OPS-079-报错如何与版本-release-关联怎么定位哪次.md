@@ -19,9 +19,12 @@ const { defineConfig } = require('webpack');
 const { WebpackPluginSentry } = require('sentry-webpack-plugin'); // 示意插件名
 const { execSync } = require('child_process');
 
-// 版本号三要素：日期.构建号.git短哈希
+// 版本号三要素：日期.构建号.git短哈希（如 20261101.42-abc1234）
 const GIT_SHA = execSync('git rev-parse --short HEAD').toString().trim();
-const APP_VERSION = `${process.env.BUILD_NUMBER ?? '0'}.${GIT_SHA}`;
+// 构建号缺省用 1 而不是 0：版本号是排障定位的唯一依据，不能退化成一个无意义的 0
+const BUILD_NUMBER = process.env.BUILD_NUMBER ?? '1';
+const BUILD_DATE = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+const APP_VERSION = `${BUILD_DATE}.${BUILD_NUMBER}-${GIT_SHA}`;
 
 module.exports = defineConfig({
   output: {
