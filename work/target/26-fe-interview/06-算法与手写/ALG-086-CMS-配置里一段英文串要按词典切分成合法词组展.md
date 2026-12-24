@@ -23,7 +23,3 @@ function wordBreak(s, dict) {
 }
 // wordBreak('vueandreact', ['vue', 'react', 'and']) => true
 ```
-
----
-
-## 十、图与综合
