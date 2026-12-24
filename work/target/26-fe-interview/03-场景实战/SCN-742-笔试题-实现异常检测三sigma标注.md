@@ -22,7 +22,7 @@ function anomalyMark(series, { period = 7 * 24, events = new Set(), minWeeks = 3
     if (events.has(p.t)) continue;                    // 事件时段不学习
     (buckets.get(key) ?? buckets.set(key, []).get(key)).push(p.v);
   }
-  const weeks = Math.max(...[...buckets.values()].map(v => v.length));
+  const weeks = Math.min(...[...buckets.values()].map(v => v.length));  // 取最少桶数：任一相位基线不足即 insufficient
   if (weeks < minWeeks) return { insufficient: true };
   const stdOf = (arr) => {
     const med = median(arr);

@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## RBL-458：手写构建趋势看板聚合
-**答**：实现 `aggregateTrends(builds)`：1) builds：构建事件流 [{ at, durationMs, cacheHit, branch, task }]；2) 聚合维度：日/周粒度（P50/P95 时长、命中率、构建次数）、按分支过滤（main vs feature 分开看——流量差异大）；3) 环比计算（本周 vs 上周——趋势方向）；4) 异常周标记（P95 环比涨超 20% 高亮）；5) 输出 { daily: [], weekly: [], regressions: [] }；6) 数据稀疏处理（某日无构建 → null 断点而非 0——图表语义正确）。
+**答**：实现 `aggregateTrends(builds)`：1) builds：构建事件流 [{ at, durationMs, cacheHit, branch, task }]；2) 聚合维度：日/周粒度（P50/P95 时长、命中率、构建次数）、按分支过滤（main vs feature 分开看，即流量差异大）；3) 环比计算（本周 vs 上周，即趋势方向）；4) 异常周标记（P95 环比涨超 20% 高亮）；5) 输出 { daily: [], weekly: [], regressions: [] }；6) 数据稀疏处理（某日无构建 → null 断点而非 0，即图表语义正确）。
 
 ```javascript
 function pctile(sorted, p) {
@@ -38,19 +38,19 @@ export function aggregateTrends(builds, { branch = 'main' } = {}) {
       hitRate: v.total ? v.hits / v.total : null }))
     .sort((a, b) => a.key - b.key)
 
-  const weekly = toPoints(weekly)
+  const weeklyPts = toPoints(weekly)
   const regressions = []
-  for (let i = 1; i < weekly.length; i++) {
-    const prev = weekly[i - 1], cur = weekly[i]
+  for (let i = 1; i < weeklyPts.length; i++) {
+    const prev = weeklyPts[i - 1], cur = weeklyPts[i]
     if (prev.p95 && cur.p95 && (cur.p95 - prev.p95) / prev.p95 > 0.2)
       regressions.push({ week: cur.key, from: prev.p95, to: cur.p95,
         pct: +(((cur.p95 - prev.p95) / prev.p95) * 100).toFixed(1) })
   }
-  return { daily: toPoints(daily), weekly, regressions }   // 空桶自然缺失（null 断点语义）
+  return { daily: toPoints(daily), weekly: weeklyPts, regressions }   // 空桶自然缺失（null 断点语义）
 }
 ```
 **评分点**：
 - 双粒度聚合（日/周）+ 分支过滤（main 与 feature 流量差异大）
 - 分位数正确（排序 + 索引钳制）；命中率口径
-- 回归检测（P95 环比 +20% 高亮——趋势看板的告警语义）
-- 空桶缺失语义（null 而非 0——图表断点正确）
+- 回归检测（P95 环比 +20% 高亮，即趋势看板的告警语义）
+- 空桶缺失语义（null 而非 0，即图表断点正确）

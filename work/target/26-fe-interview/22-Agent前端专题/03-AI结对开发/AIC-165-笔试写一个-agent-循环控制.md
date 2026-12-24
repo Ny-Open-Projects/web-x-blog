@@ -16,9 +16,13 @@ type: 笔试题
 ```javascript
 import { createHash } from 'crypto';
 
-function runAgent(step, { maxSteps = 10, verify, onTrace = () => {} }) {
+function runAgent(step, { maxSteps = 10, verify = () => false, onTrace = () => {} } = {}) {
   const traces = [];
-  let stall = 0, lastState = '';
+  let stall = 0, lastState = '', last = { ok: false, unmet: [] };
+  const check = () => {                     // verify() 可以返回布尔值，也可以返回 { ok, unmet }
+    const v = verify() ?? false;
+    return typeof v === 'object' ? { unmet: [], ...v } : { ok: !!v, unmet: [] };
+  };
 
   for (let i = 1; i <= maxSteps; i++) {
     const s = step();
@@ -28,18 +32,20 @@ function runAgent(step, { maxSteps = 10, verify, onTrace = () => {} }) {
     stall = progressed ? 0 : stall + 1;
     lastState = stateHash;
 
-    traces.push({ step: i, action: s.action, stateHash, progressed });
+    traces.push({ step: i, action: s.action, tokens: s.tokens ?? 0, stateHash, progressed });
     onTrace(traces.at(-1));
 
-    if (s.done) return report('done', traces, 'agent 自报完成');
-    if (verify()) return report('done', traces, `verify 通过（第 ${i} 轮）`);
-    if (stall >= 3) return report('stalled', traces, '连续 3 轮无进展，提前止损');
+    last = check();
+    if (last.ok) return report('done', traces, `verify 通过（第 ${i} 轮）`);
+    // verify 优先级高于 agent 自报 done：声称完成但没通过校验，不算完成
+    if (s.done) traces.at(-1).note = 'agent 自报 done，但 verify 未通过';
+    if (stall >= 3) return report('stalled', traces, '连续 3 轮无进展，提前止损', last.unmet);
   }
-  return report('failed', traces, `达到 ${maxSteps} 轮上限，verify 未通过`);
+  return report('failed', traces, `达到 ${maxSteps} 轮上限，verify 未通过`, last.unmet);
 }
-function report(status, traces, summary) {
-  const unmet = status === 'failed' ? traces.filter(t => !t.progressed).length : 0;
-  return { status, steps: traces.length, traces, summary, unmetHints: unmet };
+function report(status, traces, summary, unmet = []) {
+  return { status, steps: traces.length, traces, summary,
+    unmetHints: unmet.length ? unmet : [...new Set(traces.filter(t => !t.progressed).map(t => t.action))] };
 }
 
 // 测试：模拟一个第二轮就修好的 agent

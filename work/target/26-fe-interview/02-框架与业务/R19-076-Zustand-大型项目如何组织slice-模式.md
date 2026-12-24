@@ -16,6 +16,7 @@ type: 面试题
 ```typescript
 // store/userSlice.ts —— 按业务域拆 slice，最后合并
 import type { StateCreator } from 'zustand';
+import { createCartSlice, type CartSlice } from './cartSlice';
 
 interface User { id: string; name: string }
 

@@ -8,7 +8,7 @@ type: 笔试题
 
 ## RBL-774：笔试：手写 attestation 验证器（签名 + 文件哈希 + commit 绑定）
 
-**答**：实现 `verifyAttestation(att, artifacts, { verifySig, expectedCommit })`。att: `{ signed, invocation: { commit }, output: { files: [{ name, hash }] } }`；artifacts: `{ name, content }[]`。规则：1) 签名校验（注入 verifySig(sig, payload) -> boolean，payload 为去掉 signed 字段的 canonical JSON）；2) 逐文件 hash 比对（注入 hashOf(content)）：attestation 声明但产物缺失 → 'missing'；产物有但未声明 → 'extra'；hash 不符 → 'tampered'；3) commit 与 expectedCommit 不符 → 'commit-mismatch'；4) 返回 `{ ok, problems: string[] }`——签名失败/commit 不符直接短路（不再查文件）。边界：空产物；attestation 文件列表为空但产物非空。
+**答**：实现 `verifyAttestation(att, artifacts, { verifySig, expectedCommit })`。att: `{ signed, invocation: { commit }, output: { files: [{ name, hash }] } }`；artifacts: `{ name, content }[]`。规则：1) 签名校验（注入 verifySig(sig, payload) -> boolean，payload 为了去掉 signed 字段的 canonical JSON）；2) 逐文件 hash 比对（注入 hashOf(content)）：attestation 声明但产物缺失 → 'missing'；产物有但未声明 → 'extra'；hash 不符 → 'tampered'；3) commit 与 expectedCommit 不符 → 'commit-mismatch'；4) 返回 `{ ok, problems: string[] }`，签名失败/commit 不符直接短路（不再查文件）。边界：空产物；attestation 文件列表为空但产物非空。
 
 ```javascript
 function verifyAttestation(att, artifacts, { verifySig, expectedCommit, hashOf }) {

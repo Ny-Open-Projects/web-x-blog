@@ -11,40 +11,56 @@ type: 笔试题
 
 ```javascript
 export function useOptimisticList(serverItems = [], { idKey = 'id' } = {}) {
+  // pending：乐观追加的条目。saved 为 null = 提交中；有值 = 服务端已创建、等列表对账后移除
   const [pending, setPending] = useState([])   // 乐观条目（可能已提交）
-  const optimisticKey = (it) => it.__tmp ?? it[idKey]
+  const [removedIds, setRemovedIds] = useState(() => new Set())   // 乐观移除的服务端条目
+
+  // 对账：已确认的条目一旦出现在 serverItems 里就退出 pending，之后以服务端为准（被他人删除会自动消失）
+  useEffect(() => {
+    const serverIds = new Set(serverItems.map(i => i[idKey]))
+    setPending(p => p.some(e => e.saved && serverIds.has(e.saved[idKey]))
+      ? p.filter(e => !(e.saved && serverIds.has(e.saved[idKey]))) : p)
+    setRemovedIds(r => {                        // 服务端列表里已经没有的，不必再挡
+      const next = new Set([...r].filter(id => serverIds.has(id)))
+      return next.size === r.size ? r : next
+    })
+  }, [serverItems, idKey])
 
   const add = useCallback(async (draft) => {
     const tmpId = `tmp_${crypto.randomUUID()}`
-    const item = { ...draft, [idKey]: tmpId, __tmp: tmpId }
-    setPending(p => [...p, item])              // 乐观插入
+    setPending(p => [...p, { tmpId, saved: null, view: { ...draft, [idKey]: tmpId } }])   // 乐观插入
     try {
       const saved = await api.create(draft)    // 服务端真实 id
-      setPending(p => p.map(i => i.__tmp === tmpId
-        ? { ...saved, __tmp: tmpId } : i))     // 保留占位，等服务端列表对账替换
+      setPending(p => p.map(e => e.tmpId === tmpId ? { ...e, saved } : e))   // 保留占位，等服务端列表对账替换
       return saved
     } catch (e) {
-      setPending(p => p.filter(i => i.__tmp !== tmpId))   // 失败移除
+      setPending(p => p.filter(e => e.tmpId !== tmpId))   // 失败移除乐观占位
       throw e
     }
   }, [idKey])
 
   const items = useMemo(() => {
     const serverIds = new Set(serverItems.map(i => i[idKey]))
-    const confirmed = pending.filter(p => !p.__tmp || serverIds.has(p[idKey]))
-    const localOnly = pending.filter(p => p.__tmp && !serverIds.has(p[idKey]))
-    // 已确认的取服务端版本；未确认的（含提交中）排在服务端列表尾部保持位置
+    // 提交中的 + 已创建但列表还没对账到的；乐观条目排在服务端列表尾部，保持用户操作位置
+    const extra = pending.filter(e => !e.saved || !serverIds.has(e.saved[idKey]))
     return [
-      ...serverItems,
-      ...confirmed.filter(c => !serverItems.some(s => s[idKey] === c[idKey])),
-      ...localOnly,
+      ...serverItems.filter(i => !removedIds.has(i[idKey])),   // 乐观移除的先摘掉
+      ...extra.map(e => e.saved ?? e.view),
     ]
-  }, [serverItems, pending, idKey])
+  }, [serverItems, pending, removedIds, idKey])
 
   const remove = useCallback(async (id) => {
-    setPending(p => p.filter(i => i[idKey] !== id))          // 乐观移除本地
-    if (!String(id).startsWith('tmp_'))
-      await api.remove(id)                                   // 服务端真实删除
+    // 乐观移除本地：占位条目 / 已创建未对账的条目一并摘掉
+    setPending(p => p.some(e => e.tmpId === id || e.view[idKey] === id || e.saved?.[idKey] === id)
+      ? p.filter(e => e.tmpId !== id && e.view[idKey] !== id && e.saved?.[idKey] !== id) : p)
+    if (String(id).startsWith('tmp_')) return   // tmp 条目不再发请求
+    setRemovedIds(r => new Set(r).add(id))      // 服务端条目：立即从合并结果里消失
+    try {
+      await api.remove(id)                      // 服务端真实删除
+    } catch (e) {
+      setRemovedIds(r => { const next = new Set(r); next.delete(id); return next })   // 失败恢复
+      throw e
+    }
   }, [idKey])
 
   return { items, add, remove }

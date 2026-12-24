@@ -14,6 +14,8 @@ type: 面试题
 - 选型边界：层级浅、只读展示用嵌套够了；要跨视图共享实体、频繁局部更新就用归一化——和 127 的服务端缓存归一化是同一思想在客户端层的应用。
 
 ```javascript
+import { create } from 'zustand'
+
 const useShopStore = create((set, get) => ({
   goods: { byId: { g1: { id: 'g1', price: 99, name: '键盘' } },
            allIds: ['g1'] },

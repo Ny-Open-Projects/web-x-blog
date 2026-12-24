@@ -27,13 +27,16 @@ const bgCtx = bgCanvas.getContext('2d');
 })();
 
 const ctx = document.querySelector('canvas').getContext('2d');
-function frame(now) {
-  // 主循环只贴图 + 画动态元素，开销极小
-  ctx.drawImage(bgCanvas, 0, 0); // 背景复用
-  drawParticles(ctx, now);
+// 主循环（drawParticles 由调用方传入）
+function startLoop(drawParticles) {
+  function frame(now) {
+    // 主循环只贴图 + 画动态元素，开销极小
+    ctx.drawImage(bgCanvas, 0, 0); // 背景复用
+    drawParticles(ctx, now);
+    requestAnimationFrame(frame);
+  }
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
 
 // OffscreenCanvas：把绘制整体搬到 Worker（主线程完全不参与）
 // worker.js:

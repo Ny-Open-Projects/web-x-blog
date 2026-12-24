@@ -13,6 +13,7 @@ type: 面试题
 - 生产要点：模板缓存（编译一次多次渲染）、HTML 转义防 XSS（`<%= %>` 转义 vs `<%- %>` 原样输出）、大页面用流式模板减少 TTFB。
 
 ```javascript
+const fs = require('node:fs');
 // 极简模板引擎（替换 {{var}} 与 {{#each}}）
 function render(template, data) {
   return template

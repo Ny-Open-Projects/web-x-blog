@@ -26,6 +26,7 @@ export function buildExplanation(trace: TraceStep[], level: z.infer<typeof Expla
   const base = {
     conclusionBasis: trace.filter((t) => t.kind === 'retrieval').map((t) => t.attrs.sourceRef), // 依据引用
     disclaimer: '过程展示不构成对结论正确性的保证。',           // 虚假确定感防御
+    requireConfirm: risk === 'high',                        // 高风险动作执行前强制确认
   };
   if (level_ === 'summary') return { ...base, steps: undefined };
 

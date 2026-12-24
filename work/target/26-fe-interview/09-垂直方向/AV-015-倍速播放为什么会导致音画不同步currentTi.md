@@ -39,6 +39,7 @@ video.addEventListener('seeked', () => {
   subtitleEngine.align(video.currentTime);
 });
 // 外部进程（如画中画/投屏）改了时间，也要感知
+let expectedTime = video.currentTime;   // 旧实现引用未声明的 expectedTime（首个 timeupdate 即 ReferenceError）
 video.addEventListener('timeupdate', () => {
   if (Math.abs(video.currentTime - expectedTime) > 0.5) {
     expectedTime = video.currentTime; // 时钟被外部改动，重新同步
@@ -46,6 +47,3 @@ video.addEventListener('timeupdate', () => {
 });
 ```
 
----
-
-## 三、流媒体协议（AV-016 ~ AV-023）

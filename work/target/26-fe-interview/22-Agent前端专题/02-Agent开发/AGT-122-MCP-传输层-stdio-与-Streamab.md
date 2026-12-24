@@ -29,15 +29,20 @@ function serveRemote(serverFactory: () => any, port: number) {
   app.use(express.json());
   app.post('/mcp', async (req, res) => {
     // 有状态模式：每个会话一个 transport 实例，用 Session-Id 关联
-    const sessionId = req.header('mcp-session-id');
-    const transport = transports.get(sessionId) ?? new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => crypto.randomUUID(),
-      enableJsonResponse: false, // false 表示用 SSE 流式返回
-    });
-    transports.set(transport.sessionId, transport);
-    res.on('close', () => transport.sessionId && transports.delete(transport.sessionId));
-    await serverFactory().connect(transport);
-    await transport.handleRequest(req, res, req.body);
+    const existing = transports.get(req.header('mcp-session-id') ?? '');
+    if (!existing) {
+      const transport = new StreamableHTTPServerTransport({
+        sessionIdGenerator: () => crypto.randomUUID(),
+        enableJsonResponse: false, // false 表示用 SSE 流式返回
+        // 会话 id 在处理初始化请求时才生成：刚构造完 transport.sessionId 还是 undefined，要等回调再登记
+        onsessioninitialized: (sid) => transports.set(sid, transport),
+      });
+      transport.onclose = () => { if (transport.sessionId) transports.delete(transport.sessionId); };
+      await serverFactory().connect(transport); // 新会话才 connect，后续请求复用同一个
+      await transport.handleRequest(req, res, req.body);
+      return;
+    }
+    await existing.handleRequest(req, res, req.body);
   });
   app.listen(port);
 }

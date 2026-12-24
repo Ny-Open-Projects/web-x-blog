@@ -19,11 +19,10 @@ function lookAt(eye, target, worldUp = [0, 1, 0]) {
   const sub = (a, b) => a.map((v, i) => v - b[i]);
   const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x/l); };
   const cross3 = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-  let f = norm(sub(eye, target));            // forward
-  let r = norm(cross3(worldUp, f));
-  if (!isFinite(r[0])) {                     // 退化：平行
-    r = norm(cross3([1, 0, 0], f));
-  }
+  const f = norm(sub(eye, target));            // forward（相机的 +z）
+  let r = cross3(worldUp, f);
+  if (Math.hypot(...r) < 1e-6) r = cross3([1, 0, 0], f);   // 退化：worldUp 与 forward 平行，换一根轴来叉
+  r = norm(r);                                 // 先判退化再归一化——零向量归一化后仍是零，判不出来
   const u = cross3(f, r);
   return [r[0], u[0], f[0], 0,
           r[1], u[1], f[1], 0,

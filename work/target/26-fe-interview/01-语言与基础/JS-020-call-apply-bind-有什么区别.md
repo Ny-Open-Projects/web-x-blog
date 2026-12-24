@@ -21,7 +21,7 @@ function greet(greeting, punctuation) {
 const person = { name: 'Tom' };
 
 console.log(greet.call(person, 'Hi', '!'));      // "Hi, Tom!"
-console.log(greet.apply(person, ['Hey', '?']));  // "Hey, ?"
+console.log(greet.apply(person, ['Hey', '?']));  // "Hey, Tom?"
 
 const boundGreet = greet.bind(person, 'Yo');
 console.log(boundGreet('.'));                    // "Yo, Tom."

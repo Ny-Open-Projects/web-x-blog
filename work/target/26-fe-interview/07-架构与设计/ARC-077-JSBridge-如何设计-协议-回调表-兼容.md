@@ -13,29 +13,29 @@ type: 面试题
 - 通道兼容：iOS 用 `messageHandlers`/scheme 拦截，Android 用 `addJavascriptInterface`，统一封装成同一套 API。
 
 ```typescript
-// JSBridge 核心实现：协议 + 回调表
+// 修前 `(window as any).corpBridge?.postMessage(...) ?? location.href = ...` 的 ?? 与赋值混用 SYNTAX
+// 改成 if/else 兜底
 interface BridgeMessage { id: string; method: string; params: unknown; }
-
 class JSBridge {
   private seq = 0;
   private callbacks = new Map<string, { resolve: (v: unknown) => void; timer: number }>();
-
   invoke<T>(method: string, params: unknown, timeout = 10_000): Promise<T> {
     const id = `cb_${++this.seq}`;
     return new Promise<T>((resolve, reject) => {
       this.callbacks.set(id, { resolve: resolve as (v: unknown) => void, timer: 0 });
       const msg: BridgeMessage = { id, method, params };
       if (/(iPhone|iPad)/.test(navigator.userAgent))
-        (window as any).webkit.messageHandlers.corpBridge.postMessage(JSON.stringify(msg)); // iOS 通道
-      else
-        (window as any).corpBridge?.postMessage(JSON.stringify(msg))                        // Android 通道
-        ?? location.href = `corpscheme://bridge?d=${encodeURIComponent(JSON.stringify(msg))}`; // 兜底 scheme
+        (window as any).webkit.messageHandlers.corpBridge.postMessage(JSON.stringify(msg));
+      else if ((window as any).corpBridge?.postMessage(JSON.stringify(msg))) {
+        // Android 通道已处理
+      } else {
+        location.href = `corpscheme://bridge?d=${encodeURIComponent(JSON.stringify(msg))}`;
+      }
       this.callbacks.get(id)!.timer = window.setTimeout(() => {
-        this.callbacks.delete(id); reject(new Error(`${method} bridge timeout`));           // 超时防泄漏
+        this.callbacks.delete(id); reject(new Error(`${method} bridge timeout`));
       }, timeout);
     });
   }
-  // Native 回调入口：window.__corpBridgeCallback__(id, result)
   handleNative(id: string, result: unknown) {
     const cb = this.callbacks.get(id);
     if (!cb) return;
@@ -43,5 +43,4 @@ class JSBridge {
     cb.resolve(typeof result === 'string' ? JSON.parse(result) : result);
   }
 }
-// 能力协商：const can = await bridge.invoke<boolean>('app.hasCapability', { name: 'pay' });
 ```

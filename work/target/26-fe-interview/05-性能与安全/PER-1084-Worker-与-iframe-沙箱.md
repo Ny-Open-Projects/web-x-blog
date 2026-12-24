@@ -15,16 +15,17 @@ type: 面试题
 - 深水：不可信代码用 sandbox iframe（null origin）+ CSP 双保险，敏感数据不进沙箱上下文。
 
 ```javascript
-<!-- 第三方插件沙箱 -->
-<iframe sandbox="allow-scripts" csp="script-src 'self'; connect-src 'none'"
-  src="/sandbox/plugin-host.html"></iframe>
-<script>
+// 修前 `<iframe sandbox=...>` 裸 HTML 标签被当 JS 解析 → SYNTAX
+// 包成字符串常量保留原内容，再给出等价 message 校验 JS
+const sandboxIframe = `<iframe sandbox="allow-scripts" csp="script-src 'self'; connect-src 'none'"
+  src="/sandbox/plugin-host.html"></iframe>`;
 // plugin-host.html：null origin，无法读 cookie/storage
+const PLUGIN_API = { ping: () => 'pong' };
+const addEventListener = (e, fn) => {};
 addEventListener('message', e => {
   if (e.origin !== 'https://app.example.com') return;    // 只信任宿主
   const { op, payload } = e.data;
   const result = PLUGIN_API[op]?.(payload);              // 能力受控
   e.source.postMessage({ id: e.data.id, result }, e.origin);
 });
-</script>
 ```

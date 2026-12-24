@@ -28,7 +28,7 @@ function jsonStringify(value, { bigint = 'string' } = {}) {
         if (seen.has(v)) return '"[Circular]"';           // 循环引用
         seen.add(v);
         try {
-          if (Array.isArray(v)) return '[' + v.map(x => encode(x) ?? 'null').join(',') + ']';  // 4)
+          if (Array.isArray(v)) return '[' + Array.from(v, x => encode(x) ?? 'null').join(',') + ']';  // 4) Array.from 访问空槽（map 跳洞会被 join 折叠，稀疏数组语义与原生不符）
           const pairs = Object.entries(v)
             .filter(([, val]) => typeof val !== 'function' && val !== undefined)  // 对象内跳过
             .map(([k, val]) => `${JSON.stringify(k)}:${encode(val)}`);

@@ -16,28 +16,31 @@ type: 面试题
 
 ```javascript
 // WAAPI：JS 计算起止 + 时序编排
-const anim = el.animate(
-  [
-    { transform: 'translateX(0)', opacity: 1 },
-    { transform: `translateX(${targetX}px)`, opacity: .6 },
-  ],
-  { duration: 300, easing: 'ease-out', fill: 'forwards' }
-);
-await anim.finished;          // Promise 时机，精确于 setTimeout
-anim.commitStyles();          // 固化最终状态到内联样式
-anim.cancel();                // 释放 fill 占用
+async function slideIn(el, targetX) {
+  const anim = el.animate(
+    [
+      { transform: 'translateX(0)', opacity: 1 },
+      { transform: `translateX(${targetX}px)`, opacity: .6 },
+    ],
+    { duration: 300, easing: 'ease-out', fill: 'forwards' }
+  );
+  await anim.finished;          // Promise 时机，精确于 setTimeout
+  anim.commitStyles();          // 固化最终状态到内联样式
+  anim.cancel();                // 释放 fill 占用
+}
 
 // 控制能力：暂停/反向/变速
-anim.pause();
-anim.play();
-anim.reverse();
-anim.updatePlaybackRate(2);
+function control(anim) {
+  anim.pause();
+  anim.play();
+  anim.reverse();
+  anim.updatePlaybackRate(2);
+}
 
 // 桥梁：接管页面上的 CSS 动画，全局开关
-document.getAnimations().forEach(a => {
-  a.pause();                  // 演示模式全部暂停
-  // a.updatePlaybackRate(0.5);
-});
+function pauseAllAnimations() {
+  document.getAnimations().forEach((a) => a.pause());   // 演示模式全部暂停
+}
 
 // 分工：hover/循环用 CSS；入场链路、物理推算用 WAAPI
 ```

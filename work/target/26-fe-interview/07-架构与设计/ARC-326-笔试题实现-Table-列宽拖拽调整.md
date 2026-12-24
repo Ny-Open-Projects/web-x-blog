@@ -16,17 +16,20 @@ type: 笔试题
 ```tsx
 function ResizableTh({ col, onResize }) {
   const [w, setW] = useState(col.width);
+  const wRef = useRef(col.width);                  // 最新宽度（up 闭包防陈旧）
   const startRef = useRef({ x: 0, w: 0 });
   const onPointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);           // 2) 捕获
     startRef.current = { x: e.clientX, w };
-    const move = (ev: PointerEvent) =>
-      setW(Math.max(col.min ?? 80, startRef.current.w + ev.clientX - startRef.current.x)); // 3) clamp
+    const move = (ev: PointerEvent) => {
+      const nw = Math.max(col.min ?? 80, startRef.current.w + ev.clientX - startRef.current.x); // 3) clamp
+      wRef.current = nw; setW(nw);
+    };
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
-      onResize(col.key, w);                                             // 4) 释放提交
+      onResize(col.key, wRef.current);                                  // 4) 释放提交（读最新宽度，非闭包旧值）
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);

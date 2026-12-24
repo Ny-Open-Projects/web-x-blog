@@ -9,7 +9,7 @@ type: 面试题
 ## FRP-034：useReducer 与 useState 是什么关系？
 
 **答**：
-- 源码中 `useState` 就是 `useReducer(basicStateReducer, initial)` 的特例：basicStateReducer 即 `action => typeof action === 'function' ? action(state) : action`——所以 useState 的 setter 支持传函数或传值。
+- 源码中 `useState` 就是 `useReducer(basicStateReducer, initial)` 的特例：basicStateReducer 也就是说 `action => typeof action === 'function' ? action(state) : action`，所以 useState 的 setter 支持传函数或传值。
 - useReducer 把"怎么改"集中到 reducer：多来源修改同一 state 时逻辑内聚、dispatch 引用永远稳定（不像多个 setter 各自闭包）。
 - dispatch 是稳定的：它只往 hook 的 queue 里 push action，不依赖本次渲染的任何值，所以可以安全放进子组件 props 而无需 useCallback。
 - 两者共享同一套 hook 链表与批处理机制，性能无本质差异。

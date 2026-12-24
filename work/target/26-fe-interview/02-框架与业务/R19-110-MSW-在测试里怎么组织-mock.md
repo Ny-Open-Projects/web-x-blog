@@ -27,9 +27,8 @@ export const handlers = [
   }),
 ];
 
-// test/setup.ts
+// test/setup.ts —— 同块两文件示意：真实项目里从 './msw/handlers' import，这里直接用同块的 handlers
 import { setupServer } from 'msw/node';
-import { handlers } from './msw/handlers';
 
 export const server = setupServer(...handlers);
 

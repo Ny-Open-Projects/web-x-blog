@@ -1,15 +1,15 @@
 ---
-title: [R19-344] 笔试：手写导出任务的进度反馈（SSE + 轮询降级）
+title: [R19-344] 笔试：手写导出任务的进度反馈协议（SSE + 轮询的兜底降级）
 date: 2026-11-19
 categories: [React19]
 tags: [前端面试, 笔试题, 07]
 type: 笔试题
 ---
 
-## R19-344：笔试：手写导出任务的进度反馈（SSE + 轮询降级）
+## R19-344：笔试：手写导出任务的进度反馈协议（SSE + 轮询的兜底降级）
 **答**：实现：action 触发导出任务返回 taskId；前端 SSE 订阅 /api/task/[id]/progress（EventSource）；SSE 不可用降级轮询；进度 100% 停止订阅并触发下载。
 
-```javascript
+```jsx
 'use client'
 function ExportButton() {
   const [progress, setProgress] = useState(0)
@@ -37,6 +37,6 @@ function ExportButton() {
 ```
 **评分点**：
 - SSE 优先 + onerror 降级轮询。
-- done 后关闭连接（资源清理）。
+- done 之后关闭连接（资源清理）。
 - 轮询间隔与退出条件（done 清 interval）。
 - action 只创建任务，进度走独立通道（长任务不占 action 连接）。

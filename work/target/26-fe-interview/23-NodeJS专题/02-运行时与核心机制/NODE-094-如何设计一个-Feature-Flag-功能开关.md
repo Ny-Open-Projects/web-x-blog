@@ -45,10 +45,12 @@ function isEnabled(key, ctx) {
 }
 
 // BFF 中使用 + 曝光埋点（A/B 分析依据）
-app.get('/checkout', async (ctx) => {
-  const ctxFlag = { uid: ctx.state.user.uid, attrs: { country: ctx.get('x-country') } };
-  const useNew = isEnabled('new-checkout', ctxFlag);
-  metrics.increment('flag_exposure', { flag: 'new-checkout', variant: useNew ? 'on' : 'off' });
-  ctx.body = useNew ? await renderNewCheckout(ctx) : await renderLegacyCheckout(ctx);
-});
+function registerFlagRoutes(app) {
+  app.get('/checkout', async (ctx) => {
+    const ctxFlag = { uid: ctx.state.user.uid, attrs: { country: ctx.get('x-country') } };
+    const useNew = isEnabled('new-checkout', ctxFlag);
+    metrics.increment('flag_exposure', { flag: 'new-checkout', variant: useNew ? 'on' : 'off' });
+    ctx.body = useNew ? await renderNewCheckout(ctx) : await renderLegacyCheckout(ctx);
+  });
+}
 ```

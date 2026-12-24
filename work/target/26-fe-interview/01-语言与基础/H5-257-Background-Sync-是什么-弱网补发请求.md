@@ -17,14 +17,16 @@ type: 面试题
 
 ```javascript
 // 主线程：弱网先存后发
-await idbPut('outbox', msg);
-await registration.sync.register('send-msg');
+async function queueMessage(msg) {
+  await idbPut('outbox', msg);
+  await registration.sync.register('send-msg');
+}
 // SW
 self.addEventListener('sync', (e) => {
   if (e.tag === 'send-msg') {
     e.waitUntil(idbAll('outbox').then(msgs =>
       Promise.all(msgs.map(m => fetch('/api/msg', { method: 'POST', body: JSON.stringify(m) })
-        .then(() => idbDelete('outbox', m.id)))));
+        .then(r => r.ok && idbDelete('outbox', m.id))))));   // 发成功才删，失败留在队列里等下次 sync
   }
 });
 ```

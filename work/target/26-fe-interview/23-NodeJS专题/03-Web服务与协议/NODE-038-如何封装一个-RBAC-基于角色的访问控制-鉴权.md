@@ -13,6 +13,9 @@ type: 面试题
 - 对比 ACL（资源级）与 ABAC（属性级）：RBAC 覆盖 80% 后台场景，资源级校验（"你只能改自己的订单"）另在 service 层做 ownership 判断。
 
 ```javascript
+const Router = require('@koa/router');
+const router = new Router();   // Koa 本身没有路由：router.get 是 koa-router 的方法
+
 // 权限映射：角色 → 权限集合（可放配置中心/DB 热更新）
 const ROLE_PERMISSIONS = {
   admin: ['order:read', 'order:write', 'user:manage'],
@@ -41,15 +44,11 @@ router.post('/orders', requirePermission('order:write'), createOrder);
 router.delete('/users/:id', requirePermission('user:manage'), deleteUser);
 
 // service 层的资源级 ownership 校验（RBAC 之外的第二道门）
-async function updateOrder(uid, orderId, patch) {
+async function updateOrder(user, orderId, patch) {
   const order = await db.orders.find(orderId);
-  if (order.ownerId !== uid && !flatten(user.roles).includes('order:write:all')) {
+  if (order.ownerId !== user.uid && !flatten(user.roles).includes('order:write:all')) {
     throw new BizError('ORDER_FORBIDDEN', '只能修改自己的订单', 403);
   }
   return db.orders.update(orderId, patch);
 }
 ```
-
----
-
-## 六、数据层

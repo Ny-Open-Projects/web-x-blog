@@ -14,20 +14,20 @@ type: 笔试题
 - 评分点：VideoEncoder configure；关键帧请求（encode 时 keyFrame）；码率动态调整。
 
 ```javascript
+// 补桩：WebCodecs 环境
+const VideoEncoder = class {
+  constructor(cfg) { this.cfg = cfg; }
+  configure(c) { this.config = c; }
+  encode() {}
+};
+const muxer = { addChunk: (c, m) => {} };
+const report = (t, d) => ({ t, d });
 const encoder = new VideoEncoder({
-  output: (chunk, metadata) => {
-    // chunk: EncodedVideoChunk（含 key_frame 标记/timestamp）
-    muxer.addChunk(chunk, metadata);                       // 送封装器（muxer）
-  },
+  output: (chunk, metadata) => { muxer.addChunk(chunk, metadata); },
   error: (e) => report('encoder-error', { msg: e.message }),
 });
 encoder.configure({
-  codec: 'avc1.640028',                                     // H264 High Profile
-  width: 1280, height: 720,
-  bitrate: 2000000,                                         // 2Mbps
-  framerate: 30,
-  latencyMode: 'realtime',                                  // 低延迟模式
+  codec: 'avc1.640028', width: 1280, height: 720,
+  bitrate: 2000000, framerate: 30, latencyMode: 'realtime',
 });
-// 帧驱动：处理管线读取 VideoFrame → encoder.encode(frame, { keyFrame: every2s })
-// 码率动态调整：encoder.encode 不可直接改 → reconfigure（短暂重置，避峰切换）
 ```

@@ -23,8 +23,8 @@ function timePortrait(events, target = { output: 50, growth: 20,
     actual[e.bucket] = +(((actual[e.bucket] ?? 0) + e.hours)
       / totalH * 100).toFixed(1);
   const rows = Object.keys(target).map(b => {
-    const diff = +(actual[b] - target[b]).toFixed(1);
-    return { bucket: b, actual: actual[b], target: target[b], diff,
+    const diff = +((actual[b] ?? 0) - target[b]).toFixed(1); // 无事件的桶按 0 计
+    return { bucket: b, actual: actual[b] ?? 0, target: target[b], diff,
       diagnose: Math.abs(diff) <= 10 ? 'OK'
         : diff > 0 ? `过高${diff}pp——挤占了其他桶`
         : `过低${diff}pp`,

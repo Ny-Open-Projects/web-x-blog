@@ -27,16 +27,18 @@ class CancellableTask {
     return child;
   }
   async execute() {
+    const ac = this.ac;                          // 本次执行用的信号（cancel 后 this.ac 会被换成新的）
     try {
       const result = await this.run({
-        signal: this.ac.signal,
+        signal: ac.signal,
         // 工具调用透传 abort（HTTP/LLM 客户端支持）
-        fetchOpts: { signal: this.ac.signal },
+        fetchOpts: { signal: ac.signal },
       });
+      this.done = true;                    // 已完成：父任务取消时结果保留、可复用
       await this.store.saveResult(this.id, result);
       return result;
     } catch (e) {
-      if (this.ac.signal.aborted) {
+      if (ac.signal.aborted) {
         // 取消：部分结果落库（已完成子任务可复用）
         await this.store.savePartial(this.id, {
           done: this.children.filter(c => c.done)

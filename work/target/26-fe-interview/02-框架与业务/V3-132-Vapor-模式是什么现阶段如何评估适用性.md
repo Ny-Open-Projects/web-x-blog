@@ -16,6 +16,11 @@ type: 面试题
 ```typescript
 // Vapor 模式概念示例：编译产物对比（简化示意，非真实输出）
 import { createVNode, toDisplayString } from "vue";
+// 补桩：Vapor 示意宏/运行时
+const $ref = (v) => v;                 // 响应式语法糖，返回解包后的值
+const t0 = () => ({ firstChild: {} }); // 编译期模板克隆
+const effect = (fn) => { fn(); };
+const setText = (node, text) => { node.textContent = text; };
 
 let count = $ref(0); // 示意响应式声明
 
@@ -27,7 +32,7 @@ function renderStandard() {
 // —— Vapor 模式编译产物：没有 VNode，直接绑定真实文本节点 ——
 function renderVapor() {
   const n0 = t0(); // 克隆编译期生成的 <span> 模板
-  const textNode = n0.firstChild as Text;
+  const textNode = n0.firstChild;
   // effect 直接把响应式值绑定到文本节点：更新路径最短
   effect(() => setText(textNode, String(count)));
   return n0;

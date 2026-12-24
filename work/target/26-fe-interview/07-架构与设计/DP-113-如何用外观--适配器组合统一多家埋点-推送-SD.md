@@ -13,28 +13,23 @@ type: 面试题
 - 附加价值：外观层统一做公共字段（userId、env）、采样、灰度开关，厂商差异不再泄漏进业务。
 
 ```javascript
-// 内部统一接口（业务只认识它）
-// track(event: string, props: object): void
-class SensorsAdapter {                                      // 适配器1
+// 补桩：埋点 SDK
+const window = { sensors: { init() {}, track() {} }, gio: () => {} };
+class SensorsAdapter {
   init(cfg) { window.sensors.init(cfg); }
   track(event, props) { window.sensors.track(event, props); }
 }
-class GrowingAdapter {                                      // 适配器2：字段名/调用方式都不同
+class GrowingAdapter {
   init(cfg) { window.gio('init', cfg.projectId); }
   track(event, props) { window.gio('track', event, props); }
 }
-class TrackerFacade {                                       // 外观：业务唯一入口
+class TrackerFacade {
   #adapter; #common;
   constructor(adapter, common) { this.#adapter = adapter; this.#common = common; }
-  static create(vendor, common) {                           // 简单工厂选适配器
+  static create(vendor, common) {
     const map = { sensors: SensorsAdapter, growing: GrowingAdapter };
     return new TrackerFacade(new map[vendor](), common);
   }
-  init(cfg) { this.#adapter.init(cfg); }
-  track(event, props = {}) {
-    this.#adapter.track(event, { ...this.#common, ...props });   // 公共字段统一注入
-  }
+  track(event, props) { this.#adapter.track(event, { ...this.#common, ...props }); }
 }
-export const tracker = Tracker.create('sensors', { env: 'prod', userId: store.userId });
-tracker.track('pay_click', { channel: 'wechat' });          // 换厂商只改 create('growing') 一处
 ```

@@ -16,15 +16,20 @@ type: 面试题
 - 边界：乐观值不能用于「不可逆操作」（支付）——网络失败回滚的可感知成本高；乐观适合「高价值低风险」（点赞/评论）
 
 ```jsx
-const [optimisticLikes, addOptimistic] = useOptimistic(
-  likes,
-  (state, delta) => [...state, { id: tempId, pending: true }],
-);
-async function like() {
-  startTransition(async () => {
-    addOptimistic(1);                      // 必须在 transition 内调用，UI 立即 +1 (pending 标记)
-    const r = await likeAction(postId);    // 提交
-    setLikes(r.likes);                     // 真实状态更新 → 乐观值消失
-  });
+import { useOptimistic, startTransition } from 'react';
+
+function useLike({ likes, postId, likeAction, setLikes, tempId }) {
+  const [optimisticLikes, addOptimistic] = useOptimistic(
+    likes,
+    (state, delta) => [...state, { id: tempId, pending: true }],
+  );
+  async function like() {
+    startTransition(async () => {
+      addOptimistic(1);                      // 必须在 transition 内调用，UI 立即 +1 (pending 标记)
+      const r = await likeAction(postId);    // 提交
+      setLikes(r.likes);                     // 真实状态更新 → 乐观值消失
+    });
+  }
+  return { optimisticLikes, like };
 }
 ```

@@ -36,16 +36,20 @@ function toRefs(object) {
 
 function unref(v) { return v.__v_isRef ? v.value : v; }
 
-const state = reactive({ count: 0, msg: 'hi' });
+// 演示（reactive / effect 由 Vue 响应式运行时提供，这里作为参数注入）
+function demo({ reactive, effect }) {
+  const state = reactive({ count: 0, msg: 'hi' });
 
-// 错误示范：解构拿原始值，丢失响应性
-const { count: rawCount } = state;
-rawCount; // 0，改 state.count 它不会变，改它也不会触发更新
+  // 错误示范：解构拿原始值，丢失响应性
+  const { count: rawCount } = state;
+  rawCount; // 0，改 state.count 它不会变，改它也不会触发更新
 
-// 正确：toRefs 后每个成员仍是活引用
-const { count, msg } = toRefs(state);
-effect(() => console.log('count =', count.value)); // count = 0
-count.value = 5;          // 转发写回 state.count，effect 重跑
-console.log(state.count); // 5
-console.log(unref(msg));  // hi
+  // 正确：toRefs 后每个成员仍是活引用
+  const { count, msg } = toRefs(state);
+  effect(() => console.log('count =', count.value)); // count = 0
+  count.value = 5;          // 转发写回 state.count，effect 重跑
+  console.log(state.count); // 5
+  console.log(unref(msg));  // hi
+  return state;
+}
 ```

@@ -14,7 +14,7 @@ type: 笔试题
 - 边界：热启动（bundle 已加载）分段不同（只测导航挂载）；崩溃样本（未到 t2）要单独计数（启动失败率）。
 - 评分点：架构标记分桶与崩溃样本计数。
 
-```javascript
+```jsx
 
 // App 入口第一行
 global.__t1 = performance.now();                                 // bundle 加载完成

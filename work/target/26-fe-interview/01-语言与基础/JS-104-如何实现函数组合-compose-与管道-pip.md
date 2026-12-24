@@ -41,5 +41,5 @@ pipeAsync(
   () => Promise.resolve('user-1'),
   (id) => Promise.resolve({ id, name: 'tom' }),
   (u) => u.name.toUpperCase()
-).then(console.log); // TOM
+)(null).then(console.log); // TOM — pipeAsync 返回的是函数，要传初始值
 ```

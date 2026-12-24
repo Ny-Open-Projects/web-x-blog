@@ -22,22 +22,23 @@ export async function withResourceLock<T>(resourceId: string, fn: () => Promise<
   if (q && q.length >= MAX_QUEUE) throw new BusyError('too many waiting'); // ③ 排队上限
   if (!q) { q = { chain: Promise.resolve(), length: 0 }; locks.set(resourceId, q); }
 
-  q.length++;
+  q.length++; // 计数覆盖「排队中 + 执行中」，供背压与回收判定
   const run = q.chain.then(async () => { // ①/② 同键串行，异键各自 chain 互不等待
-    const timer = setTimeout(() => {
-      throw new LockTimeoutError('lock timeout'); // ④ 超时令本次执行失败
-    }, LOCK_TIMEOUT);
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<never>((_, rej) => {
+      timer = setTimeout(() => rej(new LockTimeoutError('lock timeout')), LOCK_TIMEOUT); // ④ 超时以 reject 注入本任务
+    });
     try {
-      return await fn(); // ④ fn 超时会沿 promise 链抛出，chain 继续推进
+      return (await Promise.race([fn(), timeout])) as T; // 超时沿 promise 链抛出，chain 继续推进
     } finally {
-      clearTimeout(timer);
+      clearTimeout(timer!);
     }
   });
   q.chain = run.catch(() => {}); // 吞掉本任务的错误，保证后续任务不被毒化
-  q.length--;
   try {
     return (await run) as T;
   } finally {
+    q.length--;
     if (q.length === 0) locks.delete(resourceId); // 队列空了回收，防 Map 泄漏
   }
 }

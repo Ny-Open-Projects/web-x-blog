@@ -15,25 +15,16 @@ type: 面试题
 - 与 `requestAnimationFrame` 相对：rAF 在渲染前跑高优先级任务，rIC 在渲染后跑低优先级任务。
 
 ```javascript
-// Safari 不支持时用 setTimeout 降级
-const ridle =
-  window.requestIdleCallback ||
-  ((cb) => setTimeout(() => cb({ timeRemaining: () => 50, didTimeout: false }), 1));
+// 补桩：requestIdleCallback 降级封装
+const window = {};
+const clearTimeout = () => {};
+const setTimeout = (fn) => { fn({ timeRemaining: () => 50, didTimeout: false }); return 1; };
+const precomputeSearchIndex = () => {}, precomputeDictionary = () => {}, warmupRouteCache = () => {};
+const ridle = window.requestIdleCallback || ((cb) => setTimeout(() => cb({ timeRemaining: () => 50, didTimeout: false }), 1));
 const cidle = window.cancelIdleCallback || ((id) => clearTimeout(id));
-
-// 把大量预计算任务切成小片，空闲时执行，且最多等 2 秒保证最终会跑
-const tasks = [
-  () => precomputeSearchIndex(),
-  () => precomputeDictionary(),
-  () => warmupRouteCache()
-];
-
+const tasks = [() => precomputeSearchIndex(), () => precomputeDictionary(), () => warmupRouteCache()];
 const id = ridle(function run(deadline) {
-  while (deadline.timeRemaining() > 0 && tasks.length) {
-    tasks.shift()();
-  }
+  while (deadline.timeRemaining() > 0 && tasks.length) tasks.shift()();
   if (tasks.length) ridle(run, { timeout: 2000 });
 }, { timeout: 2000 });
-
-// 需要时可以取消：cidle(id)
 ```

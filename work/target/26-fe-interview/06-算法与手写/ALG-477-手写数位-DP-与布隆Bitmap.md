@@ -30,8 +30,8 @@ class TieredBitmap {
     const hiStart = lo >>> this.high, hiEnd = hi >>> this.high;
     for (let h = hiStart; h <= hiEnd; h++) {
       const seg = this.segments.get(h);
-      const l = Math.max(lo & this.lowMax, h === hiStart ? lo & this.lowMax : 0);
-      const r = Math.min(hi & this.lowMax, this.lowMax);
+      const l = h === hiStart ? (lo & this.lowMax) : 0;     // 中间段低位从 0 起（原误用 lo 的低位）
+      const r = h === hiEnd ? (hi & this.lowMax) : this.lowMax;   // 中间段低位到 lowMax（原误用 hi 的低位）
       if (!seg) { count += r - l + 1; continue; }           // 空段：全剩
       for (let i = l; i <= r; i++) if (!seg.bitmap[i]) count++;   // 精确扫（大段可数位 DP 估算）
     }

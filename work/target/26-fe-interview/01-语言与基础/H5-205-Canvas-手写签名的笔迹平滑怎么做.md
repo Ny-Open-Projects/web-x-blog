@@ -16,7 +16,7 @@ type: 面试题
 - 收尾：笔画存储为点序列而非位图，方便撤销/重放/再导出
 
 ```javascript
-let last = null;
+let last = null, prevMid = null;
 function onMove(e) {
   const p = getPos(e);
   if (last) {

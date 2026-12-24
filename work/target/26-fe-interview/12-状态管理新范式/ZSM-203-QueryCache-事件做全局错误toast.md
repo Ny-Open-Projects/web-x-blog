@@ -28,11 +28,17 @@ export const queryClient = new QueryClient({
   }),
   mutationCache: new MutationCache({
     onError: (error, _vars, _ctx, mutation) => {
-      toast.error(mutation.options.meta?.errorMessage ?? '操作失败')
+      // 4xx 与 5xx 分级：业务错给服务端的提示，服务端异常给通用提示
+      const status = error?.status ?? 0
+      const fallback = status >= 500 ? '服务异常，请稍后重试' : error?.message || '操作失败'
+      toast.error(mutation.options.meta?.errorMessage ?? fallback)
     },
   }),
 })
 
 // 查询侧用 meta 声明行为，而不是散落 onError
-useQuery({ queryKey: ['stock', id], queryFn: fetchStock, meta: { silent: true } })
+function StockPrice({ id }) {
+  const query = useQuery({ queryKey: ['stock', id], queryFn: fetchStock, meta: { silent: true } })
+  return query.data
+}
 ```

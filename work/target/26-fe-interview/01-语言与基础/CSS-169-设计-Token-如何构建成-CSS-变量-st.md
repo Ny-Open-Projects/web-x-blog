@@ -15,10 +15,11 @@ type: 面试题
 - 版本治理：token 变更走 code review，语义 token（text-primary）与原始 token（gray-500）分层，组件只允许用语义层。
 
 ```javascript
-// build-tokens.js —— style-dictionary 的最小工作集
-const StyleDictionary = require('style-dictionary');
+// build-tokens.mjs —— style-dictionary 的最小工作集
+// v4 起这个包是纯 ESM：new StyleDictionary(config) 再 buildAllPlatforms()；旧文档里的 StyleDictionary.extend(config) 已经移除
+import StyleDictionary from 'style-dictionary';
 
-StyleDictionary.extend({
+const sd = new StyleDictionary({
   source: ['tokens/**/*.json'],   // token 单一来源
   platforms: {
     css: {
@@ -36,7 +37,8 @@ StyleDictionary.extend({
       files: [{ destination: 'tokens.js', format: 'javascript/es6' }],
     },
   },
-}).buildAllPlatforms();
+});
+sd.buildAllPlatforms().catch((e) => { console.error('token 构建失败', e); process.exitCode = 1; });   // v4 起返回 promise
 
 /* token 源文件结构（tokens/color.json）：
 {

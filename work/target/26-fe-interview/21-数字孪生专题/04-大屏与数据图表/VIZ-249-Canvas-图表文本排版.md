@@ -15,21 +15,24 @@ type: 笔试题
 
 ```javascript
 function wrapCanvasText(ctx, text, maxWidth, maxLines) {
-  const chars = [...text];                                 // 中文按字符
+  const chars = (text.match(/[\p{Script=Han}]|[^\s\p{Script=Han}]+\s*|\s+/gu) ?? [])
+    .flatMap(w => ctx.measureText(w).width > maxWidth ? [...w] : w);   // 分词：CJK 逐字，西文按词；单词自己就超宽的退回逐字
   const lines = [];
   let cur = '';
-  for (const c of chars) {
+  for (const c0 of chars) {
+    if (!cur.trim()) cur = '';                             // 行首不吃空白
+    const c = cur ? c0 : c0.trimStart();                // 行首不吃空白
     if (ctx.measureText(cur + c).width > maxWidth && cur) {   // 超宽换行
-      lines.push(cur); cur = c;
+      lines.push(cur.trimEnd()); cur = c;
       if (lines.length === maxLines) {                     // 行数超限：省略
         let last = lines[maxLines - 1];
-        while (ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+        while (last && ctx.measureText(last + '…').width > maxWidth) last = [...last].slice(0, -1).join('');   // 按码点裁
         lines[maxLines - 1] = last + '…';
         return { lines: lines.slice(0, maxLines), truncated: true };
       }
     } else cur += c;
   }
-  if (cur) lines.push(cur);
+  if (cur) lines.push(cur.trimEnd());
   return { lines, truncated: false };
 }
 // 绘制：lines.forEach((line, i) => ctx.fillText(line, x, y + i * lineHeight))

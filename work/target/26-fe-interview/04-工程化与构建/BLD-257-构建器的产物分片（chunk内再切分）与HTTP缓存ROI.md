@@ -15,11 +15,11 @@ type: 面试题
 
 ```javascript
 // 切分 ROI 模型
-const roi = (chunk) => ({
-  gain: chunk.unchangedRatio * revisitRate * chunk.size,
-  cost: extraRequests * perRequestOverhead,
-  worth: gain > cost,                                  // vendor/业务分频才切
-});
+const roi = (chunk) => {
+  const gain = chunk.unchangedRatio * revisitRate * chunk.size;
+  const cost = extraRequests * perRequestOverhead;
+  return { gain, cost, worth: gain > cost };           // vendor/业务分频才切
+};
 // 按变更频率分组（分离才有效）
-manualChunks: (id) => isVendor(id) ? 'vendor' : 'business'
+const manualChunks = (id) => isVendor(id) ? 'vendor' : 'business';
 ```

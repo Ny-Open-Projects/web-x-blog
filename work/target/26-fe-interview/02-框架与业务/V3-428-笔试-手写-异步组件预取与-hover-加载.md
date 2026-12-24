@@ -14,8 +14,9 @@ const factories = new Map()
 function prefetchRoute(name) {
   const route = routeMap[name]
   if (!route || factories.has(name)) return // 幂等
-  const p = route.component().catch(() => {}) // 失败静默，点击时重试
+  const p = route.component()                 // 成功缓存复用；失败静默且移除，点击时可重新加载
   factories.set(name, p)
+  p.catch(() => { if (factories.get(name) === p) factories.delete(name) })
   return p
 }
 const routes = Object.fromEntries(

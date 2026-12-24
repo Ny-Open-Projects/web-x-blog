@@ -41,5 +41,8 @@ function effect(fn) {
 }
 
 const state = { count: 0 };
-effect(() => console.log("count is", state.count)); // 输出 count is 0
+effect(() => {
+  track(state, 'count'); // 原片段用普通对象，getter 不会被拦截，依赖根本没收集
+  console.log("count is", state.count); // 输出 count is 0
+});
 ```

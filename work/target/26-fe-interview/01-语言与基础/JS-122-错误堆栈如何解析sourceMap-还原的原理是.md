@@ -19,8 +19,8 @@ type: 面试题
 function parseStack(stack) {
   return stack.split('\n').slice(1)
     .map((line) => {
-      const m = line.match(/at\s+(.+?)\s+\(?([^()\s]+?):(\d+):(\d+)\)?/);
-      return m && { fn: m[1], file: m[2], line: +m[3], col: +m[4] };
+      const m = line.match(/at\s+(?:(.+?)\s+\()?(.+?):(\d+):(\d+)\)?/);
+      return m && { fn: m[1] || '<anonymous>', file: m[2], line: +m[3], col: +m[4] }; // 压缩产物里匿名函数的帧没有函数名
     })
     .filter(Boolean);
 }

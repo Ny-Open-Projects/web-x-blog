@@ -17,7 +17,7 @@ export async function runLoaderChain(loaders, ctx) {
   let state = { code: ctx.code, map: ctx.map ?? null, meta: {} }
   const chain = [...loaders].reverse()                       // 末尾先执行
 
-  for (const loader of chain) {
+  for (const loader of loaders) {                    // pitch 按数组正序（webpack 语义）
     // pitch 阶段：正序执行，返回值短路
     if (loader.pitch) {
       const pitched = await loader.pitch(state.meta, resource)

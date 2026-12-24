@@ -10,7 +10,7 @@ type: 笔试题
 **答**：实现 `createBiLayerLimiter({ ip: {cap:120,win:60_000}, user: {cap:30,win:60_000} } )`（Edge 内存版，KV 版接口同构）：1) 固定窗口计数即可（Edge 生命周期短——精确令牌桶成本不值）；2) 判定顺序：IP 桶先（匿名可拦）→ 登录后用户桶（更细）；3) 响应带 X-RateLimit-Remaining/Reset（客户端礼貌退避）；4) 内部拨测白名单（独立命名空间不计费）；5) 周期清理（窗口滚动删除死键——Map 不无限涨）。
 
 ```javascript
-export function createBiLimit(limitss) {
+export function createBiLimit(limits) {
   const buckets = new Map()                                  // key -> {n, winStart}
   function hit(k, { cap, win }, now = Date.now()) {
     let b = buckets.get(k)
@@ -22,16 +22,17 @@ export function createBiLimit(limitss) {
   setInterval(() => { const now = Date.now()                 // 窗口滚动 GC
     for (const [k, b] of buckets) if (now - b.winStart >= 2 * maxWin) buckets.delete(k)
   }, 60_000).unref?.()
+  const maxWin = Math.max(...Object.values(limits).map((l) => l.win))
 
-  return (req, uid) => {
-    for (const [wl of whitelists) if (wl.test(ipOf(req))) return next()   // 拨测白名单
-    const ip = check(`ip:${ipOf(req)}, { ...limits.ip })
-    if (!ip.ok) return 429(ip)
+  return (req, uid, next) => {
+    for (const wl of whitelists) if (wl.test(ipOf(req))) return next()   // 拨测白名单
+    const ip = hit(`ip:${ipOf(req)}`, { ...limits.ip })
+    if (!ip.ok) return reject429(ip)
     if (uid) { const u = hit(`u:${uid}`, limits.user)
-      if (!u.ok) return 429(u) }
-    next({ remain: (uid ? u : ip).remain })
+      if (!u.ok) return reject429(u) }
+    return next({ remain: (uid ? u : ip).remain })
   }
-  function 429(r) { return new Response(JSON.stringify({ error: { code: 'rate' } }), {
+  function reject429(r) { return new Response(JSON.stringify({ error: { code: 'rate' } }), {
     status: 429, headers: { 'Retry-After': String(r.resetInSec),
       'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': String(r.resetInSec) } }) }
 }

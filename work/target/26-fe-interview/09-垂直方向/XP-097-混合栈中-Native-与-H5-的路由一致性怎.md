@@ -17,6 +17,9 @@ type: 面试题
 ```javascript
 // hybrid/back-handler.js —— 统一回退协议：H5 优先消费，原生兜底
 let bridge, popConsumers = new Set();      // 页面注册的弹层关闭器（Dialog/Drawer）
+const syncSeed = () => {                    // 回前台补 seed（history.state 无 seed 时补一条）
+  if (history.state?.seed !== true) history.pushState({ seed: true }, '');
+};
 
 export function installBackHandler(ctx) {
   bridge = ctx.bridge;

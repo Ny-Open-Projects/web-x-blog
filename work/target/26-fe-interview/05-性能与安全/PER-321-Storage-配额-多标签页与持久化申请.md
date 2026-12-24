@@ -14,25 +14,31 @@ type: 面试题
 - 多标签页协同：同源配额全局共享，多个标签页同时写 IndexedDB 会竞速。要点：① 用 Web Locks API 互斥关键写入段（`navigator.locks.request(key, cb)`）；② "主标签页"机制——BroadcastChannel 选主（最早会话做清理任务），避免多页同时触发 LRU 清理互相误删；③ 跨页通知配额事件（一个页面触发降级，广播其他页停写）。
 
 ```javascript
-// persist 申请：带用户意图时机
+// 补桩：storage persist（修前 BroadcastChannel/navigator 未定义）
+const navigator = {
+  storage: { persisted: async () => false, persist: async () => true },
+  locks: { request: async (name, opts, fn) => fn({}) },
+};
+const BroadcastChannel = class { constructor(n) { this.name = n; } postMessage(m) { this.msg = m; } };
+const cleanupLRU = async () => {}, freedMB = 10;
+let writePaused = false;
 async function maybePersist() {
   if (await navigator.storage.persisted?.()) return true;
   const granted = await navigator.storage.persist?.();
-  return granted ?? false;      // false 则数据可能被配额压力淘汰，UI 提示用户
+  return granted ?? false;
 }
-
-// 多标签页选主 + 互斥清理
 const bc = new BroadcastChannel('storage-coord');
 async function electAndClean() {
   const lock = await navigator.locks.request('cleanup-leader', { ifAvailable: true }, async (l) => {
-    if (!l) return false;                       // 已有主，跳过
+    if (!l) return false;
     bc.postMessage({ type: 'leader-elected' });
-    await cleanupLRU();                         // 只有主页面做清理
+    await cleanupLRU();
     bc.postMessage({ type: 'cleanup-done', freedMB });
     return true;
   });
-  bc.onmessage = ({ data }) => {                // 收到降级广播的其他页面停写
+  bc.onmessage = ({ data }) => {
     if (data.type === 'quota-pressure') writePaused = true;
   };
+  return lock;
 }
 ```

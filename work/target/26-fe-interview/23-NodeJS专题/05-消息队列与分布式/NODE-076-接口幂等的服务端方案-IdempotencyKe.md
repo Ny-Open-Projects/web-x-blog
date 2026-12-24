@@ -51,7 +51,9 @@ function idempotent() {
 }
 
 // 挂载：仅对写操作
-router.post('/orders', idempotent(), createOrder);
+function registerOrderRoute(router, createOrder) {
+  router.post('/orders', idempotent(), createOrder);
+}
 
 // 客户端配合
 // fetch('/api/orders', { method: 'POST',

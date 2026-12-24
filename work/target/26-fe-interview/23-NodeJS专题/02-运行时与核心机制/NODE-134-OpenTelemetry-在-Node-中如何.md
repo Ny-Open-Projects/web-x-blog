@@ -35,11 +35,13 @@ sdk.start();
 
 // 业务手动 span
 const { trace } = require('@opentelemetry/api');
-await trace.getTracer('bff').startActiveSpan('aggregate-home', async (span) => {
-  span.setAttribute('user.id', uid);
-  const data = await aggregateHome(uid); // 内部 http/db span 自动挂到当前 span 下
-  span.end();
-  return data;
-});
+async function aggregateHomeTraced(uid) {
+  return trace.getTracer('bff').startActiveSpan('aggregate-home', async (span) => {
+    span.setAttribute('user.id', uid);
+    const data = await aggregateHome(uid); // 内部 http/db span 自动挂到当前 span 下
+    span.end();
+    return data;
+  });
+}
 // 启动：node -r ./tracing.js dist/server.js
 ```

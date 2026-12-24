@@ -14,24 +14,27 @@ type: 面试题
 - 治理：应用注册/审核/吊销流程、调用量与错误率看板、异常调用自动限流并通知。
 
 ```javascript
-app.use('/open/v1', async (ctx, next) => {
-  const app = await db.app.findUnique({ where: { appKey: ctx.get('x-api-key') } });
-  if (!app || app.status !== 'ACTIVE') ctx.throw(401);
+// 挂在 koa-router 上（koa 的 app.use 不带路径，不能按路径挂中间件）
+function installOpenApiAuth(router) {
+  router.use('/open/v1', async (ctx, next) => {
+    const app = await db.app.findUnique({ where: { appKey: ctx.get('x-api-key') } });
+    if (!app || app.status !== 'ACTIVE') ctx.throw(401);
 
-  // 签名 = HMAC-SHA256(secret, method + path + timestamp + bodyMd5)
-  const ts = Number(ctx.get('x-timestamp'));
-  if (Math.abs(Date.now() - ts) > 300_000) ctx.throw(401, 'timestamp drifted'); // 防重放
-  if (!verifySig(app.secret, ctx)) ctx.throw(401, 'bad signature');
+    // 签名 = HMAC-SHA256(secret, method + path + timestamp + bodyMd5)
+    const ts = Number(ctx.get('x-timestamp'));
+    if (Math.abs(Date.now() - ts) > 300_000) ctx.throw(401, 'timestamp drifted'); // 防重放
+    if (!verifySig(app.secret, ctx)) ctx.throw(401, 'bad signature');
 
-  const ok = await tokenBucket(`open:${app.appKey}`, app.rateLimit); // 按应用限流
-  if (!ok) {
-    ctx.status = 429;
-    ctx.body = { code: 'RATE_LIMITED', retryAfter: 1 };
-    return;
-  }
-  ctx.state.app = app;
-  await next();
-});
+    const ok = await tokenBucket(`open:${app.appKey}`, app.rateLimit); // 按应用限流
+    if (!ok) {
+      ctx.status = 429;
+      ctx.body = { code: 'RATE_LIMITED', retryAfter: 1 };
+      return;
+    }
+    ctx.state.app = app;
+    await next();
+  });
+}
 // 文档：OpenAPI 驱动（NODE-157）+ 沙箱 AppKey 在线调试
 // SDK：openapi-typescript + codegen 发 npm，类型与文档同源
 ```

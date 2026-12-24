@@ -28,5 +28,5 @@ function radarChart(series, dims, { maxRadius = 120 } = {}) {
       points };                                            // 面积可用 shoelace 计算
   });
 }
-// shoelace 面积：Σ(x[i]×y[i+1] - x[i+1]×y[i]) / 2——可作「综合评分」标注
+// shoelace 面积：|Σ(x[i]×y[i+1] - x[i+1]×y[i])| / 2（下标循环到 0）——可作「综合评分」标注
 ```

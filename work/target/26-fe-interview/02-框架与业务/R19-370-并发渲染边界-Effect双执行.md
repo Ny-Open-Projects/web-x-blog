@@ -16,10 +16,14 @@ type: 面试题
 - React 19 的 ref callback cleanup 与 strict mode 配合：ref 挂卸也双执行——ref 里建监听必须配 cleanup
 
 ```jsx
-useEffect(() => {
-  const ctrl = new AbortController();
-  fetch(url, { signal: ctrl.signal }).then(setData).catch(ignoredIfAborted);
-  return () => ctrl.abort();        // 双执行下必须 cleanup
-}, [url]);
+import { useEffect } from 'react';
+
+function useFetchEffect(url, setData, ignoredIfAborted) {
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(url, { signal: ctrl.signal }).then(setData).catch(ignoredIfAborted);
+    return () => ctrl.abort();        // 双执行下必须 cleanup
+  }, [url]);
+}
 // StrictMode: mount → cleanup → mount — 无 cleanup 则第一次请求泄漏
 ```

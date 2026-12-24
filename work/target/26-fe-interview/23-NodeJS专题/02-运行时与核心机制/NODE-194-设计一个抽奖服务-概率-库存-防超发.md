@@ -26,16 +26,18 @@ function drawOnce() {                                  // 权重随机：随机�
   return 'thanks';
 }
 
-app.post('/lucky/draw', limiter({ per: '1s' }), async (ctx) => {
-  const uid = ctx.state.uid;
-  if (!(await redis.set(`lucky:once:${ROUND}:${uid}`, 1, 'PX', 86_400_000, 'NX'))) {
-    ctx.throw(409, '已参与');                          // 一人一次
-  }
-  const picked = drawOnce();
-  const left = await redis.eval(DECR_LUA, 1, `lucky:stock:${picked}`); // 原子扣库存
-  const finalId = left < 0 ? 'thanks' : picked;        // 售罄降级
-  await db.luckyRecord.create({ data: { uid, prizeId: finalId, roundId: ROUND, ts: Date.now() } });
-  if (finalId === 'iphone') await auditQueue.add('review', { uid }); // 大奖人工复核
-  ctx.body = { prizeId: finalId };
-});
+function registerLuckyRoutes(app) {
+  app.post('/lucky/draw', limiter({ per: '1s' }), async (ctx) => {
+    const uid = ctx.state.uid;
+    if (!(await redis.set(`lucky:once:${ROUND}:${uid}`, 1, 'PX', 86_400_000, 'NX'))) {
+      ctx.throw(409, '已参与');                          // 一人一次
+    }
+    const picked = drawOnce();
+    const left = await redis.eval(DECR_LUA, 1, `lucky:stock:${picked}`); // 原子扣库存
+    const finalId = left < 0 ? 'thanks' : picked;        // 售罄降级
+    await db.luckyRecord.create({ data: { uid, prizeId: finalId, roundId: ROUND, ts: Date.now() } });
+    if (finalId === 'iphone') await auditQueue.add('review', { uid }); // 大奖人工复核
+    ctx.body = { prizeId: finalId };
+  });
+}
 ```

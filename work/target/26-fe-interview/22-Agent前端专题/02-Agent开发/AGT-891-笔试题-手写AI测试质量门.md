@@ -20,13 +20,13 @@ async function aiTestGate(tests, { mutationBudget = 20 } = {}) {
   const issues = [];
   if (mut.score < 60)
     issues.push({ sev: 1, kind: 'weak-assert', score: mut.score });
-  const weak = tests.flatMap(t => t.selectors
+  const weak = tests.flatMap(t => (t.selectors ?? [])
     .filter(s => FRAGILE.some(re => re.test(s)))
     .map(s => ({ sev: 2, kind: 'fragile-selector', test: t.name, s })));
   const green = await runAgainstStub(tests);
   if (green.passRate > 0.9)
     issues.push({ sev: 1, kind: 'always-green', passRate: green.passRate });
-  const flaky = tests.filter(t => flipRate(t.history) > 0.05)
+  const flaky = tests.filter(t => flipRate(t.history ?? []) > 0.05)
     .map(t => ({ sev: 3, kind: 'flaky', test: t.name,
       action: 'quarantine' }));
   return [...issues, ...weak, ...flaky]

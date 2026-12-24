@@ -17,14 +17,15 @@ type: 笔试题
 class EventBus {
   handlers = new Map();
   wildcard = new Set();
-  on(event, fn) {
+  on(event, fn, ns) {
     const target = event === '*' ? this.wildcard : (this.handlers.get(event) ?? this.handlers.set(event, new Set()).get(event));
+    if (event === '*' && ns) fn.__ns = ns;                  // 通配监听记录命名空间（offNamespace 依赖，否则永远清不掉）
     target.add(fn);
     return () => this.off(event, fn);
   }
-  once(event, fn) {
+  once(event, fn, ns) {
     const wrap = (...args) => { this.off(event, wrap); fn(...args); };
-    return this.on(event, wrap);                            // wrap 记录 ns 由 event 决定
+    return this.on(event, wrap, ns);
   }
   off(event, fn) { (event === '*' ? this.wildcard : this.handlers.get(event))?.delete(fn); }
   offNamespace(ns) {                                        // 3)

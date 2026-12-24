@@ -14,19 +14,20 @@ type: 面试题
 - 场景包装：购物车从「数组」升级为「对象 map」结构，老用户刷新后购物车不能清空。
 
 ```javascript
-persist((set) => ({ /* v2: items 由数组改为 map */ }), {
+// 补桩：zustand persist（修前 persist 未定义）
+const persist = (initializer, opts) => ({ initializer, opts });
+persist((set) => ({ items: {} }), {
   name: 'cart', version: 2,
   migrate: (old, version) => {
-    if (version === 0) return { items: {} }            // v0 没有结构化数据，直接重置
+    if (version === 0) return { items: {} };
     if (version === 1) {
-      // v1: [{id, qty}] → v2: { [id]: {qty} }，防御字段缺失
-      const items = {}
+      const items = {};
       for (const it of (old.items ?? [])) {
-        if (it?.id) items[it.id] = { qty: it.qty ?? 1 }
+        if (it?.id) items[it.id] = { qty: it.qty ?? 1 };
       }
-      return { items }
+      return { items };
     }
-    return old
+    return old;
   },
-})
+});
 ```

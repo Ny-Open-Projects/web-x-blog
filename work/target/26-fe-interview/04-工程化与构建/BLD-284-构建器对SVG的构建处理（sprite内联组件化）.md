@@ -18,7 +18,7 @@ type: 面试题
 // 组件化（摇树友好）
 import { IconHome } from '@org/icons/react';          // 只打进用到的图标
 // sprite（使用率高场景）
-<svg><use href="#icon-home" /></svg>                   // sprite.svg 一次请求
+// <svg><use href="#icon-home" /></svg>                 // sprite.svg 一次请求
 // 清理 + 压缩
-svgo --multipass --precision=2
+// $ svgo --multipass --precision=2
 ```

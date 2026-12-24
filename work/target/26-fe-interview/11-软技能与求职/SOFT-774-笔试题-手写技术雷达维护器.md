@@ -20,16 +20,17 @@ class TechRadar {
       assess: new Map(), hold: new Map() };
     this.history = [];
   }
-  place(tech, ring) {
+  place(tech, ring, introduce) {
     if (!this.rings[ring]) throw new Error(`未知环：${ring}`);
+    if (ring === 'trial') this.checkIntroduce(tech, introduce); // 首次入 trial 同样强制
     this.rings[ring].set(tech, { at: Date.now() });
     this.history.push({ tech, to: ring, at: Date.now() });
   }
-  move(tech, toRing, reason) {
+  move(tech, toRing, reason, introduce) {
     const from = Object.keys(this.rings)
       .find(r => this.rings[r].has(tech));
     if (!from) throw new Error(`未收录：${tech}`);
-    if (toRing === 'trial') this.checkIntroduce(tech);
+    if (toRing === 'trial') this.checkIntroduce(tech, introduce); // 需带 champion/退出标准
     this.rings[from].delete(tech);
     this.rings[toRing].set(tech, { at: Date.now(), reason });
     this.history.push({ tech, from, to: toRing, reason, at: Date.now() });

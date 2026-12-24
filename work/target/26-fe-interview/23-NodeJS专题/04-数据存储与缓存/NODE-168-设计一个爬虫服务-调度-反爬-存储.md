@@ -15,7 +15,8 @@ type: 面试题
 
 ```javascript
 const { Queue, Worker } = require('bullmq');
-const crawlQueue = new Queue('crawl', { connection: redis });
+const connection = { host: process.env.REDIS_HOST ?? '127.0.0.1', port: 6379 };   // BullMQ 的 connection 接 ioredis 的连接配置
+const crawlQueue = new Queue('crawl', { connection });
 const seen = new Set(); // url 去重（量大换 Redis SADD / BloomFilter）
 
 async function schedule(url, depth) {
@@ -31,9 +32,9 @@ new Worker('crawl', async (job) => {
     headers: { 'user-agent': UA_POOL.random(), accept: 'text/html' },
     signal: AbortSignal.timeout(8000),
   });
-  if (res.status === 429) {                                 // 尊重限频
-    await sleep((+res.headers.get('retry-after') || 5) * 1000);
-    throw job.retry();
+  if (res.status === 429) {                                 // 尊重限频：按 Retry-After 延迟后重新入队
+    await job.moveToDelayed(Date.now() + (+res.headers.get('retry-after') || 5) * 1000, job.token);
+    return;
   }
   const html = await res.text();
   await bulkUpsert(extract(html));                          // url 唯一键幂等入库

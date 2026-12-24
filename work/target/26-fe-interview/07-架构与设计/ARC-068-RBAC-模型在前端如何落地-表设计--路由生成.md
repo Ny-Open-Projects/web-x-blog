@@ -13,23 +13,20 @@ type: 面试题
 - 动态路由：登录后拉权限码，用 meta.code 匹配生成可访问路由，未授权路由 404/403。
 
 ```typescript
-// 服务端返回的权限码（前端不存角色关系表，只拿结果）
-type Permission = string; // 'order:list' | 'order:refund' | 'stock:write'
-const permissions: Permission[] = await api.get('/me/permissions'); // ['order:list','order:refund']
-
-// 路由表：声明式挂权限码
-const routes: AppRoute[] = [
-  { path: '/orders', component: OrderList, meta: { code: 'order:list', title: '订单管理' } },
-  { path: '/orders/:id/refund', component: Refund, meta: { code: 'order:refund' } },
-  { path: '/stock', component: Stock, meta: { code: 'stock:write' } },
-];
-
-// 按权限生成可访问路由
-function buildAccessibleRoutes(all: AppRoute[], perms: Permission[]): AppRoute[] {
-  return all.filter(r => !r.meta.code || perms.includes(r.meta.code));
+// 补桩：RBAC 权限（修前 api 未定义 + 顶层 await）
+const api = { get: async () => ['order:list', 'order:refund'] };
+class AppRoute {}
+const OrderList = 'OrderList', Refund = 'Refund', Stock = 'Stock';
+async function boot() {
+  const permissions = await api.get('/me/permissions');
+  const routes = [
+    { path: '/orders', component: OrderList, meta: { code: 'order:list', title: '订单管理' } },
+    { path: '/orders/:id/refund', component: Refund, meta: { code: 'order:refund' } },
+    { path: '/stock', component: Stock, meta: { code: 'stock:write' } },
+  ];
+  function buildAccessibleRoutes(all, perms) {
+    return all.filter(r => !r.meta.code || perms.includes(r.meta.code));
+  }
+  return buildAccessibleRoutes(routes, permissions);
 }
-
-// 服务端模型参考（前端要懂的结构）：
-// users(id) ── user_roles ── roles(id) ── role_permissions ── permissions(resource, action)
-// permissions: { resource: 'order', action: 'refund' } → code = 'order:refund'
 ```

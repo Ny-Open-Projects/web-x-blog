@@ -30,23 +30,25 @@ sequenceDiagram
 ```
 
 ```javascript
-io.on('connection', (socket) => {
-  const uid = socket.handshake.auth.uid;
-  online.set(uid, socket.id);
+function registerImHandlers(io) {
+  io.on('connection', (socket) => {
+    const uid = socket.handshake.auth.uid;
+    online.set(uid, socket.id);
 
-  socket.on('msg', async ({ clientMsgId, to, body }) => {
-    if (await redis.set(`msg:dedup:${clientMsgId}`, 1, 'PX', 86400000, 'NX') === null) return; // 去重
-    const convKey = [uid, to].sort().join(':');
-    const seq = await redis.incr(`seq:${convKey}`);   // 会话内单调 seq
-    const msg = { seq, from: uid, to, body, ts: Date.now() };
-    await mq.publish('im.deliver', msg);              // 先落队列，进程崩溃不丢
-    socket.emit('msg:ack', { clientMsgId, seq });     // 给发送方确认
+    socket.on('msg', async ({ clientMsgId, to, body }) => {
+      if (await redis.set(`msg:dedup:${clientMsgId}`, 1, 'PX', 86400000, 'NX') === null) return; // 去重
+      const convKey = [uid, to].sort().join(':');
+      const seq = await redis.incr(`seq:${convKey}`);   // 会话内单调 seq
+      const msg = { seq, from: uid, to, body, ts: Date.now() };
+      await mq.publish('im.deliver', msg);              // 先落队列，进程崩溃不丢
+      socket.emit('msg:ack', { clientMsgId, seq });     // 给发送方确认
+    });
+
+    socket.on('msg:ack', ({ seq }) =>                   // 已送达游标
+      db.user.update({ where: { id: uid }, data: { lastAckSeq: seq } }));
+    socket.on('msg:read', ({ convKey, seq }) =>         // 已读游标
+      redis.hset(`read:${uid}`, convKey, seq));
   });
-
-  socket.on('msg:ack', ({ seq }) =>                   // 已送达游标
-    db.user.update({ where: { id: uid }, data: { lastAckSeq: seq } }));
-  socket.on('msg:read', ({ convKey, seq }) =>         // 已读游标
-    redis.hset(`read:${uid}`, convKey, seq));
-});
+}
 // 上线补拉：max(lastAckSeq, lastReadSeq) 之后的 offline 表记录逐条补投
 ```

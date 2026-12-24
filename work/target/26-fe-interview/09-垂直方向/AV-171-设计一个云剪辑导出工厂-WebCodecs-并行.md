@@ -30,9 +30,9 @@ async function exportSegment(plan, range) {
     error: console.error,
   });
   encoder.configure({ codec: 'avc1.640028', width: 1280, height: 720, bitrate: 3_000_000 });
-  for (const frame of frames) {                  // 特效合成后编码
+  for (const [idx, frame] of frames.entries()) {   // 特效合成后编码
     const processed = await applyEffects(frame, plan.effects);
-    encoder.encode(processed, { keyFrame: false });
+    encoder.encode(processed, { keyFrame: idx === 0 });   // 段首必须关键帧 否则段间拼接无法独立解码
     frame.close();
     processed.close();                           // 及时释放
   }

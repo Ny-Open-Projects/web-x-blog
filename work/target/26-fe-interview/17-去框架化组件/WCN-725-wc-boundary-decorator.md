@@ -22,7 +22,7 @@ function withErrorBoundary(Base, fallbackHtml) {
       try {
         const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
         root.innerHTML = fallbackHtml;
-      } catch (_) { this.textContent = '组件不可用'; }  // fallback  Again 出错兜底
+      } catch (_) { this.textContent = '组件不可用'; }  // fallback 本身出错兜底
       this.dispatchEvent(new CustomEvent('wc-error', {
         detail: String(err), bubbles: true, composed: true,
       }));

@@ -13,6 +13,7 @@ type: 面试题
 - 平滑下线：旧版本标记 deprecated（响应头 `Deprecation` + `Sunset` + 埋点统计调用量）→ 通知调用方迁移 → 调用归零后下线；**先摘流量后删代码**。
 
 ```javascript
+const Router = require('@koa/router');
 // 路由级版本管理：Controller 分版本，Service 复用
 const v1 = new Router({ prefix: '/v1' });
 const v2 = new Router({ prefix: '/v2' });
@@ -36,16 +37,21 @@ v2.get('/orders', async (ctx) => {          // 新版：游标分页 + 新字段
     includeTotal: false });                  // v2 不再返回 total（性能优化）
 });
 
-app.use(v1.routes()).use(v2.routes());
+function mountApiVersions(app) {
+  app.use(v1.routes()).use(v2.routes());
+}
 
 // deprecation 中间件：统计 v1 调用量，通知调用方
-app.use(async (ctx, next) => {
-  await next();
-  if (ctx.path.startsWith('/v1/')) {
-    metrics.increment('api_deprecated_calls', { version: 'v1', path: ctx.path });
-    ctx.set('deprecation', 'true');
-    ctx.set('sunset', 'Wed, 31 Dec 2026 23:59:59 GMT');    // 计划下线时间
-    ctx.set('link', '</v2/orders>; rel="successor-version"');
-  }
-});
+// 注册顺序：先 deprecationNotice(app)，再 mountApiVersions(app)（放在路由之后就执行不到了）
+function deprecationNotice(app) {
+  app.use(async (ctx, next) => {
+    await next();
+    if (ctx.path.startsWith('/v1/')) {
+      metrics.increment('api_deprecated_calls', { version: 'v1', path: ctx.path });
+      ctx.set('deprecation', 'true');
+      ctx.set('sunset', 'Wed, 31 Dec 2026 23:59:59 GMT');    // 计划下线时间
+      ctx.set('link', '</v2/orders>; rel="successor-version"');
+    }
+  });
+}
 ```

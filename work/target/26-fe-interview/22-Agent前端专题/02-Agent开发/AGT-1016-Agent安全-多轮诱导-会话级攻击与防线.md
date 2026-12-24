@@ -17,7 +17,6 @@ type: 面试题
 ```ts
 function sessionGuard(turns) {
   const risks = turns.map(t => classifyRisk(t));
-  const ladder = risks.filter(r => r.level >= 2).length;
   if (isMonotonicRising(risks) && risks.at(-1).level >= 3) {
     return { action: 'deep_review', reason: 'escalating pattern' }; // 温水煮蛙
   }

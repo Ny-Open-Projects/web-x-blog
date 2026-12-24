@@ -14,43 +14,56 @@ type: 笔试题
 
 **答**：
 ```javascript
+// 预期收益：'+8% 预期' 取 8；没写数字收益的排在后面（保持原顺序）
+const gainOf = (s) => { const m = /\+(\d+(?:\.\d+)?)%/.exec(String(s)); return m ? +m[1] : -1; };
+const rankFixes = (fixes) => fixes
+  .map((f, i) => ({ f, i }))
+  .sort((a, b) => gainOf(b.f[1]) - gainOf(a.f[1]) || a.i - b.i)
+  .map(x => x.f);
+// 各层指标；m 与 prev 同形（retrieval / gen / e2e）
+const layerMetrics = (x) => [
+  { name: 'retrieval', metrics: { recall: x.retrieval.recall, mrr: x.retrieval.mrr } },
+  { name: 'generation', metrics: { faithfulness: x.gen.faithfulness, relevance: x.gen.relevance } },
+  { name: 'e2e', metrics: { success: x.e2e.success, userAccept: x.e2e.accept } }];
+function delta(cur, base) {
+  return Object.fromEntries(Object.keys(cur).map(k =>
+    [k, Number.isFinite(cur[k]) && Number.isFinite(base?.[k]) ? +(cur[k] - base[k]).toFixed(4) : null]));
+}
 function attributeReport(m, prev) {
-  const layers = [
-    { name: 'retrieval', metrics: { recall: m.retrieval.recall,
-      mrr: m.retrieval.mrr } },
-    { name: 'generation', metrics: { faithfulness: m.gen.faithfulness,
-      relevance: m.gen.relevance } },
-    { name: 'e2e', metrics: { success: m.e2e.success,
-      userAccept: m.e2e.accept } }];
+  if (!m.retrieval || !m.gen || !m.e2e)
+    throw new Error('MISSING_METRIC: 需要 retrieval / gen / e2e 三层指标');
+  const layers = layerMetrics(m);
+  // 生成相关性若按 5 分制给出，先归一到 0~1 再和端到端成功率比（两边量纲一致）
+  const relNorm = m.gen.relevance > 1 ? m.gen.relevance / 5 : m.gen.relevance;
   // 瓶颈定位规则链
   let bottleneck;
   if (m.retrieval.recall < 0.7)
     bottleneck = { layer: 'retrieval',
       why: `recall ${m.retrieval.recall} 过低，生成层无米下锅`,
-      fixes: [['加 rerank', '+8% 预期'],
+      fixes: rankFixes([['加 rerank', '+8% 预期'],
         ['检查分块/金标集', '数据层'],
-        ['换 embedding 或查询改写', '+5% 预期']],
+        ['换 embedding 或查询改写', '+5% 预期']]),
       order: 1 };
   else if (m.gen.faithfulness < 3.5)
     bottleneck = { layer: 'generation',
       why: '检索达标但忠实性低：prompt 对齐/资料冲突未处理',
-      fixes: [['引用强制+资料优先指令', '+10% 预期'],
+      fixes: rankFixes([['引用强制+资料优先指令', '+10% 预期'],
         ['CRAG 质量门', '拦截低质召回'],
-        ['忠实性 badcase 聚类', '找具体模式']],
+        ['忠实性 badcase 聚类', '找具体模式']]),
       order: 2 };
-  else if (m.e2e.success < m.gen.relevance)
+  else if (m.e2e.success < relNorm)
     bottleneck = { layer: 'assembly',
       why: '各层达标但端到端差：上下文装配/压缩丢信息',
-      fixes: [['检查压缩忠实性', 'AGT-451 校验'],
-        ['上下文回放定位', 'AGT-369']],
+      fixes: rankFixes([['检查压缩忠实性', 'AGT-451 校验'],
+        ['上下文回放定位', 'AGT-369']]),
       order: 3 };
   else bottleneck = { layer: 'none',
-    why: '各层达标，端到端差源于任务难度或评测集偏差',
+    why: '各层均达标，端到端未低于生成质量能解释的水平；若业务指标仍不理想，先分析失败样本（任务难度 / 评测集偏差）',
     fixes: [['分析失败样本', '非系统问题']] };
-  // 趋势对比
+  // 趋势对比（本次 vs 上次各层 delta；上次缺的指标记 null）
   const trend = prev ? Object.fromEntries(
-    layers.map(l => [l.name,
-      delta(m[l.name], prev[l.name])])) : null;
+    layerMetrics({ retrieval: prev.retrieval ?? {}, gen: prev.gen ?? {}, e2e: prev.e2e ?? {} })
+      .map((l, i) => [l.name, delta(layers[i].metrics, l.metrics)])) : null;
   return { bottleneck, trend,
     nextAction: bottleneck.fixes[0] };
 }

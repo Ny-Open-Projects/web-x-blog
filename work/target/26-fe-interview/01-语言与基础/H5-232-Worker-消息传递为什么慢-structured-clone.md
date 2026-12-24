@@ -17,7 +17,9 @@ type: 面试题
 
 ```javascript
 // 100MB 数组：clone vs transfer 差距巨大
-const big = new Float32Array(25 * 1024 * 1024); // ~100MB
-worker.postMessage(big.buffer, [big.buffer]);   // transfer：微秒级，原线程变 null
-// worker.postMessage(big.buffer);               // clone：几十 ms，两边各自持有副本
+function sendBig(worker) {
+  const big = new Float32Array(25 * 1024 * 1024); // ~100MB
+  worker.postMessage(big.buffer, [big.buffer]);   // transfer：微秒级，主线程那份随即被分离（byteLength 变 0）
+  // worker.postMessage(big.buffer);               // clone：几十 ms，两边各自持有副本
+}
 ```

@@ -29,15 +29,17 @@ function verifyWebhook(headers, body, secret, { window = 5 * 60000 } = {}) {
 }
 class WebhookDispatcher {
   async dispatch(event, url, secret) {
-    for (let i = 0; i < 5; i++) {
+    for (let attempt = 0; attempt <= 5; attempt++) {   // 首投 + 5 次重试
       const { body, headers } = signWebhook(event, secret);
-      const res = await fetch(url, { method: 'POST', body, headers });
-      if (res.ok) return { delivered: true, attempts: i + 1 };
-      await sleep(Math.min(60000 * 2 ** i, 16 * 60000)); // 退避
+      let ok = false;
+      try { ok = (await fetch(url, { method: 'POST', body, headers })).ok; }
+      catch { /* 网络错误同样进入重试 */ }
+      if (ok) return { delivered: true, attempts: attempt + 1 };
+      if (attempt < 5) await sleep(60000 * 2 ** attempt); // 退避 1m/2m/4m/8m/16m，合计 31 分钟
     }
     await dlq.push(event, { url });                // 死信
     alert({ type: 'webhook_dlq', event: event.id });
-    return { delivered: false };
+    return { delivered: false, attempts: 6 };
   }
 }
 ```

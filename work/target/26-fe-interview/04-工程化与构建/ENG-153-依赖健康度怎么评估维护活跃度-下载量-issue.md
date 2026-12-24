@@ -36,5 +36,3 @@ const score = {
 console.log(JSON.stringify(score, null, 2))
 // 用法 node scripts/dep-health-check.mjs dayjs
 ```
-
-## 第三十章 微前端工程化（ENG-154 ~ ENG-158）

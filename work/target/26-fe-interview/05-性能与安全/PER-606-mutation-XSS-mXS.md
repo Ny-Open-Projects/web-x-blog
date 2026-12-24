@@ -11,7 +11,7 @@ type: 面试题
 **答**：
 - mXSS 的机制：payload 在字符串态是安全的（净化器看到的 DOM 树没问题），但浏览器解析/序列化往返（innerHTML 赋值 -> innerHTML 读出 -> 再赋值）过程中**重新解析**改变了结构，安全结构变异成可执行结构。
 - 经典载体：`<svg>`/`<math>` 外来命名空间内的 `<style>` 内容、`<noscript>`（脚本开启/关闭时解析不同）、`<template>` 内容、注释被错误闭合、双引号属性在序列化时被重写。例如 `<noscript><p title="</noscript><img src=x onerror=alert(1)>">` 在某些往返中逃逸。
-- 防御组合拳：净化后不要再走一遍 HTML 字符串往返"（避免 parse-serialize-parse）；对高危上下文（svg/math/noscript/template）直接从白名单剔除；用 DOMPurify 最新版（针对 mXSS 有专门修复）并升级要及时；CSP 做最后兜底。
+- 防御组合拳：净化后不要再走一遍 HTML 字符串往返（避免 parse-serialize-parse）；对高危上下文（svg/math/noscript/template）直接从白名单剔除；用 DOMPurify 最新版（针对 mXSS 有专门修复）并升级要及时；CSP 做最后兜底。
 - 检验方式：mXSS 用例集回归——净化器跑完再赋值两次 innerHTML，检查最终 DOM 是否出现 script/事件属性。
 
 ```javascript

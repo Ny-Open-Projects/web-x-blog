@@ -32,9 +32,11 @@ const client = new orderPkg.OrderService('order:50051',
     }),
   });
 
-const meta = new grpc.Metadata();
-meta.set('traceparent', currentTraceparent());  // 链路透传（NODE-136）
-const reply = await new Promise((res, rej) =>
-  client.getOrder({ orderId }, meta, { deadline: Date.now() + 300 },
-    (e, r) => (e ? rej(e) : res(r))));
+function getOrder(client, orderId) {
+  const meta = new grpc.Metadata();
+  meta.set('traceparent', currentTraceparent());  // 链路透传（NODE-136）
+  return new Promise((res, rej) =>
+    client.getOrder({ orderId }, meta, { deadline: Date.now() + 300 },
+      (e, r) => (e ? rej(e) : res(r))));
+}
 ```

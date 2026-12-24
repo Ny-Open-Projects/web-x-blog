@@ -16,16 +16,20 @@ type: 面试题
 - 数据价值：prompt 结果（accepted/dismissed）与 appinstalled 都要上报，评估安装转化率
 
 ```javascript
-let deferredPrompt;
-addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  showInstallBtn(); // 自己控制展示时机
-});
-installBtn.onclick = async () => {
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  report({ install: outcome }); // accepted / dismissed
-  deferredPrompt = null;
-};
+function setupInstallPrompt(installBtn, { report = () => {}, showInstallBtn = () => {} } = {}) {
+  let deferredPrompt = null;
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBtn(); // 自己控制展示时机
+  });
+  addEventListener('appinstalled', () => report({ install: 'appinstalled' })); // 安装成功的确认事件
+  installBtn.onclick = async () => {
+    if (!deferredPrompt) return;            // beforeinstallprompt 还没来，或上一次已经用过
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    report({ install: outcome }); // accepted / dismissed
+    deferredPrompt = null;
+  };
+}
 ```

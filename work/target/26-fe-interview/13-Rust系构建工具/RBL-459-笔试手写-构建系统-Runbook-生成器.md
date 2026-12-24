@@ -43,8 +43,14 @@ export function generateRunbook(incidentHistory, checks) {
 }
 
 function modeOf(lists) {
-  const counts = new Map(lists.map((l) => [JSON.stringify(l), l]))
-  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[1] ?? []
+  const counts = new Map()
+  for (const l of lists) {
+    const k = JSON.stringify(l)
+    counts.set(k, (counts.get(k) ?? 0) + 1)      // 统计频次（原实现对 entries 的 value 排序，比的是数组不是计数）
+  }
+  let best = null, n = 0
+  for (const [k, c] of counts) if (c > n) { n = c; best = JSON.parse(k) }
+  return best ?? []
 }
 ```
 **评分点**：

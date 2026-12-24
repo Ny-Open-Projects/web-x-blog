@@ -16,6 +16,10 @@ type: 面试题
 - SSR 协同：loader 在服务端执行 + 结果序列化注入——同构数据流的关键环节
 
 ```javascript
+// 补桩：vue-router data loader 实验 API 示意
+const defineBasicLoader = (fn) => fn;
+const useRouteLoader = (name) => ({ value: null });
+const api = { goodsDetail: async (id) => ({ id }) };
 // vue-router data loaders (实验) 示意
 const route = defineBasicLoader(async (to) => {
   return api.goodsDetail(to.params.id);        // 导航期并行执行

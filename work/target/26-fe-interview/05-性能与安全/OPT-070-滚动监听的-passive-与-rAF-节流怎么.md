@@ -15,27 +15,29 @@ type: 面试题
 - 需要 `preventDefault` 的场景（下拉刷新、自定滚动）不能 passive，此时把"阻止默认"与"计算"拆开：先同步阻止，再 rAF 里计算。
 
 ```javascript
+// 补桩：passive + rAF 节流示意
+const window = { scrollY: 100, addEventListener: (e, fn, o) => { (window.handlers ??= {})[e] = fn; } };
+const document = { querySelector: () => ({ addEventListener: (e, fn, o) => {} }) };
+const progress = { style: {} };
+const docHeight = 1000;
+const rafThrottle = (fn) => fn;
+const dragHandle = (y) => y;
+const requestAnimationFrame = (fn) => fn();
+let pendingY = 0;
+const updatePullUI = (y) => y;
+let pullingDown = false;
 // 一一对应：passive + rAF 组合的三种典型写法
 const onScrollCalc = () => {
-  progress.style.transform = `scaleX(${window.scrollY / docHeight})`; // 只动 transform
+  progress.style.transform = `scaleX(${window.scrollY / docHeight})`;
 };
-
-// ① 标准组合：passive 消除滚动阻塞，rAF 收敛到一帧一次
 window.addEventListener('scroll', rafThrottle(onScrollCalc), { passive: true });
-
-// ② touch 系列绑定在子元素上不会自动 passive，必须显式声明
 document.querySelector('.drawer').addEventListener('touchmove', rafThrottle((e) => {
   dragHandle(e.touches[0].clientY);
 }), { passive: true });
-
-// ③ 必须 preventDefault 时：拆分"阻止"与"计算"
 const gestureEl = document.querySelector('.pull-refresh');
 gestureEl.addEventListener('touchmove', (e) => {
-  if (pullingDown) e.preventDefault();       // 同步阻止默认滚动（不能 passive）
-  pendingY = e.touches[0].clientY;           // 只记录，不计算
-  requestAnimationFrame(() => updatePullUI(pendingY)); // 计算放到 rAF
-}, { passive: false }); // 显式声明非 passive，浏览器也无需猜测
-
-// 自检：Performance 面板录制滚动，Main 线程上不应出现连续的小 Script 块；
-// 若有，说明 passive 或 rAF 节流没生效
+  if (pullingDown) e.preventDefault();
+  pendingY = e.touches[0].clientY;
+  requestAnimationFrame(() => updatePullUI(pendingY));
+}, { passive: false });
 ```

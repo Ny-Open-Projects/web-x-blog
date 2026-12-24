@@ -18,15 +18,18 @@ type: 面试题
 // container/pool.js —— WebView 池：实例上限 + 内存压力分级回收
 const LIMITS = { flagship: 3, mid: 2, lowend: 1 };         // 联动 XP-073 分档
 const limit = LIMITS[deviceTier] ?? 2;
+const TRIM_LEVEL = { RUNNING_MODERATE: 5, RUNNING_LOW: 10, RUNNING_CRITICAL: 15 };  // Android 数值档（字符串直接比较是字典序，逻辑错）
 
 class WebViewPool {
   #live = new Map();        // id -> { webview, page, lastActiveAt }
+  #free = [];               // 空闲可复用实例
   constructor() {
     // 系统内存压力分级回收
     nativeMemory.onTrimMemory((level) => {
-      if (level >= 'RUNNING_MODERATE') this.#reapInactive(30_000);   // 回收 30s 不活跃
-      if (level >= 'RUNNING_LOW')      this.#reapInactive(10_000);
-      if (level >= 'RUNNING_CRITICAL') this.#keepOnlyForeground();
+      const n = TRIM_LEVEL[level] ?? 0;
+      if (n >= 5)  this.#reapInactive(30_000);   // 回收 30s 不活跃
+      if (n >= 10) this.#reapInactive(10_000);
+      if (n >= 15) this.#keepOnlyForeground();
     });
   }
   acquire(page) {
@@ -39,8 +42,16 @@ class WebViewPool {
     const item = this.#live.get(id);
     item.page.emit('destroy');                               // 给页面统一清理钩子
     item.webview.stopLoading(); item.webview.clearState();   // 停加载 清 JS 定时器回调
+    if (this.#free.length < limit) this.#free.push(item.webview);   // 归还空闲池
     this.#live.delete(id);
   }
+  #evictOldest() {                                           // 淘汰最久未活跃容器
+    let oldest = null;
+    for (const entry of this.#live)
+      if (!oldest || entry[1].lastActiveAt < oldest[1].lastActiveAt) oldest = entry;
+    if (oldest) this.release(oldest[0]);
+  }
+  #recycle() { return this.#free.pop() ?? null; }
   #reapInactive(maxIdleMs) {
     const now = Date.now();
     for (const [id, it] of this.#live)
@@ -53,7 +64,3 @@ class WebViewPool {
 }
 // 监控：页面销毁后 5s 采样进程 RSS，回收率 < 60% 的容器标记泄漏并上报 XP-068
 ```
-
----
-
-## 十二、Electron 深度实战（099-105）

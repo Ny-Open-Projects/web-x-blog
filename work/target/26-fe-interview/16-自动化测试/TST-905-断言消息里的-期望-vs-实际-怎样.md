@@ -28,6 +28,7 @@ function assertISO(received, expected) {
   const r = new Date(received).toISOString(), e = new Date(expected).toISOString();
   if (r !== e) throw new Error(`时间断言失败：期望 ${e}(UTC)，实际 ${r}(UTC)`);
 }
-assertPrice(9901, 9900); // 差额 +0.01 元（+1 分）
-assertISO('2026-11-23T15:59:59Z', '2026-11-23T15:59:59+08:00');
+try { assertPrice(9901, 9900); } catch (e) { console.log(e.message); } // 差额 +0.01 元（+1 分）
+try { assertISO('2026-11-23T15:59:59Z', '2026-11-23T15:59:59+08:00'); }
+catch (e) { console.log(e.message); } // 两个时刻不同（差 8h），暴露时区问题
 ```

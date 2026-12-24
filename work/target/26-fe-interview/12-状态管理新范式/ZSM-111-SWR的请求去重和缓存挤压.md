@@ -14,8 +14,7 @@ type: 面试题
 - 追问钩子：对比 TanStack Query 的 gcTime 自动回收，SWR 需要显式治理，这常被当成选型减分项，要能主动说出对策。
 
 ```javascript
-import { cache } from 'swr'
-import { LRUCache } from 'lru-native'
+import { LRUCache } from 'lru-cache'   // swr 不导出 cache；LRU 用社区包 lru-cache
 
 // 自定义带容量上限的缓存 provider
 const lru = new LRUCache({ max: 500 })

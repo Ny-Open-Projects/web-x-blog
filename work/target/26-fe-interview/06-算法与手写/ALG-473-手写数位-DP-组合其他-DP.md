@@ -20,7 +20,7 @@ function countAlternatingPrimeSum(N) {                     // 奇偶交替 + 数
   const memo = new Map();
   function dfs(pos, prevParity, sum, tight, started) {
     if (pos === digits.length) return started && primes.has(sum) ? 1 : 0;
-    const key = pos * 100 + prevParity * 50 + sum + (tight ? 100 : 0) + (started ? 200 : 0);
+    const key = pos * 4000 + prevParity * 2000 + sum * 4 + (tight ? 1 : 0) + (started ? 2 : 0);   // 分域编码（sum≤90：×4 后 <500，与 prevParity 域不重叠）
     if (!tight && memo.has(key)) return memo.get(key);
     const maxD = tight ? digits[pos] : 9;
     let total = 0;

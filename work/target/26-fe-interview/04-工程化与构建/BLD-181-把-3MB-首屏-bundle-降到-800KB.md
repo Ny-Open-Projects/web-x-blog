@@ -9,7 +9,7 @@ type: 面试题
 ## BLD-181：把 3MB 首屏 bundle 降到 800KB 的完整案例。
 **答**：
 - 定位（webpack-bundle-analyzer + source-map-explorer）：moment locales 600KB、lodash 全量 540KB、antd 全量 780KB、业务重复依赖（两个版本 react-dnd）400KB、polyfill 全量 300KB、CSS 未拆分 200KB。
-- 措施：moment → dayjs（-580KB）；lodash → lodash-es 按需 + tree-shaking（-420KB）；antd 按需引入（unplugin? babel-plugin-import）（-640KB）；依赖收敛（pnpm overrides 锁单版本 react-dnd）（-260KB）；useBuiltIns: usage（-280KB）；路由级代码分割 + manualChunks 拆 vendor（首屏 -350KB）；CSS code split。
+- 措施：moment → dayjs（-580KB）；lodash → lodash-es 按需 + tree-shaking（-420KB）；antd 按需引入（unplugin 与 babel-plugin-import）（-640KB）；依赖收敛（pnpm overrides 锁单版本 react-dnd）（-260KB）；useBuiltIns: usage（-280KB）；路由级代码分割 + manualChunks 拆 vendor（首屏 -350KB）；CSS code split。
 - 数据：3.0MB → 795KB（gzip 2.1MB → 380KB）；TTI 从 6.8s → 2.4s（4G 模拟）。
 - 治理收尾：size budget 卡口（BLD-117）防回弹——"降下来"容易，"守得住"才是工程能力。
 
@@ -30,8 +30,9 @@ module.exports = {
   },
   module: {
     rules: [
-      { test: /\.js$/, include: /node_modules[\\/](antd|rc-/), enforce: 'pre',
-        use: 'babel-plugin-import-loader' },       // antd 按需（或用 esbuild 侧 unplugin）
+      // antd 按需：babel-plugin-import 是 babel 插件（不存在对应 loader），
+      // 走 babel-loader plugins: [['import', { libraryName: 'antd', style: true }]]；
+      // 或用 antd ES 产物 + tree-shaking / unplugin-vue-components（构建无关方案）
     ],
   },
 };

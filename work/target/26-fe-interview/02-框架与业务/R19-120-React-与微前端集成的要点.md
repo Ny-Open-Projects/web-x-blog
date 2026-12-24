@@ -17,6 +17,7 @@ type: 面试题
 // 微前端集成：qiankun 主应用 + React 子应用
 import { registerMicroApps, start } from 'qiankun';
 import { createRoot } from 'react-dom/client';
+import { getSharedToken } from './auth';
 
 registerMicroApps([
   {

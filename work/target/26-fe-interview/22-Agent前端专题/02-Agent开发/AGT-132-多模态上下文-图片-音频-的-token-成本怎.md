@@ -18,14 +18,14 @@ type: 面试题
 const TILE = 512, TILE_TOKENS = 170, BASE_TOKENS = 85; // 512x512 一块约 170 token + 每图基础 85
 
 export function estimateImageTokens(w: number, h: number, detail: 'low' | 'high' = 'high'): number {
-  if (detail === 'low') return BASE_TOKENS + TILE_TOKENS; // 低细节固定小开销
-  const scale = Math.min(1, 2048 / Math.max(w, h));       // 长边压到 2048 内
-  const tw = Math.ceil((w * scale) / TILE), th = Math.ceil((h * scale) / TILE);
+  if (detail === 'low') return BASE_TOKENS; // 低细节固定开销：只计基础 token
+  const scale = Math.min(1, 2048 / Math.max(w, h), 768 / Math.min(w, h)); // 长边压到 2048 内，短边超 768 的压到 768
+  const tw = Math.ceil((w * scale) / TILE - 1e-6), th = Math.ceil((h * scale) / TILE - 1e-6); // 1e-6 消浮点误差
   return BASE_TOKENS + tw * th * TILE_TOKENS;
 }
 
 export function estimateAudioTokens(seconds: number): number {
-  return Math.ceil(seconds * 100); // 约 100 token/秒（按 44.1kHz 语音的经验换算，随模型校准）
+  return Math.ceil(seconds * 10); // 约 10 token/秒（OpenAI 音频输入约 600 token/分钟上下文，随模型校准）
 }
 
 // 会话级预算闸门：上传即估算，超限自动降档

@@ -16,11 +16,17 @@ type: 面试题
 - 性能关联：大 store 的 getter 是 computed——细粒度 getter/选择性订阅（storeToRefs 按字段）避免「改一个字段全 store 订阅者重算」
 
 ```javascript
-// 分层示例
-export const useSessionStore = defineStore('session', { persist: true, ... });    // 会话层
+// 补桩：Pinia 分层示意
+const defineStore = (name, opts) => opts;
+const ref = (v) => ({ value: v });
+const computed = (fn) => ({ get value() { return fn(); } });
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+// 分层示例 —— 修前 `defineStore('session', { persist: true, ... })` 的 `...` 是非法展开
+export const useSessionStore = defineStore('session', { persist: true, state: () => ({ token: '' }) });    // 会话层
 export const useOrderStore = defineStore('order', () => {                          // 业务域
   const orders = ref([]);                       // 服务器缓存(由 query 层填充)
   const selectedIds = ref(new Set());           // 客户端选择态
   const total = computed(() => sum(orders.value.filter(o => selectedIds.value.has(o.id))));
+  return { orders, selectedIds, total };
 });
 ```

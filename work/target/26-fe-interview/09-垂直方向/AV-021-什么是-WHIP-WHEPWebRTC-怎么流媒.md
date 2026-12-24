@@ -9,9 +9,9 @@ type: 面试题
 ## AV-021：什么是 WHIP/WHEP？WebRTC 怎么流媒体化？
 **答**：
 - WHIP（WebRTC-HTTP Ingestion Protocol）/ WHEP（Egress）：用简单 HTTP POST 交换 SDP 完成推/拉流的标准化协议，省去自研信令。
-- 客户端 POST `Offer SDP` 到 endpoint，服务器返回 `201 + Answer SDP`，再 PATCH/DELETE 管理 ICE 与会话——三步完成接入。
+- 客户端 POST `Offer SDP` 到 endpoint，服务器返回 `201 + Answer SDP`，再 PATCH/DELETE 管理 ICE 与会话，三步完成接入。
 - 意义：让 CDN 厂商（Cloudflare、阿里云等）能提供"WebRTC 推流/拉流"的开放接口，直播延迟进入亚秒级。
-- 适用：超低延迟直播、云游戏、云端渲染画面回传；传统 RTC 会议仍用自研 WebSocket 信令。
+- 适用：超低延迟直播、云游戏、云端渲染画面回传；传统 RTC 会议仍然用自研 WebSocket 信令。
 - 前端要点：会写 WHIP 客户端请求体（application/sdp）、处理 Location 头返回的 session URL。
 
 ```javascript

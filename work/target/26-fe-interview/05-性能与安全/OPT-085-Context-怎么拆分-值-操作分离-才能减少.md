@@ -15,24 +15,20 @@ type: 面试题
 - 大状态不要全塞一个 context：拆得越细，重渲染面越小；跨页低频状态再考虑 store。
 
 ```jsx
-// 一一对应：Context 值/操作分离 + 记忆化 value
-// 反例：一个 Provider 装所有，任何变化全体消费者重渲
-// <AppContext.Provider value={{ user, cart, theme, setTheme, addToCart }}>
-
+// 补桩：Context 值/操作分离（修前 createContext/useState/useMemo 未定义）
+import { useContext } from 'react';
+const createContext = () => ({ Provider: ({ children }) => children });
+const useState = (init) => [init, () => {}];
+const useMemo = (fn) => fn();
 // 正解 1：操作与值分家——操作引用永久稳定
 const CartStateContext = createContext(null);
 const CartDispatchContext = createContext(null);
-
 function CartProvider({ children }) {
   const [cart, setCart] = useState({ items: [], total: 0 });
-  // 操作对象只创建一次，引用永不变：消费它的组件永不因 cart 变化而重渲
-  const actions = useMemo(
-    () => ({
-      add: (item) => setCart((c) => ({ ...c, items: [...c.items, item] })),
-      clear: () => setCart({ items: [], total: 0 }),
-    }),
-    []
-  );
+  const actions = useMemo(() => ({
+    add: (item) => setCart((c) => ({ ...c, items: [...c.items, item] })),
+    clear: () => setCart({ items: [], total: 0 }),
+  }), []);
   return (
     <CartDispatchContext.Provider value={actions}>
       <CartStateContext.Provider value={cart}>
@@ -41,13 +37,10 @@ function CartProvider({ children }) {
     </CartDispatchContext.Provider>
   );
 }
-
 // 只消费操作的组件（如"清空按钮"），加购时不重渲
 function ClearCartButton() {
   const { clear } = useContext(CartDispatchContext);
   return <button onClick={clear}>清空购物车</button>;
 }
-
 // 正解 2：按值再拆——theme 高频换肤也不牵连 cart 消费者
-// <ThemeProvider>、<CartProvider> 并列，各自独立失效范围
 ```

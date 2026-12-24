@@ -26,8 +26,7 @@ function teamCharter(prefs = {}) {
       breach: { light: '私下提醒', heavy: '复盘会' } },
   ];
   return { modules,
-    signoff: { required: true, note: '全员签署（邮件确认）——
-      签署的公约才有约束力' },
+    signoff: { required: true, note: '全员签署（邮件确认）——签署的公约才有约束力' },
     review: '季度复查适配性（团队变化后公约需迭代）',
     customization: prefs };                        // 团队自定义补充
 }

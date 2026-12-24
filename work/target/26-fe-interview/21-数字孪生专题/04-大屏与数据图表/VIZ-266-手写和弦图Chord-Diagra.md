@@ -14,11 +14,12 @@ type: 笔试题
 - 评分点：弧段角度分配；link 子区间不重叠；贝塞尔控制点在圆心。
 
 ```javascript
-function chordLayout(nodes, links, { radius = 200 } = {}) {
+function chordLayout(nodes, links, { radius = 200, GAP = 0.02 } = {}) {
   const total = nodes.reduce((s, n) => s + n.value, 0);
+  const CIRC = 2 * Math.PI - GAP * nodes.length;          // 给每个弧段留一个间隔
   let angle = -Math.PI / 2;                                // 从顶部开始
   const nodeArcs = nodes.map(n => {
-    const span = n.value / total * 2 * Math.PI;
+    const span = n.value / total * CIRC;
     const arc = { id: n.id, a0: angle, a1: angle + span, used: 0 };
     angle += span + GAP;
     return arc;
@@ -26,9 +27,9 @@ function chordLayout(nodes, links, { radius = 200 } = {}) {
   const arcMap = new Map(nodeArcs.map(a => [a.id, a]));
   const chords = links.map(l => {
     const src = arcMap.get(l.source), dst = arcMap.get(l.target);
-    const srcSpan = l.value / total * 2 * Math.PI;
+    const srcSpan = l.value / total * CIRC;
     const s0 = src.a0 + src.used; src.used += srcSpan;      // 子区间占用
-    const dstSpan = l.value / total * 2 * Math.PI;
+    const dstSpan = l.value / total * CIRC;
     const d0 = dst.a0 + dst.used; dst.used += dstSpan;
     return { s0, s1: s0 + srcSpan, d0, d1: d0 + dstSpan, width: srcSpan * radius };   // 贝塞尔端点
   });

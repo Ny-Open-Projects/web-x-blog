@@ -27,7 +27,8 @@ export async function answerWithCitations(query: string, chunks: Chunk[], retry 
   ]);
   // 校验：引用编号必须都在提供范围内，编造则重试
   const cited = [...answer.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]));
-  if (!cited.every((id) => chunks.some((c) => c.id === id)) && retry > 0) {
+  const valid = cited.length > 0 && cited.every((id) => chunks.some((c) => c.id === id)); // 有引用且编号都在范围内
+  if (!valid && retry > 0) {
     return answerWithCitations(query, chunks, retry - 1);
   }
   return align(answer, chunks);
@@ -38,7 +39,8 @@ async function align(answer: string, chunks: Chunk[]) {
   const sentences = answer.split(/(?<=[。！？])/).filter(Boolean);
   const aligned = await Promise.all(sentences.map(async (s) => {
     const inline = s.match(/\[(\d+)\]/);
-    if (inline) return { sentence: s, source: chunks.find((c) => c.id === Number(inline[1]))!.source };
+    const citedChunk = inline ? chunks.find((c) => c.id === Number(inline[1])) : undefined;
+    if (inline) return { sentence: s, source: citedChunk?.source ?? null }; // 编造编号（重试已用尽）= 无出处
     const sv = await embed(s);
     const scores = await Promise.all(chunks.map(async (c) => ({ c, score: cosine(sv, await embed(c.text)) })));
     const best = scores.sort((a, b) => b.score - a.score)[0];

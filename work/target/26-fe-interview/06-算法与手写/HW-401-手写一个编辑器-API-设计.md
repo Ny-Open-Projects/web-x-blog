@@ -9,7 +9,7 @@ type: 笔试题
 ## HW-401：手写一个编辑器 API 设计：命令面、事件面与数据面分层
 
 **答**：
-- 需求：实现 EditorAPI：三层设计——命令层（execCommand(name, args)，幂等可组合）、事件层（on/once/off，事件分类：change/selection/destroy，含事件载荷 schema）、数据层（getDoc/setDoc/serialize，数据不可变引用约定）；层间约束（命令触发事件，数据层只读给外部）。
+- 需求：实现 EditorAPI：三层设计，命令层（execCommand(name, args)，幂等可组合）、事件层（on/once/off，事件分类：change/selection/destroy，含事件载荷 schema）、数据层（getDoc/setDoc/serialize，数据不可变引用约定）；层间约束（命令触发事件，数据层只读给外部），这一点展开说。
 - 边界：事件载荷不可变（冻结对象）；命令返回值统一（{ok, value?|error}）；API 版本化（v2 命名空间）；废弃策略（旧 API 标记 deprecated + 迁移提示）。
 - 评分点：三层职责清晰；载荷不可变；版本化。
 
@@ -22,7 +22,7 @@ class EditorAPI {
     if (!cmd) return { ok: false, error: `unknown-command: ${name}` };
     try {
       const value = await cmd(this.kernel, args);
-      this.kernel.emit('change', { type: name, args });      // 命令触发事件
+      this.emit('change', { type: name, args });             // 命令触发事件（订阅者在 api.events，kernel.emit 打不到）
       return { ok: true, value };
     } catch (e) { return { ok: false, error: String(e) }; }  // 统一返回
   }

@@ -21,7 +21,7 @@ class SessionRetrieval {
   async search(q, { force = false } = {}) {
     const norm = normalize(q);
     if (!force && this.seen.has(norm) && similar(this.seen, q) > 0.92) {
-      return this.seen.get(norm);               // 复用已检结果
+      return { hits: this.seen.get(norm) };     // 复用已检结果（与新检索返回同结构）
     }
     const hits = await pipeline(q);
     const conflicts = conflictWith(this.used, hits);

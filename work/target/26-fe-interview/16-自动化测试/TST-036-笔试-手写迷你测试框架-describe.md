@@ -13,8 +13,8 @@ type: 笔试题
 - 边界：用例名要带 describe 路径前缀；计数要区分 passed/failed/total；退出码非 0 表示有失败（CI 依赖）。
 
 ```javascript
-let stack = [];          // describe 上下文栈
 const suite = { name: 'root', cases: [], children: [] };
+let stack = [suite];     // describe 上下文栈（栈底恒为 root）
 
 function describe(name, fn) {
   const node = { name, cases: [], children: [] };
@@ -36,8 +36,7 @@ function expect(actual) {
   };
 }
 
-async function run(suite = arguments.length ? undefined : globalSuite) { /* 简化：执行全局注册树 */
-  const node = arguments.length ? suite : suiteRoot;
+async function run(node = suite) { /* 执行全局注册树（默认从 root 开始） */
   let passed = 0, failed = 0;
   for (const { name, fn } of node.cases) {
     try { await fn(); passed++; console.log(`✔ ${name}`); }
@@ -52,7 +51,7 @@ describe('math', () => {
   it('1+1=2', () => expect(1 + 1).toBe(2));
   it('string', () => expect('a').toEqual('a'));
 });
-run(rootSuite).then(({ passed, failed }) => { console.log(`${passed} passed, ${failed} failed`); process.exitCode = failed ? 1 : 0; });
+run().then(({ passed, failed }) => { console.log(`${passed} passed, ${failed} failed`); process.exitCode = failed ? 1 : 0; });
 ```
 **评分点**：
 - 注册与执行分离（先收集用例树再跑），嵌套 describe 用栈实现。

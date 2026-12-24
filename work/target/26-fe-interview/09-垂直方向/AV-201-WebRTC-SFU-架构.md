@@ -14,7 +14,13 @@ type: 面试题
 - 前端关注：每远端一个 RTCPeerConnection 或统一收流、track 订阅管理、inactive 流处理。
 
 ```javascript
-// SFU 客户端订阅模型（mediasoup 风格）
+// 补桩：mediasoup（修前未定义）
+const mediasoup = {
+  Device: class {
+    createRecvTransport() { return { consume: async (o) => ({ track: {}, on() {} }) }; }
+  },
+};
+const sfuParams = {}, kind = 'video';
 const device = new mediasoup.Device();
 const recvTransport = device.createRecvTransport(sfuParams);
 async function subscribe(producerId) {
@@ -23,7 +29,5 @@ async function subscribe(producerId) {
   video.srcObject = new MediaStream([consumer.track]);
   video.play();
   consumer.on('transportclose', () => video.remove());
-  // SFU 会暂停不活跃流（audioLevel 检测）→ activeSpeaker 事件驱动 UI 高亮
 }
-// N 人会议带宽：上行 = 收 N-1 路 = (N-1) × 码率 —— Simulcast 下收层自适应
 ```

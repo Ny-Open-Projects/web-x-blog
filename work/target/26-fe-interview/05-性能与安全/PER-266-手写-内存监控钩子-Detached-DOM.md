@@ -33,14 +33,13 @@ function trackDetached(intervalMs = 30000) {
       } else watch.delete(ref);                          // 又挂回去了
     }
     if (alive.length > 20) {                             // 阈值告警
-      console.warn(`疑似 detached 泄漏 ${alive.length} 个`, alive.slice(0, 10));
-      report({ type: 'detached-leak', count: alive.length, samples: alive.slice(0, 10) });
+      console.warn(`疑似 detached 泄漏 ${alive.length} 个`, alive.slice(0, 10)); // 可接上报
     }
   }
-  const timer = setInterval(check, intervalMs);
+  let timer = setInterval(check, intervalMs);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') clearInterval(timer);
-    else { timer && clearInterval(timer); setInterval(check, intervalMs); }
+    else { clearInterval(timer); timer = setInterval(check, intervalMs); } // 重启要回写 timer，否则每次可见都叠加一个新 interval
   });
   return { check };
 }

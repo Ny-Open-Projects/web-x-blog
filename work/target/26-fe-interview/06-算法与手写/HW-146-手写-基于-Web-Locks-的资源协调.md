@@ -1,12 +1,12 @@
 ---
-title: [HW-146] 手写 Web Locks 资源协调——跨标签页互斥任务（清理/同步/选主）与锁泄漏防护
+title: [HW-146] 手写 Web Locks 资源协调：跨标签页互斥任务（清理/同步/选主）与锁泄漏防护
 date: 2026-11-19
 categories: [手写代码]
 tags: [前端面试, 笔试题, 24]
 type: 笔试题
 ---
-## HW-146：手写 Web Locks 资源协调——跨标签页互斥任务（清理/同步/选主）与锁泄漏防护
-**答**：跨标签页互斥（只有一页做清理/同步）：navigator.locks.request({ifAvailable}) 非阻塞抢锁（抢不到立即返回 false——多数场景"跳过"比"排队"正确）；持锁心跳（长任务中锁持有者崩溃，浏览器自动释放——但任务要幂等可重入）；steal 模式（forceRelease 语义用 steal: true 抢死锁）。
+## HW-146：手写 Web Locks 资源协调：跨标签页互斥任务（清理/同步/选主）与锁泄漏防护
+**答**：跨标签页互斥（只有一页做清理/同步）：navigator.locks.request({ifAvailable}) 非阻塞抢锁（抢不到立即返回 null（lock 为空），多数场景"跳过"比"排队"正确）；持锁心跳（长任务中锁持有者崩溃，浏览器自动释放，但任务要幂等可重入）；steal 模式（forceRelease 语义用 steal: true 抢死锁）。
 
 ```javascript
 async function exclusiveTask(name, task, { ifAvailable = true, timeout = 30000 } = {}) {
@@ -40,4 +40,4 @@ setInterval(async () => {
 - ifAvailable 非阻塞抢锁语义（跳过 vs 排队的场景选择说清）。
 - 任务幂等可重入要求（持锁者崩溃后浏览器自动释放，任务重跑安全）。
 - 超时告警与 steal 模式的风险边界。
-- 与 BroadcastChannel 选主的对比（Locks 更简单可靠——浏览器管理锁生命周期）。
+- 与 BroadcastChannel 选主的对比（Locks 更简单可靠，浏览器管理锁生命周期）。

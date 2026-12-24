@@ -15,13 +15,12 @@ function createSWRCache() {
 
   async function get(key, fn, { maxAge = 30_000, swr = 300_000 } = {}) {
     const entry = store.get(key);
-    const now = Date.now();
-
-    if (entry) {
-      const age = now - entry.storedAt;
+    // storedAt 为 0 的不是缓存条目，只是「首次请求进行中」的占位：走下面的 in-flight 复用
+    if (entry?.storedAt) {
+      const age = Date.now() - entry.storedAt;
       if (age <= maxAge) return entry.value;            // 新鲜：直接回
       if (age <= swr) {                                  // 陈旧但可接受：回旧值 + 后台刷新
-        revalidate(key, fn);
+        revalidate(key, fn).catch(() => {});             // 后台失败不影响这次返回，也不留未处理的 rejection
         return entry.value;
       }
     }
@@ -33,14 +32,16 @@ function createSWRCache() {
   function revalidate(key, fn) {
     const entry = store.get(key);
     if (entry?.revalidating) return entry.revalidating; // 请求合并：并发只重取一次
+    const placeholder = !entry;                          // 首次没命中：先放一个占位，用来挂 in-flight
     const p = (async () => {
       try {
         const value = await fn();
         store.set(key, { value, storedAt: Date.now(), revalidating: null });
       } catch (err) {
-        // 失败：保留旧值继续可用（不删除），仅记录
+        // 失败：保留旧值继续可用（不删除）；清掉 in-flight 标记，下次才能重试
         console.error(`[swr] revalidate ${key} failed:`, err.message);
-        if (entry) entry.revalidating = null;
+        if (placeholder) store.delete(key);
+        else entry.revalidating = null;
         throw err;
       }
     })();
@@ -53,9 +54,12 @@ function createSWRCache() {
 }
 
 // ---- 行为示例 ----
-const cache = createSWRCache();
-const v1 = await cache.get('feed', fetchFeed, { maxAge: 10_000, swr: 60_000 });
-// 10s 内：瞬时返回；10~60s：瞬时返回旧值+后台刷新；>60s：等新值
+async function loadFeed() {
+  const cache = createSWRCache();
+  const v1 = await cache.get('feed', fetchFeed, { maxAge: 10_000, swr: 60_000 });
+  // 10s 内：瞬时返回；10~60s：瞬时返回旧值+后台刷新；>60s：等新值
+  return v1;
+}
 
 // **评分点**
 // 1. 三档语义清晰：fresh（同步回）/ stale-while-revalidate（回旧+后台）/ miss（同步重取）。

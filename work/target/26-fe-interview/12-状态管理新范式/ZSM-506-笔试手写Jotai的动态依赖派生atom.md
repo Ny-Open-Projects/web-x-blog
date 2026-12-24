@@ -17,7 +17,7 @@ function createStore() {
   const verOf = (a) => values.get(a)?.ver ?? 0
 
   function ensure(a) {
-    if (!values.has(a)) values.set(a, { v: a.init, ver: 0, derived: !a.read })
+    if (!values.has(a)) values.set(a, { v: a.init, ver: 0, derived: !!a.read })   // 原 !a.read 会把无 read 的原始 atom 误判为派生（ensure 即 TypeError）
     const s = values.get(a)
     if (!s.derived) return s
     // 依赖版本没变就命中缓存
@@ -45,14 +45,15 @@ function createStore() {
     deps.forEach((ds, child) => {
       if (ds.has(a)) { values.get(child).ver++; propagate(child, seen) }
     })
-    subs.get(a)?.forEach((fn) => fn(values.get(a).v))
+    subs.get(a)?.forEach((fn) => fn(ensure(a).v))   // 派生 atom 的 v 未随 ver++ 重算，通知必须 ensure 拿新值
   }
 
   return {
     get: (a) => ensure(a).v,
     set,
     subscribe(a, fn) {
-      (subs.get(a) ??= new Set()).add(fn)
+      if (!subs.has(a)) subs.set(a, new Set())   // 原写法 `(subs.get(a) ??= new Set())` 对调用表达式赋值，直接 SyntaxError
+      subs.get(a).add(fn)
       return () => subs.get(a)?.delete(fn)
     },
   }

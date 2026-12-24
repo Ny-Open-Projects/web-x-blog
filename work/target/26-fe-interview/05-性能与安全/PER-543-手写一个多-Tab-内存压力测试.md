@@ -22,13 +22,13 @@ async function multiTabStress(n = 8, ticks = 10) {
   const ctx = await browser.createBrowserContext();
   const pages = await Promise.all(Array.from({ length: n }, () => ctx.newPage()));
   await Promise.all(pages.map(p => p.goto('https://example.com/app', { waitUntil: 'load' })));
-  // Tab0 发广播，Tab1 记录接收时刻 -> 测同步延迟
-  await pages[0].evaluate(() => new BroadcastChannel('app').postMessage({ t: performance.now() }));
-  await pages[1].evaluate(() => new Promise(res => {
+  // Tab1 先挂监听，Tab0 再发广播（否则消息早于监听注册，测到的恒是超时 -1）
+  const syncDelay = await pages[1].evaluate(() => new Promise(res => {
     const ch = new BroadcastChannel('app');
     ch.onmessage = ({ data }) => res(performance.now() - data.t);
     setTimeout(() => res(-1), 2000);
   }));
+  await pages[0].evaluate(() => new BroadcastChannel('app').postMessage({ t: performance.now() }));
   const snap = [];
   for (let i = 0; i < ticks; i++) {
     await Promise.all(pages.map(p => p.evaluate(() => window.tick?.()))); // 模拟业务交互

@@ -14,23 +14,37 @@ type: 笔试题
 
 **答**：
 ```javascript
-function renderView(messages, viewer, { audit, screenState }) {
+// 敏感串：手机号 / 身份证 / 银行卡，都带数字边界（长数字串不会被截成半截手机号）
+const SENSITIVE_SRC = [
+  '(?:\\+?86)?1[3-9]\\d{9}',   // 手机
+  '\\d{17}[\\dXx]',            // 身份证
+  '\\d{16,19}',                // 银行卡
+];
+const sensitiveRe = () => new RegExp('(?<!\\d)(?:' + SENSITIVE_SRC.join('|') + ')(?!\\d)', 'g');
+const hasSensitive = (text) => sensitiveRe().test(String(text ?? ''));
+function maskSensitive(text, { mask = (s) => s.slice(0, 3) + '****' + s.slice(-2) } = {}) {
+  return String(text ?? '').replace(sensitiveRe(), mask);
+}
+function renderView(messages, viewer, { audit, screenState = {} } = {}) {
   const canReveal = viewer.role === 'owner';
-  const items = messages.map(m => ({
-    ...m,
-    content: maskSensitive(m.content, {
+  const items = messages.map(m => {
+    const plain = String(m.content ?? '');
+    const content = maskSensitive(plain, {
       // 默认掩码：手机号/身份证/卡号
       mask: (s) => s.slice(0, 3) + '****' + s.slice(-2),
-    }),
-    revealable: canReveal && hasSensitive(m.content),
-  }));
+    });
+    return { ...m, content, revealable: canReveal && content !== plain };
+  });
   return {
     items,
     // 揭示操作：权限+留痕
     reveal(itemId) {
       if (!canReveal) return { ok: false, reason: '无权限' };
-      audit.log({ viewer: viewer.id, itemId, action: 'reveal' });
-      return { ok: true };                        // 前端替换为明文
+      if (screenState.sharing) return { ok: false, reason: '屏幕共享中禁止揭示' };   // 共享 = 强制掩码，揭示通道一并关闭
+      const src = messages.find(m => m.id === itemId);
+      if (!src || !hasSensitive(src.content)) return { ok: false, reason: 'NOT_REVEALABLE' };
+      audit.log({ viewer: viewer.id, itemId, action: 'reveal' });                     // 谁揭示了什么
+      return { ok: true, content: String(src.content ?? '') };                        // 前端替换为明文
     },
     // 屏幕共享检测：共享中默认全掩码
     screenSharing: screenState.sharing

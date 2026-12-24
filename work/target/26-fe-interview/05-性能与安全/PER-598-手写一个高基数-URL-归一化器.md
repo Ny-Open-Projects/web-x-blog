@@ -37,7 +37,7 @@ function normalizeUrl(rawUrl) {
   });
   const dim = hit ?? 'other';
   if (!hit) reportUnmatched(candidate);                     // 未匹配样本上报补规则
-  return { dim, raw: u.pathname + (u.search ? '' : ''),    // query 全剥离
+  return { dim, raw: u.pathname,                           // query 全剥离
     detail: u.pathname + u.search };                        // 原文只进明细
 }
 normalizeUrl('/Order/88231/?from=push');  // -> { dim: '/order/:id', detail: '/Order/88231/' }

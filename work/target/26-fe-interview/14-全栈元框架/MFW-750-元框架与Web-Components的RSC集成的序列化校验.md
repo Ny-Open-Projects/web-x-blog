@@ -8,7 +8,7 @@ type: 笔试题
 
 ## MFW-750：笔试：手写 WC 与 RSC 集成校验
 
-**答**：实现 `validateWCInRSC(components)`。components: `{ tag, props: Record<string, { type: 'attr'|'prop'|'event', value }> }[]`. 规则：1) **attr vs prop 的判定**：string/number/boolean → attr（HTML attribute——序列化安全）；object/array/function → prop（JS property——需要 client JS RBL-WCN 目录 property vs attribute）；event（onXxx）→ prop + client 侧注册（event handler 不可序列化——需 client JS）；2) **event handler 检测**：type='event' 的 props → warn 'event-in-server'（event handler 需要 client JS——server 渲染的 WC 不能传 event handler（RBL-780 边界审计的 WC 版——handler 跨不了边界）；3) **DSD 必需检查**：有 WC 但无 DSD 模板 → warn 'missing-dsd'（无 shadow = 首屏无样式）；4) 返回 `{ findings: Array<{ tag, prop, type, severity }>, ok }`（ok = 无 error）。边界：无 event 类 props；空 props；全 attr（全安全）。
+**答**：实现 `validateWCInRSC(components)`。components: `{ tag, props: Record<string, { type: 'attr'|'prop'|'event', value }> }[]`. 规则：1) **attr vs prop 的判定**：string/number/boolean → attr（HTML attribute，即序列化安全）；object/array/function → prop（JS property，即需要 client JS RBL-WCN 目录 property vs attribute）；event（onXxx）→ prop + client 侧注册（event handler 不可序列化，即需 client JS）；2) **event handler 检测**：type='event' 的 props → warn 'event-in-server'（event handler 需要 client JS，即server 渲染的 WC 不能传 event handler（RBL-780 边界审计的 WC 版，即handler 跨不了边界）；3) **DSD 必需检查**：有 WC 但是无 DSD 模板 → warn 'missing-dsd'（无 shadow = 首屏无样式）；4) 返回 `{ findings: Array<{ tag, prop, type, severity }>, ok }`（ok = 无 error）。边界：无 event 类 props；空 props；全 attr（全安全）。
 
 ```javascript
 function validateWCInRSC(components = []) {
@@ -70,6 +70,6 @@ console.log(validateWCInRSC([{ tag: 'wc', hasDSD: true }]).findings.length === 0
 
 **评分点**：
 - attr/prop/event 三分类的序列化判定（string→attr 安全、object→prop 需 client、event→需 client JS）
-- event-in-server 的 error（handler 跨不了边界——RBL-780 的 WC 版）；DSD 缺失告警
-- 边界（空 props/全 attr/无 DSD 不阻断——warn 不 error）
-- 能说清「WC 在 RSC 中天然跨边界（server 渲染 DSD + client 按需注册）——event handler 是唯一不可跨界面的 props」属于加分
+- event-in-server 的 error（handler 跨不了边界，即RBL-780 的 WC 版）；DSD 缺失告警
+- 边界（空 props/全 attr/无 DSD 不阻断，即warn 不 error）
+- 能说清「WC 在 RSC 中天然跨边界（server 渲染 DSD + client 按需注册），event handler 是唯一不可跨界面的 props」属于加分

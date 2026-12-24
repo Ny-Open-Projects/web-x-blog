@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## FRP-293：笔试：手写迷你自定义 reconciler host
-**答**：不用 react-reconciler，手写最小 host 抽象：实现 `{ createInstance(type, props), appendChild(parent, child), commitUpdate(inst, newProps), removeChild }` 接到「终端输出」——instance 输出 `[type]props` 文本，commit 时重打整行；说明与 DOM host 的接口对应关系。
+**答**：不用 react-reconciler，手写最小 host 抽象：实现 `{ createInstance(type, props), appendChild(parent, child), commitUpdate(inst, newProps), removeChild }` 接到「终端输出」，instance 输出 `[type]props` 文本，commit 时重打整行；说明与 DOM host 的接口对应关系，这一点展开说。
 
 ```javascript
 const terminalHost = {

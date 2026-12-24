@@ -27,7 +27,7 @@ function ChatRoom({ roomId }) {
   return (
     <div className="room">
       {/* 稳定区：roomId 不变就永不重渲，memo 建墙 */}
-      <RoomSidebar memo roomId={roomId} />
+      <RoomSidebar roomId={roomId} />   {/* memo 生效靠 React.memo 包裹（下方 HOC），JSX 上写 memo 属性无效 */}
 
       {/* 中频区：新消息才重渲，行级再 memo */}
       <MessageList messages={messages} />

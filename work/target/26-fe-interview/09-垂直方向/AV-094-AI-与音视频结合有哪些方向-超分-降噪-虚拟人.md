@@ -34,7 +34,7 @@ class SuperResolution {
   preprocess(video) { // video → NHWC → NCHW float32
     const c = document.createElement('canvas');
     c.width = 640; c.height = 360;
-    const d = c.getContext('2d').drawImage(video, 0, 0) ?? c.getContext('2d');
+    c.getContext('2d').drawImage(video, 0, 0);   // 旧实现 `const d = drawImage(...) ?? ctx` 拼凑且 d 从未使用（死代码），已删
     const px = c.getContext('2d').getImageData(0, 0, 640, 360).data;
     const out = new Float32Array(3 * 360 * 640);
     for (let i = 0; i < 640 * 360; i++) {

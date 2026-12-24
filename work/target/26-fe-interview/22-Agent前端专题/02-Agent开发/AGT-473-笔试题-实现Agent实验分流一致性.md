@@ -14,6 +14,15 @@ type: 笔试题
 
 **答**：
 ```javascript
+// 字符串 → 32 位非负整数的稳定散列：FNV-1a，末尾再做一次雪崩混合（murmur3 fmix32）
+// 相邻输入（如 "n1:17" 与 "n1:18"）只差最后一个字符，不做雪崩时哈希值挤在一起，虚拟节点在环上分布不均
+function hash(s) {
+  let h = 0x811c9dc5;
+  for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);   // 雪崩：让每个输出位都吃到全部输入位
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
 function assignExperiments(userId, experiments) {
   const result = {};
   const domainTaken = new Map();               // 互斥域占用

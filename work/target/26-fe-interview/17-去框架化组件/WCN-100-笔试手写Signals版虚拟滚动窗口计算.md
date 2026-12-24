@@ -23,9 +23,9 @@ export function createVirtualList({ itemH = 40, buffer = 5, total }) {
   const view = computed(() => {
     const t = count();
     const totalH = t * itemH;
-    const rawStart = Math.floor(untrack(scrollT) / itemH);
+    const rawStart = Math.floor(scrollTop() / itemH); // 追踪读取：滚动驱动窗口重算
     const start = Math.max(0, rawStart - buffer);
-    const visible = Math.ceil(untrack(viewH) / itemH) + buffer * 2;
+    const visible = Math.ceil(viewportH() / itemH) + buffer * 2;
     const end = Math.min(t, rawStart + visible);
     return { start, end, offsetY: start * itemH, totalH };
   });

@@ -15,14 +15,14 @@ type: 面试题
 
 ```javascript
 const { randomUUID } = require('crypto');
-const HEX32 = /^[0-9a-f]{32}$/, HEX16 = /^[0-9a-f]{16}$/;
+const HEX32 = /^[0-9a-f]{32}$/, HEX16 = /^[0-9a-f]{16}$/, HEX2 = /^[0-9a-f]{2}$/;
 
 // 入站：解析或生成
 function extractContext(headers) {
   const raw = headers['traceparent'];
   if (raw) {
     const [version, traceId, spanId, flags] = raw.split('-');
-    if (version === '00' && HEX32.test(traceId) && HEX16.test(spanId)) {
+    if (version === '00' && HEX32.test(traceId) && HEX16.test(spanId) && HEX2.test(flags)) {
       return { traceId, parentSpanId: spanId, sampled: (parseInt(flags, 16) & 1) === 1 };
     }
   }
@@ -32,7 +32,7 @@ const newSpanId = () => randomUUID().replaceAll('-', '').slice(0, 16);
 
 // 出站：透传
 function injectContext(headers, ctx) {
-  headers['traceparent'] = `00-${ctx.traceId}-${newSpanId()}-01`;
+  headers['traceparent'] = `00-${ctx.traceId}-${newSpanId()}-${ctx.sampled ? '01' : '00'}`;   // 采样标记跟着上游走
 }
 // 兼容老系统：同时透传 x-trace-id；Zipkin 系的 B3 格式同理做字段映射
 ```

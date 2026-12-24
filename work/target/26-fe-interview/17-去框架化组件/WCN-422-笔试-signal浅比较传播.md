@@ -12,20 +12,21 @@ type: 笔试题
 ```javascript
 let epoch = 0;
 function computedLazy(fn) {
-  const node = { deps: new Map(), cached: undefined, hasValue: false,
+  const node = { deps: new Set(), _snap: new Map(), cached: undefined, hasValue: false,
     get() {
       track(this);
       if (this.hasValue) {
-        for (const [d, ep] of this.deps)
+        for (const [d, ep] of this._snap)
           if (d.epoch !== ep) { this.recompute(); break; }   // 版本验证
       } else this.recompute();
       return this.cached;
     },
     recompute() {
       stack.push(this);
+      this.deps = new Set();   // 重建期间由基础 track()（WCN-402）在读上游时填充
       this.cached = fn();
       stack.pop();
-      this.deps = new Map([...collectDeps(this)].map(d => [d, d.epoch]));
+      this._snap = new Map([...this.deps].map(d => [d, d.epoch]));
       this.hasValue = true;
     } };
   return node;

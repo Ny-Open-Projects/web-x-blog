@@ -8,7 +8,7 @@ type: 笔试题
 
 ## ARC-824：手写知识库保鲜
 
-**答**：实现架构知识库的保鲜机制 `KnowledgeFreshness`：① 文档登记：{ id, title, lastReviewed, owner, relatedVersion(关联架构版本), tags }；② 保鲜评分：距上次 review 的时间衰减（<3 月 100 分 / 3~6 月 70 / 6~12 月 40 / >12 月 20）——过期文档评分低；③ 关联校验：文档 relatedVersion 与当前架构版本不匹配 → 标注「可能过时」（旧架构的文档防误导）；④ 刷新提醒：评分 <40 的文档 → owner 刷新任务（到人到时）；⑤ 无人认领处理：owner 离职（成员清单比对）→ 文档转公共待认领池。写出实现。
+**答**：实现架构知识库的保鲜机制 `KnowledgeFreshness`：① 文档登记：{ id, title, lastReviewed, owner, relatedVersion(关联架构版本), tags }；② 保鲜评分：距上次 review 的时间衰减（<3 月 100 分 / 3~6 月 70 / 6~12 月 40 / >12 月 20），过期文档评分低；③ 关联校验：文档 relatedVersion 与当前架构版本不匹配 → 标注「可能过时」（旧架构的文档防误导）；④ 刷新提醒：评分 <40 的文档 → owner 刷新任务（到人到时）；⑤ 无人认领处理：owner 离职（成员清单比对）→ 文档转公共待认领池。写出实现。
 
 ```javascript
 class KnowledgeFreshness {
@@ -38,6 +38,12 @@ class KnowledgeFreshness {
       });
     }
     return tasks.sort((a, b) => a.score - b.score);    // 最腐烂的优先
+  }
+  #match(query) {
+    const q = query.toLowerCase();
+    return [...this.#docs.values()].filter((d) =>
+      d.title.toLowerCase().includes(q) ||
+      (d.tags || []).some((t) => String(t).toLowerCase().includes(q)));
   }
   search(query, { includeStale = false } = {}) {
     // 搜索结果标注新鲜度 (用户看到 staleness 标记自行判断)

@@ -34,7 +34,7 @@ export function parsePartialJson(input: string): unknown | undefined {
   if (inString) out += '"';                            // 字符串未闭合
   // 尾逗号非法（可能还跟着空白），连同其后空白一起去掉
   if (lastSignificant === ',') out = out.replace(/[\s,]+$/, '');
-  if (lastSignificant === ':') out += 'null';          // 键后悬空冒号，补 null 占位
+  if (!inString && lastSignificant === ':') out += 'null';  // 键后悬空冒号补 null（字符串没闭合时 lastSignificant 也停在冒号上，不能误判）
   while (stack.length) out += stack.pop();             // 逆序补齐闭合括号
   try { return JSON.parse(out); } catch { return undefined; }
 }

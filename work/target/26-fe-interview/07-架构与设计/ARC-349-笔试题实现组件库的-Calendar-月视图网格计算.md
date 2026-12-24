@@ -33,7 +33,8 @@ function Calendar({ value, weekStart, month, onChange, onPrev, onNext }) {
       <button onClick={onNext}>›</button>                             {/* 4) 跨年切换由 month 状态驱动 */}
     </header>
     <div className="grid">
-      {['一','二','三','四','五','六','日'].slice(0).map(w => <span key={w} className="wk">{w}</span>)}
+      {Array.from({ length: 7 }, (_, i) =>                          // 表头随 weekStart 旋转对齐网格
+        <span key={i} className="wk">{['日','一','二','三','四','五','六'][(i + weekStart) % 7]}</span>)}
       {cells.map(d => (
         <span key={d.getTime()} className={[
           d.getMonth() !== month.month ? 'other' : '',                // 补位月置灰

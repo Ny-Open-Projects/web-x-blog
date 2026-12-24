@@ -14,6 +14,9 @@ type: 面试题
 - 附加职责：鉴权会话、限流熔断、埋点注入、A/B 分流、安全过滤（越权字段剔除，如不透传下游返回的手机号给无权限端）。
 
 ```javascript
+const Router = require('@koa/router');
+const router = new Router();   // Koa 本身没有路由：router.get 是 koa-router 的方法
+
 // 商品详情页 BFF：聚合 + 裁剪 + 协议转换
 async function fetchJSON(url, timeoutMs = 800) {
   const ctrl = new AbortController();

@@ -12,43 +12,48 @@ type: 笔试题
 
 ```javascript
 export function useUndoRedo(source, { capacity = 50, mergeMs = 500 } = {}) {
-  const undoStack = [], redoStack = [];
+  const undoStack = [];                                // 单栈 + 指针：指针左侧可 undo，右侧可 redo
   const pointer = ref(-1);
   let lastPushAt = 0;
+  let restoring = false;                               // undo/redo 回写 source 不再触发快照
 
   function snapshot() {
     const now = Date.now();
     const current = JSON.parse(JSON.stringify(toValue(source)));   // 深快照
-    if (now - lastPushAt < mergeMs && undoStack.length) {
-      undoStack[undoStack.length - 1] = current;      // 合并: 替换栈顶
+    if (pointer.value < undoStack.length - 1)
+      undoStack.length = pointer.value + 1;           // undo 后产生新编辑：截断 redo 区
+    if (now - lastPushAt < mergeMs && pointer.value === undoStack.length - 1) {
+      undoStack[undoStack.length - 1] = current;      // 合并: 仅当指针在栈顶时替换栈顶
     } else {
       undoStack.push(current);
       if (undoStack.length > capacity) undoStack.shift();
       pointer.value = undoStack.length - 1;
     }
     lastPushAt = now;
-    redoStack.length = 0;                              // 新快照清空 redo
   }
   const canUndo = computed(() => pointer.value > 0);
   const canRedo = computed(() => pointer.value < undoStack.length - 1);
 
+  function restore() {
+    // 回写 source 会触发深 watch，须屏蔽（nextTick 后恢复，watch pre-flush 先于它执行）
+    restoring = true
+    source.value = JSON.parse(JSON.stringify(undoStack[pointer.value]));
+    nextTick(() => { restoring = false })
+  }
   function undo() {
     if (!canUndo.value) return false;
-    // 把当前态存入 redo
-    redoStack.push(JSON.parse(JSON.stringify(toValue(source))));
-    pointer.value--;
-    source.value = JSON.parse(JSON.stringify(undoStack[pointer.value]));
+    pointer.value--;                                   // 指针左移即 undo，无需旁路 redo 栈
+    restore();
     return true;
   }
   function redo() {
     if (!canRedo.value) return false;
-    undoStack.push(JSON.parse(JSON.stringify(toValue(source))));
-    pointer.value++;
-    source.value = JSON.parse(JSON.stringify(redoStack.pop()));
+    pointer.value++;                                   // 原实现 push 当前态到 undoStack 尾部，与指针模型冲突
+    restore();
     return true;
   }
-  // 自动快照: 变更即记录(深 watch 或显式调用)
-  watch(source, snapshot, { deep: true });
+  // 自动快照: 变更即记录(深 watch 或显式调用)；undo/redo 的回写被 restoring 屏蔽
+  watch(source, () => { if (!restoring) snapshot() }, { deep: true });
   return { undo, redo, canUndo, canRedo, snapshot };
 }
 ```

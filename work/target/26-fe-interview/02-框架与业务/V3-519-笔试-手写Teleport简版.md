@@ -8,7 +8,7 @@ type: 笔试题
 
 ## V3-519：笔试：手写 Teleport 简版
 
-**答**：实现 `MyTeleport`：① props: { to: string|Element, disabled?: boolean }；② mount：children 渲染后 DOM 移入目标容器（querySelector 支持）；③ disabled=true 原地渲染（不移动）；④ unmount 时从目标容器移除；⑤ target 与逻辑树分离——provide/inject 仍从原组件链取（实现上 Teleport 子树 vnode 的 parent 指针保持不变）。写出实现。
+**答**：实现 `MyTeleport`：① props: { to: string|Element, disabled?: boolean }；② mount：children 渲染后 DOM 移入目标容器（querySelector 支持）；③ disabled=true 原地渲染（不移动）；④ unmount 时从目标容器移除；⑤ target 与逻辑树分离，provide/inject 仍然从原组件链取（实现上 Teleport 子树 vnode 的 parent 指针保持不变）。写出实现。
 
 ```javascript
 import { h, getCurrentInstance } from 'vue';

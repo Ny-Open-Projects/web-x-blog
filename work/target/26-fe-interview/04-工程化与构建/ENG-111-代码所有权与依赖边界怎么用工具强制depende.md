@@ -40,7 +40,3 @@ module.exports = {
 /apps/web/           @myorg/web-team
 /.github/workflows/  @myorg/infra-team
 ```
-
----
-
-## 第二十四章 质量与度量（ENG-112 ~ ENG-117）

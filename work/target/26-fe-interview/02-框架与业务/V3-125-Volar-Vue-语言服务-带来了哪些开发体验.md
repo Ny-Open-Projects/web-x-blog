@@ -15,7 +15,7 @@ type: 面试题
 
 ```typescript
 // tsconfig.json —— Vue3 + Volar 推荐配置
-{
+const tsconfig = {
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
@@ -29,5 +29,6 @@ type: 面试题
     "target": 3.4, // 编译目标版本，决定可用的宏与语法
     "strictTemplates": true // 模板表达式也走严格类型检查：未知变量、错误 prop 类型直接标红
   }
-}
+};
+export default tsconfig;
 ```

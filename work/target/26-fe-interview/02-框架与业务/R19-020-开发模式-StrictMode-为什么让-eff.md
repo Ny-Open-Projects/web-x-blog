@@ -14,7 +14,7 @@ type: 面试题
 - 正确编写的 effect（幂等 + 完整清理）在双重执行下表现不变，这就是 React 想验证的。
 
 ```jsx
-import { StrictMode } from 'react';
+import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 
 function EffectProbe() {

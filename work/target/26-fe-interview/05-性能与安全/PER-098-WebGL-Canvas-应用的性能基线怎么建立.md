@@ -48,5 +48,3 @@ renderer.setAnimationLoop(() => {
   }
 });
 ```
-
-## 十六、监控体系深化

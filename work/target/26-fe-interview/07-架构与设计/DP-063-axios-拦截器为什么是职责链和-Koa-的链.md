@@ -25,9 +25,9 @@ class Axios {
   request(config) {
     // 1. 组链：请求拦截器倒序（后注册先执行） + 真实请求 + 响应拦截器正序
     const chain = [];
-    this.interceptors.request.handlers.forEach((h) => chain.unshift(h)); // 注意 unshift
+    this.interceptors.request.handlers.forEach((h) => chain.unshift(h.fulfilled, h.rejected)); // 注意 unshift（拆开存，整对象入链会被 then 当恒等跳过）
     chain.push(dispatchRequest, undefined);           // 中点：真实请求
-    this.interceptors.response.handlers.forEach((h) => chain.push(h, h.rejected));
+    this.interceptors.response.handlers.forEach((h) => chain.push(h.fulfilled, h.rejected));
     // 2. 逐环 .then 连接 —— 单向职责链
     let promise = Promise.resolve(config);
     while (chain.length) {

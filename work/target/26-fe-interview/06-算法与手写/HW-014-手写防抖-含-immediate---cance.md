@@ -33,7 +33,9 @@ function debounce(fn, wait, immediate = false) {
 function debouncePro(fn, wait = 300, { immediate = false, resultCallback } = {}) {
   if (typeof fn !== 'function') throw new TypeError('fn must be a function');
   let timer = null;
+  let lastArgs = null;                                     // 记录挂起调用的参数（flush 复用）
   function debounced(...args) {
+    lastArgs = args;
     if (timer) clearTimeout(timer);
     if (immediate && !timer) {
       const result = fn.apply(this, args);
@@ -50,13 +52,15 @@ function debouncePro(fn, wait = 300, { immediate = false, resultCallback } = {})
   // cancel：组件卸载 / 路由切换时调用，防止闭包里的 timer 继续触发已销毁逻辑
   debounced.cancel = function () {
     if (timer) { clearTimeout(timer); timer = null; }
+    lastArgs = null;
   };
-  // flush：立即结束等待并执行挂起的调用（表单提交前兜底很有用）
-  debounced.flush = function (...args) {
+  // flush：立即结束等待并执行挂起的调用（复用最后一次的参数，表单提交前兜底很有用）
+  debounced.flush = function () {
     if (timer) {
       clearTimeout(timer);
       timer = null;
-      fn.apply(this, args);
+      if (lastArgs) fn.apply(this, lastArgs);
+      lastArgs = null;
     }
   };
   return debounced;

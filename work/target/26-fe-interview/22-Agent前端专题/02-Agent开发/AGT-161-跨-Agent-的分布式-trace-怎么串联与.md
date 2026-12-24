@@ -54,6 +54,3 @@ const trace = { emit: (x: unknown) => { void x; } };
 const traceStore = { query: async (_q: unknown) => [] as any[] };
 ```
 
----
-
-## 二十八、领域 Agent 设计模式

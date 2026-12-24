@@ -21,10 +21,14 @@ const routes = [
   { path: '/editor', component: () => import('./views/Editor.vue') },
 ];
 // 按需加载重依赖
-button.onclick = async () => {
-  const XLSX = await import('xlsx');   // 只有真正用到才下载
-  XLSX.utils.book_new();
-};
+function setupExport(button) {
+  button.onclick = async () => {
+    const XLSX = await import('xlsx');   // 只有真正用到才下载
+    XLSX.utils.book_new();
+  };
+}
 // worker 相对路径基准
-new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+function startWorker() {
+  return new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+}
 ```

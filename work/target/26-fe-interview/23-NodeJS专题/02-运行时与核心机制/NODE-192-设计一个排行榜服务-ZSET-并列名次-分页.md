@@ -17,9 +17,11 @@ type: 面试题
 async function topN(board, page = 1, size = 20) {
   const start = (page - 1) * size;
   const rows = await redis.zrevrange(`board:${board}`, start, start + size - 1, 'WITHSCORES');
+  const pairs = [];                                // WITHSCORES 取回的是 [成员, 分数, …] 扁平数组，先两两配对
+  for (let i = 0; i < rows.length; i += 2) pairs.push([rows[i], rows[i + 1]]);
   let rank = start, prev = null;
-  return rows.reduce((acc, [member, score], i) => {
-    if (score !== prev) rank = start + i + 1;         // 同分并列同名次
+  return pairs.reduce((acc, [member, score], i) => {
+    if (score !== prev) rank = start + i + 1;      // 同分并列同名次
     prev = score;
     return [...acc, { rank, member, score: Number(score) }];
   }, []);
@@ -27,7 +29,7 @@ async function topN(board, page = 1, size = 20) {
 
 async function addScore(board, member, delta) {
   await redis.zincrby(`board:${board}`, delta, member);
-  return redis.zrevrank(`board:${board}`, member);    // 我的实时名次
+  return (await redis.zrevrank(`board:${board}`, member)) + 1;   // 我的实时名次（ZREVRANK 从 0 起，换成从 1 起）
 }
 
 // 周期轮转：0 点执行

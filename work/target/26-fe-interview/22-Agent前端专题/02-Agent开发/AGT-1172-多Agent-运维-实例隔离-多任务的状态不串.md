@@ -19,6 +19,7 @@ type: 面试题
 // const blackboard = new Map();  // BAD
 // 正例：任务级实例
 class TaskCtx {
+  taskId; board;                                 // TS 类先声明字段，构造器里再赋值
   static create(taskId) { return new TaskCtx(taskId); }
   constructor(taskId) { this.taskId = taskId; this.board = new Map(); }
 }

@@ -29,7 +29,8 @@ async function GoodPage({ id }: { id: string }) {
   const reviewsPromise = getReviews(id); // 与 product 并行
   const product = await productPromise;
 
-  const topReviewPromise = reviewsPromise.then((rs) => rs[0]).then((r) => getUser(r.userId));
+  // 没有评论就不发第三次请求（否则 reviews[0] 是 undefined，直接读 .userId 会抛错）
+  const topReviewPromise = reviewsPromise.then((rs) => (rs[0] ? getUser(rs[0].userId) : null));
 
   return (
     <>
@@ -41,7 +42,8 @@ async function GoodPage({ id }: { id: string }) {
   );
 }
 
-function TopAuthor({ promise }: { promise: Promise<User> }) {
-  return <UserCard user={use(promise)} />;
+function TopAuthor({ promise }: { promise: Promise<User | null> }) {
+  const user = use(promise);
+  return user ? <UserCard user={user} /> : null;
 }
 ```

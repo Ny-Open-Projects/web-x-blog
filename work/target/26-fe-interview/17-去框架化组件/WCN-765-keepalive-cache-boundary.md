@@ -19,6 +19,7 @@ function KeepAlive(renderChild) {
   return (key, props) => {
     if (cache.has(key)) {
       const cached = cache.get(key);
+      cache.delete(key); cache.set(key, cached);   // 命中刷新位次，才是 LRU 而非 FIFO
       cached.instance.updateProps?.(props);        // 复用实例，更新 props
       cached.vnode.activated = true;
       return cached.vnode;

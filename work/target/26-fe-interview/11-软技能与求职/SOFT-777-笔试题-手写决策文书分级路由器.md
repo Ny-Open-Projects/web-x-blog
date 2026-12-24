@@ -25,7 +25,7 @@ function docRouter(d) {
     out.publicUntil = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
     out.objections = [];
     out.trackObjection = (o) => out.objections.push(
-      { ...o, responded: false, respondedAt: null });
+      { at: Date.now(), ...o, responded: false, respondedAt: null }); // 补收到的 at 戳（watchdog 依赖）
     out.respond = (idx, response, accepted) => {
       const o = out.objections[idx];
       o.response = response; o.accepted = accepted;

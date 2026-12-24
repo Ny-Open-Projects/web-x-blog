@@ -19,7 +19,7 @@ type: 面试题
 async function safeInstantiate(url, allowedImports, maxPages = 256) {
   const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
   const digest = await crypto.subtle.digest('SHA-256', bytes);
-  if (btoa(String(...new Uint8Array(digest))) !== EXPECTED_HASH[url]) throw new Error('wasm integrity fail');
+  if (btoa(String.fromCharCode(...new Uint8Array(digest))) !== EXPECTED_HASH[url]) throw new Error('wasm integrity fail');
   const module = await WebAssembly.compile(bytes);
   // 只注入白名单 import, 越权直接实例化失败
   const instance = await WebAssembly.instantiate(module, buildImports(allowedImports));

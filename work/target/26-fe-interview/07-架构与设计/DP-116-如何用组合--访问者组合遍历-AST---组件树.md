@@ -40,4 +40,3 @@ console.log(trackVisitor.miss);       // [ 'user', 'phone' ] —— 新增遍历
 
 ---
 
-## 十四、React 业务模式深化

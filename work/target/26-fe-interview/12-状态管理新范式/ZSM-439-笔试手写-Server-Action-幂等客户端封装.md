@@ -15,6 +15,13 @@ export function createActionClient(action, { cacheMs = 10_000, timeoutMs = 30_00
   const cache = new Map()      // key → { result, ts }
   const opIds = new Map()      // key → opId（重试复用）
 
+  function stableStringify(v) {                // 键排序的稳定序列化
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
+    return '{' + Object.keys(v).sort()
+      .map((k) => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
+  }
+
   function keyOf(args) { return stableStringify(args) }
 
   async function call(args) {
@@ -23,7 +30,8 @@ export function createActionClient(action, { cacheMs = 10_000, timeoutMs = 30_00
     if (hit && Date.now() - hit.ts < cacheMs) return hit.result
     if (inflight.has(key)) return inflight.get(key)
 
-    const opId = (opIds.get(key) ??= crypto.randomUUID())
+    let opId = opIds.get(key)                    // ??= 不能对函数调用结果赋值
+    if (!opId) { opId = crypto.randomUUID(); opIds.set(key, opId) }
     const p = (async () => {
       const timer = new Promise((_, rej) => setTimeout(() => rej({ code: 'TIMEOUT', opId }), timeoutMs))
       try {

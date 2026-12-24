@@ -15,13 +15,13 @@ type: 笔试题
 **答**：
 ```javascript
 function healthScore({ availability, quality, cost, security },
-                     { history }) {
+                     { history = [] } = {}) {
   // 1. 归一化（各维 0~100）
   const norm = {
     availability: availability.successRate * 100,
     quality: quality.acceptRate * 100,
     cost: Math.max(0, 100 - (cost.perTask / cost.budget) * 100),
-    security: 100 - security.violations * 20,       // 每次违规 -20
+    security: Math.max(0, 100 - security.violations * 20),   // 每次违规 -20（不低于 0）
   };
   // 2. 加权：安全与质量优先
   const WEIGHTS = { security: 0.3, quality: 0.3,
@@ -33,7 +33,7 @@ function healthScore({ availability, quality, cost, security },
   const level = veto ? 'red' :
     total > 80 ? 'green' : total > 60 ? 'yellow' : 'red';
   // 4. 趋势：连续 3 点下滑才告警（防单点波动误报）
-  const series = history.slice(-3).map(h => h.total);
+  const series = [...history.slice(-2).map(h => h.total), Math.round(total)];   // 最近 2 个历史点 + 当前点
   const downtrend = series.length === 3 &&
     series.every((v, i) => i === 0 || v < series[i - 1]);
   return {

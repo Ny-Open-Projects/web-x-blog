@@ -14,6 +14,7 @@ type: 面试题
 - 输出协议：HLS（m3u8 + ts 分片）天然自适应码率；封面图从首帧/关键帧抽取。
 
 ```javascript
+const { Worker } = require('bullmq');
 new Worker('transcode', async (job) => {
   const { fileId, src, presets } = job.data;   // presets: [{ name, height, bitrate }]
   const meta = await ffprobeMeta(src);          // 1. 探针：时长/分辨率/音轨

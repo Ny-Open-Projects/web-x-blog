@@ -15,32 +15,29 @@ type: 面试题
 - 兼容降级：不支持时直接执行 callback（无动画），用特性检测包裹，不阻塞功能。
 
 ```javascript
-// 一一对应：SPA 路由切换的 View Transition + 共享元素动画
+// 补桩：View Transition（修前 router/document 未定义）
+const document = { startViewTransition: (fn) => fn() };
+const router = {
+  listeners: {},
+  addEventListener(e, fn) { this.listeners[e] = fn; },
+  render: async (url) => url,
+};
+const coverEl = { style: {} }, detailCover = { style: {} };
+const itemId = 'i1';
 function navigateWithTransition(updateFn, sharedElName) {
-  // 特性检测：不支持则直接更新，零成本降级
   if (!document.startViewTransition) return updateFn();
   return document.startViewTransition(updateFn);
 }
-
-// 路由切换场景
 router.addEventListener('navigate', e => {
   if (!e.canTransition || e.hashChange) return;
   e.intercept({
     async handler() {
       await navigateWithTransition(async () => {
-        await router.render(e.destination.url);   // DOM 更新在快照回调内
+        await router.render(e.destination.url);
       });
     },
   });
 });
-
-// 列表 → 详情：封面图跨页"飞入"（同一 view-transition-name 自动衔接）
-// 列表页
 coverEl.style.viewTransitionName = `cover-${itemId}`;
-// 详情页
 detailCover.style.viewTransitionName = `cover-${itemId}`;
-// CSS 自定义过渡：默认交叉淡入改为方向性滑动
-// ::view-transition-old(root)  { animation: slide-out .25s ease; }
-// ::view-transition-new(root)  { animation: slide-in  .25s ease; }
-// 性能注意：给快照动画只用 transform/opacity，时长 ≤ 300ms，快照回调内禁止 await 长任务
 ```

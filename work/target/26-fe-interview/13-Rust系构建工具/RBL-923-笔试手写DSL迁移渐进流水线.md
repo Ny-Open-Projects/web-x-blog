@@ -8,7 +8,7 @@ type: 笔试题
 
 ## RBL-923：笔试：手写 DSL 渐进迁移流水线（分批 + 验证 + 兜底）
 
-**答**：实现 `migrateAll(pages, { migrate, verify, save, batchSize, maxFailRate })`。pages: `{ id, json }[]`。规则：1) 分批执行：每批内逐页 migrate → verify（语义等价，注入函数返回 { ok, reason? }）→ save；2) 单页失败记录不中断批次；3) **批次熔断**：本批失败率 > maxFailRate → 暂停整个迁移（返回 { paused: true, at }——失败率异常说明迁移器 bug）；4) 结束返回 `{ ok, failed: Array<{ id, reason }>, doneRate, paused? }`；5) verify 未提供时视为通过（信任 migrate）。边界：pages 空；batchSize 大于总量。
+**答**：实现 `migrateAll(pages, { migrate, verify, save, batchSize, maxFailRate })`。pages: `{ id, json }[]`。规则：1) 分批执行：每批内逐页 migrate → verify（语义等价，注入函数返回 { ok, reason? }）→ save；2) 单页失败记录不中断批次；3) **批次熔断**：本批失败率 > maxFailRate → 暂停整个迁移（返回 { paused: true, at }，即失败率异常说明迁移器 bug）；4) 结束返回 `{ ok, failed: Array<{ id, reason }>, doneRate, paused? }`；5) verify 未提供时视为通过（信任 migrate）。边界：pages 空；batchSize 大于总量。
 
 ```javascript
 async function migrateAll(pages = [], { migrate, verify, save, batchSize = 100, maxFailRate = 0.2 } = {}) {
@@ -71,7 +71,7 @@ console.log((await migrateAll([], { migrate: async () => ({}), save: async () =>
 ```
 
 **评分点**：
-- 分批 + 单页失败不中断；批次熔断语义正确（失败率 > 阈值暂停整个迁移——迁移器 bug 的止损）
+- 分批 + 单页失败不中断；批次熔断语义正确（失败率 > 阈值暂停整个迁移，即迁移器 bug 的止损）
 - verify 闸门（未提供视为通过的可选性）；doneRate 精度
 - 边界：空 pages、batchSize 超量
-- 能说清「大规模数据迁移必须有失败兜底路径与熔断——失败率异常 = 迁移器 bug 而非数据问题」属于加分
+- 能说清「大规模数据迁移必须有失败兜底路径与熔断，也就是失败率异常 = 迁移器 bug 而非数据问题」属于加分

@@ -25,19 +25,21 @@ function createStreamingChat() {
 
   async function start(messages: ChatMessage[], onDelta: (t: string) => void) {
     stop(); // 防止并发多路流
-    controller = new AbortController();
+    const current = new AbortController();
+    controller = current;
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages }),
-        signal: controller.signal, // abort 后 fetch 与 reader.read 都会中断
+        signal: current.signal, // abort 后 fetch 与 reader.read 都会中断
       });
       await parseSSE(res.body!, onDelta);
     } catch (err) {
       if ((err as Error).name !== 'AbortError') throw err; // 主动中断不算错误
     } finally {
-      controller = null;
+      // 只清自己这一个：上一路的 finally 晚于下一路的 start 执行时，不能把下一路的 controller 清掉（否则停止按钮失效）
+      if (controller === current) controller = null;
     }
   }
 

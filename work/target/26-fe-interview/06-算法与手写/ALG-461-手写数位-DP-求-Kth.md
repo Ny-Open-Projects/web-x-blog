@@ -14,20 +14,18 @@ type: 笔试题
 - 评分点：计数函数复用做 Kth；逐位贪心确定；前缀计数与 tight 的解耦。
 
 ```javascript
-function kthWithoutFour(n) {                               // 第 n 个不含 4 的数
-  function countWithPrefix(prefix, remaining) {             // 前缀固定下的补全计数
-    let total = 0;
-    for (let len = 0; len <= remaining; len++)              // 各长度补全
-      total += Math.pow(9, len);                            // 每位 9 种（无 4）
-    return total;
-  }
-  let result = '', budget = n, prefixLen = 0;
-  for (let pos = 0; pos < 10; pos++) {                      // 逐位确定
-    for (let d = pos === 0 ? 1 : 0; d <= 9; d++) {          // 首位非零
+function kthWithoutFour(n) {                               // 第 n 个不含 4 的数（数值序）
+  // 数值序下短位数在前——先定答案长度（1 位 8 个：1,2,3,5,6,7,8,9；L 位 8×9^(L-1) 个）
+  let budget = n, len = 1;
+  for (; budget > 8 * Math.pow(9, len - 1); len++)
+    budget -= 8 * Math.pow(9, len - 1);
+  let result = '';
+  for (let pos = 0; pos < len; pos++) {                     // 长度固定后逐位确定
+    for (let d = pos === 0 ? 1 : 0; d <= 9; d++) {
       if (d === 4) continue;
-      const cnt = countWithPrefix(result + d, 9 - pos);    // 以该前缀开头的总数
-      if (budget > cnt) { budget -= cnt; continue; }       // 跳过该前缀块
-      result += d;                                         // 固定该位
+      const cnt = Math.pow(9, len - pos - 1);               // 该前缀下剩余位的自由组合数（等长）
+      if (budget > cnt) { budget -= cnt; continue; }        // 跳过该前缀块
+      result += d;                                          // 固定该位
       break;
     }
   }

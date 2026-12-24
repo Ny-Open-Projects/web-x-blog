@@ -23,8 +23,8 @@ function defineAsyncComponent(options) {
   return {
     name: 'AsyncComponentWrapper',
     setup(_, { effect }) {
-      // 状态机：pending -> resolved / rejected
-      const state = { status: 'pending', component: null, error: null, promise: null };
+      // 状态机：pending -> resolved / rejected（showLoading：超过 delay 才置 true）
+      const state = { status: 'pending', component: null, error: null, promise: null, showLoading: false };
 
       function load() {
         if (!state.promise) {
@@ -41,11 +41,11 @@ function defineAsyncComponent(options) {
       return () => {
         if (state.status === 'resolved') return h(state.component);
         if (state.status === 'rejected' && errorComponent) return h(errorComponent, { error: state.error });
-        // 首次渲染：触发加载；超过 delay 才显示 loading，避免闪烁
+        // 首次渲染：触发加载；delay 内返回 null，到点才重渲染显示 loading，避免闪烁
         if (state.status === 'pending') {
           load();
-          setTimeout(() => { if (state.status === 'pending') rerender(); }, delay);
-          return loadingComponent ? h(loadingComponent) : null;
+          setTimeout(() => { if (state.status === 'pending') { state.showLoading = true; rerender(); } }, delay);
+          return state.showLoading && loadingComponent ? h(loadingComponent) : null;
         }
         return null;
       };

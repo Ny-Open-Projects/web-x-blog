@@ -26,8 +26,9 @@ console.log(Number.isSafeInteger(2 ** 53 - 1)); // true
 
 // 方案一：EPSILON 修正的修约
 function roundTo(num, digits = 2) {
+  const sign = num < 0 ? -1 : 1;   // 负数时 EPSILON 要往远离零的方向加，否则 -1.005 会被舍成 -1
   const p = 10 ** digits;
-  return Math.round((num + Number.EPSILON * Math.abs(num)) * p) / p;
+  return (sign * Math.round((num * sign + Number.EPSILON * Math.abs(num)) * p)) / p;
 }
 console.log(roundTo(1.005, 2));      // 1.01
 console.log(roundTo(0.1 + 0.2, 2));  // 0.3

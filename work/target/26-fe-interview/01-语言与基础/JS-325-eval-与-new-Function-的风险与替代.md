@@ -17,7 +17,8 @@ type: 面试题
 
 ```javascript
 // ❌ 危险：用户输入直达 eval
-const expr = userInput; // "1); alert(document.cookie"
+const userInput = '1); alert(document.cookie'; // 模拟用户输入
+const expr = userInput;
 // eval('calc(' + expr + ')');
 // ✅ 替代：白名单映射或受限解析
 const OPS = { '+': (a, b) => a + b, '-': (a, b) => a - b };

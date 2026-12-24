@@ -18,15 +18,14 @@ function migrateForm(v1Data, mapping, v2Schema) {
   const out = {}, report = { mapped: [], dropped: [], conflicts: [], missing: [] };
   for (const [src, rule] of Object.entries(mapping)) {
     const srcVal = v1Data[src];
-    if (rule.type === 'drop') { report.dropped.push(src); continue; }
+    if (rule.type === 'drop') { report.dropped.push(src); delete v1Data[src]; continue; }
     const dst = rule.to;
-    if (rule.type === 'rename') out[dst] = srcVal;
-    else if (rule.type === 'transform') out[dst] = rule.fn(srcVal);   // 类型转换/单位换算
     if (rule.type !== 'rename' && rule.type !== 'transform') continue;
-    // 冲突检测：v2 已有值（如迁移目标被另一个映射写过）
-    if (out[dst] !== undefined && report.mapped.some(m => m.to === dst))
-      report.conflicts.push({ to: dst, first: out[dst], second: srcVal });
-    else report.mapped.push({ from: src, to: dst });
+    const newVal = rule.type === 'transform' ? rule.fn(srcVal) : srcVal;   // 类型转换/单位换算
+    // 冲突检测：目标已有值且新值不同（映射目标被另一个映射写过且值不一致）
+    if (out[dst] !== undefined && out[dst] !== newVal)
+      report.conflicts.push({ to: dst, first: out[dst], second: newVal });
+    else { out[dst] = newVal; report.mapped.push({ from: src, to: dst }); }
     delete v1Data[src];
   }
   // 未映射的 v1 字段：丢弃并报告（不静默丢）

@@ -26,6 +26,7 @@ type: 面试题
 // 3) @ts-expect-error 的自愈特性：被压住的错误修复后，
 // 该行反而报"Unused '@ts-expect-error' directive"，天然驱动清理
 
-const x: number = "1"; // @ts-expect-error 演示占位：待迁移的遗留赋值
+// @ts-expect-error 演示占位：待迁移的遗留赋值（指令必须单独写在上一行，写在行尾不起作用）
+const x: number = "1";
 console.log(x);
 ```

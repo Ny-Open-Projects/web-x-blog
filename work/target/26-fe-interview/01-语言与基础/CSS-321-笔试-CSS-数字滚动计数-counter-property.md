@@ -31,7 +31,7 @@ type: 笔试题
 /* ③ 千分位格式化（扩展） */
 @counter-style thousands {
   system: extends decimal;
-  /* 复杂格式化仍建议 JS；此处展示能力边界 */
+  /* 复杂格式化仍然建议 JS；此处展示能力边界 */
 }
 ```
 ```html
@@ -44,7 +44,7 @@ type: 笔试题
 ```
 
 **评分点**：
-- @property syntax: <integer> 让数值可插值——核心机制
+- @property syntax: <integer> 让数值可插值，核心机制
 - counter-reset 接收 var + content: counter() 的组合
 - forwards 保持终值；ease-out 模拟「先快后慢」
 - 知道局限：counter 只支持整数，小数/千分位需 JS 或接受截断

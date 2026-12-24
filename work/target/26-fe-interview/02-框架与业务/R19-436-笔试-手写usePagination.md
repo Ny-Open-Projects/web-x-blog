@@ -8,7 +8,7 @@ type: 笔试题
 
 ## R19-436：笔试：手写 usePagination
 
-**答**：实现 `usePagination({ fetchPage, pageSize, initialPage })`：① 返回 { items, page, total, setPage, isLoading, error }；② page 变化自动请求（AbortController 取消旧请求——竞态守卫）；③ 预取下一页（当前页加载完成后 idle 预取 page+1）；④ 页码回退语义（请求失败保持当前页数据）；⑤ 与 URL 的 page 参数同步（history state）。写出实现。
+**答**：实现 `usePagination({ fetchPage, pageSize, initialPage })`：① 返回 { items, page, total, setPage, isLoading, error }；② page 变化自动请求（AbortController 取消旧请求，即竞态守卫）；③ 预取下一页（当前页加载完成后 idle 预取 page+1）；④ 页码回退语义（请求失败保持当前页数据）；⑤ 与 URL 的 page 参数同步（history state）。写出实现。
 
 ```javascript
 export function usePagination({ fetchPage, pageSize = 20, initialPage = 1 }) {
@@ -28,7 +28,7 @@ export function usePagination({ fetchPage, pageSize = 20, initialPage = 1 }) {
       setItems(r.items); setTotal(r.total); setPageState(p);
       history.replaceState({ page: p }, '', `?page=${p}`);   // URL 同步
       // 预取下一页(idle 时, 不抢主线程)
-      requestIdleCallback?.(() => fetchPage(p + 1, pageSize, new AbortController().signal).catch(() => {}));
+      window.requestIdleCallback?.(() => fetchPage(p + 1, pageSize, new AbortController().signal).catch(() => {}));   // 裸标识符在无 rIC 环境会 ReferenceError
     } catch (e) {
       if (e.name !== 'AbortError') setError(e);      // 失败保持当前页数据
     } finally { setLoading(false); }

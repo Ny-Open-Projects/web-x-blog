@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## RBL-460：手写新成员 Onboarding 检查器
-**答**：实现 `createOnboardingChecker(env)`：1) 检查新成员本地环境就绪度：Node 版本匹配 / pnpm 安装 / .env 就绪（有默认值可跑）/ 依赖安装完整 / 首次构建通过；2) 输出分步指引（每项失败给出精确修复命令——不是文档链接而是可复制命令）；3) 时间预估（首次构建预热时间告知——预期管理）；4) 一键修复尝试（safe 项自动修复：如 pnpm install；危险项仅提示）；5) 结果持久化（onboarding 进度跟踪——卡在哪一步可见，驱动文档改进）。
+**答**：实现 `createOnboardingChecker(env)`：1) 检查新成员本地环境就绪度：Node 版本匹配 / pnpm 安装 / .env 就绪（有默认值可跑）/ 依赖安装完整 / 首次构建通过；2) 输出分步指引（每项失败给出精确修复命令，即不是文档链接而是可复制命令）；3) 时间预估（首次构建预热时间告知，即预期管理）；4) 一键修复尝试（safe 项自动修复：如 pnpm install；危险项仅提示）；5) 结果持久化（onboarding 进度跟踪，即卡在哪一步可见，驱动文档改进）。
 
 ```javascript
 import { execSync } from 'node:child_process'
@@ -62,7 +62,7 @@ export function createOnboardingChecker(env /* { requiredNode, requiredPnpm } */
 function persist(steps) { /* 上报 onboarding 卡点（文档改进数据源） */ }
 ```
 **评分点**：
-- 可复制修复命令（不是文档链接——DX 的执行语义）
-- safe 自动修复分级（install 类自动、env 填写类提示——自动化边界）
+- 可复制修复命令（不是文档链接，即DX 的执行语义）
+- safe 自动修复分级（install 类自动、env 填写类提示，即自动化边界）
 - 预期管理（首次构建时长预估）
-- 进度持久化（卡点数据驱动文档改进——onboarding 是可运营的）
+- 进度持久化（卡点数据驱动文档改进，即onboarding 是可运营的）

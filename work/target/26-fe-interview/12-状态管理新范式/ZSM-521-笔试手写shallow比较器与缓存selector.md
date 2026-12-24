@@ -39,10 +39,15 @@ function memoSelector(selector) {
   }
 }
 
+const memoBySelector = new WeakMap()
 function useShallowStore(store, selector) {
+  // getSnapshot 必须跨渲染稳定：每次渲染新建 memoSelector 会让缓存失效且
+  // useSyncExternalStore 收到新函数引用（React 订阅契约被破坏）
+  let sel = memoBySelector.get(selector)
+  if (!sel) { sel = memoSelector(selector); memoBySelector.set(selector, sel) }
   return useSyncExternalStore(
     store.subscribe,
-    memoSelector(selector),       // getSnapshot：保证引用稳定
+    sel,                          // getSnapshot：保证引用稳定
     () => selector(store.getInitialState?.() ?? store.getState())
   )
 }

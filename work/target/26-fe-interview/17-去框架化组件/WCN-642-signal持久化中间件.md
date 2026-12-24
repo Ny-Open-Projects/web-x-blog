@@ -23,11 +23,10 @@ export function createPersistent(sig, opts) {
     if (raw) sig.set(migrate(raw.data, raw.version ?? 0));
   } catch {}
   const off = effect(() => {
-    const value = sig.get(), now = Date.now();
-    clearTimeout(timer);
+    const value = sig.get();
+    clearTimeout(timer);   // 尾随节流：每次变更重置定时器，最后一次必落盘
     timer = setTimeout(() => {
-      if (now - lastWrite < throttle) return;
-      lastWrite = now;
+      lastWrite = Date.now();
       try { localStorage.setItem(fullKey, JSON.stringify({ v: version, data: value })); }
       catch {}
     }, throttle);

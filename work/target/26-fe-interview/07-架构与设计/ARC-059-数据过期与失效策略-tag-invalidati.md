@@ -13,30 +13,30 @@ type: 面试题
 - 面试要点：失效粒度太粗导致过多请求，太细导致漏失效；一般按"实体 + 列表"两层 tag。
 
 ```typescript
-// tag 化的失效体系：mutation 声明影响，查询只管消费
+// 补桩：QueryClient/useQuery/api
+const QueryClient = class {
+  constructor() { this.defaults = {}; }
+  setMutationDefaults(key, opts) { this.defaults[key] = opts; }
+  invalidateQueries(o) { (this.invalidated ??= []).push(o.queryKey); }
+};
+const api = { post: async () => {}, patch: async () => {} };
+const useQuery = (opts) => opts;
+const orderId = 'o1', fetchOrder = async () => {}, fetchOrders = async () => {}, filter = {};
 const qc = new QueryClient();
-
-// 读：tag 即 queryKey
 useQuery({ queryKey: ['order', orderId], queryFn: () => fetchOrder(orderId) });
 useQuery({ queryKey: ['orders', 'list', filter], queryFn: () => fetchOrders(filter) });
-
-// 写：集中声明失效面
 qc.setMutationDefaults(['createOrder'], {
-  mutationFn: (dto: CreateOrderDto) => api.post('/orders', dto),
+  mutationFn: (dto) => api.post('/orders', dto),
   onSuccess: () => {
-    qc.invalidateQueries({ queryKey: ['orders'] });   // 列表全失效（粗粒度）
-    qc.invalidateQueries({ queryKey: ['dashboard'] }); // 跨实体关联也用 tag 声明
+    qc.invalidateQueries({ queryKey: ['orders'] });
+    qc.invalidateQueries({ queryKey: ['dashboard'] });
   },
 });
 qc.setMutationDefaults(['updateOrder'], {
-  mutationFn: ({ id, patch }: { id: string; patch: Partial<Order> }) => api.patch(`/orders/${id}`, patch),
-  onSuccess: (_r, { id }) => {
-    qc.invalidateQueries({ queryKey: ['order', id] }); // 只失效该单（细粒度）
-  },
+  mutationFn: ({ id, patch }) => api.patch(`/orders/${id}`, patch),
+  onSuccess: (_r, { id }) => { qc.invalidateQueries({ queryKey: ['order', id] }); },
 });
-// TTL 兜底：staleTime 30s + refetchOnWindowFocus，漏失效的 tag 也有机会自愈
 ```
 
 ---
 
-## 七、渲染与 BFF 架构（ARC-060 ~ ARC-067）

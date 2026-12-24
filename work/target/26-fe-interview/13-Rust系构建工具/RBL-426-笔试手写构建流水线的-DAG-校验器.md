@@ -24,8 +24,8 @@ export function validatePipeline(stages) {
   for (const s of stages)
     for (const i of s.inputs ?? [])
       if (!produced.has(i)) errors.push({ code: 'DAG_MISSING', detail: `${s.id} input "${i}" produced by nobody` })
-      else if (!s.needs.includes(produced.get(i).id))
-        errors.push({ code: 'DAG_IMPLICIT', detail: `${s.id} uses "${i}" from ${produced.get(i).id} but doesn't declare need` })
+      else if (!s.needs.includes(produced.get(i)))   // produced 值是 stage id 字符串（原 .id 取 undefined 恒误报）
+        errors.push({ code: 'DAG_IMPLICIT', detail: `${s.id} uses "${i}" from ${produced.get(i)} but doesn't declare need` })
 
   // 环检测 + 拓扑序
   const order = [], state = new Map()

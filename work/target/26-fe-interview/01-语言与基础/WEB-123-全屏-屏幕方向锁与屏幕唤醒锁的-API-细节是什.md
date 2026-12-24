@@ -16,6 +16,7 @@ type: 面试题
 ```javascript
 // 视频页三件套：全屏 + 横屏 + 防息屏
 const video = document.querySelector('video');
+const btn = document.querySelector('#fullscreen-btn'); // 触发全屏的按钮
 let wakeLock = null;
 
 btn.onclick = async () => {                       // 用户手势内

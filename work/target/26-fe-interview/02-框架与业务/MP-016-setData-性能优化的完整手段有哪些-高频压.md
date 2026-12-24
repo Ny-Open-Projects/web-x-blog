@@ -14,10 +14,12 @@ type: 面试题
 - 验证手段：开发者工具 Audits/Performance 面板看 setData 调用次数与耗时。
 
 ```javascript
-// 差：高频全量更新
-onPageScroll(e) {
-  this.setData({ scrollTop: e.scrollTop, backTopShow: e.scrollTop > 300 })
-}
+// 差：高频全量更新（写在 Page 的 options 里）
+Page({
+  onPageScroll(e) {
+    this.setData({ scrollTop: e.scrollTop, backTopShow: e.scrollTop > 300 })
+  }
+})
 // 好：节流 + 路径更新 + 合并（注意 apply 透传 this，否则 this.setData 取不到页面实例）
 const throttle = (fn, ms) => {
   let last = 0

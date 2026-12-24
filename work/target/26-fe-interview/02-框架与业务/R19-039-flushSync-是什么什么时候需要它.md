@@ -14,6 +14,7 @@ type: 面试题
 - 不能在生命周期和 effect 内部调用，否则 React 会警告。
 
 ```jsx
+import { useState } from 'react';
 import { flushSync } from 'react-dom';
 
 function CopyButton() {

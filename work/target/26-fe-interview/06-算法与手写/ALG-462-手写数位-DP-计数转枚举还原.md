@@ -28,9 +28,7 @@ function nextValid(num) {                                  // 从 num 起下一�
     // 含 4：跳到「4 所在位之后全 0」再继续——数位优化
     const idx = String(x).indexOf('4');
     const prefix = String(x).slice(0, idx);
-    x = BigInt(prefix + '5' + '0'.repeat(String(x).length - idx - 1)) + 1n;
-    x -= 1n;
-    x += 1n;
+    x = BigInt(prefix + '5' + '0'.repeat(String(x).length - idx - 1));   // 4 置 5、后缀清零（无 +1/-1 无效抖动）
     if (String(x).includes('4')) continue;                 // 进位后可能再含 4
   }
   return x.toString();

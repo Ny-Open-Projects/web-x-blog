@@ -21,20 +21,23 @@ const TRANSITIONS = {
   archived: ['draft'],
 };
 
-app.post('/cms/articles/:id/publish', auth('editor'), async (ctx) => {
-  const article = await db.$transaction(async (t) => {
-    const a = await t.article.findUnique({ where: { id: ctx.params.id } });
-    if (!TRANSITIONS[a.status]?.includes('published')) ctx.throw(400, '状态机不允许发布');
-    if (a.version !== ctx.request.body.baseVersion) ctx.throw(409, '内容已被他人修改'); // 乐观锁
-    await t.articleVersion.create({     // 发布即快照，可回溯可回滚
-      data: { articleId: a.id, version: a.version + 1, snapshot: a.content },
+function registerCmsRoutes(app) {
+  app.post('/cms/articles/:id/publish', auth('editor'), async (ctx) => {
+    const article = await db.$transaction(async (t) => {
+      const a = await t.article.findUnique({ where: { id: ctx.params.id } });
+      if (!a) ctx.throw(404, '文章不存在');
+      if (!TRANSITIONS[a.status]?.includes('published')) ctx.throw(400, '状态机不允许发布');
+      if (a.version !== ctx.request.body.baseVersion) ctx.throw(409, '内容已被他人修改'); // 乐观锁
+      await t.articleVersion.create({     // 发布即快照，可回溯可回滚
+        data: { articleId: a.id, version: a.version + 1, snapshot: a.content },
+      });
+      return t.article.update({
+        where: { id: a.id },
+        data: { status: 'published', version: { increment: 1 }, publishedAt: new Date() },
+      });
     });
-    return t.article.update({
-      where: { id: a.id },
-      data: { status: 'published', version: { increment: 1 }, publishedAt: new Date() },
-    });
+    await mq.publish('cms.article.published', article); // 触发 CDN 预热/搜索索引
+    ctx.body = article;
   });
-  await mq.publish('cms.article.published', article); // 触发 CDN 预热/搜索索引
-  ctx.body = article;
-});
+}
 ```

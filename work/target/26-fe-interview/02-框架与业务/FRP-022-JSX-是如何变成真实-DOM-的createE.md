@@ -21,6 +21,7 @@ type: 面试题
 //   <h1>标题</h1>
 //   <p>{count}</p>
 // </div>
+const count = 2; // 示例里的插值变量
 
 // —— React 16 及以前：Classic 转换，需要 import React ——
 import React from 'react';

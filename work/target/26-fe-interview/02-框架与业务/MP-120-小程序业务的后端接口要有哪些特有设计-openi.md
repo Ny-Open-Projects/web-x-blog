@@ -16,6 +16,8 @@ type: 面试题
 
 ```javascript
 // BFF 聚合接口设计：首页一次拉全
+const express = require('express')
+const router = express.Router()
 router.post('/api/mp/home/aggregate', auth, async (req, res) => {
   const userId = req.auth.userId        // 由统一 token 解出，而非 openid
   const [user, banner, feed, couponCount] = await Promise.all([

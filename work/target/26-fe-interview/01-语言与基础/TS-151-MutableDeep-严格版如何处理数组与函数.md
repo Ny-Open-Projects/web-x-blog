@@ -16,8 +16,8 @@ type: 面试题
 // 严格版 DeepMutable
 type DeepMutableStrict<T> = T extends Function | Date | RegExp | Error
   ? T
-  : T extends readonly (infer U)[]
-    ? DeepMutableStrict<U>[]
+  : T extends readonly unknown[]
+    ? { -readonly [K in keyof T]: DeepMutableStrict<T[K]> } // 同态映射：数组去掉 readonly，元组保持形状
     : T extends object
       ? { -readonly [K in keyof T]: DeepMutableStrict<T[K]> }
       : T;

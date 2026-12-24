@@ -15,7 +15,7 @@ type: 面试题
 
 ```javascript
 // 能力检测式 polyfill：旧版无 wx.getSystemSetting 时模拟
-if (typeof wx.getSystemSetting !== 'function') {
+if (typeof wx !== 'undefined' && typeof wx.getSystemSetting !== 'function') {
   wx.getSystemSetting = () => ({
     bluetoothEnabled: false, deviceOrientation: 'portrait',
     locationEnabled: undefined, wifiEnabled: undefined

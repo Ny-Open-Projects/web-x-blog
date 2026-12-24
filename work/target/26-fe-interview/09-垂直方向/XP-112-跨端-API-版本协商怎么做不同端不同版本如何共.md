@@ -40,7 +40,3 @@ export async function handshake(http: HttpClient, me: ClientHello): Promise<Serv
 //   <7.9 supported=false             → 强更（发布门禁：强更覆盖率 <0.5% 才允许下线旧接口）
 // 契约测试：Pact 覆盖 {在支持版本} × {ios,android,web} 组合，CI 阻断破坏性变更
 ```
-
----
-
-## 十四、性能对比与调优（113-118）

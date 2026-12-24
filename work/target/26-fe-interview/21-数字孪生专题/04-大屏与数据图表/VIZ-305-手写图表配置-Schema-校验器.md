@@ -10,12 +10,13 @@ type: 笔试题
 
 **答**：
 - 题目：图表 option schema 校验器——递归校验（type/required/enum/range），错误路径输出，非法字段警告不阻断。
-- 思路：schema 描述（JSON Schema 子集）→ 递归校验器；错误路径 $..series[0].type；enum/range 支撑合法值域。
+- 思路：schema 描述（JSON Schema 子集）→ 递归校验器；错误路径 $.series[0].type；enum/range 支撑合法值域。
 - 评分点：递归校验；错误路径；宽松模式（警告不阻断）。
 
 ```javascript
 function validateOption(option, schema, path = '$', errors = [], warnings = []) {
   if (schema.type === 'object') {
+    if (!option || typeof option !== 'object') { errors.push(`${path}: expected object`); return { errors, warnings }; }
     for (const [k, sub] of Object.entries(schema.properties ?? {})) {
       if (option[k] === undefined) {
         if (sub.required) errors.push(`${path}.${k}: required`);
@@ -32,6 +33,10 @@ function validateOption(option, schema, path = '$', errors = [], warnings = []) 
   } else {
     if (schema.enum && !schema.enum.includes(option))
       errors.push(`${path}: expected one of ${schema.enum}`);
+    if (schema.type === 'string' && typeof option !== 'string')
+      errors.push(`${path}: expected string`);
+    if (schema.range && (option < schema.range[0] || option > schema.range[1]))
+      errors.push(`${path}: out of range [${schema.range}]`);
     if (schema.type === 'number' && typeof option !== 'number')
       errors.push(`${path}: expected number`);
   }

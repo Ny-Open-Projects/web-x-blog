@@ -14,7 +14,7 @@ type: 笔试题
 - 评分点：投影误差；遍历选择；零距离；最粗兜底
 
 ```javascript
-function selectLOD(object, camera, { fov = 45, height = 1080 } = {}) {
+function selectLOD(object, camera, { fov = 45, height = 1080 } = {}) {   // lods 按误差从小到大（细→粗）排列
   const d = Math.hypot(...object.pos.map((v, i) => v - camera.pos[i]));
   if (d < 1e-6) return { index: 0, screenPx: Infinity };
   const perUnit = height / (2 * Math.tan(fov * Math.PI / 360) * d);

@@ -38,6 +38,3 @@ const signedUrl = (base, stream, expires) =>
   `${base}/${stream}.m3u8?auth_key=${expires}-0-0-${md5Token}`;
 ```
 
----
-
-## 四、WebRTC 核心（AV-024 ~ AV-033）

@@ -14,6 +14,7 @@ type: 笔试题
 
 **答**：
 ```javascript
+const curQuarter = () => Math.floor(Date.now() / (90 * 864e5)); // 季度序号（简化口径）
 class DebtLedger {
   constructor() { this.items = new Map(); this.seq = 0; }
   register({ name, interestDays, risk = 'low', strategy, trigger }) {
@@ -32,13 +33,16 @@ class DebtLedger {
       && (d.interestDays >= 2 || d.risk === 'high'));
   }
   quarterlyAudit() {
-    const open = [...this.items.values()].filter(d => d.status === 'open');
-    const addedThisQ = open.filter(d => d.quarterAdded === curQuarter());
+    const all = [...this.items.values()];
+    const open = all.filter(d => d.status === 'open');
+    const addedThisQ = open.filter(d => d.quarterAdded === curQuarter()).length;
+    const repaidThisQ = all.filter(d => d.status === 'repaid'
+      && Math.floor(d.at / (90 * 864e5)) === curQuarter()).length; // 偿还数按偿还时间计
     const stale = open.filter(d =>
       curQuarter() - d.quarterAdded >= 2
       && (d.interestDays >= 2 || d.risk === 'high'));
-    return { total: open.length,
-      trend: addedThisQ.length > open.length - addedThisQ.length
+    return { total: open.length, addedThisQ, repaidThisQ,
+      trend: addedThisQ > repaidThisQ
         ? '新增>偿还：告警' : '可控',
       priority: this.highInterest(),
       staleUpgrade: stale.length ? `${stale.length}笔高息债超2季度——升级处理` : null };

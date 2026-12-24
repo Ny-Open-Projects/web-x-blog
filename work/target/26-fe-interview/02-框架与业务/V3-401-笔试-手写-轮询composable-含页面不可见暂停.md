@@ -24,10 +24,11 @@ function usePolling(loader, { interval = 5000, immediate = true } = {}) {
   }
   function start() { stopped = false; if (immediate) tick() }
   function stop() { stopped = true; clearTimeout(timer) }
-  document.addEventListener('visibilitychange', () => {
+  const onVisibility = () => {
     if (!document.hidden && !stopped) { clearTimeout(timer); tick() }
-  })
-  onScopeDispose(stop)
+  }
+  document.addEventListener('visibilitychange', onVisibility)
+  onScopeDispose(() => { stop(); document.removeEventListener('visibilitychange', onVisibility) }) // 卸载连同监听器一起清
   start()
   return { start, stop }
 }

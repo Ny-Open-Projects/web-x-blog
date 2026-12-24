@@ -35,8 +35,8 @@ function countOnes(N) {                                    // [1, N] 中 1 的�
   function suffixCount(pos, tight) {                       // 后缀自由组合数
     if (!tight) return Math.pow(10, digits.length - pos);
     let v = 0;
-    for (let p = pos; p < digits.length; p++) v = v * 10 + digits[p] + 1;
-    return v;
+    for (let p = pos; p < digits.length; p++) v = v * 10 + digits[p];
+    return v + 1;                                          // 上界内后缀个数 = 后缀值 + 1（+1 不能进循环累乘）
   }
   return dfs(0, true, false);
 }

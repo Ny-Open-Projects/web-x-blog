@@ -13,15 +13,21 @@ type: 笔试题
 ```js
 function chunkByHeading(doc, maxLen = 500) {
   const chunks = [];
-  let cur = { lines: [], chars: 0 };
-  const push = () => { if (cur.lines.length) chunks.push(cur); cur = { lines: [], chars: 0 }; };
+  let cur = { lines: [], chars: 0 }, lv = [];          // lv 与 cur.lines 对齐：每行的 level
+  const push = () => { if (cur.lines.length) chunks.push(cur); cur = { lines: [], chars: 0 }; lv = []; };
   for (const row of doc) {
     const len = row.text.length;
     if (row.level > 0 && row.level <= 2) push();      // 高级标题强制开新块
     if (cur.chars + len > maxLen && row.level === 0) { // 正文超长硬切
+      const carry = [];                                // 标题不孤行：块尾的小标题（level>=3）随它的正文进新块
+      while (lv.length && lv[lv.length - 1] >= 3) {
+        const [text, level] = [cur.lines.pop(), lv.pop()];
+        cur.chars -= text.length; carry.unshift([text, level]);
+      }
       push();
+      for (const [text, level] of carry) { cur.lines.push(text); cur.chars += text.length; lv.push(level); }
     }
-    cur.lines.push(row.text); cur.chars += len;
+    cur.lines.push(row.text); cur.chars += len; lv.push(row.level);
   }
   push();
   return chunks;

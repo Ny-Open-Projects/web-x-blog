@@ -14,7 +14,6 @@ type: 笔试题
 function elo(games, k = 32, base = 1500) {
   const r = {};
   const E = (ra, rb) => 1 / (1 + 10 ** ((rb - ra) / 400));
-  const upd = (n, d) => (r[n] ??= base) + (r[d] === undefined ? 0 : 0);
   for (const g of games) {
     (r[g.a] ??= base); (r[g.b] ??= base);
     const expA = E(r[g.a], r[g.b]);
@@ -29,7 +28,7 @@ function elo(games, k = 32, base = 1500) {
 console.log(elo([
   { a: 'v1', b: 'v2', winner: 'a' }, { a: 'v1', b: 'v2', winner: 'b' },
   { a: 'v1', b: 'v2', winner: 'tie' },
-])); // v1 约 1509, v2 约 1491
+])); // v2 约 1501, v1 约 1499
 ```
 
 **评分点**：

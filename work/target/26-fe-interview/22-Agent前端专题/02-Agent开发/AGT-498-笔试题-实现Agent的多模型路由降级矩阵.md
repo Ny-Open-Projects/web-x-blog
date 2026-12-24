@@ -14,39 +14,44 @@ type: 笔试题
 
 **答**：
 ```javascript
-function routeModel(task, models, { budget, health }) {
+// 成本 = 单价（每 1k token）× 预估 token 数；token 数缺失时明确报错，不默认放行
+function estCost(m, task) {
+  if (!Number.isFinite(task.estTokens))
+    throw new Error('MISSING_EST_TOKENS: 任务缺少 estTokens，无法估算成本');
+  return m.costPer1k * task.estTokens / 1000;
+}
+function routeModel(task, models, { budget = Infinity, health = { of: () => 'closed' }, est = estCost } = {}) {
   // 1. 能力匹配硬过滤
+  const needs = task.needs ?? [];
   const capable = models.filter(m =>
-    task.needs.every(n => m.capabilities.includes(n)));
+    needs.every(n => m.capabilities.includes(n)));
   if (!capable.length)
-    return { error: 'NO_CAPABLE_MODEL', needs: task.needs,
+    return { error: 'NO_CAPABLE_MODEL', needs,
       suggestion: '扩展模型目录或降低需求' };
   // 2. 健康度过滤（熔断中跳过）
   const healthy = capable.filter(m =>
     health.of(m.id) !== 'open');
-  const pool = healthy.length ? healthy : capable; // 全熔断仍选最优
+  const pool = healthy.length ? healthy : capable; // 全熔断：退回能力达标的全部模型，但要告警
   // 3. 成本排序（便宜优先）+ 预算约束
-  const sorted = pool.sort((a, b) => a.costPer1k - b.costPer1k);
-  const chosen = sorted.find(m => estCost(m, task) <= budget)
-    ?? sorted[sorted.length - 1];                // 超预算取最便宜
+  const sorted = [...pool].sort((a, b) => a.costPer1k - b.costPer1k);
+  const inBudget = sorted.find(m => est(m, task) <= budget);
+  const chosen = inBudget ?? sorted[0];                // 全部超预算：取最便宜的一档（降级）
   // 4. 决策理由
   const reason = {
-    capability: task.needs.join('+'),
+    capability: needs.join('+'),
     filteredByHealth: capable.length - healthy.length,
-    costChoice: chosen === sorted[0]
-      ? '预算内最便宜' : '预算不足降级',
-    estCost: estCost(chosen, task), budget,
-    degraded: chosen !== sorted[0],
+    allCircuitOpen: !healthy.length,                   // 全熔断告警
+    costChoice: inBudget ? '预算内最便宜' : '预算不足降级',
+    estCost: est(chosen, task), budget,
+    degraded: !inBudget,
   };
   return { model: chosen.id, reason };
-  // 全熔断时仍选能力最强（可用性优先于健康度——
-  // 熔断是概率保护不是绝对禁止，但要有告警）。
 }
 // models 示例：[
 //  { id: 'small', capabilities: ['chat'], costPer1k: 0.5 },
 //  { id: 'big', capabilities: ['chat','reasoning','vision'],
 //    costPer1k: 8 }]
-// task: { needs: ['chat','vision'] } → small 被排除。
+// task: { needs: ['chat','vision'], estTokens: 1200 } → small 被排除。
 ```
 
 **评分点**:

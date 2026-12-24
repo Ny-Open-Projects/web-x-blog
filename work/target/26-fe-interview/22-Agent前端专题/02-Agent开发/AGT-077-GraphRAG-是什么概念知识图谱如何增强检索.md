@@ -52,7 +52,3 @@ export async function graphRetrieve(query: string, graph: GraphEdge[], hops = 2)
   return contextEdges.map((e) => `${e.from} --${e.relation}--> ${e.to}`);
 }
 ```
-
----
-
-## 十七、模型与推理层

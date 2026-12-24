@@ -35,7 +35,7 @@ const calls = [
     priceIn: 0.001, priceOut: 0.003, round: 1 },
 ];
 console.log(taskCost(calls));
-// T1: rounds 2, tokens 2300, cost 5.40；T2: 1, 600, 0.80；top T1
+// T1: rounds 2, tokens 2300, cost 6.60；T2: 1, 600, 0.80；top T1
 ```
 
 **评分点**：

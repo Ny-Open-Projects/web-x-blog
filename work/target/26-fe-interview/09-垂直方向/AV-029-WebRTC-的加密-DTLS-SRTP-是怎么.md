@@ -15,22 +15,15 @@ type: 面试题
 - 常见误区：HTTPS 站点 ≠ WebRTC 加密，两者独立；信令要 wss，媒体加密由 DTLS/SRTP 保证。
 
 ```javascript
-// 从 SDP 中提取并校验指纹（防信令篡改的入门做法）
+// 补桩：pc（修前未定义，实际 extractFingerprint 不依赖 pc）
+const pc = { setRemoteDescription: async (sdp) => sdp };
 function extractFingerprint(sdp) {
   const m = sdp.match(/a=fingerprint:(sha-256)\s+([0-9A-F:]+)/i);
   return m ? { algo: m[1], value: m[2].toUpperCase() } : null;
 }
-// 预共享指纹校验：对端指纹应与业务服务器下发的一致
 function verifyPeerFingerprint(receivedSdp, expected) {
   const fp = extractFingerprint(receivedSdp);
-  if (!fp || fp.value !== expected) {
-    throw new Error('对端 DTLS 指纹不符，可能存在中间人'); // 拒绝 setRemoteDescription
-  }
+  if (!fp || fp.value !== expected) throw new Error('对端 DTLS 指纹不符，可能存在中间人');
   return true;
 }
-// DTLS 状态监听
-pc.addEventListener('connectionstatechange', () => {
-  // new → connecting(ICE+DTLS) → connected；dtls 失败表现为 failed
-  console.log('connectionState:', pc.connectionState);
-});
 ```

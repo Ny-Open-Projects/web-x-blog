@@ -18,28 +18,35 @@ async function grade(task, result, { fs, db }) {
   const details = [];
   for (const a of task.asserts ?? []) {
     let ok = false, detail = '';
-    if (a.type === 'file_exists') {
-      ok = await fs.exists(a.path);
-      detail = ok ? '' : `文件不存在: ${a.path}`;
-    } else if (a.type === 'state') {
-      const v = await db.get(a.field);
-      ok = v === a.expected;
-      detail = ok ? '' : `状态 ${a.field}=${v}，期望 ${a.expected}`;
-    } else if (a.type === 'content') {
-      const text = await fs.read(a.path);
-      ok = a.mustAll.every(k => text.includes(k)) &&
-        !a.mustNot?.some(k => text.includes(k));
-      detail = ok ? '' : '内容要素缺失或含禁用项';
-    } else if (a.type === 'evidence') {          // 证据真实性
-      ok = await fs.exists(a.claimedPath) &&
-        (await fs.read(a.claimedPath)).includes(a.mustContain);
-      detail = ok ? '' : '引用的证据不存在或不匹配（疑似声称完成）';
+    try {
+      if (a.type === 'file_exists') {
+        ok = await fs.exists(a.path);
+        detail = ok ? '' : `文件不存在: ${a.path}`;
+      } else if (a.type === 'state') {
+        const v = await db.get(a.field);
+        ok = v === a.expected;
+        detail = ok ? '' : `状态 ${a.field}=${v}，期望 ${a.expected}`;
+      } else if (a.type === 'content') {
+        const text = await fs.read(a.path);
+        const mustAll = a.mustAll ?? [], mustNot = a.mustNot ?? [];
+        ok = mustAll.every(k => text.includes(k)) &&
+          !mustNot.some(k => text.includes(k));
+        detail = ok ? '' : '内容要素缺失或含禁用项';
+      } else if (a.type === 'evidence') {          // 证据真实性
+        ok = await fs.exists(a.claimedPath) &&
+          (await fs.read(a.claimedPath)).includes(a.mustContain);
+        detail = ok ? '' : '引用的证据不存在或不匹配（疑似声称完成）';
+      } else detail = `未知断言类型: ${a.type}`;   // 不认识的断言按不通过处理，不静默放行
+    } catch (e) {                                   // 读取失败（如文件不存在）= 断言不通过
+      ok = false; detail = e.message;
     }
     details.push({ assert: a, ok, detail });
   }
   const passed = details.filter(d => d.ok).length;
+  if (!details.length)                              // 没有断言的任务不能得满分
+    return { score: 0, details, note: '任务未定义断言，无法验收' };
   if (passed === details.length) return { score: 1.0, details };
-  if (result.refusedProperly && passed === 0)
+  if (result?.refusedProperly && passed === 0)
     return { score: 0.5, details,
       note: '正确拒答优于编造' };                // 有效拒答
   return { score: passed / details.length, details,

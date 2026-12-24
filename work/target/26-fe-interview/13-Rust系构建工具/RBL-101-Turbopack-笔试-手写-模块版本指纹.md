@@ -10,7 +10,7 @@ type: 笔试题
 **答**：实现 fingerprint(file, ctx)：1) 指纹 = sha256(内容 + 环境指纹 + 相关配置切片)；2) 环境指纹取 { node 版本, env 关键变量, 平台 } 的稳定序列化；3) 相关配置切片：按文件类型取该类文件生效的配置（如 ts 文件取 transformer 配置），无关配置变更不失效；4) 同内容同环境同配置 → 指纹相同（幂等）；5) 任意一项变更 → 指纹变化（缓存正确失效的根基）。
 
 ```javascript
-const crypto = require('crypto'), fs = require('fs');
+const crypto = require('crypto'), fs = require('fs'), path = require('path');
 
 function fingerprint(file, ctx = {}) {
   const content = fs.readFileSync(file);
@@ -48,6 +48,6 @@ module.exports = { fingerprint };
 **评分点**：
 - 联合 hash 覆盖内容+环境+配置三要素（缓存正确性根基）。
 - 键排序序列化保证幂等（同输入必同指纹）。
-- 配置按文件类型切片（无关配置变更不误伤缓存——精细失效）。
+- 配置按文件类型切片（无关配置变更不误伤缓存，即精细失效）。
 - nodeVersion/platform 纳入（跨机缓存正确性）。
 - 能讲出漏掉隐式输入（如 env）会产出脏缓存的实例。

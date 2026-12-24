@@ -15,31 +15,24 @@ type: 面试题
 - key 取业务唯一 id；确无 id 时用内容哈希，最后才考虑 index（且仅限纯静态无增删列表）。
 
 ```jsx
-// 一一对应：key 错误案例与"改一行只重渲一行"的列表实现
+// 补桩：列表 key 与 memo（修前 rows/React.memo/useCallback 未定义，裸 JSX）
+const React = { memo: (fn) => fn };
+const useCallback = (fn) => fn;
+const emit = (...a) => a;
+const rows = [{ id: 1, name: 'a', price: 10 }];
 // 反例 1：index 作 key，插入头部时整列错位重渲
-{rows.map((row, i) => <Row key={i} row={row} />)}
-
+const bad1 = rows.map((row, i) => ({ key: i, row }));
 // 反例 2：随机 key，每次渲染全量卸载重建（连 state 都丢）
-{rows.map((row) => <Row key={Math.random()} row={row} />)}
-
+const bad2 = rows.map((row) => ({ key: Math.random(), row }));
 // 正解：稳定业务 id
-{rows.map((row) => <Row key={row.id} row={row} />)}
-
+const good = rows.map((row) => ({ key: row.id, row }));
 // 行级 memo：props 浅比较，未变化的行直接跳过 reconcile
 const Row = React.memo(function Row({ row, onSelect }) {
-  return (
-    <li onClick={() => onSelect(row.id)}>
-      {row.name} - {row.price}
-    </li>
-  );
+  return <li onClick={() => onSelect(row.id)}>{row.name} - {row.price}</li>;
 });
-
 // 父组件： onSelect 用 useCallback 保稳定，否则 memo 形同虚设
 function GoodsList({ rows }) {
-  const handleSelect = useCallback((id) => emit('select', id), []); // 引用稳定
+  const handleSelect = useCallback((id) => emit('select', id), []);
   return <ul>{rows.map((row) => <Row key={row.id} row={row} onSelect={handleSelect} />)}</ul>;
 }
-
-// 数据量验证：Profiler 里 diff 的行数应等于"被改的行数"，
-// 若整列表都出现在一次 commit 里，先查 key 与 props 引用稳定性
 ```

@@ -16,11 +16,14 @@ type: 面试题
 - 已知边界：受控语义（value prop 双向）需要自己桥、Context 不跨 WC 边界——设计系统接口要「自包含」
 
 ```jsx
-// React19 直接用自定义元素
-<my-datepicker
-  value={date}
-  on-date-change={(e) => setDate(e.detail)}    // 事件自动绑定
->
-  <span slot="header">{label}</span>            // slot children
-</my-datepicker>
+function DatePickerField({ date, setDate, label }) {
+  return (
+    <my-datepicker
+      value={date}
+      on-date-change={(e) => setDate(e.detail)}    // 事件自动绑定
+    >
+      <span slot="header">{label}</span>           {/* slot children */}
+    </my-datepicker>
+  );
+}
 ```

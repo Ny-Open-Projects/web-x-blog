@@ -17,9 +17,19 @@ type: 面试题
 
 ```javascript
 // 失效范围实验: 只影响子树 vs 兄弟链
-parent.classList.add('open');           // 后代选择器匹配 → 子树失效
-el.classList.add('active');             // 若存在 .a ~ .b → 兄弟方向失效扩大
+function invalidateSubtree(parent) {
+  parent.classList.add('open');           // 后代选择器匹配 → 子树失效
+}
+function invalidateSiblings(el) {
+  el.classList.add('active');             // 若存在 .a ~ .b → 兄弟方向失效扩大
+}
 // layout thrashing 反例(每轮读写强制同步):
-items.forEach(i => i.el.style.height = i.el.offsetHeight + 1 + 'px');
+function thrash(items) {
+  items.forEach(i => { i.el.style.height = i.el.offsetHeight + 1 + 'px'; });
+}
 // 正解: 批量读 → 批量写
+function batch(items) {
+  const heights = items.map(i => i.el.offsetHeight);
+  items.forEach((i, k) => { i.el.style.height = heights[k] + 1 + 'px'; });
+}
 ```

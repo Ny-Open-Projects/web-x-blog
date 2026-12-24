@@ -38,7 +38,7 @@ export function compileConfig(cfg: NonDevConfig, adminUnlocked: string[]): Compi
     `你是${cfg.name}。${cfg.role}`,
     `知识来源：${cfg.knowledge.map((k) => k.ref).join('、')}，仅依据知识来源回答。`,
     `可用动作：${safeActions.map((a) => a.toolId).join('、') || '无，仅回答问题'}。`,
-    `禁止：${cfg.boundaries.join('；')}。无法处理时转人工。`,
+    `禁止：${cfg.boundaries.join('；')}。${cfg.escalation === 'human_handoff' ? '无法处理时转人工。' : ''}`,
   ].join('\n');
   return { system, tools: safeActions.map((a) => a.toolId), smokeRequired: true };
 }

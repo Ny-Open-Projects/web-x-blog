@@ -13,6 +13,7 @@ type: 笔试题
 export function installClock(t0) {
   const now = { t: t0 }; const timers = [];
   const realSetTimeout = globalThis.setTimeout;
+  const realDateNow = globalThis.Date.now;   // 先存原始引用，卸载时才还原得回去
   globalThis.Date.now = () => now.t;
   globalThis.setTimeout = (fn, ms = 0) => {
     timers.push({ at: now.t + ms, fn, seq: timers.length });
@@ -25,7 +26,7 @@ export function installClock(t0) {
       for (const x of due.splice(0)) x.fn();   // 触发中注册的新定时器按新 now 处理
     },
     uninstall() {
-      globalThis.Date.now = Date.now.bind(require('util') && Date); // 简化：还原引用
+      globalThis.Date.now = realDateNow;   // 还原原始 Date.now（Date.now.bind(Date) 拿回的仍是冻结版）
       globalThis.setTimeout = realSetTimeout;
     },
   };

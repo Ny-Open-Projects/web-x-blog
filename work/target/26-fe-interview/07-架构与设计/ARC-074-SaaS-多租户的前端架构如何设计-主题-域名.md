@@ -13,30 +13,27 @@ type: 面试题
 - 架构关键：租户配置要有"平台默认 + 租户覆盖"的合并机制，白标部署不重新构建。
 
 ```typescript
-// 多租户运行时装配：识别 → 合并配置 → 注入应用
-interface TenantConfig {
-  id: string;
-  theme: Partial<typeof semantic>;        // 覆盖语义 Token：品牌色/logo/字体
-  features: Record<string, boolean>;       // 功能开关：报表: true, 导出: false
-  routes?: { hide?: string[]; add?: RouteConfig[] };
+// 补桩：多租户装配（修前 defaultPlatformConfig 等未定义）
+const semantic = { primary: '#000' };
+const defaultPlatformConfig = { theme: { primary: '#1677ff' }, routes: {} };
+const defaultFeatures = { reports: true, export: false };
+const api = { get: async (u) => ({ id: 'tenant-a', theme: {}, features: {} }) };
+const applyTheme = (t) => t;
+const FeaturesKey = 'FeaturesKey';
+const provide = (k, v) => {};
+const router = { setRoutes: (r) => {} };
+const baseRoutes = [];
+const filterRoutes = (r) => r;
+function resolveTenant(host) {
+  const sub = host.split('.')[0];
+  return api.get(`/tenants/${sub}/config`);
 }
-
-// 1. 域名识别
-function resolveTenant(host: string): Promise<TenantConfig> {
-  const sub = host.split('.')[0];                       // tenant-a.saas.com → tenant-a
-  return api.get(`/tenants/${sub}/config`);             // 未识别 → 404 页
-}
-
-// 2. 平台默认 + 租户覆盖合并（浅合并约定，避免深合并失控）
+const tenantConfig = { id: 'tenant-a', theme: {}, features: {} };
 const config = { ...defaultPlatformConfig, ...tenantConfig, features: { ...defaultFeatures, ...tenantConfig.features } };
-
-// 3. 注入
-applyTheme(config.theme);                                // CSS 变量运行时注入
-provide(FeaturesKey, config.features);                   // <Feature flag="reports"> 组件消费
+applyTheme(config.theme);
+provide(FeaturesKey, config.features);
 router.setRoutes(filterRoutes(baseRoutes, config));
-// 服务端配套：所有 API 以 subdomain 解析 tenantId，前端传参不可信
 ```
 
 ---
 
-## 九、SDK 与插件化架构（ARC-075 ~ ARC-087）

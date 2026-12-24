@@ -26,7 +26,7 @@ interface CapacityInput {
 export function capacityPlan(c: CapacityInput) {
   const aggregateTpm = c.peakConcurrentSessions * c.avgTokensPerSessionPerSec * 60;
   const headroom = c.providerTpmQuota / aggregateTpm;
-  if (headroom < 1.5) return { verdict: '上游配额不足', needQuota: Math.ceil(aggregateTpm * 1.5), detail: `当前配额仅 ${(headroom * 100).toFixed(0)}% 余量` };
+  if (headroom < 1.5) return { verdict: '上游配额不足', needQuota: Math.ceil(aggregateTpm * 1.5), detail: `当前配额仅为预估用量的 ${(headroom * 100).toFixed(0)}%（需 150% 以上）` };
 
   const toolQps = (c.peakConcurrentSessions * c.avgToolCallsPerTask) / 300;   // 假设任务平均 5 分钟
   const statelessPods = Math.ceil((c.peakConcurrentSessions * c.sessionLayerQpsPerConn) / 500); // 单 pod 500 QPS

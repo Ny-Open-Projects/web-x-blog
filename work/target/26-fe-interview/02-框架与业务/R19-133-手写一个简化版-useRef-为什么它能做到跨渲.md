@@ -44,7 +44,7 @@ function Timer() {
     clearInterval(timerRef.current);    // 改 current 不会触发重渲染
     timerRef.current = null;
   }
-  return { start, stop, count };
+  return { start, stop, count, timerRef }; // 原片段漏返回 timerRef，a.timerRef===b.timerRef 恒为 undefined===undefined
 }
 
 const fiber = { Component: Timer, hooks: [], output: null };

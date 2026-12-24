@@ -18,15 +18,16 @@ async function autoUpgrade(dep, from, to, { git, monitor }) {
   const breaking = await parseChangelog(dep, from, to);
   const files = usageScan(dep, breaking.apis);     // 影响面
   const patch = await agent.adapt(files, breaking);
+  const POLICY_FILES = ['package-lock.json', 'semver.json'];
+  const touched = (Array.isArray(patch) ? patch : patch.files ?? [])
+    .some(f => POLICY_FILES.includes(f.path ?? f));
+  if (touched) throw new Error('版本策略文件不得修改');   // 策略保护：先校验再开 PR
   const pr = await git.openPR({
     title: `chore(deps): ${dep} ${from}→${to}`,
     body: renderBreaking(breaking),
     files: patch,
     checks: { e2e: CRITICAL_PATHS },               // 行为回归
   });
-  const policyDiff = await git.diff(pr, ['package-lock.json', 'semver.json']);
-  if (policyDiff.changed)
-    throw new Error('版本策略文件不得修改');          // 策略保护
   monitor.link(pr, { metric: 'errorRate', days: 7,
     onSpike: () => suggest({ revert: pr, reason: '错误率spike' }) });
   return pr;

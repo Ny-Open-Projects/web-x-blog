@@ -15,7 +15,10 @@ type: 面试题
 ```javascript
 const sharp = require('sharp');
 const pLimit = require('p-limit');
+const Router = require('@koa/router');
+
 const limit = pLimit(8);   // 隔离舱：最多 8 个并发图片处理（防 CPU 打满）
+const router = new Router();   // Koa 本身没有路由：router.get 是 koa-router 的方法
 
 // 参数白名单
 const PARAMS_SCHEMA = {

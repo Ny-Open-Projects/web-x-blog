@@ -15,32 +15,23 @@ type: 面试题
 - 修复后用 Profiler 的 "Record why each component rendered" 复录对比，确认重渲染数量下降，而不是靠感觉。
 
 ```jsx
-// 一一对应：Profiler API 程序化定位渲染风暴（可写进测试）
+// 补桩：Profiler 火焰图（修前 GoodsList/items 未定义 + 裸 JSX）
 import { Profiler } from 'react';
-
-// 1. 包住可疑子树，收集每次提交的耗时与原因
+const report = (...a) => a;
+const GoodsList = (props) => ({ type: 'GoodsList', props });
+const items = [], keyword = '';
 function onRender(id, phase, actualDuration, commits, interactions) {
-  if (actualDuration > 16) { // 超过一帧预算的提交才记录，降噪
-    report('react-commit', {
-      subtree: id,
-      phase,           // mount | update
-      actualMs: Number(actualDuration.toFixed(1)),
-    });
+  if (actualDuration > 16) {
+    report('react-commit', { subtree: id, phase, actualMs: Number(actualDuration.toFixed(1)) });
   }
 }
-
-<Profiler id="GoodsList" onRender={onRender}>
-  <GoodsList items={items} keyword={keyword} />
-</Profiler>
-
+function ProfileTree() {
+  return (
+    <Profiler id="GoodsList" onRender={onRender}>
+      <GoodsList items={items} keyword={keyword} />
+    </Profiler>
+  );
+}
 // 2. 常见风暴现场：keyword 放在顶层，每敲一个字整棵树重渲
-// <App>                     <- keyword 在这
-//   <Header />              <- 与 keyword 无关却跟着重渲
-//   <GoodsList items={} />  <- 1000 行全量重渲
-// 修复后结构见 OPT-082/OPT-083：把 keyword 下沉到搜索组件局部 + memo 边界
-
-// 3. Profiler 面板对照读法：
-//    Commit 排行按 Duration 排序 -> 选最宽的块 ->
-//    右侧 "Why did this render?" 列出 props changed: keyword ->
-//    对应修复就是把 keyword 的消费范围缩小到直接依赖它的组件
+// 3. Profiler 面板对照读法：Duration 排序 -> Why did this render? -> 缩小 keyword 消费范围
 ```

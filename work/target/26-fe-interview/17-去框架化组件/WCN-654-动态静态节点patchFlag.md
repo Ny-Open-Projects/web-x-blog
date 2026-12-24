@@ -16,8 +16,8 @@ type: 面试题
 ```javascript
 // 编译器为节点打标记（Vue 3 风格）
 const CREATE_ELEMENT = {
-  text:  1, // CLASS
-  cls:   2, // STYLE
+  text:  1, // TEXT
+  cls:   2, // CLASS
   props: 4, // PROPS
 };
 function patchElement(n1, n2) {

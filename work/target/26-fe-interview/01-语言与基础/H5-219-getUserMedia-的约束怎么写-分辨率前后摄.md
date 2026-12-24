@@ -16,14 +16,18 @@ type: 面试题
 - 权限状态查询：`navigator.permissions.query({ name: 'camera' })` 判断是否已授权，避免重复弹窗
 
 ```javascript
-const stream = await navigator.mediaDevices.getUserMedia({
-  video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
-  audio: { echoCancellation: true, noiseSuppression: true },
-});
-document.querySelector('video').srcObject = stream;
-// 切换后摄
-function flip() {
-  stream.getTracks().forEach(t => t.stop());
-  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+async function openCamera(video) {
+  let stream = await navigator.mediaDevices.getUserMedia({
+    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+    audio: { echoCancellation: true, noiseSuppression: true },
+  });
+  video.srcObject = stream;
+  // 切换后摄：先停掉旧轨道，再把新流交给同一个 video
+  async function flip(facingMode = 'environment') {
+    stream.getTracks().forEach(t => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
+    video.srcObject = stream;
+  }
+  return { stream: () => stream, flip };
 }
 ```

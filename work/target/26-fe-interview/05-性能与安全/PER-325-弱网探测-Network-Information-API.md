@@ -15,12 +15,16 @@ type: 面试题
 - 用途：弱网降级——关自动播放视频、降低图片质量（1x 图/预览图）、拉长轮询间隔、禁用 prefetch；saveData=true 时不预取任何非关键资源（尊重用户选择）。
 
 ```javascript
+// 补桩：弱网探测（修前 navigator/rumAgg 未定义）
+const navigator = { connection: { effectiveType: '3g', saveData: false } };
+const rumAgg = { ttfbP50: () => 500 };
+let imgQuality = 'full', pollInterval = 5000, prefetchDisabled = false;
+const disableAutoPlay = () => {};
 function networkTier() {
   const c = navigator.connection;
   const signals = [];
   if (c) signals.push(c.saveData ? 'slow' : ({ 'slow-2g': 'slow', '2g': 'slow', '3g': 'mid' }[c.effectiveType] || 'fast'));
-  // 自建信号：最近接口 TTFB p50
-  const ttfbP50 = rumAgg.ttfbP50();                          // 自建聚合
+  const ttfbP50 = rumAgg.ttfbP50();
   if (ttfbP50 > 1200) signals.push('slow');
   else if (ttfbP50 > 400) signals.push('mid');
   else signals.push('fast');
@@ -28,8 +32,7 @@ function networkTier() {
   signals.forEach((s) => votes[s]++);
   return Object.entries(votes).sort((a, b) => b[1] - a[1])[0][0];
 }
-// 降级应用：
 const tier = networkTier();
 if (tier === 'slow') { imgQuality = 'preview'; disableAutoPlay(); pollInterval = 15000; }
-if (navigator.connection?.saveData) prefetchDisabled = true;   // 尊重省流
+if (navigator.connection?.saveData) prefetchDisabled = true;
 ```

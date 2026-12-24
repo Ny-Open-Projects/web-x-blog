@@ -23,7 +23,7 @@ module.exports = function (source) {
         (_m, head, url) => `${head}${base}/${url.replace(/^\//, '')})`);
     }
     const html = marked.parse(md);
-    cb(null, `export default ${JSON.stringify(html)};`, Buffer.from(html).byteLength ? undefined : undefined);
+    cb(null, `export default ${JSON.stringify(html)};`);
   } catch (err) {
     cb(err);                              // 错误必须传给构建，不能吞
   }

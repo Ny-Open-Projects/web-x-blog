@@ -18,8 +18,9 @@ async function resumableRun({ taskId, plan, store, exec }) {
   const cp = await store.checkpoint(taskId);       // 恢复检查点
   const state = cp ?? { nextStep: 0, results: {}, ctx: {} };
   for (let s = state.nextStep; s < plan.length; s++) {
-    const key = `${taskId}:${s}`;
-    if (await store.isDone(key)) continue;         // 已完成跳过
+    const key = `${taskId}:${s}`;                  // 步骤幂等键 task:step
+    // 已完成且检查点里有结果 → 跳过；服务端已执行但检查点没跟上（崩溃在落库前）→ 带幂等键重执行取回同一结果
+    if (state.results[s] !== undefined && await store.isDone(key)) continue;
     const intent = await store.markIntent(key);    // 预执行记录
     // 恢复自检：上次崩溃可能"已执行未记录"——幂等重执行
     let result;

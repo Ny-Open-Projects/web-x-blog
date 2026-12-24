@@ -13,6 +13,8 @@ type: 面试题
 - K8s 场景则交给 Service/EndpointSlice + readiness 探针（NODE-061），自研注册用于混部/虚机环境。
 
 ```javascript
+const os = require('node:os');
+
 // 服务注册客户端
 class ServiceRegistry {
   constructor({ serviceName, port, heartbeatMs = 5000 }) {

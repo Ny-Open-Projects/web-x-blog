@@ -10,19 +10,23 @@ type: 笔试题
 **答**：onLoad 收到 options：scene（二维码 getQuery 解码后的字符串）、query 参数、path。实现 parseEntry(options)：统一输出 { source: 'qr'|'share'|'search'|'direct', params }；scene 支持 a=1&b=2 与 JSON 两种格式；未知来源兜底；参数白名单过滤。
 
 ```javascript
+// scene 串解析：a=1&b=2 或 JSON 两种格式（scene 与搜索 q 共用）
+function parseScene(raw) {
+  if (raw.includes('=')) {
+    const out = {}
+    raw.split('&').forEach(kv => {
+      const [k, v] = kv.split('=')
+      out[k] = v
+    })
+    return out
+  }
+  try { return JSON.parse(raw) } catch { return {} }
+}
 function parseEntry(options = {}) {
   let params = {}, source = 'direct'
   if (options.scene) {
     source = 'qr'
-    const raw = decodeURIComponent(options.scene)
-    if (raw.includes('=')) {
-      raw.split('&').forEach(kv => {
-        const [k, v] = kv.split('=')
-        params[k] = v
-      })
-    } else {
-      try { params = JSON.parse(raw) } catch { params = {} }
-    }
+    params = parseScene(decodeURIComponent(options.scene))
   } else if (options.inviterId) {
     source = 'share'
     params = options

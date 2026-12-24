@@ -36,5 +36,3 @@ async function runParallelToolCalls(
 }
 ```
 
----
-## 四、Agent 核心架构

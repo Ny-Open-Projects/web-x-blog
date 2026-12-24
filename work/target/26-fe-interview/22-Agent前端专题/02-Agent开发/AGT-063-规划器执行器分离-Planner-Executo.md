@@ -59,10 +59,12 @@ async function plan(goal: string, toolSpecText: string) {
 export async function planAndExecute(goal: string) {
   let planObj = await plan(goal, toolSpecText);
   await approveToUser(planObj);                        // 计划先给人过目再执行
+  const done = new Map<string, unknown>();               // 已成功步骤的结果跨轮保留，重规划后不重复执行
   for (let round = 0; round < 3; round++) {
-    const done = await runPlan(planObj.steps, registry); // 复用 AGT-058 依赖图执行器
-    const failed = Object.entries(done).filter(([, v]) => String(v).startsWith('工具执行失败'));
+    await runPlan(planObj.steps, registry, done);        // 复用 AGT-058 依赖图执行器
+    const failed = [...done].filter(([, v]) => String(v).startsWith('工具执行失败'));   // done 是 Map：Object.entries 取不到内容
     if (!failed.length) return summarize(goal, done);    // 全部成功，汇总产出
+    for (const [id] of failed) done.delete(id);          // 失败的和被牵连跳过的，下一轮重新执行
     planObj = await rePlan(goal, planObj, failed);       // 失败步骤交回规划器修订
   }
   throw new Error('多次重规划仍未完成，转人工处理');

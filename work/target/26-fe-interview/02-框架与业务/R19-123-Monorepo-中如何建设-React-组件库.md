@@ -14,8 +14,8 @@ type: 面试题
 - Storybook 承担文档与视觉回归；组件库原则：受控优先、样式可覆盖、不内置业务请求。
 
 ```javascript
-// packages/ui/package.json —— 组件库包的关键字段
-{
+// packages/ui/package.json —— 组件库包的关键字段（同块示意：用 JS 对象承载 JSON 内容，避免顶层裸 JSON 语法错误）
+const pkg = {
   "name": "@acme/ui",
   "version": "0.0.0",
   "type": "module",
@@ -29,7 +29,7 @@ type: 面试题
     "build": "tsup src/index.tsx --dts --external react",
     "test": "vitest run"
   }
-}
+};
 // 工程链路：pnpm workspace 管理 + changesets 发版 + Storybook 当文档与视觉回归
 // 组件库原则：受控优先、样式可覆盖、不内置业务请求
 ```

@@ -23,6 +23,7 @@ const TRANSITIONS = {
 async function transition(orderId, to) {
   return db.$transaction(async (tx) => {
     const o = await tx.order.findUnique({ where: { id: orderId } });
+    if (!o) throw notFound('订单不存在');
     if (!TRANSITIONS[o.status]?.includes(to)) {
       throw badRequest(`非法流转 ${o.status} → ${to}`);
     }
@@ -31,12 +32,14 @@ async function transition(orderId, to) {
       data: { status: to },
     });
     if (updated.count === 0) throw conflict('并发流转冲突'); // 幂等兜底
-    return o;
+    return { ...o, status: to };
   });
 }
 
 // 超时关单：延迟消息，消费时二次校验状态
-await closeQueue.add('close', { orderId },
-  { delay: 15 * 60 * 1000, jobId: `close:${orderId}` }); // jobId 防重复入队
+function scheduleAutoClose(closeQueue, orderId) {
+  return closeQueue.add('close', { orderId },
+    { delay: 15 * 60 * 1000, jobId: `close:${orderId}` }); // jobId 防重复入队
+}
 // 消费端：status 仍为 CREATED 才 CANCELED + 回补库存
 ```

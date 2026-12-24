@@ -13,10 +13,16 @@ type: 面试题
 - 断线期间展示"消息同步中"，重连补传完成后隐藏，避免用户以为丢消息。
 
 ```javascript
-// SSE 断线续传：浏览器自动携带 Last-Event-ID，业务层按 id 幂等去重
-const seen = new Set<number>();
+// 补桩：EventSource 浏览器 API（SSE 断线续传）
+const seen = new Set();
 let synced = true;
-
+const hideSyncingTip = () => {};
+const showSyncingTip = () => {};
+const renderNotification = (n) => {};
+class EventSource {
+  static CLOSED = 2;
+  constructor(url) { this.url = url; this.readyState = 0; }
+}
 const es = new EventSource('/api/notifications');
 
 es.onmessage = (e) => {
@@ -29,13 +35,11 @@ es.onmessage = (e) => {
 
 es.onerror = () => {
   if (es.readyState === EventSource.CLOSED) {
-    // 浏览器自动重连失败的兜底：手动重建（重建后首个请求仍带 Last-Event-ID）
     synced = false;
     showSyncingTip();                 // 断线期间明确提示，避免用户以为丢消息
     setTimeout(() => new EventSource('/api/notifications'), 3000);
   }
 };
-
 // 服务端网关注意：Nginx 对该 location 配 proxy_buffering off，
 // 否则缓冲攒消息导致 SSE 延迟，proxy_read_timeout 拉长防长连接被掐断
 ```

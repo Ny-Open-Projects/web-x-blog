@@ -22,7 +22,7 @@ const SIGNAL_SCHEMA = {
   kick: { targetPeerId: 'string', reason: 'string' },
 };
 class SfuClient {
-  constructor(ws) { this.state = 'idle'; this.seq = 0; this.pending = new Map(); }
+  constructor(ws) { this.ws = ws; this.state = 'idle'; this.seq = 0; this.pending = new Map(); }
   async send(type, payload) {                              // 带确认的信令
     const seq = ++this.seq;
     this.ws.send(JSON.stringify({ type, payload, seq }));
@@ -37,5 +37,11 @@ class SfuClient {
     this.state = 'connected';
   }
   onKick({ reason }) { this.cleanup(); this.onKicked?.(reason); }   // 被踢处理
+  cleanup() {                                                     // 释放信令资源
+    this.state = 'idle';
+    for (const { rej, timer } of this.pending.values()) { clearTimeout(timer); rej(new Error('kicked')); }
+    this.pending.clear();
+    this.ws?.close();
+  }
 }
 ```

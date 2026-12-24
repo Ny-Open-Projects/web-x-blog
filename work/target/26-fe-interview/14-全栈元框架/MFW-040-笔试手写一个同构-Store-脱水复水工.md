@@ -11,7 +11,7 @@ type: 笔试题
 
 ```javascript
 function createIsomorphicStore(name, reducer) {
-  let state = typeof window === 'undefined' ? undefined : undefined;
+  let state; // 服务端与客户端都从「未初始化」起步，客户端靠 rehydrate() 填
   const listeners = new Set();
 
   function dispatch(action) {
@@ -19,18 +19,29 @@ function createIsomorphicStore(name, reducer) {
     listeners.forEach((l) => l(state));
   }
 
+  // 先把 state 走一遍：Date 换成带类型标记的普通对象——JSON.stringify 会先调 Date.toJSON，
+  // replacer 里拿到的已经是 ISO 字符串，认不出 Date；顺带沿祖先链检测循环引用。
+  // a、b 指向同一个对象的共享引用是合法 DAG，用 clones 复用同一份拷贝，不误报
+  function toSerializable(v, ancestors, clones) {
+    if (v === null || typeof v !== 'object') return v;
+    if (v instanceof Date) return { __type: 'Date', value: v.toISOString() };
+    if (ancestors.has(v)) throw new Error('循环引用不可序列化');
+    if (clones.has(v)) return clones.get(v);
+    ancestors.add(v);
+    const out = Array.isArray(v) ? [] : {};
+    clones.set(v, out);
+    for (const k of Object.keys(v)) out[k] = toSerializable(v[k], ancestors, clones);
+    ancestors.delete(v);
+    return out;
+  }
+
   // 服务端：脱水为安全 JSON（防 </script> 逃逸 + XSS）
   function dehydrate() {
-    const seen = new WeakSet();
-    const safe = JSON.stringify(state, (k, v) => {
-      if (typeof v === 'object' && v !== null) {
-        if (seen.has(v)) throw new Error('循环引用不可序列化');
-        seen.add(v);
-        if (v instanceof Date) return { __type: 'Date', value: v.toISOString() };
-      }
-      return v;
-    }).replace(/</g, '\\u003c'); // 关键：防 </script> 提前闭合
-    return `<script>window.__STORE__=Object.assign(window.__STORE__||{},{${name}:${safe}})</script>`;
+    const plain = toSerializable(state, new Set(), new Map());
+    const safe = JSON.stringify(plain ?? null).replace(/</g, '\\u003c'); // 关键：防 </script> 提前闭合
+    // store 名也走 JSON 编码：带引号 / 特殊字符的名字不会破坏这段脚本
+    const payload = (JSON.stringify(name) + ':' + safe).replace(/</g, '\\u003c');
+    return `<script>window.__STORE__=Object.assign(window.__STORE__||{},{${payload}})</script>`;
   }
 
   // 客户端：复水（幂等防御 + Date 复原）

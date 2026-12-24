@@ -20,10 +20,10 @@ function genComparison(metrics, baseline, { now, then }) {
     const cur = m.values?.[now], prev = m.values?.[then];
     const goodDown = m.goodWhenDown ?? false;
     let arrow = '→';
-    if (cur != null && prev != null) {
+    if (cur != null && prev != null && cur !== prev) {
       const up = cur > prev;
-      arrow = (up === !goodDown && cur !== prev) ? '↑' : '↓';
-    }
+      arrow = up === !goodDown ? '↑' : '↓';        // 涨跌按语义定箭头
+    }                                               // 持平保持 '→'
     const bl = baseline?.[m.name];
     return `| ${m.name}（${m.scope}） | ${prev ?? '-'} | ${cur ?? '-'} | ${arrow} | ${bl ?? 'N/A'} |`;
   });

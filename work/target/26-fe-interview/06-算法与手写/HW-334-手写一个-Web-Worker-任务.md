@@ -19,10 +19,11 @@ class WorkerPool {
     this.size = size; this.workers = Array.from({ length: size }, () => this.spawn(workerSrc));
     this.q = []; this.busy = new Map();
   }
-  spawn(src) { const w = new Worker(src); w.__idle = true; return w; }
+  spawn(src) { const w = new Worker(src); w.__idle = true; w.__src = src; return w; }   // __src 必须记录：超时重建要用（原写法 spawn(w.__src) 传 undefined）
   run(task, payload, { priority = 5, timeoutMs = 30000, transfer = [] } = {}) {
-    return new Promise((res, rej) => this.q.push({ task, payload, priority, timeoutMs, transfer, res, rej, seq: this.q.length }))
-      .finally(() => this.pump());
+    const p = new Promise((res, rej) => this.q.push({ task, payload, priority, timeoutMs, transfer, res, rej, seq: this.q.length }));
+    this.pump();                                             // 必须立即派发（挂在 finally 上永远不会触发：promise 要等任务完成才 settle）
+    return p;
   }
   pump() {
     while (true) {

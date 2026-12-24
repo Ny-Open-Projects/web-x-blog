@@ -47,11 +47,11 @@ function swrHeaders(input: Input): Record<string, string> {
 }
 
 // —— 用例 ——
-console.log(swrHeaders({ sensitive: true }).['Cache-Control']); // private, no-store
-console.log(swrHeaders({ sensitive: false, hasAuthHeader: true }).['Cache-Control']); // private, max-age=60
-console.log(swrHeaders({ sensitive: false, ttl: 60 }).['Cache-Control']);
+console.log(swrHeaders({ sensitive: true })['Cache-Control']); // private, no-store
+console.log(swrHeaders({ sensitive: false, hasAuthHeader: true })['Cache-Control']); // private, max-age=60
+console.log(swrHeaders({ sensitive: false, ttl: 60 })['Cache-Control']);
 // public, s-maxage=60, stale-while-revalidate=120
-console.log(swrHeaders({ sensitive: false, ttl: 0 }).['Cache-Control']); // public, no-cache
+console.log(swrHeaders({ sensitive: false, ttl: 0 })['Cache-Control']); // public, no-cache
 ```
 
 **评分点**：

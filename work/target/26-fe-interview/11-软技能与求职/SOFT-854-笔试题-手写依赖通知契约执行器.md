@@ -17,8 +17,8 @@ type: 笔试题
 function depNotify(graph, change) {
   const impacted = graph.impactOf(change.node);   // 上游闭包 SOFT-838
   const scale = impacted.length;
-  const need = scale > 2 ? 48 : 24;               // 前置小时要求
-  const violation = change.daysAhead < need;
+  const need = scale > 2 ? 2 : 1;                 // 前置天数要求（48h/24h）
+  const violation = change.daysAhead < need;      // daysAhead 与 need 统一按「天」口径
   const channels = scale > 2
     ? ['IM群', '邮件', '看板公告'] : ['IM群'];
   const perTeam = impacted.map(team =>
@@ -26,7 +26,7 @@ function depNotify(graph, change) {
   return {
     impacted,
     violation: violation
-      ? { level: '漏报违规', note: `前置仅${change.daysAhead}h，要求${need}h——记入摩擦复盘（SOFT-815）` }
+      ? { level: '漏报违规', note: `前置仅${change.daysAhead}天，要求${need}天（${need * 24}h）——记入摩擦复盘（SOFT-815）` }
       : null,
     template: `【变更通知】${change.node}将变更\n影响面：${scale}个团队\n`
       + perTeam.join('\n') + `\n动作：请评估并回执\n详情：${change.link ?? '（补）'}`,

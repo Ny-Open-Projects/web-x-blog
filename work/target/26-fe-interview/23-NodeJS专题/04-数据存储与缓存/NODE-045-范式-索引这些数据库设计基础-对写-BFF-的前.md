@@ -30,9 +30,12 @@ ALTER TABLE orders ADD INDEX idx_uid_status_created (uid, status, created_at);
 
 ```javascript
 // BFF 侧配合：游标分页 + 强制 LIMIT 上限
-app.get('/api/orders', async (ctx) => {
+const Router = require('@koa/router');
+const router = new Router();   // Koa 本身没有路由：router.get 是 koa-router 的方法
+
+router.get('/api/orders', async (ctx) => {
   const { cursor, size = 20 } = ctx.query;
-  const pageSize = Math.min(parseInt(size), 50);   // 钳制上限，防一次拉全表
+  const pageSize = Math.min(Math.max(parseInt(size) || 20, 1), 50);   // 钳制在 1~50，防一次拉全表
   const rows = await query(
     `SELECT id, status, amount, created_at FROM orders
      WHERE uid = ? ${cursor ? 'AND id < ?' : ''} ORDER BY id DESC LIMIT ?`,
@@ -41,7 +44,3 @@ app.get('/api/orders', async (ctx) => {
   ctx.body = { data: rows, nextCursor: rows.length === pageSize ? rows[rows.length - 1].id : null };
 });
 ```
-
----
-
-## 七、BFF 架构

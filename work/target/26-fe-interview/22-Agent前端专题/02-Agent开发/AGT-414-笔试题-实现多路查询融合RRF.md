@@ -19,24 +19,28 @@ async function hybridSearch(query, { bm25, vector, k = 10, K = 60 }) {
   const weightB = hasProperNoun ? 0.6 : 0.3;      // 专名偏词法
   const weightV = 1 - weightB;
   const [r1, r2] = await Promise.all([bm25(query, 50), vector(query, 50)]);
-  const score = new Map(); const chunkOf = new Map();
-  r1.forEach((d, rank) => score.set(d.docId,
-    (score.get(d.docId) ?? 0) + weightB / (K + rank + 1)));
-  r2.forEach((d, rank) => score.set(d.docId,
-    (score.get(d.docId) ?? 0) + weightV / (K + rank + 1)));
-  // 文档级聚合：同 docId 的 chunk 取最高分，合并命中块引用
-  const docBest = new Map();
-  for (const d of [...r1, ...r2]) {
-    const cur = docBest.get(d.docId);
-    if (!cur || d.score > cur.score) docBest.set(d.docId, d);
-  }
-  return [...docBest.entries()]
-    .sort((a, b) => b[1].rrfScore ?? score.get(b[0]) - score.get(a[0]))
+  // 文档级聚合：每一路里同一文档只按排名最靠前的 chunk 计一次分（取最高），不按 chunk 个数堆叠
+  const score = new Map(), best = new Map(), hits = new Map();
+  const add = (list, weight) => {
+    const seen = new Set();
+    list.forEach((d, rank) => {
+      hits.set(d.docId, [...(hits.get(d.docId) ?? []), d.id]);   // 合并命中块引用
+      if (seen.has(d.docId)) return;
+      seen.add(d.docId);
+      const contrib = weight / (K + rank + 1);                   // RRF：1/(K+rank)，rank 从 0 起
+      score.set(d.docId, (score.get(d.docId) ?? 0) + contrib);
+      if (contrib > (best.get(d.docId)?.contrib ?? 0))
+        best.set(d.docId, { id: d.id, contrib });
+    });
+  };
+  add(r1, weightB); add(r2, weightV);
+  return [...score.entries()]
+    .sort((a, b) => b[1] - a[1])                                 // 按融合分降序
     .slice(0, k)
-    .map(([docId, d]) => ({ docId, rrf: score.get(docId), chunk: d.id,
-      sources: { bm25Rank: r1.findIndex(x => x.docId === docId),
+    .map(([docId, rrf]) => ({ docId, rrf, chunk: best.get(docId).id,
+      chunks: [...new Set(hits.get(docId))],
+      sources: { bm25Rank: r1.findIndex(x => x.docId === docId),  // sources 保留两路排名（可解释可调试）
                  vecRank: r2.findIndex(x => x.docId === docId) } }));
-  // sources 保留两路排名（可解释可调试）。
 }
 ```
 

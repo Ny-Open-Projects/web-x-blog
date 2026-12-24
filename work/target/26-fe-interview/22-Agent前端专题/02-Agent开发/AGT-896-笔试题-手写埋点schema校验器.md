@@ -20,10 +20,13 @@ function instrument(el, intent, params, registry, { dev } = {}) {
     return { needRegister: true, intent,
       hint: '先在事件中心注册 schema 再埋点' };      // 不发明
   const v = match.schema.validate(params);
-  if (!v.ok && dev)
+  const lost = (match.schema.placeholders ?? [])    // 模板变量清单
+    .filter(p => !(p in params));                   // 占位符完整性
+  if ((!v.ok || lost.length) && dev)
     console.error(`[埋点] ${match.name} 参数不合法：`,
-      v.errors, '修复：', match.schema.example);
-  return { name: match.name, params: v.data, ok: v.ok };
+      v.errors, lost, '修复：', match.schema.example);
+  return { name: match.name, params: v.data, ok: v.ok && !lost.length,
+    lostPlaceholders: lost };
 }
 function missingIn(diff, registry) {
   return diff.addedInteractive.filter(el =>

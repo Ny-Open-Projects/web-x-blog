@@ -44,12 +44,10 @@ async function sendMessageOptimistic(store: { messages: UIMessage[] }, text: str
     await parseSSE(res.body!, (delta) => { replyMsg.content += delta; });
     replyMsg.status = 'done';
   } catch {
+    userMsg.status = 'failed';                             // 两条都标记失败，界面上不留「发送中」
     replyMsg.status = 'failed';
     replyMsg.content = '生成失败，点击重试';
   }
 }
 ```
 
----
-
-## 八、记忆与状态

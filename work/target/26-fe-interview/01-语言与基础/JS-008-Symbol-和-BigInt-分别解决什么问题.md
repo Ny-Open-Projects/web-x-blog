@@ -26,6 +26,6 @@ console.log(s1 === s2);           // true，全局注册表
 
 console.log(9007199254740993 === 9007199254740992); // true，精度丢失
 console.log(9007199254740993n === 9007199254740992n); // false
-console.log(1n + 1);              // TypeError，不能混算
+try { 1n + 1; } catch (e) { console.log(e.name); } // TypeError，不能混算
 console.log(1n + BigInt(1));      // 2n
 ```

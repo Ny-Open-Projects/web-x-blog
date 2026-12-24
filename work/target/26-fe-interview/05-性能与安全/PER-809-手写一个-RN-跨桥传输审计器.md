@@ -22,7 +22,8 @@ function createBridgeAuditor({ windowMs = 60000, freqLimit = 60, sizeLimit = 256
       bridge.send = (payload, tag = 'unknown') => {
         let bytes = 0, unserializable = false;
         try { bytes = JSON.stringify(payload).length; } catch { unserializable = true; }
-        const arr = (events.get(tag) ??= []);
+        let arr = events.get(tag);
+        if (!arr) events.set(tag, arr = []);
         const now = Date.now();
         arr.push({ t: now, bytes });
         while (arr.length && now - arr[0].t > windowMs) arr.shift();  // 滑动窗口

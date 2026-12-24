@@ -32,14 +32,16 @@ const httpDuration = new client.Histogram({
   registers: [register],
 });
 
-app.use(async (ctx, next) => {
-  const route = ctx.routerPath || 'unmatched'; // 模板而非真实路径！
-  const end = httpDuration.startTimer({ method: ctx.method, route });
-  try { await next(); }
-  finally {
-    httpTotal.inc({ method: ctx.method, route, status: ctx.status });
-    end();
-  }
-});
+function installMetrics(app) {
+  app.use(async (ctx, next) => {
+    const route = ctx.routerPath || 'unmatched'; // 模板而非真实路径！
+    const end = httpDuration.startTimer({ method: ctx.method, route });
+    try { await next(); }
+    finally {
+      httpTotal.inc({ method: ctx.method, route, status: ctx.status });
+      end();
+    }
+  });
+}
 // /metrics 端点供 Prometheus 抓取
 ```

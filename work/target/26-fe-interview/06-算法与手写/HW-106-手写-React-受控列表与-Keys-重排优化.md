@@ -21,11 +21,10 @@ function SortableList({ items, onReorder }) {
     const isBefore = e.clientY < target.top + target.height / 2;   // 上半：插前面
     const from = items.findIndex((x) => x.id === dragId);
     let to = items.findIndex((x) => x.id === targetId);
-    if (from < to && !isBefore) to -= 1;                            // 先摘后插的偏移修正
-    if (from > to && isBefore) to += 1;
     const next = [...items];
-    const [moved] = next.splice(from, 1);
-    next.splice(to, isBefore && from < to ? to : to, moved);        // 插入
+    const [moved] = next.splice(from, 1);                            // 先摘除，目标索引随之偏移
+    if (from < to) to -= 1;                                          // 摘除后目标左移一位
+    next.splice(isBefore ? to : to + 1, 0, moved);                   // 上半插目标前、下半插目标后
     onReorder(next);
     setDragId(null); setOverId(null);
   }

@@ -15,13 +15,19 @@ type: 面试题
 
 ```javascript
 // 由 .proto 生成的 grpc-web 客户端，浏览器侧像调用本地方法
-const client = new EchoServicePromiseClient('https://api.example.com', null, {});
-const req = new EchoRequest();
-req.setMessage('hello');
-const resp = await client.echo(req, { 'x-user-id': '42' });
-console.log(resp.getMessage());
-// 服务端流：逐帧回调，代理层把 gRPC 流翻译成浏览器可读的分帧响应
-const stream = client.serverStream(req, {});
-stream.on('data', (chunk) => console.log('frame:', chunk.getMessage()));
-stream.on('end', () => console.log('done'));
+import { EchoServicePromiseClient } from './echo_grpc_web_pb';
+import { EchoRequest } from './echo_pb';
+
+async function run() {
+  const client = new EchoServicePromiseClient('https://api.example.com', null, {});
+  const req = new EchoRequest();
+  req.setMessage('hello');
+  const resp = await client.echo(req, { 'x-user-id': '42' });
+  console.log(resp.getMessage());
+  // 服务端流：逐帧回调，代理层把 gRPC 流翻译成浏览器可读的分帧响应
+  const stream = client.serverStream(req, {});
+  stream.on('data', (chunk) => console.log('frame:', chunk.getMessage()));
+  stream.on('end', () => console.log('done'));
+}
+run();
 ```

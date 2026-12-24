@@ -11,7 +11,7 @@ type: 面试题
 - 四层：请求记忆（同一次渲染内相同 fetch 去重）、数据缓存（fetch 结果跨请求复用）、全路由缓存（构建期静态化整段 HTML/RSC payload）、路由缓存（客户端 RSC payload 的内存缓存）。
 - 数据层按需声明：`next.revalidate` 走 ISR、`no-store` 实时、`tags` 供按标签失效。
 - 写操作后主动失效：Server Action 里 revalidateTag 清数据缓存、revalidatePath 清整段路由。
-- 路由缓存（客户端 RSC payload 内存缓存）：Next.js 15 起动态路由默认 staleTime 为 0（不缓存，仅静态路由仍缓存），14 及以前是默认 30s——可用实验性 `staleTimes` 配置调整；router.refresh() 可强制刷新客户端缓存。
+- 路由缓存（客户端 RSC payload 内存缓存）：Next.js 15 起动态路由默认 staleTime 为 0（不缓存，仅静态路由仍缓存），14 及以前是默认 30s，可以用实验性的 `staleTimes` 配置来调整；router.refresh() 可强制刷新客户端缓存。
 
 ```tsx
 // app/page.tsx —— 缓存层级实战

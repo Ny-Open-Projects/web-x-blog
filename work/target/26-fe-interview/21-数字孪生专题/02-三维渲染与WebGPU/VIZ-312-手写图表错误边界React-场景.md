@@ -13,7 +13,9 @@ type: 笔试题
 - 思路：ErrorBoundary 包裹图表；fallback 按 props 可配；上报带图表类型与数据摘要。
 - 评分点：ErrorBoundary 正确用法；fallback 设计；上报上下文。
 
-```javascript
+```jsx
+import React from 'react';
+
 class ChartErrorBoundary extends React.Component {
   state = { error: null };
   static getDerivedStateFromError(error) { return { error }; }

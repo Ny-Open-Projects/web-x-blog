@@ -54,5 +54,3 @@ fetch('/api/app-config', { cache: 'no-store' }) // 配置中心强实时
   .then((c) => applyDegrade(c.degradeLevel))
   .catch(() => applyDegrade('level3')); // 配置中心都不可达：直接最深降级
 ```
-
-## 十八、综合案例与收束

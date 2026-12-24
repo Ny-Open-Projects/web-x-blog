@@ -28,7 +28,7 @@ function assessTestQuality(testCode = '') {
   // 边界覆盖
   const edges = [
     { pattern: /null|undefined/i, name: 'null' },
-    { pattern: /\[\]|\{\}/, name: 'empty' },
+    { pattern: /\[\]|\{\}|''|""/, name: 'empty' },
     { pattern: /toThrow|rejects/i, name: 'error' },
     { pattern: /\b0\b/, name: 'zero' },
   ];

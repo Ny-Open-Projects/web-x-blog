@@ -27,11 +27,15 @@ function bootSdk(report) {
   const obs = [];
   const vital = { lcp: 0, cls: 0 };
   const push = (type, o) => report(type, o);
-  obs.push(new PerformanceObserver(l => l.getEntries().forEach(e => { vital.lcp = e.startTime; }))
-    .observe({ type: 'largest-contentful-paint', buffered: true }));
-  obs.push(new PerformanceObserver(l => l.getEntries().forEach(e => {
+  // observe() 返回 undefined，disconnect 的是 observer 本身——先建实例再 observe 再入列
+  const lcpObs = new PerformanceObserver(l => l.getEntries().forEach(e => { vital.lcp = e.startTime; }));
+  lcpObs.observe({ type: 'largest-contentful-paint', buffered: true });
+  obs.push(lcpObs);
+  const clsObs = new PerformanceObserver(l => l.getEntries().forEach(e => {
     if (!e.hadRecentInput) vital.cls += e.value;
-  })).observe({ type: 'layout-shift', buffered: true }));
+  }));
+  clsObs.observe({ type: 'layout-shift', buffered: true });
+  obs.push(clsObs);
   // 回放预埋期错误，带 late 标记
   window.__pre.err.forEach(e => push('error', { ...e, late: true }));
   window.__pre.rej.forEach(e => push('rejection', { ...e, late: true }));

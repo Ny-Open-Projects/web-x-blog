@@ -14,6 +14,7 @@ type: 笔试题
 
 **答**：
 ```javascript
+const avg = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
 async function regressionGate({ suite, oldCfg, newCfg,
   thresholds = { successDelta: 0.02, costDelta: 0.1 } }) {
   const env = mockEnv(suite);                    // 固定环境（mock 工具）
@@ -22,28 +23,31 @@ async function regressionGate({ suite, oldCfg, newCfg,
     runSuite(suite, newCfg, env)]);
   const cmp = suite.map(c => {
     const o = oldR.get(c.id), n = newR.get(c.id);
-    const d = n.score - o.score;
-    const grade = d > 0.1 ? 'better' : d < -0.1 ? 'worse'
-      : (o.score >= 1 && n.score < 1) ? 'flipped' : 'same';
+    const d = +((n.score - o.score).toFixed(6));      // 取 6 位小数：去掉浮点误差，临界比较才稳定
+    // 翻转（成功 → 失败）先判：否则 1 → 0 这种最严重的翻转会被归成 worse
+    const grade = o.score >= 1 && n.score < 1 ? 'flipped'
+      : d > 0.1 ? 'better' : d < -0.1 ? 'worse' : 'same';
     return { id: c.id, old: o.score, new: n.score, delta: d,
       grade, costDelta: n.cost - o.cost, hard: c.hard ?? false };
   });
+  const costOf = (run) => suite.reduce((s, c) => s + run.get(c.id).cost, 0);
   const stat = {
-    successOld: avg(oldR.mapScore), successNew: avg(newR.mapScore),
-    delta: avg(newR.mapScore) - avg(oldR.mapScore),
+    successOld: avg(cmp.map(x => x.old)), successNew: avg(cmp.map(x => x.new)),
+    delta: +(avg(cmp.map(x => x.new)) - avg(cmp.map(x => x.old))).toFixed(6),   // 成功率均值之差
     worse: cmp.filter(x => x.grade === 'worse' || x.grade === 'flipped'),
     hardWorse: cmp.filter(x => x.hard &&
       (x.grade === 'worse' || x.grade === 'flipped')),
-    costDelta: cmp.reduce((s, x) => s + x.costDelta, 0) / cmp.length,
+    costDelta: +((costOf(newR) - costOf(oldR)) / (costOf(oldR) || 1)).toFixed(6),   // 成本相对涨幅（与计价单位无关）
   };
   let decision = 'pass';
   if (stat.delta < -thresholds.successDelta || stat.hardWorse.length)
     decision = 'block';                          // 核心退化或 hard case 翻转
-  else if (Math.abs(stat.delta) < 0.01)
-    decision = 'gray';                           // 临界 → 灰度观察
-  if (stat.costDelta > thresholds.costDelta)
-    decision = decision === 'pass' ? 'gray' : decision;  // 成本告警
-  return { decision, stat, worseList: stat.worse.slice(0, 10) };
+  else if (stat.delta < 0)
+    decision = 'gray';                           // 有下降但没超阈值：临界 → 灰度观察
+  const costAlarm = stat.costDelta > thresholds.costDelta;   // 成本告警单独标记
+  if (costAlarm)
+    decision = decision === 'pass' ? 'gray' : decision;  // 质量过、成本不过 → 也要灰度
+  return { decision, costAlarm, stat, worseList: stat.worse.slice(0, 10) };
 }
 ```
 

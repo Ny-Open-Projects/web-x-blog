@@ -38,6 +38,7 @@ compiler.hooks.entryOption.tap('Probe', () => (order.push('entryOption'), true))
 compiler.hooks.beforeRun.tap('Probe', () => order.push('beforeRun'));
 compiler.hooks.compile.tap('Probe', () => order.push('compile: 创建 compilationParams'));
 compiler.hooks.make.tap('Probe', (compilation) => order.push('make: 开始 addEntry'));
-compiler.hooks.afterSeal.tap('Probe', () => order.push('afterSeal'));
+// 注意：afterSeal 是 compilation 级钩子，compiler.hooks 上不存在（tap undefined 会 TypeError）
+compiler.hooks.thisCompilation.tap('Probe', () => order.push('thisCompilation'));
 compiler.hooks.done.tap('Probe', () => console.log(order.join('\n')));
 ```

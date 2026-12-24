@@ -15,18 +15,19 @@ type: 面试题
 - 追问钩子：如何区分「AI 真的不确定」和「AI 学会了偷懒全标不确定」？——用已知答案的探针题校准标注可信度。
 
 ```typescript
-// 让 AI 输出带置信度的结构化结论
+// 让 AI 输出带置信度的结构化结论：高置信且有来源才算「确定」；引用不到来源的只能算「推测」
 type Claim = { text: string; confidence: number; source?: string };
 function formatUncertainty(claims: Claim[]): string {
   return claims.map(c => {
-    if (c.confidence >= 0.8 && c.source) return `[确定] ${c.text} (${c.source})`;
-    if (c.confidence >= 0.5) return `[待确认] ${c.text}`;
+    const conf = Math.max(0, Math.min(1, c.confidence || 0));   // 缺失 / 越界的置信值按最低处理
+    if (conf >= 0.8 && c.source) return `[确定] ${c.text} (${c.source})`;
+    if (conf >= 0.5 && c.source) return `[待确认] ${c.text} (${c.source})`;
     return `[推测] ${c.text} —— 需人工核实`;
   }).join('\n');
 }
 console.log(formatUncertainty([
   { text: 'fetch 在 Node18 原生可用', confidence: 0.9, source: 'node:18 docs' },
-  { text: '该依赖已弃用', confidence: 0.6 },
+  { text: '该依赖已弃用', confidence: 0.6, source: 'npm registry: deprecated' },
   { text: '此处不会 N+1', confidence: 0.3 },
 ]));
 // [确定] ... [待确认] ... [推测] ... 需人工核实

@@ -8,9 +8,9 @@ type: 面试题
 
 ## DP-213：源码识别：React ErrorBoundary 与 Suspense 的源码模式？
 **答**：
-- ErrorBoundary：getDerivedStateFromError + componentDidCatch 是 React 内建的**责任分派**——渲染错误向上冒泡直到最近的边界（职责链，边界即处理者）。
-- Suspense：throw promise 的机制——数据组件 throw 一个 thenable，React 捕获后登记到最近的 Suspense 边界，promise resolve 后重渲染，这是"异常控制流"承载的**状态通知**（promise resolve → 通知 React）。
-- 组合：ErrorBoundary（捕获 throw error）+ Suspense（捕获 throw promise）+ ErrorBoundary fallback——两个边界各管一种 throw。
+- ErrorBoundary：getDerivedStateFromError + componentDidCatch 是 React 内建的**责任分派**，渲染错误向上冒泡直到最近的边界（职责链，边界也就是说处理者），这一点展开说。
+- Suspense：throw promise 的机制，数据组件 throw 一个 thenable，React 捕获后登记到最近的 Suspense 边界，promise resolve 后重渲染，这是"异常控制流"承载的**状态通知**（promise resolve → 通知 React）。
+- 组合：ErrorBoundary（捕获 throw error）+ Suspense（捕获 throw promise）+ ErrorBoundary fallback，两个边界各管一种 throw。
 - 识别要点：面试说清"throw promise 不是错误，是被语言特性借用的信号机制"，以及为什么异步错误进不了 ErrorBoundary（不在渲染管线内）。
 
 ```tsx

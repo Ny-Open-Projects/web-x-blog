@@ -13,22 +13,14 @@ type: 面试题
 - 微前端 + Monorepo 组合：公共依赖（React/请求层/工具）收敛为 monorepo 内部包，统一版本与构建产物，externals 或 shared 都指向它，避免"每个子应用带一份 React"。
 
 ```javascript
-// 方案A：externals —— 主应用统一提供
-// 主应用 index.html：<script src="/vendor/react-18.3.1.min.js"></script>
+// 修前 `shared: { ... }` 顶层裸对象 SYNTAX → 包成 const
 module.exports = {
-  externals: {
-    react: 'React', 'react-dom': 'ReactDOM',      // 子应用不再打包 React
-  },
+  externals: { react: 'React', 'react-dom': 'ReactDOM' },
 };
-
-// 方案B：MF shared —— 版本协商的共享作用域
-shared: {
+const shared = {
   react: { singleton: true, strictVersion: true, requiredVersion: '^18.3.0' },
   'react-dom': { singleton: true },
-  '@corp/request': { singleton: true },   // 内部包也走共享，全站一份
-},
+  '@corp/request': { singleton: true },
+};
 // strictVersion: true —— requiredVersion 不满足直接报错（fail fast），优于静默降级
-
-// Monorepo 组合：packages/react-wrapper 统一封装版本升级与适配层
-// 所有子应用从内部包 import React API，未来升级只改一处
 ```

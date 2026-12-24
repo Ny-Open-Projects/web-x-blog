@@ -60,8 +60,12 @@ server.addService(proto.user.v1.UserService.service, {
 server.bindAsync('0.0.0.0:50051', grpc.ServerCredentials.createInsecure(), () => server.start());
 
 // 客户端（BFF 调用下游）
-const client = new proto.user.v1.UserService('user-service:50051',
-  grpc.credentials.createInsecure());
-const user = await new Promise((resolve, reject) =>
-  client.GetUser({ uid: 42 }, (err, res) => (err ? reject(err) : resolve(res))));
+function createUserServiceClient() {
+  return new proto.user.v1.UserService('user-service:50051', grpc.credentials.createInsecure());
+}
+// callback 风格的调用包成 Promise
+function getUser(client, uid) {
+  return new Promise((resolve, reject) =>
+    client.GetUser({ uid }, (err, res) => (err ? reject(err) : resolve(res))));
+}
 ```

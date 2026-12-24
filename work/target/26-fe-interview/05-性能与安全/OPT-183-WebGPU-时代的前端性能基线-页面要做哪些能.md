@@ -56,5 +56,3 @@ function adaptiveLOD(render) {
   requestAnimationFrame(loop);
 }
 ```
-
-## 二十八、体系与推进

@@ -17,11 +17,13 @@ type: 面试题
 // 平台层沉淀：@company/bff-kit 一行接入公司标准
 const kit = require('@company/bff-kit');
 
-app.use(kit.tracing());                          // OTel 自动埋点（NODE-134）
-app.use(kit.requestContext());                   // ALS + traceId（NODE-106/133）
-app.use(kit.auth({ jwksUrl: env.JWKS_URL }));    // 统一鉴权（NODE-034）
-app.use(kit.ratelimit({ strategy: 'token-bucket' })); // NODE-132
-app.use(kit.aggregators());                      // 聚合/超时/降级工具（NODE-048）
+function installBffKit(app) {
+  app.use(kit.tracing());                          // OTel 自动埋点（NODE-134）
+  app.use(kit.requestContext());                   // ALS + traceId（NODE-106/133）
+  app.use(kit.auth({ jwksUrl: process.env.JWKS_URL }));    // 统一鉴权（NODE-034）
+  app.use(kit.ratelimit({ strategy: 'token-bucket' })); // NODE-132
+  app.use(kit.aggregators());                      // 聚合/超时/降级工具（NODE-048）
+}
 // 治理检查（CI 可自动化）：
 // ① BFF 目录里 grep 业务金额判断 → 警告越界
 // ② kit 版本漂移检测 → 各 BFF 必须锁同主版本

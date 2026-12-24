@@ -20,15 +20,17 @@ async function* concat(...sources) { for (const s of sources) yield* s; }
 // 交错合并（轮询制，保留各源背压）
 async function* merge(...sources) {
   const iters = sources.map(s => s[Symbol.asyncIterator]());
-  let alive = iters.length;
-  const nexts = iters.map(it => it.next());
-  while (alive) {
-    const { idx, result } = await Promise.any(nexts.map(async (p, i) => ({ i, r: await p }))) || {};
-    const i = idx;
-    if (result.done) { alive--; nexts[i] = Promise.resolve({ done: true }); continue; }
-    yield result.value;
-    nexts[i] = iters[i].next();
+  let pending = iters.map((it, i) => ({ i, p: it.next() }));   // 各源在途的 next()
+  while (pending.length) {
+    const { i, r, e } = await Promise.any(pending.map(({ i, p }) =>
+      p.then((r) => ({ i, r }), (e) => ({ i, e }))));          // 哪个源先出数据就先处理哪个
+    if (e) throw e;                                             // 任一源出错：向上抛，不吞
+    if (r.done) { pending = pending.filter((x) => x.i !== i); continue; }   // 读完的源移出竞争
+    yield r.value;
+    pending.find((x) => x.i === i).p = iters[i].next();
   }
 }
-Readable.from(merge(streamA, streamB)).pipe(target);   // 交错消费 A/B
+function pipeMerged(streamA, streamB, target) {
+  Readable.from(merge(streamA, streamB)).pipe(target);   // 交错消费 A/B
+}
 ```

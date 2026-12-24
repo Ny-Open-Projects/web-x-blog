@@ -19,10 +19,15 @@ type: 面试题
 // Worker 间计数器(原子)
 const sab = new SharedArrayBuffer(4);
 const i32 = new Int32Array(sab);
-// worker 内:
-Atomics.add(i32, 0, 1);                       // 原子自增
-const done = Atomics.load(i32, 0);
-if (done === total) postMessage('all-done');  // 通知主线程
-// 主线程等待(Worker 内):
-Atomics.wait(i32, 0, 0);                      // 阻塞直到被 notify
+function reportDone(total) {                      // worker 内
+  Atomics.add(i32, 0, 1);                         // 原子自增
+  const done = Atomics.load(i32, 0);
+  if (done === total) {
+    Atomics.notify(i32, 0);                       // 全部完成：唤醒等待的一方
+    postMessage('all-done');                      // 通知主线程
+  }
+}
+function waitAll() {                              // 等待方也只能在 Worker 里等：主线程 wait 会阻塞渲染，浏览器直接抛错
+  Atomics.wait(i32, 0, 0);                        // 值还是 0 就阻塞，直到被 notify
+}
 ```

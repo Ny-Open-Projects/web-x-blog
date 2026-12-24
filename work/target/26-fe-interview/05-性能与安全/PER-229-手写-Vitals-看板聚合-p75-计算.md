@@ -37,7 +37,7 @@ function bucketP75(buckets, total) {
 }
 
 const buckets = [{upper:100,count:400},{upper:200,count:300},{upper:400,count:200},{upper:800,count:100}];
-// bucketP75(buckets, 1000) ≈ 200 + 200 * (750-700)/300 ≈ 233ms
+// bucketP75(buckets, 1000) = 200 + (400-200) * (750-700)/200 = 250ms
 // 为什么不用平均值：延迟长尾分布下，均值会被海量快样本稀释，
 // p75 直接对应"最慢的 25% 用户"——这正是 Core Web Vitals 的验收口径
 ```

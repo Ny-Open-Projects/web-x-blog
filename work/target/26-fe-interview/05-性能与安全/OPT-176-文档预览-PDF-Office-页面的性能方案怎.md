@@ -59,5 +59,3 @@ export async function setupPdfViewer(container, url) {
   }
 }
 ```
-
-## 二十七、新特性与新平台

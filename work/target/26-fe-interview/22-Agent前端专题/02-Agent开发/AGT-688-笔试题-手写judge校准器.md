@@ -21,9 +21,10 @@ function judgeCalibrate(judgeScores, golden) {
   const total = judgeScores.length;
   const agree = conf.reduce((a, row, g) =>
     a + row.reduce((b, v, j) => b + (j === g ? v : 0), 0), 0);
-  const bias = conf.map((row, g) => {              // 逐档系统偏差
-    const judged = weightedMean(row);
-    return { gold: g, judged, drift: judged - g }; // 正=偏松
+  const bias = conf.map((row, g) => {              // 逐档系统偏差（该档没有样本时记 null）
+    const n = row.reduce((a, b) => a + b, 0);
+    const judged = n ? weightedMean(row) : null;
+    return { gold: g, n, judged, drift: judged === null ? null : judged - g }; // 正=偏松
   });
   const big = judgeScores.filter((s, i) =>
     Math.abs(s - golden[i]) >= 2).length;          // 跨两档大错

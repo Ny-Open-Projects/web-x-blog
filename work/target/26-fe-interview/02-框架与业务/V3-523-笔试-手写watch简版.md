@@ -33,7 +33,11 @@ function watch(source, cb, { immediate = false, deep = false } = {}) {
     scheduler: job,        // 变更时不重算渲染, 调度 job
   });
   oldValue = effect.run();
-  if (immediate) job();
+  if (immediate) {            // immediate：oldValue 传 undefined，不能用初始值
+    const nv = oldValue
+    cleanup?.()
+    cb(nv, undefined, onCleanup => { cleanup = onCleanup })
+  }
   const stop = () => effect.stop();
   if (currentInstance) onUnmounted(stop);     // 组件内自动清理
   return stop;

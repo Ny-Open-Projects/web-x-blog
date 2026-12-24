@@ -27,7 +27,7 @@ function manacher(s) {
   let best = 0, center = 0;
   for (let i = 0; i < t.length; i++)
     if (p[i] > best) { best = p[i]; center = i; }
-  return { maxLength: best, substring: s.slice((center - best) >> 1, (center - best) >> 1 + best) };
+  return { maxLength: best, substring: s.slice((center - best) >> 1, ((center - best) >> 1) + best) };
 }
 function isSuspiciousUsername(u) {
   const { maxLength } = manacher(u);

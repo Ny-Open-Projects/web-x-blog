@@ -9,7 +9,7 @@ type: 笔试题
 ## TST-043：笔试：手写用例级超时控制（withTimeout）
 **答**：
 - 需求：`runWithTimeout(fn, ms)` 超过 ms 抛 TimeoutError 并标记超时；原任务最终失败/成功都不能影响已返回的结果（不能悬挂、不能 unhandled rejection）。
-- 核心：Promise.race([task, timeoutPromise])；注意 race 不取消原任务——原任务后到的 rejection 必须被 catch 吞掉，否则进程崩溃（本题的真正考察点）。
+- 核心：Promise.race([task, timeoutPromise])；注意 race 不取消原任务，原任务后到的 rejection 必须被 catch 吞掉，否则进程崩溃（本题的真正考察点）。
 - 边界：fn 同步抛错也要走统一路径（用 Promise.resolve().then 包裹）；超时错误要带上用例名与耗时，便于报告归因。
 
 ```javascript
@@ -18,16 +18,14 @@ class TimeoutError extends Error {
 }
 
 function runWithTimeout(fn, ms, name = 'case') {
-  let settled = false;
-  const timer = setTimeout(() => { settled = true; }, ms);
-
-  const task = Promise.resolve().then(fn).finally(() => clearTimeout(timer));
+  const task = Promise.resolve().then(fn);
   const timeoutP = new Promise((_, reject) => {
     setTimeout(() => reject(new TimeoutError(name, ms)), ms);
   });
 
-  // 原任务后到的失败要静默吞掉（此时超时已 reject，race 已结束）
-  task.catch((e) => { if (!settled) throw e; });  // settled 时吞掉，防 unhandled
+  // race 不取消原任务：原任务迟到的 rejection 会被 race 之外的引用再次触发，
+  // 必须 catch 吞掉（race 已把结果交给调用方，这里的异常只防 unhandled）
+  task.catch(() => {});
 
   return Promise.race([task, timeoutP]);
 }
@@ -44,10 +42,12 @@ try {
 }
 
 // 3) 超时后原任务又失败 —— 不能产生 unhandled rejection
-await runWithTimeout(async () => {
-  await new Promise((r) => setTimeout(r, 200));
-  throw new Error('late boom');
-}, 50, 'late');
+try {
+  await runWithTimeout(async () => {
+    await new Promise((r) => setTimeout(r, 200));
+    throw new Error('late boom');
+  }, 50, 'late');
+} catch (e) { /* TimeoutError，late boom 被吞 */ }
 console.log('main continues');
 await new Promise((r) => setTimeout(r, 300)); // 观察窗口：无 unhandled 报错输出
 ```

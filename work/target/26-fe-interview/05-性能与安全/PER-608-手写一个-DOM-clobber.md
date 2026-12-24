@@ -11,7 +11,7 @@ type: 笔试题
 **答**：
 - 检测目标：净化输出里残留的 `id=`/`name=` 属性中，与常见全局冲突名（config/data/settings/state/window 已有属性）或表单链模式（form[name]）匹配的元素。
 - 要点：把净化输出解析成 DOM，遍历收集 id/name；冲突判定两级——直接命中危险名单（config/settings 等）一定报；与 window 已有属性冲突报 warning（`window` 上 in 检查）。
-- 边界：业务合法锚点 id（app/root/modal-xxx）走白名单；name 属性在表单控件里是功能性的（radio 分组），要区分表单内功能性 name"与可 clobber 的游离 name"。
+- 边界：业务合法锚点 id（app/root/modal-xxx）走白名单；name 属性在表单控件里是功能性的（radio 分组），要区分表单内功能性 name 与可 clobber 的游离 name。
 - 评分点：危险名名单与表单功能性 name 的区分。
 
 ```javascript

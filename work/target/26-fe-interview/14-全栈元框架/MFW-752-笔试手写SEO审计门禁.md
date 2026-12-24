@@ -8,7 +8,7 @@ type: 笔试题
 
 ## MFW-752：笔试：手写 SEO 审计门禁
 
-**答**：实现 `seoAudit(html, { route, requiredMeta, canonicalExpected })`。html: 首包截断的 HTML 字符串；requiredMeta: `{ title: true, description: true, ogImage: false, h1: true }`。规则：1) title：`<title>` 存在且非空 → ok；2) description：meta[name=description] 有 content；3) og:image：meta[property=og:image]（requiredMeta.ogImage=true 时必查）；4) h1：`<h1>` 存在且非空（LCP 元素在首包）；5) canonical：link[rel=canonical] 与 canonicalExpected 匹配；6) 首包内容：requiredMeta.h1 的 h1 在首包内（截断验证——HTML 参数就是首包截断的）。返回 `{ findings: Array<{ check, pass, detail }>, ok }`（ok = 全 pass）。边界：requiredMeta 全 false（只查 canonical）；HTML 为空（全 fail）；canonicalExpected 缺失（跳过 canonical）。
+**答**：实现 `seoAudit(html, { route, requiredMeta, canonicalExpected })`。html: 首包截断的 HTML 字符串；requiredMeta: `{ title: true, description: true, ogImage: false, h1: true }`。规则：1) title：`<title>` 存在且非空 → ok；2) description：meta[name=description] 有 content；3) og:image：meta[property=og:image]（requiredMeta.ogImage=true 时必查）；4) h1：`<h1>` 存在且非空（LCP 元素在首包）；5) canonical：link[rel=canonical] 与 canonicalExpected 匹配；6) 首包内容：requiredMeta.h1 的 h1 在首包内（截断验证，即HTML 参数就是首包截断的）。返回 `{ findings: Array<{ check, pass, detail }>, ok }`（ok = 全 pass）。边界：requiredMeta 全 false（只查 canonical）；HTML 为空（全 fail）；canonicalExpected 缺失（跳过 canonical）。
 
 ```javascript
 function seoAudit(html = '', { route = '', requiredMeta = {}, canonicalExpected } = {}) {
@@ -18,7 +18,7 @@ function seoAudit(html = '', { route = '', requiredMeta = {}, canonicalExpected 
   if (requiredMeta.title) {
     const title = get(/<title>([^<]*)<\/title>/);
     findings.push({ check: 'title', pass: !!title?.trim(),
-      detail: title ? `内容: ${title}` : 'title 缺失或空' });
+      detail: title ? `内容: ${title}` : 'title 缺失或者空' });
   }
   // description
   if (requiredMeta.description) {
@@ -79,7 +79,7 @@ console.log(seoAudit('', { route: '/x', requiredMeta: { title: true } }).ok === 
 ```
 
 **评分点**：
-- 五项审计（title/description/og:h1/canonical——RBL-751 最佳实践的机械化）；首包截断语义
-- h1 的「在首包」检查（流式 SEO 的关键验证——非渲染爬虫视角）；全 false 跳过
+- 五项审计（title/description/og:h1/canonical，即RBL-751 最佳实践的机械化）；首包截断语义
+- h1 的「在首包」检查（流式 SEO 的关键验证，即非渲染爬虫视角）；全 false 跳过
 - 边界（空 HTML 全 fail/requiredMeta 全 false）；ok 语义（全 pass 才过门禁）
-- 能说清「SEO 审计用首包截断的 HTML——流式内容在首包外对非渲染爬虫不可见」属于加分
+- 能说清「SEO 审计用首包截断的 HTML，流式内容在首包外对非渲染爬虫不可见」属于加分

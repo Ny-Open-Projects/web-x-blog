@@ -19,6 +19,7 @@ type: 面试题
 import codePush, { InstallMode } from 'react-native-code-push';
 
 const RISK = { crashRate: 0.005, jsErrorRate: 0.02 };  // 熔断阈值（口径同 XP-068）
+const DEFAULT_DEPLOYMENT = 'Staging';                   // 兜底 deployment（示意）
 
 export async function checkAndSync() {
   try {
@@ -37,14 +38,10 @@ export async function checkAndSync() {
 function pickDeployment() {
   // 服务端策略：客户端上报 原生版本 + 灰度桶 id，返回命中桶的 deploymentKey
   // bundle manifest 声明 minNativeVersion，原生版本不满足则不下发（兼容矩阵）
-  return grayConfig.hotUpdate?.deploymentKey ?? Staging;
+  return grayConfig.hotUpdate?.deploymentKey ?? DEFAULT_DEPLOYMENT;
 }
 
 // 服务端熔断（伪代码）：滑动窗口内 crashRate/jsErrorRate 超 RISK 阈值
 //   → 自动执行 code-push rollback <app> Production → 客户端下次 sync 拉回旧包
 // 全链路埋点：download/install/activate/rollback 四事件 + 版本号，进 XP-069 看板
 ```
-
----
-
-## 十、Flutter 深度实战（084-091）

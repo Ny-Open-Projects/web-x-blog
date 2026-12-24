@@ -15,15 +15,17 @@ type: 面试题
 
 ```javascript
 // 染色中间件：识别并透传压测标记
-app.use(async (ctx, next) => {
-  ctx.state.shadow = ctx.get('x-load-test') === '1';
-  if (ctx.state.shadow) {
-    ctx.state.tableSuffix = '_shadow';
-    ctx.state.cachePrefix = 'lt:';
-    ctx.state.topicSuffix = '.shadow';
-  }
-  await next();
-});
+function installShadowFlag(app) {
+  app.use(async (ctx, next) => {
+    ctx.state.shadow = ctx.get('x-load-test') === '1';
+    if (ctx.state.shadow) {
+      ctx.state.tableSuffix = '_shadow';
+      ctx.state.cachePrefix = 'lt:';
+      ctx.state.topicSuffix = '.shadow';
+    }
+    await next();
+  });
+}
 
 // ORM 层统一重写 SQL（示意）
 function rewriteSql(sql, shadow) {

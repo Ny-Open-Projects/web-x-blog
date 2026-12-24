@@ -8,8 +8,8 @@ type: 面试题
 
 ## BLD-182：SPA 首屏 TTI 优化中，构建侧能做的所有手段清单。
 **答**：
-- **体积类**：代码分割（路由级/组件级动态 import）、tree-shaking（sideEffects/ESM 源码依赖）、按需引入组件库、依赖收敛与 dedupe、polyfill 按需（usage）、压缩升级（terser→esbuild/wasm? 或更优配置）。
-- **加载编排类**：首屏关键 chunk 优先（manualChunks 拆分 + preload）、非关键资源 defer/modulepreload、prefetch 路由 chunk（webpackPrefetch/vite build.modulePreload）、`output.asyncChunks`? 与 webpackChunkName 语义化命名。
+- **体积类**：代码分割（路由级/组件级动态 import）、tree-shaking（sideEffects/ESM 源码依赖）、按需引入组件库、依赖收敛与 dedupe、polyfill 按需（usage）、压缩升级（terser→esbuild 或 wasm，或更优配置）。
+- **加载编排类**：首屏关键 chunk 优先（manualChunks 拆分 + preload）、非关键资源 defer/modulepreload、prefetch 路由 chunk（webpackPrefetch/vite build.modulePreload）、`output.asyncChunks` 与 webpackChunkName 语义化命名。
 - **运行时配合类**：SSR/预渲染首屏直出、骨架屏（构建期注入 HTML）、HTTP 层（HTTP/2、Brotli、CDN 边缘缓存）、sourcemap 上传后生产剥离。
 - **度量闭环**：Lighthouse CI / WebPageTest 基线、`performance.mark` 埋点、budget 卡口——构建侧手段必须配度量，否则"优化"无证据。
 

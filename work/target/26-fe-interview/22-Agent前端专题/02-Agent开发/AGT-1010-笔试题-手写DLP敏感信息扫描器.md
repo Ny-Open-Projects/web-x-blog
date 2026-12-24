@@ -12,25 +12,25 @@ type: 笔试题
 
 ```js
 const RULES = [
-  { type: 'api_key', re: /\bsk-[A-Za-z0-9]{20,}\b/g, mask: s => s.slice(0, 5) + '***' + s.slice(-2) },
+  { type: 'api_key', re: /\bsk-[A-Za-z0-9]{20,}\b/g, mask: s => s.slice(0, 4) + '***' + s.slice(-2) },
   { type: 'phone', re: /\b1[3-9]\d{9}\b/g, mask: s => s.slice(0, 3) + '****' + s.slice(7) },
   { type: 'id_card', re: /\b\d{17}[\dXx]\b/g, mask: s => s.slice(0, 6) + '********' + s.slice(-2) },
   { type: 'internal_host', re: /[\w-]+\.corp\.internal\b/g, mask: () => '[internal]' },
 ];
 function scan(text) {
-  const findings = {};
+  const findings = [];
   let safe = text;
   for (const r of RULES) {
     const found = [...text.matchAll(r.re)];
     if (found.length) {
-      findings[r.type] = found.length;
+      findings.push({ type: r.type, count: found.length }); // 按类型计数
       safe = safe.replace(r.re, r.mask);       // 全量脱敏
     }
   }
-  return { findings, safe, ok: Object.keys(findings).length === 0 };
+  return { findings, safe, ok: findings.length === 0 };
 }
 console.log(scan('联系 13812345678 或用 sk-abcdef1234567890abcdef12').findings);
-// { phone: 1, api_key: 1 }
+// [{ type: 'api_key', count: 1 }, { type: 'phone', count: 1 }]
 ```
 
 **评分点**：

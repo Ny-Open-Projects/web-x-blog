@@ -27,6 +27,7 @@ class Masonry {
   }
   #place(newItems) {
     const n = this.#colCount();
+    if (this.cols.length !== n) this.cols = new Array(n).fill(0);   // 首次放置/列数变化：初始化列高（空数组 Math.min 为 Infinity、indexOf 得 -1）
     const colW = (this.container.clientWidth - (n - 1) * this.gutter) / n;
     for (const it of newItems) {                          // 最短列优先：每项 O(列数)
       const c = this.cols.indexOf(Math.min(...this.cols));

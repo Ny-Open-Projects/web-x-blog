@@ -18,7 +18,8 @@ async function fixWorkflow(ticket) {
   const trace = await replay(ticket.traceId);            // ① 现场
   const cause = await attribute(trace);                  // ② 归因四分类
   const caseId = evalPool.add({ from: ticket, trace });  // ③ 最小复现
-  await runEval([caseId]);                               //   确认复现失败
+  const repro = await runEval([caseId]);
+  assert(repro.failed.includes(caseId));                 //   必须先复现失败，这条用例才挡得住同类问题
   await ship(cause.fix, { canary: true });               // ④ 灰度修复
   const reg = await runEval(fullset());                  // ⑤ 回归
   assert(reg.score >= baseline.score);

@@ -14,7 +14,7 @@ type: 笔试题
 - 阴影判定（scrollLeft > 0 左侧 / 不足右侧）。
 - 数值聚合对 null/NaN 的处理。
 ```javascript
-function layout(columns, data) {
+function layout(columns, data, containerWidth) {            // containerWidth 由参数传入（原文裸引用 ReferenceError）
   const widths = columns.map(c => c.width ?? 120);
   const total = widths.reduce((a, b) => a + b, 0);
   let leftOffset = 0;

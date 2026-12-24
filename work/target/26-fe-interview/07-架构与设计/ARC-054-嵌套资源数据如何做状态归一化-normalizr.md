@@ -13,23 +13,15 @@ type: 面试题
 - 权衡：归一化增加写复杂度与 selector 成本，适合实体被多视图共享的中后台；一次性展示的嵌套数据不必归一化。
 
 ```typescript
-// 输入（嵌套）→ 归一化存储
+// 补桩：normalize（normalizr 风格）
+const apiOrder = { id: 'o1', user: { id: 'u1' }, items: [{ product: { id: 'p1' } }] };
+const normalizeNested = (data) => ({ entities: { order: { o1: data } }, result: 'o1' });
 const orderSchema = { user: 'user', items: [{ product: 'product' }] };
-const normalized = normalize(apiOrder, orderSchema);
-// { entities: { order: {o1:{...}}, user: {u1:{...}}, product: {p1:{...}} }, result: 'o1' }
-
-interface NormalizedState<T> { byId: Record<string, T>; allIds: string[]; }
-
-function normalize<T extends { id: string }>(list: T[]): NormalizedState<T> {
-  return {
-    byId: Object.fromEntries(list.map(e => [e.id, e])),
-    allIds: list.map(e => e.id),
-  };
+const normalized = normalizeNested(apiOrder, orderSchema);
+function normalize(list) {
+  return { byId: Object.fromEntries(list.map(e => [e.id, e])), allIds: list.map(e => e.id) };
 }
-
-// 更新一个用户，所有引用它的订单视图自动生效（单一事实源）
-function updateUser(state: { users: NormalizedState<User> }, user: User) {
+function updateUser(state, user) {
   return { ...state, users: { ...state.users, byId: { ...state.users.byId, [user.id]: user } } };
 }
-// selector 再做反查组装视图模型，缓存依赖 byId 引用
 ```

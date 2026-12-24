@@ -12,7 +12,7 @@ type: 面试题
 - 背景与发现：评论接口富文本未净化，攻击者提交 `<img onerror>` payload，CSP report 与用户举报同时触发告警。
 - 处置时间线：T+10min 止血（全局渲染入口加净化中间层，恶意内容不再执行）-> T+1h 清数据（批量转义存量 payload）-> T+4h 修复（入库前净化 + 富文本白名单组件）-> T+1d 复盘（payload 库进回归、注入点清单建台账）。
 - 影响评估：日志检索 payload 出现次数与受影响会话，评估是否需要强制下线受影响用户。
-- 沉淀：所有富文本入口统一走净化 SDK、CSP report 接入 P1 告警、安全单测进 CI。
+- 沉淀下来的动作：所有富文本入口统一走净化 SDK、CSP report 接入 P1 告警、安全单测进 CI。
 
 ```mermaid
 flowchart TD
@@ -24,7 +24,7 @@ flowchart TD
   F --> G[T+1d 复盘 payload 库进 CI 与台账]
 ```
 
-```javascript
+```jsx
 // 修复落地：入库前净化（写）+ 读取兜底（读）双层防线
 import DOMPurify from 'dompurify';
 

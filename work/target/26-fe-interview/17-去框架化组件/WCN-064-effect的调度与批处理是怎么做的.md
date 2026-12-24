@@ -18,22 +18,53 @@ type: 面试题
 ```javascript
 const queue = new Set();
 let flushing = false;
+let depth = 0;                          // 显式 batch 的嵌套深度：> 0 时先不调度 flush
+let nextOrder = 0;                     // 注册序：近似拓扑序（上游先注册先执行）
 
 function schedule(effect) {
-  queue.add(effect);                    // Set 天然去重
-  if (!flushing) {
+  queue.add(effect);                    // Set 天然去重：同一批次里同一个 effect 只留一份
+  if (!flushing && depth === 0) {
     flushing = true;
     queueMicrotask(flush);              // 本同步段结束后统一执行
   }
 }
 
 function flush() {
-  const batch = [...queue]; queue.clear();
-  flushing = false;
-  batch.sort((a, b) => a.#order - b.#order);   // 拓扑序（简化：注册序）
-  for (const eff of batch) eff.run();
+  const batched = [...queue]; queue.clear();
+  flushing = false;                     // flush 期间的新写入会进入下一批
+  batched.sort((a, b) => a.order - b.order);   // 拓扑序（简化：注册序）：上游 computed 先于下游 effect
+  for (const eff of batched) eff.run();
 }
 
-// 三个写入 → effect 只跑一次
+// 显式 batch：跨 await 的多段写入也合并成一次 flush
+async function batch(fn) {
+  depth += 1;
+  try { return await fn(); }
+  finally {
+    depth -= 1;
+    if (depth === 0 && queue.size) { flushing = true; queueMicrotask(flush); }
+  }
+}
+
+// ---- 最小 signal / effect，用来演示 ----
+function createSignal(value) {
+  const subs = new Set();
+  return {
+    get value() { return value; },
+    set value(next) { value = next; for (const eff of subs) schedule(eff); },
+    subs,
+  };
+}
+function effect(fn, deps) {
+  const eff = { order: nextOrder++, run: fn };   // run 里再写 signal 只会把自己排进下一批，不会同步递归
+  for (const d of deps) d.subs.add(eff);
+  eff.run();
+  return eff;
+}
+
+// 三个写入 → effect 只跑一次（首次同步执行算 1 次，微任务里统一 flush 后是 2 次，而不是 4 次）
+const a = createSignal(0), b = createSignal(0), c = createSignal(0);
+let runs = 0;
+effect(() => { runs += 1; a.value + b.value + c.value; }, [a, b, c]);
 batch(() => { a.value = 1; b.value = 2; c.value = 3; });
 ```

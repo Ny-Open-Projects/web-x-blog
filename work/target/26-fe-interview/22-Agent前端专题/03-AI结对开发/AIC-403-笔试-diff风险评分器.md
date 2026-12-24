@@ -11,18 +11,20 @@ type: 笔试题
 
 ```javascript
 function riskOf(files) {
-  if (!files.length) return { score: 0, level: 'low', reasons: ['空 diff'] };
+  if (!files.length) return { score: 0, level: 'low', reasons: ['空 diff：无需深审'] };
   let score = 0; const reasons = [];
   const add = (n, why) => { score += n; reasons.push(why); };
   for (const f of files) {
     if (f.isConfig) add(4, `配置变更: ${f.path}`);
     if (f.path.startsWith('src/core')) add(3, `核心目录变更: ${f.path}`);
+    // 删测试行数按 2 倍计：每删 10 行记 2 分，单个文件最多 6 分
     if (f.isTest && f.deleted > 0)
       add(Math.min(6, Math.ceil(f.deleted / 10) * 2), `删除测试 ${f.deleted} 行: ${f.path}`);
   }
-  const totalAdd = files.reduce((s, f) => s + f.added, 0);
+  const totalAdd = files.reduce((s, f) => s + (f.added ?? 0), 0);
   if (totalAdd > 300) add(2, `大体积变更 ${totalAdd} 行`);
   const level = score < 3 ? 'low' : score < 7 ? 'mid' : 'high';
+  if (files.length && score === 0) reasons.push('无需深审：无高风险改动（如纯文档）');
   return { score, level, reasons };
 }
 console.log(riskOf([

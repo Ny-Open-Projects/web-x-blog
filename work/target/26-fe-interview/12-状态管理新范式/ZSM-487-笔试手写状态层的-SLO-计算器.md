@@ -65,5 +65,5 @@ export function createSloTracker({ target = 0.999, windowMin = 28 * 24 * 60 } = 
 **评分点**：
 - 分钟桶压缩的滑动窗口（28 天窗口内存恒定）
 - 错误预算公式正确（(1-target)×total - bad，可透支为负）
-- burnRate 语义（实际坏率/理想坏率）与分级动作（>14x 冻结发布——SRE 标准实践）
+- burnRate 语义（实际坏率/理想坏率）与分级动作（>14x 冻结发布，即SRE 标准实践）
 - 滚动清理 + 全量 report 可观测

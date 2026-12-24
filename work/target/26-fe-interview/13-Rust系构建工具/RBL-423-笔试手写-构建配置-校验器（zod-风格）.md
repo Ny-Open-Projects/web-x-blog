@@ -55,5 +55,5 @@ export function createConfigValidator(schema, { strict = true } = {}) {
 **评分点**：
 - 四类错误码（unknown/type/required/value）全覆盖
 - did-you-mean 编辑距离建议（unknown 字段最常见痛点）
-- strict/loose 双模式（unknown 警告向前兼容——配置演进策略）
+- strict/loose 双模式（unknown 警告向前兼容，即配置演进策略）
 - 递归嵌套 + 报告路径精确

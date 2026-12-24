@@ -14,20 +14,37 @@ type: 笔试题
 
 **答**：
 ```javascript
+const nameOf = (l) => l.name;                   // 层是具名函数，或 { name, run } 对象
+const runOf = (l) => (typeof l === 'function' ? l : l.run);
 function pipe(...layers) {
-  return (events) => layers.reduce((evs, l) => l(evs), events);
+  const run = (events) => layers.reduce((evs, l) => runOf(l)(evs), events);
+  run.layers = layers;                          // assertLayer 按层名截断管道时要用到
+  return run;
 }
-function assertLayer(pipeline, layerName, events, snapshot) {
-  const idx = pipeline.layers.findIndex(l => l.name === layerName);
-  if (idx === -1) throw new Error('NO_LAYER: ' + layerName);
-  // 截断管道：只跑到目标层
-  const partial = (evs) =>
-    pipeline.layers.slice(0, idx + 1).reduce((a, l) => l(a), evs);
-  const out1 = partial(events);
-  const out2 = partial(events);                  // 重放确定性
-  const pass = JSON.stringify(out1) === JSON.stringify(out2)
-    && JSON.stringify(out1) === JSON.stringify(snapshot);
-  return { pass, out: out1, layer: layerName };
+// assertLayer(pipeline, 层名, 录制事件, 该层输出的快照)：只跑到目标层，与快照一致才通过
+function assertLayer(pipeline, name, events, snapshot) {
+  const layers = pipeline.layers ?? pipeline;
+  const idx = layers.findIndex(l => nameOf(l) === name);
+  if (idx === -1) throw new Error('NO_LAYER: ' + name);
+  // 截断管道：只跑到目标层；顺带查层契约——不改入参数组、返回新数组（浅比较）
+  const partial = (evs) => {
+    let violation = null;
+    const out = layers.slice(0, idx + 1).reduce((acc, l) => {
+      const before = acc.slice();
+      const next = runOf(l)(acc);
+      if (!violation && (next === acc || !Array.isArray(next)
+        || acc.length !== before.length || acc.some((e, i) => e !== before[i])))
+        violation = nameOf(l);
+      return next;
+    }, evs);
+    return { out, violation };
+  };
+  const r1 = partial(events), r2 = partial(events);   // 重放确定性
+  const same = JSON.stringify(r1.out) === JSON.stringify(r2.out);
+  const match = same && JSON.stringify(r1.out) === JSON.stringify(snapshot);
+  return { pass: !r1.violation && same && match, out: r1.out, layer: name,
+    reason: r1.violation ? `MUTATING_LAYER: ${r1.violation}`
+      : !same ? 'NON_DETERMINISTIC' : !match ? 'SNAPSHOT_MISMATCH' : null };
 }
 // 用法：丢字卡顿时逐层断言二分定位
 // assertLayer(pipeline, 'buffer', recorded, goldenSnap.buffer)

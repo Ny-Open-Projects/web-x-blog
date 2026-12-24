@@ -26,6 +26,8 @@ graph TD
 ```
 
 ```typescript
+import { z } from 'zod';
+
 // 路由分发：小模型分类 + 枚举校验 + 专家处理器表
 type Route = 'coding' | 'doc' | 'chitchat';
 
@@ -37,7 +39,9 @@ async function route(userInput: string): Promise<Route> {
     'coding：写代码、改 bug；doc：查文档、找资料；chitchat：闲聊。',
     { temperature: 0 },
   );
-  return RouteSchema.parse(safeJsonParse(raw)).route;
+  // 模型给的 route 不在枚举里（幻觉、被截断）时不抛错，落到最保守的处理器
+  const parsed = RouteSchema.safeParse(safeJsonParse(raw));
+  return parsed.success ? parsed.data.route : 'chitchat';
 }
 
 const handlers: Record<Route, (input: string) => Promise<string>> = {

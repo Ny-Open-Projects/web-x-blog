@@ -13,19 +13,21 @@ type: 笔试题
 **答**：
 
 ```javascript
-export function compileIf(node, indent = '  ') {
+export function genNode(node, indent = '  ') {
   if (typeof node === 'string') return JSON.stringify(node);
+  if (node.vIf) return genIf(node, indent);
   const kids = (node.children ?? [])
-    .map((c) => c.vIf ? genIf(c, indent + '  ') : `h(${genNode(c, indent + '  ')})`);
-  const kidCode = kids.length ? `, [${kids.join(', ')}]` : '';
-  return `h(${JSON.stringify(node.type)}, ${JSON.stringify(node.props ?? {})}${kidCode})`;
+    .filter((c) => typeof c === 'string' || !c.vElse) // vElse 由前置 vIf 的 next 链消费
+    .map((c) => genNode(c, indent + '  '));
+  return `h(${JSON.stringify(node.type)}, ${JSON.stringify(node.props ?? {})}, [${kids.join(', ')}])`;
 }
+export function compileIf(node, indent = '  ') { return genNode(node, indent); }
 
 function genIf(node, indent) {
   const branches = [[node.vIf, node]];
   let sib = node.next;                       // 相邻兄弟含 v-else
   while (sib?.vElse) { branches.push([sib.vIf ?? 'true', sib]); sib = sib.next; }
-  const mk = (n) => `() => [${compileIf(n, indent + '    ')}]`;
+  const mk = (n) => `() => [${genNode({ ...n, vIf: undefined, next: undefined }, indent + '    ')}]`;
   const cases = branches.map(([cond, n], i) =>
     i === 0 ? `cond(() => ctx.${cond}, ${mk(n)})`
             : `elseIf(() => ctx.${cond === 'true' ? 'true' : cond}, ${mk(n)})`);

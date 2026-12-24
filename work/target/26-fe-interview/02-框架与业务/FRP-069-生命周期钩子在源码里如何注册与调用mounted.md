@@ -55,13 +55,17 @@ function queuePostFlush() {
   });
 }
 
-// 验证：两个组件 mounted 的执行顺序
+// 验证：两个组件 mounted 的执行顺序（钩子必须在 setup 同步期注册，此时 currentInstance 非空）
 const parent = { m: [] }, childInst = { m: [] };
-const childRender = setupComponent(() => () => ({ tag: 'span', children: 'c' }), childInst);
-onMounted(() => console.log('child mounted'), childInst); // 注册进 childInst.m
+const childRender = setupComponent(() => {
+  onMounted(() => console.log('child mounted'));           // 注册进 childInst.m
+  return () => ({ tag: 'span', children: 'c' });
+}, childInst);
 
-const parentRender = setupComponent(() => () => ({ tag: 'div', children: 'p' }), parent);
-onMounted(() => console.log('parent mounted'), parent);
+const parentRender = setupComponent(() => {
+  onMounted(() => console.log('parent mounted'));           // 注册进 parent.m
+  return () => ({ tag: 'div', children: 'p' });
+}, parent);
 
 mountWithHooks(() => childRender, childInst, document.body);
 mountWithHooks(() => parentRender, parent, document.body);

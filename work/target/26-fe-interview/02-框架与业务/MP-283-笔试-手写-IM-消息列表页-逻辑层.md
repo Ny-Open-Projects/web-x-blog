@@ -27,7 +27,8 @@ Page({
   },
   async insertMessage(msg) {
     const messages = [...this.data.messages, msg].sort((a, b) => a.ts - b.ts)
-    this.setData({ messages, intoView: `msg-${msg.id}` }) // 锚点滚到底部
+    if (this.atBottom) this.setData({ messages, intoView: `msg-${msg.id}` }) // 仅在底部才锚点滚到底
+    else this.setData({ messages })                                          // 翻历史时保持位置不动
   },
   async loadHistory() {
     const prevHeight = this._listHeight
@@ -42,9 +43,13 @@ Page({
     const tempId = `tmp-${Date.now()}`
     const optimistic = { id: tempId, body, status: 'sending', ts: Date.now(), mine: true }
     this.setData({ messages: [...this.data.messages, optimistic], draft: '' })
+    const patchStatus = (status) => {   // 按 tempId 定位，防等待期间新消息插入导致索引漂移
+      const idx = this.data.messages.findIndex(m => m.id === tempId)
+      if (idx >= 0) this.setData({ [`messages[${idx}].status`]: status })
+    }
     api.sendMessage({ body, requestId: tempId })
-      .then(() => this.setData({ [`messages[${this.data.messages.length - 1}].status`]: 'sent' }))
-      .catch(() => this.setData({ [`messages[${this.data.messages.length - 1}].status`]: 'failed' }))
+      .then(() => patchStatus('sent'))
+      .catch(() => patchStatus('failed'))
   }
 })
 ```

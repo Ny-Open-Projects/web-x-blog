@@ -16,34 +16,43 @@ type: 笔试题
 ```javascript
 function squarify(items, rect) {                           // items 按值降序
   const total = items.reduce((s, i) => s + i.value, 0);
+  const areaOf = v => v / total * rect.w * rect.h;         // 面积按整块矩形一次算定（不随剩余区域缩水）
   const out = [];
   let rest = [...items], rx = rect.x, ry = rect.y, rw = rect.w, rh = rect.h;
   while (rest.length) {
-    const area = rw * rh;
     const row = [];
-    let bestRatio = Infinity, bestRow = null;
+    let bestRatio = Infinity, bestRow = 1;    // 至少放一个
     for (let i = 0; i < rest.length; i++) {                 // 尝试行断点
       row.push(rest[i]);
-      const rowArea = row.reduce((s, x) => s + x.value, 0) / total * area;
-      const side = Math.min(rw, rh);
+      const rowArea = row.reduce((s, x) => s + areaOf(x.value), 0);
+      const thick = rowArea / Math.min(rw, rh);            // 行沿短边铺：厚度 = 行面积 / 短边
       const worst = Math.max(...row.map(x => {
-        const itemArea = x.value / total * area;
-        return Math.max(itemArea / side, side / itemArea);   // 长宽比
+        const len = areaOf(x.value) / thick;         // 沿行方向的边长
+        return Math.max(len / thick, thick / len);          // 长宽比 = 长边 / 短边
       }));
-      if (worst < bestRatio) { bestRatio = worst; bestRow = row.length; }
+      if (worst >= bestRatio) { row.pop(); break; }        // 再加一个反而变差：退回上一个断点
+      bestRatio = worst; bestRow = row.length;
     }
     const chosen = rest.slice(0, bestRow);
-    const rowArea = chosen.reduce((s, x) => s + x.value, 0) / total * area;
-    const side = Math.min(rw, rh);
+    const rowArea = chosen.reduce((s, x) => s + areaOf(x.value), 0);
     let off = 0;
-    for (const item of chosen) {                            // 行内排布
-      const w = item.value / total * area / side;
-      out.push({ item, rect: rw >= rh
-        ? { x: rx, y: ry + off, w: side, h: w }
-        : { x: rx + off, y: ry, w: w, h: side } });
-      off += w;
+    if (rw >= rh) {                                         // 竖列：列宽 = rowArea/rh，行内竖排
+      const colW = rowArea / rh;
+      for (const item of chosen) {
+        const h = areaOf(item.value) / colW;
+        out.push({ item, rect: { x: rx, y: ry + off, w: colW, h } });
+        off += h;
+      }
+      rx += colW; rw -= colW;                               // 缩剩余区域（与放置同轴）
+    } else {                                                // 横行：行厚 = rowArea/rw，行内横排
+      const rowH = rowArea / rw;
+      for (const item of chosen) {
+        const w = areaOf(item.value) / rowH;
+        out.push({ item, rect: { x: rx + off, y: ry, w, h: rowH } });
+        off += w;
+      }
+      ry += rowH; rh -= rowH;
     }
-    if (rw >= rh) { ry += side; rh -= side; } else { rx += side; rw -= side; }   // 缩剩余区域
     rest = rest.slice(bestRow);
   }
   return out;

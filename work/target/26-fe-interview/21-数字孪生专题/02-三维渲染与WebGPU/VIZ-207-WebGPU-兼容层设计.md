@@ -15,12 +15,12 @@ type: 笔试题
 
 ```javascript
 class WebGPURenderer {                                  // 后端 A
-  async init(canvas) { /* adapter/device */ }
+  async init(canvas) { /* adapter/device */ return this; }
   createPipeline(desc) { /* WGSL */ }
   draw(scene) { /* render pass */ }
 }
 class WebGL2Renderer {                                  // 后端 B（降级）
-  async init(canvas) { this.gl = canvas.getContext('webgl2'); }
+  async init(canvas) { this.gl = canvas.getContext('webgl2'); return this; }
   createPipeline(desc) { /* GLSL：预编译对——WGSL 与 GLSL 由构建期从同一中间表示生成 */ }
   draw(scene) { /* 同语义映射：draw call 数组 */ }
 }

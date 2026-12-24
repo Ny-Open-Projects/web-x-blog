@@ -24,6 +24,6 @@ type L3 = LengthOfString<"你好">;   // 2（按码元，BMP 内中文为 1）
 
 // 应用：约束参数必须是固定长度
 declare function fixedLen<S extends string>(s: S & (LengthOfString<S> extends 4 ? unknown : never)): S;
-fixedLen("abcd");  // OK
+// fixedLen("abcd"); // OK：长度是 4
 // fixedLen("abc"); // 报错：长度不是 4
 ```

@@ -30,7 +30,7 @@ class ChaosKit {
     return true;
   }
   disableAll() {
-    this.active.forEach(a => (a.undo ? a.undo() : a.restore()));
+    [...this.active].reverse().forEach(a => (a.undo ? a.undo() : a.restore()));
     this.active = [];
   }
 }

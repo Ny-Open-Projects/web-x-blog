@@ -14,23 +14,26 @@ type: 面试题
 - 配套：signal.addEventListener('abort') 做清理（关闭子流/记日志），AbortSignal 由 GC 安全回收。
 
 ```javascript
-import { request } from 'node:https';
-
 async function fetchDownstream(url, { timeout, parent, rateLimit } = {}) {
-  const signal = AbortSignal.any([
-    AbortSignal.timeout(timeout ?? 3000),       // 1) 调用级超时
-    parent ?? AbortSignal.timeout(10_000),      // 2) 请求级上游取消
+  const signal = AbortSignal.any([                   // 任一源 abort 即生效
+    AbortSignal.timeout(timeout ?? 3000),            // 1) 调用级超时
+    parent ?? AbortSignal.timeout(10_000),           // 2) 请求级上游取消
+    ...(rateLimit ? [rateLimit] : []),               // 3) 限流取消信号（有才组合进来）
   ]);
   const res = await fetch(url, { signal });
   return res;
 }
 // BFF 聚合：请求级 signal 打穿所有下游
-app.post('/aggregate', async (req, res) => {
-  const parent = AbortSignal.timeout(5000);     // 整个聚合的预算
-  const [user, orders, stock] = await Promise.allSettled([
-    fetchDownstream('/user', { parent, timeout: 2000 }),
-    fetchDownstream('/orders', { parent }),
-    fetchDownstream('/stock', { parent }),
-  ]);   // 任一超时 → parent abort → 其余请求同时取消，不占连接
-});
+function registerAggregateRoute(app) {
+  app.post('/aggregate', async (req, res) => {
+    const ac = new AbortController();
+    const parent = AbortSignal.any([ac.signal, AbortSignal.timeout(5000)]);   // 整个聚合的预算 5s
+    const cancel = (p) => p.catch((e) => { ac.abort(e); throw e; });          // 任一下游失败 → 取消其余在途请求
+    const [user, orders, stock] = await Promise.allSettled([
+      cancel(fetchDownstream('/user', { parent, timeout: 2000 })),
+      cancel(fetchDownstream('/orders', { parent })),
+      cancel(fetchDownstream('/stock', { parent })),
+    ]);   // 一个失败 / 超时 → parent abort → 其余请求同时取消，释放连接
+  });
+}
 ```

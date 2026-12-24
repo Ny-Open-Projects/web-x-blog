@@ -15,6 +15,10 @@ type: 面试题
 ```javascript
 const { Queue, Worker } = require('bullmq');
 const { createObjectCsvStringifier } = require('csv-writer');
+const fs = require('node:fs/promises');
+const Router = require('@koa/router');
+
+const router = new Router();   // Koa 本身没有路由：router.post 是 koa-router 的方法
 
 // 1. 创建任务
 const exportQueue = new Queue('export', { connection: redisOpts });

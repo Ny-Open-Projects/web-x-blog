@@ -27,8 +27,8 @@ self.onmessage = ({ data }) => {
       for (const line of lines) {
         if (line.trim()) { batch.push(JSON.parse(line)); count++; }
       }
-      if (batch.length >= 1000) {
-        self.postMessage({ type: 'batch', items: batch, count });   // 分批回传（不驻内存）
+      if (batch.length) {
+        self.postMessage({ type: 'batch', items: batch, count });   // 每块解析完即回传（batch 是块内局部数组，攒 1000 会丢块内不足千行的数据）
       }
     }
     if (buf.trim()) self.postMessage({ type: 'batch', items: [JSON.parse(buf)], count: ++count });

@@ -19,7 +19,8 @@ type: 面试题
 function requestCost(entry) {   // resource timing entry
   const dns = entry.domainLookupEnd - entry.domainLookupStart;
   const tcp = entry.connectEnd - entry.connectStart;
-  const tls = entry.requestStart - entry.secureConnectionStart;
+  const tls = entry.secureConnectionStart
+    ? entry.requestStart - entry.secureConnectionStart : 0;  // 非 HTTPS 请求该字段为 0，直接相减会得出巨大假值
   const wait = entry.responseStart - entry.requestStart;
   const download = entry.responseEnd - entry.responseStart;
   const hand = dns + tcp + tls;

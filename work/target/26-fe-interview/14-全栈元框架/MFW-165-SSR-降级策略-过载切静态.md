@@ -17,8 +17,14 @@ type: 面试题
 // middleware.ts —— 过载检测与降级开关
 import { NextRequest, NextResponse } from 'next/server';
 
-const WINDOW = 10_000;
-let renderTimes: number[] = [];
+const WINDOW = 10_000;      // 统计窗口
+const SLOW_MS = 800;        // 单次渲染超过它算慢
+const SLOW_RATIO = 0.5;     // 慢渲染占比阈值
+const MIN_SAMPLES = 20;     // 样本太少不判定，防止个例误触发
+const CONSECUTIVE = 3;      // 连续 N 个窗口都超阈值才降级（防抖，避免抖动降级）
+let renders: { at: number; ms: number }[] = [];   // 渲染耗时样本：记录发生时刻与耗时
+let judgedWindow = -1;      // 已判定过的窗口序号
+let slowStreak = 0;         // 连续慢窗口数
 
 export function middleware(req: NextRequest) {
   const degraded = isOverloaded();
@@ -33,14 +39,28 @@ export function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
+// 每个窗口只判定一次，用「刚结束的那个窗口」里的渲染耗时样本；
+// 连续 CONSECUTIVE 个窗口慢渲染占比超阈值才算过载
 function isOverloaded(): boolean {
   const now = Date.now();
-  renderTimes = renderTimes.filter((t) => now - t < WINDOW);
-  const slow = renderTimes.length > 0
-    && renderTimes.filter((t) => t > 800).length / renderTimes.length > 0.5; // 50% 渲染超 800ms
-  return slow;
+  const idx = Math.floor(now / WINDOW);
+  if (idx !== judgedWindow) {
+    judgedWindow = idx;
+    const prev = renders.filter((r) => r.at >= (idx - 1) * WINDOW && r.at < idx * WINDOW); // 刚结束窗口的样本
+    renders = renders.filter((r) => r.at >= idx * WINDOW);                               // 更早的样本丢掉
+    const n = prev.length;
+    const overloaded = n >= MIN_SAMPLES
+      && prev.filter((r) => r.ms > SLOW_MS).length / n > SLOW_RATIO;
+    slowStreak = overloaded ? slowStreak + 1 : 0;
+  }
+  return slowStreak >= CONSECUTIVE;
+}
+
+// 个性化请求（登录态 / 带 Authorization）不走静态壳：静态壳里没有用户态
+function isPersonalized(req: NextRequest): boolean {
+  return Boolean(req.cookies.get('session')?.value || req.headers.get('authorization'));
 }
 
 // 渲染计时埋点（业务代码里）
-export function trackRender(ms: number): void { renderTimes.push(ms); }
+export function trackRender(ms: number): void { renders.push({ at: Date.now(), ms }); }
 ```

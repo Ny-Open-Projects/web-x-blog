@@ -16,14 +16,14 @@ type: 面试题
 
 ```javascript
 let refreshing = null
-async function request(url, opt) {
+async function request(url, opt = {}) {
   const res = await fetch(url, opt)
-  if (res.status === 401 && !url.includes('/refresh')) {
-    refreshing ??= refreshToken().finally(() => (refreshing = null))  // single-flight
-    const ok = await refreshing
-    if (ok) return request(url, opt)      // 重放原请求
-    queryClient.clear(); location.href = '/login'   // 刷新失败
-  }
+  // 重放过一次仍 401、或刷新接口自己 401：不再循环，交给上层
+  if (res.status !== 401 || opt.retried || url.includes('/refresh')) return res
+  refreshing ??= refreshToken().finally(() => (refreshing = null))  // single-flight
+  const ok = await refreshing.catch(() => false)                    // 刷新接口抛错也按「刷新失败」处理
+  if (ok) return request(url, { ...opt, retried: true })      // 重放原请求（只重放一次）
+  queryClient.clear(); location.href = '/login'   // 刷新失败
   return res
 }
 ```

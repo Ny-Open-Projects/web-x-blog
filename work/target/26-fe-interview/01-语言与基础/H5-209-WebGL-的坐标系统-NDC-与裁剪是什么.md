@@ -16,10 +16,10 @@ type: 面试题
 - 面试钩子：问「为什么三角形翻转了」多半是 y 轴方向或视口尺寸问题
 
 ```javascript
-function resize() {
+function resize(canvas, gl) {
   const dpr = devicePixelRatio;
-  canvas.width = clientWidth * dpr;
-  canvas.height = clientHeight * dpr;
+  canvas.width = canvas.clientWidth * dpr;    // CSS 像素 × dpr = 画布像素
+  canvas.height = canvas.clientHeight * dpr;
   gl.viewport(0, 0, canvas.width, canvas.height); // 必须同步，否则拉伸变形
 }
 ```

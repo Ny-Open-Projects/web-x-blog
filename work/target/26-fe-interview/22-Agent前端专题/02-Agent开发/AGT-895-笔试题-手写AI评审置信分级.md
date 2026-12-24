@@ -15,10 +15,13 @@ type: 笔试题
 **答**：
 ```javascript
 async function aiReviewFlow(pr, { calib }) {
-  const issues = await aiReview(pr);
+  const demoted = new Set(calib.rules().filter(r => r.rejectRate > 0.7)
+    .map(r => r.id));                              // 误报规则
+  const issues = (await aiReview(pr)).map(i =>
+    demoted.has(i.rule) ? { ...i, demoted: true } : i);
   const grouped = {
-    blocking: issues.filter(i => i.confidence >= 0.9),
-    suggestions: issues.filter(i => i.confidence < 0.9),
+    blocking: issues.filter(i => i.confidence >= 0.9 && !i.demoted),
+    suggestions: issues.filter(i => i.confidence < 0.9 || i.demoted),   // 误报规则降级后进建议
   };
   const focus = pr.diff.files
     .filter(f => f.kind === 'business-logic' || f.path.startsWith('arch/'))
@@ -26,9 +29,8 @@ async function aiReviewFlow(pr, { calib }) {
   for (const i of issues) {                        // 校准挂钩
     i.onFeedback = (adopt) => calib.record(i.rule, adopt);
   }
-  const demote = calib.rules().filter(r =>
-    r.rejectRate > 0.7).map(r => ({ rule: r.id,
-      action: '降级为建议' }));                    // 误报降级
+  const demote = [...demoted].map(rule => ({ rule,
+    action: '降级为建议' }));                       // 误报降级
   return { ...grouped, focus, demote };
 }
 ```

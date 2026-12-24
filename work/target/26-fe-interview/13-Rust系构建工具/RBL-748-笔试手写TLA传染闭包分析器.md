@@ -8,7 +8,7 @@ type: 笔试题
 
 ## RBL-748：笔试：手写 TLA 传染闭包分析器（异步闭包 + 格式冲突）
 
-**答**：实现 `analyzeTLA(modules)`。modules: `Map<id, { code, format: 'es'|'cjs', deps: string[] }>`（TLA 判定：es 格式且 code 含模块级 `await ` 语句——行首或分号后）。返回 `{ asyncClosure: string[], conflicts: Array<{ mod, importer, reason }>, syncRoots: string[] }`：1) asyncClosure = TLA 模块的「导入者闭包」（含 TLA 模块自身，环去重）；2) conflicts：闭包中 format!=='es' 的模块（TLA 传染到 CJS 是错误）记录冲突对；3) syncRoots = 既不在异步闭包又非 CJS 的模块（可安全合同步 chunk）。边界：无 TLA；TLA 模块互相引用（环）。
+**答**：实现 `analyzeTLA(modules)`，这一点展开说。modules: `Map<id, { code, format: 'es'|'cjs', deps: string[] }>`（TLA 判定：es 格式且 code 含模块级 `await ` 语句，行首或分号后）。返回 `{ asyncClosure: string[], conflicts: Array<{ mod, importer, reason }>, syncRoots: string[] }`：1) asyncClosure = TLA 模块的「导入者闭包」（含 TLA 模块自身，环去重）；2) conflicts：闭包中 format!=='es' 的模块（TLA 传染到 CJS 是错误）记录冲突对；3) syncRoots = 既不在异步闭包又非 CJS 的模块（可安全合同步 chunk）。边界：无 TLA；TLA 模块互相引用（环）。
 
 ```javascript
 function analyzeTLA(modules) {

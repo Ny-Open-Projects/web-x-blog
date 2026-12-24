@@ -17,7 +17,7 @@ function render(tpl, vars = {}) {
   let m;
   while ((m = ifRe.exec(out))) {
     const on = Boolean(vars[m[1]]);
-    out = out.replace(m[0], on ? m[2] : '');
+    out = out.replace(m[0], () => (on ? m[2] : ''));   // 用函数替换：块内容里的 $ 不被当成替换模式
   }
   out = out.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (!(k in vars)) warnings.push(`missing var: ${k}`);

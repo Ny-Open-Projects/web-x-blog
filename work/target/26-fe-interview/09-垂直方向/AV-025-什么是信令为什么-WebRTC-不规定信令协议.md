@@ -25,6 +25,7 @@ wss.on('connection', (ws) => {
     const msg = JSON.parse(raw);
     if (msg.type === 'join') {
       ws.roomId = msg.roomId;
+      ws.uid = msg.uid;   // 存 uid（旧实现不存，定向转发 c.uid === msg.to 永不命中）
       if (!rooms.has(msg.roomId)) rooms.set(msg.roomId, new Set());
       rooms.get(msg.roomId).add(ws);
       // 通知房间内其他人

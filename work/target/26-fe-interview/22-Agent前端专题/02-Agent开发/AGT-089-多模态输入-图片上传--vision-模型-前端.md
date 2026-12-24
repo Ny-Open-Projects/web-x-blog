@@ -14,14 +14,14 @@ type: 面试题
 - 安全：图片是用户内容——图内文字可能携带注入指令，按 AGT-050 的「内容即数据」原则处理。
 
 ```typescript
-import { z } from 'zod';
-
 // 图片上传 → 压缩 → vision 模型
 async function fileToDataURL(file: File, maxEdge = 1568): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
   const canvas = new OffscreenCanvas(bitmap.width * scale, bitmap.height * scale);
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+  // 目标宽高必须显式传：drawImage 不传宽高时按原图尺寸画，缩小后的画布只会留下左上角一块
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
   const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.85 });
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -30,13 +30,17 @@ async function fileToDataURL(file: File, maxEdge = 1568): Promise<string> {
   });
 }
 
-export async function describeImage(file: File, question: string) {
+export async function describeImage(
+  file: File,
+  question: string,
+  detail: 'low' | 'high' = 'low',   // 缩略图/列表场景用 low 省钱，精读场景才用 high
+) {
   const dataUrl = await fileToDataURL(file);
   return chatOnce([{
     role: 'user',
     content: [ // 多模态 content：数组形式混合文本与图片
       { type: 'text', text: question },
-      { type: 'image_url', image_url: { url: dataUrl, detail: 'low' } },
+      { type: 'image_url', image_url: { url: dataUrl, detail } },
     ],
   }] as any) as Promise<string>;
 }

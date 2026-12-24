@@ -21,7 +21,7 @@ function ssr(color, depth, uv, normalVS, viewDirVS, { steps = 16 } = {}) {
   for (let i = 0; i < steps; i++) {
     pos = pos.map((v, j) => v + rd[j] * stepSize(i));
     const sUV = projectToScreen(pos);
-    if (sUV[0] < 0 || sUV[0] > 1) return sampleEnv(rd);      // 出屏兜底
+    if (sUV[0] < 0 || sUV[0] > 1 || sUV[1] < 0 || sUV[1] > 1) return sampleEnv(rd);   // 出屏兜底（x、y 两个方向都要判）
     const d = depth.at(sUV);
     if (pos[2] >= d) {                                       // 命中近似
       return sampleColor(sUV);

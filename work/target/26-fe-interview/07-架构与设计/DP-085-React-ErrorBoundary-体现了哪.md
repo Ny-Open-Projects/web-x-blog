@@ -47,4 +47,3 @@ function RiskyChart() { throw new Error('data undefined'); } // 模拟渲染错�
 // 边界外仍有整页 <ErrorBoundary> 兜底 —— 树形分层（组合模式）
 ```
 
-## 十一、框架源码中的模式识别综合

@@ -37,6 +37,3 @@ export function decideBuildVsFramework(ctx: TeamContext): { choice: 'framework' 
 }
 ```
 
----
-
-## 三十一、综合与前瞻

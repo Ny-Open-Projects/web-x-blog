@@ -16,6 +16,8 @@ type: 面试题
 ```javascript
 // Koa 源码级精读
 class Application {
+  middleware = [];                              // 中间件列表：不初始化的话 use 一调用就 TypeError
+  context = {}; request = {}; response = {};    // app 级原型对象：每请求的 ctx / request / response 继承自它们
   use(fn) { this.middleware.push(fn); return this; }
   async handleRequest(ctx, fnMiddleware) {
     await fnMiddleware(ctx);                    // 洋葱全走完
@@ -28,7 +30,9 @@ class Application {
     return ctx;
   }
 }
-// delegate：ctx.body → ctx.response.body
-delegate(proto, 'response').access('body').access('status');
+// delegate：ctx.body → ctx.response.body（delegates 库在 app.context 原型上定义代理）
+function delegateContext(app, delegate) {
+  delegate(app.context, 'response').access('body').access('status');
+}
 // respond(ctx)：按 body 类型写（string/buffer/stream/json）——stream 类型用 pipe（背压联动 NODE-214）
 ```

@@ -14,8 +14,8 @@ let transacting = false; const pendingLayer = new Map();
 function startTransition(fn) {
   transacting = true;
   try { fn(); } finally { transacting = false;
-    for (const [s, v] of pendingLayer) s._v = v;   // 合并进主层
-    pendingLayer.clear(); flushNow(); }
+    for (const [s, v] of pendingLayer) { s._v = v; s._propagate?.(); }   // 逐信号合并进主层并传播
+    pendingLayer.clear(); }
 }
 function signalWithTransition(v) {
   return {

@@ -37,7 +37,8 @@ check.multi = (checks) => {
   }
   if (errs.length) { const e = new Error(`${errs.length} 项断言失败`); e.details = errs; throw e; }
 };
-check(false, { message: '券后价错误', phone: '13800000000' });
+try { check(false, { message: '券后价错误', phone: '13800000000' }); }
+catch (e) { console.log(e.message, '| diagnostic keys:', Object.keys(e.diagnostic).join(',')); }
 ```
 **评分点**：
 - check 支持布尔与函数两种 cond，函数异常被捕获进 fnError 而非中断收集。

@@ -26,7 +26,7 @@ class DiffUpdater {
     const sigOk = await this.bridge.verifySignature(patch.url, patch.sig);
     if (!sigOk) throw new Error('patch 签名失败');
     const free = await this.bridge.freeDisk();
-    if (free < patch.size * 3) return this.fullUpdate(route);   // 双份空间不够
+    if (free < patch.size * 3) return this.fullUpdate(route);   // 旧包+patch+新包 三份空间不够
     const newDir = await this.bridge.applyPatch(patch.url, localV.dir, route);  // 后台执行
     const hashOk = await this.verifyDir(newDir, patch.targetManifest);
     if (!hashOk) {

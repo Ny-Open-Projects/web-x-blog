@@ -7,7 +7,7 @@ type: 面试题
 ---
 
 ## NODE-294：trace 与日志、指标的三支柱联动？
-**答**:
+**答**：
 - 三支柱关系：指标（聚合告警，低成本低基数）→ 定位到时间段；trace（单请求全景）→ 定位到具体链路；日志（细节）→ 定位到具体原因。联动靠 traceId 串联。
 - 日志侧：每条日志带 traceId/spanId（ALS 自动 NODE-292）→ 从 trace 跳日志、从日志跳 trace。
 - 指标侧：span 属性转指标维度（route/status）——RED 指标（Rate/Errors/Duration）按 route 聚合。
@@ -15,6 +15,9 @@ type: 面试题
 
 ```javascript
 // 日志自动带 trace（OTel + pino 集成）
+import pino from 'pino';
+import { trace } from '@opentelemetry/api';
+
 const log = pino({
   mixin() {
     const span = trace.getActiveSpan();
@@ -23,7 +26,7 @@ const log = pino({
   },
 });
 // 指标（span → RED）
-app.use((ctx, next) => {
+app.use(async (ctx, next) => {
   const end = histogram.startTimer();
   await next();
   end({ route: ctx.path, status: ctx.status });        // 低基数维度

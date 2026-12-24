@@ -16,13 +16,22 @@ type: 面试题
 - 面试话术：能画出 offer/answer/candidate 三条消息的时序即达标
 
 ```javascript
-// offer/answer 交换（信令略）
-const offer = await pc.createOffer();
-await pc.setLocalDescription(offer);
-signal.send({ sdp: offer });
-pc.onicecandidate = ({ candidate }) => candidate && signal.send({ candidate });
-signal.onmessage = async ({ data }) => {
-  if (data.sdp) await pc.setRemoteDescription(data.sdp);
-  if (data.candidate) await pc.addIceCandidate(data.candidate);
-};
+// offer/answer 交换（信令略）：这一端是主叫方
+async function negotiate(pc, signal) {
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  signal.send({ sdp: offer });
+  pc.onicecandidate = ({ candidate }) => candidate && signal.send({ candidate });
+  const pending = [];
+  signal.onmessage = async ({ data }) => {
+    if (data.sdp) {
+      await pc.setRemoteDescription(data.sdp);     // 对端的 answer
+      for (const c of pending.splice(0)) await pc.addIceCandidate(c);
+    } else if (data.candidate) {
+      // candidate 可能比 answer 先到：远端描述还没设好之前先攒着
+      if (pc.remoteDescription) await pc.addIceCandidate(data.candidate);
+      else pending.push(data.candidate);
+    }
+  };
+}
 ```

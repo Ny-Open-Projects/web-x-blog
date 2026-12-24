@@ -27,8 +27,7 @@ async function fingerprintEntropyAudit() {
   signals.fonts = (() => { try { return document.fonts.size; } catch { return 0; } })();
   signals.webdriver = navigator.webdriver;                   // 无头标记
   return {
-    signals, rfp: signals.canvas === 'noised',
-    advice: signals.webdriver ? '自动化环境' : '普通环境',
+    signals, advice: signals.webdriver ? '自动化环境' : '普通环境',
     note: '仅用于熵评估与自动化检测，禁止用于用户追踪（合规红线）',
   };
 }

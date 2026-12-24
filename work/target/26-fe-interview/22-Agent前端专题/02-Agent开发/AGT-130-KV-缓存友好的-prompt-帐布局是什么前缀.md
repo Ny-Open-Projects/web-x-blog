@@ -15,6 +15,7 @@ type: 面试题
 
 ```typescript
 // KV 缓存友好的消息组装：稳定前缀 + 只在尾部追加
+interface Msg { role: string; content: string }
 export function buildMessages(opts: {
   systemPrompt: string;           // 静态：版本化，永不内嵌时间戳/随机数
   toolDefs: unknown[];            // 静态：工具定义放前缀内，顺序固定（JSON 序列化前排序）
@@ -23,7 +24,7 @@ export function buildMessages(opts: {
   recentTurns: Msg[];             // 追加式：只增不改
   currentInput: string;           // 每轮变化：放最后
 }) {
-  // 关键检查：recentTurns 只允许 append，若发生中间修改则视为缓存全失效并告警
+  // recentTurns 只允许 append：中间被改写会让前缀失配，由 assertPrefixStable 在测试期兜住
   const staticPrefix = [
     { role: 'system', content: opts.systemPrompt },                     // ← cache_control 标记点
     { role: 'system', content: `工具协议说明：\n${JSON.stringify(opts.toolDefs)}` },

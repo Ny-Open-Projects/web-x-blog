@@ -11,7 +11,7 @@ type: 面试题
 - FlatList 本质是 **VirtualizedList**：视口窗口化渲染 + 屏外批量挂载，痛点是快速滚动时白屏（blank area）与 JS 线程被 renderItem 挤占。
 - 关键参数：`initialNumToRender`（首屏条数）、`getItemLayout`（定高跳过异步测量，治白屏最有效）、`windowSize`（视口倍数，降内存）、`maxToRenderPerBatch`/`updateCellsBatchingPeriod`（滚动流畅 vs 空窗权衡）、`onEndReachedThreshold`、`removeClippedSubviews`（Android 大列表）。
 - 业务侧配套：item 定高或预估精准、图片固定宽高避免布局抖动、`renderItem` 与 item 组件 `React.memo` 化、避免在 item 内做重计算。
-- **FlashList 原理**：借鉴 Android RecyclerView 的 **cell 复用池**——滚出屏幕的 CellContainer 不销毁而是按 `recyclingKey`（item 类型）回收复用，且布局测量在原生侧同步完成，大幅减少 JS 线程工作量；官方数据白屏率与内存显著优于 FlatList。
+- **FlashList 原理**：借鉴 Android RecyclerView 的 **cell 复用池**，滚出屏幕的 CellContainer 不销毁而是按 `recyclingKey`（item 类型）回收复用，并且布局测量在原生侧同步完成，大幅减少 JS 线程工作量；官方数据白屏率与内存显著优于 FlatList。
 - 治理闭环：用 `onScroll` 采集 blankArea 比例 + JS 线程占用，指标看板（XP-069 口径）回归验证；90% 场景 FlashList 直接替换，异构 item 记得声明类型避免错位复用。
 
 ```jsx

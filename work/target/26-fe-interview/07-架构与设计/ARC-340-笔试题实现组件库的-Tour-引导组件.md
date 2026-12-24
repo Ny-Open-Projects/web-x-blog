@@ -20,13 +20,14 @@ function Tour({ steps, open, onClose }) {
   useEffect(() => {
     if (!open) return;
     const step = steps[cur];
-    const el = document.querySelector(step.target);
+    if (!step) { onClose(); return; }                             // 步骤越界兜底（缺失目标连跳后收尾）
+    const el = step.target ? document.querySelector(step.target) : null;
     if (!el) { setCur(c => c + 1); return; }                    // 4) 跳过缺失目标
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const t = setTimeout(() => setRect(el.getBoundingClientRect()), 350);  // 2) 等滚动完成再测
     return () => clearTimeout(t);
   }, [open, cur]);
-  if (!open || !rect) return null;
+  if (!open || !rect || !steps[cur]) return null;
   const pad = 8;
   const spot = { top: rect.top - pad, left: rect.left - pad,
                  width: rect.width + pad * 2, height: rect.height + pad * 2 };

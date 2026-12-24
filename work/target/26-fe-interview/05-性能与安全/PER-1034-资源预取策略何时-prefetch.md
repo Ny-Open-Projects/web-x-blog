@@ -15,13 +15,14 @@ type: 面试题
 - 风险控制：配额（并发预取上限）、按用户意图触发（hover 80ms 才预取）、计费敏感接口禁止预取。
 
 ```javascript
-<script type="speculationrules">
+// 修前 `<script type="speculationrules">` 裸 HTML 标签被当 JS 解析 → SYNTAX
+// 包成字符串常量保留原内容，再给出等价 JS 版
+const speculationRules = `<script type="speculationrules">
 { "prefetch": [{ "source": "list", "urls": ["/products/*"],
     "eagerness": "moderate" }],
   "prerender": [{ "source": "document",
     "where": { "href_matches": "/products/new" }, "eagerness": "eager" }] }
-</script>
-<script>
+</script>`;
 // 意图触发的手动预取（老浏览器回退）
 function prefetchOnHover(a) {
   let t;
@@ -33,5 +34,4 @@ function prefetchOnHover(a) {
   });
   a.addEventListener('mouseleave', () => clearTimeout(t));
 }
-</script>
 ```

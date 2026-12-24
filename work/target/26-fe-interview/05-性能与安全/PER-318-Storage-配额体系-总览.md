@@ -23,8 +23,9 @@ async function storageReport() {
            percent: +(usage / quota * 100).toFixed(1) };
 }
 // 持久化：申请成功则本源数据不会被配额压力整源淘汰
-const persisted = await navigator.storage.persisted?.() ?? false
-  || await navigator.storage.persist?.();
+//（?? 与 || 不能直接混用，需括号分组，否则 SyntaxError）
+const persisted = await (navigator.storage.persisted?.()
+  ?? navigator.storage.persist?.()) ?? false;
 // localStorage 写入兜底：
 function safeSet(key, val) {
   try { localStorage.setItem(key, val); return true; }

@@ -14,7 +14,13 @@ type: 笔试题
 
 ```javascript
 function patch(el, vnode) {
-  if (!vnode) return el;
+  if (vnode == null) return el;
+  if (typeof vnode === 'string') {   // 文本 vnode：直接写/换文本节点
+    if (el?.nodeType === 3) { if (el.textContent !== vnode) el.textContent = vnode; return el; }
+    const t = document.createTextNode(vnode);
+    el?.replaceWith?.(t);
+    return t;
+  }
   if (!el || el.nodeType === 3 || el.tagName?.toLowerCase() !== vnode.tag) {
     const next = document.createElement(vnode.tag);
     el?.replaceWith?.(next);
@@ -35,6 +41,7 @@ function patch(el, vnode) {
     el.appendChild(typeof k === 'string' ? document.createTextNode(k)
       : (() => { const n = document.createElement(k.tag); patch(n, k); return n; })());
   }
+  while (el.childNodes.length > kids.length) el.removeChild(el.lastChild);   // 收缩分支
   return el;
 }
 console.log(typeof patch);

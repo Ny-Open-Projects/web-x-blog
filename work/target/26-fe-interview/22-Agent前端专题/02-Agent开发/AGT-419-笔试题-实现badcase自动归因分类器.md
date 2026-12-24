@@ -16,6 +16,7 @@ type: 笔试题
 ```javascript
 const CATEGORIES = ['retrieval','tool_error','hallucination',
   'format','stale','other'];
+const STALE_MS = 90 * 864e5;                     // 来源时间戳距今超过 90 天视为过时
 function ruleSignals(caseData) {
   if (caseData.trace.toolError) return { category: 'tool_error',
     confidence: 1, needsHuman: false };
@@ -23,7 +24,8 @@ function ruleSignals(caseData) {
     confidence: 0.95, needsHuman: false };
   if (caseData.trace.timeout) return { category: 'tool_error',
     confidence: 0.9, needsHuman: false };
-  if (caseData.trace.sources?.every(s => s.ts < STALE_MS))
+  if (caseData.trace.sources?.length &&
+      caseData.trace.sources.every(s => Date.now() - s.ts > STALE_MS))
     return { category: 'stale', confidence: 0.85, needsHuman: false };
   return null;                                    // 规则不定 → LLM
 }
@@ -35,17 +37,21 @@ async function attribute(caseData, { llmJudge }) {
       定义：retrieval=该召回未召回或召回不相关；
       tool_error=工具选择/传参/异常；hallucination=编造事实；
       format=输出结构违规；stale=信息过时；other=其他。
-      输出 {category, confidence, reason}，附 few-shot 示例 ×3`,
-    case: caseData });
-  const result = { ...r,
-    needsHuman: r.confidence < 0.7 || r.category === 'other' };
+      输出 {category, confidence, reason}。示例：
+      1. 召回 0 条相关文档，回答"不知道" → {"category":"retrieval","confidence":0.9}
+      2. 输出缺少 citations 字段 → {"category":"format","confidence":0.95}
+      3. 引用的政策文件已于上月废止 → {"category":"stale","confidence":0.85}`,
+      case: caseData });
+  // 封闭枚举：越界归 other；低置信（<0.7）与 other 强制进人工队列
+  const category = CATEGORIES.includes(r.category) ? r.category : 'other';
+  const result = { ...r, category,
+    needsHuman: !(r.confidence >= 0.7) || category === 'other' };
   return withQueue(result);
 }
 function withQueue(r) {
   return { ...r,
     queue: r.needsHuman ? 'human_review' : 'auto_fix' };
 }
-// 校验 category 在枚举内，越界归 other+人工。
 ```
 
 **评分点**:

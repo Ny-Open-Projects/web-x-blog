@@ -32,17 +32,21 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 // 关联查询 + 类型自动推导，author 拼写错误在编译期就报红
-const usersWithPosts = await prisma.user.findMany({
-  where: { email: { endsWith: '@example.com' } },
-  include: { posts: { where: { title: { contains: 'Node' } }, take: 5 } },
-});
+async function findUsersWithPosts() {
+  return prisma.user.findMany({
+    where: { email: { endsWith: '@example.com' } },
+    include: { posts: { where: { title: { contains: 'Node' } }, take: 5 } },
+  });
+}
 
 // 事务：交互式事务（同一上下文内多步原子操作）
-await prisma.$transaction(async (tx) => {
-  await tx.account.update({ where: { id: fromId }, data: { balance: { decrement: amount } } });
-  await tx.account.update({ where: { id: toId }, data: { balance: { increment: amount } } });
-  await tx.transferLog.create({ data: { fromId, toId, amount } });
-});
+async function transfer(fromId: number, toId: number, amount: number) {
+  await prisma.$transaction(async (tx) => {
+    await tx.account.update({ where: { id: fromId }, data: { balance: { decrement: amount } } });
+    await tx.account.update({ where: { id: toId }, data: { balance: { increment: amount } } });
+    await tx.transferLog.create({ data: { fromId, toId, amount } });
+  });
+}
 ```
 
 ```javascript

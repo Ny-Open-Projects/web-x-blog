@@ -22,8 +22,8 @@ function lis(indices) {
     while (lo < hi) { const m = (lo + hi) >> 1; indices[tails[m]] < v ? lo = m + 1 : hi = m; }
     if (lo) prev[i] = tails[lo - 1]; tails[lo] = i;
   });
-  let k = tails.at(-1), res = [];
-  while (k != null) { res.unshift(indices[k]); k = prev[k]; }
+  let k = tails.at(-1), res = [];   // 回溯得到的是新序中的下标
+  while (k != null) { res.unshift(k); k = prev[k]; }
   return res;
 }
 function reorder(oldKeys, newKeys) {

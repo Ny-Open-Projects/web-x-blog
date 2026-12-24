@@ -20,7 +20,7 @@ function supportDecision(req, mine) {
   const free = mine.deadlineFlexibility !== 'hard';
   const inBudget = mine.budgetLeft > 0;
   let mode, detail;
-  if (real && unique && free) { mode = '全支援';
+  if (real && unique && free && inBudget) { mode = '全支援';   // 边界②：真紧急+唯一能+预算内
     detail = '放下手上事（当前任务deadline需已协调——SOFT-586同步）'; }
   else if (real && inBudget) { mode = '部分支援';
     detail = '给方案+远程1小时（性价比模式）'; }

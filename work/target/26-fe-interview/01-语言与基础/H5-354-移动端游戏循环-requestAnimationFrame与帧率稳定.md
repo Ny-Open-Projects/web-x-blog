@@ -16,15 +16,17 @@ type: 面试题
 - 输入与渲染分离：触摸采样在事件循环，渲染在 rAF，两者间用输入缓冲；高刷屏输入延迟优化用 desynchronized 上下文
 
 ```javascript
-let last = performance.now(), acc = 0;
-const STEP = 1000 / 60;
-function loop(now) {
-  let dt = Math.min(now - last, 50);
-  last = now; acc += dt;
-  while (acc >= STEP) { update(STEP); acc -= STEP; }   // 固定步长
-  render(acc / STEP);                                   // 插值渲染
-  fpsMonitor(now);                                      // 帧率监控触发降级
+function startGameLoop(update, render, fpsMonitor = () => {}) {
+  let last = performance.now(), acc = 0;
+  const STEP = 1000 / 60;
+  function loop(now) {
+    let dt = Math.min(now - last, 50);
+    last = now; acc += dt;
+    while (acc >= STEP) { update(STEP); acc -= STEP; }   // 固定步长
+    render(acc / STEP);                                   // 插值渲染
+    fpsMonitor(now);                                      // 帧率监控触发降级
+    requestAnimationFrame(loop);
+  }
   requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
 ```

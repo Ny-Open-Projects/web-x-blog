@@ -8,7 +8,7 @@ type: 笔试题
 
 ## DP-515：笔试：手写乐观列表
 
-**答**：实现乐观列表的对账逻辑：① 乐观插入：tempId 消息立即入列（pending 标记）；② 服务端确认：tempId → 真实 id 替换（保持位置）；③ 去重：服务端推送与乐观项重叠（同 content 且 pending——去重合并）；④ 失败移除：乐观项失败 → 移除 + 通知；⑤ 排序恢复：插入时按时间排序（乱序到达的消息按 ts 插入正确位置）。写出实现。
+**答**：实现乐观列表的对账逻辑：① 乐观插入：tempId 消息立即入列（pending 标记）；② 服务端确认：tempId → 真实 id 替换（保持位置）；③ 去重：服务端推送与乐观项重叠（同 content 且 pending，即去重合并）；④ 失败移除：乐观项失败 → 移除 + 通知；⑤ 排序恢复：插入时按时间排序（乱序到达的消息按 ts 插入正确位置）。写出实现。
 
 ```javascript
 class OptimisticList {
@@ -24,7 +24,7 @@ class OptimisticList {
     if (i < 0) return;
     // 去重: 真实消息已由推送到达
     const dup = this.#items.findIndex((x) => x.id === real.id);
-    if (dup >= 0) { this.#items.splice(i, 1); return; }   // 乐观项删除, 保留真实项
+    if (dup >= 0) { this.#items.splice(i, 1); this.#notify(); return; }   // 乐观项删除保留真实项（旧实现删完不通知，UI 停在 pending 态）
     this.#items[i] = { ...real, pending: false };      // id 替换保位置
     this.#notify();
   }
@@ -38,9 +38,13 @@ class OptimisticList {
     else this.#insertSorted(msg);
     this.#notify();
   }
+  sub(fn) { this.#subs.add(fn); return () => this.#subs.delete(fn); }   // 旧实现 #subs 声明后无任何订阅入口
   #insertSorted(item) {
     const i = this.#items.findIndex((x) => x.ts > item.ts);
     i < 0 ? this.#items.push(item) : this.#items.splice(i, 0, item);
+  }
+  #notify() {
+    this.#subs.forEach((fn) => fn(this.#items));
   }
 }
 ```

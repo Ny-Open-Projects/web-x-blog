@@ -15,6 +15,9 @@ type: 面试题
 
 ```javascript
 const { Queue, Worker } = require('bullmq');
+const Router = require('@koa/router');
+
+const router = new Router();   // Koa 本身没有路由：router.post 是 koa-router 的方法
 const orderQueue = new Queue('orders', { connection: redis });
 
 // 入口：3ms 内返回，QPS 10000 也扛得住
@@ -23,7 +26,7 @@ if s <= 0 then return -1 end
 redis.call("decr", KEYS[1])
 return s - 1`;
 
-app.post('/seckill/:id', async (ctx) => {
+router.post('/seckill/:id', async (ctx) => {
   const left = await redis.eval(SECKILL_LUA, 1, `stock:${ctx.params.id}`); // 预扣
   if (left < 0) { ctx.status = 409; ctx.body = { msg: 'sold out' }; return; }
   const orderId = genOrderId();
@@ -38,7 +41,10 @@ new Worker('orders', async (job) => {
   await createOrderTx(job.data);                      // 事务 + orderId 唯一键幂等
 }, { connection: redis, concurrency: 50, limiter: { max: 500, duration: 1000 } });
 
-setInterval(() => {                                   // 积压监控
-  orderQueue.getJobCounts().then((c) => metrics.gauge('mq_waiting', c.waiting));
-}, 5000).unref();
+// 积压监控：队列长度是核心指标，积压超阈值告警并联动扩容 worker
+function startBacklogMonitor() {
+  setInterval(() => {
+    orderQueue.getJobCounts().then((c) => metrics.gauge('mq_waiting', c.waiting));
+  }, 5000).unref();
+}
 ```

@@ -9,7 +9,7 @@ type: 面试题
 ## R19-193：如何把富文本编辑器（tiptap）封装成 React 表单友好的组件？
 **答**：
 - 边界划分：React 管"受控 value、禁用态、错误提示、工具栏"，tiptap 管"内容模型与选区"；内容同步走 `onUpdate -> onChange(HTML)`，外部 value 变化用 `editor.commands.setContent`（比对避免光标跳变）。
-- 受控陷阱：输入过程中外部回写 content 会重置光标——用"内部脏标记 + 仅在非焦点或外部不同才回写"策略。
+- 受控陷阱：输入过程中外部回写 content 会重置光标，用"内部脏标记 + 仅在非焦点或者外部不同才回写"策略。
 - 工具栏命令：editor.chain().focus().toggleBold().run() 这类链式命令直接映射按钮，选区状态用 `editor.isActive('bold')` 投影。
 - 集成 RHF：包一层 Controller，把 editor 当普通受控输入；粘贴净化（paste 规则）与字数限制用扩展。
 

@@ -17,14 +17,17 @@ type: 面试题
 
 ```javascript
 // 事件驱动保活: 网络事件+空闲阈值, 而非固定高频心跳
-const wt = new WebTransport('https://api.example.com/wt');
-await wt.ready;
-let heartbeat = setInterval(() => wt.datagrams.writable.getWriter().write(PING), 25_000);
-let alive = true;
-wt.closed.then(() => { alive = false; }); // wt.closed 是 Promise（关闭时 resolve），不能当布尔用，需转成状态标志
-navigator.connection?.addEventListener('change', async () => {
-  clearInterval(heartbeat);
-  if (!alive) { await reconnect0RTT(); }   // 断了立即0-RTT重建
-  heartbeat = setInterval(() => wt.datagrams.writable.getWriter().write(PING), 25_000);
-});
+async function startKeepAlive() {
+  let wt = new WebTransport('https://api.example.com/wt');
+  await wt.ready;
+  let heartbeat = setInterval(() => wt.datagrams.writable.getWriter().write(PING), 25_000);
+  let alive = true;
+  wt.closed.then(() => { alive = false; clearInterval(heartbeat); }); // wt.closed 是 Promise（关闭时 resolve），不能当布尔用，需转成状态标志
+  navigator.connection?.addEventListener('change', async () => {
+    clearInterval(heartbeat);
+    if (!alive) { wt = await reconnect0RTT(); alive = true; }   // 断了立即0-RTT重建，心跳挂到新连接
+    heartbeat = setInterval(() => wt.datagrams.writable.getWriter().write(PING), 25_000);
+  });
+  return wt;
+}
 ```

@@ -15,7 +15,10 @@ type: 面试题
 - 行为可感知点：computed 依赖数组元素的追踪在 Vue 3 中本就按索引粒度 track（`arr[i]` 逐 key、splice 不影响无关索引的 computed）；3.5 的增量是「读取整个数组」的依赖经 ARRAY_ITERATE_KEY 合并，v-for 这类全量遍历场景的收集/触发开销大幅下降。
 
 ```javascript
-// 3.5 之前 vs 之后：重复求值场景
+// Vue 3.5 之前 vs 之后：重复求值场景
+// 补桩：示意用响应式 API
+const ref = (v) => ({ value: v });
+const computed = (fn) => ({ get value() { return fn(); } });
 const count = ref(0);
 const double = computed(() => count.value * 2);
 // 3.4：trigger(count) -> 标脏 double -> 渲染访问 double 重算（即使 getter 结果没变也要跑一遍比较）

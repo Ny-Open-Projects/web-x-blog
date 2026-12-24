@@ -16,20 +16,26 @@ type: 面试题
 - 度量闭环：heap baseline 监控（PER-271）+ detached 检测（PER-266）+ 堆快照回归（实验室），版本对比追责。
 
 ```javascript
-// 路由离开自动清理（以 Zustand 风格示意）
+// 补桩：SPA 内存治理（修前 create/router/URL 未定义）
+const create = (init) => {
+  const state = init(() => {});
+  return { ...state, setState: (p) => Object.assign(state, p) };
+};
+const router = { afterEach(fn) { this.handler = fn; } };
+const blob = {};
+const URL = { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} };
+const img = {};
 const useStore = create((set) => ({
   pageData: null, pageCache: new Map(),
   setPageData: (d) => set({ pageData: d }),
 }));
-// 路由守卫统一清理：
 router.afterEach((to, from) => {
   if (from.meta.ownState) {
     for (const key of from.meta.ownState) useStore.setState({ [key]: null });
-    from.meta.cleanup?.();            // 页面级缓存/监听由 meta 注册，统一回收
+    from.meta.cleanup?.();
   }
 });
-// 图片位图用后即弃：
 const url = URL.createObjectURL(blob);
 img.src = url;
-img.onload = () => URL.revokeObjectURL(url);   // 解码完成后释放底层存储
+img.onload = () => URL.revokeObjectURL(url);
 ```

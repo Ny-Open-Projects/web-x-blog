@@ -10,26 +10,25 @@ type: 笔试题
 **答**：CMS 全量更新触发数千 `revalidateTag`——直接调用会打爆再生成队列。实现 `createInvalidationPump(native, { batchMs = 100, throughput = 20 } = {})`：1) 同窗口 tag 去重合并；2) 按优先级出队（首页/详情 > 长尾列表——priority(fn) 注册时声明）；3) 限速放行（每 windowMs 最多 throughput 个，其余滚入下轮）；4) flush() 同步清空（pagehide/停机兜底）；5) 观测 { queued, dropped, rounds }。
 
 ```javascript
-export function createInvalidationPipeline(n, { batchMs = 100, throughput = 20 } = {}) {
-  const pending = new Map()   // tag -> { fn, p, at }
+export function createInvalidationPump(n, { batchMs = 100, throughput = 20 } = {}) {
+  const pending = new Map()   // tag -> { tag, p, at }
   let timer = null, rounds = 0, dropped = 0
 
   function invalidate(tag, priority = 1) {
     const prev = pending.get(tag)
     if (prev && prev.p <= priority) return                // 同 tag 高优先已pending
-    pending.set(tag, { run: () => n.revalidateTag(tag), p, at: Date.now() })
+    pending.set(tag, { tag, p: priority, at: Date.now() })
     schedule()
   }
-  function schedule() { if (!timer) timer = setTimeout(way, batchMs) }
+  function schedule() { if (!timer) timer = setTimeout(tick, batchMs) }
   function tick() {
     clearTimeout(timer); timer = null
     const list = [...pending.values()].sort((a, b) => a.p - b.p || a.at - b.at)
     const slice = list.slice(0, throughput)
-    slice.forEach((x) => { pending.delete(tagOf(x)); try { x.run() } catch (e) { report('revalidate_fail', e) } })
+    slice.forEach((x) => { pending.delete(x.tag); try { n.revalidateTag(x.tag) } catch (e) { dropped++ } })
     rounds++
     if (pending.size) schedule()                          // 剩余滚入下轮
   }
-  const tagOf = (x) => ...                                // 反查略：存 entry 时带 tag
   return { invalidate, flush: tick, stats: () => ({ queued: pending.size, dropped, rounds }) }
 }
 ```

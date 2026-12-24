@@ -14,6 +14,8 @@ type: 面试题
 - 多个 Suspense 边界可以分段加载，各边界独立展示骨架屏。
 
 ```jsx
+import { Suspense } from 'react';
+
 // Suspense 原理的最小实现：promise 未完成时 throw 出去
 function createResource(promise) {
   let status = 'pending';
@@ -37,6 +39,7 @@ function createResource(promise) {
   };
 }
 
+const fetchUser = () => Promise.resolve({ id: 1, name: 'Wang' }); // 演示数据源
 const userResource = createResource(fetchUser());
 
 function Profile() {

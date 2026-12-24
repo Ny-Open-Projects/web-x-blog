@@ -14,33 +14,35 @@ type: 笔试题
 
 **答**：
 ```javascript
-async function sessionHandoff(prevSession, { summarize, taskBook }) {
-  // 1. 离线摘要（上会话结束时已生成，缓存）
-  const cached = await cache.get(`summary:${prevSession.id}`);
-  const summary = cached ?? await summarize(prevSession, {
-    rule: `输出三段：完成事项/关键结论/未结事项。
-      未结事项引用任务簿条目 id` });
-  if (!cached) await cache.set(`summary:${prevSession.id}`, summary);
+async function sessionHandoff(prevSession, { summarize, taskBook, cache }) {
+  // 1. 离线摘要：上会话结束时已生成并缓存；开场只读缓存，没命中就后台补生成（不阻塞开场）
+  const key = `summary:${prevSession.id}`;
+  const summary = await cache.get(key);
+  if (!summary)
+    summarize(prevSession, { rule: `输出三段：完成事项/关键结论/未结事项。
+      未结事项引用任务簿条目 id` })
+      .then(s => cache.set(key, s))
+      .catch(e => console.warn('HANDOFF_SUMMARY_FAILED', e));   // 下次开场可用
   // 2. 未结事项
-  const open = summary.openTasks
+  const open = summary?.openTasks
     ?.map(id => taskBook.get(id)).filter(t => t?.status === 'open') ?? [];
-  // 3. 构造衔接块（用户可跳过）
+  // 3. 构造衔接块（用户可跳过）；摘要未就绪时本次不做内容衔接
   return {
-    inject: {
+    inject: summary ? {
       type: 'handoff',
-      content: `上次会话（${dateOf(prevSession)}）：
-        ${summary.done}\n关键结论：${summary.conclusions}`,
+      content: `上次会话（${dateOf(prevSession)}）：${summary.done}\n关键结论：${summary.conclusions}`,
       openItems: open.map(t => `${t.what}（${t.who ?? '待定'}）`),
-    },
+    } : null,
     behavior: {
-      mention: `开场提示："上次我们完成了 __，还有 __ 未结，
-        要继续吗？"——仅提醒一次`,
+      mention: '开场提示："上次我们完成了 __，还有 __ 未结，要继续吗？"——仅提醒一次',
       skipIf: (firstMsg) =>            // 新话题声明跳过
-        /^(新话题|换个事|另外)/.test(firstMsg),
+        /^(新话题|换个事|另外)/.test(firstMsg ?? ''),
       rule: '仅提醒不自动接续——用户主导',
     },
   };
 }
+const dateOf = (s) => new Date(s.endedAt ?? s.updatedAt ?? s.ts)
+  .toISOString().slice(0, 10);
 ```
 
 **评分点**:

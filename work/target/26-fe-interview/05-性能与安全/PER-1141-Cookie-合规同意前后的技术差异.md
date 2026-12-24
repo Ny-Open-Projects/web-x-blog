@@ -15,9 +15,17 @@ type: 面试题
 - 展示：同意横幅必须等权（拒绝与接受同样容易点击）。
 
 ```javascript
-// Cookie 写入 wrapper
+// 补桩：Cookie wrapper（修前 document.cookie.bind 不是函数）
 const NECESSARY = new Set(['session', 'csrf', 'lang']);
-const origSet = document.cookie.bind(document);
+const consent = { get: () => ({ analytics: false }) };
+const report = (p) => p;
+let cookieStore = '';
+const document = {
+  get cookie() { return cookieStore; },
+  set cookie(v) { cookieStore = v; },
+};
+const origSet = (v) => { cookieStore = v; };
+const origGetCookie = () => cookieStore;
 Object.defineProperty(document, 'cookie', {
   set(v) {
     const name = v.split('=')[0].trim();

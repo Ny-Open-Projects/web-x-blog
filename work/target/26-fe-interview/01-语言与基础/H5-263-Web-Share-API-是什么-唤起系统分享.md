@@ -16,14 +16,16 @@ type: 面试题
 - 降级链：不支持时退回「复制链接 + toast」，行为逻辑分支要写全
 
 ```javascript
-shareBtn.onclick = async () => {
-  const data = { title: '好文推荐', text: '分享给你', url: location.href };
-  if (navigator.share) {
-    try { await navigator.share(data); report({ share: 'ok' }); }
-    catch (e) { /* 用户取消不算错误 */ }
-  } else {
-    await navigator.clipboard.writeText(data.url);
-    toast('链接已复制，去粘贴给朋友吧');
-  }
-};
+function setupShare(shareBtn, { toast = () => {}, report = () => {} } = {}) {
+  shareBtn.onclick = async () => {
+    const data = { title: '好文推荐', text: '分享给你', url: location.href };
+    if (navigator.share) {
+      try { await navigator.share(data); report({ share: 'ok' }); }
+      catch (e) { /* 用户取消不算错误 */ }
+    } else {
+      await navigator.clipboard.writeText(data.url);
+      toast('链接已复制，去粘贴给朋友吧');
+    }
+  };
+}
 ```

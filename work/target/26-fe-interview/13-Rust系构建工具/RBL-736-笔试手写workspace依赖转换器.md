@@ -8,7 +8,7 @@ type: 笔试题
 
 ## RBL-736：笔试：手写 workspace 依赖转换器（双态解析 + 残留检测）
 
-**答**：实现 `convertDeps(deps, resolvedVersions, mode)`。deps: `Record<name, spec>`（spec 可为普通 semver 或 workspace:*/^/~）；resolvedVersions: `Record<name, string>`（workspace 包实际版本）；mode: 'dev'|'release'。规则：1) 非 workspace spec 原样；2) workspace:* → dev: '*'、release: 实际版本；workspace:^ → dev/release: '^实际版本'；workspace:~ 同理 ~；3) release 态 workspace 依赖不在 resolvedVersions 中 → 抛错（依赖缺失）；4) 返回转换后的 deps 对象 + `warnings`（普通 spec 指向的包实际在 workspace 内——可能应改用 workspace 协议的提示）。边界：deps 为空；resolvedVersions 缺失但 spec 非 workspace。
+**答**：实现 `convertDeps(deps, resolvedVersions, mode)`。deps: `Record<name, spec>`（spec 可为普通 semver 或 workspace:*/^/~）；resolvedVersions: `Record<name, string>`（workspace 包实际版本）；mode: 'dev'|'release'。规则：1) 非 workspace spec 原样；2) workspace:* → dev: '*'、release: 实际版本；workspace:^ → dev/release: '^实际版本'；workspace:~ 同理 ~；3) release 态 workspace 依赖不在 resolvedVersions 中 → 抛错（依赖缺失）；4) 返回转换后的 deps 对象 + `warnings`（普通 spec 指向的包实际在 workspace 内，即可能应改用 workspace 协议的提示）。边界：deps 为空；resolvedVersions 缺失但 spec 非 workspace。
 
 ```javascript
 function convertDeps(deps = {}, resolvedVersions = {}, mode) {

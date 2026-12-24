@@ -19,7 +19,7 @@ type: 面试题
 function recordAdoption(suggestion, decision) {
   return {
     id: suggestion.id,
-    decision,                                  // accept | reject | modify
+    decision: decision.decision,               // accept | reject | modify
     reviewer: decision.reviewer,
     reason: decision.reason ?? '',
     commit: decision.commit ?? null,
@@ -32,5 +32,5 @@ const log = [
 ];
 const rejected = log.filter(l => l.decision !== 'accept' && l.decision !== 'modify');
 console.log(log[1].reason); // 边界未处理（改进 prompt 的线索）
-console.log(rejected.length === 0);
+console.log(rejected.length === 0); // true：两条记录分别是 accept 和 modify
 ```

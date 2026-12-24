@@ -15,15 +15,16 @@ type: 面试题
 
 ```typescript
 // 控制变量定位漂移源
-const snapshot = { model:'gpt-x@2026-11-01', prompt:hash(prompt), ctxOrder:['a','b','c'] };
-function bisectDrift(run, base) {
-  // 实验 A：锁定上下文，仅放开模型版本
-  const a = run({ ...base, ctxOrder: base.ctxOrder.slice().sort() });
-  // 实验 B：锁定模型版本，仅打乱上下文
-  const b = run({ ...base, model: base.model });
+const snapshot = { model:'gpt-x@2026-11-01', prompt:hash('<prompt>'), ctxOrder:['a','b','c'] };
+function bisectDrift(run, base, liveModel) {
+  const ref = run({ ...base, model: base.model });                              // 对照：版本与顺序都按快照锁定
+  // 实验 A：模型版本仍锁定，只调整上下文顺序（先排序）
+  const a = run({ ...base, model: base.model, ctxOrder: base.ctxOrder.slice().sort() });
+  // 实验 B：上下文顺序仍锁定，只换成线上当前版本
+  const b = run({ ...base, model: liveModel });
   return {
-    contextCulprit: fingerprint(a) !== fingerprint(base), // A 漂移→上下文顺序
-    modelCulprit: fingerprint(b) !== fingerprint(base),    // B 漂移→模型版本
+    contextCulprit: fingerprint(a) !== fingerprint(ref), // A 漂移→上下文顺序
+    modelCulprit: fingerprint(b) !== fingerprint(ref),    // B 漂移→模型版本
   };
 }
 function hash(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))|0; return h>>>0; }

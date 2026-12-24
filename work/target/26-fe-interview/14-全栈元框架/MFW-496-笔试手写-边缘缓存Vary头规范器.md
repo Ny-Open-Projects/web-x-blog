@@ -11,7 +11,6 @@ type: 笔试题
 
 ```javascript
 export function canonicalVary(headers, { allow = ['Accept-Encoding', 'X-Experiment'] } = {}) {
-  const raw = headers.getSetCookie ? undefined : undefined
   const values = headers.get('vary')?.split(',') ?? []
   const cleaned = [], removed = [], warnings = []
   for (const v of values) {

@@ -15,6 +15,15 @@ function createTagCache({ defaultTTL = 60_000 } = {}) {
   const tagIndex = new Map();    // tag -> Set(key)，O(1) 找到失效目标
   let globalEpoch = 0;           // 失效代次：失效即 +1
 
+  function unindexTags(key, tags) {
+    for (const t of tags) {
+      const keys = tagIndex.get(t);
+      if (!keys) continue;
+      keys.delete(key);
+      if (!keys.size) tagIndex.delete(t);   // 空集合不留着占内存
+    }
+  }
+
   function indexTags(key, tags) {
     for (const t of tags) {
       if (!tagIndex.has(t)) tagIndex.set(t, new Set());
@@ -28,6 +37,7 @@ function createTagCache({ defaultTTL = 60_000 } = {}) {
     if (hit && hit.expireAt > Date.now()) return hit.value;
     const value = await fn();                 // 重新计算
     if (myEpoch !== globalEpoch) return value; // 计算期间发生失效：只返回，不回写旧值
+    if (hit) unindexTags(key, hit.tags);      // 过期重算：先摘掉旧标签，换了 tags 也不会留下旧索引
     entries.set(key, { value, expireAt: Date.now() + ttl, tags, });
     indexTags(key, tags);
     return value;
@@ -35,8 +45,11 @@ function createTagCache({ defaultTTL = 60_000 } = {}) {
 
   function revalidateTag(tag) {
     globalEpoch += 1;                         // 让所有 in-flight 计算作废回写
-    const keys = tagIndex.get(tag) ?? new Set();
-    for (const k of keys) entries.delete(k);  // 精准删除该 tag 的条目
+    for (const k of tagIndex.get(tag) ?? []) {
+      const hit = entries.get(k);
+      if (hit) unindexTags(k, hit.tags);      // 条目可能还挂在别的 tag 下，一并摘掉
+      entries.delete(k);                      // 精准删除该 tag 的条目
+    }
     tagIndex.delete(tag);
   }
 
@@ -44,9 +57,12 @@ function createTagCache({ defaultTTL = 60_000 } = {}) {
 }
 
 // ---- 用法 ----
-const cache = createTagCache();
-await cache.get('product:1', () => fetchProduct(1), ['product-1', 'products']);
-cache.revalidateTag('product-1'); // 下一次 get 重算，in-flight 旧值不会污染缓存
+async function loadProduct(id) {
+  const cache = createTagCache();
+  const product = await cache.get('product:1', () => fetchProduct(id), ['product-1', 'products']);
+  cache.revalidateTag('product-1'); // 下一次 get 重算，in-flight 旧值不会污染缓存
+  return product;
+}
 
 // **评分点**
 // 1. tag -> keys 倒排索引，失效 O(相关条目数) 而非全表扫描。

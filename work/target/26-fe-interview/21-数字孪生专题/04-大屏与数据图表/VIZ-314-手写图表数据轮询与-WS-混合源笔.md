@@ -15,20 +15,33 @@ type: 笔试题
 
 ```javascript
 class HybridDataSource {
-  constructor(metric, { pollMs = 30000 } = {}) { this.metric = metric;
-    this.pollMs = pollMs; this.version = 0; this.wsReady = false; }
+  constructor(metric, { pollMs = 30000, reconnectBaseMs = 1000 } = {}) {
+    this.metric = metric; this.pollMs = pollMs; this.reconnectBaseMs = reconnectBaseMs;
+    this.version = 0; this.wsReady = false; this.stopped = false; this.retries = 0;
+  }
   start() {
-    this.ws = new WebSocket(`/stream/${this.metric}`);
-    this.ws.onopen = () => { this.wsReady = true; this.stopPolling(); };
-    this.ws.onclose = () => { this.wsReady = false; this.startPolling(); };   // 断连切轮询
-    this.ws.onmessage = (e) => this.apply(JSON.parse(e.data), 'ws');
-    this.startPolling();                                   // 先轮询兜底
+    clearTimeout(this.reconnect); this.stopped = false;
+    // WebSocket 构造器只接受绝对地址：把页面 origin 的 http(s) 换成 ws(s)
+    const sock = this.ws = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/stream/${this.metric}`);
+    sock.onopen = () => { this.wsReady = true; this.retries = 0; this.stopPolling(); };
+    sock.onclose = () => {                               // 断连：切轮询兜底，并指数退避重连 WebSocket
+      if (this.stopped || sock !== this.ws) return;      // 主动停掉了、或这是已被替换的旧连接
+      this.wsReady = false; this.startPolling();
+      this.retries = Math.min(this.retries + 1, 6);      // 封顶约 1 分钟
+      this.reconnect = setTimeout(() => this.start(), this.reconnectBaseMs * 2 ** this.retries);
+    };
+    sock.onmessage = (e) => this.apply(JSON.parse(e.data), 'ws');
+    this.startPolling();                                 // 先轮询兜底
   }
   startPolling() { this.poll ??= setInterval(async () => {
     const data = await fetchLatest(this.metric);
     this.apply(data, 'poll');
   }, this.pollMs); }
   stopPolling() { clearInterval(this.poll); this.poll = null; }
+  stop() {                                               // 页面卸载：停轮询、取消重连、关连接
+    this.stopped = true; clearTimeout(this.reconnect); this.stopPolling();
+    this.ws?.close();
+  }
   apply(data, source) {
     if (data.version <= this.version) return;              // 防旧覆盖新
     this.version = data.version;

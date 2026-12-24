@@ -29,6 +29,8 @@ async function copyCode(text) {
     ta.remove();
   }
 }
+const button = document.querySelector('.copy-btn'); // 页面上的复制按钮
+const code = document.querySelector('pre').textContent; // 要复制的代码
 button.addEventListener('click', () => copyCode(code)); // 必须挂在用户手势上
 
 // 读取剪贴板：需权限授权

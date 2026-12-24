@@ -8,7 +8,7 @@ type: 笔试题
 
 ## MFW-760：笔试：手写 AsyncContext 租户注入
 
-**答**：实现 `createTenantContext({ resolveTenant, onMissing })`。resolveTenant: `(host) => string | null`。返回 `{ run<T>(host, fn): Promise<T>`, `getTenant(): string`, `requireTenant(): string` }`。规则：1) run：ALS.run 包裹（fn 执行期间上下文有效——异步传播：fn 内的 await 链都可获取）；2) getTenant：返回当前租户（null = 无上下文）；requireTenant：无上下文 → 抛错（强制租户——安全边界：DB 查询必须有租户）；3) resolveTenant 失败 → onMissing 回调（记录/拒绝——RBL-519 多租户安全）；4) **并发隔离**：两个 run 并发（不同租户——各自上下文互不污染 RBL-657）。边界：run 嵌套（内层覆盖外层——ALS 嵌套语义）；fn 同步（ALS 同步也有效——run 返回值透传）。
+**答**：实现 `createTenantContext({ resolveTenant, onMissing })`。resolveTenant: `(host) => string | null`。返回 `{ run<T>(host, fn): Promise<T>`, `getTenant(): string`, `requireTenant(): string` }`。规则：1) run：ALS.run 包裹（fn 执行期间上下文有效，也就是说异步传播：fn 内的 await 链都可获取）；2) getTenant：返回当前租户（null = 无上下文）；requireTenant：无上下文 → 抛错（强制租户，即安全边界：DB 查询必须有租户）；3) resolveTenant 失败 → onMissing 回调（记录/拒绝，即RBL-519 多租户安全）；4) **并发隔离**：两个 run 并发（不同租户，即各自上下文互不污染 RBL-657）。边界：run 嵌套（内层覆盖外层，即ALS 嵌套语义）；fn 同步（ALS 同步也有效，即run 返回值透传）。
 
 ```javascript
 import { AsyncLocalStorage } from 'async_hooks';
@@ -71,6 +71,6 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 **评分点**：
 - ALS 的异步传播（await 链中上下文有效）；并发隔离（不同 host 的 run 互不污染）
-- requireTenant 的安全边界（无上下文 = 抛错——DB 查询强制租户）；onMissing 回调（审计）
+- requireTenant 的安全边界（无上下文 = 抛错，即DB 查询强制租户）；onMissing 回调（审计）
 - 边界（嵌套/同步 fn/未知 host）；ALS 嵌套语义
-- 能说清「ALS 的隐式传播消除手动传参的遗漏风险——db 查询/缓存/日志从 context 取租户」属于加分
+- 能说清「ALS 的隐式传播消除手动传参的遗漏风险，db 查询/缓存/日志从 context 取租户」属于加分

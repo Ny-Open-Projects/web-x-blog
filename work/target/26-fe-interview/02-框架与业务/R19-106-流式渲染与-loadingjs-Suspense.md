@@ -15,7 +15,8 @@ type: 面试题
 
 ```tsx
 // app/dashboard/loading.tsx —— 段级即时 loading：导航瞬间就显示
-export default function Loading() {
+// 同块两文件示意：本文件保留 export default，页面组件改成具名导出避免重复 default
+export function Loading() {
   return <DashboardSkeleton />;
 }
 

@@ -25,8 +25,10 @@ class AbrController {
     if (bufferSec < 3)
       return this.set(0, '缓冲告急最低档');
     const safe = this.ewma * 0.8;
-    const maxIdx = this.levels.findIndex(l => l.kbps > safe) - 1;
-    const cap = maxIdx < 0 ? this.levels.length - 1 : maxIdx;
+    const firstTooHigh = this.levels.findIndex(l => l.kbps > safe);
+    const cap = firstTooHigh === -1 ? this.levels.length - 1       // 全档都低于安全吞吐 → 顶档
+      : firstTooHigh === 0 ? 0                                     // 最低档都跑不动 → 强制 0 档
+      : firstTooHigh - 1;
     if (cap > this.level) {
       if (this.ewma >= this.levels[this.level + 1].kbps && bufferSec > 10) {
         if (++this.good >= 3) return this.set(this.level + 1, '连续达标升档');

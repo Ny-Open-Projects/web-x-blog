@@ -31,7 +31,7 @@ class ConfigSDK {
   }
   async fetchRemote() {
     const res = await fetch('/config', { headers: { 'If-None-Match': this.etag ?? '' } });
-    if (res.status === 304) return this.cache;               // 未变复用
+    if (res.status === 304) return this.cfg ?? this.cache;   // 未变复用（this.cache 由 readCache 填充；304 返回 undefined 会让上层误判空配置落到下一级）
     if (!res.ok) throw new Error('cfg-fetch-fail');
     this.etag = res.headers.get('etag');
     const cfg = await res.json();
@@ -43,6 +43,7 @@ class ConfigSDK {
     if (!raw) return null;
     const { etag, cfg } = JSON.parse(raw);
     this.etag = etag;
+    this.cache = cfg;
     return cfg;
   }
   apply(cfg) {

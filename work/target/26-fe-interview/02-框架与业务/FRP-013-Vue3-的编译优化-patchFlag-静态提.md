@@ -15,6 +15,14 @@ type: 面试题
 - 效果是把"运行时全量 diff"变成"编译期定点打击"，这也是 Vue3 模板性能显著优于手写 render 函数的原因。
 
 ```javascript
+// 最小运行时桩：真实项目里由 import { createElementVNode, openBlock, createElementBlock, toDisplayString } from 'vue' 提供
+const createElementVNode = (type, props, children, patchFlag) => ({ type, props, children, patchFlag });
+const openBlock = () => {};
+const createElementBlock = (type, props, children, patchFlag) =>
+  ({ type, props, children, patchFlag, dynamicChildren: children.filter((c) => c && c.patchFlag > 0) });
+const toDisplayString = (v) => String(v);
+function patch(n1, n2) { return n2; }
+
 // 一一对应：模板编译产物的关键片段（近似还原）
 // 模板：<div><span>静态标题</span><p :class="cls">{{ msg }}</p></div>
 

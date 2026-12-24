@@ -11,6 +11,7 @@ type: 笔试题
 
 ```javascript
 export function withMeter(budget, fn) {
+  const t0 = now()
   return als.run({ dbMs: 0, calls: 0, items: [] }, async (...args) => {
     try {
       const r = await fn({
@@ -19,7 +20,7 @@ export function withMeter(budget, fn) {
       })
       return r
     } catch (e) {
-      if (e.code === 'BUDGET') { metrics.inc('req.budget_hit', { route })); throw e }
+      if (e.code === 'BUDGET') { metrics.inc('req.budget_hit', { route: budget.route }); throw e }
       throw e
     }
   })
@@ -27,7 +28,7 @@ export function withMeter(budget, fn) {
     const s = als.getStore()
     s[kind === 'db' ? 'dbMs' : 'calls'] += kind === 'db' ? n : 1
     s.items.push({ kind, target, at: now() - t0 })
-    if (overBudget()) throw Object.assign(new Error('budget'), { code: 'BUDGET' })   // 熔该请求后续
+    if (s.dbMs > budget.dbMs || s.calls > budget.calls) throw Object.assign(new Error('budget'), { code: 'BUDGET' })   // 熔该请求后续
   }
 }
 // 响应头：x-cost-db-ms=143; x-cost-calls=6 → 监控按路由聚合出违规榜

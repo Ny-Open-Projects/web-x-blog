@@ -22,8 +22,8 @@ function describe(input: string | number | Date | null) {
   return "未知";
 }
 
-function hasName(obj: { name?: string } | { id: number }) {
-  if ("name" in obj) return obj.name; // in 收窄
+function hasName(obj: { name: string } | { id: number }) {
+  if ("name" in obj) return obj.name; // in 收窄（name 要必填：写成可选的话，假分支排除不了这个成员）
   return `id=${obj.id}`;
 }
 ```

@@ -19,8 +19,11 @@ const { authenticator } = require('otplib');
 // 绑定阶段：生成密钥与 otpauth 链接，前端渲染成二维码
 const secret = authenticator.generateSecret();
 const uri = authenticator.keyuri('user@example.com', 'Example Inc', secret);
-// 校验阶段：窗口容忍 ±1，应对设备时钟偏差
-authenticator.options = { window: 1 };
-const ok = authenticator.verify({ token: req.body.code, secret });
-if (!ok) return res.status(401).json({ error: 'invalid_totp' });
+// 校验阶段：窗口容忍 ±1，应对设备时钟偏差（脚本顶层不能 return，放进请求处理函数里）
+function verifyTotp(req, res) {
+  authenticator.options = { window: 1 };
+  const ok = authenticator.verify({ token: req.body.code, secret });
+  if (!ok) return res.status(401).json({ error: 'invalid_totp' });
+  return res.json({ ok: true });
+}
 ```

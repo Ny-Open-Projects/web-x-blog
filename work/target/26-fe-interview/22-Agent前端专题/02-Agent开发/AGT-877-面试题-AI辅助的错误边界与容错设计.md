@@ -25,9 +25,12 @@ function X() {
     </ErrorBoundary>
   );
 }`;
-const missing = await aiScan(components, {
-  check: ['errorBoundary', 'loadingState', 'emptyState'],
-  out: '工单清单',
-});
+// 用 AI 反向扫存量组件的三态缺失（比新写的更需要），产出补齐工单
+export async function scanMissingStates(components) {
+  return aiScan(components, {
+    check: ['errorBoundary', 'loadingState', 'emptyState'],
+    out: '工单清单',
+  });
+}
 ```
 

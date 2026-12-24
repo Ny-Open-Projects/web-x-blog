@@ -35,7 +35,7 @@ export async function rewriteQuery(history: ChatMessage[], question: string) {
 export async function searchWithRewrite(history: ChatMessage[], question: string) {
   const { queries, hypotheticalAnswer } = await rewriteQuery(history, question);
   const all = await Promise.all([
-    ...queries.map((q) => vectorStore.search(await embed(q), 10)),
+    ...queries.map(async (q) => vectorStore.search(await embed(q), 10)),
     vectorStore.search(await embed(hypotheticalAnswer), 10), // HyDE 通道
   ]);
   const seen = new Set<string>();

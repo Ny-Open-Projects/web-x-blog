@@ -35,6 +35,8 @@ interface ApiUser {
 type ViewModel = DeepCamelize<ApiUser>;
 // { userId: number; fullName: string; addressInfo: { streetName: string; zipCode: string } }
 
-const viewModel = (await res.json()) as ViewModel;
-viewModel.addressInfo.zipCode; // 编译期即可用驼峰访问
+async function loadUser(res: Response) {
+  const viewModel = (await res.json()) as ViewModel;
+  viewModel.addressInfo.zipCode; // 编译期即可用驼峰访问
+}
 ```

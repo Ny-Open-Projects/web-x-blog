@@ -14,6 +14,8 @@ type: 面试题
 - 抽取、分类、路由等机器消费的场景一律走结构化输出，不要解析自由文本。
 
 ```typescript
+const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1';
+
 // JSON mode：response_format 保证语法合法，提示词负责保证语义正确
 async function extractMeta(text: string): Promise<{ title: string; tags: string[] }> {
   const res = await fetch(`${OPENAI_BASE_URL}/chat/completions`, {
@@ -34,7 +36,23 @@ async function extractMeta(text: string): Promise<{ title: string; tags: string[
       ],
     }),
   });
+  if (!res.ok) throw new Error(`LLM 调用失败：${res.status}`);
   const data = await res.json();
-  return JSON.parse(data.choices[0].message.content);
+  return parseJson(data.choices[0].message.content);
+}
+
+// 解析前不假设成功：JSON.parse 包 try，再按约定结构校验字段
+function parseJson(raw: string): { title: string; tags: string[] } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error(`模型输出不是合法 JSON：${raw.slice(0, 100)}`);
+  }
+  const p = parsed as { title?: unknown; tags?: unknown } | null;
+  if (typeof p?.title !== 'string' || !Array.isArray(p.tags)) {
+    throw new Error(`模型输出不符合约定结构：${raw.slice(0, 100)}`);
+  }
+  return p as { title: string; tags: string[] };
 }
 ```

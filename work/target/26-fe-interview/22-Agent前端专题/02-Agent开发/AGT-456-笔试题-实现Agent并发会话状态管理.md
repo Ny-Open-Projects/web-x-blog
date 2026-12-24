@@ -14,15 +14,17 @@ type: 笔试题
 
 **答**：
 ```javascript
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
 class SessionStore {
-  constructor({ db, ttlMs = 7 * 864e5 }) {
-    this.db = db; this.ttlMs = ttlMs;
+  constructor({ db, ttlMs = 7 * 864e5, alert = () => {} }) {
+    this.db = db; this.ttlMs = ttlMs; this.alert = alert;
   }
   async get(convId, userId) {
     const s = await this.db.get(convId);
     if (!s) return null;
     if (s.userId !== userId) {                    // 串号检测
-      alert('SESSION_CROSS_WIRE', { convId, userId });
+      this.alert('SESSION_CROSS_WIRE', { convId, userId });
       throw new Error('会话归属校验失败');
     }
     if (Date.now() - s.updatedAt > this.ttlMs)

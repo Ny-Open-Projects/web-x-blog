@@ -15,16 +15,32 @@ type: 笔试题
 
 ```javascript
 function huffman(freqs) {                                  // freqs: {char: freq}
-  const heap = new MinHeap(Object.entries(freqs)
-    .map(([c, f]) => ({ f, nodes: [{ c }] })));             // {f, nodes}
+  class MinHeapF {                                         // 按 f 比较的小顶堆（通用数值 MinHeap 存对象会按引用比较）
+    constructor(arr) { this.a = [...arr];
+      for (let i = this.a.length >> 1; i >= 0; i--) this.down(i); }
+    get size() { return this.a.length; }
+    pop() { const t = this.a[0], l = this.a.pop();
+      if (this.a.length) { this.a[0] = l; this.down(0); } return t; }
+    push(v) { this.a.push(v); let i = this.a.length - 1;
+      while (i > 0) { const p = (i - 1) >> 1;
+        if (this.a[p].f <= this.a[i].f) break;
+        [this.a[p], this.a[i]] = [this.a[i], this.a[p]]; i = p; } }
+    down(i) { while (true) { let m = i;
+      for (const c of [2 * i + 1, 2 * i + 2])
+        if (c < this.a.length && this.a[c].f < this.a[m].f) m = c;
+      if (m === i) break;
+      [this.a[m], this.a[i]] = [this.a[i], this.a[m]]; i = m; } }
+  }
+  const heap = new MinHeapF(Object.entries(freqs)
+    .map(([c, f]) => ({ f, chars: [c] })));                 // {f, chars}
   while (heap.size > 1) {
     const a = heap.pop(), b = heap.pop();
-    heap.push({ f: a.f + b.f, nodes: [...a.nodes, ...b.nodes], children: [a, b] });
+    heap.push({ f: a.f + b.f, chars: [...a.chars, ...b.chars], children: [a, b] });
   }
   const codes = {};
   const walk = (node, path) => {
-    if (node.nodes.length === 1 && node.c) { codes[node.c] = path || '0'; return; }
-    node.children?.forEach((ch, i) => walk(ch, path + i));
+    if (!node.children) { codes[node.chars[0]] = path || '0'; return; }   // 叶子：无 children（不能判 node.c——字符在 chars[0] 上）
+    node.children.forEach((ch, i) => walk(ch, path + i));
   };
   const root = heap.pop();
   walk(root, '');
@@ -33,5 +49,5 @@ function huffman(freqs) {                                  // freqs: {char: freq
   const rawBits = Object.values(freqs).reduce((s, f) => s + f, 0) * 8;
   return { codes, compression: +(totalBits / rawBits).toFixed(3) };   // 压缩率
 }
-// 例：a:45 b:13 c:12 d:16 e:9 f:5 → 前缀码压缩率约 0.69
+// 例：a:45 b:13 c:12 d:16 e:9 f:5 → 总位数 224bit / 原始 800bit → 压缩率约 0.28（码长 a=1,b/c/d=3,e/f=4）
 ```

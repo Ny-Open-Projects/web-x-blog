@@ -16,6 +16,8 @@ type: 面试题
 - 常见坑：材质在暗场景全黑（没加光）、模型不显示（相机没对准或 far 太小）
 
 ```javascript
+// three.js r161 起只提供 ESM，不再有全局 THREE（build/three.js 已移除）
+import * as THREE from 'three';
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
 camera.position.z = 5;

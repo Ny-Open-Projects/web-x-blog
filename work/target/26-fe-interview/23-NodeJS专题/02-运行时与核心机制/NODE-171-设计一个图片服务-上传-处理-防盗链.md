@@ -14,25 +14,30 @@ type: 面试题
 - 安全：MIME/魔数校验、大小限制、路径含 uid 防越权覆盖、EXIF 隐私剥离。
 
 ```javascript
-app.post('/api/images/sign', auth, async (ctx) => {
-  const { name, size, mime } = ctx.request.body;
-  if (!ALLOW_MIME.has(mime) || size > 10 * 1024 * 1024) ctx.throw(400); // 白名单
-  const key = `img/${ctx.state.uid}/${randomUUID()}${path.extname(name)}`; // 防越权覆盖
-  ctx.body = {
-    uploadUrl: oss.signatureUrl(key, { method: 'PUT', expires: 600 }),
-    cdnUrl: `${IMG_CDN}/${key}`,
-  };
-});
+function registerImageRoutes(app) {
+  app.post('/api/images/sign', auth, async (ctx) => {
+    const { name, size, mime } = ctx.request.body;
+    if (!ALLOW_MIME.has(mime) || size > 10 * 1024 * 1024) ctx.throw(400); // 白名单
+    const key = `img/${ctx.state.uid}/${randomUUID()}${path.extname(name)}`; // 防越权覆盖
+    ctx.body = {
+      uploadUrl: oss.signatureUrl(key, { method: 'PUT', expires: 600 }),
+      cdnUrl: `${IMG_CDN}/${key}`,
+    };
+  });
+}
 
 // 防盗链：签名 URL（处理参数进签名）
 function signedImgUrl(key, { w, h, ttlSec = 3600 } = {}) {
   const expires = Math.floor(Date.now() / 1000) + ttlSec;
+  const w0 = w ?? 0, h0 = h ?? 0;                // 签名串与 URL 参数必须是同一组值，否则校验对不上
   const sig = crypto.createHmac('sha1', CDN_SECRET)
-    .update(`${key}-${w ?? 0}-${h ?? 0}-${expires}`).digest('base64url');
-  return `${IMG_CDN}/${key}?w=${w ?? ''}&h=${h ?? ''}&e=${expires}&s=${sig}`;
+    .update(`${key}-${w0}-${h0}-${expires}`).digest('base64url');
+  return `${IMG_CDN}/${key}?w=${w0}&h=${h0}&e=${expires}&s=${sig}`;
 }
 
 // 处理流水线：上传回调 → 队列 → sharp 多尺寸
-processQueue.add('resize', { key }, { attempts: 3 });
+function onUploadCallback(key) {
+  processQueue.add('resize', { key }, { attempts: 3 });
+}
 // worker：sharp(src).resize(w).webp({ quality: 80 }) → 逐尺寸上传 → 元数据入库
 ```

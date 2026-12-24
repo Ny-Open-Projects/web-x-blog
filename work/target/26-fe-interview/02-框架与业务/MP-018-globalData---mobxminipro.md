@@ -16,14 +16,13 @@ type: 面试题
 ```javascript
 // store/index.js（mobx-miniprogram）
 import { observable, action } from 'mobx-miniprogram'
-export const store = observable({
+const store = observable({
   cartCount: 0,
   setUser: action(function (n) { this.cartCount = n })
 })
 
-// 组件内自动绑定与响应
+// 组件内自动绑定与响应（两文件合并在一个代码块示意；真实项目里是 import { store } from '../../store/index'）
 import { storeBindingsBehavior } from 'mobx-miniprogram-bindings'
-import { store } from '../../store/index'
 Component({
   behaviors: [storeBindingsBehavior],
   storeBindings: {

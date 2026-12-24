@@ -14,8 +14,8 @@ type: 笔试题
 
 **答**：
 ```javascript
-function createPreflight({ detect, debounceMs = 600 }) {
-  let timer = null, lastSig = '';
+function createPreflight({ detect, debounceMs = 600, stats, featureFlags }) {
+  let timer = null, lastSig = '', latest = 0;
   return {
     onInput(text, cb) {
       clearTimeout(timer);
@@ -24,7 +24,9 @@ function createPreflight({ detect, debounceMs = 600 }) {
         const sig = text.trim();
         if (sig === lastSig || sig.length < 8) return;
         lastSig = sig;
-        const issues = await detect(sig);       // [{type, msg, options}]
+        const seq = ++latest;              // 本轮检测的序号
+        const issues = await detect(sig);  // [{type, msg, options}]
+        if (seq !== latest) return;        // 检测期间用户又输入了：过期结果丢弃，不覆盖新建议
         // 非阻塞建议：不拦截提交，仅提示
         cb(sig, issues.map(i => ({
           type: i.type,                        // ambiguity/missing/rewrite

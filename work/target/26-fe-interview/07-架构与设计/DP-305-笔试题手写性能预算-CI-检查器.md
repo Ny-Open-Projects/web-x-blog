@@ -15,11 +15,13 @@ type: 笔试题
 - gzip 体积来源处理（stats 已含或计算）。
 ```javascript
 function budgetCheck(buildStats, budget, { today, freezeWindows = [] } = {}) {
-  const merged = { ...(budget.base ?? {}), ...budget.page };    // 2) 继承+覆盖
+  const merged = {};                                            // 2) 继承+覆盖：base 是指标级默认，须并入每页 limits（原直接展开会把 base 的指标键当页名，继承失效）
+  for (const [page, limits] of Object.entries(budget.page ?? {}))
+    merged[page] = { ...(budget.base ?? {}), ...limits };
   const frozen = freezeWindows.some(([s, e]) => today >= s && today <= e);
   const violations = [];
   for (const [page, limits] of Object.entries(merged)) {
-    const stat = buildStats.pages[page];
+    const stat = buildStats.pages?.[page];
     if (!stat) continue;
     for (const [metric, limit] of Object.entries(limits)) {
       const actual = stat[metric];

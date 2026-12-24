@@ -28,6 +28,8 @@ class SkillPublisher {
     for (const t of skill.tools)
       if (!this.registry.toolExists(t))
         throw new Error(`工具不存在: ${t}`);
+      else if (this.registry.toolAllowed && !this.registry.toolAllowed(t, skill.owner))
+        throw new Error(`工具未授权: ${t}`);
     // 3. 专属评测门禁
     const r = await this.evaluator.run(skill.evalSuite, skill);
     if (r.score < 0.85 || r.hardFails > 0)
@@ -43,7 +45,8 @@ class SkillPublisher {
     return this.registry.setTraffic(skillId, 'latest', pct);
   }
   async rollback(skillId) {
-    const prev = this.registry.previousVersion(skillId);
+    const prev = await this.registry.previousVersion(skillId);   // 异步查询，必须等结果
+    if (!prev) throw new Error('没有可回滚的历史版本');
     await this.registry.setTraffic(skillId, prev, 100);  // 指针切回
     return { rolledBackTo: prev, effective: 'immediate' };
   }
@@ -52,7 +55,8 @@ class SkillPublisher {
     if (usage.dailyCalls > 100)
       return { done: false, reason: '仍有使用，先通知用户' };
     await this.registry.notify(skillId);           // 提前 30 天通知
-    return { done: true, effectiveAt: plusDays(30) };
+    return { done: true,
+      effectiveAt: new Date(Date.now() + 30 * 864e5).toISOString() };
   }
 }
 ```

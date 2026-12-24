@@ -16,6 +16,7 @@ type: 面试题
 - 守则：所有 trap 的默认分支用 Reflect.xxx(target, ...args, receiver)；不要在 trap 里做重活（性能）
 
 ```javascript
+const obj = { count: 0 };          // 被代理的数据
 const reactive = new Proxy(obj, {
   get(target, key, receiver) {
     track(key);                              // 依赖收集

@@ -21,7 +21,9 @@ function splitBlock(doc, pos, newId) {
     .map(m => ({ ...m, start: Math.max(0, m.start - pos.offset),
       end: Math.max(0, m.end - pos.offset) }));    // marks 偏移平移
   b.text = b.text.slice(0, pos.offset);
-  b.marks = b.marks.filter(m => m.end <= pos.offset);
+  b.marks = b.marks
+    .map(m => (m.start < pos.offset && m.end > pos.offset) ? { ...m, end: pos.offset } : m)  // 跨拆分点的 mark：前半截留在原 block（原 filter 直接丢弃会丢样式）
+    .filter(m => m.end > m.start);
   const nb = { id: newId, type: b.type, text: rest, marks: restMarks };
   doc.insertAfter(b.id, nb);
   return { blockId: nb.id, offset: 0 };            // 光标到新 block 头

@@ -16,7 +16,7 @@ type: 面试题
 ```javascript
 // 用幂等键防止 POST 重复提交，这是支付/下单场景的标准做法
 async function createOrder(order) {
-  const key = crypto.randomUUID(); // 同一笔订单业务侧应保持同一个 key
+  const key = (order.idempotencyKey ??= crypto.randomUUID()); // 幂等键跟着订单走：同一笔订单重试时复用同一个 key
   const res = await fetch('/api/orders', {
     method: 'POST',
     headers: {

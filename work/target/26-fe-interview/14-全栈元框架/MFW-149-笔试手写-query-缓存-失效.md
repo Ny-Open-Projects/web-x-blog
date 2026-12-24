@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## MFW-149：笔试：手写一个带失效的 Query 缓存层（TanStack Query 核心简化）
-**答**：实现 `QueryClient` 的核心：① `fetchQuery(key, fn, { staleTime })`：缓存命中且未过期直接返回；② 过期（stale）后重新执行 fn，期间并发调用**共享同一 pending**（不重复请求）；③ `invalidateQuery(prefix)`：按 key 前缀失效（下次 fetch 强制重跑）；④ 同 key 不同参数序列化判等；⑤ staleTime=0 表示总是 stale。
+**答**：实现 `QueryClient` 的核心：① `fetchQuery(key, fn, { staleTime })`：缓存命中且未过期直接返回；② 过期（stale）后重新执行 fn，期间并发调用**共享同一 pending**（不重复请求）；③ `invalidateQuery(prefix)`：按 key 前缀失效（下次 fetch 强制重跑）；④ 同 key 不同参数序列化判等；⑤ staleTime=0 表示总是 stale，这一点展开说。
 
 ```ts
 type QueryKey = readonly unknown[];
@@ -93,4 +93,4 @@ export class QueryClient {
 2. 并发去重：pending Promise 共享，成功/失败都要清理 promise 字段。
 3. 失败保留旧数据（stale-while-error 思想），下次可重试。
 4. invalidate 是前缀匹配并标记 invalidated 而非删除（保留旧值展示）。
-5. hashKey 对对象参数做 key 排序判等——参数顺序不影响缓存命中。
+5. hashKey 对对象参数做 key 排序判等，参数顺序不影响缓存命中。

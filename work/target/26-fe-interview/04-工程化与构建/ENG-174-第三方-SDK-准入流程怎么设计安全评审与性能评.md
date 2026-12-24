@@ -40,5 +40,3 @@ const domains = execSync(
 console.log('对外域名:', domains)
 rmSync(dir, { recursive: true, force: true })
 ```
-
-## 第三十四章 AI 深度工程化（ENG-175 ~ ENG-182）

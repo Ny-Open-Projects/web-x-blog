@@ -25,7 +25,7 @@ function countPrimeBits(N) {                               // [1, N] 二进制 1
     const maxD = tight ? bits[pos] : 1;                    // 二进制：每位 0/1
     let total = 0;
     for (let d = 0; d <= maxD; d++)
-      total += dfs(pos + 1, ones + (d === 1 && started ? 1 : started ? 1 : d === 1 ? 1 : 0),
+      total += dfs(pos + 1, ones + (d === 1 ? 1 : 0),      // ones 只统计 1 位（原三重条件会让 started 后的 0 位也 +1）
         started || d === 1, tight && d === maxD);
     if (!tight) memo.set(key, total);
     return total;

@@ -8,7 +8,7 @@ type: 笔试题
 
 ## V3-546：笔试：手写 renderless 组件
 
-**答**：实现 `RenderlessPagination`：① 无模板组件（setup 返回函数式渲染）——把全部逻辑（页码计算/禁用态/事件）通过 scoped slot 暴露；② 消费者完全控制 UI，逻辑零重复；③ props: total/pageSize/current + emit('update:current')；④ slot props 含 { pages, prev, next, goTo, canPrev, canNext }；⑤ 页码窗口计算（省略号逻辑：当前页±2，首尾保留）。写出实现与消费示例。
+**答**：实现 `RenderlessPagination`：① 无模板组件（setup 返回函数式渲染），把全部逻辑（页码计算/禁用态/事件）通过 scoped slot 暴露；② 消费者完全控制 UI，逻辑零重复；③ props: total/pageSize/current + emit('update:current')；④ slot props 含 { pages, prev, next, goTo, canPrev, canNext }；⑤ 页码窗口计算（省略号逻辑：当前页±2，首尾保留），这一点展开说。写出实现与消费示例。
 
 ```javascript
 const RenderlessPagination = defineComponent({

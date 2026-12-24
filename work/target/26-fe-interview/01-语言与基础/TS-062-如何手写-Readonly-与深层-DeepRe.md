@@ -13,6 +13,8 @@ type: 笔试题
 - 与 DeepPartial 一样要排除函数与原始值，避免把函数签名也展开。
 
 ```typescript
+type Primitive = string | number | boolean | bigint | symbol | null | undefined;
+
 type MyReadonly<T> = { +readonly [K in keyof T]: T[K] };
 
 type DeepReadonly<T> = T extends Primitive

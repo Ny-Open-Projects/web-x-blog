@@ -13,7 +13,7 @@ type: 面试题
 - 架构分三层：`@swc/core`（JS API 入口）、Rust 核心（parser/transformer/minifier）、平台二进制 binding（N-API 分发各平台 prebuilt），用户 npm install 时只下载对应平台的 .node 文件。
 - 单次调用内零跨语言开销：Rust 侧完成 parse→transform→codegen，JS 侧只拿字符串结果；不像 Babel 每个 plugin 都是 JS 回调反复进出 AST。
 - 它是"库"不是"产品"：Rspack/Vite/Turbopack/Next 都把它当编译内核嵌入，而不是让用户直接跑 swc CLI。
-- 追问钩子：SWC 快的代价是插件生态弱——插件要用 Rust/WASM 写，Babel 的 AST 插件体系不能直接搬。
+- 追问钩子：SWC 快的代价是插件生态弱，插件要用 Rust/WASM 写，Babel 的 AST 插件体系不能直接搬。
 
 ```javascript
 // 直接用 @swc/core 做一次 TSX 转换（等价于 Babel 的 preset-react + preset-typescript）

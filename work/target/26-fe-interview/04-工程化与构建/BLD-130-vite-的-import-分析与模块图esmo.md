@@ -30,7 +30,7 @@ async function rewriteImports(code, importer, resolve) {
     // ② 相对导入：'./App.vue' → '/src/App.vue'
     // ③ 动态导入：import('./x') → import('/src/x.js')（dynamicIndex >= 0）
     const resolved = await resolve(rawUrl, importer);
-    const url = dynamicIndex > -1 ? resolved : resolved; // 简化：真实源码区分动态并加 ?import
+    const url = resolved;                             // 简化：真实源码对动态导入追加 ?import（原三元两分支相同）
     s = start; e = end;
     // 用 overwrite 方式改写（真实实现是 MagicString）
     code = code.slice(0, start) + url + code.slice(end);

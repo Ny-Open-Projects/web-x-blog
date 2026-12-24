@@ -17,9 +17,11 @@ type: 面试题
 
 ```javascript
 // Hybrid 全链路上报
-bridge.call('perf', { event: 'container-timeline', data: nativeTimeline }); // Native 侧时序
-const metrics = { fcp, lcp, inp, cls };
-beacon({ page: location.pathname, ...metrics,
-  wv: navigator.userAgent.match(/Chrome\/(\d+)/)?.[1],
-  offline: window.__OFFLINE_HIT__ });        // 离线包命中标记由拦截层注入
+function reportPerf(bridge, { nativeTimeline, fcp, lcp, inp, cls }, beacon) {
+  bridge.call('perf', { event: 'container-timeline', data: nativeTimeline }); // Native 侧时序
+  const metrics = { fcp, lcp, inp, cls };
+  beacon({ page: location.pathname, ...metrics,
+    wv: navigator.userAgent.match(/Chrome\/(\d+)/)?.[1],
+    offline: window.__OFFLINE_HIT__ });        // 离线包命中标记由拦截层注入
+}
 ```

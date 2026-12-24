@@ -17,6 +17,8 @@ type: 笔试题
 const DOMAIN_WEIGHT = { security: 3, finance: 2.5, legal: 2.5,
   tech: 1.5, general: 1 };
 function arbitrate(results) {
+  if (!results.length)                           // 没有输入：无结论可采纳，升级处理
+    return { conclusion: null, escalation: true, audit: { mode: 'no_input' } };
   if (results.length === 1) return { conclusion: results[0].conclusion,
     audit: { mode: 'single' } };
   const audit = [];
@@ -26,13 +28,21 @@ function arbitrate(results) {
   const scores = results.map(r => ({ ...r,
     s: strength(r) * 2 + (DOMAIN_WEIGHT[r.domain] ?? 1) *
        r.confidence }));
-  const best = scores.reduce((a, b) => b.s > a.s ? b : a);
-  const runner = scores.filter(r => r !== best)
-    .reduce((a, b) => b.s > a.s ? b : a);
+  // 同一结论归成一队、各队取最强的一份：仲裁只在「不同结论」之间进行
+  const camps = new Map();
+  for (const r of scores) {
+    const k = JSON.stringify(r.conclusion);
+    if (!camps.has(k) || r.s > camps.get(k).s) camps.set(k, r);
+  }
+  if (camps.size === 1)                          // 没有冲突：直接采纳共同结论
+    return { conclusion: scores[0].conclusion,
+      audit: { mode: 'consensus', agents: scores.map(r => r.agent) } };
+  const ranked = [...camps.values()].sort((a, b) => b.s - a.s);
+  const [best, runner] = ranked;                 // runner = 对立结论里最强的一份
   // 2. 分差极小 → 升级（不可强行拍板）
   if (best.s - runner.s < 0.5)
     return { conclusion: null, escalation: true,
-      candidates: scores.map(r => r.conclusion),
+      candidates: ranked.map(r => r.conclusion),
       audit: { mode: 'escalated', gap: best.s - runner.s } };
   // 3. 结论 + 留痕
   audit.push({ winner: best.agent, loser: runner.agent,

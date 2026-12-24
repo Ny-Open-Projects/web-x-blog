@@ -24,21 +24,42 @@ function estimateTokens(text: string): number {
 const MAX_CONTEXT_TOKENS = 8000;
 const RESERVE_FOR_REPLY = 1500;
 
-// 滑动窗口截断：永远保留 system，从最新消息往前装，装不下就停
-function truncate(messages: ChatMessage[]): ChatMessage[] {
-  const [system, ...rest] = messages;
+// 滑动窗口截断：永远保留 system，其余从最新消息往前装，装不下就停；budget 可调小（超限兜底时用）
+function truncate(messages: ChatMessage[], budget = MAX_CONTEXT_TOKENS): ChatMessage[] {
+  const system = messages[0]?.role === 'system' ? messages[0] : null;
+  const rest = system ? messages.slice(1) : messages;
   const kept: ChatMessage[] = [];
-  let used = estimateTokens(system.content) + RESERVE_FOR_REPLY;
+  let used = (system ? estimateTokens(system.content) : 0) + RESERVE_FOR_REPLY;
 
   for (let i = rest.length - 1; i >= 0; i--) {
     const cost = estimateTokens(rest[i].content);
-    if (used + cost > MAX_CONTEXT_TOKENS) break;
+    if (used + cost > budget) break;
     used += cost;
     kept.unshift(rest[i]);
   }
-  return [system, ...kept];
+  return system ? [system, ...kept] : kept;
 }
 
-// 发送前统一过一遍截断
-const safeMessages = truncate(conv.history());
+// 发送前统一过一遍截断；服务端仍报超限（400 context_length_exceeded）就再砍一半预算重试一次，
+// 还不行给用户一句人话——不能把异常直接抛给用户
+export async function sendWithFallback(
+  messages: ChatMessage[],
+  call: (msgs: ChatMessage[]) => Promise<string>,
+): Promise<string> {
+  try {
+    return await call(truncate(messages));
+  } catch (e) {
+    if (!isContextOverflow(e)) throw e;
+    try {
+      return await call(truncate(messages, MAX_CONTEXT_TOKENS / 2));
+    } catch (e2) {
+      if (isContextOverflow(e2)) return '对话太长了，新开一个会话继续吧';
+      throw e2;
+    }
+  }
+}
+
+function isContextOverflow(e: unknown): boolean {
+  return /context_length_exceeded|maximum context length|too many tokens/i.test(String((e as Error)?.message ?? e));
+}
 ```

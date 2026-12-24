@@ -30,9 +30,9 @@ class PrivacyBus {
   #applyOne(name, hooks, consent) {
     for (const [bucket, on] of Object.entries(consent)) {
       const hook = on ? hooks.onGrant : hooks.onWithdraw;
-      if (!hook) { report({ type: 'hook-missing', sdk: name, bucket }); continue; }
+      if (!hook) { console.warn('[privacy-bus] hook-missing', name, bucket); continue; }
       try { hook(bucket); } catch (e) {
-        report({ type: 'hook-error', sdk: name, bucket, msg: e.message });
+        console.warn('[privacy-bus] hook-error', name, bucket, e.message);
       }
     }
   }

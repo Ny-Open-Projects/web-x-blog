@@ -21,15 +21,16 @@ class PreconnectPool {
     this.domains = domains.slice(0, max);                       // 域收敛：最多 3 个
     this.hits = 0; this.uses = 0;
   }
-  warm() {                                                      // 首屏后 idle 预建
-    if (navigator.getBattery?.then) return;                     // 低电量模式跳过
+  async warm() {                                                // 首屏后 idle 预建
+    const b = await navigator.getBattery?.();
+    if (b && !b.charging && b.level < 0.2) return;              // 低电量且未充电跳过
     (window.requestIdleCallback ?? setTimeout)(() => {
       this.domains.forEach(d => {
         const link = document.createElement('link');
         link.rel = 'preconnect'; link.href = `https://${d}`; link.crossOrigin = 'anonymous';
         document.head.appendChild(link);
-        this.pending = new Set(this.domains);
       });
+      this.pending = new Set(this.domains);
     }, { timeout: 2000 });
   }
   onUse(domain) {                                               // 复用率统计

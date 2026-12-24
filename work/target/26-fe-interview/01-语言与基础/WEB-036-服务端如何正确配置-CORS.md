@@ -15,6 +15,9 @@ type: 面试题
 
 ```javascript
 // Express 手写 CORS 中间件（也可用 cors 包，原理一致）
+const express = require('express');
+const app = express();
+
 const whitelist = ['https://app.example.com', 'https://admin.example.com'];
 
 app.use((req, res, next) => {

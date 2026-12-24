@@ -28,19 +28,17 @@ export function signal(initial) {
 }
 
 export function computed(fn) {
-  const deps = new Set()
+  let deps = new Set()
   const subscribers = new Set()
   let value, dirty = true
   const recompute = () => {
     if (!dirty) return value
     const prevDeps = currentDeps
     currentDeps = new Set()
-    const prev = { ...tracking }               // 保留
-    const saved = collectStack.pop()
     try {
       const result = fn()                      // 运行时收集 deps
       // 对比新旧依赖，退订失效的
-      deps.forEach((s) => { if (!currentDeps.has(s)) s.delete(notify) ; })
+      deps.forEach((s) => { if (!currentDeps.has(s)) s.delete(notify) })
       currentDeps.forEach((s) => s.add(notify))
       deps = currentDeps
       if (!Object.is(result, value)) { value = result; subscribers.forEach((f) => f()) }  // 结果稳定不传播

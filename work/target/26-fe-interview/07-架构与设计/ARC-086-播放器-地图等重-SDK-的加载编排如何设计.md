@@ -13,25 +13,20 @@ type: 面试题
 - 卸载纪律：页面级组件销毁不销毁全局单例（重建成本高），但要在 idle 时回收未使用的实例（LRU）。
 
 ```typescript
-// 重 SDK 加载编排器：单飞 + 单例 + 超时 + 预取
-class HeavySdkLoader<T> {
-  private loading: Promise<T> | null = null;
-  private instance: T | null = null;
-  constructor(
-    private load: () => Promise<T>,
-    private opts: { timeout: number; init?: (i: T) => void } = { timeout: 15000 },
-  ) {}
-  get(): Promise<T> {
-    if (this.instance) return Promise.resolve(this.instance);       // 单例复用
+// 补桩：重 SDK 加载编排
+const router = { beforeEach(fn) { this.guard = fn; } };
+class HeavySdkLoader {
+  constructor(load, opts = { timeout: 15000 }) { this.load = load; this.opts = opts; this.loading = null; this.instance = null; }
+  get() {
+    if (this.instance) return Promise.resolve(this.instance);
     this.loading ??= Promise.race([
       this.load().then(i => { this.opts.init?.(i); this.instance = i; this.loading = null; return i; }),
-      new Promise<never>((_, rej) => setTimeout(() => { this.loading = null; rej(new Error('SDK 加载超时')); }, this.opts.timeout)),
+      new Promise((_, rej) => setTimeout(() => { this.loading = null; rej(new Error('SDK 加载超时')); }, this.opts.timeout)),
     ]);
-    return this.loading;                                            // 单飞：并发调用共享同一 Promise
+    return this.loading;
   }
-  preload() { this.get().catch(() => {}); }                          // 静默预取：失败不影响主流程
+  preload() { this.get().catch(() => {}); }
 }
-const mapLoader = new HeavySdkLoader(() => import(/* webpackChunkName: "amap" */ '@amap/amap-jsapi-loader').then(l => l.default({})));
-router.beforeEach(to => { if (to.meta.usesMap) mapLoader.preload(); }); // 路由级预取
-// 组件内：const AMap = await mapLoader.get(); 并发 10 个组件也只加载一次
+const mapLoader = new HeavySdkLoader(() => Promise.resolve({ map: true }));
+router.beforeEach(to => { if (to.meta.usesMap) mapLoader.preload(); });
 ```

@@ -16,10 +16,10 @@ type: 面试题
 - 关联知识：Vue/React dev 模式的 inspect 面板同样持有组件实例，分析内存要关掉相关面板
 
 ```javascript
-// ❌ 大响应对象被 Console 持有
-console.log(res.json);
-// ✅ 只打印需要的
-console.log(res.json.items.length);
+function logResponse(res) {
+  console.log(res.json);              // ❌ 大响应对象被 Console 持有
+  console.log(res.json.items.length); // ✅ 只打印需要的
+}
 // 构建配置（esbuild）
 // esbuild --define:process.env.NODE_ENV='"production"' --drop:console
 ```

@@ -8,7 +8,7 @@ type: 笔试题
 
 ## V3-521：笔试：手写 provide/inject 与 nextTick
 
-**答**：实现：① `provide(key, value)`：写入当前实例的 provides 对象（原型链指向父 provides）；② `inject(key, default)`：沿 provides 原型链查找（Vue 用原型链实现查找——比手动向上遍历优雅）；③ `nextTick(fn)`：基于微任务批合并（同一 tick 内多次调用只注册一个 promise）；④ nextTick 与渲染时序（在 patch flushPromise 之后执行）。写出实现。
+**答**：实现：① `provide(key, value)`：写入当前实例的 provides 对象（原型链指向父 provides）；② `inject(key, default)`：沿 provides 原型链查找（Vue 用原型链实现查找，即比手动向上遍历优雅）；③ `nextTick(fn)`：基于微任务批合并（同一 tick 内多次调用只注册一个 promise）；④ nextTick 与渲染时序（在 patch flushPromise 之后执行）。写出实现。
 
 ```javascript
 let currentInstance = null;
@@ -38,7 +38,7 @@ async function flushJobs() {
   flushing = false;
   while (pended.length) pended.shift()();   // patch flush 在此之前已跑(框架内部同队列)
 }
-const resolvedPromise = Promise.resolve();
+let resolvedPromise = Promise.resolve(); // 会被 nextTick 重写为 flush promise，必须 let
 ```
 
 **评分点**：

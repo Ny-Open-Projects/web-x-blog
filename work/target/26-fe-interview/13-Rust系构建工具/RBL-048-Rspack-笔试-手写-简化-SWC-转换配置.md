@@ -48,4 +48,4 @@ console.log(1); const a = 2;`, { dropConsole: true }));
 - 命名导入的 as 重命名处理（细节分）。
 - 默认导入与命名导入两种 pattern 都覆盖。
 - dropConsole 只删整条语句不误伤（正则用行级锚点）。
-- 能说出正则方案的缺陷：字符串/注释/模板字面量中的伪 import 会被误改，AST 才能区分上下文——这是 SWC/esbuild 用真 AST 的原因。
+- 能说出正则方案的缺陷：字符串/注释/模板字面量中的里的伪 import 也会被误改，AST 才能区分上下文，这正是 SWC/esbuild 用真 AST 的原因。

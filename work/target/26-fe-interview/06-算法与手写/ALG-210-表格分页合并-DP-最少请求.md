@@ -24,8 +24,8 @@ function minRequests(totalRows, { limit = 200, maxBytes = 1024 * 512, bytesPerRo
   return requests;    // 长度即最少请求数
 }
 minRequests(1000);
-// => [{offset:0,limit:170},{offset:170,limit:170},{offset:340,limit:170},...]
-// 170 = 512KB/3KB 向下取整（字节约束先于 limit 生效）
+// => [{offset:0,limit:174},{offset:174,limit:174},{offset:348,limit:174},...]
+// 174 = 512KB/3KB 向下取整（524288/3000 = 174.76 → 174，字节约束先于 limit 生效）
 // 贪心正确性（交换论证）：最优解第一个请求 size < 可行最大值 s 时，
 // 把它扩成 s 只会覆盖更多行、后续请求只会更少 —— 与最优解请求数相同或更少
 // 复杂度 O(totalRows / pageSize)

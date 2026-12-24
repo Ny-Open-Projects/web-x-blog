@@ -15,27 +15,31 @@ type: 笔试题
 **答**：
 ```javascript
 const PATTERNS = [
-  { type: 'phone', re: /(?<!\d)1[3-9]\d{9}(?!\d)/g,
+  { type: 'phone', re: /(?<!\d)(?:\+?86)?1[3-9]\d{9}(?!\d)/g,
     mask: (s) => s.slice(0, 3) + '****' + s.slice(-4) },
-  { type: 'idcard', re: /\d{17}[\dXx]/g,
-    mask: (s) => s.slice(0, 4) + '***********' + s.slice(-4) },
+  { type: 'idcard', re: /(?<!\d)\d{17}[\dXx](?!\d)/g,
+    mask: (s) => s.slice(0, 4) + '**********' + s.slice(-4) },
   { type: 'bank', re: /\d{16,19}/g,
     mask: (s) => '****' + s.slice(-4) },
   { type: 'email', re: /[\w.+-]+@[\w-]+\.[\w.]+/g,
-    mask: (s) => s.replace(/^(.{2}).*(@.*)$/, '$1***$2') },
+    mask: (s) => s.replace(/^(.{0,2})[^@]*(@.*)$/, '$1***$2') },
   { type: 'apikey', re: /(sk-|AKIA)[A-Za-z0-9]{16,}/g, mask: () => '***KEY***' },
 ];
 function redact(value, { types = 'all', reversible = false,
   vault } = {}) {
   const active = PATTERNS.filter(p =>
     types === 'all' || types.includes(p.type));
+  // 性能护栏：单个字符串超过 100KB 时只跑密钥与手机号两类（大日志降级，避免在超大文本上跑全套正则）
+  const BIG = 100 * 1024, BIG_TYPES = new Set(['apikey', 'phone']);
   const walk = (v) => {
-    if (typeof v === 'string')
-      return active.reduce((s, p) => s.replace(p.re, (m) => {
+    if (typeof v === 'string') {
+      const pats = v.length > BIG ? active.filter(p => BIG_TYPES.has(p.type)) : active;
+      return pats.reduce((s, p) => s.replace(p.re, (m) => {
         if (reversible && vault)
           return vault.put(m, p.type);           // 可逆：令牌化
         return p.mask(m);
       }), v);
+    }
     if (Array.isArray(v)) return v.map(walk);
     if (v && typeof v === 'object') {
       const o = {};
@@ -48,7 +52,7 @@ function redact(value, { types = 'all', reversible = false,
   return walk(value);
 }
 // vault.put：AES 加密映射 + 短 TTL（授权排障场景，默认关闭）。
-// 性能：单条日志 >100KB 时仅跑 apikey/phone 两类（大日志降级）。
+// 性能：单个字符串字段 >100KB 时仅跑 apikey/phone 两类（大日志降级）。
 ```
 
 **评分点**:

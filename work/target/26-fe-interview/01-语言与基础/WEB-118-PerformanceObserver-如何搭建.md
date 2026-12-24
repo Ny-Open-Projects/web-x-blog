@@ -16,7 +16,8 @@ type: 面试题
 ```javascript
 // 统一采集核心 Web Vitals + 长任务
 function report(name, value) {
-  beacon.push({ name, value: Math.round(value), ts: Date.now() });
+  // 时间类指标取整到毫秒；CLS 是小数，取整会变成 0
+  beacon.push({ name, value: name === 'CLS' ? Math.round(value * 1000) / 1000 : Math.round(value), ts: Date.now() });
 }
 const beacon = [];
 new PerformanceObserver((l) => l.getEntries().forEach((e) => report('LCP', e.startTime)))
@@ -25,7 +26,7 @@ new PerformanceObserver((l) => l.getEntries().forEach((e) => report('CLS', e.val
   .observe({ type: 'layout-shift', buffered: true });
 new PerformanceObserver((l) => l.getEntries().forEach((e) => report('longtask', e.duration)))
   .observe({ type: 'longtask', buffered: true });
-new PerformanceObserver((l) => l.getEntries().forEach((e) => report('FCP', e.startTime)))
+new PerformanceObserver((l) => l.getEntries().forEach((e) => report(e.name === 'first-contentful-paint' ? 'FCP' : 'FP', e.startTime)))
   .observe({ type: 'paint', buffered: true });
 
 // 离开页面时一次性上报

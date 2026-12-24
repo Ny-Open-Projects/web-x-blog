@@ -15,21 +15,23 @@ type: 面试题
 
 ```javascript
 // comment(id, article_id, parent_id, path, content, status, like_count)
-app.get('/api/comments', async (ctx) => {
-  const key = `comments:hot:${ctx.query.articleId}`;
-  const hot = await redis.get(key);
-  if (hot) return JSON.parse(hot);                    // 热评缓存 60s
-  const rows = await db.comment.findMany({
-    where: { articleId: ctx.query.articleId, status: 'VISIBLE', deletedAt: null },
-    orderBy: { likeCount: 'desc' },
-    take: 50,
+function registerCommentRoutes(app) {
+  app.get('/api/comments', async (ctx) => {
+    const key = `comments:hot:${ctx.query.articleId}`;
+    const hot = await redis.get(key);
+    if (hot) { ctx.body = JSON.parse(hot); return; }     // 热评缓存 60s
+    const rows = await db.comment.findMany({
+      where: { articleId: ctx.query.articleId, status: 'VISIBLE', deletedAt: null },
+      orderBy: { likeCount: 'desc' },
+      take: 50,
+    });
+    await redis.setex(key, 60, JSON.stringify(rows));
+    ctx.body = rows;
   });
-  await redis.setex(key, 60, JSON.stringify(rows));
-  return rows;
-});
+}
 
 // 子树查询：materialized path
-const subtree = await db.comment.findMany({
+const subtreeOf = (rootComment) => db.comment.findMany({
   where: { path: { startsWith: `${rootComment.path}/` } }, // 一次查询取整个楼中楼
 });
 // 发表：status 先 PENDING，机审通过后置 VISIBLE + DEL 热评缓存

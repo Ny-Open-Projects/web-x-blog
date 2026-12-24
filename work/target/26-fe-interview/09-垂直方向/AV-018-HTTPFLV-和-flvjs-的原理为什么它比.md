@@ -33,10 +33,8 @@ player.attachMediaElement(document.querySelector('video'));
 player.load();
 player.play();
 
-// 直播追帧：flv.js 暴露延迟估算，超阈值跳到边缘
+// 直播追帧：延迟用 buffered 末尾 - currentTime 估算（旧实现有一段 statisticsInfo/duration 拼凑的死变量，已删），超阈值跳到边缘
 setInterval(() => {
-  const latency = player.statisticsInfo.totalVideoFrames
-    ? 0 : player.getMediaInfo().duration; // 实际用 buffered 末尾 - currentTime
   const video = document.querySelector('video');
   const bufEnd = video.buffered.length ? video.buffered.end(video.buffered.length - 1) : 0;
   if (bufEnd - video.currentTime > 3) {

@@ -8,10 +8,10 @@ type: 面试题
 
 ## BLD-173：构建参数 CLI 化：怎么设计"构建时覆盖配置"的参数体系？
 **答**：
-- 分层优先级：CLI 参数 > 环境变量 > 项目配置文件 > preset 默认值；每一层的覆盖都必须**可观测**（构建日志打印"某参数被谁覆盖"），否则排查"产物为什么和预期不一样"会浪费大量时间。
+- 分层优先级：CLI 参数 > 环境变量 > 项目配置文件 > preset 默认值；每一层的覆盖都必须**可观测**（构建日志打印"某参数被谁覆盖"），否则排查"产物为什么和预期不一样"会浪费大量时间，这一点展开说。
 - 参数设计原则：暴露**意图参数**（--analyze、--sourcemap、--target=edge）而非暴露 webpack 原生字段；`--config-overrides ./extra.js` 作为完整逃生门。
 - 实现要点：`yargs`/`cac` 定义参数 → 归一化为内部 BuildOptions → 传给 preset 工厂；`--env` 透传给 webpack（env 对象）。
-- 反模式：CLI 参数里塞复杂对象（JSON 字符串拼配置）——CLI 只做开关与数值，复杂结构走配置文件。
+- 反模式：CLI 参数里塞复杂对象（JSON 字符串拼配置），CLI 只做开关与数值，复杂结构走配置文件。
 
 ```javascript
 // bin/build.js：生产级构建 CLI（yargs 版）
@@ -31,7 +31,7 @@ const layers = { cli: argv, env: pickEnv(['BUILD_TARGET', 'APP_ENV']), file: req
 const options = { mode: 'production', sourcemap: 'external', ...layers.file, ...layers.env, ...layers.cli };
 console.log('[build] effective options:', JSON.stringify(options));   // 可观测：最终生效值
 
-const config = createAppConfig(options);
+let config = createAppConfig(options);   // 后面 overrides 分支要重赋值（原 const 会 TypeError）
 if (argv['config-overrides']) {
   config = require('webpack-merge')(config, require(path.resolve(argv['config-overrides'])));
 }

@@ -27,7 +27,8 @@ type TemplateKey = keyof typeof templates;
 
 function renderPrompt(key: TemplateKey, vars: Record<string, string>): string {
   return templates[key].template.replace(/\{\{(\w+)\}\}/g, (_, name: string) => {
-    if (!(name in vars)) throw new Error(`模板 ${key} 缺少变量 ${name}`);
+    // 用 hasOwn：`name in vars` 会被 constructor 这类原型键命中；值为 undefined 也算缺参
+    if (!Object.hasOwn(vars, name) || vars[name] == null) throw new Error(`模板 ${key} 缺少变量 ${name}`);
     return vars[name];
   });
 }

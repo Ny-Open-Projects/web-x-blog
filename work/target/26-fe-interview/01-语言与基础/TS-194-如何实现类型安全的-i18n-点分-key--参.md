@@ -40,9 +40,12 @@ declare function t<K extends MessageKey>(
   ...args: MessageParams<K> extends never ? [] : [params: Record<MessageParams<K>, string | number>]
 ): string;
 
-t("nav.home");
-t("greet", { name: "张三", count: 3 });
-// t("greet");                 // 报错：缺 params
-// t("greet", { name: "a" });  // 报错：缺 count
-// t("nav.hom");               // 报错：key 不存在
+// t 只是类型示意，没有运行时实现：调用放进函数里，加载时不执行
+function render() {
+  t("nav.home");
+  t("greet", { name: "张三", count: 3 });
+  // t("greet");                 // 报错：缺 params
+  // t("greet", { name: "a" });  // 报错：缺 count
+  // t("nav.hom");               // 报错：key 不存在
+}
 ```

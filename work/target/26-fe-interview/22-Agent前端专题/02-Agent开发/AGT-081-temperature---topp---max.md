@@ -14,8 +14,6 @@ type: 面试题
 - 参数按场景固化成模板并版本管理，与 prompt 一起过回归评测；线上异常输出先查参数再查模型。
 
 ```typescript
-import { z } from 'zod';
-
 // 场景化参数模板
 type Scenario = 'extract' | 'sql' | 'chat' | 'creative' | 'code';
 

@@ -15,10 +15,11 @@ type: 笔试题
 - subscribe 返回解绑。
 ```javascript
 function createMachine(config) {
-  return { initial: config.initial,
+  return { config, initial: config.initial,
     transition(state, event) {
       const node = config.states[state.value];
-      for (const t of [].concat(node.on?.[event.type] ?? [])) {
+      for (const raw of [].concat(node.on?.[event.type] ?? [])) {
+        const t = typeof raw === 'string' ? { target: raw } : raw;   // 字符串 target 归一化（on: { TOGGLE: 'off' } 简写原会因 t.target undefined 不转移）
         if (t.guard && !t.guard(state.context, event)) continue;      // 3) guard
         const ctx = { ...state.context };
         (t.actions ?? []).forEach(a => { const r = a(ctx, event); r && Object.assign(ctx, r); });  // 4)
@@ -28,7 +29,7 @@ function createMachine(config) {
     } };
 }
 function interpret(machine) {
-  let state = { value: machine.initial, context: config.context ?? {} };
+  let state = { value: machine.initial, context: machine.config.context ?? {} };  // config 未定义（应为 machine.config）
   const subs = new Set();
   const service = {
     send(event) {

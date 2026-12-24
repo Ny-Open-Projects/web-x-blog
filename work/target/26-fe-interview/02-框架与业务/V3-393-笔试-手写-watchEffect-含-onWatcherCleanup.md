@@ -22,8 +22,13 @@ function track(target, key) {
 function trigger(target, key) {
   (targetMap.get(target)?.get(key) || []).forEach(e => schedule(e))
 }
+function schedule(e) {                 // 模块级：trigger 也要用到
+  if (e.stopped || e.scheduled) return
+  e.scheduled = true
+  Promise.resolve().then(() => { e.scheduled = false; if (!e.stopped) e.run() })
+}
 function watchEffect(fn) {
-  const e = { deps: new Set(), cleanups: [], stop: () => runCleanups() }
+  const e = { deps: new Set(), cleanups: [], scheduled: false, stopped: false }
   const runCleanups = () => { e.cleanups.forEach(fn => fn()); e.cleanups = [] }
   const run = () => {
     runCleanups()
@@ -32,9 +37,13 @@ function watchEffect(fn) {
     fn(cleanupFn => e.cleanups.push(cleanupFn))          // 注册清理
     activeEffect = prev
   }
-  const schedule = () => { if (e.scheduled) return; e.scheduled = true; Promise.resolve().then(() => { e.scheduled = false; run() }) }
+  e.run = run
   run()
-  return e.stop
+  return () => {                       // stop：清依赖（不再响应触发）+ 执行 cleanup
+    e.stopped = true
+    e.deps.forEach(set => set.delete(e)); e.deps.clear()
+    runCleanups()
+  }
 }
 ```
 **评分点**：

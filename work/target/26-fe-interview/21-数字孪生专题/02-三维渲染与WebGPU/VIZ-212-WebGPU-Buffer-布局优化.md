@@ -10,7 +10,7 @@ type: 笔试题
 
 **答**：
 - 题目：10 万点实例属性（pos vec2f、color rgba8、size f32）设计 GPU buffer 布局——WGSL 对齐规则（vec2f 对齐 8、vec3f 对齐 16）下最优 packed 布局。
-- 思路：WGSL struct 成员按对齐排布：pos(offset 0, 8B) + size(8, 4) + color(12, 4 packed u32) = stride 16；避免 vec3f 的 16 对齐空洞（8B 浪费/点）。
+- 思路：WGSL struct 成员按对齐排布：pos(offset 0, 8B) + size(8, 4) + color(12, 4 packed u32) = stride 16；pos 用 vec2f 而非 vec3f：vec3f 自身对齐 16，后面两个标量落到偏移 12/16，结构体步长再按 16 补齐到 32（步长翻倍）。
 - 评分点：WGSL 对齐规则（vec3 的 16 对齐坑）；packed u32 颜色；stride 计算。
 
 ```javascript

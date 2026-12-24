@@ -17,17 +17,23 @@ import { parseSync } from 'oxc-parser';
 export function clean(source: string) {
   const ast = parseSync('a.tsx', source, { sourceType: 'module', lang: 'tsx' }).program;
   const imported: { name: string; start: number; end: number; fullStart: number; specEnd: number }[] = [];
+  const importSpans: Array<[number, number]> = [];  // import 声明 span，用于排除自身标识符
   const used = new Set<string>();
 
   walk(ast, {
     ImportDeclaration(n: any) {
+      importSpans.push([n.span.start, n.span.end]);
       for (const s of n.specifiers) {
         const local = s.local.name; // default/named/namespace
         imported.push({ name: local, start: s.span.start, end: s.span.end,
           fullStart: n.span.start, specEnd: n.span.end });
       }
     },
-    Identifier(n: any) { if (!n.span.__inImport) used.add(n.name); },
+    // import 声明内的标识符不算「使用」（否则导入名恒被判 used，清理永远不触发）
+    Identifier(n: any) {
+      if (importSpans.some(([s, e]) => n.span.start >= s && n.span.end <= e)) return;
+      used.add(n.name);
+    },
     JSXIdentifier(n: any) { used.add(n.name); }, // <Button/> 属于 JSXIdentifier
   });
 

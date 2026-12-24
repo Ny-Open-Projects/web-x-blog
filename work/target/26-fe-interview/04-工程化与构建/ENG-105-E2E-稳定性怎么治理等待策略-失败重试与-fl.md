@@ -14,6 +14,11 @@ type: 面试题
 - 失败留证：trace retain-on-failure，事后用 playwright show-trace 完整回放，代替"猜"。
 
 ```typescript
+// 补桩：Playwright 配置宏 + 测试 API
+const defineConfig = (c) => c;
+const test = (name, fn) => fn;
+const expect = (v) => ({ toBeVisible: async () => {} });
+const process = { env: { CI: '1' } };
 // playwright.config.ts：稳定性核心配置
 export default defineConfig({
   retries: process.env.CI ? 2 : 0,      // CI 重试两次并记录 flaky
@@ -29,7 +34,3 @@ test('下单流程', async ({ page }) => {
   await expect(page.getByText('已加入购物车')).toBeVisible();      // 断言自带轮询
 });
 ```
-
----
-
-## 第二十三章 Monorepo 深化（ENG-106 ~ ENG-111）

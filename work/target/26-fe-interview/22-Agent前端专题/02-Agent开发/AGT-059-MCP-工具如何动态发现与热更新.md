@@ -19,6 +19,7 @@ interface McpTool { server: McpServerConn; def: { name: string; description: str
 
 class McpToolHub {
   private tools = new Map<string, McpTool>();
+  private servers: McpServerConn[] = [];                     // start() 前由外部注入要连接的 server
 
   async refresh(server: McpServerConn) {
     const { tools } = await server.listTools();

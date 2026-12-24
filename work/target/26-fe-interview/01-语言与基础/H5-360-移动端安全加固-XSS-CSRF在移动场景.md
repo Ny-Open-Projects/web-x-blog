@@ -18,11 +18,13 @@ type: 面试题
 ```javascript
 // 深链参数白名单
 function safeRedirect(target) {
-  const allowed = ['^https://m\\.example\\.com/'];
-  if (!allowed.some(re => re.test(target)) || target.startsWith('javascript:')) return '/home';
+  const allowed = [/^https:\/\/m\.example\.com\//];
+  if (typeof target !== 'string' || target.startsWith('javascript:') || !allowed.some(re => re.test(target))) return '/home';
   return target;
 }
-location.href = safeRedirect(params.get('redirect') || '/home');
+function applyRedirect(params) {
+  location.href = safeRedirect(params.get('redirect') || '/home');
+}
 // CSP 兜底(新内核生效):
 // <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'nonce-xxx'">
 ```

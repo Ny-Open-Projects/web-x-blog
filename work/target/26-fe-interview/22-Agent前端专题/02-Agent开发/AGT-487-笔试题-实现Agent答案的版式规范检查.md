@@ -37,24 +37,23 @@ function layoutCheck(text, spec, { docs } = {}) {
   const len = text.length;
   if (len > spec.maxChars * 1.2)
     issues.push({ type: 'too_long',
-      detail: `${len}/${spec.maxChars}（超 20%）`,
+      detail: `${len}/${spec.maxChars}（超标 ${Math.round((len / spec.maxChars - 1) * 100)}%）`,
       fix: 'trim' });
   // 4. 空段与重复段
-  const paras = text.split(/\n\s*\n/);
-  if (paras.some(p => !p.trim()))
-    issues.push({ type: 'empty_para' });
+  const paras = text.split(/\n\n/);             // 一个空行分段；连续多个空行会在中间切出空段
+  if (paras.slice(1, -1).some(p => !p.trim()))    // 首尾空行不算空段落
+    issues.push({ type: 'empty_para', fix: 'remove_blank' });
   const seen = new Set();
   for (const p of paras) {
     const k = p.trim().slice(0, 50);
     if (k && seen.has(k))
-      issues.push({ type: 'dup_para', detail: k });
+      issues.push({ type: 'dup_para', detail: k, fix: 'dedupe' });
     seen.add(k);
   }
+  // fixable → 自动重试（带修复指令）；不可修（缺章节）→ 人工或重新生成
   return { pass: issues.length === 0, issues,
     fixable: issues.every(i =>
       ['too_long', 'empty_para', 'dup_para'].includes(i.type)) };
-  // fixable → 自动重试（带修复指令）；
-  // 不可修（缺章节）→ 人工或重新生成。
 }
 ```
 

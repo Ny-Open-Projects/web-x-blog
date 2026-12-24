@@ -21,12 +21,12 @@ function zFromP(p) {                     // 用 erf 近似求分位数（迭代�
   for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; cdf(mid) < p ? lo = mid : hi = mid; }
   return (lo + hi) / 2;
 }
-function erf(x) {                        // Abramowitz-Stegun 近似
+function erf(x) {                        // Abramowitz-Stegun 7.1.26 近似
   const s = Math.sign(x); x = Math.abs(x);
   const t = 1 / (1 + 0.3275911 * x);
-  const y = 1 - (((1.061405429 * t - 1.453152027) * t + 1.421413741) * t
-      - 0.284496736) * t + 0.254829592 * t;
-  return s * (1 - ((y * Math.exp(-x * x)) * 0 + (1.0 - y * Math.exp(-x * x))));  // 简化示意
+  const poly = ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t
+      - 0.284496736) * t + 0.254829592) * t;                 // a5t^5+...+a1t
+  return s * (1 - poly * Math.exp(-x * x));
 }
 function sampleSize(p0, mde, alpha = 0.05, power = 0.8) {
   if (mde <= 0 || p0 <= 0 || p0 >= 1) throw new Error('invalid params');

@@ -35,12 +35,13 @@ console.log(myNew(Person, 'a') instanceof Person);   // true
 
 // Object.create 完整版：支持描述符
 function myCreate(proto, props) {
-  if (proto === null || (typeof proto !== 'object' && typeof proto !== 'function')) {
+  if (proto !== null && typeof proto !== 'object' && typeof proto !== 'function') { // null 是合法原型（无原型对象）
     throw new TypeError('Object prototype may only be an Object or null');
   }
   function F() {}        // 临时构造器桥接原型
   F.prototype = proto;
   const obj = new F();
+  if (proto === null) Object.setPrototypeOf(obj, null); // F.prototype = null 时 new 会退回 Object.prototype，无原型对象要单独处理
   if (props !== undefined) Object.defineProperties(obj, props);
   return obj;
 }

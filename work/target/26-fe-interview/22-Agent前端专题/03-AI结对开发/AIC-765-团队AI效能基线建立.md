@@ -22,7 +22,7 @@ function buildBaseline(history) {
   const out = {};
   for (const [type, vals] of Object.entries(groups)) {
     const s = [...vals].sort((a, b) => a - b);
-    out[type] = s[Math.floor((s.length - 1) * 0.5)]; // P50
+    out[type] = s[Math.floor(s.length / 2)]; // P50（取上中位数）
   }
   return out;
 }

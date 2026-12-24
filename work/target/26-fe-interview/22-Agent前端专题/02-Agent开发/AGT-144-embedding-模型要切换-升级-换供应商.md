@@ -23,7 +23,7 @@ type ModelTag = keyof typeof MODELS;
 
 export async function reindexShadow(docs: { id: string; text: string }[], from: ModelTag, to: ModelTag) {
   // 离线批量重嵌入到影子索引（Batch API，成本优先）
-  await batchEmbed(docs.map((d) => d.text)).then((vectors) =>
+  await batchEmbed(docs.map((d) => d.text), to).then((vectors) =>
     vectorAdmin.createShadowIndex(`kb-${to}`, docs.map((d, i) => ({ id: d.id, values: vectors[i], meta: { modelTag: to } }))));
 }
 
@@ -32,7 +32,7 @@ export async function searchDual(query: string, ratioToV2: number, queryAcl?: un
   const tag: ModelTag = useV2 ? 'v2' : 'v1';
   const vec = await embedWith(query, tag);
   const hits = await vectorAdmin.query(useV2 ? `kb-${tag}` : `kb-main`, vec, tag); // 查询与文档同版本空间
-  metrics.inc(`search.model.${tag}`);                                              // 对比新旧召回的评测指标
+  metrics.inc(`search.model.${tag}`); // 对比新旧召回的评测指标
   return hits;
 }
 
@@ -46,7 +46,8 @@ const vectorAdmin = {
     return [] as { text: string }[];
   },
 };
-async function batchEmbed(texts: string[]) { return texts.map(() => new Array(3072).fill(0)); }
-async function embedWith(t: string, tag: ModelTag) { void tag; return new Array(1536).fill(0); }
-function getIndexMeta(i: string) { return Promise.resolve({ modelTag: 'v1' as ModelTag }); }
+async function batchEmbed(texts: string[], tag: ModelTag) { return texts.map(() => new Array(MODELS[tag].dim).fill(0)); }
+async function embedWith(t: string, tag: ModelTag) { void t; return new Array(MODELS[tag].dim).fill(0); }
+function getIndexMeta(i: string) { return Promise.resolve({ modelTag: (i === 'kb-main' ? 'v1' : i.slice(3)) as ModelTag }); }
+const metrics = { inc: (k: string) => { void k; } };
 ```

@@ -13,22 +13,25 @@ type: 面试题
 - 安全要点：表达式沙箱执行（受限求值器，不用 new Function 直接暴露全局），props 白名单透传。
 
 ```tsx
-// 运行时渲染器：schema → React 树
-const registry = new Map<string, ComponentType<any>>(materials);
-
-function renderNode(node: SchemaNode, scope: Scope): ReactNode {
+// 补桩：schema 渲染器（ComponentType/Fragment/useMemo/ErrorBoundary 等）
+import { Fragment, useMemo } from 'react';
+const ComponentType = null;
+const materials = [['Button', 'ButtonMat']];
+const dev = true;
+const MissingNode = ({ name }) => name, RenderCrash = 'RenderCrash';
+const ErrorBoundary = ({ children }) => children;
+const evaluateProps = (p) => p, createScope = (s) => s;
+const registry = new Map(materials);
+function renderNode(node, scope) {
   const Material = registry.get(node.componentName);
-  if (!Material) return dev ? <MissingNode name={node.componentName} /> : null;   // 容错：坏物料不白屏
-  const props = evaluateProps(node.props, scope);         // 表达式沙箱求值：state.user.name
+  if (!Material) return dev ? <MissingNode name={node.componentName} /> : null;
+  const props = evaluateProps(node.props, scope);
   const children = node.children?.map((c, i) =>
     <Fragment key={c.id ?? i}>{renderNode(c, scope)}</Fragment>) ?? node.text;
   return <Material {...props}>{children}</Material>;
 }
-
-export function Renderer({ schema, state }: { schema: SchemaNode; state: Record<string, unknown> }) {
+function Renderer({ schema, state }) {
   const scope = useMemo(() => createScope(state), [state]);
   return <ErrorBoundary fallback={<RenderCrash />}>{renderNode(schema, scope)}</ErrorBoundary>;
 }
-// 性能：物料查表结果用 Map 缓存（registry 本身即缓存）；表达式求值按 (expr, scopeVersion) memo
-// 编辑态复用：Editor 在 renderNode 外包 DndContext 与 SelectionMask，渲染核心完全一致
 ```

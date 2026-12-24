@@ -15,9 +15,9 @@ type: 面试题
 - 面试加分：指出 CJS require ESM 与 ESM import CJS 的差异（后者早支持，named exports 靠 cjs-module-lexer 静态分析）。
 
 ```javascript
-// pkg-info.mjs (ESM)
-export const version = '2.0';
-export function info() { return `pkg@${version}`; }
+// pkg-info.mjs（ESM）
+// export const version = '2.0';
+// export function info() { return `pkg@${version}`; }
 
 // legacy.cjs（CommonJS，不迁移直接用 ESM）
 const { version, info } = require('./pkg-info.mjs');   // Node 22 OK

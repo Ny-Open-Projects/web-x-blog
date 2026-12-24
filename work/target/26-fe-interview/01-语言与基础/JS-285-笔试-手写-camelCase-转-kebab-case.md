@@ -31,7 +31,7 @@ kebabToCamel('background-color');  // 'backgroundColor'
 ```
 
 **评分点**：
-- 两步替换：先切连续大写（避免 HTTPServer 变 h-t-t-p…），再切普通边界——顺序是核心
+- 两步替换：先切连续大写（避免 HTTPServer 变 h-t-t-p…），再切普通边界，也就是顺序是核心
 - 数字与字母的边界处理（[a-z\d]）
 - toLowerCase 的收尾位置
 - 反向 kebabToCamel 的简单性对比

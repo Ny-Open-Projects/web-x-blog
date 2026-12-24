@@ -13,7 +13,7 @@ type: 面试题
 - 做法：用 DSD（Declarative Shadow DOM）让服务端输出 shadow 结构；客户端组件中用 useEffect 后再操作 DOM；WC 注册用动态 import 且 ssr:false。
 - 追问钩子：为什么不能直接 'use client' 了事？因为 use client 组件仍会在服务端预渲染，首次 HTML 与客户端 WC 升级后的 DOM 不同仍会告警——考察对 RSC 模型的理解。
 
-```javascript
+```tsx
 // app/page.tsx (Server Component) 输出 DSD 标记
 export default function Page() {
   return (

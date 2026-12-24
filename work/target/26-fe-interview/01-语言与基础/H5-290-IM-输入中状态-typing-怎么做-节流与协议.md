@@ -16,15 +16,24 @@ type: 面试题
 - 群聊优化：大群不广播 typing（消息风暴），只在小群/单聊开启
 
 ```javascript
-let typingTimer;
-input.addEventListener('input', () => {
-  ws.send(JSON.stringify({ type: 'TYPING', convId })); // 500ms 节流包装
-  clearTimeout(typingTimer);
-  typingTimer = setTimeout(() => ws.send(JSON.stringify({ type: 'TYPING_STOP', convId })), 3000);
-});
-// 接收
+// 发送：500ms 节流发 TYPING，停手 3s 发 STOP
+function setupTyping(input, ws, convId) {
+  let lastSent = 0, stopTimer;
+  input.addEventListener('input', () => {
+    const now = Date.now();
+    if (now - lastSent >= 500) {
+      lastSent = now;
+      ws.send(JSON.stringify({ type: 'TYPING', convId }));
+    }
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(() => ws.send(JSON.stringify({ type: 'TYPING_STOP', convId })), 3000);
+  });
+}
+// 接收：每个会话一个过期计时器，后续的 TYPING 会把过期时间往后推
+const expire = new Map();
 function onTyping({ convId }) {
   showTypingIndicator(convId);
-  setTimeout(() => hideTypingIndicator(convId), 5000); // 过期自愈
+  clearTimeout(expire.get(convId));
+  expire.set(convId, setTimeout(() => hideTypingIndicator(convId), 5000)); // 过期自愈
 }
 ```

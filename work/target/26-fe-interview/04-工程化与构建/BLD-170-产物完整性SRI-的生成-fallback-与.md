@@ -44,7 +44,7 @@ module.exports = {
 set -euo pipefail
 CDN_BASE="https://cdn.example.com"
 fail=0
-for tag in $(grep -oP 'src="[^"]+" integrity="sha384-[^"]+"' dist/index.html | sed 's/src="//;s/" integrity="/ /;s/"$//'); do
+for tag in $(grep -oE 'src="[^"]+"[^>]*integrity="sha384-[^"]+"' dist/index.html | sed 's/src="//;s/" integrity="/ /;s/"$//' ); do   # [^>]* 兼容 src 与 integrity 之间的 crossorigin；-E 代替 -P（macOS 无 GNU grep）
   url=$(echo "$tag" | cut -d' ' -f1); expect=$(echo "$tag" | cut -d' ' -f2)
   actual="sha384-$(curl -fsSL "$CDN_BASE/$url" | openssl dgst -sha384 -binary | openssl base64 -A)"
   if [ "$actual" != "$expect" ]; then

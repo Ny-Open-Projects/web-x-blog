@@ -10,11 +10,11 @@ type: 面试题
 
 **答**：
 - 服务端流式渲染中某洞出错：该洞的 promise 被 reject，流里输出**错误 chunk**；客户端在最近的 `error boundary` 渲染降级 UI，其余洞不受影响。
-- 框架层重试：服务端可对洞级失败做有限次重试（Next 会对部分渲染错误重新执行该段）；客户端可用 error boundary 的 **reset** 触发重新请求（重新调用 refetch/action）。
+- 框架层重试：服务端可以对洞级失败来来来来做有限次重试（Next 会对部分渲染错误重新执行该段）；客户端可用 error boundary 的 **reset** 触发重新请求（重新调用 refetch/action）。
 - 分层兜底：`error.tsx`（路由级 boundary + reset）、`global-error.tsx`（根级兜底）、`not-found.tsx`（404 语义）；开发态有 overlay，生产态只输出边界 UI。
-- 关键认知：流已经发出的部分**无法撤回**——错误处理是"洞级隔离"而不是"整页重试"；整页失败才走全局兜底。
+- 关键认知：流已经发出的部分**无法撤回**，也就是错误处理是"洞级隔离"而不是"整页重试"；整页失败才走全局兜底。
 
-```javascript
+```jsx
 // 简化实现，帮助理解洞级错误与重试
 // —— 服务端：洞失败 -> 输出错误 chunk ——
 function serializeHole(node, out) {

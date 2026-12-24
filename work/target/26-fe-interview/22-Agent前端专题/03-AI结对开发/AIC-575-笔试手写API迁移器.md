@@ -65,7 +65,7 @@ console.log(r.migrated.length === 0);
 // 空 code
 console.log(migrateAPI('', mapping).migrated.length === 0);
 // 嵌套调用
-r = migrateAPI('oldApi.get(oldApi.list())', mapping);
+r = migrateAPI('oldApi.getUser(oldApi.list())', mapping);
 console.log(r.code.includes('newApi.fetchUser') && r.code.includes('newApi.paginate'));
 ```
 

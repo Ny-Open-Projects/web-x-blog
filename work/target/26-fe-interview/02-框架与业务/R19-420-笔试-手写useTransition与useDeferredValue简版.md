@@ -27,12 +27,11 @@ function flush() {
     // 若期间有新高优入队 → 本轮 low 被打断(简化: 重新入队)
     if (renderQueue.some(t => t.priority === 'high')) return;
     low.forEach(t => doRender(t));
-    pendingLow.value = false;
   }, 200);
 }
 
 function useTransition() {
-  const hook = currentFiber.hookList[hookIndex] ??= { pending: ref(false) };
+  const hook = currentFiber.hookList[hookIndex] ??= { pending: { value: false } };
   hookIndex++;
   const startTransition = (fn) => {
     hook.pending.value = true;

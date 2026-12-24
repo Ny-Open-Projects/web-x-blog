@@ -14,14 +14,11 @@ type: 笔试题
 
 **答**：
 ```javascript
+const addDays = (t, n) => t + n * 864e5;            // 毫秒时间基
 function genMilestones(stages, deps, { endDate }) {
-  const conflicts = [];
-  for (const d of deps) {
-    const need = stages.find(s => s.needs?.includes(d.id));
-    if (need && d.deadline > need.start)
-      conflicts.push({ dep: d.id, deadline: d.deadline,
-        neededBy: need.name, action: '倒排催办或换路径' });
-  }
+  for (const s of stages)                           // 强制字段
+    if (!s.deliverable || !s.verify)
+      throw new Error(`阶段 ${s.name} 缺交付物或验证方式`);
   const totalDays = stages.reduce((a, s) => a + s.days, 0);
   const buffer = Math.min(Math.ceil(totalDays * 0.1), 5); // 缓冲
   const timeline = [];
@@ -30,10 +27,19 @@ function genMilestones(stages, deps, { endDate }) {
     cursor = addDays(cursor, -(s.days));
     timeline.unshift({ name: s.name, start: cursor,
       deliverable: s.deliverable, verify: s.verify });
-    if (buffer && stages.indexOf(s) < stages.length - 1) {
+    if (buffer && stages.indexOf(s) > 0) {          // 只在阶段之间插缓冲
       cursor = addDays(cursor, -buffer);
       timeline.unshift({ name: '联调缓冲', start: cursor, days: buffer });
     }
+  }
+  const startOf = new Map(stages.map(s =>            // 冲突检测用排期后的起点
+    [s.name, timeline.find(t => t.name === s.name)?.start]));
+  const conflicts = [];
+  for (const d of deps) {
+    const need = stages.find(s => s.needs?.includes(d.id));
+    if (need && d.deadline > startOf.get(need.name))
+      conflicts.push({ dep: d.id, deadline: d.deadline,
+        neededBy: need.name, action: '倒排催办或换路径' });
   }
   return { timeline, conflicts, buffer };
 }

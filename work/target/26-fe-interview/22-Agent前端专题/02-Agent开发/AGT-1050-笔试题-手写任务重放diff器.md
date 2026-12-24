@@ -17,6 +17,7 @@ function deepEq(a, b) {
   if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length
     && a.every((x, i) => deepEq(x, b[i]));
   if (a && typeof a === 'object') {
+    if (!b) return false;                 // 对象 vs null
     const ka = Object.keys(a), kb = Object.keys(b);
     return ka.length === kb.length && ka.every(k => deepEq(a[k], b[k]));
   }
@@ -24,17 +25,16 @@ function deepEq(a, b) {
 }
 function diffTrace(origin, replay) {
   const diffs = [];
-  const n = Math.min(origin.steps.length, replay.steps.length);
-  for (let i = 0; i < origin.steps.length; i++) {
+  const n = Math.max(origin.steps.length, replay.steps.length); // 取长者：多出的一步即首个分歧
+  for (let i = 0; i < n; i++) {
     const o = origin.steps[i], r = replay.steps[i];
-    if (!r || o.agent !== r.agent || o.action !== r.action ||
+    if (!o || !r || o.agent !== r.agent || o.action !== r.action ||
         !deepEq(o.output, r.output)) {
-      diffs.push({ step: i, origin: o, replay: r ?? null });
+      diffs.push({ step: i, origin: o ?? null, replay: r ?? null });
       break;                                        // 首个分歧即停
     }
   }
-  return { same: diffs.length === 0 && origin.steps.length === replay.steps.length,
-    diffs };
+  return { same: diffs.length === 0, diffs };
 }
 ```
 

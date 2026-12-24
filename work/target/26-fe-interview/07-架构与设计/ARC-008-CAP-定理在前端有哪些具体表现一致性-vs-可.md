@@ -13,25 +13,29 @@ type: 面试题
 - 好的前端架构是"分层取舍"：列表页容忍不一致，交易页强一致，用状态分类学把策略显性化。
 
 ```typescript
+// 补桩：useQuery/keepPreviousData 等
+const useQuery = (opts) => ({ data: [] });
+const fetchGoods = async () => [];
+const keepPreviousData = (p) => p;
+const cartCache = { getPrice: () => 10 };
+const fetchPrice = async () => ({ price: 10 });
+const createOrder = async () => 'ok';
+class PriceChangedError extends Error {}
 // 列表页：AP 策略 —— 先展示缓存旧数据，后台刷新，失败降级
 const { data } = useQuery({
   queryKey: ['goods-list'],
   queryFn: fetchGoods,
   staleTime: 60_000,
-  gcTime: 24 * 60 * 60_000,          // 离线也能读到旧数据（可用性）
-  placeholderData: keepPreviousData,  // 翻页不闪空（体验一致性让位可用性）
+  gcTime: 24 * 60 * 60_000,
+  placeholderData: keepPreviousData,
 });
-
 // 下单页：CP 策略 —— 提交前强制拉最新价格做服务端校验
-async function submitOrder(skuId: string) {
-  const latest = await fetchPrice(skuId, { cache: 'no-store' }); // 舍弃可用性换一致性
-  if (latest.price !== cartCache.getPrice(skuId)) {
-    throw new PriceChangedError(latest.price); // 弹窗让用户二次确认
-  }
+async function submitOrder(skuId) {
+  const latest = await fetchPrice(skuId, { cache: 'no-store' });
+  if (latest.price !== cartCache.getPrice(skuId)) throw new PriceChangedError(latest.price);
   return createOrder(skuId, latest.price);
 }
 ```
 
 ---
 
-## 二、应用分层与模块化（ARC-009 ~ ARC-018）

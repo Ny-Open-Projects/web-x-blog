@@ -16,21 +16,32 @@ type: 面试题
 
 ```javascript
 // 1. 离散状态：改类是标准答案
-el.classList.add('is-open');
-el.classList.toggle('is-active', cond);
+function setState(el, cond) {
+  el.classList.add('is-open');
+  el.classList.toggle('is-active', cond);
+}
 
 // 2. 连续量：CSS 变量承载，CSS 侧 calc 消费
-box.style.setProperty('--x', e.clientX + 'px');
-box.style.setProperty('--progress', String(ratio));
+function onDrag(box, e) {
+  box.style.setProperty('--x', e.clientX + 'px');
+}
+function setProgress(box, ratio) {
+  box.style.setProperty('--progress', String(ratio));
+}
 
 // 3. 运行时未知选择器：注入样式表
-const style = document.createElement('style');
-style.textContent = `.widget-${hash} { width: ${cfg.width}px; }`;
-document.head.appendChild(style);
+function injectWidgetStyle(hash, cfg) {
+  const style = document.createElement('style');
+  style.textContent = `.widget-${hash} { width: ${cfg.width}px; }`;
+  document.head.appendChild(style);
+  return style;
+}
 
 // 4. 高频批量规则：CSSOM API
-const sheet = style.sheet;
-sheet.insertRule(`.widget-${hash} .item { color: ${cfg.color}; }`, sheet.cssRules.length);
+function addRule(style, hash, cfg) {
+  const sheet = style.sheet;
+  sheet.insertRule(`.widget-${hash} .item { color: ${cfg.color}; }`, sheet.cssRules.length);
+}
 
 // 5. 反例：每帧拼 style.transform 字符串覆盖全部内联样式
 // el.style.cssText = `transform: translateX(${x}px)`  // 会清掉其他内联样式

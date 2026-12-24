@@ -14,14 +14,24 @@ type: 面试题
 - 追问钩子：忘记清理会怎样？内存泄漏 + 竞态写入——面试官常追问「你在项目里怎么排查泄漏」，要能答出用 WeakMap 观测 effect 存活。
 
 ```javascript
-function effect(fn) {
-  let cleanup = null;
+let active = null;
+function signal(v) {
+  const subs = new Set();
+  return {
+    get() { if (active) subs.add(active); return v; },
+    set(nv) { v = nv; [...subs].forEach(f => f()); },
+  };
+}
+function effect(fn) {   // 依赖收集版：依赖变化才重跑，重跑前先执行旧清理
+  let cleanup = null, disposed = false;
   const run = () => {
-    cleanup?.(); // 重跑前先清理上一次
-    cleanup = fn() || null; // fn 可返回新的清理函数
+    if (disposed) return;
+    cleanup?.();
+    const prev = active; active = run;
+    try { cleanup = fn() || null; } finally { active = prev; }
   };
   run();
-  return () => { cleanup?.(); }; // 外部可手动 dispose
+  return () => { disposed = true; cleanup?.(); cleanup = null; }; // 外部可手动 dispose
 }
 const url = signal('/a');
 const stop = effect(() => {

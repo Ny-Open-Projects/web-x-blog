@@ -22,10 +22,11 @@ function summarizeFlame(stacks) {
     const top = s.frames[s.frames.length - 1];
     self.set(top, (self.get(top) || 0) + s.samples);
   }
+  const total = stacks.reduce((s, x) => s + x.samples, 0) || 1;
   return [...self.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
-    .map(([fn, samples]) => ({ fn, samples, pct: +(samples / stacks.length * 100).toFixed(1) }));
+    .map(([fn, samples]) => ({ fn, samples, pct: +(samples / total * 100).toFixed(1) }));
 }
 console.log(summarizeFlame([
   { frames: ['root', 'render', 'sort'], samples: 80 },

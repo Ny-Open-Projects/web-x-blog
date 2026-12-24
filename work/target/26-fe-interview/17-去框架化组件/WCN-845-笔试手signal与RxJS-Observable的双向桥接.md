@@ -38,8 +38,9 @@ function toObservable(s) {
 }
 function fromObservable(obs, initial, equals) {
   const s = signal(initial, equals);
+  const origDispose = s.dispose;   // 保住 signal 自身的退订清理
   const sub = obs.subscribe({ next: v => s.set(v), error: () => {} /* 保留最后值 */ });
-  s.dispose = () => { sub.unsubscribe?.(); s._realDispose?.(); }; // 组合退订
+  s.dispose = () => { sub.unsubscribe?.(); origDispose(); }; // 组合退订：上游 + 自身订阅
   return s;
 }
 

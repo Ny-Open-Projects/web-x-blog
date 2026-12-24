@@ -9,8 +9,8 @@ type: 面试题
 ## DP-214：源码识别：Vue KeepAlive 与组合式组件的源码模式？
 **答**：
 - 享元+对象池：KeepAlive 的缓存 Map（key → vnode/实例）把组件实例作为"共享单元"复用（DP-159 讲过思想，这里是源码位），max + LRU 淘汰（keys 数组尾部淘汰头部）。
-- 状态模式：组件的 activated/deactivated 钩子由 KeepAlive 在切换时手动触发——实例状态在"激活/失活"两态间转移而不销毁。
-- 组合模式：Transition 包 KeepAlive 包 RouterView 的嵌套——每层组件通过 render 函数的子节点递归（组件树的组合模式），KeepAlive 返回缓存的 vnode 而非新建。
+- 状态模式：组件的 activated/deactivated 钩子由 KeepAlive 在切换的时候手动触发，实例状态在"激活/失活"两态间转移而不销毁。
+- 组合模式：Transition 包 KeepAlive 包 RouterView 的嵌套，每层组件通过 render 函数的子节点递归（组件树的组合模式），KeepAlive 返回缓存的 vnode 而非新建。
 - 识别要点：能指出缓存 key 的生成规则（组件 name/key）与 include/exclude 过滤（白名单策略）。
 
 ```javascript
@@ -35,5 +35,5 @@ const KeepAlive = {
     };
   },
 };
-// activated/deactivated：patch 时判断 keptAlive → 不走 mount 而是 instance.a/da()（状态模式的手动转移）
+// activated/deactivated：patch 的时候判断 keptAlive → 不走 mount 而是 instance.a/da()（状态模式的手动转移）
 ```

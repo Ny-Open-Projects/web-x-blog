@@ -15,10 +15,8 @@ type: 面试题
 
 ```javascript
 const v8 = require('v8');
-const { setInterval: every } = require('timers');
 
 // 信号触发三快照采集（生产先摘流量再拍，快照会 STW）
-every(0, () => {}); // 占位避免误触
 process.on('SIGUSR2', () => {
   const file = v8.writeHeapSnapshot(`/tmp/heap-${Date.now()}.heapsnapshot`);
   console.log('snapshot written:', file);

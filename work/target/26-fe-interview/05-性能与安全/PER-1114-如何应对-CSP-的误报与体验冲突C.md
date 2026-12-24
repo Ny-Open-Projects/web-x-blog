@@ -15,7 +15,12 @@ type: 面试题
 - 例外管理：豁免必须带理由与有效期（注释标注），定期清零豁免清单。
 
 ```javascript
-// CSP 违规聚合分析
+// 补桩：CSP 违规聚合（修前 collectReports/location 未定义）
+const collectReports = () => [
+  { directive: 'style-src', blockedURL: 'https://cdn.example.com/a.css', sourceFile: '/index.html' },
+  { directive: 'script-src', blockedURL: 'https://evil.com/x.js', sourceFile: '/page.html' },
+];
+const location = { href: 'https://app.example.com/page' };
 const violations = collectReports();   // report-uri 收集
 function analyzeCSP(violations) {
   const grouped = {};

@@ -16,7 +16,7 @@ type: 面试题
 
 ```ts
 async function planExecute(task) {
-  let plan = await planner.run(task);           // 计划含完成标准与意图说明
+  let plan = await planner.run(task), replans = 0; // 计划含完成标准与意图说明
   for (let i = 0; i < plan.steps.length; i++) {
     const s = plan.steps[i];
     if (!await valid(s.precondition)) {         // 前置失效 -> 重规划

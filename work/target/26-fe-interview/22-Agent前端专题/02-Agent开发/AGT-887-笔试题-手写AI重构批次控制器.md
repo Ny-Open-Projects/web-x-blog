@@ -15,13 +15,19 @@ type: 笔试题
 **答**：
 ```javascript
 class RefactorController {
-  constructor(modules, { batchSize = 50 } = {}) {
-    this.queue = modules; this.batchSize = batchSize;
+  constructor(modules = [], { batchSize = 50 } = {}) {
+    this.queue = []; this.batchSize = batchSize;
     this.done = []; this.failed = []; this.retries = new Map();
+    this.enqueue(modules);
   }
-  async run() {
+  enqueue(modules) {                                // 中断后把原清单再入队：已验证的模块直接跳过
+    for (const m of modules)
+      if (!this.done.includes(m) && !this.queue.includes(m)) this.queue.push(m);
+    return this.status();
+  }
+  async run(batchSize = this.batchSize) {
     while (this.queue.length) {
-      const batch = this.queue.slice(0, this.batchSize);
+      const batch = this.queue.splice(0, batchSize);
       const snapshot = await git.snapshot(batch);  // 精确快照
       await transform(batch);
       const checks = await verify(batch, ['test', 'type', 'visual']);
@@ -34,13 +40,14 @@ class RefactorController {
           n <= 2 ? this.queue.push(m) : this.failed.push(m); // 转人工
         }
       }
-      this.queue = this.queue.slice(batchSize);
     }
     return this.status();
   }
   status() {
-    return { done: this.done.length, failed: this.failed.length,
-      pending: this.queue.length,
+    const done = this.done.length, failed = this.failed.length, pending = this.queue.length;
+    const total = done + failed + pending;
+    return { done, failed, pending,
+      progress: total ? done / total : 1,
       failedList: this.failed };                   // 台账
   }
 }

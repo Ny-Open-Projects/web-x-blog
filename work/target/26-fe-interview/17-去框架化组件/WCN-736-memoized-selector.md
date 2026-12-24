@@ -21,9 +21,10 @@ function createSelector(inputs, resultFn) {
         values.every((v, i) => Object.is(v, lastInputs[i]))) {
       return lastResult;                            // 输入未变，复用结果
     }
+    const result = resultFn(...values);   // 抛错则不推进缓存（评分点：错误不污染缓存）
     lastInputs = values;
-    lastResult = resultFn(...values);
-    return lastResult;
+    lastResult = result;
+    return result;
   };
 }
 function signal(v) { return { value: v }; }

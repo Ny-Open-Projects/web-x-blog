@@ -16,17 +16,21 @@ type: 面试题
 - 上下文切换成本：少 save/restore、合并同色绘制、路径复用 Path2D；每帧 new ImageData 是高频泄漏源，复用缓冲
 
 ```javascript
-const dpr = Math.min(devicePixelRatio || 1, 2);
-cv.width = w * dpr; cv.height = h * dpr; ctx.scale(dpr, dpr);
+function setupLayers(cv, w, h, drawGrid, drawDirtyRect) {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const ctx = cv.getContext('2d');
+  cv.width = w * dpr; cv.height = h * dpr; ctx.scale(dpr, dpr);
 
-// 静态层离屏
-const bgLayer = new OffscreenCanvas(w * dpr, h * dpr);
-drawGrid(bgLayer.getContext('2d'));
+  // 静态层离屏
+  const bgLayer = new OffscreenCanvas(w * dpr, h * dpr);
+  drawGrid(bgLayer.getContext('2d'));
 
-function frame() {
-  ctx.clearRect(0, 0, w, h);
-  ctx.drawImage(bgLayer, 0, 0, w, h);      // 背景一次拷贝
-  drawDirtyRect();                          // 只画变化区
-  requestAnimationFrame(frame);
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(bgLayer, 0, 0, w, h);      // 背景一次拷贝
+    drawDirtyRect();                          // 只画变化区
+    requestAnimationFrame(frame);
+  }
+  return frame;
 }
 ```

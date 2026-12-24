@@ -14,21 +14,28 @@ type: 面试题
 - 实践建议：边界处转换一次，域内统一用一套 API；同构代码（SSR/BFF）优先 Web Streams。
 
 ```javascript
-import { Readable, Writable } from 'node:stream';
-import { createWriteStream } from 'node:fs';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { createReadStream, createWriteStream } from 'node:fs';
 
 // fetch（Web 流）→ Node 落盘
-const res = await fetch(url);
-const nodeReadable = Readable.fromWeb(res.body);        // Web → Node
-await pipeline(nodeReadable, createWriteStream('out.bin'));
+async function saveToDisk(url) {
+  const res = await fetch(url);
+  const nodeReadable = Readable.fromWeb(res.body);        // Web → Node
+  await pipeline(nodeReadable, createWriteStream('out.bin'));
+}
 
 // Node 文件流 → Web Response（边缘同构）
-const file = createReadStream('report.pdf');
-const webStream = Readable.toWeb(file);                 // Node → Web
-return new Response(webStream, { headers: { 'Content-Type': 'application/pdf' } });
+function fileResponse() {
+  const file = createReadStream('report.pdf');
+  const webStream = Readable.toWeb(file);                 // Node → Web
+  return new Response(webStream, { headers: { 'Content-Type': 'application/pdf' } });
+}
 // TransformStream（Web 版）
-const { readable, writable } = new TransformStream({
-  transform(chunk, controller) { controller.enqueue(chunk.toString().toUpperCase()); },
-});
-Readable.fromWeb(webSrc).pipeThrough(Readable.prototype)  // 概念示意：Web 管道用 pipeThrough
+function toUpper(webSrc) {
+  const ts = new TransformStream({
+    transform(chunk, controller) { controller.enqueue(new TextDecoder().decode(chunk).toUpperCase()); },   // Web 流的块是 Uint8Array：先解码成文本
+  });
+  return webSrc.pipeThrough(ts);                       // Web 管道用 pipeThrough：内部就是写 writable、读 readable
+}
 ```

@@ -22,16 +22,18 @@ import { createGzip } from 'node:zlib';
 // createReadStream(src).pipe(createGzip()).pipe(createWriteStream(dst));
 // createReadStream 报错 → 后续流不关闭 → fd 泄漏；错误也不会到最终回调
 
-// 正确：
-try {
-  await pipeline(
-    createReadStream(src),
-    createGzip(),
-    createWriteStream(dst),
-    { signal: req.abortSignal },            // 取消支持：客户端断开即中断管道
-  );
-} catch (e) {
-  console.error('pipeline failed:', e);    // 任何一环的错误都到达这里
+// 正确：调用时传 req.abortSignal（客户端断开即中断管道）
+async function gzipFile(src, dst, signal) {
+  try {
+    await pipeline(
+      createReadStream(src),
+      createGzip(),
+      createWriteStream(dst),
+      { signal },                            // 取消支持：客户端断开即中断管道
+    );
+  } catch (e) {
+    console.error('pipeline failed:', e);    // 任何一环的错误都到达这里
+  }
 }
 // pipeline 语义 = 每段 pipe + 全链 destroy + 错误聚合
 ```

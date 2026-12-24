@@ -15,7 +15,7 @@ type: 笔试题
 
 ```javascript
 function parseSelector(sel) {
-  return sel.split('\s*(>)\s*|\s+').filter(Boolean).reduce((out, tok, i, arr) => {
+  return sel.split(/\s*(>)\s*|\s+/).filter(Boolean).reduce((out, tok, i, arr) => {   // 必须传正则：'\s*' 作字符串时 '\s' 退化为 's'，且字符串 split 不保留捕获组（> 丢失，child 组合器全坏）
     if (tok === '>') out.comb[out.comb.length - 1] = 'child';
     else out.parts.push({ comb: out.comb.at(-1) ?? 'descendant', compound: parseCompound(tok) });
     return out;

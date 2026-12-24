@@ -15,7 +15,9 @@ type: 面试题
 - 注意：BFF 是新的故障点——超时传导、缓存策略、限流都要重新设计；聚合接口本身要有 SLO。
 
 ```javascript
-// BFF 聚合示意
+// 补桩：BFF 聚合（修前 app/svc 未定义）
+const svc = async (path) => [{ path }];
+const app = { post(path, fn) { this.handler = fn; } };
 app.post('/bff/page-data', async (req, res) => {
   const { pageId } = req.body;
   const [user, items, banners] = await Promise.allSettled([

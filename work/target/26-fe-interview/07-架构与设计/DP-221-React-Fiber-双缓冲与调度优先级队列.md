@@ -14,20 +14,24 @@ type: 面试题
 - 识别要点：能说清"lane 是优先级 + 批次的双重编码"，以及 commit 阶段不可中断的原因（DOM 一致性）。
 
 ```javascript
-// Scheduler 最小堆调度（源码级简化）
+// 补桩：MinHeap/调度环境
+class MinHeap {
+  constructor(cmp) { this.cmp = cmp; this.a = []; }
+  get size() { return this.a.length; }
+  push(x) { this.a.push(x); this.a.sort(this.cmp); }
+  pop() { return this.a.shift(); }
+}
+const now = () => 0, priorityTimeoutMap = { high: 0, normal: 5000 };
+const requestAnimationFrame = (fn) => fn(), commitRoot = () => {};
+const hasHigherPriorityArrived = () => false;
 const taskQueue = new MinHeap((a, b) => a.expirationTime - b.expirationTime);
 function scheduleCallback(priority, callback) {
-  const expirationTime = now() + priorityTimeoutMap[priority];   // lane → 超时
+  const expirationTime = now() + priorityTimeoutMap[priority];
   taskQueue.push({ callback, expirationTime });
 }
 function workLoop(deadline) {
-  while (taskQueue.size && !shouldYield(deadline)) {             // 时间切片
-    const task = taskQueue.pop();
-    task.callback();                                             // 执行一个 render 单元
-  }
-  if (taskQueue.size) requestAnimationFrame(workLoop);           // 让路
-  else commitRoot();                                             // commit 不可中断
+  while (taskQueue.size && !shouldYield(deadline)) { taskQueue.pop().callback(); }
+  if (taskQueue.size) requestAnimationFrame(workLoop); else commitRoot();
 }
 function shouldYield(deadline) { return deadline.timeRemaining() < 1 || hasHigherPriorityArrived(); }
-// 双缓冲：workInProgress.alternate === current；commit 后 workInProgress 成为新 current
 ```

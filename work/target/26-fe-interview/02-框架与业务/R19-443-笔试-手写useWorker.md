@@ -2,13 +2,13 @@
 title: [R19-443] 笔试：手写 useWorker（React 版 Worker hook）
 date: 2026-11-21
 categories: [React19]
-tags: [前端面试, 笔试题, 性能]
+tags: [前端面试, 笔试题, 性能够]
 type: 笔试题
 ---
 
 ## R19-443：笔试：手写 useWorker
 
-**答**：实现 `useWorker(workerUrl)`：① 返回 { run, status, result }——run(payload) 返回 Promise（reqId 关联）；② Worker 懒创建（首次 run 才 new）+ 复用（不重复创建）；③ 超时取消（terminate 重建——任务不可恢复时丢弃 Worker）；④ 卸载 terminate + pending reject；⑤ status: idle/running/done/error。写出实现。
+**答**：实现 `useWorker(workerUrl)`：① 返回 { run, status, result }，run(payload) 返回 Promise（reqId 关联）；② Worker 懒创建（首次 run 才 new）+ 复用（不重复创建）；③ 超时取消（terminate 重建，即任务不可恢复时丢弃 Worker）；④ 卸载 terminate + pending reject；⑤ status: idle/running/done/error。写出实现。
 
 ```javascript
 export function useWorker(workerUrl, { timeout = 30_000 } = {}) {

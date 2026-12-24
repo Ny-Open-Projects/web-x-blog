@@ -36,6 +36,6 @@ console.log(fenToYuan(123456789012345678n)); // 1234567890123456.78
 console.log(1n / 2n); // 0n — 不是 0.5n
 
 // JSON 序列化：先转字符串
-const order = { id: big, amountFen: '123456789012345678' };
+const order = { id: String(big), amountFen: '123456789012345678' }; // 先把 BigInt 转成字符串
 console.log(JSON.stringify(order));
 ```

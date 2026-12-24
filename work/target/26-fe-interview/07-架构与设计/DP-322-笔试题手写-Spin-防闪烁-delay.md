@@ -25,8 +25,9 @@ function useGlobalSpin(spinning, delay = 300) {
   const timer = useRef();
   useEffect(() => {
     if (!spinning) return;
-    const t = setTimeout(() => { globalCount++; setGlobal?.(true); }, delay);   // 1)
+    const t = setTimeout(() => { t.fired = true; globalCount++; setGlobal?.(true); }, delay);   // 1)
     return () => { clearTimeout(t);              // 2) delay 内完成不显示
+      if (!t.fired) return;                     // 未触发过不可递减（否则计数可为负、提前隐藏他人 loading）
       if (globalCount > 0 && --globalCount === 0) setGlobal?.(false); };        // 3) 归零隐藏
   }, [spinning, delay]);
 }

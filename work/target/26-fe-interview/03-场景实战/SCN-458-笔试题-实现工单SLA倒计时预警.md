@@ -22,7 +22,7 @@ class SlaTimer {
     this.tick();
   }
   tick() {
-    setInterval(() => {
+    this.timer = setInterval(() => {            // 句柄必须保存，否则 escalate 清不掉、每秒重复升级
       if (this.paused) return;                // 挂起暂停计时
       this.elaspedMs += 1000;
       const ratio = this.elaspedMs / this.cfg.solveMs;

@@ -28,7 +28,11 @@ self.addEventListener('fetch', (event) => {
 async function networkFirstWithIdbBackup(request) {
   try {
     const res = await fetch(request);
-    (await caches.open('api-v1')).put(request, res.clone());      // 供快速回读
+    if (res.ok) {
+      const cache = await caches.open('api-v1');
+      await cache.put(request, res.clone());                             // 供快速回读
+      try { await db.put('apiBackup', await res.clone().json(), request.url); } catch {} // 结构化数据落 IDB 兜底（非 JSON 不进）
+    }
     return res;
   } catch {
     const cached = await caches.match(request);

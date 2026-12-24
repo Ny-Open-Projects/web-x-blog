@@ -21,6 +21,7 @@ import { pathToFileURL } from 'node:url';
 
 const BUDGET = 8 * 1024;
 const SHARED = new Set(['signals-core', 'lit', 'runtime']);
+const SHARED_SIZE = { 'signals-core': 6 * 1024, lit: 14 * 1024, runtime: 10 * 1024 }; // 摊销基数（gzip 近似值，构建时注入或测得）
 
 const rows = [];
 const sharedRefs = new Map();   // 依赖名 -> Set<组件>

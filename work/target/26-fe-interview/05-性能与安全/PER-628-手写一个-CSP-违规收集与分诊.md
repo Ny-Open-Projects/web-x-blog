@@ -10,13 +10,14 @@ type: 笔试题
 
 **答**：
 - 上报体字段：`document-uri/violated-directive/blocked-uri/source-file/line`；分诊规则：blocked-uri 为空（内联/eval 违规）-> 策略需加 nonce 或改写；第三方域 -> 接入方式改造；同域未知路径 -> 可疑，优先排查（可能是注入行为本身）。
-- 要点：同指纹聚合（directive + blocked-uri + source-file）防止报告洪水；每类输出建议动作"；攻击样特征（document-uri 带奇怪 query、source-file 为空）单列安全事件通道。
+- 要点：同指纹聚合（directive + blocked-uri + source-file）防止报告洪水；每类输出建议动作；攻击样特征（document-uri 带奇怪 query、source-file 为空）单列安全事件通道。
 - 边界：浏览器扩展会产生噪音（chrome-extension: 域过滤）；样本要限流；分诊结果回写到策略评审清单形成闭环。
 - 评分点：攻击特征单列与扩展噪音过滤。
 
 ```javascript
 
 // Node/Express 分诊服务
+const FIRST_PARTY = process.env.FIRST_PARTY_ORIGIN ?? 'https://www.example.com'; // 站点自身 origin
 app.post('/csp-report', express.json({ type: 'application/csp-report' }), (req, res) => {
   const r = req.body['csp-report'] ?? req.body;
   const { 'document-uri': doc, 'violated-directive': dir, 'blocked-uri': blocked,
@@ -26,7 +27,7 @@ app.post('/csp-report', express.json({ type: 'application/csp-report' }), (req, 
   const triage =
     !blocked || blocked === 'inline'
       ? { cls: 'inline-or-eval', advice: '加 nonce 或改造为外链脚本' }
-      : !blocked.startsWith(location.origin)
+      : !blocked.startsWith(FIRST_PARTY)
         ? { cls: 'third-party', advice: '第三方接入改造或策略加白' }
         : /\?[^\s]{40,}/.test(doc ?? '')
           ? { cls: 'attack-suspect', advice: '同域未知违规，安全事件通道排查' }

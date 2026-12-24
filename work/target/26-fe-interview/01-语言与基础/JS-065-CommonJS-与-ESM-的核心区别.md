@@ -19,21 +19,29 @@ type: 面试题
 let count = 0;
 function inc() { count += 1; }
 module.exports = { count, inc };
+```
 
+```javascript
 // main.cjs
 const { count, inc } = require('./counter.cjs');
 inc();
 console.log(count); // 0，值拷贝，不随内部变化
+```
 
+```javascript
 // counter.mjs —— ESM
 export let count = 0;
 export function inc() { count += 1; }
+```
 
+```javascript
 // main.mjs
 import { count, inc } from './counter.mjs';
 inc();
 console.log(count); // 1，live binding
+```
 
+```javascript
 // 条件加载差异
 if (process.env.DEV) {
   const dev = require('./dev.cjs'); // CJS 可以

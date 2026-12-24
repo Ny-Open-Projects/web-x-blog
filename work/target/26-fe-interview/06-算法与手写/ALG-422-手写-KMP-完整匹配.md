@@ -15,11 +15,9 @@ type: 笔试题
 
 ```javascript
 function subsequenceMatch(text, p) {                       // p 是 text 的子序列？
-  const next = buildNext(p);
   let j = 0;
   for (let i = 0; i < text.length && j < p.length; i++) {
-    while (j > 0 && text[i] !== p[j]) j = next[j - 1];     // 尽量延续匹配前缀
-    if (text[i] === p[j]) j++;
+    if (text[i] === p[j]) j++;                             // 贪心：命中就前移（子序列不能回退 j——KMP 的 next 回退会把已匹配的字符丢掉，如 p='ab'、text='axb'）
   }
   return j === p.length;                                   // 全部匹配完即子序列成立
 }

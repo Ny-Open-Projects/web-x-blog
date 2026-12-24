@@ -29,7 +29,7 @@ class SimpleABR {
   decide(bufferSec) {
     const levels = this.levels;
     let target = levels.findIndex((l) => l.bitrate > this.ewma * 0.9) - 1;
-    if (target < 0) target = levels.length - 1;
+    if (target < 0) target = 0;   // 带宽低于最低档 → 锁最低档（旧实现误设 levels.length-1，带宽越差选档越高）
     // 缓冲告急立即降档
     if (bufferSec < 2) target = 0;
     else if (bufferSec > 12 && target < levels.length - 1) target++; // 缓冲充足才升档
@@ -47,6 +47,3 @@ abr.onSegmentDownloaded(500_000, 4000); // 下载 500KB 用了 4s
 console.log(abr.decide(1.5)); // 缓冲告急 → 360p
 ```
 
----
-
-## 二、媒体标签与播放器（AV-009 ~ AV-015）

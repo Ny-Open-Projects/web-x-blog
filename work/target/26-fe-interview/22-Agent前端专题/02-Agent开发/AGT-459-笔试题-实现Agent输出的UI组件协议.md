@@ -14,6 +14,18 @@ type: 笔试题
 
 **答**：
 ```javascript
+// 组件 props schema：示例用极简校验器（与 zod 的 safeParse 同形），生产直接换 zod / valibot
+const object = (fields) => ({ safeParse: (d) => {
+  if (!d || typeof d !== 'object') return { success: false, error: new Error('props 必须是对象') };
+  for (const [k, check] of Object.entries(fields))
+    if (!check(d[k])) return { success: false, error: new Error(`字段 ${k} 不合法`) };
+  return { success: true, data: d };
+} });
+const isStr = (v) => typeof v === 'string', isArr = Array.isArray;
+const TableProps = object({ columns: isArr, rows: isArr });
+const ChartProps = object({ kind: isStr, points: isArr });
+const CodeProps  = object({ lang: isStr, code: isStr });
+const TextProps  = object({ text: isStr });
 const REGISTRY = new Map([
   ['table', { comp: 'TableV', schema: TableProps }],
   ['chart', { comp: 'ChartV', schema: ChartProps }],

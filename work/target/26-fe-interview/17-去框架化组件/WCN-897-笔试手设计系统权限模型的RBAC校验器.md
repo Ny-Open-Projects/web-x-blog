@@ -8,7 +8,7 @@ type: 笔试题
 
 ## WCN-897：笔试：手写设计系统「权限模型」的 RBAC 校验器（含四眼原则）
 
-**题目**：实现 `createRBAC(config)` 权限校验器。config 形如 `{ roles: { role: ['perm1', ...] }, ownerOf: { component: [owners] }, emergencyDisabled: string[] }`。返回 `{ assign(user, roles), can(user, perm, resource?), requireReviewer(user, author, action), setEmergency(bool) }`。要求：① `assign` 给用户分配角色（数组）；② `can(user, perm, resource)` —— 用户任一角色含该 perm 或含 `*` 则允许；若 perm 是 `publish`/`deprecate` 且 resource 是某组件，则用户还必须是该组件 owner（`ownerOf`）——即「发布者还需是 owner」的双重条件；③ `requireReviewer(user, author, action)` 实现四眼原则——用户有 `review` 权限且 user !== author 才允许审核；④ `emergencyDisabled` 中的权限在紧急模式下被禁用；⑤ `setEmergency(bool)` 切换。边界：未知用户/角色返回 false；`*` 通配；紧急模式只禁用配置列表中的权限。
+**题目**：实现 `createRBAC(config)` 权限校验器。config 形如 `{ roles: { role: ['perm1', ...] }, ownerOf: { component: [owners] }, emergencyDisabled: string[] }`。返回 `{ assign(user, roles), can(user, perm, resource?), requireReviewer(user, author, action), setEmergency(bool) }`。要求：① `assign` 给用户分配角色（数组）；② `can(user, perm, resource)` ， 用户任一角色含该 perm 或含 `*` 则允许；若 perm 是 `publish`/`deprecate` 且 resource 是某组件，则用户还必须是该组件 owner（`ownerOf`），也就是即「发布者还需是 owner」的双重条件；③ `requireReviewer(user, author, action)` 实现四眼原则，用户有 `review` 权限且 user !== author 才允许审核；④ `emergencyDisabled` 中的权限在紧急模式下被禁用；⑤ `setEmergency(bool)` 切换。边界：未知用户/角色返回 false；`*` 通配；紧急模式只禁用配置列表中的权限。
 
 **答**：
 

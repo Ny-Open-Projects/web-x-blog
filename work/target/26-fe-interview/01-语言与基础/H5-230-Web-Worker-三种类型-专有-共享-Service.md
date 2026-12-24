@@ -24,6 +24,6 @@ sw.port.onmessage = e => console.log('其他 tab 说:', e.data);
 const ports = [];
 onconnect = ({ ports: [port] }) => {
   ports.push(port);
-  port.onmessage = e => ports.forEach(p => p.postMessage(e.data));
+  port.onmessage = e => ports.forEach(p => p !== port && p.postMessage(e.data));   // 只发给其余 tab，不回声
 };
 ```

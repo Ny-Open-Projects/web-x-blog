@@ -16,7 +16,7 @@ import crypto from 'node:crypto'
 const sign = (v) => crypto.createHmac('sha256', SECRET).update(v).digest('hex').slice(0, 16)
 
 // middleware
-export function stamp(req) {
+export function stamp(req, res) {
   const t = parseHost(req.headers.get('host'))
   res.setHeader('x-tenant', t)
   res.setHeader('x-tenant-sig', sign(t))               // 网关内签名，外网不可造
@@ -32,7 +32,7 @@ export function getTenant() {
 // 缓存键工厂：租户进 key 的唯一合法路径
 export const tk = (tag) => `t:${getTenant()}:${tag}`
 // 测试
-export const as = (tenant, fn) => seedHeaderss({ 'x-tenant': tenant, 'x-tenant-sig': sign(tenant) }, fn)
+export const as = (tenant, fn) => seedHeaders({ 'x-tenant': tenant, 'x-tenant-sig': sign(tenant) }, fn)
 ```
 **评分点**：
 - 内部签名头（应用层读到的租户不可被外部请求伪造——信任边界在网关）

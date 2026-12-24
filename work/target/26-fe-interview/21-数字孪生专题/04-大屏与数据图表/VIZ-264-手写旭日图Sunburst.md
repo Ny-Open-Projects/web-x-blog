@@ -18,7 +18,6 @@ function sunburstLayout(root, { startAngle = 0, endAngle = 2 * Math.PI, innerR =
   const nodes = [];
   function walk(node, a0, a1, depth) {
     nodes.push({ id: node.id, depth, a0, a1, value: node.value });   // 角度区间
-    const r0 = innerR + depth * RING_WIDTH;
     const total = node.children?.reduce((s, c) => s + c.value, 0) ?? 0;
     let angle = a0;
     for (const c of node.children ?? []) {

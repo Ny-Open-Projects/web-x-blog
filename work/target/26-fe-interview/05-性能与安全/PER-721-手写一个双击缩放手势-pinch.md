@@ -20,7 +20,7 @@ class PinchZoom {
   constructor(el, { min = 0.5, max = 3 } = {}) {
     this.el = el; this.min = min; this.max = max; this.scale = 1;
     el.addEventListener('touchmove', e => this.onMove(e), { passive: false }); // 需阻断系统缩放
-    el.addEventListener('touchend', () => this.onEnd());
+    el.addEventListener('touchend', e => this.onEnd(e));
   }
   onMove(e) {
     if (e.touches.length !== 2) { this.twoFinger = false; return; }

@@ -30,12 +30,14 @@ buzz([100, 50, 100, 50, 300]);   // 错误提示：两次短震 + 长震
 buzz(0);                         // 立即停止
 
 // 3) 业务接线：表单提交结果
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const ok = await submit(form);
-  ok ? buzz(30) : buzz([80, 60, 80, 60, 200]);
-});
+function onSubmit(form, submit) {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ok = await submit(form);
+    ok ? buzz(30) : buzz([80, 60, 80, 60, 200]);
+  });
+}
 
 // 4) 游戏手感：受击时短震
-player.onHit = () => buzz([60, 40, 60]);
+const onHit = () => buzz([60, 40, 60]);
 ```

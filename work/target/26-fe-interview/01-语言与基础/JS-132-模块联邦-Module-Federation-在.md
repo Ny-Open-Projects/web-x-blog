@@ -36,8 +36,8 @@ async function loadRemoteModule(entryUrl, moduleName) {
 }
 
 // 宿主使用：远程团队独立构建、独立部署
-loadRemoteModule('https://remote.app/remoteEntry.js', './ProductList')
-  .then((mod) => mod.default(document.querySelector('#app')));
+// loadRemoteModule('https://remote.app/remoteEntry.js', './ProductList')
+//   .then((mod) => mod.default(document.querySelector('#app')));
 
 // 依赖协商示意（真实联邦内部机制）：
 // 宿主声明 shared: { react: { singleton: true, requiredVersion: '^18' } }

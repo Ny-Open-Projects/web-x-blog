@@ -27,12 +27,14 @@ async function submitTask(req) {
     if (existing.done)
       return { status: 200, ...existing.result, replayed: true };
     return { status: 202, taskId: existing.taskId,
-      status: 'in-progress' };                     // 进行中
+      taskStatus: 'in-progress' };               // 进行中（不能也叫 status，否则盖掉 HTTP 状态码）
   }
   const created = await idem.putIfAbsent(key, {    // 原子占位
     bodyHash, taskId: null, done: false });
   if (!created) return submitTask(req);            // 并发抢失败重查
-  const task = await runtime.dispatch(req.body);
+  let task;
+  try { task = await runtime.dispatch(req.body); }
+  catch (e) { await idem.delete(key); throw e; }  // 派发失败要释放占位，否则同 key 重放永远拿到空 taskId
   await idem.set(key, { bodyHash, taskId: task.id, done: false });
   return { status: 202, taskId: task.id };
 }

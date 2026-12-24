@@ -25,8 +25,8 @@ class StorageQuotaGuard {
     if (!navigator.storage?.estimate) return this.fallbackClean();  // 老内核降级
     const { usage, quota } = await navigator.storage.estimate();
     if (usage / quota < this.threshold) return { ok: true, usageMB: +(usage / 1048576).toFixed(0) };
-    const report = await this.clean(usage, quota);
-    report('storage-clean', report);
+    const result = await this.clean(usage, quota);
+    report('storage-clean', result);
     return report;
   }
   async clean(usage, quota) {

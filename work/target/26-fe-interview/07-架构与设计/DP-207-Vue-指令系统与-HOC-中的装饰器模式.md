@@ -14,21 +14,24 @@ type: 面试题
 - 组合链问题：多个 HOC 叠加（compose(withTheme, withAuth, withData)(Comp)）的执行顺序要能推理——外层先执行生命周期。
 
 ```tsx
-// Vue 指令：元素级装饰器
+// 补桩：Vue 指令 + React HOC
+import React from 'react';
+const createMask = (el) => 'mask', toggleMask = () => {}, removeMask = () => {};
+const useAuth = () => ({ perms: [], loading: false });
+const Skeleton = 'Skeleton', Table = 'Table';
+const withTheme = (C) => C;
+const compose = (...fns) => (x) => fns.reduceRight((v, f) => f(v), x);
 const vLoading = {
-  mounted(el, { value }) {
-    if (value) el.appendChild(createMask(el));   // 附加能力
-  },
+  mounted(el, { value }) { if (value) el.appendChild(createMask(el)); },
   updated(el, { value }) { toggleMask(el, value); },
-  unmounted(el) { removeMask(el); },             // 卸载清理 = 装饰可逆
+  unmounted(el) { removeMask(el); },
 };
-// React HOC：组件级装饰器
 function withAuth(Comp) {
   return function Wrapped(props) {
     const { perms, loading } = useAuth();
     if (loading) return <Skeleton/>;
-    return <Comp {...props} perms={perms}/>;     // props 透传 + 能力注入
+    return <Comp {...props} perms={perms}/>;
   };
 }
-const Enhanced = compose(withTheme, withAuth)(Table);   // 装饰链，外层（withTheme）先 mount
+const Enhanced = compose(withTheme, withAuth)(Table);
 ```

@@ -19,6 +19,17 @@ const registry: Record<string, (args: any) => Promise<unknown>> = {
   get_weather: async ({ city }: { city: string }) => ({ city, temp: 26, condition: '晴' }),
 };
 
+// 工具名不存在、参数不是合法 JSON、执行抛错，都改成 error 回填给模型让它自己调整，别让整轮对话直接崩
+async function executeTool(call: { id: string; function: { name: string; arguments: string } }) {
+  try {
+    if (!Object.hasOwn(registry, call.function.name)) throw new Error(`unknown tool: ${call.function.name}`);
+    const result = await registry[call.function.name](JSON.parse(call.function.arguments));
+    return { content: JSON.stringify(result) };
+  } catch (e) {
+    return { content: JSON.stringify({ error: (e as Error).message }) };
+  }
+}
+
 async function handleToolCall(userMessage: string): Promise<string> {
   const messages: any[] = [{ role: 'user', content: userMessage }];
   const first = await fetchCompletion({ messages, tools });
@@ -28,13 +39,7 @@ async function handleToolCall(userMessage: string): Promise<string> {
 
   messages.push(msg); // assistant 的 tool_calls 消息必须原样回传
   for (const call of msg.tool_calls) {
-    const fn = registry[call.function.name];
-    const result = await fn(JSON.parse(call.function.arguments));
-    messages.push({
-      role: 'tool',
-      tool_call_id: call.id, // 与 tool_call 一一对应
-      content: JSON.stringify(result),
-    });
+    messages.push({ role: 'tool', tool_call_id: call.id, ...await executeTool(call) }); // 与 tool_call 一一对应
   }
   const second = await fetchCompletion({ messages, tools });
   return second.choices[0].message.content;

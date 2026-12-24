@@ -11,26 +11,30 @@ type: 面试题
 **答**：
 - DataChannel 两种模式：可靠有序（类 TCP，默认）与不可靠无序（maxRetransmits/maxPacketLifeTime，类 UDP）。
 - 选型：信令/状态同步 → 可靠有序；游戏状态/实时弹幕 → 不可靠（旧消息丢弃优于堆积）。
-- SCTP 分片：大消息（>16KB）自动分片但会阻塞——大文件走分块+流控。
+- SCTP 分片：大消息（>16KB）自动分片但会阻塞，大文件走分块+流控。
 
 ```javascript
-const dc = pc.createDataChannel('game', {
-  ordered: false,                                          // 无序
-  maxRetransmits: 0,                                       // 不重传（类 UDP）
-});
+// 补桩：pc DataChannel
+const pc = {
+  createDataChannel: (label, opts) => ({
+    label, opts, bufferedAmount: 0,
+    send(d) { this.sent = d; },
+    onmessage: null,
+  }),
+};
+const handleGameEvent = (e) => e;
+const dc = pc.createDataChannel('game', { ordered: false, maxRetransmits: 0 });
 dc.onmessage = (e) => handleGameEvent(JSON.parse(e.data));
-// 可靠通道（信令）：默认参数即可
 const signaling = pc.createDataChannel('signaling');
-// 大文件传输：分块 + 流控（bufferedAmount 高水位）
 function sendFile(dc, file) {
   const CHUNK = 16 * 1024;
   let offset = 0;
   const pump = () => {
-    while (dc.bufferedAmount < 1 << 20 && offset < file.size) {   // 高水位 1MB
+    while (dc.bufferedAmount < (1 << 20) && offset < file.size) {
       dc.send(file.slice(offset, offset + CHUNK));
       offset += CHUNK;
     }
-    if (offset < file.size) setTimeout(pump, 10);           // 低水位再续
+    if (offset < file.size) setTimeout(pump, 10);
   };
   pump();
 }

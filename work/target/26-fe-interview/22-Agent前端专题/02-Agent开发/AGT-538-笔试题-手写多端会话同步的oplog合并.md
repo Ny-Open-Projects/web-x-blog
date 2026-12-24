@@ -17,10 +17,10 @@ type: 笔试题
 class SessionSync {
   constructor(session, myDevice) {
     this.s = session; this.rev = session.rev;
-    this.myDevice = myDevice; this.pending = [];
+    this.myDevice = myDevice; this.writing = Promise.resolve();
   }
   onRemote({ rev, deviceId, op }) {
-    if (rev <= this.rev) return;                    // 幂等：过期事件
+    if (rev <= this.rev) return;                    // 幂等：过期或重复的事件
     this.rev = rev;
     this.apply(op);
     if (op.type === 'append' && deviceId !== this.myDevice)
@@ -32,18 +32,31 @@ class SessionSync {
         this.s.messages.push(op.msg);               // 已存在则跳过
     } else if (op.type === 'update') {
       const m = this.s.messages.find(m => m.id === op.msg.id);
-      if (m && m.rev < op.msg.rev) Object.assign(m, op.msg);
+      if (m && (m.rev ?? 0) < op.msg.rev) Object.assign(m, op.msg);   // 本地消息没有 rev 时按 0 算
     } else if (op.type === 'delete') {
       this.s.messages = this.s.messages.filter(m => m.id !== op.id);
     }
   }
-  async mutate(fn) {                                // 本地写：乐观锁
-    const nextRev = this.rev + 1;
-    try { await api.patch(this.s.id, { ifMatch: this.rev, op: fn.op() });
-      this.rev = nextRev;
+  async mutate(fn, attempt = 0) {                   // 本地写：串行 + 乐观锁
+    const run = this.writing.then(() => this.sendWithReplay(fn, attempt),
+      () => this.sendWithReplay(fn, attempt));
+    this.writing = run.catch(() => {});             // 一次失败不卡住后面的写
+    return run;
+  }
+  async sendWithReplay(fn, attempt) {
+    const op = fn.op();
+    try {
+      const res = await api.patch(this.s.id, { ifMatch: this.rev, op });
+      this.rev = res?.rev ?? this.rev + 1;          // 以服务端返回的 rev 为准
+      // 服务端回显的本端事件 rev 不大于本地 rev，会被判重丢弃，所以本地要自己落
+      const applied = res?.op ?? op;
+      if (applied.type === 'update' && applied.msg && applied.msg.rev == null)
+        applied.msg = { ...applied.msg, rev: this.rev };
+      this.apply(applied);
     } catch (e) {
-      if (e.status === 409) { await this.refresh(); this.mutate(fn); } // 重放
-      else throw e;
+      if (e.status !== 409 || attempt >= 3) throw e;
+      await this.refresh();                         // 409：刷新后重放（最多 3 次）
+      return this.sendWithReplay(fn, attempt + 1);
     }
   }
   async refresh() { const s = await api.get(this.s.id);

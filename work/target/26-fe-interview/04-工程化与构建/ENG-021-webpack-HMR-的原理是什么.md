@@ -26,7 +26,3 @@ if (module.hot) {
 // HMR 全链路：watch 编译 -> WebSocket 推送 hash -> 拉取 hot-update 文件
 // -> 沿 accept 边界逐层向上替换 -> 失败则 live reload 兜底
 ```
-
----
-
-## 第四章 Rollup esbuild 与 SWC（ENG-022 ~ ENG-024）

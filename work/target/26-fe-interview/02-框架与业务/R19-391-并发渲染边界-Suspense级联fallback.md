@@ -16,13 +16,19 @@ type: 面试题
 - 调试：React DevTools 的 Suspense 树高亮 pending 边界——看「谁在等谁」修正粒度
 
 ```jsx
-<Suspense fallback={<PageShell />}>          // 大区域(整页壳)
-  <Header />                                  // 同步
-  <Suspense fallback={<FeedSkeleton />}>
-    <Feed />                                  // 慢接口独立边界
-  </Suspense>
-  <Suspense fallback={<RecSkeleton />}>
-    <Recommend />                             // 快区域独立
-  </Suspense>
-</Suspense>
+import { Suspense } from 'react';
+
+function Dashboard({ PageShell, Header, FeedSkeleton, Feed, RecSkeleton, Recommend }) {
+  return (
+    <Suspense fallback={<PageShell />}>          {/* 大区域(整页壳) */}
+      <Header />                                  {/* 同步 */}
+      <Suspense fallback={<FeedSkeleton />}>
+        <Feed />                                  {/* 慢接口独立边界 */}
+      </Suspense>
+      <Suspense fallback={<RecSkeleton />}>
+        <Recommend />                             {/* 快区域独立 */}
+      </Suspense>
+    </Suspense>
+  );
+}
 ```

@@ -43,7 +43,3 @@ server.on('sessionError', (err) => console.error('h2 session error:', err.code))
 server.listen(8443);
 // curl -k --http2 https://localhost:8443/api/data
 ```
-
----
-
-## 四、Express 与 Koa

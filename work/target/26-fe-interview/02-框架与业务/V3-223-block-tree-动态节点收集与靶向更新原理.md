@@ -15,6 +15,13 @@ type: 面试题
 - 边界：v-html/dynamic component 等运行时不确定内容会退化为普通遍历（标记 NEED_PATCH）。
 
 ```javascript
+// 补桩：编译产物运行时
+const openBlock = () => {};
+const createElementBlock = (tag, props, children) => ({ tag, props, children });
+const createElementVNode = (tag, props, children, patchFlag) => ({ tag, props, children, patchFlag });
+const toDisplayString = (v) => String(v);
+const instance = { dynamicChildren: [1, 2] };
+const patchBlockChildren = (c) => c;
 // <div><p>{{a}}</p><span>b</span><b>{{c}}</b></div>
 function render(_ctx) {
   return (openBlock(), createElementBlock("div", null, [

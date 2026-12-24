@@ -39,7 +39,16 @@ function impressionCheck(week, data) {
     fixes.push('复盘压力事件应对；重大沟通前冷却24h');
   return { week, scores, total,
     verdict: total < 6 ? '需修复' : total >= 8 ? '良好' : '及格',
-    fixes, prev: comparePrev(week) };               // 环比
+    fixes, prev: comparePrev(scores, data.prev) };  // 环比
+}
+// 环比：与上周 scores 对比（data.prev 为上周结果，缺省为 null）
+function comparePrev(scores, prev) {
+  if (!prev?.scores) return null;
+  const delta = Object.fromEntries(Object.keys(scores)
+    .map(k => [k, scores[k] - prev.scores[k]]));
+  return { prevWeek: prev.week, delta,
+    trend: delta.reliable + delta.response + delta.meeting
+      + delta.docs + delta.composure >= 0 ? '改善' : '恶化' };
 }
 ```
 

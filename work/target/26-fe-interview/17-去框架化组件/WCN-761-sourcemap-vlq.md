@@ -26,7 +26,7 @@ function encodeVLQ(value) {
   return out;
 }
 function genMappings(lines) {
-  return lines.map((seg) => seg.map((n) => encodeVLQ(n)).join('')).join(';');
+  return lines.map((seg) => seg.map((n) => encodeVLQ(n)).join(',')).join(';');   // 同线多段用逗号分隔
 }
 console.log(encodeVLQ(0), encodeVLQ(1), encodeVLQ(-1));
 console.log(genMappings([[0, 0, 0, 0], [4, 0, 1, 2]]));

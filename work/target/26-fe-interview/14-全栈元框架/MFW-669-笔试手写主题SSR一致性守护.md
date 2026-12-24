@@ -37,8 +37,8 @@ const goodHtml = `<html data-theme="dark" lang="en">
 let r = verifyThemeConsistency(goodHtml, 'dark');
 console.log(r.checks.every(c => c.pass) && r.ok === true);
 
-// auto 模式
-r = verifyThemeConsistency(goodHtml, 'auto', { strict: true });
+// auto 模式（宽松：attr 仍为 dark 不匹配 auto，但 boot-script + css-vars 2/3 过）
+r = verifyThemeConsistency(goodHtml, 'auto');
 console.log(r.checks.find(c => c.name === 'boot-script').pass === true);
 console.log(r.ok === true);
 
@@ -47,9 +47,9 @@ r = verifyThemeConsistency('<html lang="en"><body>x</body></html>', 'dark', { st
 console.log(r.checks.find(c => c.name === 'data-theme-attr').pass === false);
 console.log(r.ok === false);                             // strict fail
 
-// 非 strict 宽松
+// 非 strict 宽松：0/2 过仍不通过
 r = verifyThemeConsistency('<html lang="en"><body>x</body></html>', 'dark');
-console.log(r.ok === true);                              // 非 strict：2/3 过即过
+console.log(r.ok === false);
 
 console.log(verifyThemeConsistency('', 'light', { strict: true }).ok === false);
 ```

@@ -15,8 +15,10 @@ type: 面试题
 
 ```typescript
 // 并行执行一轮全部 tool_calls，按 tool_call_id 回填
+type ToolCall = { id: string; function: { name: string; arguments: string } };
+
 async function runParallelToolCalls(
-  toolCalls: { id: string; function: { name: string; arguments: string } }[],
+  toolCalls: ToolCall[],
   registry: Map<string, (args: any) => Promise<string>>,
 ): Promise<ChatMessage[]> {
   const results = await Promise.allSettled(
@@ -36,8 +38,15 @@ async function runParallelToolCalls(
   }));
 }
 
-// 主循环接入
-const assistantMsg = data.choices[0].message;            // 含多个 tool_calls
-const toolResults = await runParallelToolCalls(assistantMsg.tool_calls ?? [], registry);
-nextMessages.push(assistantMsg, ...toolResults);         // assistant + 全部 tool 消息一次追加
+// 主循环接入：拿到模型响应后调用（别写在模块顶层——import 即执行）
+export async function runToolTurn(
+  data: { choices: { message: { tool_calls?: ToolCall[] } }[] },
+  registry: Map<string, (args: any) => Promise<string>>,
+  nextMessages: ChatMessage[],
+) {
+  const assistantMsg = data.choices[0].message;            // 含多个 tool_calls
+  const toolResults = await runParallelToolCalls(assistantMsg.tool_calls ?? [], registry);
+  nextMessages.push(assistantMsg as ChatMessage, ...toolResults); // assistant + 全部 tool 消息一次追加
+  return nextMessages;
+}
 ```

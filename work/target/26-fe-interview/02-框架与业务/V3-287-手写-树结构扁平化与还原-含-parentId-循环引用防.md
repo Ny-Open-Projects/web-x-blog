@@ -39,16 +39,19 @@ function unflatten(list) {
       parent.children.push(nodes.get(item.id));        // 尾部父也能先建索引再挂子
     }
   }
-  // 循环引用检测：从每个"孤儿"沿 parent 链走，回到自身即环
-  const visited = new Set();
-  for (const id of orphan) {
-    let cur = nodes.get(id), path = new Set();
+  // 循环引用检测：对全部节点沿 parent 链走（环成员的 parentId 均存在, 不会进 orphan,
+  // 只查孤儿会漏掉 A.parent=B && B.parent=A 这类环——它们既非根也非孤儿, 会被静默丢弃）
+  const cycles = new Set();
+  for (const [id] of nodes) {
+    const path = new Set();
+    let cur = nodes.get(id);
     while (cur && cur.parentId != null && nodes.has(cur.parentId)) {
-      if (path.has(cur.id)) { console.warn(`循环引用: ${id}`); break; }
-      path.add(cur.id); cur = nodes.get(cur.parentId);
+      if (path.has(cur.id)) { cycles.add(id); break; }   // 链内重访 → 环
+      path.add(cur.id);
+      cur = nodes.get(cur.parentId);
     }
-    visited.add(id);
   }
-  return { tree: roots, warn: orphan.length ? `孤儿节点 ${orphan.length} 个` : [] };
+  cycles.forEach((id) => console.warn(`循环引用: ${id}`));
+  return { tree: roots, warn: [...(orphan.length ? [`孤儿节点 ${orphan.length} 个`] : []), ...[...cycles].map((id) => `循环引用: ${id}`)] };
 }
 ```

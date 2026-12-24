@@ -16,28 +16,31 @@ type: 笔试题
 ```javascript
 function ResourceAudit(gl) {
   const registry = new Map();
-  const wrap = (method, del, create) => {
+  let total = 0;                                            // 累计创建数（与当前存活数区分）
+  const wrap = (del, create) => {
     const origC = gl[create], origD = gl[del];
     gl[create] = (...a) => {
       const obj = origC.apply(gl, a);
+      total++;
       registry.set(obj, { tag: gl.__currentTag ?? 'unnamed',
-        at: Date.now() });
+        at: Date.now(), stack: new Error().stack?.split('\n').slice(1, 4) });   // 只留前 3 行
       return obj;
     };
     gl[del] = (obj) => {
+      if (!registry.has(obj)) return;                       // 重复 delete 直接忽略
       registry.delete(obj);
       return origD.call(gl, obj);
     };
   };
-  wrap(gl, 'deleteTexture', 'createTexture');
-  wrap(gl, 'deleteBuffer', 'createBuffer');
-  wrap(gl, 'deleteProgram', 'createProgram');
+  wrap('deleteTexture', 'createTexture');
+  wrap('deleteBuffer', 'createBuffer');
+  wrap('deleteProgram', 'createProgram');
   return {
     report() {
       const now = Date.now();
       const old = [...registry.values()].filter(r => now - r.at > 60_000);
       return { active: registry.size, olderThan1Min: old.map(r => r.tag),
-        totalCreated: registry.size,
+        totalCreated: total,
         alert: registry.size > 5000 ? '资源数异常，疑似泄漏' : 'ok' };
     },
   };

@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## ZSM-666：手写 compose 与 applyMiddleware（enhancer 链核心）
-**答**：实现三件套：1) `compose(...fns)`：从右到左组合（零参返回 identity，单参透传）；2) `createStore(reducer, enhancer)`：基础 store（getState/dispatch/subscribe/replaceReducer）；3) `applyMiddleware(...middlewares)`：enhancer 形态——包装 createStore，构建 middleware 链替换 dispatch，链中 dispatch 指向链头（thunk 递归 dispatch 回链头）。附用例：验证两层中间件顺序与 thunk 递归。
+**答**：实现三件套：1) `compose(...fns)`：从右到左组合（零参返回 identity，单参透传）；2) `createStore(reducer, enhancer)`：基础 store（getState/dispatch/subscribe/replaceReducer）；3) `applyMiddleware(...middlewares)`：enhancer 形态，包装 createStore，构建 middleware 链替换 dispatch，链中 dispatch 指向链头（thunk 递归 dispatch 回链头），这一点展开说。附用例：验证两层中间件顺序与 thunk 递归。
 
 ```javascript
 function compose(...fns) {

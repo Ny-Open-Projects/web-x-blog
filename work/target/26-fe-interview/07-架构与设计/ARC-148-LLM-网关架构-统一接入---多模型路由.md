@@ -49,7 +49,7 @@ async function chat(req: ChatRequest): Promise<ChatResponse> {
   const route = router.pick(req, health.snapshot());        // 3. 多维路由
   const cached = cache.get(hash(safe, route.model));
   if (cached) return cached;                                // 4. 缓存
-  const res = await provider(route.model).complete(safe, { timeout: 60s, retries: 2 });
+  const res = await provider(route.model).complete(safe, { timeout: 60_000, retries: 2 });   // 毫秒（原 60s 非法字面量）
   const result = { ...res, costUsd: pricing(route.model, res.usage) };
   billing.record(req.tenantId, result);                     // 5. 计量落账
   cache.set(hash(safe, route.model), result);

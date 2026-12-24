@@ -33,7 +33,8 @@ function extractKnowledge(interactions = [], { minOccurrences = 3 } = {}) {
   // 3) 拒绝分类
   const rejectPatterns = { vague: 0, capability: 0, hallucination: 0 };
   for (const i of interactions.filter(i => i.action === 'rejected')) {
-    if (i.prompt.split(' ').length <= 3) rejectPatterns.vague++;
+    const isCJK = /[\u4e00-\u9fa5]/.test(i.prompt);
+    if (!isCJK && i.prompt.split(' ').length <= 3) rejectPatterns.vague++; // 中文无空格，按词数判会漏
     else if (/架构|设计|性能/.test(i.prompt)) rejectPatterns.capability++;
     else rejectPatterns.hallucination++;
   }

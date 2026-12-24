@@ -23,7 +23,7 @@ https.get('https://203.107.1.1/resolve?host=api.example.com', (r) => {
   r.on('end', () => {
     const ip = JSON.parse(body).data.ips[0];
     // 第二步：连接用 IP，SNI 与 Host 仍是域名，证书校验不受影响
-    https.get({ host: ip, servername: 'api.example.com', path: '/' }, (resp) => {
+    https.get({ host: ip, servername: 'api.example.com', headers: { Host: 'api.example.com' }, path: '/' }, (resp) => {
       console.log('HTTPDNS 直连结果:', resp.statusCode);
     });
   });

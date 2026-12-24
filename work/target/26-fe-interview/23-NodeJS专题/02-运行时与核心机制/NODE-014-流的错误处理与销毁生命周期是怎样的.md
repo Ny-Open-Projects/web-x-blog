@@ -33,17 +33,14 @@ async function copyWithCleanup(src, dest) {
 }
 
 // 事件顺序验证
-const demo = fs.createWriteStream('/tmp/demo.txt');
-demo.on('finish', () => console.log('1. finish 数据写完'));
-demo.on('close', () => console.log('2. close 资源释放'));
-demo.end('hello');                      // end 触发 finish → autoDestroy → close
+function eventOrderDemo(dest) {
+  const demo = fs.createWriteStream(dest);
+  demo.on('finish', () => console.log('1. finish 数据写完'));
+  demo.on('close', () => console.log('2. close 资源释放'));
+  demo.end('hello');                      // end 触发 finish → autoDestroy → close
+  return demo;
+}
 
 // 服务器退出前统一清理：关闭所有未完成流
-process.on('SIGTERM', () => {
-  for (const stream of [demo]) stream.destroyed || stream.destroy();
-});
+// process.on('SIGTERM', () => { for (const stream of openStreams) stream.destroyed || stream.destroy(); });
 ```
-
----
-
-## 三、HTTP 服务

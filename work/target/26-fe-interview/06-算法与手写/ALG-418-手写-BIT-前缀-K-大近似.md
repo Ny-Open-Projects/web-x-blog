@@ -14,6 +14,12 @@ type: 笔试题
 - 评分点：粒度离散的精度权衡；倍增 kth 复用；在线分位数替代方案（t-digest）的意识。
 
 ```javascript
+// 补桩：BIT（树状数组）最小实现 + 修前 class 缺闭合 }
+class BIT {
+  constructor(n) { this.n = n; this.arr = new Array(n + 1).fill(0); }
+  add(i, delta) { for (; i <= this.n; i += i & -i) this.arr[i] += delta; }
+  sum(i) { let s = 0; for (; i > 0; i -= i & -i) s += this.arr[i]; return s; }
+}
 class LatencyQuantile {
   constructor(maxMs = 10000) { this.max = maxMs; this.bit = new BIT(maxMs); this.n = 0; }
   record(ms) { const bucket = Math.min(this.max, Math.ceil(ms));   // 1ms 粒度
@@ -28,4 +34,5 @@ class LatencyQuantile {
     return pos + 1;                                         // 毫秒粒度近似
   }
   // 工程补充：精确分位数用 t-digest/HdrHistogram（空间 O(几百)），BIT 版适合教学与小规模
+}
 ```

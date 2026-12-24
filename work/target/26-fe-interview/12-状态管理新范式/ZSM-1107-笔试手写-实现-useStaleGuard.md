@@ -8,7 +8,7 @@ type: 笔试题
 
 ## 1107：笔试手写：实现 useStaleGuard
 
-**答**：实现 useStaleGuard(data, { maxAgeMs, onBlock })：data 为 { value, fetchedAt }。 Hook 返回 { stale, guarded }：stale = Date.now() - fetchedAt > maxAgeMs；stale 时 guarded 包装器拦截「基于旧数据的写操作」——调用 guarded(fn) 时若 stale 则不执行并触发 onBlock({ ageMs })，否则执行 fn。笔试实现为纯函数工厂 createStaleGuard。
+**答**：实现 useStaleGuard(data, { maxAgeMs, onBlock })：data 为了 { value, fetchedAt }。 Hook 返回 { stale, guarded }：stale = Date.now() - fetchedAt > maxAgeMs；stale 时 guarded 包装器拦截「基于旧数据的写操作」，调用 guarded(fn) 时如果 stale 则不执行并触发 onBlock({ ageMs })，否则执行 fn。笔试实现为纯函数工厂 createStaleGuard。
 
 ```js
 function createStaleGuard(maxAgeMs, onBlock) {
@@ -34,4 +34,4 @@ function createStaleGuard(maxAgeMs, onBlock) {
 - stale 判定与写拦截分离（读不受限、写被门禁）
 - onBlock 回调携带 ageMs（UI 可提示「数据已 5 分钟未刷新」）
 - guarded 返回结构化结果（执行与否可观测）
-- 能讨论：适用边界——展示类读永不拦、金额/提交类写必须拦
+- 能讨论：适用边界，展示类读永不拦、金额/提交类写必须拦

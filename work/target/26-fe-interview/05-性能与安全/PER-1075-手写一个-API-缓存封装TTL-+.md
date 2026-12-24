@@ -24,7 +24,7 @@ function createAPICache(ttlMs = 60_000) {
       if (!refreshing.has(key)) {
         refreshing.add(key);
         fetcher().then(v => store.set(key, { v, t: Date.now() }))
-          .catch(e => report({ type: 'swr-refresh-fail', key, msg: e.message }))
+          .catch(e => console.warn('[api-cache] swr-refresh-fail', key, e.message))
           .finally(() => refreshing.delete(key));
       }
       return { value: hit.v, fromCache: true };

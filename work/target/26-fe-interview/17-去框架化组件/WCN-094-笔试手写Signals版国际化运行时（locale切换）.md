@@ -32,14 +32,15 @@ function pluralKey(n, locale) {
 }
 
 function t(key, params = {}) {
-  const dict = untrack(() => dictCache.get(untrack(locale))); // 同步缓存快照
+  const l = locale();                              // 追踪读取：locale 变化 → 调用方 effect 重跑
+  const dict = dictCache.get(l);                   // 同步缓存快照（未加载完回落 key）
   let tpl = dict?.[key] ?? null;
   if (tpl === null) {
     console.warn(`missing i18n key: ${key}`);   // 一次告警（可用 Set 去重）
     tpl = key;
   }
   if ('n' in params) {
-    const pk = pluralKey(params.n, untrack(locale));
+    const pk = pluralKey(params.n, l);
     tpl = dict?.[pk] ?? tpl;
   }
   return tpl.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? `{${k}}`);

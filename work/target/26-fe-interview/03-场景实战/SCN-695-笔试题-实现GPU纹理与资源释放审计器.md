@@ -15,32 +15,35 @@ type: 笔试题
 **答**：
 ```javascript
 function disposeScene(root, { keep = new Set() } = {}) {
-  const seen = new Set();                              // 共享资源去重
-  const released = [], leaked = [];
+  const seen = new Set();                              // 共享资源去重（存 uuid，避免强引用使 WeakRef 审计失效）
+  const released = [], leaked = [], originals = [];    // originals 供 WeakRef 泄漏审计
   function disposeObj(obj) {
     obj.traverse(child => {
-      if (child.geometry && !seen.has(child.geometry)) {
-        seen.add(child.geometry); child.geometry.dispose(); released.push('geometry');
+      if (child.geometry && !seen.has(child.geometry.uuid)) {
+        seen.add(child.geometry.uuid); child.geometry.dispose();
+        released.push('geometry'); originals.push(child.geometry);
       }
       const mats = Array.isArray(child.material) ? child.material : [child.material];
       for (const m of mats ?? []) {
-        if (!m || seen.has(m) || keep.has(m.uuid)) continue;
-        seen.add(m);
+        if (!m || seen.has(m.uuid) || keep.has(m.uuid)) continue;
+        seen.add(m.uuid);
         for (const key of Object.keys(m)) {            // 材质上的纹理
           const tex = m[key];
-          if (tex?.isTexture && !seen.has(tex) && !keep.has(tex.uuid)) {
-            seen.add(tex); tex.dispose(); released.push('texture');
+          if (tex?.isTexture && !seen.has(tex.uuid) && !keep.has(tex.uuid)) {
+            seen.add(tex.uuid); tex.dispose();
+            released.push('texture'); originals.push(tex);
           }
         }
-        m.dispose(); released.push('material');
+        m.dispose(); released.push('material'); originals.push(m);
       }
     });
   }
   disposeObj(root);
-  // 泄漏检测：WeakRef 观察已释放对象，2 次 GC 后仍非 undefined 说明外部仍引用
-  const refs = released.map(uuid => new WeakRef(getObject(uuid)));
+  // 泄漏检测：WeakRef 观察已释放对象，GC 后仍可 deref 说明外部仍强引用
+  const refs = originals.map(o => new WeakRef(o));
+  originals.length = 0;                                // 释放强引用，否则审计恒"泄漏"
   setTimeout(() => {
-    globalGC?.();                                      // 测试环境手动 GC
+    globalThis.globalGC?.();   // 未声明标识符即便 ?. 也会 ReferenceError                                      // 测试环境手动 GC
     refs.forEach((r, i) => r.deref() !== undefined && leaked.push(i));
     report({ released: released.length, leaked });
   }, 10_000);

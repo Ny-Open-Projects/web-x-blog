@@ -24,19 +24,23 @@ const https = require('node:https');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const options = {
-  key: fs.readFileSync(path.join(__dirname, 'localhost+2-key.pem')),
-  cert: fs.readFileSync(path.join(__dirname, 'localhost+2.pem')),
-  minVersion: 'TLSv1.2',               // 强制 TLS 1.2+
-  // 双向认证 mTLS：要求客户端也带证书
-  // requestCert: true,
-  // rejectUnauthorized: true,
-  // ca: fs.readFileSync('client-ca.pem'),
-};
+function createHttpsServer(certDir) {
+  const options = {
+    key: fs.readFileSync(path.join(certDir, 'localhost+2-key.pem')),
+    cert: fs.readFileSync(path.join(certDir, 'localhost+2.pem')),
+    minVersion: 'TLSv1.2',               // 强制 TLS 1.2+
+    // 双向认证 mTLS：要求客户端也带证书
+    // requestCert: true,
+    // rejectUnauthorized: true,
+    // ca: fs.readFileSync('client-ca.pem'),
+  };
 
-https.createServer(options, (req, res) => {
-  const cert = req.socket.getPeerCertificate?.();
-  res.writeHead(200, { 'content-type': 'application/json' });
-  res.end(JSON.stringify({ secure: true, client: cert?.subject?.CN ?? 'anonymous' }));
-}).listen(3443, () => console.log('https://localhost:3443'));
+  return https.createServer(options, (req, res) => {
+    const cert = req.socket.getPeerCertificate?.();
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ secure: true, client: cert?.subject?.CN ?? 'anonymous' }));
+  });
+}
+
+// 启动：createHttpsServer(__dirname).listen(3443, () => console.log('https://localhost:3443'));
 ```

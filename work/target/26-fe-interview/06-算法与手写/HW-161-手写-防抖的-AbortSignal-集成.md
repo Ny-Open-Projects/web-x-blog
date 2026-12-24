@@ -10,17 +10,25 @@ type: 笔试题
 
 ```javascript
 function debounceSignal(fn, wait, { signal } = {}) {
-  let timer = null;
+  let timer = null, pending = null;                     // pending：上一轮挂起的调用（timer 只有一个，被新调用覆盖时必须结算旧 Promise）
   return (...args) => new Promise((resolve, reject) => {
+    if (pending) {                                      // 新调用覆盖旧 timer：旧 Promise 不能悬挂
+      signal?.removeEventListener('abort', pending.onAbort);
+      pending.reject(new DOMException('superseded', 'AbortError'));
+      pending = null;
+    }
     clearTimeout(timer);
     if (signal?.aborted) return reject(new DOMException('aborted', 'AbortError'));
     const onAbort = () => {
       clearTimeout(timer);
+      pending = null;
       reject(new DOMException('aborted', 'AbortError'));
     };
     signal?.addEventListener('abort', onAbort, { once: true });
+    pending = { reject, onAbort };
     timer = setTimeout(() => {
       signal?.removeEventListener('abort', onAbort);
+      pending = null;
       try { resolve(fn(...args)); } catch (e) { reject(e); }
     }, wait);
   });

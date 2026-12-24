@@ -16,7 +16,7 @@ type: 面试题
 
 ```ts
 // 端侧预处理 + 中心推理的分工
-const local = { intent: localModel.classify, sanitize: localDlp };
+const local = { intent: localModel.classify, sanitize: localDlp, answer: localRag };
 async function onDevice(input) {
   const intent = local.intent(input);
   if (intent.local_able) return local.answer(input);      // 端侧可答

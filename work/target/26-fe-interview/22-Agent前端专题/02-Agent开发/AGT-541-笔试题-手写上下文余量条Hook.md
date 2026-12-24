@@ -16,21 +16,25 @@ type: 笔试题
 ```javascript
 function useContextBudget(ctxLimit = 128000) {
   const [used, setUsed] = useState(0);
-  const [sessionId, setSessionId] = useState(null);
+  const sessionIdRef = useRef(null);
   useEffect(() => {
     const onResp = ({ sessionId, meta }) => {
       if (sessionId !== sessionIdRef.current) return; // 其他会话的事件忽略
-      setUsed(meta.promptTokens);
+      const n = meta?.promptTokens;
+      if (Number.isFinite(n)) setUsed(n);              // 以服务端 usage 为准
     };
     const onCompact = ({ sessionId, afterTokens }) => {
-      if (sessionId === sessionIdRef.current) setUsed(afterTokens); // 压缩基线
+      if (sessionId === sessionIdRef.current && Number.isFinite(afterTokens))
+        setUsed(afterTokens);                          // 压缩基线
     };
     api.on('response', onResp); api.on('compact', onCompact);
     return () => { api.off('response', onResp); api.off('compact', onCompact); };
   }, []);
+  // 会话切换：清掉旧会话的占用，余量从 0 重算
+  const setSession = (sessionId) => { sessionIdRef.current = sessionId; setUsed(0); };
   const ratio = Math.min(used / ctxLimit, 1);
   const level = ratio < 0.7 ? 'ok' : ratio < 0.9 ? 'warn' : 'danger';
-  return { used, ratio, level,
+  return { used, ratio, level, setSession,
     hint: level === 'danger' ? '上下文即将用满，建议压缩或新建会话'
         : level === 'warn' ? '上下文余量不足 30%，长对话可能被裁剪' : null };
 }

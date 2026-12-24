@@ -14,8 +14,14 @@ type: 面试题
 - 安全三件事：路径含 uid 防越权覆盖、签名短时效、MIME 与大小白名单校验（配合 NODE-070 分片续传）。
 
 ```javascript
+const Router = require('@koa/router');
+const router = new Router();   // Koa 本身没有路由：router.post 是 koa-router 的方法
+
 // 1. 分片初始化
-const { uploadId } = await oss.initMultipartUpload(`video/${fileId}.mp4`);
+async function initUpload(fileId) {
+  const { uploadId } = await oss.initMultipartUpload(`video/${fileId}.mp4`);
+  return uploadId;
+}
 
 // 2. 每个分片签发预签名 PUT URL，前端直传
 function partUrl(fileKey, uploadId, partNumber) {
@@ -27,7 +33,7 @@ function partUrl(fileKey, uploadId, partNumber) {
 }
 
 // 3. 合并前服务端校验
-app.post('/api/upload/complete', auth, async (ctx) => {
+router.post('/api/upload/complete', auth, async (ctx) => {
   const { fileId, uploadId, parts } = ctx.request.body; // parts: [{ number, etag, size }]
   const total = parts.reduce((s, p) => s + p.size, 0);
   if (total > MAX_VIDEO || parts.length > 10000) ctx.throw(400, 'size/parts exceeded');
@@ -37,7 +43,3 @@ app.post('/api/upload/complete', auth, async (ctx) => {
   ctx.body = { url: `${CDN_HOST}/video/${fileId}.mp4` };
 });
 ```
-
----
-
-## 十五、安全深入

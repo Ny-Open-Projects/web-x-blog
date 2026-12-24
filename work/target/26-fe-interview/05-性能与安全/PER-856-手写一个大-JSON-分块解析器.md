@@ -16,24 +16,34 @@ type: 笔试题
 ```javascript
 function parseInChunks(jsonStr, { chunkKB = 64, onProgress } = {}) {
   let cancelled = false, results = [], pos = 0;
-  const align = s => {                         // 块尾对齐：不在引号内的逗号
-    let inStr = false, esc = false;
-    for (let i = s.length - 1; i >= 0; i--) {
+  const align = s => {                         // 块尾对齐：顶层（深度 0）逗号，且不在字符串内
+    let inStr = false, esc = false, depth = 0, last = -1;
+    for (let i = 0; i < s.length; i++) {
       const ch = s[i];
-      if (esc) { esc = false; continue; }
-      if (ch === '\\') { esc = true; continue; }
-      if (ch === '"') inStr = !inStr;
-      if (ch === ',' && !inStr) return i;
+      if (inStr) {
+        if (esc) { esc = false; continue; }
+        if (ch === '\\') { esc = true; continue; }
+        if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') { inStr = true; continue; }
+      if (ch === '[' || ch === '{') depth++;
+      else if (ch === ']' || ch === '}') depth--;
+      else if (ch === ',' && depth === 0) last = i;
     }
-    return -1;
+    return last;
   };
   const step = () => new Promise(r => setTimeout(r));
   async function run() {
     const chunkBytes = chunkKB * 1024;
     while (pos < jsonStr.length && !cancelled) {
       let end = Math.min(pos + chunkBytes, jsonStr.length);
-      if (end < jsonStr.length) {              // 对齐块边界
-        const c = align(jsonStr.slice(pos, end));
+      if (end < jsonStr.length) {              // 对齐块边界：无顶层逗号则扩块重找
+        let c = align(jsonStr.slice(pos, end));
+        while (c < 0 && end < jsonStr.length) {
+          end = Math.min(end + chunkBytes, jsonStr.length);
+          c = align(jsonStr.slice(pos, end));
+        }
         if (c > 0) end = pos + c;
       }
       const part = jsonStr.slice(pos, end);
@@ -43,7 +53,7 @@ function parseInChunks(jsonStr, { chunkKB = 64, onProgress } = {}) {
       onProgress && !cancelled && onProgress(pos / jsonStr.length);
       await step();                            // 让出主线程
     }
-    return cancelled ? results : results;
+    return results;
   }
   return { promise: run(), cancel: () => { cancelled = true; } };
 }

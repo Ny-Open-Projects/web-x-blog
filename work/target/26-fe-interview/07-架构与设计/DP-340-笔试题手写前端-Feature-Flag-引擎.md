@@ -15,8 +15,9 @@ type: 笔试题
 - 条件操作符完备（eq/in/gt）。
 ```javascript
 const OPS = { eq: (a, b) => a === b, in: (a, b) => b.includes(a), gt: (a, b) => a > b };
+const hash = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };   // 稳定 hash（旧实现引用未定义标识符）
 class FlagEngine {
-  constructor(private flags, private ctx) { this.#checkCycle(); }
+  constructor(flags, ctx) { this.flags = flags; this.ctx = ctx; this.#checkCycle(); }   // 旧版 TS 参数属性语法在 javascript 块内非法
   #checkCycle() {                                          // 4)
     const visit = (name, stack) => { if (stack.has(name)) throw new Error(`循环依赖: ${name}`);
       for (const r of this.flags[name]?.rules ?? [])

@@ -17,10 +17,12 @@ type: 面试题
 // 陷阱一示范与修正
 // worker.js 反例：每 worker 各自连 DB → 8 worker × 10 连接 = 80 连接
 // const db = new Pool({ max: 10 }); await db.query(...)
-// 正解：worker 只算
-worker.on('message', async ({ data }) => {
-  parentPort.postMessage(transform(data));      // 纯计算返回，DB 由主线程写
-});
+// 正解：worker 只算（worker 线程里收发消息用 parentPort，不是主线程的 worker.on）
+function startComputeWorker(parentPort) {
+  parentPort.on('message', async ({ data }) => {
+    parentPort.postMessage(transform(data));      // 纯计算返回，DB 由主线程写
+  });
+}
 // 陷阱三修正：大文件让 worker 自己读（fd 在 worker 内打开）
 // worker.js: const buf = await fs.readFile(workerData.path);   // I/O 在 worker 内但走 libuv 池
 // 或 workerData.sab = new SharedArrayBuffer(size); fs.readSync 到 SAB —— 零拷贝

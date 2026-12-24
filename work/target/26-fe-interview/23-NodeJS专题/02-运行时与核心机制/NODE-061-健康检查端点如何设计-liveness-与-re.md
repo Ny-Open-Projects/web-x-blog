@@ -20,24 +20,27 @@ const deps = {
   mysql: () => pool.query('SELECT 1').then(() => true).catch(() => false),
 };
 
-// liveness：只查自己，绝不停外部依赖
-app.get('/healthz', (req, res) => {
-  res.status(200).json({ status: 'alive', version: VERSION, uptime: Date.now() - startedAt });
-});
+function registerHealthRoutes(app) {
+  // liveness：只查自己，绝不停外部依赖
+  app.get('/healthz', (req, res) => {
+    res.status(200).json({ status: 'alive', version: VERSION, uptime: Date.now() - startedAt });
+  });
 
-// readiness：检查关键依赖（带 1s 超时，防止挂起）
-app.get('/healthz/ready', async (req, res) => {
-  if (state.shuttingDown) return res.status(503).json({ ready: false, reason: 'draining' });
-  const results = {};
-  await Promise.race([
-    Promise.all(Object.entries(deps).map(async ([name, check]) => {
-      results[name] = await check();
-    })),
-    new Promise((r) => setTimeout(r, 1000)),
-  ]);
-  const ok = Object.values(results).every(Boolean);
-  res.status(ok ? 200 : 503).json({ ready: ok, version: VERSION, deps: results });
-});
+  // readiness：检查关键依赖（带 1s 超时，防止挂起）
+  app.get('/healthz/ready', async (req, res) => {
+    if (state.shuttingDown) return res.status(503).json({ ready: false, reason: 'draining' });
+    const results = {};
+    await Promise.race([
+      Promise.all(Object.entries(deps).map(async ([name, check]) => {
+        results[name] = await check();
+      })),
+      new Promise((r) => setTimeout(r, 1000)),
+    ]);
+    // 超时没等到结果的依赖在 results 里没有键，同样算未就绪
+    const ok = Object.keys(deps).every((name) => results[name] === true);
+    res.status(ok ? 200 : 503).json({ ready: ok, version: VERSION, deps: results });
+  });
+}
 ```
 
 ```yaml

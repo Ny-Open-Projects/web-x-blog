@@ -25,7 +25,8 @@ export function withCompat(store, legacyMap, { removeIn } = {}) {
           warnedAt.add(loc)                                   // 每调用点一次
           console.warn(`[deprecated] ${prop} 在 ${legacy.deprecatedIn} 弃用，请迁移至新 API。来源: ${loc}`)
         }
-        if (removeIn && legacy.deprecatedIn <= removeIn)      // 到期移除
+        const removedVer = parseInt(String(legacy.deprecatedIn).replace(/\D/g, ''), 10)
+        if (removeIn && Number.isFinite(removedVer) && removedVer <= removeIn)   // 到期移除（'v2' 与数字比较需先解析）
           throw new Error(`${prop} 已在 v${removeIn} 移除。迁移：${legacy.migrateHint}`)
         return legacy.to(target, ...args)                     // 转译执行
       }

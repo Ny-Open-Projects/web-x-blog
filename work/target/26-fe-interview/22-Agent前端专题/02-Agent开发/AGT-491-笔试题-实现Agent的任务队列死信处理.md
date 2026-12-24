@@ -15,7 +15,10 @@ type: 笔试题
 **答**：
 ```javascript
 class DLQ {
-  constructor({ store, alert }) { this.store = store; this.alert = alert; }
+  constructor({ store, alert, unreplayable = ['permission'] }) {
+    this.store = store; this.alert = alert;
+    this.unreplayable = new Set(unreplayable);   // 不可恢复的类别：不重放，直接人工
+  }
   async dead(task, error, attempts) {
     const rec = await this.store.save({
       taskId: task.id, payload: task.payload,
@@ -27,8 +30,9 @@ class DLQ {
     // 同类堆积告警：同 tag 1h 内 >10 条 = 系统性故障
     const recent = await this.store.countByTag(error.cat,
       { window: 3600e3 });
-    if (recent > 10)
+    if (recent > 10)                           // 分级：>10 条告警，>50 条升级为紧急
       this.alert({ type: 'dlq_pileup', tag: error.cat,
+        level: recent > 50 ? 'critical' : 'warning',
         count: recent, note: '疑似系统性故障，优先排查' });
     return rec;
   }
@@ -36,10 +40,16 @@ class DLQ {
     const results = [];
     for (const id of ids) {
       const rec = await this.store.get(id);
-      // 重放前按归因修参数（如补齐缺失参数/刷新 token）
-      const payload = patch?.[rec.tags[0]]
-        ?.call(rec.payload) ?? rec.payload;
-      results.push({ id, payload });
+      if (!rec) { results.push({ id, replayable: false, reason: '死信记录不存在' }); continue; }
+      const cat = rec.tags[0];                // 归因标签：错误类别
+      // 不可恢复的类别（如 permission）不重放：参数修不好，直接人工处理
+      if (this.unreplayable.has(cat)) {
+        results.push({ id, replayable: false, reason: `类别 ${cat} 不可重放，转人工` });
+        continue;
+      }
+      // 重放前按归因修参数（如补齐缺失参数 / 刷新 token）
+      const payload = patch?.[cat]?.(rec.payload, rec) ?? rec.payload;   // patch[类别](payload, record) → 新 payload
+      results.push({ id, replayable: true, payload });
     }
     return results;                              // 交回执行器重跑
   }

@@ -18,6 +18,7 @@ function createResource(source, fetcher) {
   const state = signal({ loading: false, error: null, data: null });
   let epoch = 0, disposed = false, ctrl = null, timer = null;
   function load() {
+    if (disposed) return;   // dispose 后不再随 source 变更发起请求
     const key = source.get(), cur = ++epoch;
     ctrl?.abort(); ctrl = new AbortController();
     state.set({ loading: true, error: null, data: null });

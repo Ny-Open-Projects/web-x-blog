@@ -13,7 +13,7 @@ type: 笔试题
 **答**：
 - 结论：对 AI 用例依次跑「语法/断言/标签/查重」四道检查，收集所有失败原因后分流。
 - 实现要点：花括号配对用计数；断言数用正则；Jaccard 基于名称字符集合；人工用例直接放行（但可选记录）。
-- 追问钩子：粗粒度语法检查不够怎么办？——接入真实 parser（Babel/TS Compiler API）做 AST 级校验，并加沙箱试跑，成本更高但更可靠。
+- 追问钩子：粗粒度语法检查不够怎么办？简单说，接入真实 parser（Babel/TS Compiler API）做 AST 级校验，并加沙箱试跑，成本更高但更可靠。
 
 ```javascript
 function triageGate(cases = [], existing = [], opts = {}) {

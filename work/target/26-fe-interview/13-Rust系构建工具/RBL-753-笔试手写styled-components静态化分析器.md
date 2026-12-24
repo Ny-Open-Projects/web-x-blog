@@ -16,7 +16,7 @@ function analyze(code) {
   if (!blocks.length) return { blocks: [], ratio: 0, advice: 'none' };
   const classified = blocks.map(css => {
     if (!/\$\{/.test(css)) return { css, kind: 'static' };
-    if (/\$\{[^}]*\b(props\.|=>|\$\{props)/.test(css)) return { css, kind: 'dynamic' };
+    if (/\$\{[^}]*(?:\bprops\b|=>)/.test(css)) return { css, kind: 'dynamic' };  // 任意参数名箭头（p => p.x）也算动态
     return { css, kind: 'semi' };                        // 常量插值可构建期内联
   });
   const dynamic = classified.filter(b => b.kind === 'dynamic').length;

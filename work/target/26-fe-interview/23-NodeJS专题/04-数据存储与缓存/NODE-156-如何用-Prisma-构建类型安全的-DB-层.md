@@ -16,6 +16,7 @@ type: 面试题
 ```typescript
 // schema.prisma → npx prisma generate
 // model Order { id String @id  userId String  status OrderStatus  amount Int }
+// const prisma = new PrismaClient()   // 类型由 @prisma/client 按 schema 生成
 
 const listOrders = (userId: string) =>
   prisma.order.findMany({
@@ -27,10 +28,12 @@ const listOrders = (userId: string) =>
 
 type OrderRow = Awaited<ReturnType<typeof listOrders>>[number]; // 类型反向提取
 
-const result = await prisma.$transaction(async (tx) => {
-  const o = await tx.order.update({           // 事务内同样类型安全
-    where: { id }, data: { status: 'PAID' },
+// 事务类型安全：$transaction(async (tx) => ...) 里 tx 拥有同样的类型约束
+const markPaid = (id: string) =>
+  prisma.$transaction(async (tx) => {
+    const o = await tx.order.update({           // 事务内同样类型安全
+      where: { id }, data: { status: 'PAID' },
+    });
+    return o;
   });
-  return o;
-});
 ```

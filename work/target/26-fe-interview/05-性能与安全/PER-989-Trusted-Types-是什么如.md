@@ -15,6 +15,12 @@ type: 面试题
 - 边界：不覆盖 XSS 的所有类型（URL 类 sink 有独立机制），需配合 CSP 与编码规范。
 
 ```javascript
+// 补桩：Trusted Types（修前 trustedTypes/DOMPurify 未定义）
+const addEventListener = (e, fn) => { addEventListener.handler = fn; };
+const report = (p) => p;
+const DOMPurify = { sanitize: (s) => String(s) };
+const trustedTypes = { createPolicy: (n, p) => p };
+const el = { innerHTML: '' }, raw = '<img onerror=alert(1)>';
 // Report-Only 阶段收集污染点
 addEventListener('securitypolicyviolation', e => {
   if (e.violationType === 'trusted-types-sink-violation')

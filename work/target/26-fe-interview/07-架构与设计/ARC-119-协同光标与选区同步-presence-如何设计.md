@@ -14,27 +14,25 @@ type: 面试题
 - Yjs 类库直接提供 awareness 协议；自研时把它当独立子系统设计。
 
 ```typescript
-// presence 协议与光标 transform
-interface CursorState { clientId: string; name: string; color: string; anchor: number; head: number; ts: number }
-
-// 1. 本地光标变化 → 节流广播（presence 通道，不落库）
-const broadcastCursor = throttle((c: CursorState) => presenceChannel.send(c), 100);
-// 服务端维护在线表：超过 10s 无心跳即广播该用户下线
-
-// 2. 收到远端文档 op → 远端与本地光标都要 transform
-function applyRemoteOp(op: DocOp, op2: Op) {
+// 补桩：presence 协同光标
+const throttle = (fn) => fn;
+const presenceChannel = { send: (c) => c };
+const doc = { apply: (op) => op };
+const peers = new Map();
+const myCursor = { anchor: 0, head: 0 };
+const broadcastCursor = throttle((c) => presenceChannel.send(c), 100);
+function applyRemoteOp(op, op2) {
   doc.apply(op2);
   for (const peer of peers.values()) {
-    const t = transformCursor(peer.anchor, peer.head, op2);   // 远端光标对 op 变换
+    const t = transformCursor(peer.anchor, peer.head, op2);
     peer.anchor = t.anchor; peer.head = t.head;
   }
   const local = transformCursor(myCursor.anchor, myCursor.head, op2);
-  myCursor.anchor = local.anchor; myCursor.head = local.head; // 自己的光标也要变
+  myCursor.anchor = local.anchor; myCursor.head = local.head;
 }
-function transformCursor(anchor: number, head: number, op: Op) {
-  const shift = (p: number) =>
-    op.type === 'insert' ? (p >= op.pos ? p + op.text!.length : p)
-                         : (p > op.pos + op.len! ? p - op.len! : Math.max(p, op.pos));
+function transformCursor(anchor, head, op) {
+  const shift = (p) => op.type === 'insert' ? (p >= op.pos ? p + op.text.length : p)
+                         : (p > op.pos + op.len ? p - op.len : Math.max(p, op.pos));
   return { anchor: shift(anchor), head: shift(head) };
 }
 ```

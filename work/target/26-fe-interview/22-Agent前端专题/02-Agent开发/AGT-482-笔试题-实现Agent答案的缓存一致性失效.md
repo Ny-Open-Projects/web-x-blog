@@ -14,25 +14,28 @@ type: 笔试题
 
 **答**：
 ```javascript
+const delay = (ms) => new Promise(r => setTimeout(r, ms));
 class CacheInvalidator {
   constructor({ cache, depsGraph, warmer }) {
     this.cache = cache; this.deps = depsGraph;   // cacheKey -> [dataKeys]
     this.warmer = warmer;
     this.inflight = new Map();                   // singleflight
+    this.hotKeys = new Set();                    // 高频项
   }
   async onDataChanged(ev) {
-    // 1. 依赖图反查：受影响缓存项
+    // 1. 依赖图反查：受影响缓存项（依赖了该 key 或其子 key 的缓存）
     const targets = [...this.deps.entries()]
       .filter(([, keys]) => keys.some(k =>
         k === ev.key || k.startsWith(ev.key + ':')))
       .map(([ck]) => ck);
-    // 2. 失效打散（随机延迟防同时重建雪崩）
-    await Promise.all(targets.map((ck, i) =>
-      delay(i * 200 + Math.random() * 300)
-        .then(() => this.cache.delete(ck))));
-    // 3. 高频项异步预热（singleflight 防击穿）
+    // 2. 立即失效（能读到旧值的窗口越短越好）
+    await Promise.all(targets.map(ck => this.cache.delete(ck)));
+    // 3. 高频项异步预热：发起时间打散 + singleflight（防击穿与雪崩）
     const hot = targets.filter(ck => this.hotKeys.has(ck));
-    await Promise.all(hot.map(ck => this.warm(ck)));
+    hot.forEach((ck, i) =>
+      delay(i * 200 + Math.random() * 300)       // 失效打散（随机延迟防同时重建雪崩）
+        .then(() => this.warm(ck))
+        .catch(e => console.warn('WARM_FAILED', ck, e)));
     return { invalidated: targets.length, warmed: hot.length };
   }
   async warm(ck) {

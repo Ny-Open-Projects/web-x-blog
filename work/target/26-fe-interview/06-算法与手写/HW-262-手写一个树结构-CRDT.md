@@ -17,13 +17,13 @@ type: 笔试题
 class TreeCRDT {
   constructor(siteId) { this.site = siteId; this.nodes = new Map(); }
   add(id, parent) { this.nodes.set(id, { id, parent, ts: Date.now(), site: this.site, deleted: false }); }
-  async move(id, newParent) {                               // LWW 移动
+  move(id, newParent) {                                     // LWW 移动
     const n = this.nodes.get(id);
     if (!n) return false;
-    const ts = Date.now();
-    const trial = new Map(this.nodes); trial.get(id).parent = newParent;
-    if (hasCycle(trial, id)) return false;                  // 即时环检测
-    Object.assign(n, { parent: newParent, ts, site: this.site });
+    const old = n.parent;
+    n.parent = newParent;
+    if (hasCycle(this.nodes, id)) { n.parent = old; return false; }   // 即时环检测：拒绝须还原（trial Map 浅拷贝仍共享节点对象，改 trial 会污染真身）
+    n.ts = Date.now(); n.site = this.site;
     return true;
   }
   merge(remote) {

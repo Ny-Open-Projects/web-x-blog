@@ -17,11 +17,15 @@ type: 面试题
 
 ```javascript
 // 编辑权互斥
+let readOnly = true;                        // 没拿到编辑权的 tab 只读
+let releaseEditLock = null;
 async function acquireEditLock(docId) {
   return navigator.locks.request(`doc-${docId}`, { ifAvailable: true }, (lock) => {
-    if (!lock) return false;
+    if (!lock) return false;                 // 没抢到：立即落定为 false
     readOnly = false;                        // 我获得编辑权
-    return new Promise(res => lock.addEventListener('release', () => { readOnly = true; res(true); }));
+    return new Promise(res => {              // 锁在回调返回的 Promise 落定时才释放（Lock 没有 release 事件，也没有 release 方法）
+      releaseEditLock = () => { readOnly = true; releaseEditLock = null; res(true); };   // 主动放弃编辑权时调用
+    });
   });
 }
 // 广播: 任何 tab 保存 → 落库 → 广播 → 其他 tab 刷新

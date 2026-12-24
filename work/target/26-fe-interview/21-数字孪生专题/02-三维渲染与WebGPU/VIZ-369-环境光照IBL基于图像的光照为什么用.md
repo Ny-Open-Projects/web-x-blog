@@ -16,7 +16,7 @@ type: 面试题
 ```javascript
 // split-sum 概念实现
 function iblSpecular(envPrefiltered, brdfLUT, N, V, roughness, F0) {
-  const R = reflect(V, N);
+  const R = reflect(V.map(v => -v), N);   // 入射方向是 -V（V 从表面指向视点）
   const mip = roughness * envPrefiltered.maxMip;
   const preColor = envPrefiltered.sample(R, mip);        // 预滤波部分
   const [NoV, r] = [Math.max(0, dot(N, V)), roughness];

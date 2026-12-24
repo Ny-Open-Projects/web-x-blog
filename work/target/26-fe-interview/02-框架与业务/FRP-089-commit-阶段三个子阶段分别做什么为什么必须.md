@@ -9,10 +9,10 @@ type: 面试题
 ## FRP-089：commit 阶段三个子阶段分别做什么？为什么必须拆成 beforeMutation / mutation / layout？
 
 **答**：
-- **beforeMutation**：变更前的最后准备——类组件 `getSnapshotBeforeUpdate` 在这里执行（拿到"DOM 改动前"的快照，如滚动位置，供 componentDidUpdate 第三参使用）；还有 useEffect 的 destroy 批量标记等。
-- **mutation**：真正改 DOM——按 flags 执行 Placement（appendChild/insertBefore）、Update（commitWork 更新文本/属性）、Deletion（先 unmount 递归调用 componentWillUnmount/useEffect destroy，再移除 DOM）；函数组件 ref 置 null。
-- **layout**：DOM 已更新、**paint 尚未发生**——类组件 componentDidMount/DidUpdate、函数组件 useLayoutEffect 执行、ref 赋值、passive effect（useEffect）被调度到 paint 后异步 flush。
-- 拆分的原因：**时序契约**——getSnapshotBeforeUpdate 必须看到旧 DOM（mutation 前），useLayoutEffect 必须看到新 DOM 但不闪烁（mutation 后 paint 前），useEffect 必须不阻塞绘制（paint 后）。三个子阶段就是三个时间契约的实现载体。
+- **beforeMutation**：变更前的最后准备，类组件 `getSnapshotBeforeUpdate` 在这里执行（拿到"DOM 改动前"的快照，如滚动位置，供 componentDidUpdate 第三参使用）；还有 useEffect 的 destroy 批量标记等，这一点展开说。
+- **mutation**：真正改 DOM，按 flags 执行 Placement（appendChild/insertBefore）、Update（commitWork 更新文本/属性）、Deletion（先 unmount 递归调用 componentWillUnmount/useEffect destroy，再移除 DOM）；函数组件 ref 置 null。
+- **layout**：DOM 已更新、**paint 尚未发生**，类组件 componentDidMount/DidUpdate、函数组件 useLayoutEffect 执行、ref 赋值、passive effect（useEffect）被调度到 paint 后异步 flush。
+- 拆分的原因：**时序契约**，getSnapshotBeforeUpdate 必须看到旧 DOM（mutation 前），useLayoutEffect 必须看到新 DOM 但是不闪烁（mutation 后 paint 前），useEffect 必须不阻塞绘制（paint 后）。三个子阶段就是三个时间契约的实现载体。
 
 ```javascript
 // 简化实现，帮助理解 commit 三子阶段的执行顺序与各契约

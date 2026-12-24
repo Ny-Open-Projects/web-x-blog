@@ -14,19 +14,26 @@ type: 笔试题
 
 **答**：
 ```javascript
+// 正文里的伪标记转义：把 @ 加倍（@kb: → @@kb:）；解析端先识别 mention，再把连续两个 @ 还原成一个
+const escapeMarker = (s) => s.replace(/(@+)(kb|agent):/g, (_, at, kind) => at + at + kind + ':');
+const unescapeMarker = (s) => s.replace(/@@/g, '@');
 function serializeParts(parts, { maxChars = 20000 } = {}) {
   const out = []; let chars = 0; const assets = [];
   for (const p of parts) {
     if (p.type === 'text') {
-      const t = p.value.replace(/@(kb|agent):/g, '@\$1:');  // 转义伪标记
-      chars += t.length; out.push(t);
+      const t = escapeMarker(String(p.value ?? ''));      // 转义伪标记
+      out.push(t); chars += t.length;
     } else if (p.type === 'mention') {
-      if (!p.ref?.id) throw new Error('mention 未选完');       // 输入态校验
-      out.push(`@${p.ref.kind}:${p.ref.id}`); chars += 8;
+      if (!p.ref?.id) throw Object.assign(new Error('mention 未选完'), { code: 'MENTION_INCOMPLETE' });   // 输入态校验
+      const token = `@${p.ref.kind}:${p.ref.id}`;
+      out.push(token); chars += token.length;
     } else if (p.type === 'image' || p.type === 'file') {
-      if (!p.assetId) throw new Error('附件上传中');            // 阻塞发送
+      if (!p.assetId)                                  // 阻塞发送（progress 供界面显示上传进度）
+        throw Object.assign(new Error('附件上传中'), { code: 'ASSET_UPLOADING', progress: p.progress ?? null });
       assets.push(p.assetId);
-      out.push(`[asset:${p.assetId}]`); chars += 500;           // 附件隐含预算
+      out.push(`[asset:${p.assetId}]`); chars += 500;  // 附件隐含预算
+    } else {
+      throw new Error(`未知 part 类型：${p.type}`);       // 不静默丢内容
     }
   }
   const text = out.join('');

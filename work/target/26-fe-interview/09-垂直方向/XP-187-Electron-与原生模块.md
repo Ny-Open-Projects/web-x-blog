@@ -9,9 +9,9 @@ type: 面试题
 ## XP-187：Electron 与原生模块：Native addon 集成
 
 **答**：
-- Native addon（C++/Rust NAPI）：性能关键路径（加密/图像处理）用原生模块——需按 Electron ABI 版本编译（electron-rebuild）。
+- Native addon（C++/Rust NAPI）：性能关键路径（加密/图像处理）用原生模块，需按 Electron ABI 版本编译（electron-rebuild）。
 - 分发：预编译多平台二进制（mac/win/linux × x64/arm64）或用户本地编译（慢）；prebuild-install 思路。
-- 沙箱限制：sandbox: true 下渲染进程不能用 native addon——放主进程或 utility process。
+- 沙箱限制：sandbox: true 下渲染进程不能用 native addon，放主进程或 utility process。
 
 ```javascript
 // native module 加载（主进程）

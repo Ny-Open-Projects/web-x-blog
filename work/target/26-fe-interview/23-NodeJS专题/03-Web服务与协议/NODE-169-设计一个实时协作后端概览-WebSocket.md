@@ -17,22 +17,25 @@ type: 面试题
 const Y = require('yjs');
 const rooms = new Map(); // docId → { ydoc, persistTimer }
 
-io.on('connection', (socket) => {
-  socket.on('doc:join', async ({ docId }) => {
-    socket.join(docId);
-    const room = rooms.get(docId) ?? await loadRoom(docId); // DB/快照恢复
-    rooms.set(docId, room);
-    socket.emit('doc:sync', Y.encodeStateAsUpdate(room.ydoc)); // 全量初始化
-  });
+function registerCollabHandlers(io) {
+  io.on('connection', (socket) => {
+    socket.on('doc:join', async ({ docId }) => {
+      socket.join(docId);
+      const room = rooms.get(docId) ?? await loadRoom(docId); // DB/快照恢复
+      rooms.set(docId, room);
+      socket.emit('doc:sync', Y.encodeStateAsUpdate(room.ydoc)); // 全量初始化
+    });
 
-  socket.on('doc:op', ({ docId, update }) => {
-    const room = rooms.get(docId);
-    Y.applyUpdate(room.ydoc, update);            // CRDT 合并：天然支持乱序并发
-    socket.to(docId).emit('doc:op', { update }); // 广播给其他人
-    debouncedPersist(docId, 2000);               // 防抖持久化合并更新
-  });
+    socket.on('doc:op', ({ docId, update }) => {
+      const room = rooms.get(docId);
+      if (!room) return;                            // 没加入房间就发 op：忽略，别让整个进程崩掉
+      Y.applyUpdate(room.ydoc, update);            // CRDT 合并：天然支持乱序并发
+      socket.to(docId).emit('doc:op', { update }); // 广播给其他人
+      debouncedPersist(docId, 2000);               // 防抖持久化合并更新
+    });
 
-  socket.on('doc:presence', ({ docId, cursor }) =>
-    socket.to(docId).emit('doc:presence', { uid: socket.uid, cursor })); // 不持久化
-});
+    socket.on('doc:presence', ({ docId, cursor }) =>
+      socket.to(docId).emit('doc:presence', { uid: socket.uid, cursor })); // 不持久化
+  });
+}
 ```

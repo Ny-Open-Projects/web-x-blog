@@ -15,22 +15,38 @@ type: 面试题
 
 ```javascript
 import Piscina from 'piscina';
+import os from 'node:os';
+import { Worker } from 'node:worker_threads';
 const pool = new Piscina({
   filename: './workers/image-worker.js',
   maxThreads: Math.min(os.cpus().length, 8),
   maxQueue: 1000,                              // 池要素：队列上限（拒绝策略）
   idleTimeout: 30000,
 });
-const result = await pool.run({ buf }, { transfer: [buf.buffer], signal: AbortSignal.timeout(10_000) });
-// 手写池核心（简化）：
+async function resize(buf) {
+  return pool.run({ buf }, { transferList: [buf.buffer], signal: AbortSignal.timeout(10_000) });   // transferList：ArrayBuffer 转移而非克隆
+}
+// 手写池核心（简化）：任务 Promise 化 + result 关联（id 映射）+ 错误传播
 class WorkerPool {
   #idle = []; #queue = []; #busy = new Map();
+  constructor(max = os.cpus().length) { this.max = max; }
+  #spawn() {
+    const w = new Worker('./worker.js');
+    w.on('message', (m) => {                        // 每个 worker 只挂一次监听，按 id 找回任务
+      const task = this.#busy.get(m.id);
+      if (!task) return;
+      this.#busy.delete(m.id); this.#release(w); task.res(m.result);
+    });
+    w.on('error', (err) => {                        // worker 崩溃：它手上的任务全部失败
+      for (const [id, task] of this.#busy) if (task.w === w) { this.#busy.delete(id); task.rej(err); }
+    });
+    return w;
+  }
   acquire(task) {
-    const w = this.#idle.pop() ?? new Worker('./worker.js');
+    const w = this.#idle.pop() ?? this.#spawn();
     return new Promise((res, rej) => {
       w.postMessage({ id: task.id, data: task.data });
       this.#busy.set(task.id, { w, res, rej });
-      w.on('message', m => { if (m.id === task.id) { this.#release(w); res(m.result); } });
     });
   }
   #release(w) { if (this.#idle.length < this.max) this.#idle.push(w); else w.terminate(); }

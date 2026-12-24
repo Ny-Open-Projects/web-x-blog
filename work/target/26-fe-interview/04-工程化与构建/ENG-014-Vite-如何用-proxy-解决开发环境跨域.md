@@ -35,7 +35,3 @@ export default defineConfig({
   },
 });
 ```
-
----
-
-## 第三章 webpack 核心（ENG-015 ~ ENG-021）

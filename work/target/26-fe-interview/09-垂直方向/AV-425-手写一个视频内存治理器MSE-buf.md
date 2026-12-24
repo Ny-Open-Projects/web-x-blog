@@ -27,9 +27,10 @@ class BufferManager {
     if (currentTime - start > this.keep) {
       this.removing = true;
       const total = ranges.end(ranges.length - 1) - start;
-      const cut = total > this.maxSec
-        ? ranges.end(ranges.length - 1) - this.maxSec / 2   // 尾部也裁
-        : currentTime - this.keep;
+      // 裁剪上限不得越过播放点（尾部裁过头会把当前播放位置切掉）
+      const tailCut = ranges.end(ranges.length - 1) - this.maxSec / 2;
+      const cut = Math.min(currentTime - this.keep,
+        total > this.maxSec ? tailCut : currentTime - this.keep);
       this.sb.addEventListener('updateend', () => this.removing = false,
         { once: true });
       this.sb.remove(start, cut);

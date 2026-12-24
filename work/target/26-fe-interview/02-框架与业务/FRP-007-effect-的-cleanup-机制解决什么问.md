@@ -20,9 +20,10 @@ let activeEffect = null;
 
 function effect(fn) {
   const runner = () => {
-    // cleanup：先从上一轮的所有依赖集合中移除自己
+    // cleanup：先从上一轮的所有依赖集合中移除自己，并执行上一轮注册的用户清理
     runner.deps.forEach((depSet) => depSet.delete(runner));
     runner.deps.length = 0;
+    runner.cleanupFn?.(); runner.cleanupFn = null;
 
     activeEffect = runner;
     const ret = fn(runner); // 把 onCleanup 交给用户注册
@@ -32,6 +33,7 @@ function effect(fn) {
   runner.deps = [];   // 记录本轮收集到的所有依赖集合引用
   runner.onCleanup = (fn) => (runner.cleanupFn = fn);
   runner.cleanupFn = null;
+  runner();           // 立即执行一次（lazy: false），否则用户 fn 永远不跑
   return runner;
 }
 
@@ -41,9 +43,6 @@ function trackWithCleanup(target, key, getDep) {
   const dep = getDep(target, key);
   dep.add(activeEffect);
   activeEffect.deps.push(dep); // effect 记住自己在哪些集合里，执行前可被移除
-  activeEffect.cleanupFn?.(); activeEffect.cleanupFn = null; // 执行用户清理
-  if (activeEffect.cleanup) { activeEffect.cleanup(); activeEffect.cleanup = null; }
-  activeEffect.cleanup = () => activeEffect.cleanupFn?.();
 }
 
 // 验证：切换 show 后，a 的变化不再触发 effect

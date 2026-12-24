@@ -27,8 +27,10 @@ function request(options) {
       options.resolve(res.data.data)
     },
     fail: (e) => {
-      if (options.method === 'GET' && options.retry < 2) {
-        return request({ ...options, retry: (options.retry || 0) + 1 }) // 幂等重试
+      const method = (options.method || 'GET').toUpperCase()
+      const retry = options.retry || 0
+      if (method === 'GET' && retry < 2) {
+        return request({ ...options, retry: retry + 1 }) // 幂等重试（GET 且没超过 2 次）
       }
       options.reject(e)
     }

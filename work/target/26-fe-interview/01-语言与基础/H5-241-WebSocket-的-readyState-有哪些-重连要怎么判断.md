@@ -17,10 +17,13 @@ type: 面试题
 
 ```javascript
 class ReconnectingWS {
-  constructor(url) { this.url = url; this.stopped = false; this.queue = []; this.#connect(); }
+  constructor(url) { this.url = url; this.stopped = false; this.queue = []; this.retry = 0; this.#connect(); }
   #connect() {
     this.ws = new WebSocket(this.url);
-    this.ws.onopen = () => { this.retry = 0; };
+    this.ws.onopen = () => {
+      this.retry = 0;
+      for (const m of this.queue.splice(0)) this.ws.send(m);   // 断线期间攒下的消息补发
+    };
     this.ws.onclose = () => {
       if (this.stopped) return;
       setTimeout(() => this.#connect(), Math.min(30000, 1000 * 2 ** this.retry++));

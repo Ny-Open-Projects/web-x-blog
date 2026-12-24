@@ -17,11 +17,12 @@ type: 笔试题
 function installThrashDetector(onThrash, { windowMs = 50, rounds = 3 } = {}) {
   const seq = []; let reported = 0;
   const READS = ['getBoundingClientRect', 'offsetWidth', 'clientWidth'];
+  const origs = {};
   READS.forEach(m => {
-    const orig = Element.prototype[m];
+    origs[m] = Element.prototype[m];
     Element.prototype[m] = function (...a) {
       seq.push({ t: performance.now(), kind: 'read', el: this });
-      return orig.apply(this, a);
+      return origs[m].apply(this, a);
     };
   });
   const origSet = CSSStyleDeclaration.prototype.setProperty;
@@ -41,6 +42,12 @@ function installThrashDetector(onThrash, { windowMs = 50, rounds = 3 } = {}) {
         writes: win.filter(e => e.kind === 'write').length, duration: windowMs });
     }
   }, windowMs);
-  return () => clearInterval(timer);
+  // 卸载：停定时器 + 还原被 Hook 的原型方法 + 清空序列（否则全局原型被永久改写）
+  return () => {
+    clearInterval(timer);
+    READS.forEach(m => { Element.prototype[m] = origs[m]; });
+    CSSStyleDeclaration.prototype.setProperty = origSet;
+    seq.length = 0;
+  };
 }
 ```

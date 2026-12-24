@@ -16,7 +16,7 @@ type: 面试题
 ```javascript
 const baselines = new Map(); // key: `${page}@${platform}@${viewport}`
 function key(page, platform, viewport) { return `${page}@${platform}@${viewport}`; }
-const TOLERANCE = { web: 0.02, miniprogram: 0.05, app-webview: 0.08 };
+const TOLERANCE = { web: 0.02, miniprogram: 0.05, 'app-webview': 0.08 };
 async function checkVisual({ page, platform, viewport, screenshot }) {
   const k = key(page, platform, viewport);
   const base = baselines.get(k);
@@ -30,5 +30,5 @@ async function checkVisual({ page, platform, viewport, screenshot }) {
 }
 function pixelDiff() { return 0.03; }
 console.log(checkVisual({ page: 'detail', platform: 'miniprogram', viewport: '390x844', screenshot: 'buf' }));
-// { k:'detail@miniprogram@390x844', status:'pass', diff:0.03, tolerance:0.05 }
+// 首次调用无基线 → { status:'baseline-created' }；再次调用同 key 才会 diff 后给出 pass/fail
 ```

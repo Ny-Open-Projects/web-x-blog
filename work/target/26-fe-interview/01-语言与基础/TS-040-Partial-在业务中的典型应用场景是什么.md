@@ -21,7 +21,7 @@ interface User {
   email: string;
 }
 
-declare const users: Map<number, User>;
+const users = new Map<number, User>([[1, { id: 1, name: "Tom", age: 18, email: "tom@example.com" }]]);
 
 function updateUser(id: number, patch: Partial<User>): User {
   const user = users.get(id)!;

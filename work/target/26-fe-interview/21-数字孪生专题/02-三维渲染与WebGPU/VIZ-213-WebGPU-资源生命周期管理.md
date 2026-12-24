@@ -21,13 +21,22 @@ class GPUResourceRegistry {
     this.live.set(buf, { desc, owner, stack: new Error().stack });   // 泄漏溯源
     return buf;
   }
-  destroy(buf) { buf.destroy(); this.live.delete(buf); }
+  destroy(buf) {
+    if (!this.live.has(buf)) return;                                 // 没登记过 / 已销毁：直接忽略，不重复 destroy
+    buf.destroy(); this.live.delete(buf);
+  }
   destroyByOwner(owner) {                                 // 场景卸载批量销毁
     for (const [buf, meta] of this.live)
       if (meta.owner === owner) { buf.destroy(); this.live.delete(buf); }
   }
   leakCheck() { return { live: this.live.size,
-    byOwner: groupBy([...this.live.values()], m => m.owner) }; }   // 对账
+    byOwner: countBy([...this.live.values()], m => m.owner) }; }   // 对账
+}
+// 计数对账：owner -> 仍存活的资源数
+function countBy(items, keyOf) {
+  const out = {};
+  for (const it of items) { const k = keyOf(it); out[k] = (out[k] ?? 0) + 1; }
+  return out;
 }
 // pipeline 缓存：pipelineCache: Map<JSON.stringify(desc), GPURenderPipeline>
 ```

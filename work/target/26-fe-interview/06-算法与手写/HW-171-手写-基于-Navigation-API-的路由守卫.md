@@ -13,11 +13,10 @@ if ('navigation' in window) {
   navigation.addEventListener('navigate', (e) => {
     if (!e.canIntercept || e.hashChange) return;        // 只拦截同文档可拦截导航
     const url = new URL(e.destination.url);
-    if (url.pathname.startsWith('/form-edit') && formDirty()) {
-      e.preventDefault();                                // 守卫：未保存拦截（等效 beforeunload 但 SPA 内）
-      if (!confirm('未保存的修改将丢失，确认离开？')) return;
-      // 确认离开：继续导航（重新触发或手动 router.navigate）
-      return router.navigate(url.pathname);
+    if (url.pathname.startsWith('/form-edit') && formDirty()
+        && !confirm('未保存的修改将丢失，确认离开？')) {
+      e.preventDefault();                                // 守卫：用户取消才拦截（等效 beforeunload 但 SPA 内）
+      return;                                            // 确认离开则不 preventDefault，导航自然继续
     }
     e.intercept({                                        // SPA 接管：不触发整页加载
       handler: async () => {

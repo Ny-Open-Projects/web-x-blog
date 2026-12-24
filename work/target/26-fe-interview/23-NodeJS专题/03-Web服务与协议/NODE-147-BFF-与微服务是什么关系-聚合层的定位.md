@@ -15,17 +15,19 @@ type: 面试题
 
 ```javascript
 // BFF 编排示例：微服务各管各的表，BFF 聚合裁剪
-app.get('/api/mobile/order-detail/:id', async (ctx) => {
-  const order = await breaker('order').exec(() => rpc.getOrder(ctx.params.id));
-  if (!order) ctx.throw(404);
-  const [buyer, track] = await Promise.all([
-    cached(`user:${order.userId}`, () => rpc.getUserLite(order.userId), 60), // 裁剪：只要昵称头像
-    withTimeout(rpc.getLogistics(ctx.params.id), 300, null),                 // 慢依赖降级为 null
-  ]);
-  ctx.body = {                       // 移动端字段裁剪：10 个字段而非 100 个
-    status: order.status,
-    buyer: buyer?.nickname,
-    track: track?.latest,
-  };
-});
+function registerOrderDetailRoute(app) {
+  app.get('/api/mobile/order-detail/:id', async (ctx) => {
+    const order = await breaker('order').exec(() => rpc.getOrder(ctx.params.id));
+    if (!order) ctx.throw(404);
+    const [buyer, track] = await Promise.all([
+      cached(`user:${order.userId}`, () => rpc.getUserLite(order.userId), 60), // 裁剪：只要昵称头像
+      withTimeout(rpc.getLogistics(ctx.params.id), 300, null),                 // 慢依赖降级为 null
+    ]);
+    ctx.body = {                       // 移动端字段裁剪：10 个字段而非 100 个
+      status: order.status,
+      buyer: buyer?.nickname,
+      track: track?.latest,
+    };
+  });
+}
 ```

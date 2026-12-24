@@ -19,8 +19,10 @@ const { randomUUID } = require('crypto');
 const als = new AsyncLocalStorage();
 
 // Koa 中间件：进入时建立上下文存储
-app.use((ctx, next) =>
-  als.run({ traceId: ctx.get('x-trace-id') || randomUUID(), uid: ctx.state.uid }, next));
+function installTraceContext(app) {
+  app.use((ctx, next) =>
+    als.run({ traceId: ctx.get('x-trace-id') || randomUUID(), uid: ctx.state.uid }, next));
+}
 
 // 深层工具函数：不传任何上下文参数也能打全链路日志
 async function orderDbQuery(sql, params) {

@@ -14,6 +14,7 @@ type: 笔试题
 
 **答**：
 ```javascript
+const curQuarter = () => Math.floor(Date.now() / (90 * 864e5)); // 季度序号（简化口径）
 class SpilloverMeter {
   constructor() { this.logs = []; }
   log(channel, target, note) {
@@ -28,9 +29,9 @@ class SpilloverMeter {
       channel: c, count: q.filter(l => l.channel === c).length,
       weighted: q.filter(l => l.channel === c).length * w }));
   }
-  coverage(criticalTasks, teamSkills) {
-    const single = criticalTasks.filter(t =>
-      !teamSkills.some(p => p.skills.includes(t) && p.id !== ME));
+  coverage(criticalTasks, teamSkills, meId = 'me') {
+    const single = criticalTasks.filter(t =>        // 排除自己后无人可做=单点
+      !teamSkills.some(p => p.skills.includes(t) && p.id !== meId));
     return { singlePoint: single,
       advice: single.map(t => `${t}：单点依赖——建议结对1次+文档化1篇（本月）`) };
   }

@@ -46,6 +46,3 @@ export async function extractPaper(text: string): Promise<Paper> {
 }
 ```
 
----
-
-## 三、Function Calling 与 Tool Use

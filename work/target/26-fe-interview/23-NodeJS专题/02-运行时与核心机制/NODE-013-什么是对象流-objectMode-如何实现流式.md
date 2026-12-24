@@ -15,15 +15,31 @@ type: 面试题
 ```javascript
 const fs = require('node:fs');
 const { Transform, pipeline } = require('node:stream');
+const { StringDecoder } = require('node:string_decoder');
 
 // NDJSON 解析为对象流
 class JsonParseTransform extends Transform {
-  constructor(opts = {}) { super({ ...opts, objectMode: true, readableObjectMode: true }); }
+  constructor(opts = {}) {
+    super({ ...opts, objectMode: true, readableObjectMode: true });
+    this.decoder = new StringDecoder('utf8');   // 多字节字符跨 chunk 边界时不出乱码
+    this.remainder = '';                        // 上一块没读完的半行
+  }
   _transform(chunk, _enc, cb) {
-    for (const line of chunk.toString().split('\n')) {
+    const lines = (this.remainder + this.decoder.write(chunk)).split('\n');
+    this.remainder = lines.pop();               // 最后一段可能被 chunk 截断，留到下一块再拼
+    for (const line of lines) {
       if (!line.trim()) continue;
       try { this.push(JSON.parse(line)); }
       catch (e) { /* 坏行跳过并告警，不中断整个流 */ this.emit('warn', e.message); }
+    }
+    cb();
+  }
+  _flush(cb) {                                  // 流结束：文件末尾没有换行的最后一行也要解析
+    const last = this.remainder + this.decoder.end();
+    this.remainder = '';
+    if (last.trim()) {
+      try { this.push(JSON.parse(last)); }
+      catch (e) { this.emit('warn', e.message); }
     }
     cb();
   }
@@ -33,7 +49,7 @@ class JsonParseTransform extends Transform {
 pipeline(
   fs.createReadStream('orders.ndjson'),
   new JsonParseTransform(),
-  async function* (source) {           // async generator 也是合法的 Transform
+  async function* (source) {           // async generator 也是合法的 pipeline 阶段
     let amount = 0;
     for await (const order of source) amount += order.price * order.count;
     console.log('订单总额:', amount);

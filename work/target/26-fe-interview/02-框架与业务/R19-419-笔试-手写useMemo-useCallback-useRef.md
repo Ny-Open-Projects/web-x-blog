@@ -32,16 +32,17 @@ function useRef(initial) {
 }
 
 function useReducer(reducer, initArg, init) {
-  const hook = currentFiber.hookList[hookIndex];
-  const state = hook?.state ?? (init ? init(initArg) : initArg);  // lazy init
+  const fiber = currentFiber;
+  let hook = fiber.hookList[hookIndex];
+  if (!hook) hook = fiber.hookList[hookIndex] = { state: init ? init(initArg) : initArg, queue: [] }; // lazy init
+  hook.queue.forEach(a => { hook.state = reducer(hook.state, a); });   // 渲染时批量 reduce
+  hook.queue = [];
   const dispatch = (action) => {
     hook.queue.push(action);
-    scheduleRender(currentFiber);                   // 渲染时批量 reduce
+    scheduleRender(fiber);
   };
-  if (hook) hook.queue.forEach(a => { hook.state = reducer(hook.state, a); });
-  if (!hook) currentFiber.hookList[hookIndex] = { state, queue: [] };
   hookIndex++;
-  return [hook?.state ?? state, dispatch];
+  return [hook.state, dispatch];
 }
 ```
 

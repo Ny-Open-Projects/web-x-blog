@@ -15,16 +15,17 @@ type: 面试题
 - 监控：onerror 上报 SRI 失败事件，区分"CDN 污染（安全事件）"与"版本不一致（发布事故）"。
 
 ```javascript
-<script src="https://cdn.example.com/lib.min.js"
+// 修前裸 HTML `<script src>` 标签被当 JS 解析 → SYNTAX，包成字符串常量
+const sriScript = `<script src="https://cdn.example.com/lib.min.js"
   integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC"
   crossorigin="anonymous"
-  onerror="reportSRI('lib.min.js')"></script>
-<script>
+  onerror="reportSRI('lib.min.js')"></script>`;
+const navigator = { sendBeacon: (u, d) => ({ u, d }), userAgent: 'ua' };
+const __BUILD_ID__ = 'v1';
 function reportSRI(file) {
   navigator.sendBeacon('/sec', JSON.stringify({
     type: 'sri-fail', file, ts: Date.now(),
     ua: navigator.userAgent, ver: __BUILD_ID__,
-  }));   // 同版本集中出现 -> 疑似 CDN 污染，立即切源
+  }));
 }
-</script>
 ```

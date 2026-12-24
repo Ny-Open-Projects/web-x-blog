@@ -13,7 +13,8 @@ type: 面试题
 - 推送通道复用流式基建（SSE/WS），事件结构 {taskId, stepId, status, output}，按依赖关系渲染树。
 - 日志分级：关键节点常显，工具原始输出折叠；失败步骤标红并支持单步重试。
 
-```typescript
+```tsx
+import { useEffect, useState } from 'react';
 import { z } from 'zod';
 
 // 服务端：步骤事件推送（SSE）

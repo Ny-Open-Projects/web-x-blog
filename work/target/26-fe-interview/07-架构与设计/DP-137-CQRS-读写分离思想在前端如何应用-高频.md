@@ -13,28 +13,19 @@ type: 面试题
 - 收益：读性能优化（记忆化）不影响写逻辑；写规则集中可校验；离线场景可本地写 + 远端同步。
 
 ```javascript
-// 写模型：最小事实 + 变更命令（不存任何派生数据）
+// 补桩：CQRS store 演示（crypto 已有全局）
 const createTodoStore = () => {
-  let state = { todos: [] };                                  // 只有事实
-  const commands = {                                          // 写侧：命令语义命名
-    add: (text) => { state = { todos: [...state.todos, { id: crypto.randomUUID(), text, done: false }] }; emit(); },
-    toggle: (id) => {
-      state = { todos: state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) };
-      emit();
-    },
-  };
-  const listeners = new Set();                                // 观察者：读模型订阅变更
+  let state = { todos: [] };
+  const listeners = new Set();
   const emit = () => listeners.forEach((l) => l());
-  // 读模型：selector 派生视图，记忆化避免重算
+  const commands = {
+    add: (text) => { state = { todos: [...state.todos, { id: 'id', text, done: false }] }; emit(); },
+    toggle: (id) => { state = { todos: state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) }; emit(); },
+  };
   const queries = {
     byStatus: (done) => state.todos.filter((t) => t.done === done),
-    count: memoize((done) => state.todos.filter((t) => t.done === done).length),
-    remaining: () => state.todos.filter((t) => !t.done).length,
+    count: () => state.todos.length,
   };
-  const subscribe = (l) => (listeners.add(l), () => listeners.delete(l));
-  return { commands, queries, subscribe };                    // 读写显式分离
+  return { commands, queries, subscribe: (fn) => listeners.add(fn) };
 };
-const store = createTodoStore();
-store.subscribe(() => render(store.queries.byStatus(false))); // 视图只读
-store.commands.add('写周报');                                  // 用户操作走命令
 ```

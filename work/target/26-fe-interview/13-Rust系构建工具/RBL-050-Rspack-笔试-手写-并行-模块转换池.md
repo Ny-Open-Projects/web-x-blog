@@ -10,13 +10,14 @@ type: 笔试题
 **答**：实现 transformAll(files, worker, concurrency)：1) concurrency 个并发槽位并行执行 worker(file)；2) 任一失败要整体 reject 且已完成的任务不浪费；3) 保持输出顺序与输入顺序一致（并行但结果有序）；4) 支持 concurrency 动态取消（借 AbortSignal）；5) 统计吞吐（tasks/s）。
 
 ```javascript
-async function transformAll(files, worker, concurrency = 4, signal = new AbortSignal()) {
+async function transformAll(files, worker, concurrency = 4,
+    signal = new AbortController().signal) {   // AbortSignal 不可直接 new，须从 controller 取
   const results = new Array(files.length);
-  let next = 0, done = 0;
+  let next = 0, done = 0, failed = false;
   const start = performance.now();
 
-  const runner = async (i) => {
-    while (next < files.length) {
+  const runner = async () => {
+    while (!failed && next < files.length) {
       const idx = next++;              // 原子取任务（单线程 JS 下安全）
       if (signal.aborted) throw new Error('aborted');
       results[idx] = await worker(files[idx]);
@@ -25,7 +26,7 @@ async function transformAll(files, worker, concurrency = 4, signal = new AbortSi
   };
 
   const slots = Array.from({ length: Math.min(concurrency, files.length) },
-    (_, i) => runner(i).catch(err => { signal.aborted = true; throw err; }));
+    () => runner().catch(err => { failed = true; throw err; }));   // aborted 是只读 getter，不可赋值，用本地标志 fail-fast
 
   await Promise.all(slots);
   const sec = (performance.now() - start) / 1000;

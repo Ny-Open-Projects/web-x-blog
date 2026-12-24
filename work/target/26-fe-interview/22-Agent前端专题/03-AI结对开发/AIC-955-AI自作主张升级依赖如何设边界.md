@@ -21,7 +21,11 @@ function guardChanges(changedFiles, scope = taskScope) {
     scope.forbidden.some(g => globMatch(f,g)) || !scope.allowed.some(g => globMatch(f,g)));
   return { ok: violations.length===0, violations };
 }
-function globMatch(p,g){ return new RegExp('^'+g.replace(/\*\*/g,'.*').replace(/\*/g,'[^/]*').replace(/\./g,'\.')+'$').test(p); }
+function globMatch(p,g){
+  const re = g.replace(/[.+?^${}()|[\]\\]/g, '\\$&')      // 先转义 glob 里的正则特殊字符
+    .replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*'); // ** 跨目录，* 不跨目录
+  return new RegExp('^'+re+'$').test(p);
+}
 // 接入 pre-commit：有越界即非零退出，阻止提交
 function preCommitHook(changedFiles) {
   const result = guardChanges(changedFiles);

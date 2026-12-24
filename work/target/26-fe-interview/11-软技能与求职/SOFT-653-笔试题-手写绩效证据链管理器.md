@@ -49,7 +49,7 @@ class EvidenceLog {
 ```
 
 **评分点**:
-- result 条目强制 metric（证据链的灵魂——无数据的结果不入库）。
+- result 条目强制 metric（证据链的灵魂，即无数据的结果不入库）。
 - assemble 按 kind 权重排序（result 优先）组装述职半成品。
 - gapCheck 连续缺失提醒（证据链断档预警）。
 

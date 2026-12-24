@@ -33,7 +33,7 @@ class SystemIntegration {
     try {
       globalShortcut.register(accelerator, cb);                   // 冲突时抛错
     } catch {                                                     // 冲突：降级为应用内快捷键
-      report('shortcut-conflict', { accelerator });
+      console.log('shortcut-conflict', { accelerator });
     }
   }
 }

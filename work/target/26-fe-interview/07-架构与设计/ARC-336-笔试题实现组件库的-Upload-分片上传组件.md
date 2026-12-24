@@ -21,7 +21,11 @@ async function uploadFile(file: File, { chunkSize = 5 << 20, concurrency = 3, on
   let sent = [...uploaded].reduce((s, i) => s + Math.min(chunkSize, file.size - i * chunkSize), 0);
   const pending = Array.from({ length: chunks }, (_, i) => i).filter(i => !uploaded.has(i));
   const pool = [...pending];
-  const retry = async (fn, n = 2) => { try { return await fn(); } catch (e) { return n ? retry(fn, n - 1) : Promise.reject(e); } };
+  const retry = async (fn, n = 2) => {                                   // 5) 单片重试，指数退避 0.5s/1s
+    for (let i = 0; i <= n; i++) {
+      try { return await fn(); } catch (e) { if (i === n) throw e; await new Promise(r => setTimeout(r, 2 ** i * 500)); }
+    }
+  };
   await Promise.all(Array.from({ length: Math.min(concurrency, pool.length) }, async () => {
     while (pool.length) {
       const i = pool.shift();

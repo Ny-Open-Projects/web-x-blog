@@ -24,9 +24,9 @@ function memoryGuard({ heapMaxMB = 500, onAlert } = {}) {
     const heapMB = mem ? mem.usedJSHeapSize / 1024 / 1024 : null;
     const leakSuspect = growth >= 3;
     if ((heapMB && heapMB > heapMaxMB) || leakSuspect) {
-      const now = Date.now();
-      if (now - lastAlert > 5 * 60_000) {        // 5 分钟去抖
-        lastAlert = now;
+      const t = Date.now();
+      if (t - lastAlert > 5 * 60_000) {          // 5 分钟去抖
+        lastAlert = t;
         onAlert({ heapMB, nodes: now, leakSuspect,
           advice: leakSuspect ? 'DOM 持续增长，排查路由残留' : 'JS 堆超预算' });
       }

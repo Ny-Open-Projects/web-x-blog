@@ -10,10 +10,11 @@ type: 笔试题
 
 **需求与边界**：
 - 实现 MockCollector：record(q, asker)/classify()/cleared()。
-- 边界要求：① 问题记录含场次与提问者；② 致命度分级（材料穿帮=2/答不上=1/细节=0——按"是否影响通过"标准）；③ cleared()：所有致命度 ≥1 的问题都有答案卡才算清零；④ 重复问题合并计数（多场都被问=高频必背）；⑤ 输出按致命度排序清单。
+- 边界要求：① 问题记录含场次与提问者；② 致命度分级（材料穿帮=2/答不上=1/细节=0，即按"是否影响通过"标准）；③ cleared()：所有致命度 ≥1 的问题都有答案卡才算清零；④ 重复问题合并计数（多场都被问=高频必背）；⑤ 输出按致命度排序清单。
 
 **答**：
 ```javascript
+const normalize = (q) => String(q).trim().replace(/\s+/g, '').toLowerCase();
 class MockCollector {
   constructor() { this.qs = new Map(); }
   record(q, asker, session) {

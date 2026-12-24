@@ -33,6 +33,14 @@ function immediateFix(keys, profile) {
   // 当次会话补注入，避免用户再说一遍
   session.inject(keys.map(k => profile.facts.find(f => f.key === k)));
 }
+function missStats(logs) {                          // 按字段聚合：missed 次数 / 该字段出现次数
+  const agg = {};
+  for (const { field, missed } of logs) {
+    const a = (agg[field] ??= { shown: 0, missed: 0 });
+    a.shown++; if (missed) a.missed++;
+  }
+  return { rate: f => (agg[f] ? agg[f].missed / agg[f].shown : 0) };
+}
 ```
 
 **评分点**:

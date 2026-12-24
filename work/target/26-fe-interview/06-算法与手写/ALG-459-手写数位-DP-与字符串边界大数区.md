@@ -15,13 +15,7 @@ type: 笔试题
 
 ```javascript
 function countInRangeBig(L, R, m = 13) {
-  const bigSub1 = (s) => {                                  // 字符串减一
-    const arr = s.split('').map(Number);
-    let i = arr.length - 1;
-    while (arr[i] === 0) arr[i--] = 9;
-    arr[i]--;
-    return arr.join('').replace(/^0+(?=.)|^(0+)$/ '$1') || '0';
-  };
+  // 端点减一统一用 BigInt（超精度安全）；手写字符串减一的版本易错已删
   const f = (N) => {                                        // [0, N] 能被 m 整除的个数
     const digits = N.split('').map(Number);
     const memo = new Map();

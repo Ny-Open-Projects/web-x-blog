@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## MFW-475：useOptimistic 乐观队列对账器
-**答**：实现 `OptimisticLedger`：1) `optimistic(item)` 立即入视图，带临时 id 与 `pending: true`；2) `confirm(tempId, real)` 服务端真值到达：替换临时项并保持位置（不重排——位置抖动是差评来源）；3) `reject(tempId)` 失败移除并触发 `onError`；4) 服务端全量刷新到达时 `reconcile(serverList)`：以服务端为准，删掉不在其中的本地乐观项（孤儿清理），顺序完全采用服务端序。
+**答**：实现 `OptimisticLedger`：1) `optimistic(item)` 立即入视图，带临时 id 与 `pending: true`；2) `confirm(tempId, real)` 服务端真值到达：替换临时项并保持位置（不重排，即位置抖动是差评来源）；3) `reject(tempId)` 失败移除并触发 `onError`；4) 服务端全量刷新到达时 `reconcile(serverList)`：以服务端为准，删掉不在其中的本地乐观项（孤儿清理），顺序完全采用服务端序。
 
 ```javascript
 export class OptimisticLedger {
@@ -44,5 +44,5 @@ export class OptimisticLedger {
 **评分点**：
 - 原位替换不重排（confirm 后位置稳定，避免闪烁）
 - reconcile 以服务端为权威序（本地序只是临时视图）
-- 孤儿乐观项判定（serverKey 匹配后丢弃、无匹配保留——双写窗口语义）
+- 孤儿乐观项判定（serverKey 匹配后丢弃、无匹配保留，即双写窗口语义）
 - reject 触发 onError 回调（失败必须可达用户而非静默消失）

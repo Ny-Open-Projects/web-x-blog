@@ -17,14 +17,12 @@ type: 笔试题
 function rankStats(inserts, queries) {
   const all = [...inserts, ...queries.flatMap(q => [q.x])];
   const sorted = [...new Set(all)].sort((a, b) => a - b);
-  const rank = new Map(sorted.map((v, i) => [v + 1, i + 1]));
+  const rank = new Map(sorted.map((v, i) => [v, i + 1]));   // 值 → 1-based rank（原 +1 错位会把插入记到相邻值的桶）
   const bit = new BIT(sorted.length);
   const out = [];
-  const events = [...inserts.map(v => ({ t: 'ins', v })),
-    ...queries.map(q => ({ t: 'q', q }))].sort((a, b) => a.t - b.t ?? 0);   // 实际按到达序
   for (const e of inserts) bit.add(rank.get(e), 1);
   for (const q of queries) {
-    const r = rank.get(q.x) ?? lowerBound(sorted, q.x);     // 端点离散化
+    const r = rank.get(q.x) ?? lowerBound(sorted, q.x) + 1; // 端点不在集合：虚拟 rank = 小于它的个数 + 1
     out.push(bit.sum(r - 1));                               // 小于 X 的笔数
   }
   return out;

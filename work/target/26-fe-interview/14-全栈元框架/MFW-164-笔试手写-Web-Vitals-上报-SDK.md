@@ -63,7 +63,7 @@ export { initVitals };
 
 **评分点**：
 1. LCP 取「最后一次条目」的机制说对（候替换新，隐藏时定稿）。
-2. 上报时机：visibilitychange hidden + pagehide + 超时兜底——只在 unload 上报是错误答案（移动端不可靠）。
+2. 上报时机：visibilitychange hidden + pagehide + 超时兜底，也就是只在 unload 上报是错误答案（移动端不可靠）。
 3. sendBeacon 失败降级 fetch keepalive，知道 keepalive 的卸载存续语义。
 4. 采样与去重（reported 门禁）都有，防止重复打点。
 5. rating 阈值符合规范（2.5s/4s），renderTime 为 0 的 startTime 兜底是加分细节。

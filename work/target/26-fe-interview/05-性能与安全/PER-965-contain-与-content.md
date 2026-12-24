@@ -15,19 +15,19 @@ type: 面试题
 - 坑：内容可能在"进入视口瞬间"才布局，导致首屏交互延迟，关键首屏内容不要用 auto。
 
 ```javascript
-<!-- 长列表项优化 -->
+// 修前裸 HTML `<div>` 标签被当 JS 解析 → SYNTAX，包成字符串常量
+const feedHtml = `<!-- 长列表项优化 -->
 <div class="feed">
-  <!-- 每项视口外跳过渲染 -->
   <section class="item" style="content-visibility:auto;contain-intrinsic-size:320px">
     ...
   </section>
-</div>
-<script>
+</div>`;
 // 检测覆盖情况
-const items = document.querySelectorAll('.item');
+const document = { querySelectorAll: () => [{}, {}] };
+const IntersectionObserver = class { constructor(cb, opts) { this.cb = cb; this.opts = opts; } observe(i) { this.el = i; } };
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) console.log('首次渲染', e.target);
 }), { rootMargin: '200px' });
-items.forEach(i => io.observe(i));   // 预热距离 200px，缓解进入瞬间的卡顿
-</script>
+const items = document.querySelectorAll('.item');
+items.forEach(i => io.observe(i));
 ```

@@ -14,14 +14,17 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 export function createQuotaManager(root, { limitBytes, domains = {} } = {}) {
-  function du(dir, depth = 0) {
+  function du(dir) {
     let total = 0
     const perFile = []
     for (const name of fs.readdirSync(dir)) {
       const full = path.join(dir, name)
       const st = fs.statSync(full)
-      if (st.isDirectory()) total += du(full, depth + 1).total
-      else { total += st.size; perFile.push({ path: full, size: st.size }) }
+      if (st.isDirectory()) {
+        const sub = du(full)
+        total += sub.total
+        perFile.push(...sub.perFile)               // 递归聚合，否则 topConsumers 只见顶层文件
+      } else { total += st.size; perFile.push({ path: full, size: st.size }) }
     }
     return { total, perFile }
   }

@@ -39,7 +39,3 @@ const askUserTool = defineTool({
 });
 // 等待期间任务状态保持持久化，用户回复唤醒后从断点继续（复用 AGT-065）
 ```
-
----
-
-## 十六、RAG 进阶

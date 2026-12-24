@@ -21,8 +21,7 @@ export function toast(type: 'info' | 'success' | 'error', text: string, duration
   const dup = list.find((t) => t.text === text && t.type === type);
   if (dup) { dup.timer && clearTimeout(dup.timer); dup.timer = setLeave(dup.id, duration); return; } // 去重续时
   const id = Date.now() + Math.random();
-  list.push({ id, type, text });
-  list[id]?.timer; // 占位避免未使用告警
+  list.push({ id, type, text, timer: setLeave(id, duration) });  // 入队即挂自动关闭定时器
   return id;
 }
 function setLeave(id: number, ms: number) {

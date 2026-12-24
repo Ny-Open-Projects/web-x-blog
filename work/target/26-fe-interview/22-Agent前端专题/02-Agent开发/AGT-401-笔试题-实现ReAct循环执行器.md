@@ -15,7 +15,8 @@ type: 笔试题
 **答**：
 ```javascript
 async function reactAgent({ task, tools, llm, maxSteps = 8, costCap = 1.0 }) {
-  const trace = []; let cost = 0; let prevError = null;
+  const trace = []; let cost = 0;
+  const retryUsed = new Set();                 // 已用过参数重试额度的工具（按工具记）
   const messages = [{ role: 'system', content:
     `你是任务执行器。每轮输出 JSON：
      {"thought":"...","tool":"名称或finish","args":{}}。
@@ -24,26 +25,54 @@ async function reactAgent({ task, tools, llm, maxSteps = 8, costCap = 1.0 }) {
   for (let step = 0; step < maxSteps; step++) {
     if (cost > costCap) return { answer: '预算熔断', trace, partial: true };
     const out = await llm(messages); cost += out.cost;
-    const { thought, tool, args } = parseJson(out.text);   // 解析失败→重试提示
-    if (tool === 'finish') return { answer: thought, trace };
-    const def = tools.find(t => t.name === tool);
-    if (!def) { messages.push(observe(`未知工具 ${tool}，可用：${tools.map(t=>t.name)}`)); continue; }
-    const check = def.schema.safeParse(args ?? {});
-    if (!check.success && !prevError) {                    // 参数错误重试一次
-      prevError = check.error;
-      messages.push(observe(`参数校验失败：${check.error}`));
+    // 解析失败 → 把错误反馈给模型重试（不静默跳过）
+    const parsed = parseJson(out.text);
+    if (!parsed) {
+      trace.push({ step, raw: out.text, observation: 'LLM 输出不是合法 JSON' });
+      messages.push(observe('你的上一条输出不是合法 JSON，请只输出 {"thought":"...","tool":"...","args":{}}'));
       continue;
     }
-    prevError = null;
+    const { thought, tool, args } = parsed;
+    if (tool === 'finish') {                      // 收尾这一步也进轨迹
+      trace.push({ step, thought, tool, args });
+      return { answer: thought, trace };
+    }
+    const def = tools.find(t => t.name === tool);
+    if (!def) {                                   // 未知工具：反馈可用工具清单
+      const o = `未知工具 ${tool}，可用：${tools.map(t => t.name)}`;
+      trace.push({ step, thought, tool, args, observation: o });
+      messages.push(observe(o));
+      continue;
+    }
+    const check = def.schema.safeParse(args ?? {});
+    if (!check.success) {
+      // 参数校验失败：带错误信息重试 1 次（按工具记）；再失败就取消本次调用，不拿非法参数去执行
+      const firstFail = !retryUsed.has(tool);
+      const o = `参数校验失败${firstFail ? '，请修正参数后重试' : '（已重试 1 次仍失败，本次调用取消）'}：${check.error}`;
+      trace.push({ step, thought, tool, args, observation: o });
+      messages.push(observe(o));
+      retryUsed.add(tool);
+      continue;
+    }
+    retryUsed.delete(tool);                       // 校验通过：恢复该工具的重试额度
     let observation;
-    try { const r = await def.run(check.success ? check.data : args);
+    try { const r = await def.run(check.data);
       observation = JSON.stringify(r).slice(0, 4000);      // 结果截断防爆
-      cost += r.cost ?? 0;
+      cost += r?.cost ?? 0;
     } catch (e) { observation = `工具异常：${e.message}`; } // 异常转观察
     trace.push({ step, thought, tool, args, observation });
     messages.push(observe(observation));
   }
   return { answer: '达到最大步数', trace, partial: true };
+}
+// 容错解析：截取首个 {...}；解析不出来返回 null
+function parseJson(text) {
+  const m = String(text ?? '').match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try {
+    const obj = JSON.parse(m[0]);
+    return obj && typeof obj === 'object' ? obj : null;
+  } catch { return null; }
 }
 const observe = (o) => ({ role: 'user', content: `Observation: ${o}` });
 ```

@@ -30,8 +30,8 @@ class KeyframeMonitor {
           lost: (r.packetsLost ?? 0) - (p.lost ?? 0),
         };
         if (d.pli + d.fir > 2) {
-          report({ level: 'warn', peerId, ssrc: r.ssrc, ...d,
-            msg: '关键帧请求激增 链路丢包或订阅切换' });
+          console.warn('[keyframe-spike]', { peerId, ssrc: r.ssrc, ...d,
+            msg: '关键帧请求激增 链路丢包或订阅切换' });   // 上报转发（旧实现引用未定义的 report）
         }
         this.prev.set(r.id, { pli: r.pliCount ?? 0, fir: r.firCount ?? 0, lost: r.packetsLost ?? 0 });
       });

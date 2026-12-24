@@ -17,6 +17,9 @@ type: 面试题
 
 ```javascript
 // 头部体积对比采样：评估 QPACK 实际收益
+function beacon(payload) {
+  navigator.sendBeacon('/api/mon/qpack', JSON.stringify(payload));
+}
 const sample = performance.getEntriesByType('resource')
   .filter(e => e.nextHopProtocol.startsWith('h3'))
   .map(e => ({ url: e.name, proto: e.nextHopProtocol, size: e.transferSize }));

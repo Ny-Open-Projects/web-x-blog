@@ -16,11 +16,13 @@ type: 笔试题
 type DeepMerge<A, B> = {
   [K in keyof A | keyof B]: K extends keyof B
     ? K extends keyof A
-      ? A[K] extends object
-        ? B[K] extends object
-          ? DeepMerge<A[K], B[K]>
+      ? A[K] extends readonly unknown[] // 数组整体覆盖：B 的数组直接替换 A 的（不按下标合并）
+        ? B[K]
+        : A[K] extends object
+          ? B[K] extends object
+            ? DeepMerge<A[K], B[K]>
+            : B[K]
           : B[K]
-        : B[K]
       : B[K]
     : K extends keyof A ? A[K] : never;
 };

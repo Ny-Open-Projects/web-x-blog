@@ -27,7 +27,9 @@ function decryptData(encryptedData, iv, sessionKey, appid) {
   return data // { phoneNumber, purePhoneNumber, countryCode, ... }
 }
 // 新版：code 换手机号，无 session_key 依赖
-const phone = await fetchJSON(`https://api.weixin.qq.com/wxa/business/getuserphonenumber?access_token=${token}`, {
-  method: 'POST', body: JSON.stringify({ code: req.body.phoneCode })
-})
+async function getPhoneNumber(token, phoneCode) {
+  return fetchJSON(`https://api.weixin.qq.com/wxa/business/getuserphonenumber?access_token=${token}`, {
+    method: 'POST', body: JSON.stringify({ code: phoneCode })
+  })
+}
 ```

@@ -27,7 +27,9 @@ function review(diffId, decision, reviewer) {
   }
   return task;
 }
-function updateBaseline() {}, function closeTicket() {},
-function blockMerge() {}, function reopenTicket() {}
+function updateBaseline() {}
+function closeTicket() {}
+function blockMerge() {}
+function reopenTicket() {}
 console.log(review('diff-1', 'APPROVED', 'alice').decision);
 ```

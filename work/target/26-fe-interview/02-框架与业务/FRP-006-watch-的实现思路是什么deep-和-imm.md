@@ -23,7 +23,10 @@ function track(t, k) {
   let m = targetMap.get(t); if (!m) targetMap.set(t, (m = new Map()));
   let s = m.get(k); if (!s) m.set(k, (s = new Set())); s.add(activeEffect);
 }
-function trigger(t, k) { targetMap.get(t)?.get(k)?.forEach((e) => e.scheduled?.()); }
+function trigger(t, k) {
+  const dep = targetMap.get(t)?.get(k);
+  if (dep) [...dep].forEach((e) => e.scheduled?.()); // 先快照再遍历：job 里重跑 getter 会往同一个 Set 加新 effect，直接 forEach 会无限递归
+}
 function traverse(value, seen = new Set()) {
   if (typeof value !== 'object' || value === null || seen.has(value)) return value;
   seen.add(value);
@@ -36,12 +39,12 @@ function watch(source, cb, { deep = false, immediate = false } = {}) {
   const onCleanup = (fn) => (cleanup = fn);
   const job = () => {
     cleanup?.();                                        // 先清理上轮注册的副作用
-    const newValue = effectRunner();
+    const newValue = getter();
     cb(newValue, oldValue, onCleanup);                  // 走 scheduler：执行用户回调
     oldValue = newValue;
   };
   const getter = typeof source === 'function' ? source : () => deep ? traverse(source) : source;
-  const effectRunner = () => { activeEffect = { scheduled: job }; oldValue = getter(); activeEffect = null; return oldValue; };
+  const effectRunner = () => { activeEffect = { scheduled: job }; const v = getter(); activeEffect = null; return (oldValue = v); }; // 首次收集：只记旧值
 
   if (immediate) cb(getter(), undefined, onCleanup);
   effectRunner(); // 首次执行收集依赖

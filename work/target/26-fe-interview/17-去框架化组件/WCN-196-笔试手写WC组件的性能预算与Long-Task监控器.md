@@ -8,7 +8,7 @@ type: 笔试题
 
 ## WCN-196：笔试：手写组件级 Long Task 归因监控器
 
-**题目**：实现 `startWcLongTaskMonitor(report)`：① PerformanceObserver 监听 longtask（>50ms）；② 归因：用 task attribution（PerformanceLongTaskTiming 的 containerName/containerSrc）尽力映射到组件；③ 组件主动标记：提供 `markWcWork(tag)` / `clearWcWork(tag)` 包裹重计算（重计算期间的 longtask 归因给该组件——用"最近标记栈"策略）；④ 汇总：每组件 longtask 总时长/次数，超阈值（组件累计 >500ms/分钟）告警；⑤ 返回 stop。
+**题目**：实现 `startWcLongTaskMonitor(report)`：① PerformanceObserver 监听 longtask（>50ms）；② 归因：用 task attribution（PerformanceLongTaskTiming 的 containerName/containerSrc）尽力映射到组件；③ 组件主动标记：提供 `markWcWork(tag)` / `clearWcWork(tag)` 包裹重计算（重计算期间的 longtask 归因给该组件，即用"最近标记栈"策略）；④ 汇总：每组件 longtask 总时长/次数，超阈值（组件累计 >500ms/分钟）告警；⑤ 返回 stop。
 
 **答**：
 

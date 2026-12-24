@@ -21,5 +21,7 @@ function syncBadge(unread) {
     unread > 0 ? navigator.setAppBadge(unread) : navigator.clearAppBadge();
   }
 }
-ws.onmessage = (e) => { const m = JSON.parse(e.data); m.type === 'UNREAD' && syncBadge(m.count); };
+function bindUnread(ws) {
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); m.type === 'UNREAD' && syncBadge(m.count); };
+}
 ```

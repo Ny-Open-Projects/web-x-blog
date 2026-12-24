@@ -21,19 +21,34 @@ function useStreamedText(stream: StreamManager, sessionId: string) {
   const rafRef = useRef(0);
   const stickRef = useRef(true); // 是否自动跟随滚动
 
-  useEffect(() => stream.subscribe(() => {
-    const s = stream.get(sessionId);
-    if (!s) return;
-    bufRef.current = s.text;
-    if (!rafRef.current) {
-      rafRef.current = requestAnimationFrame(() => {
+  useEffect(() => {
+    setText('');                // 切会话：清掉上一路残留的文本
+    bufRef.current = '';
+    const unsubscribe = stream.subscribe(() => {
+      const s = stream.get(sessionId);
+      if (!s) return;
+      bufRef.current = s.text;
+      if (s.done) {             // 流结束：补一次完整 flush，不等下一帧（后台标签页的 rAF 会被挂起）
+        cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;
-        setText(bufRef.current);   // 每帧最多一次 setState
-      });
-    }
-  }), [sessionId]);
+        setText(s.text);
+        return;
+      }
+      if (!rafRef.current) {
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = 0;
+          setText(bufRef.current);   // 每帧最多一次 setState
+        });
+      }
+    });
+    // 切会话或卸载：取消订阅，并撤掉还没执行的 flush（否则会把上一路的文本刷进来）
+    return () => {
+      unsubscribe();
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    };
+  }, [stream, sessionId]);
 
-  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
   return { text, stickRef };
 }
 

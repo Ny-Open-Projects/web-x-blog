@@ -28,6 +28,7 @@ const theme = cs.getPropertyValue('--theme').trim();  // "dark"
 const gap = parseFloat(cs.getPropertyValue('--gap')); // "16px" → 16
 
 // 避免布局抖动：批量读后再批量写
+const cards = [...document.querySelectorAll('.card')];
 const widths = cards.map(c => getComputedStyle(c).width);   // 读阶段
 cards.forEach((c, i) => c.style.width = widths[i]);         // 写阶段
 

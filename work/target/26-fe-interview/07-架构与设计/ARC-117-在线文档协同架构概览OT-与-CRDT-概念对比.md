@@ -38,7 +38,7 @@ interface DocOp {
   clientId: string;
 }
 // 服务端定序后广播：
-// { ops: DocOp[], serverVersion: 1024 }   —— 客户端收到后先 transform 再应用
+// { ops: DocOp[], serverVersion: 1024 }   —— 客户端收到后先 transform(remote, localPending) 再应用（方向与 ARC-118 一致）
 // 持久化：append-only oplog（可回放任意历史版本）+ 每 5 分钟快照
 // 选型小结：
 // 文档纯文本协同 → OT（自研或 shareDB），省内存、成熟

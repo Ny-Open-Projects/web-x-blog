@@ -17,9 +17,12 @@ type: 面试题
 
 ```javascript
 // 批量传递: 共享线性内存, 传指针而非逐个调用
-const { memory, process_pixels } = instance.exports;
-const buf = new Uint8Array(memory.buffer, 0, pixels.length);
-buf.set(pixels);                          // 数据进线性内存(零拷贝共享)
-const outPtr = process_pixels(pixels.length); // 只跨界一次: 传长度
-const out = new Uint8Array(memory.buffer, outPtr, pixels.length); // 结果仍共享
+function readPixels(instance, pixels) {
+  const { memory, process_pixels } = instance.exports;
+  const buf = new Uint8Array(memory.buffer, 0, pixels.length);
+  buf.set(pixels);                          // 数据进线性内存(零拷贝共享)
+  const outPtr = process_pixels(pixels.length); // 只跨界一次: 传长度
+  const out = new Uint8Array(memory.buffer, outPtr, pixels.length); // 结果仍共享
+  return out;
+}
 ```

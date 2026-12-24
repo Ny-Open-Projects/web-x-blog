@@ -1,0 +1,7163 @@
+[
+ {
+  "a": "SOFT-1179",
+  "b": "SOFT-1158",
+  "pa": "11-软技能与求职/SOFT-1179-跨厂跳槽-「薪酬谈判」中的「沉默」技术.md",
+  "pb": "11-软技能与求职/SOFT-1158-跨厂跳槽-薪酬谈判中的沉默技术.md",
+  "same_dir": true,
+  "ta": "谈判中对方报价后沉默，怎么应对",
+  "tb": "谈判中对方报价后沉默，怎么应对",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 1.0,
+  "tj": 1.0,
+  "ps": 0.76,
+  "cs": 0.29,
+  "len": [
+   574,
+   578
+  ],
+  "code": [
+   94,
+   69
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "谈判中对方报价后沉默怎么应对",
+  "cb": "谈判中对方报价后沉默怎么应对"
+ },
+ {
+  "a": "SOFT-1175",
+  "b": "SOFT-1154",
+  "pa": "11-软技能与求职/SOFT-1175-晋升答辩-「答辩」与「述职」的区别.md",
+  "pb": "11-软技能与求职/SOFT-1154-晋升答辩-答辩与述职的区别.md",
+  "same_dir": true,
+  "ta": "晋升答辩和年度述职是一回事吗",
+  "tb": "晋升答辩和年度述职是一回事吗",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 1.0,
+  "tj": 1.0,
+  "ps": 0.74,
+  "cs": 0.83,
+  "len": [
+   558,
+   587
+  ],
+  "code": [
+   85,
+   75
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "晋升答辩和年度述职是一回事吗",
+  "cb": "晋升答辩和年度述职是一回事吗"
+ },
+ {
+  "a": "SOFT-1159",
+  "b": "SOFT-1180",
+  "pa": "11-软技能与求职/SOFT-1159-晋升答辩-晋升后的定级复核应对.md",
+  "pb": "11-软技能与求职/SOFT-1180-晋升答辩-「答辩」与「晋升后的定级复核」.md",
+  "same_dir": true,
+  "ta": "晋升后还有定级复核吗，怎么应对",
+  "tb": "晋升后还有「定级复核」吗，怎么应对",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 1.0,
+  "tj": 1.0,
+  "ps": 0.73,
+  "cs": 0.11,
+  "len": [
+   585,
+   586
+  ],
+  "code": [
+   66,
+   90
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "晋升后还有定级复核吗怎么应对",
+  "cb": "晋升后还有定级复核吗怎么应对"
+ },
+ {
+  "a": "SOFT-1182",
+  "b": "SOFT-1161",
+  "pa": "11-软技能与求职/SOFT-1182-跨厂跳槽-「背调期间」的离职预告节奏.md",
+  "pb": "11-软技能与求职/SOFT-1161-跨厂跳槽-背调期间的离职预告节奏.md",
+  "same_dir": true,
+  "ta": "背调需要前主管参与，什么时候告诉前主管我要走",
+  "tb": "背调需要前主管参与，什么时候告诉前主管我要走",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 1.0,
+  "tj": 1.0,
+  "ps": 0.6,
+  "cs": 0.25,
+  "len": [
+   654,
+   623
+  ],
+  "code": [
+   106,
+   84
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "背调需要前主管参与什么时候告诉前主管我要走",
+  "cb": "背调需要前主管参与什么时候告诉前主管我要走"
+ },
+ {
+  "a": "NODE-1028",
+  "b": "NODE-1018",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1028-笔试题-实现服务端灰度的发布SLA的SLA体系的多租户知识共享.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-1018-笔试题-实现服务端灰度的发布SLA的SLA体系的跨租户知识共享.md",
+  "same_dir": true,
+  "ta": "笔试题——实现租户 SLA 知识共享（跨租户脱敏共享）？",
+  "tb": "笔试题——实现跨租户 SLA 知识共享（同租户层知识复用）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.73,
+  "tj": 0.52,
+  "ps": 0.54,
+  "cs": 0.08,
+  "len": [
+   913,
+   924
+  ],
+  "code": [
+   397,
+   421
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.95,
+  "contain": true,
+  "ca": "租户sla知识共享",
+  "cb": "跨租户sla知识共享"
+ },
+ {
+  "a": "V3-275",
+  "b": "V3-396",
+  "pa": "02-框架与业务/V3-275-手写-虚拟滚动列表-含动态行高与缓冲区.md",
+  "pb": "02-框架与业务/V3-396-笔试-手写-虚拟滚动列表含动态行高.md",
+  "same_dir": true,
+  "ta": "手写：虚拟滚动列表（动态行高 + 二分定位 + 双向缓冲）",
+  "tb": "笔试：手写虚拟滚动列表（动态行高版核心逻辑）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.42,
+  "ps": 0.26,
+  "cs": 0.03,
+  "len": [
+   2593,
+   1794
+  ],
+  "code": [
+   2096,
+   1375
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "虚拟滚动列表",
+  "cb": "虚拟滚动列表"
+ },
+ {
+  "a": "NODE-1032",
+  "b": "NODE-999",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1032-笔试题-实现服务端灰度的发布SLA体系综合控制台.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-999-笔试题-实现服务端灰度的发布SLA体系综合控制台.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 体系综合控制台（NODE 收束）？",
+  "tb": "笔试题——实现 SLA 体系综合控制台（SLA 收束）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.68,
+  "ps": 0.25,
+  "cs": 0.1,
+  "len": [
+   1888,
+   1339
+  ],
+  "code": [
+   1306,
+   851
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "sla体系综合控制台",
+  "cb": "sla体系综合控制台"
+ },
+ {
+  "a": "JS-294",
+  "b": "HW-016",
+  "pa": "01-语言与基础/JS-294-笔试-手写-深拷贝.md",
+  "pb": "06-算法与手写/HW-016-手写深拷贝.md",
+  "same_dir": false,
+  "ta": "笔试：手写深拷贝",
+  "tb": "手写深拷贝",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.67,
+  "ps": 0.17,
+  "cs": 0.09,
+  "len": [
+   1651,
+   2559
+  ],
+  "code": [
+   1234,
+   2166
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "深拷贝",
+  "cb": "深拷贝"
+ },
+ {
+  "a": "JS-294",
+  "b": "JS-386",
+  "pa": "01-语言与基础/JS-294-笔试-手写-深拷贝.md",
+  "pb": "01-语言与基础/JS-386-笔试-手写深拷贝.md",
+  "same_dir": true,
+  "ta": "笔试：手写深拷贝",
+  "tb": "笔试：手写深拷贝（循环引用 + 特殊对象）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.43,
+  "ps": 0.17,
+  "cs": 0.37,
+  "len": [
+   1651,
+   1857
+  ],
+  "code": [
+   1234,
+   1345
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "深拷贝",
+  "cb": "深拷贝"
+ },
+ {
+  "a": "V3-435",
+  "b": "V3-525",
+  "pa": "02-框架与业务/V3-435-笔试-手写-迷你-EffectScope.md",
+  "pb": "02-框架与业务/V3-525-笔试-手写effectScope.md",
+  "same_dir": true,
+  "ta": "笔试：手写迷你 EffectScope（嵌套 + detached）",
+  "tb": "笔试：手写 effectScope（副作用作用域）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.41,
+  "ps": 0.17,
+  "cs": 0.02,
+  "len": [
+   1203,
+   1526
+  ],
+  "code": [
+   735,
+   1010
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "effectscope",
+  "cb": "effectscope"
+ },
+ {
+  "a": "V3-264",
+  "b": "V3-417",
+  "pa": "02-框架与业务/V3-264-手写-迷你-renderToString-组件树转-HTML.md",
+  "pb": "02-框架与业务/V3-417-笔试-手写-迷你-renderToString.md",
+  "same_dir": true,
+  "ta": "手写：迷你 renderToString（组件树 → HTML 字符串）",
+  "tb": "笔试：手写迷你 renderToString（组件树 → HTML）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.91,
+  "tj": 0.83,
+  "ps": 0.16,
+  "cs": 0.03,
+  "len": [
+   1830,
+   1569
+  ],
+  "code": [
+   1346,
+   1064
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "rendertostring",
+  "cb": "rendertostring"
+ },
+ {
+  "a": "JS-311",
+  "b": "HW-024",
+  "pa": "01-语言与基础/JS-311-笔试-手写-数组去重.md",
+  "pb": "06-算法与手写/HW-024-手写数组去重-多维.md",
+  "same_dir": false,
+  "ta": "笔试：手写数组去重",
+  "tb": "手写数组去重（多维）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.75,
+  "tj": 0.56,
+  "ps": 0.13,
+  "cs": 0.03,
+  "len": [
+   1288,
+   1382
+  ],
+  "code": [
+   901,
+   1022
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "数组去重",
+  "cb": "数组去重"
+ },
+ {
+  "a": "V3-534",
+  "b": "R19-426",
+  "pa": "02-框架与业务/V3-534-笔试-手写Suspense简版.md",
+  "pb": "02-框架与业务/R19-426-笔试-手写Suspense简版React.md",
+  "same_dir": true,
+  "ta": "笔试：手写 Suspense 简版",
+  "tb": "笔试：手写 Suspense 简版（throw promise 捕获）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.52,
+  "ps": 0.13,
+  "cs": 0.04,
+  "len": [
+   1680,
+   1699
+  ],
+  "code": [
+   1122,
+   1149
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "suspense",
+  "cb": "suspense"
+ },
+ {
+  "a": "JS-293",
+  "b": "HW-021",
+  "pa": "01-语言与基础/JS-293-笔试-手写-LRU-缓存-Map-实现.md",
+  "pb": "06-算法与手写/HW-021-手写-LRU-缓存.md",
+  "same_dir": false,
+  "ta": "笔试：手写 LRU 缓存（Map 实现）",
+  "tb": "手写 LRU 缓存",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.46,
+  "ps": 0.12,
+  "cs": 0.06,
+  "len": [
+   1187,
+   2727
+  ],
+  "code": [
+   784,
+   2281
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "lru缓存",
+  "cb": "lru缓存"
+ },
+ {
+  "a": "MFW-187",
+  "b": "R19-424",
+  "pa": "14-全栈元框架/MFW-187-笔试手写简化版-useOptimistic.md",
+  "pb": "02-框架与业务/R19-424-笔试-手写useOptimistic简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写一个简化版 useOptimistic",
+  "tb": "笔试：手写 useOptimistic 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.61,
+  "ps": 0.12,
+  "cs": 0.08,
+  "len": [
+   1937,
+   1747
+  ],
+  "code": [
+   1172,
+   1133
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "useoptimistic",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "R19-424",
+  "b": "R19-323",
+  "pa": "02-框架与业务/R19-424-笔试-手写useOptimistic简版.md",
+  "pb": "02-框架与业务/R19-323-笔试-手写-useOptimistic-迷你实现.md",
+  "same_dir": true,
+  "ta": "笔试：手写 useOptimistic 简版",
+  "tb": "笔试：手写迷你 useOptimistic",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.89,
+  "tj": 0.7,
+  "ps": 0.12,
+  "cs": 0.03,
+  "len": [
+   1747,
+   988
+  ],
+  "code": [
+   1133,
+   498
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "useoptimistic",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "DP-317",
+  "b": "CSS-404",
+  "pa": "07-架构与设计/DP-317-笔试题手写-文件拖拽上传区.md",
+  "pb": "01-语言与基础/CSS-404-笔试-手写文件拖拽上传区样式.md",
+  "same_dir": false,
+  "ta": "笔试题：手写文件拖拽上传区（类型校验/进度/粘贴）？",
+  "tb": "笔试：手写文件拖拽上传区（拖入态与进度环）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.68,
+  "tj": 0.38,
+  "ps": 0.11,
+  "cs": 0.05,
+  "len": [
+   1798,
+   2364
+  ],
+  "code": [
+   1332,
+   1861
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "文件拖拽上传区",
+  "cb": "文件拖拽上传区"
+ },
+ {
+  "a": "HW-042",
+  "b": "R19-418",
+  "pa": "06-算法与手写/HW-042-手写-useEffect-简版.md",
+  "pb": "02-框架与业务/R19-418-笔试-手写useEffect简版.md",
+  "same_dir": false,
+  "ta": "手写 useEffect 简版",
+  "tb": "笔试：手写 useEffect 简版（deps 比较与 cleanup）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.43,
+  "ps": 0.11,
+  "cs": 0.04,
+  "len": [
+   2458,
+   1367
+  ],
+  "code": [
+   2033,
+   910
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "useeffect",
+  "cb": "useeffect"
+ },
+ {
+  "a": "BLD-293",
+  "b": "RBL-414",
+  "pa": "04-工程化与构建/BLD-293-笔试题-实现tree-shaking标记器.md",
+  "pb": "13-Rust系构建工具/RBL-414-笔试手写-Tree-Shaking-标记器.md",
+  "same_dir": false,
+  "ta": "笔试题：实现 tree-shaking 标记器（导出使用分析）？",
+  "tb": "笔试：手写 Tree-Shaking 标记器（从入口标记可达导出）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.69,
+  "tj": 0.44,
+  "ps": 0.1,
+  "cs": 0.04,
+  "len": [
+   1781,
+   1899
+  ],
+  "code": [
+   1209,
+   1200
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "treeshaking标记器",
+  "cb": "treeshaking标记器"
+ },
+ {
+  "a": "MFW-187",
+  "b": "R19-323",
+  "pa": "14-全栈元框架/MFW-187-笔试手写简化版-useOptimistic.md",
+  "pb": "02-框架与业务/R19-323-笔试-手写-useOptimistic-迷你实现.md",
+  "same_dir": false,
+  "ta": "笔试：手写一个简化版 useOptimistic",
+  "tb": "笔试：手写迷你 useOptimistic",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.61,
+  "ps": 0.1,
+  "cs": 0.03,
+  "len": [
+   1937,
+   988
+  ],
+  "code": [
+   1172,
+   498
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "useoptimistic",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "ZSM-302",
+  "b": "V3-399",
+  "pa": "12-状态管理新范式/ZSM-302-笔试手写乐观更新冲突版.md",
+  "pb": "02-框架与业务/V3-399-笔试-手写-乐观更新含回滚.md",
+  "same_dir": false,
+  "ta": "笔试：手写乐观更新（回滚 + 409 冲突提示）",
+  "tb": "笔试：手写乐观更新（含失败回滚与冲突提示）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.8,
+  "tj": 0.5,
+  "ps": 0.1,
+  "cs": 0.03,
+  "len": [
+   1535,
+   1250
+  ],
+  "code": [
+   951,
+   819
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "乐观更新",
+  "cb": "乐观更新"
+ },
+ {
+  "a": "JS-391",
+  "b": "HW-019",
+  "pa": "01-语言与基础/JS-391-笔试-手写compose与pipe.md",
+  "pb": "06-算法与手写/HW-019-手写-compose---pipe.md",
+  "same_dir": false,
+  "ta": "笔试：手写 compose / pipe（含异步支持）",
+  "tb": "手写 compose / pipe",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.79,
+  "tj": 0.63,
+  "ps": 0.09,
+  "cs": 0.05,
+  "len": [
+   1311,
+   1504
+  ],
+  "code": [
+   832,
+   1138
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "composepipe",
+  "cb": "composepipe"
+ },
+ {
+  "a": "WCN-071",
+  "b": "V3-526",
+  "pa": "17-去框架化组件/WCN-071-笔试手写computed（惰性+脏标记+相等短路）.md",
+  "pb": "02-框架与业务/V3-526-笔试-手写computed带依赖清理.md",
+  "same_dir": false,
+  "ta": "笔试：手写 computed（惰性求值 + 脏标记 + 相等短路）",
+  "tb": "笔试：手写 computed（脏标记 + 分支依赖清理）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.68,
+  "tj": 0.45,
+  "ps": 0.09,
+  "cs": 0.1,
+  "len": [
+   1688,
+   1539
+  ],
+  "code": [
+   1148,
+   1027
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "computed",
+  "cb": "computed"
+ },
+ {
+  "a": "JS-281",
+  "b": "HW-030",
+  "pa": "01-语言与基础/JS-281-笔试-手写-千分位格式化.md",
+  "pb": "06-算法与手写/HW-030-手写千分位格式化.md",
+  "same_dir": false,
+  "ta": "笔试：手写千分位格式化",
+  "tb": "手写千分位格式化",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.89,
+  "tj": 0.78,
+  "ps": 0.08,
+  "cs": 0.03,
+  "len": [
+   1064,
+   1664
+  ],
+  "code": [
+   700,
+   1295
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "千分位格式化",
+  "cb": "千分位格式化"
+ },
+ {
+  "a": "NODE-1025",
+  "b": "NODE-1031",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1025-笔试题-实现服务端灰度的发布SLA的SLA体系的SLA知识检索.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-1031-笔试题-实现服务端灰度的发布SLA的SLA体系的多租户SLA知识检索.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 知识检索（SLA 版 fe how）？",
+  "tb": "笔试题——实现租户 SLA 知识检索（分层检索）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.42,
+  "ps": 0.32,
+  "cs": 0.42,
+  "len": [
+   941,
+   1006
+  ],
+  "code": [
+   464,
+   567
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.88,
+  "contain": true,
+  "ca": "sla知识检索",
+  "cb": "租户sla知识检索"
+ },
+ {
+  "a": "RBL-175",
+  "b": "RBL-401",
+  "pa": "13-Rust系构建工具/RBL-175-笔试-手写-affected-计算器.md",
+  "pb": "13-Rust系构建工具/RBL-401-笔试手写-affected-计算器进阶版.md",
+  "same_dir": true,
+  "ta": "笔试：手写 affected 计算器（变更文件 → 受影响包集合）",
+  "tb": "笔试：手写 affected 计算器（变更文件 → 影响任务集）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.9,
+  "tj": 0.68,
+  "ps": 0.08,
+  "cs": 0.02,
+  "len": [
+   2061,
+   1999
+  ],
+  "code": [
+   1525,
+   1409
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "affected计算器",
+  "cb": "affected计算器"
+ },
+ {
+  "a": "RBL-186",
+  "b": "RBL-404",
+  "pa": "13-Rust系构建工具/RBL-186-笔试-手写-构建产物-manifest-与-diff.md",
+  "pb": "13-Rust系构建工具/RBL-404-笔试手写构建产物-manifest-生成器.md",
+  "same_dir": true,
+  "ta": "笔试：手写构建产物 manifest 生成器（含缓存复用校验）",
+  "tb": "笔试：手写构建产物 manifest 生成器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.84,
+  "tj": 0.72,
+  "ps": 0.08,
+  "cs": 0.01,
+  "len": [
+   2396,
+   2221
+  ],
+  "code": [
+   1728,
+   1610
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "构建产物manifest生成器",
+  "cb": "构建产物manifest生成器"
+ },
+ {
+  "a": "SCN-887",
+  "b": "SCN-403",
+  "pa": "03-场景实战/SCN-887-笔试题-实现秒杀按钮状态机.md",
+  "pb": "03-场景实战/SCN-403-笔试题-实现秒杀按钮状态机.md",
+  "same_dir": true,
+  "ta": "笔试题——实现秒杀按钮状态机（迁移表 + 防连点 + 静默拒绝）？",
+  "tb": "笔试题：实现秒杀按钮状态机（三态+倒计时+防抖）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.63,
+  "tj": 0.39,
+  "ps": 0.08,
+  "cs": 0.02,
+  "len": [
+   1773,
+   2100
+  ],
+  "code": [
+   1279,
+   1584
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "秒杀按钮状态机",
+  "cb": "秒杀按钮状态机"
+ },
+ {
+  "a": "DP-319",
+  "b": "DP-507",
+  "pa": "07-架构与设计/DP-319-笔试题手写-模态框队列.md",
+  "pb": "07-架构与设计/DP-507-笔试-手写模态框队列.md",
+  "same_dir": true,
+  "ta": "笔试题：手写模态框队列（同屏限流+优先级）？",
+  "tb": "笔试：手写模态框队列",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.69,
+  "tj": 0.41,
+  "ps": 0.07,
+  "cs": 0.09,
+  "len": [
+   1281,
+   1349
+  ],
+  "code": [
+   864,
+   847
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "模态框队列",
+  "cb": "模态框队列"
+ },
+ {
+  "a": "DP-481",
+  "b": "JS-316",
+  "pa": "07-架构与设计/DP-481-笔试-手写事件总线与命名空间.md",
+  "pb": "01-语言与基础/JS-316-笔试-手写-事件总线.md",
+  "same_dir": false,
+  "ta": "笔试：手写事件总线（命名空间 + once + 错误隔离）",
+  "tb": "笔试：手写事件总线（on-off-once-emit）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.59,
+  "tj": 0.36,
+  "ps": 0.07,
+  "cs": 0.04,
+  "len": [
+   1727,
+   1523
+  ],
+  "code": [
+   1154,
+   1113
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "事件总线",
+  "cb": "事件总线"
+ },
+ {
+  "a": "H5-305",
+  "b": "NODE-724",
+  "pa": "01-语言与基础/H5-305-笔试-手写-Worker-任务池.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-724-笔试题-实现worker池任务调度.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Worker 任务池",
+  "tb": "笔试题——实现 worker 任务池（调度 + 超时 + 池化复用）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.63,
+  "tj": 0.38,
+  "ps": 0.07,
+  "cs": 0.08,
+  "len": [
+   1715,
+   1883
+  ],
+  "code": [
+   1243,
+   1374
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "worker任务池",
+  "cb": "worker任务池"
+ },
+ {
+  "a": "MFW-045",
+  "b": "RBL-770",
+  "pa": "14-全栈元框架/MFW-045-笔试手写一个-Link-的-hover-预取调.md",
+  "pb": "13-Rust系构建工具/RBL-770-笔试手写路由预取调度器.md",
+  "same_dir": false,
+  "ta": "笔试：手写路由预取调度器（IO 预算 + 去重 + 失效）",
+  "tb": "笔试：手写路由预取调度器（意图分级 + 预算 + 省流禁用）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.41,
+  "ps": 0.07,
+  "cs": 0.04,
+  "len": [
+   2106,
+   3226
+  ],
+  "code": [
+   1729,
+   2428
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "路由预取调度器",
+  "cb": "路由预取调度器"
+ },
+ {
+  "a": "DP-546",
+  "b": "MP-291",
+  "pa": "07-架构与设计/DP-546-笔试-手写策略的多端适配.md",
+  "pb": "02-框架与业务/MP-291-笔试-手写-Taro-多端条件编译适配层.md",
+  "same_dir": false,
+  "ta": "笔试：手写多端适配层",
+  "tb": "笔试：手写多端适配层（Taro 条件编译收敛）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.44,
+  "ps": 0.06,
+  "cs": 0.04,
+  "len": [
+   1128,
+   1238
+  ],
+  "code": [
+   609,
+   808
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "多端适配层",
+  "cb": "多端适配层"
+ },
+ {
+  "a": "RBL-403",
+  "b": "RBL-177",
+  "pa": "13-Rust系构建工具/RBL-403-笔试手写远程缓存客户端.md",
+  "pb": "13-Rust系构建工具/RBL-177-笔试-手写-远程缓存客户端.md",
+  "same_dir": true,
+  "ta": "笔试：手写远程缓存客户端（hash 校验 + 降级）",
+  "tb": "笔试：手写远程缓存客户端（HTTP 拉取 + 本地兜底）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.6,
+  "tj": 0.41,
+  "ps": 0.06,
+  "cs": 0.03,
+  "len": [
+   2030,
+   2359
+  ],
+  "code": [
+   1443,
+   1755
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "远程缓存客户端",
+  "cb": "远程缓存客户端"
+ },
+ {
+  "a": "V3-546",
+  "b": "FRP-387",
+  "pa": "02-框架与业务/V3-546-笔试-手写renderless组件.md",
+  "pb": "02-框架与业务/FRP-387-笔试-手写renderless跨框架组件.md",
+  "same_dir": true,
+  "ta": "笔试：手写 renderless 组件（无渲染组件模式）",
+  "tb": "笔试：手写 renderless 组件（跨框架逻辑内核 + 插槽协议）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.47,
+  "ps": 0.06,
+  "cs": 0.06,
+  "len": [
+   2036,
+   2179
+  ],
+  "code": [
+   1467,
+   1552
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "renderless组件",
+  "cb": "renderless组件"
+ },
+ {
+  "a": "ZSM-308",
+  "b": "V3-526",
+  "pa": "12-状态管理新范式/ZSM-308-笔试手写-computed-依赖收集.md",
+  "pb": "02-框架与业务/V3-526-笔试-手写computed带依赖清理.md",
+  "same_dir": false,
+  "ta": "笔试：手写简版 computed（运行时依赖收集）",
+  "tb": "笔试：手写 computed（脏标记 + 分支依赖清理）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.38,
+  "ps": 0.06,
+  "cs": 0.02,
+  "len": [
+   1825,
+   1539
+  ],
+  "code": [
+   1297,
+   1027
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "computed",
+  "cb": "computed"
+ },
+ {
+  "a": "RBL-425",
+  "b": "RBL-180",
+  "pa": "13-Rust系构建工具/RBL-425-笔试手写-增量测试选择器.md",
+  "pb": "13-Rust系构建工具/RBL-180-笔试-手写-增量测试选择器.md",
+  "same_dir": true,
+  "ta": "笔试：手写增量测试选择器",
+  "tb": "笔试：手写增量测试选择器（git diff → 相关测试集）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.48,
+  "ps": 0.05,
+  "cs": 0.02,
+  "len": [
+   1614,
+   2194
+  ],
+  "code": [
+   985,
+   1590
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 1.0,
+  "contain": true,
+  "ca": "增量测试选择器",
+  "cb": "增量测试选择器"
+ },
+ {
+  "a": "SOFT-1164",
+  "b": "SOFT-1185",
+  "pa": "11-软技能与求职/SOFT-1164-晋升答辩-答辩反馈用于跳槽简历的转化.md",
+  "pb": "11-软技能与求职/SOFT-1185-晋升答辩-「答辩反馈」用于跳槽简历的转化.md",
+  "same_dir": true,
+  "ta": "评委反馈怎么转化成简历素材",
+  "tb": "答辩评委的反馈怎么转化成简历素材",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.9,
+  "tj": 0.69,
+  "ps": 0.64,
+  "cs": 0.11,
+  "len": [
+   552,
+   576
+  ],
+  "code": [
+   66,
+   98
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.9,
+  "contain": false,
+  "ca": "评委反馈怎么转化成简历素材",
+  "cb": "答辩评委的反馈怎么转化成简历素材"
+ },
+ {
+  "a": "NODE-1008",
+  "b": "NODE-1025",
+  "pa": "08-服务端与全栈/NODE-1008-笔试题-实现服务端灰度的发布SLA的SLA知识库检索.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-1025-笔试题-实现服务端灰度的发布SLA的SLA体系的SLA知识检索.md",
+  "same_dir": false,
+  "ta": "笔试题——实现 SLA 知识库检索（SLA 案例/runbook 查询）？",
+  "tb": "笔试题——实现 SLA 知识检索（SLA 版 fe how）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.35,
+  "ps": 0.5,
+  "cs": 0.42,
+  "len": [
+   1036,
+   941
+  ],
+  "code": [
+   508,
+   464
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.93,
+  "contain": false,
+  "ca": "sla知识库检索",
+  "cb": "sla知识检索"
+ },
+ {
+  "a": "NODE-1026",
+  "b": "NODE-997",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1026-笔试题-实现服务端灰度的发布SLA的SLA体系的多租户SLA合规审计.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-997-笔试题-实现服务端灰度的发布SLA的合规审计.md",
+  "same_dir": true,
+  "ta": "笔试题——实现租户 SLA 合规审计（租户维度扩展）？",
+  "tb": "笔试题——实现 SLA 合规审计（SLA 体系的审计）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.6,
+  "tj": 0.42,
+  "ps": 0.19,
+  "cs": 0.05,
+  "len": [
+   1046,
+   1192
+  ],
+  "code": [
+   573,
+   640
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.88,
+  "contain": true,
+  "ca": "租户sla合规审计",
+  "cb": "sla合规审计"
+ },
+ {
+  "a": "NODE-1024",
+  "b": "NODE-995",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1024-笔试题-实现服务端灰度的发布SLA的SLA体系的多租户报告聚合.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-995-笔试题-实现服务端灰度的发布SLA的多租户SLA报告.md",
+  "same_dir": true,
+  "ta": "笔试题——实现租户 SLA 报告聚合（分层→全景）？",
+  "tb": "笔试题——实现租户 SLA 报告（分层报告生成）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.78,
+  "tj": 0.57,
+  "ps": 0.18,
+  "cs": 0.05,
+  "len": [
+   1007,
+   980
+  ],
+  "code": [
+   551,
+   510
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.88,
+  "contain": true,
+  "ca": "租户sla报告聚合",
+  "cb": "租户sla报告"
+ },
+ {
+  "a": "WEB-501",
+  "b": "JS-283",
+  "pa": "01-语言与基础/WEB-501-笔试-手写密码强度校验器.md",
+  "pb": "01-语言与基础/JS-283-笔试-手写-密码强度校验-前瞻断言.md",
+  "same_dir": true,
+  "ta": "笔试：手写密码强度校验器",
+  "tb": "笔试：手写密码强度校验（前瞻断言）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.8,
+  "tj": 0.64,
+  "ps": 0.1,
+  "cs": 0.07,
+  "len": [
+   1126,
+   1185
+  ],
+  "code": [
+   737,
+   775
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.92,
+  "contain": true,
+  "ca": "密码强度校验器",
+  "cb": "密码强度校验"
+ },
+ {
+  "a": "SOFT-1163",
+  "b": "SOFT-1184",
+  "pa": "11-软技能与求职/SOFT-1163-技术影响力-影响力与透明度的边界.md",
+  "pb": "11-软技能与求职/SOFT-1184-技术影响力-「影响力」与「透明度」的边界.md",
+  "same_dir": true,
+  "ta": "建立影响力时，哪些透明该保持、哪些该过滤",
+  "tb": "建立影响力的过程中，哪些「透明」该保持、哪些该过滤",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.87,
+  "tj": 0.67,
+  "ps": 0.6,
+  "cs": 0.11,
+  "len": [
+   594,
+   642
+  ],
+  "code": [
+   83,
+   96
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.87,
+  "contain": false,
+  "ca": "建立影响力时哪些透明该保持哪些该过滤",
+  "cb": "建立影响力的过程中哪些透明该保持哪些该过滤"
+ },
+ {
+  "a": "NODE-1029",
+  "b": "NODE-997",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1029-笔试题-实现服务端灰度的发布SLA的SLA体系的合规审计闭环.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-997-笔试题-实现服务端灰度的发布SLA的合规审计.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 合规审计闭环（审计→改进→验证→度量）？",
+  "tb": "笔试题——实现 SLA 合规审计（SLA 体系的审计）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.44,
+  "ps": 0.16,
+  "cs": 0.06,
+  "len": [
+   886,
+   1192
+  ],
+  "code": [
+   443,
+   640
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.88,
+  "contain": true,
+  "ca": "sla合规审计闭环",
+  "cb": "sla合规审计"
+ },
+ {
+  "a": "V3-536",
+  "b": "R19-075",
+  "pa": "02-框架与业务/V3-536-笔试-手写useInfiniteScroll.md",
+  "pb": "02-框架与业务/R19-075-手写-useInfiniteScroll-无限滚.md",
+  "same_dir": true,
+  "ta": "笔试：手写 useInfiniteScroll（无限加载）",
+  "tb": "手写 useInfiniteScroll 无限滚动？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.88,
+  "tj": 0.76,
+  "ps": 0.14,
+  "cs": 0.02,
+  "len": [
+   1529,
+   1637
+  ],
+  "code": [
+   1012,
+   1203
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.89,
+  "contain": true,
+  "ca": "useinfinitescroll",
+  "cb": "useinfinitescroll无限滚动"
+ },
+ {
+  "a": "ARC-107",
+  "b": "ARC-259",
+  "pa": "07-架构与设计/ARC-107-秒杀场景的前端架构-防刷-排队-降级-静态化-如.md",
+  "pb": "07-架构与设计/ARC-259-大促秒杀场景的前端架构如何设计.md",
+  "same_dir": true,
+  "ta": "秒杀场景的前端架构（防刷/排队/降级/静态化）如何设计？",
+  "tb": "大促秒杀场景的前端架构如何设计？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.7,
+  "tj": 0.46,
+  "ps": 0.05,
+  "cs": 0.05,
+  "len": [
+   1273,
+   1056
+  ],
+  "code": [
+   828,
+   603
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.93,
+  "contain": true,
+  "ca": "秒杀场景的前端架构如何设计",
+  "cb": "大促秒杀场景的前端架构如何设计"
+ },
+ {
+  "a": "HW-047",
+  "b": "V3-518",
+  "pa": "06-算法与手写/HW-047-手写-keepalive-简版思想.md",
+  "pb": "02-框架与业务/V3-518-笔试-手写KeepAlive简版.md",
+  "same_dir": false,
+  "ta": "手写 keep-alive 简版思想",
+  "tb": "笔试：手写 KeepAlive 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.87,
+  "tj": 0.75,
+  "ps": 0.11,
+  "cs": 0.01,
+  "len": [
+   3575,
+   2229
+  ],
+  "code": [
+   3037,
+   1700
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.9,
+  "contain": true,
+  "ca": "keepalive思想",
+  "cb": "keepalive"
+ },
+ {
+  "a": "MFW-164",
+  "b": "DP-327",
+  "pa": "14-全栈元框架/MFW-164-笔试手写-Web-Vitals-上报-SDK.md",
+  "pb": "07-架构与设计/DP-327-笔试题手写性能监控-FP-FCP-LCP.md",
+  "same_dir": false,
+  "ta": "笔试：手写一个 Web Vitals 上报 SDK",
+  "tb": "笔试题：手写 Web Vitals 上报（LCP/INP/CLS）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.71,
+  "tj": 0.4,
+  "ps": 0.15,
+  "cs": 0.02,
+  "len": [
+   2394,
+   1530
+  ],
+  "code": [
+   1722,
+   1046
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.88,
+  "contain": true,
+  "ca": "webvitals上报sdk",
+  "cb": "webvitals上报"
+ },
+ {
+  "a": "ZSM-021",
+  "b": "R19-422",
+  "pa": "12-状态管理新范式/ZSM-021-手写迷你Zustand-core实现.md",
+  "pb": "02-框架与业务/R19-422-笔试-手写zustand核心.md",
+  "same_dir": false,
+  "ta": "笔试：手写一个迷你 Zustand（create + useStore 核心）",
+  "tb": "笔试：手写 zustand 核心（create + selector + 浅比较）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.72,
+  "tj": 0.51,
+  "ps": 0.13,
+  "cs": 0.03,
+  "len": [
+   1924,
+   2311
+  ],
+  "code": [
+   936,
+   1691
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.88,
+  "contain": true,
+  "ca": "zustand",
+  "cb": "zustand核心"
+ },
+ {
+  "a": "ZSM-096",
+  "b": "ZSM-910",
+  "pa": "12-状态管理新范式/ZSM-096-手写迷你useQuery核心.md",
+  "pb": "12-状态管理新范式/ZSM-910-笔试题-手写迷你TanStack-Query核心.md",
+  "same_dir": true,
+  "ta": "笔试：手写迷你 useQuery 核心（缓存 + stale + 去重 + 重试）",
+  "tb": "笔试手写：实现迷你 useQuery（缓存+竞态+staleTime）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.75,
+  "tj": 0.46,
+  "ps": 0.1,
+  "cs": 0.02,
+  "len": [
+   2239,
+   1797
+  ],
+  "code": [
+   1639,
+   1214
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.89,
+  "contain": true,
+  "ca": "usequery核心",
+  "cb": "usequery"
+ },
+ {
+  "a": "H5-319",
+  "b": "V3-445",
+  "pa": "01-语言与基础/H5-319-笔试-手写图片懒加载.md",
+  "pb": "02-框架与业务/V3-445-笔试-手写-图片懒加载指令-含-WebP-协商.md",
+  "same_dir": false,
+  "ta": "笔试：手写图片懒加载（IntersectionObserver）",
+  "tb": "笔试：手写图片懒加载指令（IntersectionObserver + WebP 协商 + 失败占位）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.63,
+  "ps": 0.21,
+  "cs": 0.02,
+  "len": [
+   1483,
+   1460
+  ],
+  "code": [
+   1049,
+   997
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": true,
+  "ca": "图片懒加载",
+  "cb": "图片懒加载指令"
+ },
+ {
+  "a": "TST-141",
+  "b": "V3-434",
+  "pa": "16-自动化测试/TST-141-笔试-为-AbortController-取消写.md",
+  "pb": "02-框架与业务/V3-434-笔试-手写-请求取消竞速-withAbort.md",
+  "same_dir": false,
+  "ta": "笔试：为 AbortController 请求取消写测试（卸载取消 + 切换取消）",
+  "tb": "笔试：手写 AbortController 请求取消（组件卸载 + 覆盖旧请求）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.71,
+  "tj": 0.5,
+  "ps": 0.07,
+  "cs": 0.0,
+  "len": [
+   2192,
+   1168
+  ],
+  "code": [
+   1504,
+   710
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.9,
+  "contain": true,
+  "ca": "为abortcontroller请求取消写测试",
+  "cb": "abortcontroller请求取消"
+ },
+ {
+  "a": "DP-310",
+  "b": "RBL-905",
+  "pa": "07-架构与设计/DP-310-笔试题手写前端-SLO-错误预算计算器.md",
+  "pb": "13-Rust系构建工具/RBL-905-笔试手写SLO错误预算计算器.md",
+  "same_dir": false,
+  "ta": "笔试题：手写前端 SLO 错误预算计算器？",
+  "tb": "笔试：手写 SLO 错误预算计算器（SLI 分桶 + 预算冻结判定）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.41,
+  "ps": 0.03,
+  "cs": 0.02,
+  "len": [
+   1541,
+   3194
+  ],
+  "code": [
+   1186,
+   2116
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.91,
+  "contain": true,
+  "ca": "前端slo错误预算计算器",
+  "cb": "slo错误预算计算器"
+ },
+ {
+  "a": "NODE-582",
+  "b": "NODE-325",
+  "pa": "08-服务端与全栈/NODE-582-Node-服务的定时任务可视化.md",
+  "pb": "23-NodeJS专题/02-运行时与核心机制/NODE-325-Node-服务的定时任务治理.md",
+  "same_dir": false,
+  "ta": "Node 服务的定时任务治理（可视化/依赖/误触发防护）如何做？",
+  "tb": "Node 服务的定时任务治理？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.48,
+  "ps": 0.05,
+  "cs": 0.0,
+  "len": [
+   870,
+   1025
+  ],
+  "code": [
+   324,
+   620
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.9,
+  "contain": true,
+  "ca": "node服务的定时任务治理如何做",
+  "cb": "node服务的定时任务治理"
+ },
+ {
+  "a": "JS-041",
+  "b": "HW-002",
+  "pa": "01-语言与基础/JS-041-如何手写-Promiseall.md",
+  "pb": "06-算法与手写/HW-002-手写-Promiseall.md",
+  "same_dir": false,
+  "ta": "如何手写 Promise.all？",
+  "tb": "手写 Promise.all",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.92,
+  "tj": 0.85,
+  "ps": 0.17,
+  "cs": 0.17,
+  "len": [
+   1006,
+   1842
+  ],
+  "code": [
+   689,
+   1443
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": true,
+  "ca": "如何手写promiseall",
+  "cb": "promiseall"
+ },
+ {
+  "a": "NODE-174",
+  "b": "NODE-095",
+  "pa": "23-NodeJS专题/02-运行时与核心机制/NODE-174-设计一个通知中心-多通道-模板-频控.md",
+  "pb": "23-NodeJS专题/02-运行时与核心机制/NODE-095-如何设计一个通知中心-多渠道聚合.md",
+  "same_dir": true,
+  "ta": "设计一个通知中心（多通道/模板/频控）？",
+  "tb": "如何设计一个通知中心（多渠道聚合）？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.4,
+  "ps": 0.05,
+  "cs": 0.02,
+  "len": [
+   1506,
+   2511
+  ],
+  "code": [
+   1062,
+   2091
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.89,
+  "contain": true,
+  "ca": "设计一个通知中心",
+  "cb": "如何设计一个通知中心"
+ },
+ {
+  "a": "H5-305",
+  "b": "MP-278",
+  "pa": "01-语言与基础/H5-305-笔试-手写-Worker-任务池.md",
+  "pb": "02-框架与业务/MP-278-笔试-手写-Worker-任务池.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Worker 任务池",
+  "tb": "笔试：手写小程序 Worker 任务池（复用 + 超时 + 队列）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.74,
+  "tj": 0.5,
+  "ps": 0.1,
+  "cs": 0.05,
+  "len": [
+   1715,
+   1659
+  ],
+  "code": [
+   1243,
+   1115
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.86,
+  "contain": true,
+  "ca": "worker任务池",
+  "cb": "小程序worker任务池"
+ },
+ {
+  "a": "JS-072",
+  "b": "HW-013",
+  "pa": "01-语言与基础/JS-072-如何手写-instanceof.md",
+  "pb": "06-算法与手写/HW-013-手写-instanceof.md",
+  "same_dir": false,
+  "ta": "如何手写 instanceof？",
+  "tb": "手写 instanceof",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.92,
+  "tj": 0.85,
+  "ps": 0.16,
+  "cs": 0.27,
+  "len": [
+   1122,
+   1619
+  ],
+  "code": [
+   744,
+   1236
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": true,
+  "ca": "如何手写instanceof",
+  "cb": "instanceof"
+ },
+ {
+  "a": "JS-390",
+  "b": "JS-293",
+  "pa": "01-语言与基础/JS-390-笔试-手写LRU缓存.md",
+  "pb": "01-语言与基础/JS-293-笔试-手写-LRU-缓存-Map-实现.md",
+  "same_dir": true,
+  "ta": "笔试：手写 LRU 缓存（O(1) 读写）",
+  "tb": "笔试：手写 LRU 缓存（Map 实现）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.47,
+  "ps": 0.15,
+  "cs": 0.33,
+  "len": [
+   1289,
+   1187
+  ],
+  "code": [
+   832,
+   784
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": true,
+  "ca": "lru缓存读写",
+  "cb": "lru缓存"
+ },
+ {
+  "a": "NODE-724",
+  "b": "MP-278",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-724-笔试题-实现worker池任务调度.md",
+  "pb": "02-框架与业务/MP-278-笔试-手写-Worker-任务池.md",
+  "same_dir": false,
+  "ta": "笔试题——实现 worker 任务池（调度 + 超时 + 池化复用）？",
+  "tb": "笔试：手写小程序 Worker 任务池（复用 + 超时 + 队列）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.59,
+  "tj": 0.35,
+  "ps": 0.08,
+  "cs": 0.05,
+  "len": [
+   1883,
+   1659
+  ],
+  "code": [
+   1374,
+   1115
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.86,
+  "contain": true,
+  "ca": "worker任务池",
+  "cb": "小程序worker任务池"
+ },
+ {
+  "a": "WEB-049",
+  "b": "PER-022",
+  "pa": "01-语言与基础/WEB-049-什么是重排和重绘如何减少.md",
+  "pb": "05-性能与安全/PER-022-什么是重排和重绘如何减少强制同步布局.md",
+  "same_dir": false,
+  "ta": "什么是重排和重绘？如何减少？",
+  "tb": "什么是重排和重绘？如何减少强制同步布局？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.8,
+  "tj": 0.65,
+  "ps": 0.2,
+  "cs": 0.04,
+  "len": [
+   1272,
+   1049
+  ],
+  "code": [
+   768,
+   572
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": true,
+  "ca": "什么是重排和重绘如何减少",
+  "cb": "什么是重排和重绘如何减少强制同步布局"
+ },
+ {
+  "a": "ZSM-189",
+  "b": "R19-323",
+  "pa": "12-状态管理新范式/ZSM-189-笔试手写useOptimistic.md",
+  "pb": "02-框架与业务/R19-323-笔试-手写-useOptimistic-迷你实现.md",
+  "same_dir": false,
+  "ta": "笔试：手写 useOptimisticList（列表乐观增删 + 服务端对账去重）",
+  "tb": "笔试：手写迷你 useOptimistic",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.42,
+  "ps": 0.06,
+  "cs": 0.03,
+  "len": [
+   2155,
+   988
+  ],
+  "code": [
+   1658,
+   498
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.87,
+  "contain": true,
+  "ca": "useoptimisticlist",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "AGT-494",
+  "b": "NODE-728",
+  "pa": "22-Agent前端专题/02-Agent开发/AGT-494-笔试题-实现Agent任务的依赖超时传播.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-728-笔试题-实现deadline传播中间件.md",
+  "same_dir": false,
+  "ta": "笔试题——实现 deadline 传播（全链路死线+节点预算扣减+到期降级）？",
+  "tb": "笔试题——实现 deadline 传播中间件（剩余预算分配）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.63,
+  "tj": 0.41,
+  "ps": 0.04,
+  "cs": 0.03,
+  "len": [
+   1611,
+   1298
+  ],
+  "code": [
+   1111,
+   690
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.87,
+  "contain": true,
+  "ca": "deadline传播",
+  "cb": "deadline传播中间件"
+ },
+ {
+  "a": "DP-297",
+  "b": "V3-405",
+  "pa": "07-架构与设计/DP-297-笔试题手写-权限指令-v-perm.md",
+  "pb": "02-框架与业务/V3-405-笔试-手写-权限指令-vperm.md",
+  "same_dir": false,
+  "ta": "笔试题：手写权限指令 v-perm（隐藏/置灰/提示）？",
+  "tb": "笔试：手写按钮级权限指令 v-perm",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.72,
+  "tj": 0.42,
+  "ps": 0.06,
+  "cs": 0.09,
+  "len": [
+   1438,
+   1002
+  ],
+  "code": [
+   990,
+   547
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.86,
+  "contain": true,
+  "ca": "权限指令vperm",
+  "cb": "按钮级权限指令vperm"
+ },
+ {
+  "a": "MFW-063",
+  "b": "FRP-379",
+  "pa": "14-全栈元框架/MFW-063-笔试手写一个-Hydration-mismatch.md",
+  "pb": "02-框架与业务/FRP-379-笔试-手写hydration简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写一个简化版 Hydration 校验器",
+  "tb": "笔试：手写 hydration 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.72,
+  "tj": 0.48,
+  "ps": 0.06,
+  "cs": 0.02,
+  "len": [
+   1952,
+   1664
+  ],
+  "code": [
+   1403,
+   1062
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.86,
+  "contain": true,
+  "ca": "hydration校验器",
+  "cb": "hydration"
+ },
+ {
+  "a": "MFW-187",
+  "b": "ZSM-189",
+  "pa": "14-全栈元框架/MFW-187-笔试手写简化版-useOptimistic.md",
+  "pb": "12-状态管理新范式/ZSM-189-笔试手写useOptimistic.md",
+  "same_dir": false,
+  "ta": "笔试：手写一个简化版 useOptimistic",
+  "tb": "笔试：手写 useOptimisticList（列表乐观增删 + 服务端对账去重）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.61,
+  "tj": 0.39,
+  "ps": 0.04,
+  "cs": 0.02,
+  "len": [
+   1937,
+   2155
+  ],
+  "code": [
+   1172,
+   1658
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.87,
+  "contain": true,
+  "ca": "useoptimistic",
+  "cb": "useoptimisticlist"
+ },
+ {
+  "a": "R19-326",
+  "b": "V3-520",
+  "pa": "02-框架与业务/R19-326-笔试-手写-迷你-useTransition.md",
+  "pb": "02-框架与业务/V3-520-笔试-手写Transition简版.md",
+  "same_dir": true,
+  "ta": "笔试：手写迷你 useTransition（可中断渲染模拟）",
+  "tb": "笔试：手写 Transition 简版（CSS 模式）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.36,
+  "ps": 0.04,
+  "cs": 0.02,
+  "len": [
+   914,
+   1811
+  ],
+  "code": [
+   453,
+   1221
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.87,
+  "contain": true,
+  "ca": "usetransition",
+  "cb": "transition"
+ },
+ {
+  "a": "ZSM-189",
+  "b": "R19-424",
+  "pa": "12-状态管理新范式/ZSM-189-笔试手写useOptimistic.md",
+  "pb": "02-框架与业务/R19-424-笔试-手写useOptimistic简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 useOptimisticList（列表乐观增删 + 服务端对账去重）",
+  "tb": "笔试：手写 useOptimistic 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.47,
+  "ps": 0.04,
+  "cs": 0.03,
+  "len": [
+   2155,
+   1747
+  ],
+  "code": [
+   1658,
+   1133
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.87,
+  "contain": true,
+  "ca": "useoptimisticlist",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "JS-313",
+  "b": "HW-011",
+  "pa": "01-语言与基础/JS-313-笔试-手写-call-apply.md",
+  "pb": "06-算法与手写/HW-011-手写-call---apply---bind.md",
+  "same_dir": false,
+  "ta": "笔试：手写 call/apply",
+  "tb": "手写 call / apply / bind",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.79,
+  "tj": 0.62,
+  "ps": 0.13,
+  "cs": 0.1,
+  "len": [
+   1276,
+   2532
+  ],
+  "code": [
+   869,
+   2064
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": true,
+  "ca": "callapply",
+  "cb": "callapplybind"
+ },
+ {
+  "a": "DP-514",
+  "b": "H5-383",
+  "pa": "07-架构与设计/DP-514-笔试-手写资源预加载调度器.md",
+  "pb": "01-语言与基础/H5-383-笔试-手写视频预加载调度器.md",
+  "same_dir": false,
+  "ta": "笔试：手写预加载调度器",
+  "tb": "笔试：手写视频预加载调度器（Feed 流场景）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.69,
+  "tj": 0.42,
+  "ps": 0.03,
+  "cs": 0.02,
+  "len": [
+   1562,
+   1619
+  ],
+  "code": [
+   1039,
+   1056
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.86,
+  "contain": true,
+  "ca": "预加载调度器",
+  "cb": "视频预加载调度器"
+ },
+ {
+  "a": "FRP-018",
+  "b": "FRP-068",
+  "pa": "02-框架与业务/FRP-018-provide-inject-的实现原理是什么.md",
+  "pb": "02-框架与业务/FRP-068-provide-inject-的实现原理是什么为.md",
+  "same_dir": true,
+  "ta": "provide/inject 的实现原理是什么？",
+  "tb": "provide/inject 的实现原理是什么？为什么说它是\"原型链查找\"？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.79,
+  "tj": 0.67,
+  "ps": 0.16,
+  "cs": 0.08,
+  "len": [
+   1854,
+   2140
+  ],
+  "code": [
+   1353,
+   1434
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.79,
+  "contain": true,
+  "ca": "provideinject的实现原理是什么",
+  "cb": "provideinject的实现原理是什么为什么说它是原型链查找"
+ },
+ {
+  "a": "DP-498",
+  "b": "DP-291",
+  "pa": "07-架构与设计/DP-498-笔试-手写依赖注入容器.md",
+  "pb": "07-架构与设计/DP-291-笔试题手写依赖注入-IoC-容器.md",
+  "same_dir": true,
+  "ta": "笔试：手写依赖注入容器",
+  "tb": "笔试题：手写依赖注入（IoC 容器 + 单例作用域）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.69,
+  "tj": 0.35,
+  "ps": 0.13,
+  "cs": 0.04,
+  "len": [
+   1926,
+   1476
+  ],
+  "code": [
+   1407,
+   1084
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": true,
+  "ca": "依赖注入容器",
+  "cb": "依赖注入"
+ },
+ {
+  "a": "H5-305",
+  "b": "WEB-634",
+  "pa": "01-语言与基础/H5-305-笔试-手写-Worker-任务池.md",
+  "pb": "01-语言与基础/WEB-634-笔试-手写WASM-Worker任务池.md",
+  "same_dir": true,
+  "ta": "笔试：手写 Worker 任务池",
+  "tb": "笔试：手写 WASM Worker 任务池",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.87,
+  "tj": 0.75,
+  "ps": 0.08,
+  "cs": 0.07,
+  "len": [
+   1715,
+   2339
+  ],
+  "code": [
+   1243,
+   1757
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": true,
+  "ca": "worker任务池",
+  "cb": "wasmworker任务池"
+ },
+ {
+  "a": "JS-138",
+  "b": "HW-011",
+  "pa": "01-语言与基础/JS-138-手写-call-apply-bind-完整版要注.md",
+  "pb": "06-算法与手写/HW-011-手写-call---apply---bind.md",
+  "same_dir": false,
+  "ta": "手写 call/apply/bind 完整版要注意什么？",
+  "tb": "手写 call / apply / bind",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.79,
+  "tj": 0.64,
+  "ps": 0.2,
+  "cs": 0.15,
+  "len": [
+   1856,
+   2532
+  ],
+  "code": [
+   1351,
+   2064
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.76,
+  "contain": true,
+  "ca": "callapplybind完整版要注意什么",
+  "cb": "callapplybind"
+ },
+ {
+  "a": "JS-390",
+  "b": "HW-021",
+  "pa": "01-语言与基础/JS-390-笔试-手写LRU缓存.md",
+  "pb": "06-算法与手写/HW-021-手写-LRU-缓存.md",
+  "same_dir": false,
+  "ta": "笔试：手写 LRU 缓存（O(1) 读写）",
+  "tb": "手写 LRU 缓存",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.7,
+  "tj": 0.5,
+  "ps": 0.06,
+  "cs": 0.08,
+  "len": [
+   1289,
+   2727
+  ],
+  "code": [
+   832,
+   2281
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": true,
+  "ca": "lru缓存读写",
+  "cb": "lru缓存"
+ },
+ {
+  "a": "H5-421",
+  "b": "V3-415",
+  "pa": "01-语言与基础/H5-421-笔试-手写IM消息列表渲染器.md",
+  "pb": "02-框架与业务/V3-415-笔试-手写-IM-消息列表定位与分组.md",
+  "same_dir": false,
+  "ta": "笔试：手写 IM 消息列表渲染器（定高虚拟 + 时间分组）",
+  "tb": "笔试：手写 IM 消息列表（时间分组 + 定位锚点 + 逆向加载）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.41,
+  "ps": 0.11,
+  "cs": 0.02,
+  "len": [
+   2213,
+   1205
+  ],
+  "code": [
+   1662,
+   745
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": true,
+  "ca": "im消息列表渲染器",
+  "cb": "im消息列表"
+ },
+ {
+  "a": "H5-319",
+  "b": "WCN-446",
+  "pa": "01-语言与基础/H5-319-笔试-手写图片懒加载.md",
+  "pb": "17-去框架化组件/WCN-446-笔试-元素图片懒加载.md",
+  "same_dir": false,
+  "ta": "笔试：手写图片懒加载（IntersectionObserver）",
+  "tb": "笔试：实现元素内图片懒加载（IntersectionObserver + 解码后淡入）。",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.82,
+  "tj": 0.61,
+  "ps": 0.16,
+  "cs": 0.05,
+  "len": [
+   1483,
+   990
+  ],
+  "code": [
+   1049,
+   566
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.77,
+  "contain": true,
+  "ca": "图片懒加载",
+  "cb": "元素内图片懒加载"
+ },
+ {
+  "a": "DP-484",
+  "b": "RBL-452",
+  "pa": "07-架构与设计/DP-484-笔试-手写策略模式的表单校验器.md",
+  "pb": "13-Rust系构建工具/RBL-452-笔试手写-构建系统-依赖策略校验器.md",
+  "same_dir": false,
+  "ta": "笔试：手写策略校验器",
+  "tb": "笔试：手写依赖策略校验器（版本范围/禁用包）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.39,
+  "ps": 0.03,
+  "cs": 0.02,
+  "len": [
+   1641,
+   2242
+  ],
+  "code": [
+   1132,
+   1552
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.83,
+  "contain": true,
+  "ca": "策略校验器",
+  "cb": "依赖策略校验器"
+ },
+ {
+  "a": "ARC-806",
+  "b": "ZSM-468",
+  "pa": "07-架构与设计/ARC-806-笔试-手写降级开关矩阵.md",
+  "pb": "12-状态管理新范式/ZSM-468-笔试手写状态层的降级开关矩阵.md",
+  "same_dir": false,
+  "ta": "笔试：手写降级开关矩阵",
+  "tb": "笔试：手写状态层降级开关矩阵",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.87,
+  "tj": 0.62,
+  "ps": 0.07,
+  "cs": 0.02,
+  "len": [
+   2266,
+   2205
+  ],
+  "code": [
+   1638,
+   1621
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.8,
+  "contain": true,
+  "ca": "降级开关矩阵",
+  "cb": "状态层降级开关矩阵"
+ },
+ {
+  "a": "MP-385",
+  "b": "V3-402",
+  "pa": "02-框架与业务/MP-385-笔试-手写上传队列.md",
+  "pb": "02-框架与业务/V3-402-笔试-手写-上传队列-并发限制与断点续传.md",
+  "same_dir": true,
+  "ta": "笔试：手写上传队列（并发 + 进度 + 取消）",
+  "tb": "笔试：手写文件上传队列（并发限制 + 断点续传）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.36,
+  "ps": 0.06,
+  "cs": 0.04,
+  "len": [
+   2532,
+   1820
+  ],
+  "code": [
+   2058,
+   1409
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": true,
+  "ca": "上传队列",
+  "cb": "文件上传队列"
+ },
+ {
+  "a": "JS-388",
+  "b": "HW-005",
+  "pa": "01-语言与基础/JS-388-笔试-手写Promise.any与竞速超时.md",
+  "pb": "06-算法与手写/HW-005-手写-Promiseany.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Promise.any 与带超时的竞速",
+  "tb": "手写 Promise.any",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.73,
+  "tj": 0.55,
+  "ps": 0.17,
+  "cs": 0.1,
+  "len": [
+   1584,
+   2061
+  ],
+  "code": [
+   1057,
+   1694
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.74,
+  "contain": true,
+  "ca": "promiseany与带超时的竞速",
+  "cb": "promiseany"
+ },
+ {
+  "a": "DP-515",
+  "b": "ZSM-412",
+  "pa": "07-架构与设计/DP-515-笔试-手写乐观列表 reconciliation.md",
+  "pb": "12-状态管理新范式/ZSM-412-笔试手写乐观列表插入与重排.md",
+  "same_dir": false,
+  "ta": "笔试：手写乐观列表对账",
+  "tb": "笔试：手写乐观列表（插入/重排/失败恢复原序）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.57,
+  "tj": 0.37,
+  "ps": 0.04,
+  "cs": 0.02,
+  "len": [
+   1811,
+   1833
+  ],
+  "code": [
+   1362,
+   1244
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.8,
+  "contain": true,
+  "ca": "乐观列表对账",
+  "cb": "乐观列表"
+ },
+ {
+  "a": "JS-080",
+  "b": "WEB-055",
+  "pa": "01-语言与基础/JS-080-requestAnimationFrame-与.md",
+  "pb": "01-语言与基础/WEB-055-requestAnimationFrame-和.md",
+  "same_dir": true,
+  "ta": "requestAnimationFrame 与 setTimeout 做动画有何区别？",
+  "tb": "requestAnimationFrame 和 setTimeout 做动画有什么区别？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.94,
+  "tj": 0.78,
+  "ps": 0.15,
+  "cs": 0.13,
+  "len": [
+   1063,
+   1255
+  ],
+  "code": [
+   650,
+   783
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.94,
+  "contain": false,
+  "ca": "requestanimationframe与settimeout做动画有何区别",
+  "cb": "requestanimationframe和settimeout做动画有什么区别"
+ },
+ {
+  "a": "MFW-475",
+  "b": "R19-424",
+  "pa": "14-全栈元框架/MFW-475-笔试手写-useOptimistic乐观队列对账器.md",
+  "pb": "02-框架与业务/R19-424-笔试-手写useOptimistic简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 useOptimistic 乐观队列对账器",
+  "tb": "笔试：手写 useOptimistic 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.79,
+  "tj": 0.62,
+  "ps": 0.04,
+  "cs": 0.02,
+  "len": [
+   1573,
+   1747
+  ],
+  "code": [
+   988,
+   1133
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.79,
+  "contain": true,
+  "ca": "useoptimistic乐观队列对账器",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "MFW-475",
+  "b": "R19-323",
+  "pa": "14-全栈元框架/MFW-475-笔试手写-useOptimistic乐观队列对账器.md",
+  "pb": "02-框架与业务/R19-323-笔试-手写-useOptimistic-迷你实现.md",
+  "same_dir": false,
+  "ta": "笔试：手写 useOptimistic 乐观队列对账器",
+  "tb": "笔试：手写迷你 useOptimistic",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.79,
+  "tj": 0.56,
+  "ps": 0.04,
+  "cs": 0.04,
+  "len": [
+   1573,
+   988
+  ],
+  "code": [
+   988,
+   498
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.79,
+  "contain": true,
+  "ca": "useoptimistic乐观队列对账器",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "MFW-475",
+  "b": "MFW-187",
+  "pa": "14-全栈元框架/MFW-475-笔试手写-useOptimistic乐观队列对账器.md",
+  "pb": "14-全栈元框架/MFW-187-笔试手写简化版-useOptimistic.md",
+  "same_dir": true,
+  "ta": "笔试：手写 useOptimistic 乐观队列对账器",
+  "tb": "笔试：手写一个简化版 useOptimistic",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.74,
+  "tj": 0.5,
+  "ps": 0.04,
+  "cs": 0.02,
+  "len": [
+   1573,
+   1937
+  ],
+  "code": [
+   988,
+   1172
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.79,
+  "contain": true,
+  "ca": "useoptimistic乐观队列对账器",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "ZSM-829",
+  "b": "R19-424",
+  "pa": "12-状态管理新范式/ZSM-829-笔试手写useOptimistic的Polyfill.md",
+  "pb": "02-框架与业务/R19-424-笔试-手写useOptimistic简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 useOptimistic 的 Polyfill（React 18 兼容实现）",
+  "tb": "笔试：手写 useOptimistic 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.61,
+  "tj": 0.41,
+  "ps": 0.14,
+  "cs": 0.05,
+  "len": [
+   2662,
+   1747
+  ],
+  "code": [
+   1985,
+   1133
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.74,
+  "contain": true,
+  "ca": "useoptimistic的polyfill",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "JS-314",
+  "b": "HW-048",
+  "pa": "01-语言与基础/JS-314-笔试-手写-防抖节流合并版.md",
+  "pb": "06-算法与手写/HW-048-手写防抖节流合并版-可配置.md",
+  "same_dir": false,
+  "ta": "笔试：手写防抖节流（合并版）",
+  "tb": "手写防抖节流合并版（可配置）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.78,
+  "tj": 0.62,
+  "ps": 0.15,
+  "cs": 0.11,
+  "len": [
+   1419,
+   3336
+  ],
+  "code": [
+   993,
+   2916
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.73,
+  "contain": true,
+  "ca": "防抖节流",
+  "cb": "防抖节流合并版"
+ },
+ {
+  "a": "HW-004",
+  "b": "HW-002",
+  "pa": "06-算法与手写/HW-004-手写-PromiseallSettled.md",
+  "pb": "06-算法与手写/HW-002-手写-Promiseall.md",
+  "same_dir": true,
+  "ta": "手写 Promise.allSettled",
+  "tb": "手写 Promise.all",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.77,
+  "tj": 0.65,
+  "ps": 0.12,
+  "cs": 0.31,
+  "len": [
+   1757,
+   1842
+  ],
+  "code": [
+   1394,
+   1443
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.74,
+  "contain": true,
+  "ca": "promiseallsettled",
+  "cb": "promiseall"
+ },
+ {
+  "a": "JS-394",
+  "b": "WEB-509",
+  "pa": "01-语言与基础/JS-394-笔试-手写熔断器.md",
+  "pb": "01-语言与基础/WEB-509-笔试-手写请求熔断器.md",
+  "same_dir": true,
+  "ta": "笔试：手写熔断器（三态状态机）",
+  "tb": "笔试：手写请求熔断器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.36,
+  "ps": 0.1,
+  "cs": 0.09,
+  "len": [
+   1971,
+   1206
+  ],
+  "code": [
+   1404,
+   819
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.75,
+  "contain": true,
+  "ca": "熔断器",
+  "cb": "请求熔断器"
+ },
+ {
+  "a": "V3-526",
+  "b": "FRP-367",
+  "pa": "02-框架与业务/V3-526-笔试-手写computed带依赖清理.md",
+  "pb": "02-框架与业务/FRP-367-笔试-手写computed-signal.md",
+  "same_dir": true,
+  "ta": "笔试：手写 computed（脏标记 + 分支依赖清理）",
+  "tb": "笔试：手写 computed signal（惰性 + 脏标记）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.68,
+  "tj": 0.45,
+  "ps": 0.14,
+  "cs": 0.16,
+  "len": [
+   1539,
+   1535
+  ],
+  "code": [
+   1027,
+   1028
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.73,
+  "contain": true,
+  "ca": "computed",
+  "cb": "computedsignal"
+ },
+ {
+  "a": "ZSM-408",
+  "b": "ZSM-054",
+  "pa": "12-状态管理新范式/ZSM-408-笔试手写原子-atomFamily-带过期清理.md",
+  "pb": "12-状态管理新范式/ZSM-054-手写Jotai的atomFamily.md",
+  "same_dir": true,
+  "ta": "笔试：手写 atomFamily（参数化 atom + LRU 清理）",
+  "tb": "笔试：手写 Jotai 的 atomFamily（带缓存与 TTL 清理）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.35,
+  "ps": 0.06,
+  "cs": 0.05,
+  "len": [
+   1542,
+   1449
+  ],
+  "code": [
+   987,
+   907
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.77,
+  "contain": true,
+  "ca": "atomfamily",
+  "cb": "jotai的atomfamily"
+ },
+ {
+  "a": "JS-048",
+  "b": "WEB-054",
+  "pa": "01-语言与基础/JS-048-Nodejs-事件循环与浏览器有什么差异.md",
+  "pb": "01-语言与基础/WEB-054-Nodejs-的事件循环和浏览器有什么不同.md",
+  "same_dir": true,
+  "ta": "Node.js 事件循环与浏览器有什么差异？",
+  "tb": "Node.js 的事件循环和浏览器有什么不同？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.82,
+  "tj": 0.54,
+  "ps": 0.34,
+  "cs": 0.19,
+  "len": [
+   921,
+   1073
+  ],
+  "code": [
+   456,
+   613
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "nodejs事件循环与浏览器有什么差异",
+  "cb": "nodejs的事件循环和浏览器有什么不同"
+ },
+ {
+  "a": "JS-129",
+  "b": "JS-066",
+  "pa": "01-语言与基础/JS-129-动态-import---的语义与代码分割如何配合.md",
+  "pb": "01-语言与基础/JS-066-动态-import---与代码分割如何配合.md",
+  "same_dir": true,
+  "ta": "动态 import() 的语义与代码分割如何配合？",
+  "tb": "动态 import() 与代码分割如何配合？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.92,
+  "tj": 0.75,
+  "ps": 0.14,
+  "cs": 0.18,
+  "len": [
+   1219,
+   865
+  ],
+  "code": [
+   814,
+   477
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.92,
+  "contain": false,
+  "ca": "动态import的语义与代码分割如何配合",
+  "cb": "动态import与代码分割如何配合"
+ },
+ {
+  "a": "ZSM-829",
+  "b": "R19-323",
+  "pa": "12-状态管理新范式/ZSM-829-笔试手写useOptimistic的Polyfill.md",
+  "pb": "02-框架与业务/R19-323-笔试-手写-useOptimistic-迷你实现.md",
+  "same_dir": false,
+  "ta": "笔试：手写 useOptimistic 的 Polyfill（React 18 兼容实现）",
+  "tb": "笔试：手写迷你 useOptimistic",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.61,
+  "tj": 0.37,
+  "ps": 0.1,
+  "cs": 0.02,
+  "len": [
+   2662,
+   988
+  ],
+  "code": [
+   1985,
+   498
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.74,
+  "contain": true,
+  "ca": "useoptimistic的polyfill",
+  "cb": "useoptimistic"
+ },
+ {
+  "a": "DP-174",
+  "b": "DP-184",
+  "pa": "07-架构与设计/DP-174-综合设计用模式组合设计一个权限组件库-高频.md",
+  "pb": "07-架构与设计/DP-184-综合设计用模式组合设计一个组件库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个权限组件库？（高频）",
+  "tb": "综合设计：用模式组合设计一个组件库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.95,
+  "tj": 0.78,
+  "ps": 0.09,
+  "cs": 0.02,
+  "len": [
+   2030,
+   2066
+  ],
+  "code": [
+   1579,
+   1598
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.94,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个权限组件库",
+  "cb": "综合设计用模式组合设计一个组件库"
+ },
+ {
+  "a": "MFW-656",
+  "b": "V3-534",
+  "pa": "14-全栈元框架/MFW-656-笔试手写Suspense流序模拟器.md",
+  "pb": "02-框架与业务/V3-534-笔试-手写Suspense简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Suspense 流序模拟器",
+  "tb": "笔试：手写 Suspense 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.77,
+  "tj": 0.61,
+  "ps": 0.05,
+  "cs": 0.05,
+  "len": [
+   2710,
+   1680
+  ],
+  "code": [
+   1909,
+   1122
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.76,
+  "contain": true,
+  "ca": "suspense流序模拟器",
+  "cb": "suspense"
+ },
+ {
+  "a": "V3-391",
+  "b": "V3-526",
+  "pa": "02-框架与业务/V3-391-笔试-手写-带版本计数的-computed.md",
+  "pb": "02-框架与业务/V3-526-笔试-手写computed带依赖清理.md",
+  "same_dir": true,
+  "ta": "笔试：手写带版本计数的 computed（脏检查 + 缓存）",
+  "tb": "笔试：手写 computed（脏标记 + 分支依赖清理）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.59,
+  "tj": 0.35,
+  "ps": 0.11,
+  "cs": 0.02,
+  "len": [
+   1353,
+   1539
+  ],
+  "code": [
+   896,
+   1027
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.73,
+  "contain": true,
+  "ca": "带版本计数的computed",
+  "cb": "computed"
+ },
+ {
+  "a": "DP-323",
+  "b": "ARC-341",
+  "pa": "07-架构与设计/DP-323-笔试题手写-AutoComplete-防抖竞态.md",
+  "pb": "07-架构与设计/ARC-341-笔试题实现组件库的-AutoComplete-异步建议与防抖.md",
+  "same_dir": true,
+  "ta": "笔试题：手写 AutoComplete（防抖+竞态+键盘）？",
+  "tb": "笔试题：实现组件库的 AutoComplete 异步建议与防抖？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.4,
+  "ps": 0.19,
+  "cs": 0.17,
+  "len": [
+   1493,
+   2135
+  ],
+  "code": [
+   1143,
+   1703
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.69,
+  "contain": true,
+  "ca": "autocomplete",
+  "cb": "组件库的autocomplete异步建议与防抖"
+ },
+ {
+  "a": "NODE-071",
+  "b": "NODE-180",
+  "pa": "08-服务端与全栈/NODE-071-设计一个短链接服务-发号器-302-缓存.md",
+  "pb": "23-NodeJS专题/02-运行时与核心机制/NODE-180-设计一个短链服务-发号-跳转-统计.md",
+  "same_dir": false,
+  "ta": "设计一个短链接服务（发号器、302、缓存）？",
+  "tb": "设计一个短链服务（发号/跳转/统计）？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.38,
+  "ps": 0.08,
+  "cs": 0.05,
+  "len": [
+   2479,
+   1331
+  ],
+  "code": [
+   1943,
+   900
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.94,
+  "contain": false,
+  "ca": "设计一个短链接服务",
+  "cb": "设计一个短链服务"
+ },
+ {
+  "a": "V3-392",
+  "b": "V3-141",
+  "pa": "02-框架与业务/V3-392-笔试-手写-nextTick-调度队列.md",
+  "pb": "02-框架与业务/V3-141-手写-nextTick-微任务批处理.md",
+  "same_dir": true,
+  "ta": "笔试：手写 nextTick 批量调度队列",
+  "tb": "手写 nextTick（微任务批处理）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.39,
+  "ps": 0.09,
+  "cs": 0.1,
+  "len": [
+   1071,
+   1423
+  ],
+  "code": [
+   653,
+   958
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.73,
+  "contain": true,
+  "ca": "nexttick批量调度队列",
+  "cb": "nexttick"
+ },
+ {
+  "a": "WCN-071",
+  "b": "FRP-367",
+  "pa": "17-去框架化组件/WCN-071-笔试手写computed（惰性+脏标记+相等短路）.md",
+  "pb": "02-框架与业务/FRP-367-笔试-手写computed-signal.md",
+  "same_dir": false,
+  "ta": "笔试：手写 computed（惰性求值 + 脏标记 + 相等短路）",
+  "tb": "笔试：手写 computed signal（惰性 + 脏标记）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.74,
+  "tj": 0.47,
+  "ps": 0.09,
+  "cs": 0.15,
+  "len": [
+   1688,
+   1535
+  ],
+  "code": [
+   1148,
+   1028
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.73,
+  "contain": true,
+  "ca": "computed",
+  "cb": "computedsignal"
+ },
+ {
+  "a": "NODE-1027",
+  "b": "NODE-1024",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1027-笔试题-实现服务端灰度的发布SLA的SLA体系的多服务报告聚合.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-1024-笔试题-实现服务端灰度的发布SLA的SLA体系的多租户报告聚合.md",
+  "same_dir": true,
+  "ta": "笔试题——实现多服务 SLA 报告聚合（SLA 全景）？",
+  "tb": "笔试题——实现租户 SLA 报告聚合（分层→全景）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.74,
+  "tj": 0.48,
+  "ps": 0.46,
+  "cs": 0.06,
+  "len": [
+   938,
+   1007
+  ],
+  "code": [
+   466,
+   551
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.74,
+  "contain": false,
+  "ca": "多服务sla报告聚合",
+  "cb": "租户sla报告聚合"
+ },
+ {
+  "a": "JS-081",
+  "b": "HW-004",
+  "pa": "01-语言与基础/JS-081-如何手写-PromiseallSettled-与.md",
+  "pb": "06-算法与手写/HW-004-手写-PromiseallSettled.md",
+  "same_dir": false,
+  "ta": "如何手写 Promise.allSettled 与 Promise.any？",
+  "tb": "手写 Promise.allSettled",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.75,
+  "tj": 0.74,
+  "ps": 0.15,
+  "cs": 0.17,
+  "len": [
+   1773,
+   1757
+  ],
+  "code": [
+   1340,
+   1394
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.69,
+  "contain": true,
+  "ca": "如何手写promiseallsettled与promiseany",
+  "cb": "promiseallsettled"
+ },
+ {
+  "a": "AGT-968",
+  "b": "AGT-1256",
+  "pa": "22-Agent前端专题/02-Agent开发/AGT-968-笔试题-手写评测门禁决策器.md",
+  "pb": "10-AI与Agent/AGT-1256-笔试手写-实现-评测门禁判定器.md",
+  "same_dir": false,
+  "ta": "笔试手写：实现评测门禁（多指标红线 + 综合分）",
+  "tb": "笔试手写：实现 评测门禁判定器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.45,
+  "ps": 0.06,
+  "cs": 0.04,
+  "len": [
+   1283,
+   1163
+  ],
+  "code": [
+   724,
+   655
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.73,
+  "contain": true,
+  "ca": "评测门禁",
+  "cb": "评测门禁判定器"
+ },
+ {
+  "a": "ARC-805",
+  "b": "TST-543",
+  "pa": "07-架构与设计/ARC-805-笔试-手写性能预算校验器.md",
+  "pb": "16-自动化测试/TST-543-笔试-性能预算校验器.md",
+  "same_dir": false,
+  "ta": "笔试：手写性能预算校验器",
+  "tb": "笔试：笔试：多指标性能预算校验器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.72,
+  "tj": 0.47,
+  "ps": 0.04,
+  "cs": 0.03,
+  "len": [
+   2061,
+   1584
+  ],
+  "code": [
+   1492,
+   692
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.74,
+  "contain": true,
+  "ca": "性能预算校验器",
+  "cb": "笔试多指标性能预算校验器"
+ },
+ {
+  "a": "DP-329",
+  "b": "ZSM-302",
+  "pa": "07-架构与设计/DP-329-笔试题手写-乐观更新回滚.md",
+  "pb": "12-状态管理新范式/ZSM-302-笔试手写乐观更新冲突版.md",
+  "same_dir": false,
+  "ta": "笔试题：手写乐观更新与回滚？",
+  "tb": "笔试：手写乐观更新（回滚 + 409 冲突提示）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.69,
+  "tj": 0.35,
+  "ps": 0.06,
+  "cs": 0.03,
+  "len": [
+   1086,
+   1535
+  ],
+  "code": [
+   769,
+   951
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.73,
+  "contain": true,
+  "ca": "乐观更新与回滚",
+  "cb": "乐观更新"
+ },
+ {
+  "a": "H5-376",
+  "b": "HW-031",
+  "pa": "01-语言与基础/H5-376-笔试-手写优先级图片懒加载器.md",
+  "pb": "06-算法与手写/HW-031-手写图片懒加载.md",
+  "same_dir": false,
+  "ta": "笔试：手写优先级图片懒加载器",
+  "tb": "手写图片懒加载",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.7,
+  "tj": 0.38,
+  "ps": 0.1,
+  "cs": 0.03,
+  "len": [
+   1855,
+   2547
+  ],
+  "code": [
+   1399,
+   2107
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.71,
+  "contain": true,
+  "ca": "优先级图片懒加载器",
+  "cb": "图片懒加载"
+ },
+ {
+  "a": "JS-387",
+  "b": "HW-004",
+  "pa": "01-语言与基础/JS-387-笔试-手写Promise-all与allSettled.md",
+  "pb": "06-算法与手写/HW-004-手写-PromiseallSettled.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Promise.all 与 allSettled",
+  "tb": "手写 Promise.allSettled",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.86,
+  "tj": 0.81,
+  "ps": 0.14,
+  "cs": 0.05,
+  "len": [
+   1663,
+   1757
+  ],
+  "code": [
+   1118,
+   1394
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.89,
+  "contain": false,
+  "ca": "promiseall与allsettled",
+  "cb": "promiseallsettled"
+ },
+ {
+  "a": "NODE-1014",
+  "b": "NODE-1026",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1014-笔试题-实现服务端灰度的发布SLA的SLA的多维度合规审计.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-1026-笔试题-实现服务端灰度的发布SLA的SLA体系的多租户SLA合规审计.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 多维度合规审计（五维扩展版）？",
+  "tb": "笔试题——实现租户 SLA 合规审计（租户维度扩展）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.75,
+  "tj": 0.42,
+  "ps": 0.44,
+  "cs": 0.16,
+  "len": [
+   1087,
+   1046
+  ],
+  "code": [
+   617,
+   573
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.74,
+  "contain": false,
+  "ca": "sla多维度合规审计",
+  "cb": "租户sla合规审计"
+ },
+ {
+  "a": "MFW-461",
+  "b": "MFW-829",
+  "pa": "14-全栈元框架/MFW-461-笔试手写-缓存键规范化器.md",
+  "pb": "14-全栈元框架/MFW-829-笔试-手写区域感知的缓存键规范化器.md",
+  "same_dir": true,
+  "ta": "笔试：手写缓存键规范化器",
+  "tb": "笔试：手写区域感知的缓存键规范化器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.81,
+  "tj": 0.56,
+  "ps": 0.03,
+  "cs": 0.03,
+  "len": [
+   1511,
+   1456
+  ],
+  "code": [
+   998,
+   972
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.74,
+  "contain": true,
+  "ca": "缓存键规范化器",
+  "cb": "区域感知的缓存键规范化器"
+ },
+ {
+  "a": "R19-329",
+  "b": "R19-420",
+  "pa": "02-框架与业务/R19-329-笔试-手写-useDeferredValue-迷你实现.md",
+  "pb": "02-框架与业务/R19-420-笔试-手写useTransition与useDeferredValue简版.md",
+  "same_dir": true,
+  "ta": "笔试：手写迷你 useDeferredValue（含 isStale）",
+  "tb": "笔试：手写 useTransition / useDeferredValue 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.41,
+  "ps": 0.09,
+  "cs": 0.02,
+  "len": [
+   1050,
+   1963
+  ],
+  "code": [
+   563,
+   1392
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.71,
+  "contain": true,
+  "ca": "usedeferredvalue",
+  "cb": "usetransitionusedeferredvalue"
+ },
+ {
+  "a": "NODE-998",
+  "b": "NODE-1013",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-998-笔试题-实现服务端灰度的发布SLA体系的知识沉淀.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-1013-笔试题-实现服务端灰度的发布SLA的多租户SLA的知识沉淀.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 体系知识沉淀（案例→检查→规则）？",
+  "tb": "笔试题——实现租户 SLA 知识沉淀（租户违约→检查→规则）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.76,
+  "tj": 0.44,
+  "ps": 0.34,
+  "cs": 0.13,
+  "len": [
+   995,
+   948
+  ],
+  "code": [
+   494,
+   481
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.78,
+  "contain": false,
+  "ca": "sla体系知识沉淀",
+  "cb": "租户sla知识沉淀"
+ },
+ {
+  "a": "NODE-442",
+  "b": "NODE-062",
+  "pa": "08-服务端与全栈/NODE-442-Node-服务的审计日志体系.md",
+  "pb": "08-服务端与全栈/NODE-062-Node-服务的日志体系如何设计-结构化日志-请.md",
+  "same_dir": true,
+  "ta": "Node 服务的审计日志体系（合规级）如何设计？",
+  "tb": "Node 服务的日志体系如何设计（结构化日志、请求日志、错误日志）？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.39,
+  "ps": 0.02,
+  "cs": 0.0,
+  "len": [
+   965,
+   2303
+  ],
+  "code": [
+   379,
+   1717
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.94,
+  "contain": false,
+  "ca": "node服务的审计日志体系如何设计",
+  "cb": "node服务的日志体系如何设计"
+ },
+ {
+  "a": "V3-534",
+  "b": "R19-325",
+  "pa": "02-框架与业务/V3-534-笔试-手写Suspense简版.md",
+  "pb": "02-框架与业务/R19-325-笔试-手写-Suspense-容器.md",
+  "same_dir": true,
+  "ta": "笔试：手写 Suspense 简版",
+  "tb": "笔试：手写一个支持重试的 Suspense 容器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.69,
+  "tj": 0.43,
+  "ps": 0.1,
+  "cs": 0.02,
+  "len": [
+   1680,
+   1381
+  ],
+  "code": [
+   1122,
+   820
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.7,
+  "contain": true,
+  "ca": "suspense",
+  "cb": "支持重试的suspense容器"
+ },
+ {
+  "a": "MFW-022",
+  "b": "WEB-504",
+  "pa": "14-全栈元框架/MFW-022-笔试手写一个支持-SWR-语义的缓存层.md",
+  "pb": "01-语言与基础/WEB-504-笔试-手写-stale-while-revalidate-语义缓存请求.md",
+  "same_dir": false,
+  "ta": "笔试：手写支持 stale-while-revalidate 语义的缓存层",
+  "tb": "笔试：手写 stale-while-revalidate 语义的缓存请求",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.92,
+  "tj": 0.78,
+  "ps": 0.07,
+  "cs": 0.02,
+  "len": [
+   2085,
+   1513
+  ],
+  "code": [
+   1715,
+   790
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.91,
+  "contain": false,
+  "ca": "支持stalewhilerevalidate语义的缓存层",
+  "cb": "stalewhilerevalidate语义的缓存请求"
+ },
+ {
+  "a": "JS-268",
+  "b": "HW-002",
+  "pa": "01-语言与基础/JS-268-输出题-Promise-all-与单个失败.md",
+  "pb": "06-算法与手写/HW-002-手写-Promiseall.md",
+  "same_dir": false,
+  "ta": "输出题：Promise.all 与单个失败",
+  "tb": "手写 Promise.all",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.47,
+  "ps": 0.07,
+  "cs": 0.0,
+  "len": [
+   1137,
+   1842
+  ],
+  "code": [
+   699,
+   1443
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.71,
+  "contain": true,
+  "ca": "输出题promiseall与单个失败",
+  "cb": "promiseall"
+ },
+ {
+  "a": "ZSM-406",
+  "b": "R19-421",
+  "pa": "12-状态管理新范式/ZSM-406-笔试手写-selector-浅比较记忆化.md",
+  "pb": "02-框架与业务/R19-421-笔试-手写useSyncExternalStore简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 useSyncExternalStore + shallow selector Hook",
+  "tb": "笔试：手写 useSyncExternalStore 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.7,
+  "tj": 0.59,
+  "ps": 0.11,
+  "cs": 0.03,
+  "len": [
+   1506,
+   1339
+  ],
+  "code": [
+   849,
+   831
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.68,
+  "contain": true,
+  "ca": "usesyncexternalstoreshallowselectorhook",
+  "cb": "usesyncexternalstore"
+ },
+ {
+  "a": "AIC-503",
+  "b": "RBL-782",
+  "pa": "22-Agent前端专题/03-AI结对开发/AIC-503-笔试手写AI上下文裁剪器.md",
+  "pb": "13-Rust系构建工具/RBL-782-笔试手写AI诊断上下文裁剪器.md",
+  "same_dir": false,
+  "ta": "笔试：手写 AI 上下文裁剪器",
+  "tb": "笔试：手写 AI 诊断上下文裁剪器（预算约束 + 优先级保留）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.69,
+  "tj": 0.43,
+  "ps": 0.09,
+  "cs": 0.03,
+  "len": [
+   2341,
+   2851
+  ],
+  "code": [
+   1660,
+   2051
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.89,
+  "contain": false,
+  "ca": "ai上下文裁剪器",
+  "cb": "ai诊断上下文裁剪器"
+ },
+ {
+  "a": "DP-339",
+  "b": "JS-417",
+  "pa": "07-架构与设计/DP-339-笔试题手写-WeakRef-缓存回收.md",
+  "pb": "01-语言与基础/JS-417-笔试-手写WeakRef资源缓存.md",
+  "same_dir": false,
+  "ta": "笔试题：手写 WeakRef 缓存（自动回收）？",
+  "tb": "笔试：手写 WeakRef 资源缓存（GC 感知）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.7,
+  "tj": 0.4,
+  "ps": 0.07,
+  "cs": 0.03,
+  "len": [
+   876,
+   1704
+  ],
+  "code": [
+   494,
+   869
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.9,
+  "contain": false,
+  "ca": "weakref缓存",
+  "cb": "weakref资源缓存"
+ },
+ {
+  "a": "ENG-322",
+  "b": "NODE-879",
+  "pa": "04-工程化与构建/ENG-322-笔试题-实现发布窗口校验器.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-879-笔试题-实现服务端发布窗口校验执行器.md",
+  "same_dir": false,
+  "ta": "笔试题——实现发布窗口校验器（日历规则 + 冲突检测）？",
+  "tb": "笔试题——实现发布窗口校验执行器（窗口+封网+豁免）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.6,
+  "tj": 0.37,
+  "ps": 0.11,
+  "cs": 0.07,
+  "len": [
+   1378,
+   1418
+  ],
+  "code": [
+   919,
+   886
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.88,
+  "contain": false,
+  "ca": "发布窗口校验器",
+  "cb": "发布窗口校验执行器"
+ },
+ {
+  "a": "RBL-454",
+  "b": "RBL-191",
+  "pa": "13-Rust系构建工具/RBL-454-笔试手写-构建系统-预检报告-Python-CI-评论.md",
+  "pb": "13-Rust系构建工具/RBL-191-笔试-手写-PR-构建报告评论.md",
+  "same_dir": true,
+  "ta": "笔试：手写 PR 构建报告评论生成器",
+  "tb": "笔试：手写 PR 构建报告生成器（聚合多 job 结果为一条评论）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.63,
+  "tj": 0.44,
+  "ps": 0.07,
+  "cs": 0.04,
+  "len": [
+   1933,
+   2495
+  ],
+  "code": [
+   1267,
+   1894
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.9,
+  "contain": false,
+  "ca": "pr构建报告评论生成器",
+  "cb": "pr构建报告生成器"
+ },
+ {
+  "a": "MFW-776",
+  "b": "R19-338",
+  "pa": "14-全栈元框架/MFW-776-笔试手写Flight流解析合并器.md",
+  "pb": "02-框架与业务/R19-338-笔试-手写-Flight-流解析器-迷你版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Flight 流解析合并器",
+  "tb": "笔试：手写迷你 Flight 流解析器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.88,
+  "tj": 0.58,
+  "ps": 0.04,
+  "cs": 0.02,
+  "len": [
+   2878,
+   1254
+  ],
+  "code": [
+   2023,
+   850
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.91,
+  "contain": false,
+  "ca": "flight流解析合并器",
+  "cb": "flight流解析器"
+ },
+ {
+  "a": "MP-276",
+  "b": "MP-377",
+  "pa": "02-框架与业务/MP-276-笔试-手写-分包预下载策略生成器.md",
+  "pb": "02-框架与业务/MP-377-笔试-手写分包预下载策略器.md",
+  "same_dir": true,
+  "ta": "笔试：手写分包预下载策略生成器（按漏斗数据计算）",
+  "tb": "笔试：手写分包预下载策略器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.73,
+  "tj": 0.48,
+  "ps": 0.08,
+  "cs": 0.02,
+  "len": [
+   1226,
+   2178
+  ],
+  "code": [
+   801,
+   1461
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.89,
+  "contain": false,
+  "ca": "分包预下载策略生成器",
+  "cb": "分包预下载策略器"
+ },
+ {
+  "a": "NODE-1012",
+  "b": "NODE-986",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1012-笔试题-实现服务端灰度的发布SLA的SLA承诺的容量弹性压测.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-986-笔试题-实现服务端灰度的发布SLA的容量弹性验证.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 弹性压测验证（扩容后 SLA 维持）？",
+  "tb": "笔试题——实现 SLA 容量弹性验证（压测验证 SLA 承诺）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.76,
+  "tj": 0.41,
+  "ps": 0.3,
+  "cs": 0.06,
+  "len": [
+   1177,
+   1042
+  ],
+  "code": [
+   649,
+   502
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.78,
+  "contain": false,
+  "ca": "sla弹性压测验证",
+  "cb": "sla容量弹性验证"
+ },
+ {
+  "a": "NODE-1019",
+  "b": "NODE-997",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1019-笔试题-实现服务端灰度的发布SLA的SLA体系的合规变更审计.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-997-笔试题-实现服务端灰度的发布SLA的合规审计.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 合规变更审计（合规链留痕）？",
+  "tb": "笔试题——实现 SLA 合规审计（SLA 体系的审计）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.43,
+  "ps": 0.1,
+  "cs": 0.06,
+  "len": [
+   949,
+   1192
+  ],
+  "code": [
+   468,
+   640
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.88,
+  "contain": false,
+  "ca": "sla合规变更审计",
+  "cb": "sla合规审计"
+ },
+ {
+  "a": "R19-079",
+  "b": "FRP-162",
+  "pa": "02-框架与业务/R19-079-TanStack-Query-的乐观更新怎么写.md",
+  "pb": "02-框架与业务/FRP-162-TanStack-Query-的乐观更新与回滚是.md",
+  "same_dir": true,
+  "ta": "TanStack Query 的乐观更新怎么写？",
+  "tb": "TanStack Query 的乐观更新与回滚是怎么实现的？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.63,
+  "ps": 0.18,
+  "cs": 0.03,
+  "len": [
+   1312,
+   1523
+  ],
+  "code": [
+   893,
+   1019
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": false,
+  "ca": "tanstackquery的乐观更新怎么写",
+  "cb": "tanstackquery的乐观更新与回滚是怎么实现的"
+ },
+ {
+  "a": "BLD-004",
+  "b": "ENG-016",
+  "pa": "04-工程化与构建/BLD-004-loader-和-plugin-的本质区别是什么.md",
+  "pb": "04-工程化与构建/ENG-016-loader-和-plugin-的区别.md",
+  "same_dir": true,
+  "ta": "loader 和 plugin 的本质区别是什么？",
+  "tb": "loader 和 plugin 的区别？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.86,
+  "tj": 0.67,
+  "ps": 0.11,
+  "cs": 0.04,
+  "len": [
+   1145,
+   803
+  ],
+  "code": [
+   652,
+   403
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.86,
+  "contain": false,
+  "ca": "loader和plugin的本质区别是什么",
+  "cb": "loader和plugin的区别"
+ },
+ {
+  "a": "XP-130",
+  "b": "XP-056",
+  "pa": "09-垂直方向/XP-130-设计一个跨端支付中台-统一收银台.md",
+  "pb": "09-垂直方向/XP-056-设计一个跨端支付收银台.md",
+  "same_dir": true,
+  "ta": "设计一个跨端支付中台（统一收银台）？",
+  "tb": "设计一个跨端支付收银台？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.85,
+  "tj": 0.6,
+  "ps": 0.11,
+  "cs": 0.03,
+  "len": [
+   1980,
+   1717
+  ],
+  "code": [
+   1361,
+   1171
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.86,
+  "contain": false,
+  "ca": "设计一个跨端支付中台",
+  "cb": "设计一个跨端支付收银台"
+ },
+ {
+  "a": "NODE-1014",
+  "b": "NODE-997",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1014-笔试题-实现服务端灰度的发布SLA的SLA的多维度合规审计.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-997-笔试题-实现服务端灰度的发布SLA的合规审计.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 多维度合规审计（五维扩展版）？",
+  "tb": "笔试题——实现 SLA 合规审计（SLA 体系的审计）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.6,
+  "tj": 0.4,
+  "ps": 0.19,
+  "cs": 0.22,
+  "len": [
+   1087,
+   1192
+  ],
+  "code": [
+   617,
+   640
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "sla多维度合规审计",
+  "cb": "sla合规审计"
+ },
+ {
+  "a": "DP-180",
+  "b": "DP-184",
+  "pa": "07-架构与设计/DP-180-综合设计用模式组合设计一个请求库-高频.md",
+  "pb": "07-架构与设计/DP-184-综合设计用模式组合设计一个组件库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个请求库？（高频）",
+  "tb": "综合设计：用模式组合设计一个组件库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.89,
+  "tj": 0.67,
+  "ps": 0.06,
+  "cs": 0.02,
+  "len": [
+   2254,
+   2066
+  ],
+  "code": [
+   1825,
+   1598
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.88,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个请求库",
+  "cb": "综合设计用模式组合设计一个组件库"
+ },
+ {
+  "a": "DP-184",
+  "b": "DP-175",
+  "pa": "07-架构与设计/DP-184-综合设计用模式组合设计一个组件库-高频.md",
+  "pb": "07-架构与设计/DP-175-综合设计用模式组合设计一个图表库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个组件库？（高频）",
+  "tb": "综合设计：用模式组合设计一个图表库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.89,
+  "tj": 0.67,
+  "ps": 0.06,
+  "cs": 0.02,
+  "len": [
+   2066,
+   2463
+  ],
+  "code": [
+   1598,
+   1993
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.88,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个组件库",
+  "cb": "综合设计用模式组合设计一个图表库"
+ },
+ {
+  "a": "SCN-752",
+  "b": "NODE-982",
+  "pa": "03-场景实战/SCN-752-笔试题-实现SLA周报自动生成.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-982-笔试题-实现服务端灰度的发布依赖方的SLA报告自动生成.md",
+  "same_dir": false,
+  "ta": "笔试题——实现 SLA 周报自动生成（对比+最差三件事+叙述）？",
+  "tb": "笔试题——实现 SLA 报告自动生成（月度报告）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.63,
+  "tj": 0.36,
+  "ps": 0.04,
+  "cs": 0.03,
+  "len": [
+   1625,
+   1038
+  ],
+  "code": [
+   1199,
+   569
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.89,
+  "contain": false,
+  "ca": "sla周报自动生成",
+  "cb": "sla报告自动生成"
+ },
+ {
+  "a": "NODE-764",
+  "b": "NODE-747",
+  "pa": "08-服务端与全栈/NODE-764-笔试题-实现大key渐进治理任务.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-747-笔试题-实现 Redis 大key扫描治理.md",
+  "same_dir": false,
+  "ta": "笔试题——实现 Redis 大 key 渐进治理任务（扫描+删除+报告）？",
+  "tb": "笔试题——实现 Redis 大 key 扫描与渐进治理？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.77,
+  "tj": 0.61,
+  "ps": 0.14,
+  "cs": 0.03,
+  "len": [
+   1181,
+   1673
+  ],
+  "code": [
+   606,
+   1077
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.84,
+  "contain": false,
+  "ca": "redis大key渐进治理任务",
+  "cb": "redis大key扫描与渐进治理"
+ },
+ {
+  "a": "JS-387",
+  "b": "HW-002",
+  "pa": "01-语言与基础/JS-387-笔试-手写Promise-all与allSettled.md",
+  "pb": "06-算法与手写/HW-002-手写-Promiseall.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Promise.all 与 allSettled",
+  "tb": "手写 Promise.all",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.52,
+  "ps": 0.11,
+  "cs": 0.06,
+  "len": [
+   1663,
+   1842
+  ],
+  "code": [
+   1118,
+   1443
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.65,
+  "contain": true,
+  "ca": "promiseall与allsettled",
+  "cb": "promiseall"
+ },
+ {
+  "a": "ZSM-528",
+  "b": "ZSM-302",
+  "pa": "12-状态管理新范式/ZSM-528-笔试手写乐观更新对账器.md",
+  "pb": "12-状态管理新范式/ZSM-302-笔试手写乐观更新冲突版.md",
+  "same_dir": true,
+  "ta": "笔试：手写乐观更新的对账器",
+  "tb": "笔试：手写乐观更新（回滚 + 409 冲突提示）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.55,
+  "tj": 0.35,
+  "ps": 0.07,
+  "cs": 0.06,
+  "len": [
+   2258,
+   1535
+  ],
+  "code": [
+   1693,
+   951
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.67,
+  "contain": true,
+  "ca": "乐观更新的对账器",
+  "cb": "乐观更新"
+ },
+ {
+  "a": "DP-180",
+  "b": "DP-175",
+  "pa": "07-架构与设计/DP-180-综合设计用模式组合设计一个请求库-高频.md",
+  "pb": "07-架构与设计/DP-175-综合设计用模式组合设计一个图表库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个请求库？（高频）",
+  "tb": "综合设计：用模式组合设计一个图表库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.89,
+  "tj": 0.67,
+  "ps": 0.05,
+  "cs": 0.02,
+  "len": [
+   2254,
+   2463
+  ],
+  "code": [
+   1825,
+   1993
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.88,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个请求库",
+  "cb": "综合设计用模式组合设计一个图表库"
+ },
+ {
+  "a": "JS-114",
+  "b": "OPT-075",
+  "pa": "01-语言与基础/JS-114-WeakRef-与-FinalizationRe.md",
+  "pb": "05-性能与安全/OPT-075-WeakRef-与-FinalizationRe.md",
+  "same_dir": false,
+  "ta": "WeakRef 与 FinalizationRegistry 的用途与边界？",
+  "tb": "WeakRef 与 FinalizationRegistry 是什么？为什么慎用？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.67,
+  "ps": 0.15,
+  "cs": 0.04,
+  "len": [
+   1079,
+   1387
+  ],
+  "code": [
+   633,
+   884
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": false,
+  "ca": "weakref与finalizationregistry的用途与边界",
+  "cb": "weakref与finalizationregistry是什么为什么慎用"
+ },
+ {
+  "a": "ARC-092",
+  "b": "DP-183",
+  "pa": "07-架构与设计/ARC-092-出码与运行时渲染如何取舍.md",
+  "pb": "07-架构与设计/DP-183-低代码引擎的出码与运行时渲染如何取舍各用什么模式.md",
+  "same_dir": true,
+  "ta": "出码与运行时渲染如何取舍？",
+  "tb": "低代码引擎的\"出码\"与运行时渲染如何取舍？各用什么模式？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.63,
+  "tj": 0.44,
+  "ps": 0.06,
+  "cs": 0.03,
+  "len": [
+   1153,
+   1618
+  ],
+  "code": [
+   817,
+   1215
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.67,
+  "contain": true,
+  "ca": "出码与运行时渲染如何取舍",
+  "cb": "低代码引擎的出码与运行时渲染如何取舍各用什么模式"
+ },
+ {
+  "a": "MFW-749",
+  "b": "R19-383",
+  "pa": "14-全栈元框架/MFW-749-元框架的Server-Component与Web-Components集成.md",
+  "pb": "02-框架与业务/R19-383-React19与WebComponents集成.md",
+  "same_dir": false,
+  "ta": "RSC 与 Web Components 集成",
+  "tb": "React19 与 Web Components 集成",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.86,
+  "tj": 0.6,
+  "ps": 0.08,
+  "cs": 0.0,
+  "len": [
+   1921,
+   837
+  ],
+  "code": [
+   846,
+   191
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.86,
+  "contain": false,
+  "ca": "rsc与webcomponents集成",
+  "cb": "react19与webcomponents集成"
+ },
+ {
+  "a": "NODE-382",
+  "b": "NODE-437",
+  "pa": "08-服务端与全栈/NODE-382-Node-服务的对账体系.md",
+  "pb": "08-服务端与全栈/NODE-437-Node-服务的定时对账调度.md",
+  "same_dir": true,
+  "ta": "Node 服务的对账体系（资金/库存/积分）如何设计？",
+  "tb": "Node 服务的对账调度（批量任务编排）如何设计？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.38,
+  "ps": 0.06,
+  "cs": 0.0,
+  "len": [
+   1077,
+   935
+  ],
+  "code": [
+   533,
+   348
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.87,
+  "contain": false,
+  "ca": "node服务的对账体系如何设计",
+  "cb": "node服务的对账调度如何设计"
+ },
+ {
+  "a": "WEB-429",
+  "b": "WEB-224",
+  "pa": "01-语言与基础/WEB-429-OAuth20-授权码模式的完整流程是什么.md",
+  "pb": "01-语言与基础/WEB-224-OAuth2-授权码模式的完整流程-为什么不用隐式模式.md",
+  "same_dir": true,
+  "ta": "OAuth 2.0 授权码模式的完整流程是什么",
+  "tb": "OAuth2 授权码模式的完整流程？为什么弃用隐式模式？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.8,
+  "tj": 0.56,
+  "ps": 0.2,
+  "cs": 0.05,
+  "len": [
+   1119,
+   1102
+  ],
+  "code": [
+   584,
+   499
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "oauth20授权码模式的完整流程是什么",
+  "cb": "oauth2授权码模式的完整流程为什么弃用隐式模式"
+ },
+ {
+  "a": "ZSM-302",
+  "b": "FRP-398",
+  "pa": "12-状态管理新范式/ZSM-302-笔试手写乐观更新冲突版.md",
+  "pb": "02-框架与业务/FRP-398-笔试-手写乐观更新内核协议.md",
+  "same_dir": false,
+  "ta": "笔试：手写乐观更新（回滚 + 409 冲突提示）",
+  "tb": "笔试：手写乐观更新内核协议",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.55,
+  "tj": 0.35,
+  "ps": 0.05,
+  "cs": 0.02,
+  "len": [
+   1535,
+   1758
+  ],
+  "code": [
+   951,
+   1233
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.67,
+  "contain": true,
+  "ca": "乐观更新",
+  "cb": "乐观更新内核协议"
+ },
+ {
+  "a": "HW-057",
+  "b": "V3-537",
+  "pa": "06-算法与手写/HW-057-手写-IntersectionObserver.md",
+  "pb": "02-框架与业务/V3-537-笔试-手写useIntersectionObserver.md",
+  "same_dir": false,
+  "ta": "手写 IntersectionObserver 曝光统计",
+  "tb": "笔试：手写 useIntersectionObserver 与曝光埋点",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.58,
+  "ps": 0.09,
+  "cs": 0.03,
+  "len": [
+   2836,
+   1809
+  ],
+  "code": [
+   2369,
+   1246
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.85,
+  "contain": false,
+  "ca": "intersectionobserver曝光统计",
+  "cb": "useintersectionobserver与曝光埋点"
+ },
+ {
+  "a": "NODE-457",
+  "b": "NODE-587",
+  "pa": "08-服务端与全栈/NODE-457-Node-服务的资金安全防线.md",
+  "pb": "08-服务端与全栈/NODE-587-Node-服务的资金对账安全.md",
+  "same_dir": true,
+  "ta": "Node 服务的资金安全防线（支付/提现）如何设计？",
+  "tb": "Node 服务的资金对账安全（差异的自动处理边界）如何设计？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.36,
+  "ps": 0.02,
+  "cs": 0.08,
+  "len": [
+   1050,
+   927
+  ],
+  "code": [
+   457,
+   386
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.88,
+  "contain": false,
+  "ca": "node服务的资金安全防线如何设计",
+  "cb": "node服务的资金对账安全如何设计"
+ },
+ {
+  "a": "MFW-726",
+  "b": "WEB-067",
+  "pa": "14-全栈元框架/MFW-726-元框架与Streaming-SSR的分块传输编码-Transfer-Encoding的chunked.md",
+  "pb": "01-语言与基础/WEB-067-TransferEncoding-chunked.md",
+  "same_dir": false,
+  "ta": "Transfer-Encoding chunked",
+  "tb": "Transfer-Encoding: chunked 的编码格式是什么？和 Content-Length 什么关系？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.52,
+  "ps": 0.09,
+  "cs": 0.04,
+  "len": [
+   1639,
+   1287
+  ],
+  "code": [
+   765,
+   740
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.64,
+  "contain": true,
+  "ca": "transferencodingchunked",
+  "cb": "transferencodingchunked的编码格式是什么和contentlength什么关系"
+ },
+ {
+  "a": "MFW-404",
+  "b": "MFW-162",
+  "pa": "14-全栈元框架/MFW-404-笔试手写-SWR-响应头决策器.md",
+  "pb": "14-全栈元框架/MFW-162-笔试手写-SWR-响应头决策函数.md",
+  "same_dir": true,
+  "ta": "笔试：手写 SWR 响应头决策器（路由画像→缓存头）",
+  "tb": "笔试：手写一个 SWR 响应头决策函数",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.42,
+  "ps": 0.09,
+  "cs": 0.03,
+  "len": [
+   1512,
+   2133
+  ],
+  "code": [
+   802,
+   1463
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.84,
+  "contain": false,
+  "ca": "swr响应头决策器",
+  "cb": "swr响应头决策函数"
+ },
+ {
+  "a": "R19-103",
+  "b": "FRP-142",
+  "pa": "02-框架与业务/R19-103-Server-Actions-表单提交的完整链路.md",
+  "pb": "02-框架与业务/FRP-142-Server-Actions-的完整闭环是怎样的.md",
+  "same_dir": true,
+  "ta": "Server Actions 表单提交的完整链路是怎样的？",
+  "tb": "Server Actions 的完整闭环是怎样的（RPC、序列化、revalidate）？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.36,
+  "ps": 0.11,
+  "cs": 0.03,
+  "len": [
+   1800,
+   2006
+  ],
+  "code": [
+   1281,
+   1435
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": false,
+  "ca": "serveractions表单提交的完整链路是怎样的",
+  "cb": "serveractions的完整闭环是怎样的"
+ },
+ {
+  "a": "ZSM-185",
+  "b": "R19-436",
+  "pa": "12-状态管理新范式/ZSM-185-笔试手写useSmoothPag.md",
+  "pb": "02-框架与业务/R19-436-笔试-手写usePagination.md",
+  "same_dir": false,
+  "ta": "笔试：手写 useSmoothPagination（keepPreviousData 语义的分页 Hook）",
+  "tb": "笔试：手写 usePagination（URL 同步分页 hook）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.63,
+  "tj": 0.43,
+  "ps": 0.15,
+  "cs": 0.02,
+  "len": [
+   1756,
+   1866
+  ],
+  "code": [
+   1278,
+   1298
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.81,
+  "contain": false,
+  "ca": "usesmoothpagination",
+  "cb": "usepagination"
+ },
+ {
+  "a": "AGT-480",
+  "b": "SCN-496",
+  "pa": "22-Agent前端专题/02-Agent开发/AGT-480-笔试题-实现Agent平台健康度评分.md",
+  "pb": "03-场景实战/SCN-496-笔试题-实现SCN-496健康度评分.md",
+  "same_dir": false,
+  "ta": "笔试题——实现平台健康度评分（多维指标加权+趋势+告警）？",
+  "tb": "笔试题——实现业务健康度评分（多维加权/一票否决/趋势告警）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.78,
+  "tj": 0.47,
+  "ps": 0.34,
+  "cs": 0.24,
+  "len": [
+   1777,
+   1356
+  ],
+  "code": [
+   1314,
+   951
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.71,
+  "contain": false,
+  "ca": "平台健康度评分",
+  "cb": "业务健康度评分"
+ },
+ {
+  "a": "TST-051",
+  "b": "JS-315",
+  "pa": "16-自动化测试/TST-051-笔试-手写深度比较-toEqual-含循环.md",
+  "pb": "01-语言与基础/JS-315-笔试-手写-深度比较.md",
+  "same_dir": false,
+  "ta": "笔试：手写深度比较（toEqual 内核，含循环引用与特殊类型）",
+  "tb": "笔试：手写深度比较 equal",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.41,
+  "ps": 0.11,
+  "cs": 0.04,
+  "len": [
+   2021,
+   1698
+  ],
+  "code": [
+   1411,
+   1330
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.62,
+  "contain": true,
+  "ca": "深度比较",
+  "cb": "深度比较equal"
+ },
+ {
+  "a": "NODE-1004",
+  "b": "NODE-975",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1004-笔试题-实现服务端灰度的发布SLA体系的跨服务SLA一致性.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-975-笔试题-实现Node服务发布的多服务SLA一致性巡检.md",
+  "same_dir": true,
+  "ta": "笔试题——实现跨服务 SLA 一致性（上游 SLA 支撑下游 SLA）？",
+  "tb": "笔试题——实现多服务 SLA 一致性巡检（SLA 与容量对齐）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.37,
+  "ps": 0.15,
+  "cs": 0.06,
+  "len": [
+   1039,
+   1062
+  ],
+  "code": [
+   497,
+   527
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "跨服务sla一致性",
+  "cb": "多服务sla一致性巡检"
+ },
+ {
+  "a": "NODE-397",
+  "b": "NODE-458",
+  "pa": "08-服务端与全栈/NODE-397-Node-服务的接口审批与开放API.md",
+  "pb": "08-服务端与全栈/NODE-458-Node-服务的API-开放限流与计费防护.md",
+  "same_dir": true,
+  "ta": "Node 服务的开放 API（第三方接入）架构如何设计？",
+  "tb": "Node 服务的开放 API 防滥用（限流计费/爬虫/套利）如何设计？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.41,
+  "ps": 0.03,
+  "cs": 0.08,
+  "len": [
+   1124,
+   849
+  ],
+  "code": [
+   566,
+   240
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.86,
+  "contain": false,
+  "ca": "node服务的开放api架构如何设计",
+  "cb": "node服务的开放api防滥用如何设计"
+ },
+ {
+  "a": "NODE-975",
+  "b": "NODE-1000",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-975-笔试题-实现Node服务发布的多服务SLA一致性巡检.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-1000-笔试题-实现服务端灰度的发布SLA体系的多租户SLA一致性巡检.md",
+  "same_dir": true,
+  "ta": "笔试题——实现多服务 SLA 一致性巡检（SLA 与容量对齐）？",
+  "tb": "笔试题——实现多租户 SLA 一致性巡检（租户间公平性）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.61,
+  "tj": 0.41,
+  "ps": 0.11,
+  "cs": 0.06,
+  "len": [
+   1062,
+   940
+  ],
+  "code": [
+   527,
+   432
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "多服务sla一致性巡检",
+  "cb": "多租户sla一致性巡检"
+ },
+ {
+  "a": "TST-553",
+  "b": "TST-842",
+  "pa": "16-自动化测试/TST-553-笔试-长任务检测归因.md",
+  "pb": "16-自动化测试/TST-842-笔试-手写一个-长任务-long-t.md",
+  "same_dir": true,
+  "ta": "笔试：笔试：长任务（Long Task）检测与归因",
+  "tb": "笔试：手写一个「长任务(long task)检测与归因」工具",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.82,
+  "tj": 0.64,
+  "ps": 0.15,
+  "cs": 0.03,
+  "len": [
+   1595,
+   1513
+  ],
+  "code": [
+   700,
+   892
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "笔试长任务检测与归因",
+  "cb": "长任务检测与归因工具"
+ },
+ {
+  "a": "ZSM-479",
+  "b": "JS-417",
+  "pa": "12-状态管理新范式/ZSM-479-笔试手写基于-WeakRef-的资源态缓存.md",
+  "pb": "01-语言与基础/JS-417-笔试-手写WeakRef资源缓存.md",
+  "same_dir": false,
+  "ta": "笔试：手写基于 WeakRef 的资源态缓存",
+  "tb": "笔试：手写 WeakRef 资源缓存（GC 感知）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.79,
+  "tj": 0.44,
+  "ps": 0.05,
+  "cs": 0.02,
+  "len": [
+   1571,
+   1704
+  ],
+  "code": [
+   962,
+   869
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.85,
+  "contain": false,
+  "ca": "基于weakref的资源态缓存",
+  "cb": "weakref资源缓存"
+ },
+ {
+  "a": "JS-041",
+  "b": "JS-081",
+  "pa": "01-语言与基础/JS-041-如何手写-Promiseall.md",
+  "pb": "01-语言与基础/JS-081-如何手写-PromiseallSettled-与.md",
+  "same_dir": true,
+  "ta": "如何手写 Promise.all？",
+  "tb": "如何手写 Promise.allSettled 与 Promise.any？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.61,
+  "tj": 0.57,
+  "ps": 0.12,
+  "cs": 0.15,
+  "len": [
+   1006,
+   1773
+  ],
+  "code": [
+   689,
+   1340
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.61,
+  "contain": true,
+  "ca": "如何手写promiseall",
+  "cb": "如何手写promiseallsettled与promiseany"
+ },
+ {
+  "a": "R19-326",
+  "b": "R19-420",
+  "pa": "02-框架与业务/R19-326-笔试-手写-迷你-useTransition.md",
+  "pb": "02-框架与业务/R19-420-笔试-手写useTransition与useDeferredValue简版.md",
+  "same_dir": true,
+  "ta": "笔试：手写迷你 useTransition（可中断渲染模拟）",
+  "tb": "笔试：手写 useTransition / useDeferredValue 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.56,
+  "tj": 0.37,
+  "ps": 0.1,
+  "cs": 0.02,
+  "len": [
+   914,
+   1963
+  ],
+  "code": [
+   453,
+   1392
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.62,
+  "contain": true,
+  "ca": "usetransition",
+  "cb": "usetransitionusedeferredvalue"
+ },
+ {
+  "a": "RBL-074",
+  "b": "RBL-414",
+  "pa": "13-Rust系构建工具/RBL-074-Rolldown-笔试-手写-simple-treeshake.md",
+  "pb": "13-Rust系构建工具/RBL-414-笔试手写-Tree-Shaking-标记器.md",
+  "same_dir": true,
+  "ta": "笔试：手写简化 Tree Shaking（导出标记 + 未引用剔除）",
+  "tb": "笔试：手写 Tree-Shaking 标记器（从入口标记可达导出）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.43,
+  "ps": 0.12,
+  "cs": 0.04,
+  "len": [
+   2085,
+   1899
+  ],
+  "code": [
+   1459,
+   1200
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.81,
+  "contain": false,
+  "ca": "简化treeshaking",
+  "cb": "treeshaking标记器"
+ },
+ {
+  "a": "OPS-163",
+  "b": "XP-101",
+  "pa": "04-工程化与构建/OPS-163-Electron-自动更新怎么做差分更新与灰度通.md",
+  "pb": "09-垂直方向/XP-101-Electron-自动更新的灰度通道怎么设计.md",
+  "same_dir": false,
+  "ta": "Electron 自动更新怎么做？差分更新与灰度通道怎么设计？",
+  "tb": "Electron 自动更新的灰度通道怎么设计？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.82,
+  "tj": 0.67,
+  "ps": 0.1,
+  "cs": 0.03,
+  "len": [
+   1416,
+   1894
+  ],
+  "code": [
+   906,
+   1234
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "electron自动更新怎么做差分更新与灰度通道怎么设计",
+  "cb": "electron自动更新的灰度通道怎么设计"
+ },
+ {
+  "a": "OPS-320",
+  "b": "NODE-943",
+  "pa": "04-工程化与构建/OPS-320-笔试题-实现发布通知降噪合并器.md",
+  "pb": "08-服务端与全栈/NODE-943-笔试题-实现服务端灰度发布的依赖方通知降噪聚合.md",
+  "same_dir": false,
+  "ta": "笔试题——实现发布通知降噪合并器（窗口合并 + 关键穿透）？",
+  "tb": "笔试题——实现发布通知降噪聚合（事件→摘要卡片）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.59,
+  "tj": 0.36,
+  "ps": 0.09,
+  "cs": 0.0,
+  "len": [
+   1499,
+   990
+  ],
+  "code": [
+   1026,
+   473
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "发布通知降噪合并器",
+  "cb": "发布通知降噪聚合"
+ },
+ {
+  "a": "ARC-111",
+  "b": "XP-049",
+  "pa": "07-架构与设计/ARC-111-跨端组件库如何设计平台适配层与条件编译.md",
+  "pb": "09-垂直方向/XP-049-跨端组件库如何设计-平台适配层与样式系统.md",
+  "same_dir": false,
+  "ta": "跨端组件库如何设计平台适配层与条件编译？",
+  "tb": "跨端组件库如何设计（平台适配层与样式系统）？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.79,
+  "tj": 0.64,
+  "ps": 0.04,
+  "cs": 0.02,
+  "len": [
+   1586,
+   2087
+  ],
+  "code": [
+   1162,
+   1569
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.64,
+  "contain": true,
+  "ca": "跨端组件库如何设计平台适配层与条件编译",
+  "cb": "跨端组件库如何设计"
+ },
+ {
+  "a": "BLD-293",
+  "b": "RBL-074",
+  "pa": "04-工程化与构建/BLD-293-笔试题-实现tree-shaking标记器.md",
+  "pb": "13-Rust系构建工具/RBL-074-Rolldown-笔试-手写-simple-treeshake.md",
+  "same_dir": false,
+  "ta": "笔试题：实现 tree-shaking 标记器（导出使用分析）？",
+  "tb": "笔试：手写简化 Tree Shaking（导出标记 + 未引用剔除）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.63,
+  "tj": 0.36,
+  "ps": 0.1,
+  "cs": 0.02,
+  "len": [
+   1781,
+   2085
+  ],
+  "code": [
+   1209,
+   1459
+  ],
+  "damaged": [
+   true,
+   false
+  ],
+  "ts2": 0.81,
+  "contain": false,
+  "ca": "treeshaking标记器",
+  "cb": "简化treeshaking"
+ },
+ {
+  "a": "DP-185",
+  "b": "V3-292",
+  "pa": "07-架构与设计/DP-185-组件库的按需加载与-TreeShaking-如何.md",
+  "pb": "02-框架与业务/V3-292-组件库按需加载与-tree-shaking-实现.md",
+  "same_dir": false,
+  "ta": "组件库的按需加载与 Tree-Shaking 如何设计？（高频）",
+  "tb": "组件库按需加载与 tree-shaking 怎么实现？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.78,
+  "tj": 0.57,
+  "ps": 0.1,
+  "cs": 0.05,
+  "len": [
+   1515,
+   1229
+  ],
+  "code": [
+   1069,
+   563
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.81,
+  "contain": false,
+  "ca": "组件库的按需加载与treeshaking如何设计",
+  "cb": "组件库按需加载与treeshaking怎么实现"
+ },
+ {
+  "a": "JS-138",
+  "b": "JS-313",
+  "pa": "01-语言与基础/JS-138-手写-call-apply-bind-完整版要注.md",
+  "pb": "01-语言与基础/JS-313-笔试-手写-call-apply.md",
+  "same_dir": true,
+  "ta": "手写 call/apply/bind 完整版要注意什么？",
+  "tb": "笔试：手写 call/apply",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.61,
+  "tj": 0.42,
+  "ps": 0.12,
+  "cs": 0.1,
+  "len": [
+   1856,
+   1276
+  ],
+  "code": [
+   1351,
+   869
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.6,
+  "contain": true,
+  "ca": "callapplybind完整版要注意什么",
+  "cb": "callapply"
+ },
+ {
+  "a": "NODE-452",
+  "b": "NODE-591",
+  "pa": "08-服务端与全栈/NODE-452-Node-服务的工单系统服务端.md",
+  "pb": "08-服务端与全栈/NODE-591-Node-服务的客服工单服务端.md",
+  "same_dir": true,
+  "ta": "Node 服务的内部工单系统（审批/流转/SLA）服务端如何设计？",
+  "tb": "Node 服务的客服工单（分类/路由/SLA）服务端如何设计？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.73,
+  "tj": 0.45,
+  "ps": 0.04,
+  "cs": 0.08,
+  "len": [
+   934,
+   936
+  ],
+  "code": [
+   374,
+   386
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.84,
+  "contain": false,
+  "ca": "node服务的内部工单系统服务端如何设计",
+  "cb": "node服务的客服工单服务端如何设计"
+ },
+ {
+  "a": "JS-082",
+  "b": "HW-003",
+  "pa": "01-语言与基础/JS-082-如何手写-Promiserace-与带超时的-r.md",
+  "pb": "06-算法与手写/HW-003-手写-Promiserace.md",
+  "same_dir": false,
+  "ta": "如何手写 Promise.race 与带超时的 race？",
+  "tb": "手写 Promise.race",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.7,
+  "tj": 0.6,
+  "ps": 0.05,
+  "cs": 0.11,
+  "len": [
+   1100,
+   1378
+  ],
+  "code": [
+   709,
+   1052
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.63,
+  "contain": true,
+  "ca": "如何手写promiserace与带超时的race",
+  "cb": "promiserace"
+ },
+ {
+  "a": "DP-177",
+  "b": "DP-184",
+  "pa": "07-架构与设计/DP-177-综合设计用模式组合设计一个状态管理库-高频.md",
+  "pb": "07-架构与设计/DP-184-综合设计用模式组合设计一个组件库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个状态管理库？（高频）",
+  "tb": "综合设计：用模式组合设计一个组件库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.84,
+  "tj": 0.6,
+  "ps": 0.07,
+  "cs": 0.0,
+  "len": [
+   2080,
+   2066
+  ],
+  "code": [
+   1597,
+   1598
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个状态管理库",
+  "cb": "综合设计用模式组合设计一个组件库"
+ },
+ {
+  "a": "DP-177",
+  "b": "DP-175",
+  "pa": "07-架构与设计/DP-177-综合设计用模式组合设计一个状态管理库-高频.md",
+  "pb": "07-架构与设计/DP-175-综合设计用模式组合设计一个图表库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个状态管理库？（高频）",
+  "tb": "综合设计：用模式组合设计一个图表库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.84,
+  "tj": 0.6,
+  "ps": 0.07,
+  "cs": 0.02,
+  "len": [
+   2080,
+   2463
+  ],
+  "code": [
+   1597,
+   1993
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个状态管理库",
+  "cb": "综合设计用模式组合设计一个图表库"
+ },
+ {
+  "a": "SOFT-1106",
+  "b": "SOFT-1039",
+  "pa": "11-软技能与求职/SOFT-1106-晋升答辩-「合议期」的行为边界.md",
+  "pb": "11-软技能与求职/SOFT-1039-晋升答辩-答辩后的感谢与跟进.md",
+  "same_dir": true,
+  "ta": "答辩结束到出结果期间（合议期）什么不能做",
+  "tb": "答辩结束到出结果期间该做什么",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.75,
+  "tj": 0.5,
+  "ps": 0.05,
+  "cs": 0.0,
+  "len": [
+   581,
+   496
+  ],
+  "code": [
+   98,
+   86
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": false,
+  "ca": "答辩结束到出结果期间什么不能做",
+  "cb": "答辩结束到出结果期间该做什么"
+ },
+ {
+  "a": "HW-005",
+  "b": "HW-002",
+  "pa": "06-算法与手写/HW-005-手写-Promiseany.md",
+  "pb": "06-算法与手写/HW-002-手写-Promiseall.md",
+  "same_dir": true,
+  "ta": "手写 Promise.any",
+  "tb": "手写 Promise.all",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.69,
+  "ps": 0.1,
+  "cs": 0.24,
+  "len": [
+   2061,
+   1842
+  ],
+  "code": [
+   1694,
+   1443
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "promiseany",
+  "cb": "promiseall"
+ },
+ {
+  "a": "DP-174",
+  "b": "DP-175",
+  "pa": "07-架构与设计/DP-174-综合设计用模式组合设计一个权限组件库-高频.md",
+  "pb": "07-架构与设计/DP-175-综合设计用模式组合设计一个图表库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个权限组件库？（高频）",
+  "tb": "综合设计：用模式组合设计一个图表库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.84,
+  "tj": 0.6,
+  "ps": 0.06,
+  "cs": 0.04,
+  "len": [
+   2030,
+   2463
+  ],
+  "code": [
+   1579,
+   1993
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个权限组件库",
+  "cb": "综合设计用模式组合设计一个图表库"
+ },
+ {
+  "a": "RBL-524",
+  "b": "RBL-407",
+  "pa": "13-Rust系构建工具/RBL-524-笔试手写sourcemap合并器.md",
+  "pb": "13-Rust系构建工具/RBL-407-笔试手写-sourcemap-校验器.md",
+  "same_dir": true,
+  "ta": "笔试：手写 sourcemap 合并器（两级链式映射）",
+  "tb": "笔试：手写 sourcemap 校验器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.74,
+  "tj": 0.5,
+  "ps": 0.04,
+  "cs": 0.01,
+  "len": [
+   2610,
+   2240
+  ],
+  "code": [
+   2079,
+   1591
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.83,
+  "contain": false,
+  "ca": "sourcemap合并器",
+  "cb": "sourcemap校验器"
+ },
+ {
+  "a": "AGT-1118",
+  "b": "AGT-1119",
+  "pa": "10-AI与Agent/AGT-1118-多Agent-集成测试-编排链路的集成测试设计.md",
+  "pb": "10-AI与Agent/AGT-1119-多Agent-性能测试-链路压力测试设计.md",
+  "same_dir": true,
+  "ta": "多 Agent 链路的集成测试怎么设计才稳",
+  "tb": "多 Agent 链路的压力测试怎么设计",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.83,
+  "tj": 0.62,
+  "ps": 0.03,
+  "cs": 0.0,
+  "len": [
+   779,
+   862
+  ],
+  "code": [
+   327,
+   373
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.83,
+  "contain": false,
+  "ca": "多agent链路的集成测试怎么设计才稳",
+  "cb": "多agent链路的压力测试怎么设计"
+ },
+ {
+  "a": "DP-177",
+  "b": "DP-180",
+  "pa": "07-架构与设计/DP-177-综合设计用模式组合设计一个状态管理库-高频.md",
+  "pb": "07-架构与设计/DP-180-综合设计用模式组合设计一个请求库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个状态管理库？（高频）",
+  "tb": "综合设计：用模式组合设计一个请求库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.84,
+  "tj": 0.6,
+  "ps": 0.05,
+  "cs": 0.0,
+  "len": [
+   2080,
+   2254
+  ],
+  "code": [
+   1597,
+   1825
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个状态管理库",
+  "cb": "综合设计用模式组合设计一个请求库"
+ },
+ {
+  "a": "DP-180",
+  "b": "DP-174",
+  "pa": "07-架构与设计/DP-180-综合设计用模式组合设计一个请求库-高频.md",
+  "pb": "07-架构与设计/DP-174-综合设计用模式组合设计一个权限组件库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个请求库？（高频）",
+  "tb": "综合设计：用模式组合设计一个权限组件库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.84,
+  "tj": 0.6,
+  "ps": 0.05,
+  "cs": 0.02,
+  "len": [
+   2254,
+   2030
+  ],
+  "code": [
+   1825,
+   1579
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个请求库",
+  "cb": "综合设计用模式组合设计一个权限组件库"
+ },
+ {
+  "a": "MFW-196",
+  "b": "MFW-409",
+  "pa": "14-全栈元框架/MFW-196-笔试手写流式渲染-deadline-兜底.md",
+  "pb": "14-全栈元框架/MFW-409-笔试手写-流式渲染-deadline-守护器.md",
+  "same_dir": true,
+  "ta": "笔试：手写流式渲染 deadline 兜底（超时切静态壳）",
+  "tb": "笔试：手写流式渲染 deadline 守护器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.74,
+  "tj": 0.58,
+  "ps": 0.03,
+  "cs": 0.06,
+  "len": [
+   1894,
+   1345
+  ],
+  "code": [
+   1219,
+   735
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.83,
+  "contain": false,
+  "ca": "流式渲染deadline兜底",
+  "cb": "流式渲染deadline守护器"
+ },
+ {
+  "a": "NODE-608",
+  "b": "NODE-349",
+  "pa": "08-服务端与全栈/NODE-608-Node-服务的JVM外内存问题.md",
+  "pb": "08-服务端与全栈/NODE-349-Node-服务的内存泄漏排查方法.md",
+  "same_dir": true,
+  "ta": "Node 服务的堆外内存（Buffer/native 泄漏）排查如何做？",
+  "tb": "Node 服务的内存泄漏排查方法如何做？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.35,
+  "ps": 0.05,
+  "cs": 0.0,
+  "len": [
+   1122,
+   1103
+  ],
+  "code": [
+   337,
+   379
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "node服务的堆外内存排查如何做",
+  "cb": "node服务的内存泄漏排查方法如何做"
+ },
+ {
+  "a": "AGT-1218",
+  "b": "ZSM-474",
+  "pa": "22-Agent前端专题/02-Agent开发/AGT-1218-笔试题-手写跨页签选主协调器.md",
+  "pb": "12-状态管理新范式/ZSM-474-笔试手写跨页签状态广播器.md",
+  "same_dir": false,
+  "ta": "笔试手写：实现 BroadcastChannel 的页签选主（leader election）",
+  "tb": "笔试手写：实现基于 BroadcastChannel 的跨页签状态同步",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.68,
+  "tj": 0.48,
+  "ps": 0.06,
+  "cs": 0.02,
+  "len": [
+   1233,
+   1776
+  ],
+  "code": [
+   710,
+   1159
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.81,
+  "contain": false,
+  "ca": "broadcastchannel的页签选主",
+  "cb": "基于broadcastchannel的跨页签状态同步"
+ },
+ {
+  "a": "JS-057",
+  "b": "BAS-085",
+  "pa": "01-语言与基础/JS-057-structuredClone-与旧方案相比有什.md",
+  "pb": "01-语言与基础/BAS-085-structuredClone-和-JSON-深.md",
+  "same_dir": true,
+  "ta": "structuredClone 与旧方案相比有什么优势？",
+  "tb": "structuredClone 和 JSON 深拷贝有什么区别？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.46,
+  "ps": 0.34,
+  "cs": 0.12,
+  "len": [
+   1040,
+   761
+  ],
+  "code": [
+   586,
+   342
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.67,
+  "contain": false,
+  "ca": "structuredclone与旧方案相比有什么优势",
+  "cb": "structuredclone和json深拷贝有什么区别"
+ },
+ {
+  "a": "JS-317",
+  "b": "V3-441",
+  "pa": "01-语言与基础/JS-317-笔试-手写-带超时的-Promise-race-封装.md",
+  "pb": "02-框架与业务/V3-441-笔试-手写-可取消-Promise-超时兜底.md",
+  "same_dir": false,
+  "ta": "笔试：手写带超时的 Promise 封装",
+  "tb": "笔试：手写带取消与超时的 Promise 包装器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.84,
+  "tj": 0.57,
+  "ps": 0.07,
+  "cs": 0.03,
+  "len": [
+   1420,
+   1207
+  ],
+  "code": [
+   901,
+   721
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "带超时的promise封装",
+  "cb": "带取消与超时的promise包装器"
+ },
+ {
+  "a": "MFW-621",
+  "b": "MFW-500",
+  "pa": "14-全栈元框架/MFW-621-笔试手写渲染模式决策器.md",
+  "pb": "14-全栈元框架/MFW-500-笔试手写-渲染模式决策引擎.md",
+  "same_dir": true,
+  "ta": "笔试：手写渲染模式决策器",
+  "tb": "笔试：手写渲染模式决策引擎（500 张收官）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.69,
+  "tj": 0.5,
+  "ps": 0.07,
+  "cs": 0.03,
+  "len": [
+   2544,
+   1684
+  ],
+  "code": [
+   1700,
+   923
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "渲染模式决策器",
+  "cb": "渲染模式决策引擎"
+ },
+ {
+  "a": "RBL-406",
+  "b": "RBL-662",
+  "pa": "13-Rust系构建工具/RBL-406-笔试手写体积预算门禁器.md",
+  "pb": "13-Rust系构建工具/RBL-662-笔试手写产物体积预算门禁.md",
+  "same_dir": true,
+  "ta": "笔试：手写体积预算门禁器",
+  "tb": "笔试：手写产物体积预算门禁（双轨阈值 + 豁免机制）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.38,
+  "ps": 0.06,
+  "cs": 0.02,
+  "len": [
+   2227,
+   3094
+  ],
+  "code": [
+   1567,
+   2214
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "体积预算门禁器",
+  "cb": "产物体积预算门禁"
+ },
+ {
+  "a": "V3-419",
+  "b": "FRP-379",
+  "pa": "02-框架与业务/V3-419-笔试-手写-hydration-mismatch-检测工具.md",
+  "pb": "02-框架与业务/FRP-379-笔试-手写hydration简版.md",
+  "same_dir": true,
+  "ta": "笔试：手写 hydration mismatch 检测工具",
+  "tb": "笔试：手写 hydration 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.48,
+  "ps": 0.06,
+  "cs": 0.03,
+  "len": [
+   1612,
+   1664
+  ],
+  "code": [
+   1187,
+   1062
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.6,
+  "contain": true,
+  "ca": "hydrationmismatch检测工具",
+  "cb": "hydration"
+ },
+ {
+  "a": "XP-128",
+  "b": "XP-059",
+  "pa": "09-垂直方向/XP-128-设计一个跨端权限中心.md",
+  "pb": "09-垂直方向/XP-059-设计一个跨端权限系统.md",
+  "same_dir": true,
+  "ta": "设计一个跨端权限中心？",
+  "tb": "设计一个跨端权限系统？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.8,
+  "tj": 0.64,
+  "ps": 0.06,
+  "cs": 0.04,
+  "len": [
+   1708,
+   1459
+  ],
+  "code": [
+   1128,
+   907
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "设计一个跨端权限中心",
+  "cb": "设计一个跨端权限系统"
+ },
+ {
+  "a": "ZSM-590",
+  "b": "H5-419",
+  "pa": "12-状态管理新范式/ZSM-590-笔试手写离线操作队列与重放引擎.md",
+  "pb": "01-语言与基础/H5-419-笔试-手写离线操作队列重放器.md",
+  "same_dir": false,
+  "ta": "笔试：手写离线操作队列与重放引擎（含冲突与幂等）",
+  "tb": "笔试：手写离线操作队列重放器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.71,
+  "tj": 0.45,
+  "ps": 0.06,
+  "cs": 0.04,
+  "len": [
+   3204,
+   1894
+  ],
+  "code": [
+   2516,
+   1353
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "离线操作队列与重放引擎",
+  "cb": "离线操作队列重放器"
+ },
+ {
+  "a": "NODE-495",
+  "b": "NODE-502",
+  "pa": "08-服务端与全栈/NODE-495-Node-服务的BFF-层测试策略.md",
+  "pb": "08-服务端与全栈/NODE-502-Node-服务的BFF-缓存策略分层.md",
+  "same_dir": true,
+  "ta": "Node 服务的 BFF 层测试策略（编排逻辑如何测）如何设计？",
+  "tb": "Node 服务的 BFF 缓存策略分层（页面/片段/数据）如何设计？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.36,
+  "ps": 0.01,
+  "cs": 0.0,
+  "len": [
+   1012,
+   946
+  ],
+  "code": [
+   429,
+   300
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.82,
+  "contain": false,
+  "ca": "node服务的bff层测试策略如何设计",
+  "cb": "node服务的bff缓存策略分层如何设计"
+ },
+ {
+  "a": "DP-169",
+  "b": "DP-175",
+  "pa": "07-架构与设计/DP-169-综合设计用模式组合设计一个完整表单系统-高频.md",
+  "pb": "07-架构与设计/DP-175-综合设计用模式组合设计一个图表库-高频.md",
+  "same_dir": true,
+  "ta": "综合设计：用模式组合设计一个完整表单系统？（高频）",
+  "tb": "综合设计：用模式组合设计一个图表库？（高频）",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.82,
+  "tj": 0.5,
+  "ps": 0.04,
+  "cs": 0.05,
+  "len": [
+   2266,
+   2463
+  ],
+  "code": [
+   1838,
+   1993
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "综合设计用模式组合设计一个完整表单系统",
+  "cb": "综合设计用模式组合设计一个图表库"
+ },
+ {
+  "a": "XP-065",
+  "b": "XP-061",
+  "pa": "09-垂直方向/XP-065-设计一个跨端日历组件.md",
+  "pb": "09-垂直方向/XP-061-设计一个跨端地图组件.md",
+  "same_dir": true,
+  "ta": "设计一个跨端日历组件？",
+  "tb": "设计一个跨端地图组件？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.8,
+  "tj": 0.5,
+  "ps": 0.04,
+  "cs": 0.02,
+  "len": [
+   2567,
+   1588
+  ],
+  "code": [
+   2040,
+   975
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "设计一个跨端日历组件",
+  "cb": "设计一个跨端地图组件"
+ },
+ {
+  "a": "XP-132",
+  "b": "XP-064",
+  "pa": "09-垂直方向/XP-132-设计一个跨端文件中心-上传---预览---同步.md",
+  "pb": "09-垂直方向/XP-064-设计一个跨端文件预览.md",
+  "same_dir": true,
+  "ta": "设计一个跨端文件中心（上传 / 预览 / 同步）？",
+  "tb": "设计一个跨端文件预览？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.77,
+  "tj": 0.5,
+  "ps": 0.04,
+  "cs": 0.03,
+  "len": [
+   1903,
+   1974
+  ],
+  "code": [
+   1251,
+   1401
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "设计一个跨端文件中心",
+  "cb": "设计一个跨端文件预览"
+ },
+ {
+  "a": "AIC2-012",
+  "b": "AGT-1248",
+  "pa": "15-AI结对开发工程化/AIC2-012-手写上下文预算分配器.md",
+  "pb": "10-AI与Agent/AGT-1248-笔试手写-实现-Agent-步数预算分配器.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Agent 上下文预算分配器（优先级 + 依赖闭包裁剪）",
+  "tb": "笔试手写：实现 Agent 步数预算分配器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.35,
+  "ps": 0.03,
+  "cs": 0.02,
+  "len": [
+   2765,
+   1154
+  ],
+  "code": [
+   1668,
+   698
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "agent上下文预算分配器",
+  "cb": "agent步数预算分配器"
+ },
+ {
+  "a": "MFW-715",
+  "b": "R19-338",
+  "pa": "14-全栈元框架/MFW-715-笔试手写Flight流处理器的依赖解析.md",
+  "pb": "02-框架与业务/R19-338-笔试-手写-Flight-流解析器-迷你版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Flight 流处理器",
+  "tb": "笔试：手写迷你 Flight 流解析器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.8,
+  "tj": 0.47,
+  "ps": 0.03,
+  "cs": 0.01,
+  "len": [
+   2973,
+   1254
+  ],
+  "code": [
+   2188,
+   850
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "flight流处理器",
+  "cb": "flight流解析器"
+ },
+ {
+  "a": "MFW-847",
+  "b": "V3-534",
+  "pa": "14-全栈元框架/MFW-847-笔试-手写-Suspense-边界独立超时隔离调度器.md",
+  "pb": "02-框架与业务/V3-534-笔试-手写Suspense简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Suspense 边界独立超时隔离调度器",
+  "tb": "笔试：手写 Suspense 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.46,
+  "ps": 0.05,
+  "cs": 0.09,
+  "len": [
+   1303,
+   1680
+  ],
+  "code": [
+   819,
+   1122
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.59,
+  "contain": true,
+  "ca": "suspense边界独立超时隔离调度器",
+  "cb": "suspense"
+ },
+ {
+  "a": "XP-057",
+  "b": "XP-067",
+  "pa": "09-垂直方向/XP-057-设计一个跨端推送体系.md",
+  "pb": "09-垂直方向/XP-067-设计一个跨端灰度体系.md",
+  "same_dir": true,
+  "ta": "设计一个跨端推送体系？",
+  "tb": "设计一个跨端灰度体系？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.8,
+  "tj": 0.5,
+  "ps": 0.03,
+  "cs": 0.03,
+  "len": [
+   1639,
+   1668
+  ],
+  "code": [
+   1148,
+   1111
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "设计一个跨端推送体系",
+  "cb": "设计一个跨端灰度体系"
+ },
+ {
+  "a": "XP-128",
+  "b": "XP-144",
+  "pa": "09-垂直方向/XP-128-设计一个跨端权限中心.md",
+  "pb": "09-垂直方向/XP-144-设计一个跨端配置中心.md",
+  "same_dir": true,
+  "ta": "设计一个跨端权限中心？",
+  "tb": "设计一个跨端配置中心？",
+  "type": [
+   "面试题",
+   "面试题"
+  ],
+  "ts": 0.8,
+  "tj": 0.5,
+  "ps": 0.03,
+  "cs": 0.09,
+  "len": [
+   1708,
+   1703
+  ],
+  "code": [
+   1128,
+   1075
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.8,
+  "contain": false,
+  "ca": "设计一个跨端权限中心",
+  "cb": "设计一个跨端配置中心"
+ },
+ {
+  "a": "DP-295",
+  "b": "HW-031",
+  "pa": "07-架构与设计/DP-295-笔试题手写图片懒加载与-WebP-降级.md",
+  "pb": "06-算法与手写/HW-031-手写图片懒加载.md",
+  "same_dir": false,
+  "ta": "笔试题：手写图片懒加载与 WebP 降级链？",
+  "tb": "手写图片懒加载",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.56,
+  "tj": 0.35,
+  "ps": 0.1,
+  "cs": 0.03,
+  "len": [
+   1513,
+   2547
+  ],
+  "code": [
+   1007,
+   2107
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.56,
+  "contain": true,
+  "ca": "图片懒加载与webp降级链",
+  "cb": "图片懒加载"
+ },
+ {
+  "a": "NODE-995",
+  "b": "NODE-982",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-995-笔试题-实现服务端灰度的发布SLA的多租户SLA报告.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-982-笔试题-实现服务端灰度的发布依赖方的SLA报告自动生成.md",
+  "same_dir": true,
+  "ta": "笔试题——实现租户 SLA 报告（分层报告生成）？",
+  "tb": "笔试题——实现 SLA 报告自动生成（月度报告）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.67,
+  "tj": 0.39,
+  "ps": 0.36,
+  "cs": 0.18,
+  "len": [
+   980,
+   1038
+  ],
+  "code": [
+   510,
+   569
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.62,
+  "contain": false,
+  "ca": "租户sla报告",
+  "cb": "sla报告自动生成"
+ },
+ {
+  "a": "V3-543",
+  "b": "R19-448",
+  "pa": "02-框架与业务/V3-543-笔试-手写useMutationObserver与useTitle.md",
+  "pb": "02-框架与业务/R19-448-笔试-手写useMutation.md",
+  "same_dir": true,
+  "ta": "笔试：手写 useMutationObserver 与 useTitle",
+  "tb": "笔试：手写 useMutation（提交类请求 hook）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.57,
+  "tj": 0.4,
+  "ps": 0.06,
+  "cs": 0.02,
+  "len": [
+   1477,
+   2077
+  ],
+  "code": [
+   886,
+   1512
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.56,
+  "contain": true,
+  "ca": "usemutationobserver与usetitle",
+  "cb": "usemutation"
+ },
+ {
+  "a": "DP-283",
+  "b": "DP-508",
+  "pa": "07-架构与设计/DP-283-笔试题手写-LRU-缓存支持-TTL.md",
+  "pb": "07-架构与设计/DP-508-笔试-手写内存LRU.md",
+  "same_dir": true,
+  "ta": "笔试题：手写 LRU + TTL 缓存？",
+  "tb": "笔试：手写 LRU（带 TTL 与权重）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.74,
+  "tj": 0.39,
+  "ps": 0.07,
+  "cs": 0.05,
+  "len": [
+   1474,
+   1740
+  ],
+  "code": [
+   1075,
+   1291
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.55,
+  "contain": true,
+  "ca": "lruttl缓存",
+  "cb": "lru"
+ },
+ {
+  "a": "MFW-689",
+  "b": "V3-246",
+  "pa": "14-全栈元框架/MFW-689-笔试手写Suspense嵌套fallback分析器.md",
+  "pb": "02-框架与业务/V3-246-手写迷你-Suspense-异步依赖收集与-fallback-切换.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Suspense 嵌套 fallback 分析器",
+  "tb": "手写：迷你 Suspense（异步依赖计数 + fallback 切换 + 超时）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.39,
+  "ps": 0.06,
+  "cs": 0.02,
+  "len": [
+   3467,
+   1792
+  ],
+  "code": [
+   2503,
+   1215
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.55,
+  "contain": true,
+  "ca": "suspense嵌套fallback分析器",
+  "cb": "suspense"
+ },
+ {
+  "a": "R19-426",
+  "b": "R19-333",
+  "pa": "02-框架与业务/R19-426-笔试-手写Suspense简版React.md",
+  "pb": "02-框架与业务/R19-333-笔试-手写-Suspense-数据层-useResource.md",
+  "same_dir": true,
+  "ta": "笔试：手写 Suspense 简版（throw promise 捕获）",
+  "tb": "笔试：手写 Suspense 数据层 useResource（promise 缓存 + 失效）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.65,
+  "tj": 0.38,
+  "ps": 0.1,
+  "cs": 0.03,
+  "len": [
+   1699,
+   1103
+  ],
+  "code": [
+   1149,
+   603
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.53,
+  "contain": true,
+  "ca": "suspense",
+  "cb": "suspense数据层useresource"
+ },
+ {
+  "a": "MFW-689",
+  "b": "V3-534",
+  "pa": "14-全栈元框架/MFW-689-笔试手写Suspense嵌套fallback分析器.md",
+  "pb": "02-框架与业务/V3-534-笔试-手写Suspense简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Suspense 嵌套 fallback 分析器",
+  "tb": "笔试：手写 Suspense 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.62,
+  "tj": 0.42,
+  "ps": 0.05,
+  "cs": 0.01,
+  "len": [
+   3467,
+   1680
+  ],
+  "code": [
+   2503,
+   1122
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.55,
+  "contain": true,
+  "ca": "suspense嵌套fallback分析器",
+  "cb": "suspense"
+ },
+ {
+  "a": "JS-071",
+  "b": "JS-312",
+  "pa": "01-语言与基础/JS-071-如何手写函数柯里化-curry.md",
+  "pb": "01-语言与基础/JS-312-笔试-手写-函数柯里化.md",
+  "same_dir": true,
+  "ta": "如何手写函数柯里化 curry？",
+  "tb": "笔试：手写函数柯里化",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.61,
+  "tj": 0.4,
+  "ps": 0.07,
+  "cs": 0.16,
+  "len": [
+   1020,
+   1121
+  ],
+  "code": [
+   687,
+   794
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.53,
+  "contain": true,
+  "ca": "如何手写函数柯里化curry",
+  "cb": "函数柯里化"
+ },
+ {
+  "a": "MFW-458",
+  "b": "V3-246",
+  "pa": "14-全栈元框架/MFW-458-笔试手写-Suspense-fallback优先级调度器.md",
+  "pb": "02-框架与业务/V3-246-手写迷你-Suspense-异步依赖收集与-fallback-切换.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Suspense fallback 优先级调度器",
+  "tb": "手写：迷你 Suspense（异步依赖计数 + fallback 切换 + 超时）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.38,
+  "ps": 0.05,
+  "cs": 0.02,
+  "len": [
+   1430,
+   1792
+  ],
+  "code": [
+   846,
+   1215
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.53,
+  "contain": true,
+  "ca": "suspensefallback优先级调度器",
+  "cb": "suspense"
+ },
+ {
+  "a": "MFW-868",
+  "b": "V3-534",
+  "pa": "14-全栈元框架/MFW-868-笔试-手写嵌套路由-match-树与-Suspens.md",
+  "pb": "02-框架与业务/V3-534-笔试-手写Suspense简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写嵌套路由 match 树与 Suspense 映射器",
+  "tb": "笔试：手写 Suspense 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.6,
+  "tj": 0.36,
+  "ps": 0.05,
+  "cs": 0.04,
+  "len": [
+   1263,
+   1680
+  ],
+  "code": [
+   747,
+   1122
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.53,
+  "contain": true,
+  "ca": "嵌套路由match树与suspense映射器",
+  "cb": "suspense"
+ },
+ {
+  "a": "JS-084",
+  "b": "HW-009",
+  "pa": "01-语言与基础/JS-084-如何手写-promisify回调转-Promis.md",
+  "pb": "06-算法与手写/HW-009-手写-promisify.md",
+  "same_dir": false,
+  "ta": "如何手写 promisify？回调转 Promise 的关键是什么？",
+  "tb": "手写 promisify",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.55,
+  "tj": 0.43,
+  "ps": 0.17,
+  "cs": 0.11,
+  "len": [
+   1260,
+   1816
+  ],
+  "code": [
+   885,
+   1399
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.47,
+  "contain": true,
+  "ca": "如何手写promisify回调转promise的关键是什么",
+  "cb": "promisify"
+ },
+ {
+  "a": "MFW-458",
+  "b": "V3-534",
+  "pa": "14-全栈元框架/MFW-458-笔试手写-Suspense-fallback优先级调度器.md",
+  "pb": "02-框架与业务/V3-534-笔试-手写Suspense简版.md",
+  "same_dir": false,
+  "ta": "笔试：手写 Suspense fallback 优先级调度器",
+  "tb": "笔试：手写 Suspense 简版",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.6,
+  "tj": 0.41,
+  "ps": 0.02,
+  "cs": 0.04,
+  "len": [
+   1430,
+   1680
+  ],
+  "code": [
+   846,
+   1122
+  ],
+  "damaged": [
+   false,
+   true
+  ],
+  "ts2": 0.53,
+  "contain": true,
+  "ca": "suspensefallback优先级调度器",
+  "cb": "suspense"
+ },
+ {
+  "a": "AIC-145",
+  "b": "AIC2-009",
+  "pa": "22-Agent前端专题/03-AI结对开发/AIC-145-笔试写一个-prompt-模板.md",
+  "pb": "15-AI结对开发工程化/AIC2-009-手写Prompt模板引擎.md",
+  "same_dir": false,
+  "ta": "笔试：手写一个 Prompt 模板引擎，支持变量插值、条件段与默认值，并做槽位校验？",
+  "tb": "笔试：手写 Prompt 模板引擎（插值 + 校验 + 循环/条件）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.63,
+  "tj": 0.38,
+  "ps": 0.05,
+  "cs": 0.02,
+  "len": [
+   1799,
+   3421
+  ],
+  "code": [
+   1136,
+   2339
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.51,
+  "contain": true,
+  "ca": "prompt模板引擎支持变量插值条件段与默认值并做槽位校验",
+  "cb": "prompt模板引擎"
+ },
+ {
+  "a": "NODE-1025",
+  "b": "NODE-961",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1025-笔试题-实现服务端灰度的发布SLA的SLA体系的SLA知识检索.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-961-笔试题-实现服务端灰度的发布知识库检索（fe how）.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 知识检索（SLA 版 fe how）？",
+  "tb": "笔试题——实现发布知识库检索（fe how 发布版）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.68,
+  "tj": 0.38,
+  "ps": 0.32,
+  "cs": 0.19,
+  "len": [
+   941,
+   1072
+  ],
+  "code": [
+   464,
+   554
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.57,
+  "contain": false,
+  "ca": "sla知识检索",
+  "cb": "发布知识库检索"
+ },
+ {
+  "a": "NODE-1029",
+  "b": "NODE-1002",
+  "pa": "23-NodeJS专题/07-笔试手写题/NODE-1029-笔试题-实现服务端灰度的发布SLA的SLA体系的合规审计闭环.md",
+  "pb": "23-NodeJS专题/07-笔试手写题/NODE-1002-笔试题-实现服务端灰度的发布SLA体系的改进闭环.md",
+  "same_dir": true,
+  "ta": "笔试题——实现 SLA 合规审计闭环（审计→改进→验证→度量）？",
+  "tb": "笔试题——实现 SLA 体系改进闭环（审计→改进→验证→度量）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.82,
+  "tj": 0.67,
+  "ps": 0.32,
+  "cs": 0.12,
+  "len": [
+   886,
+   1083
+  ],
+  "code": [
+   443,
+   606
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.56,
+  "contain": false,
+  "ca": "sla合规审计闭环",
+  "cb": "sla体系改进闭环"
+ },
+ {
+  "a": "WCN-071",
+  "b": "WCN-627",
+  "pa": "17-去框架化组件/WCN-071-笔试手写computed（惰性+脏标记+相等短路）.md",
+  "pb": "17-去框架化组件/WCN-627-computed惰性脏检查传播.md",
+  "same_dir": true,
+  "ta": "笔试：手写 computed（惰性求值 + 脏标记 + 相等短路）",
+  "tb": "笔试：实现 signal 的 computed——惰性求值 + 脏标记传播 + 缓存",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.42,
+  "ps": 0.09,
+  "cs": 0.04,
+  "len": [
+   1688,
+   1502
+  ],
+  "code": [
+   1148,
+   954
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.47,
+  "contain": true,
+  "ca": "computed",
+  "cb": "signal的computed惰性求值脏标记传播缓存"
+ },
+ {
+  "a": "DP-492",
+  "b": "FRP-398",
+  "pa": "07-架构与设计/DP-492-笔试-手写乐观更新Store.md",
+  "pb": "02-框架与业务/FRP-398-笔试-手写乐观更新内核协议.md",
+  "same_dir": false,
+  "ta": "笔试：手写乐观更新 Store",
+  "tb": "笔试：手写乐观更新内核协议",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.64,
+  "tj": 0.44,
+  "ps": 0.41,
+  "cs": 0.11,
+  "len": [
+   1711,
+   1758
+  ],
+  "code": [
+   1170,
+   1233
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.47,
+  "contain": false,
+  "ca": "乐观更新store",
+  "cb": "乐观更新内核协议"
+ },
+ {
+  "a": "JS-086",
+  "b": "JS-293",
+  "pa": "01-语言与基础/JS-086-如何手写-LRU-缓存Map-版与双链表版怎么选.md",
+  "pb": "01-语言与基础/JS-293-笔试-手写-LRU-缓存-Map-实现.md",
+  "same_dir": true,
+  "ta": "如何手写 LRU 缓存？Map 版与双链表版怎么选？",
+  "tb": "笔试：手写 LRU 缓存（Map 实现）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.57,
+  "tj": 0.38,
+  "ps": 0.08,
+  "cs": 0.07,
+  "len": [
+   2102,
+   1187
+  ],
+  "code": [
+   1707,
+   784
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.38,
+  "contain": true,
+  "ca": "如何手写lru缓存map版与双链表版怎么选",
+  "cb": "lru缓存"
+ },
+ {
+  "a": "DP-293",
+  "b": "HW-112",
+  "pa": "07-架构与设计/DP-293-笔试题手写-JSON-序列化循环引用与-BigInt.md",
+  "pb": "06-算法与手写/HW-112-手写-深比较含函数与-JSON-安全序列化.md",
+  "same_dir": false,
+  "ta": "笔试题：手写 JSON 序列化（循环引用/BigInt/函数）？",
+  "tb": "手写安全 JSON 序列化——循环引用、BigInt、undefined、Date 自定义替换器",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.59,
+  "tj": 0.39,
+  "ps": 0.1,
+  "cs": 0.02,
+  "len": [
+   1910,
+   1864
+  ],
+  "code": [
+   1452,
+   1324
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.31,
+  "contain": true,
+  "ca": "json序列化",
+  "cb": "安全json序列化循环引用bigintundefineddate自定义替换器"
+ },
+ {
+  "a": "H5-319",
+  "b": "ALG-129",
+  "pa": "01-语言与基础/H5-319-笔试-手写图片懒加载.md",
+  "pb": "06-算法与手写/ALG-129-商品详情页有上千张图-全部加载首屏就崩了设计一个.md",
+  "same_dir": false,
+  "ta": "笔试：手写图片懒加载（IntersectionObserver）",
+  "tb": "商品详情页有上千张图，全部加载首屏就崩了。设计一个图片懒加载方案（IntersectionObserver + 兜底队列）？",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.6,
+  "tj": 0.37,
+  "ps": 0.12,
+  "cs": 0.05,
+  "len": [
+   1483,
+   1231
+  ],
+  "code": [
+   1049,
+   761
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.29,
+  "contain": true,
+  "ca": "图片懒加载",
+  "cb": "商品详情页有上千张图全部加载首屏就崩了设计一个图片懒加载方案"
+ },
+ {
+  "a": "JS-068",
+  "b": "JS-386",
+  "pa": "01-语言与基础/JS-068-如何手写深拷贝如何处理循环引用与特殊对象.md",
+  "pb": "01-语言与基础/JS-386-笔试-手写深拷贝.md",
+  "same_dir": true,
+  "ta": "如何手写深拷贝？如何处理循环引用与特殊对象？",
+  "tb": "笔试：手写深拷贝（循环引用 + 特殊对象）",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.74,
+  "tj": 0.45,
+  "ps": 0.12,
+  "cs": 0.1,
+  "len": [
+   1504,
+   1857
+  ],
+  "code": [
+   1146,
+   1345
+  ],
+  "damaged": [
+   true,
+   true
+  ],
+  "ts2": 0.26,
+  "contain": true,
+  "ca": "如何手写深拷贝如何处理循环引用与特殊对象",
+  "cb": "深拷贝"
+ },
+ {
+  "a": "TST-401",
+  "b": "TST-036",
+  "pa": "16-自动化测试/TST-401-笔试-迷你测试框架.md",
+  "pb": "16-自动化测试/TST-036-笔试-手写迷你测试框架-describe.md",
+  "same_dir": true,
+  "ta": "笔试：手写一个迷你测试框架（describe/it/expect + 失败收集）。",
+  "tb": "笔试：手写迷你测试框架（一）describe / it / expect 核心 runner",
+  "type": [
+   "笔试题",
+   "笔试题"
+  ],
+  "ts": 0.78,
+  "tj": 0.55,
+  "ps": 0.11,
+  "cs": 0.07,
+  "len": [
+   1280,
+   2070
+  ],
+  "code": [
+   865,
+   1405
+  ],
+  "damaged": [
+   false,
+   false
+  ],
+  "ts2": 0.25,
+  "contain": true,
+  "ca": "测试框架",
+  "cb": "测试框架describeitexpect核心runner"
+ }
+]

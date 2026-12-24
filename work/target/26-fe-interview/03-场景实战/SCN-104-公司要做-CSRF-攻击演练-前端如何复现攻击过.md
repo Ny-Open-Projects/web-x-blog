@@ -13,6 +13,11 @@ type: 面试题
 - token 用"cookie + header 双份比对"实现零存储成本，前端只需拦截器统一注入。
 
 ```javascript
+// 补桩：CSRF 演练示意
+const getCookie = (name) => 'token123';
+const axios = { create: () => { const inst = { interceptors: { request: {} } }; inst.interceptors.request.use = (fn) => { inst.interceptors.request.fn = fn; }; return inst; } };
+const app = { use: (fn) => { this.fn = fn; } };
+const isTrustedOrigin = (o) => o === 'https://bank.example.com';
 // CSRF 修复：token 双重提交 + axios 拦截器自动携带
 // 1) 服务端下发非 HttpOnly 的 XSRF-TOKEN cookie，前端读取
 const csrfToken = getCookie('XSRF-TOKEN');

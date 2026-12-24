@@ -29,7 +29,7 @@ function detectPII(text, whitelist) {
   if (/1\d{10}/.test(text)) types.push('PHONE');
   if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(text)) types.push('EMAIL');
   const tokens = text.match(/[A-Za-z0-9]{20,}/g) || [];
-  if (tokens.some(shannon > 3.5)) types.push('TOKEN');
+  if (tokens.some(t => shannon(t) > 3.5)) types.push('TOKEN');
   return { blocked: types.length > 0, types };
 }
 console.log(detectPII('联系 13800138000', [])); // PHONE

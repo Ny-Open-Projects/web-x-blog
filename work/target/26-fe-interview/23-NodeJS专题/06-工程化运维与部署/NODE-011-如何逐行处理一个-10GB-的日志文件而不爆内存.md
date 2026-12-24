@@ -36,7 +36,8 @@ async function countErrorLines(path) {
 // 方案二：手写分块 + 行边界 + 多字节安全（面试加分项）
 function readLinesByChunk(path, onLine) {
   return new Promise((resolve, reject) => {
-    const rs = fs.createReadStream(path, { encoding: 'binary' });
+    // 不设 encoding：拿到的是 Buffer，交给 StringDecoder 按字节解码（设成 'binary' 会先按 latin1 拆坏多字节字符）
+    const rs = fs.createReadStream(path);
     const decoder = new StringDecoder('utf8');
     let remainder = '';
     rs.on('data', (chunk) => {
@@ -45,7 +46,11 @@ function readLinesByChunk(path, onLine) {
       remainder = lines.pop();          // 最后一段可能不是完整行，缓存到下一块
       lines.forEach(onLine);
     });
-    rs.on('end', () => { if (remainder) onLine(remainder); resolve(); });
+    rs.on('end', () => {
+      const tail = remainder + decoder.end();   // 行尾残片 + 解码器里还没凑齐的字节
+      if (tail) onLine(tail);
+      resolve();
+    });
     rs.on('error', reject);
   });
 }

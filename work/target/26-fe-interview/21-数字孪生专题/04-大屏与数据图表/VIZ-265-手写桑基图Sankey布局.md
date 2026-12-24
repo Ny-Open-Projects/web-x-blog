@@ -14,9 +14,8 @@ type: 笔试题
 - 评分点：拓扑分层；流量→高度映射；层内防重叠错峰。
 
 ```javascript
-function sankeyLayout(nodes, links, { height = 600, gap = 20 } = {}) {
+function sankeyLayout(nodes, links, { height = 600, gap = 20, colW = 200 } = {}) {
   const levels = topoLevels(nodes, links);                 // 拓扑分层
-  const maxFlow = Math.max(...links.map(l => l.value));
   const scale = (height - (Math.max(...levels.map(l => l.length)) - 1) * gap)
     / Math.max(...levels.map(l => l.reduce((s, n) => s + n.value, 0)));   // 全局流量比例尺
   const positions = new Map();
@@ -24,7 +23,7 @@ function sankeyLayout(nodes, links, { height = 600, gap = 20 } = {}) {
     let y = 0;
     for (const node of level) {
       const h = node.value * scale;
-      positions.set(node.id, { x: li * COL_W, y, h });      // 层内顺序排布
+      positions.set(node.id, { x: li * colW, y, h });      // 层内顺序排布
       y += h + gap;
     }
   }

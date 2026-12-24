@@ -10,7 +10,8 @@ type: 笔试题
 
 ```javascript
 function collectTransferables(value, out = new Set()) {   // 递归收集 ArrayBuffer
-  if (value instanceof ArrayBuffer || value.buffer instanceof ArrayBuffer) out.add(value);
+  if (value instanceof ArrayBuffer) out.add(value);
+  else if (ArrayBuffer.isView(value)) out.add(value.buffer);   // TypedArray/DV 视图：transfer 列表只收底层 buffer（收视图本身 postMessage 直接抛 DataCloneError）
   else if (Array.isArray(value)) value.forEach((v) => collectTransferables(v, out));
   else if (value && typeof value === 'object') {
     if (value instanceof Map || value instanceof Set) [...value.values()].forEach((v) => collectTransferables(v, out));

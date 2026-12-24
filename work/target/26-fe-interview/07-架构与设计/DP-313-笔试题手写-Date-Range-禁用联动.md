@@ -14,10 +14,11 @@ type: 笔试题
 - 暂定 start 的保留跨月。
 - 端点时间规范化（00:00 / 23:59:59.999）。
 ```javascript
+const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());    // 4) 端点（rangeLogic 亦依赖）
 function shortcuts(now = new Date()) {
   const day = 86400_000;
-  const startOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());         // 4) 端点
-  const endOf = d => new Date(startOf(d).getTime() + day - 1);
+  const startOf = startOfDay;
+  const endOf = d => new Date(startOfDay(d).getTime() + day - 1);
   return {
     last7: [startOf(new Date(now - 6 * day)), endOf(now)],
     last30: [startOf(new Date(now - 29 * day)), endOf(now)],

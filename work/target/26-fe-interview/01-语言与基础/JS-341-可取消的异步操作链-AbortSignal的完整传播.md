@@ -20,15 +20,17 @@ async function pipeline(items, signal) {
   for (const item of items) {
     signal.throwIfAborted();                    // 切片检查点
     const res = await fetch(item.url, { signal });
-    await process(await res.arrayBuffer(), signal);
+    await processChunk(await res.arrayBuffer(), signal); // 别叫 process：Node 里它是全局对象，一调就崩
   }
 }
-const ctrl = new AbortController();
-const sig = AbortSignal.any([
-  ctrl.signal,
-  AbortSignal.timeout(10_000),                  // 总超时
-]);
-try { await pipeline(items, sig); }
-catch (e) { if (e.name === 'TimeoutError') retry(); else if (e.name !== 'AbortError') throw e; }
-finally { ctrl.abort(); }                       // 无论成败, 清理链
+async function runPipeline(items) {
+  const ctrl = new AbortController();
+  const sig = AbortSignal.any([
+    ctrl.signal,
+    AbortSignal.timeout(10_000),                  // 总超时
+  ]);
+  try { await pipeline(items, sig); }
+  catch (e) { if (e.name === 'TimeoutError') retry(); else if (e.name !== 'AbortError') throw e; }
+  finally { ctrl.abort(); }                       // 无论成败, 清理链
+}
 ```

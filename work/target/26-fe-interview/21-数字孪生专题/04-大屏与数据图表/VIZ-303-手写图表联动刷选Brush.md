@@ -24,10 +24,11 @@ class BrushSelector {
       this.rect = normRect(this.start, { x: e.offsetX, y: e.offsetY });
       chart.drawBrush(this.rect);                          // 实时画框
     });
-    chart.el.addEventListener('pointerup', () => this.commit());
+    chart.el.addEventListener('pointerup', () => { this.commit(); this.start = null; this.rect = null; });   // 松手清起点
   }
   commit() {
     const { rect } = this;
+    if (!rect) return;                                      // 未拖出框（单击）不提交
     const inRect = this.chart.points.filter(p => {          // 数据点反查像素判定
       const [x, y] = this.chart.toPixel(p);
       return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;

@@ -28,8 +28,9 @@ function aiGate(pr, registry) {
             pkg: imp.pkg, member });               // 幻觉API
       }
     }
-    const testPath = f.path.replace(/\.tsx?$/,
-      m => `__tests__/${f.name.replace(m, '')}.test${m}`);
+    const src = f.path.match(/^(.*\/)?([^/]+)\.tsx?$/);   // 只有 ts/tsx 源文件才要求有测试
+    if (!src || /\.test\.tsx?$/.test(f.path) || (src[1] ?? '').endsWith('__tests__/')) continue;
+    const testPath = `${src[1] ?? ''}__tests__/${src[2]}.test${f.path.endsWith('.tsx') ? '.tsx' : '.ts'}`;
     if (!registry.hasFile(testPath))
       warnings.push({ file: f.path, kind: 'test-gap' });
   }

@@ -15,46 +15,55 @@ type: 笔试题
 **答**：
 ```javascript
 class SilentFailDetector {
-  constructor({ heartbeatMs = 15000, onTimeout, onProgressStall }) {
+  constructor({ heartbeatMs = 15000, onTimeout = () => {},
+    onProgressStall = () => {}, reconnect, pollFullState, seek }) {
     this.heartbeatMs = heartbeatMs;
     this.handlers = { onTimeout, onProgressStall };
-    this.reset();
-  }
-  reset() {
-    this.lastEvent = Date.now();
+    Object.assign(this, { reconnect, pollFullState, seek });  // 恢复动作由外部注入
     this.lastFingerprint = '';
     this.stallCount = 0;
+    this.arm();
+  }
+  arm() {                                    // 任何事件：刷新心跳并重新计时（指纹状态保留）
+    this.lastEvent = Date.now();
+    this.schedule();
+  }
+  reset() {                                  // 重连 / 恢复后：指纹与假活计数清零
+    this.lastFingerprint = '';
+    this.stallCount = 0;
+    this.arm();
+  }
+  schedule() {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.check(), this.heartbeatMs);
   }
   onEvent(ev) {
-    this.reset();                                  // 任何事件重置心跳
-    // 进度指纹：delta 长度+工具状态变化
-    const fp = `${ev.type}:${ev.payload?.len ?? ''}`;
-    if (fp === this.lastFingerprint && ev.type === 'tool_status')
+    this.arm();                              // 任何事件重置心跳
+    // 进度指纹：事件类型 + 工具状态 + 增量长度（状态或长度变了才算有进展）
+    const fp = `${ev.type}:${ev.payload?.status ?? ''}:${ev.payload?.len ?? ''}`;
+    if (fp === this.lastFingerprint && ev.type === 'tool_status') {
       this.stallCount++;
-    else this.stallCount = 0;
+      if (this.stallCount === 3)             // 事件一直在来、进度却不变 = 假活
+        this.handlers.onProgressStall({
+          note: '工具状态长时间未变化',
+          action: '提示用户"任务可能卡住，可取消重试"' });
+    } else this.stallCount = 0;
     this.lastFingerprint = fp;
   }
   check() {
     const silent = Date.now() - this.lastEvent;
-    if (silent > this.heartbeatMs * 2) {           // 心跳超时
+    if (silent >= this.heartbeatMs * 2) {    // 心跳超时（两个周期无任何事件 = 真静默）
       // 分级：先重连，再轮询，最后告知
       this.handlers.onTimeout({ silentMs: silent,
         recover: async () => {
-          const r = await reconnect();             // 1. SSE 重连
-          if (!r.ok) r = await pollFullState();    // 2. 降级轮询
+          let r = await this.reconnect();            // 1. SSE 重连
+          if (!r.ok) r = await this.pollFullState(); // 2. 降级轮询
           if (!r.ok) this.handlers.onTimeout({ escalate: true }); // 3.
-          if (r.seq != null) seek(r.seq);          // seq 对齐恢复
+          if (r.seq != null) { this.seek(r.seq); this.reset(); } // seq 对齐恢复
         } });
       return;
     }
-    if (this.stallCount >= 3) {                    // 有事件但假活
-      this.handlers.onProgressStall({
-        note: '工具状态长时间未变化',
-        action: '提示用户"任务可能卡住，可取消重试"' });
-    }
-    this.timer = setTimeout(() => this.check(), this.heartbeatMs);
+    this.schedule();                         // 还没到超时线：继续盯
   }
   dispose() { clearTimeout(this.timer); }
 }

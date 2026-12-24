@@ -17,27 +17,34 @@ type: 面试题
 ```javascript
 // JS → CSS：配置下发
 function applyConfig({ primary, radius, density }) {
-  const s = document.documentElement.style;
-  s.setProperty('--brand', primary);
-  s.setProperty('--radius', radius + 'px');
-  s.dataset.density = density;          // 非数值配置走 data 属性
+  const root = document.documentElement;
+  root.style.setProperty('--brand', primary);
+  root.style.setProperty('--radius', radius + 'px');
+  root.dataset.density = density;       // 非数值配置走 data 属性（挂在元素上，不是挂在 style 上）
 }
 
 // 组件实例级下发：变量继承，只影响子树
-card.style.setProperty('--elevation', '3');
+function setElevation(card, level) {
+  card.style.setProperty('--elevation', String(level));
+}
 
 // CSS → JS：回读同一 token，JS 动画与 CSS 布局共用一套尺寸
-const gap = parseFloat(
-  getComputedStyle(document.body).getPropertyValue('--gap')
-);
-drawer.style.transform = `translateX(-${gap * 2}px)`;
+function syncDrawerOffset(drawer) {
+  const gap = parseFloat(
+    getComputedStyle(document.body).getPropertyValue('--gap')
+  );
+  drawer.style.transform = `translateX(-${gap * 2}px)`;
+}
 
 // 响应式读取：ResizeObserver + 变量，让 JS 行为跟随 CSS 布局
-const ro = new ResizeObserver(entries => {
-  const w = entries[0].contentRect.width;
-  list.classList.toggle('is-compact', w < parseFloat(
-    getComputedStyle(list).getPropertyValue('--compact-at') || 320
-  ));
-});
-ro.observe(list);
+function watchCompact(list) {
+  const ro = new ResizeObserver((entries) => {
+    const w = entries[0].contentRect.width;
+    list.classList.toggle('is-compact', w < parseFloat(
+      getComputedStyle(list).getPropertyValue('--compact-at') || 320
+    ));
+  });
+  ro.observe(list);
+  return () => ro.disconnect();
+}
 ```

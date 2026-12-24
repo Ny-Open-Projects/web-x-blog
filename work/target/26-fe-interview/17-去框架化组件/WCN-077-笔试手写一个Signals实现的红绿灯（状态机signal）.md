@@ -38,7 +38,7 @@ export function createFSM(def) {
   }
 
   return { state, send,
-    matches(...names) { return computed ? undefined : names.includes(state()); } };
+    matches(...names) { return names.includes(state()); } };
 }
 // 简化 matches：effect(() => { if (fsm.state() === 'loading') ... })
 

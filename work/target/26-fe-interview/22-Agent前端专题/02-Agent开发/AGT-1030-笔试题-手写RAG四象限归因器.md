@@ -28,7 +28,7 @@ function attribute(cases, { retrieve, answer, grade }, topK = 5) {
     .sort((a, b) => b[1] - a[1])[0];
   const advice = r.hidden_risk > 0.2 ? 'audit knowledge dependency'
     : max[1] === 0 ? 'ok' : max[0] === 'gen_fail' ? 'fix generation' : 'fix retrieval';
-  return { ...r, advice };
+  return { counts: q, ...r, advice }; // 计数 + 占比
 }
 ```
 

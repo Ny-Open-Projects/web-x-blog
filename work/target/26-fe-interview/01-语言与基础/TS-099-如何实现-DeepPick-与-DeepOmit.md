@@ -35,7 +35,7 @@ interface Org {
 }
 
 type Picked = DeepPick<Org, "owner.name" | "owner.contact.email">;
-// { owner: { name: string; contact: { email: string } } }
+// { owner: { name: string } } | { owner: { contact: { email: string } } } —— 路径是联合时分发，得到两个对象的联合，不会合并成一个
 
 type Safe = DeepOmit<Org, "owner.secret">;
 // { id: number; owner: { name: string; contact: { email: string } } }

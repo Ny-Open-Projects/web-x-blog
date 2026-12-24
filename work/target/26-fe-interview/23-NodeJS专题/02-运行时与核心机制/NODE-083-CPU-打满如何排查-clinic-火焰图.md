@@ -26,8 +26,11 @@ node --cpu-prof --cpu-prof-dir=/tmp --cpu-prof-interval=1000 dist/main.js
 
 ```javascript
 // 典型阻塞代码与修复对照
+const Router = require('@koa/router');
+const router = new Router();   // Koa 本身没有路由：router.get 是 koa-router 的方法
+
 // ❌ 阻塞：10 万条记录一次 stringify，事件循环卡 800ms
-app.get('/report/bad', async (ctx) => {
+router.get('/report/bad', async (ctx) => {
   const rows = await db.query('SELECT * FROM orders LIMIT 100000');
   ctx.body = JSON.stringify(rows);           // 同步计算，全服务停摆
 });

@@ -25,9 +25,12 @@ const t = new Transform({
   },
 });
 t.on('error', e => log.error(e));             // 必须监听，否则 uncaughtException
-// 终结观察（等价 finished 回调版）：
-const done = finished(source, { cleanup: true }, (err) => {
-  log.info('stream finished', err?.message ?? 'ok');     // error/close/end 三态合一
-});
-source.destroy(new Error('abort'));           // 触发 error + close；finished resolve/reject
+// 终结观察（promisified 的 finished：error/close/end 三态合一）
+async function watch(source) {
+  const done = finished(source, { cleanup: true })
+    .then(() => log.info('stream finished', 'ok'))
+    .catch((err) => log.info('stream finished', err.message));
+  source.destroy(new Error('abort'));         // 触发 error + close；finished reject
+  await done;
+}
 ```

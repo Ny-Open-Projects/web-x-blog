@@ -55,8 +55,9 @@ r = await guard2.guard(async () => 'refactored', 'tests', async () => { rolledBa
 console.log(r.ok === false && r.rolledBack === true && rolledBack === true);
 // 前置测试失败
 testResult = { ok: false };
-r = await guard.guard(async () => 'x', 'tests');
-console.log(r === undefined || r.error?.includes('pre-test-fail'));
+let preErr = null;
+try { await guard.guard(async () => 'x', 'tests'); } catch (e) { preErr = e; }
+console.log(preErr?.message.includes('pre-test-fail'));   // 前置失败直接 throw，无返回值
 // 重构本身抛错
 testResult = { ok: true };
 r = await guard.guard(async () => { throw new Error('refactor error'); }, 'tests');

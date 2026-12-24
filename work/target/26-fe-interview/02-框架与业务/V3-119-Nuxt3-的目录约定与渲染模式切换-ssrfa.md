@@ -15,6 +15,7 @@ type: 面试题
 
 ```typescript
 // nuxt.config.ts —— 按路由粒度声明渲染模式
+const defineNuxtConfig = (config) => config;  // 补桩：Nuxt 全局宏
 export default defineNuxtConfig({
   routeRules: {
     "/": { prerender: true }, // 首页：构建期预渲染成静态 HTML

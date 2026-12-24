@@ -16,6 +16,7 @@ type: 面试题
 ```typescript
 // api.ts —— RTK Query 用 tag 体系声明缓存关系
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import type { Post, NewPost } from './types';
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: '/api' }),

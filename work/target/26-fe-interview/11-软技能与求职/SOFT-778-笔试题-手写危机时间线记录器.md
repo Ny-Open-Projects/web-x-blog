@@ -14,6 +14,7 @@ type: 笔试题
 
 **答**：
 ```javascript
+const PLAYBOOKS = {};                               // 预案库：incident.type -> 步骤（示意占位）
 class CrisisTimeline {
   constructor(incident) {
     this.incident = incident; this.events = []; this.startedAt = null;

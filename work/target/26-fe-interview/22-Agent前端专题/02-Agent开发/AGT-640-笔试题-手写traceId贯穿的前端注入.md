@@ -19,21 +19,35 @@ const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))]
 function newTraceParent() {
   return { traceId: hex(16), spanId: hex(8) };   // 32/16 hex
 }
-function traceHeaders(turn) {
+// 浏览器里的 SHA-256 是异步的（Web Crypto）；同一 userId 的哈希缓存复用
+const userHashCache = new Map();
+async function sha256(text) {
+  if (!userHashCache.has(text)) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    userHashCache.set(text, [...new Uint8Array(digest)]
+      .map(b => b.toString(16).padStart(2, '0')).join(''));
+  }
+  return userHashCache.get(text);
+}
+// 返回 Promise（算哈希要过一次异步的摘要）
+async function traceHeaders(turn) {
   if (!turn.trace) turn.trace = newTraceParent(); // turn 内复用
   const { traceId } = turn.trace;
   const spanId = hex(8);                          // 每请求新 span
-  return {
+  const headers = {
     traceparent: `00-${traceId}-${spanId}-01`,
-    'x-user-hash': sha256(turn.userId).slice(0, 16),  // 只传哈希
     'x-turn-id': turn.id,
   };
+  if (turn.userId != null)
+    headers['x-user-hash'] = (await sha256(String(turn.userId))).slice(0, 16);  // 只传哈希
+  return headers;
 }
 function reportError(err) {
   const turn = currentTurn();
+  if (turn && !turn.trace) turn.trace = newTraceParent();   // 还没发过请求就出错：也补一个 traceId
   return api.report({ msg: String(err), stack: err?.stack,
     traceId: turn?.trace?.traceId ?? null,
-    orphan: !turn, at: Date.now() });             // 无turn标orphan
+    orphan: !turn, at: Date.now() });             // 无 turn 标 orphan
 }
 ```
 

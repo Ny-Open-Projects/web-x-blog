@@ -34,7 +34,8 @@ export function useRouteQuery(key, { mode = 'replace', type = String, default: d
       const q = { ...route.query };
       if (v == null || v === '' || v === dflt) delete q[key];
       else q[key] = serialize(v);
-      router.push({ query: q }).catch(() => {});   // 重复导航 ignore
+      const nav = mode === 'push' ? router.push : router.replace  // mode 参数生效
+      nav.call(router, { query: q }).catch(() => {});   // 重复导航 ignore
     },
   }));
 }

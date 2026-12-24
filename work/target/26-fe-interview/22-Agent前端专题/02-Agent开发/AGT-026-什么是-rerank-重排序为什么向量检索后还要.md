@@ -47,6 +47,3 @@ async function twoStageSearch(
 }
 ```
 
----
-
-## 六、MCP 协议

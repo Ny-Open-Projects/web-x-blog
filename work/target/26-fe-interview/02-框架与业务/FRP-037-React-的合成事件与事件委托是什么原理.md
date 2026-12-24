@@ -44,8 +44,8 @@ function dispatchClick(nativeEvent) {
   while (fiber) {
     const onClick = fiber.memoizedProps?.onClick;
     const onClickCapture = fiber.memoizedProps?.onClickCapture;
-    if (onClickCapture) capture.unshift(onClickCapture); // 捕获：先入先出反转
-    if (onClick) bubble.unshift(onClick);                // 冒泡：最后注册的先执行
+    if (onClickCapture) capture.unshift(onClickCapture); // 捕获：根→目标的顺序（后收集的在数组最前）
+    if (onClick) bubble.push(onClick);                   // 冒泡：target→祖先，push 保持收集顺序即执行顺序
     fiber = fiber.return;
   }
   // 3. 按事件流顺序执行

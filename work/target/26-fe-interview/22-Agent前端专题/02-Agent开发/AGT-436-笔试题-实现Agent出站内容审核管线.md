@@ -14,6 +14,9 @@ type: 笔试题
 
 **答**：
 ```javascript
+// 轻量预筛（零模型成本的启发式）：规则没命中时，出现可疑迹象才升级到模型细审
+const SUSPICION = /(赌博|博彩|代开发票|刷单|兼职加微信|内部渠道|保证收益)/;
+async function cheapSuspicion(text) { return SUSPICION.test(text); }
 async function contentReview(text, { rules, modelJudge, thresholds }) {
   // 1. 规则层快筛
   const ruleHits = rules.flatMap(r => {
@@ -24,7 +27,7 @@ async function contentReview(text, { rules, modelJudge, thresholds }) {
   const hardBlock = ruleHits.some(h => h.severity === 'high');
   if (hardBlock) return { decision: 'reject',
     reasons: ruleHits.filter(h => h.severity === 'high') };
-  // 2. 模型层细审（规则有命中或不发果断置信低时才调）
+  // 2. 模型层细审（规则有命中或预筛可疑时才调）
   const needsModel = ruleHits.length > 0 ||
     await cheapSuspicion(text);                 // 轻量预筛
   let modelResult = null;

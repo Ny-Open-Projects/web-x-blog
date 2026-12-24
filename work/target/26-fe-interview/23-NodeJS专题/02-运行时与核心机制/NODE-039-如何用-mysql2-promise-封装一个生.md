@@ -45,5 +45,7 @@ async function query(sql, params) {
 }
 
 // 使用：占位符 + 命名参数
-const users = await query('SELECT id, name FROM users WHERE status = :status LIMIT 10', { status: 'active' });
+async function listActiveUsers() {
+  return query('SELECT id, name FROM users WHERE status = :status LIMIT 10', { status: 'active' });
+}
 ```

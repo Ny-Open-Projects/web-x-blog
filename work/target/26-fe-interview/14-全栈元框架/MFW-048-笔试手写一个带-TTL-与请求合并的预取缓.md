@@ -11,29 +11,36 @@ type: 笔试题
 
 ```javascript
 function createPrefetchCache({ ttl = 30_000 } = {}) {
-  const store = new Map(); // key -> { value?, promise?, storedAt }
+  const store = new Map(); // key -> { hasValue, value, promise, storedAt }
   let disposed = false;
 
   function prefetch(key, fn) {
     if (disposed) throw new Error('cache disposed');
     const cur = store.get(key);
-    if (cur?.promise || (cur?.value && Date.now() - cur.storedAt < ttl)) return cur.promise;
-    const promise = Promise.resolve()
+    if (cur?.promise) return cur.promise;                                 // in-flight 合并
+    if (cur?.hasValue && Date.now() - cur.storedAt < ttl) return Promise.resolve(cur.value); // 新鲜：直接给缓存值
+    // 刷新期间保留旧值（cur 的 value 不动），过期读才能「回旧值 + 等后台刷新」
+    const entry = { ...cur, hasValue: cur?.hasValue ?? false, promise: null, storedAt: cur?.storedAt ?? 0 };
+    entry.promise = Promise.resolve()
       .then(fn)
-      .then((value) => { entry.value = value; entry.storedAt = Date.now(); entry.promise = null; return value; })
-      .catch((err) => { store.delete(key); throw err; }); // 失败清占位
-    const entry = { promise, value: undefined, storedAt: 0 };
+      .then((value) => { entry.value = value; entry.hasValue = true; entry.storedAt = Date.now(); entry.promise = null; return value; })
+      .catch((err) => { // 失败清占位：没有旧值就整条删掉（下次重新发起）；有旧值则留着旧值
+        if (entry.hasValue) entry.promise = null; else store.delete(key);
+        throw err;
+      });
+    entry.promise.catch(() => {}); // 后台刷新失败不冒泡成未处理拒绝（调用方拿到的仍是同一个已拒绝的 Promise）
     store.set(key, entry);
-    return promise;
+    return entry.promise;
   }
 
   function read(key, fn) {
     const cur = store.get(key);
-    if (cur?.value) {
+    if (cur?.hasValue) {
       const fresh = Date.now() - cur.storedAt < ttl;
-      if (!fresh) prefetch(key, fn);      // 过期：回旧值 + 后台刷新（SWR）
+      if (!fresh && !cur.promise) prefetch(key, fn); // 过期：回旧值 + 后台刷新（SWR）
       return cur.value;
     }
+    if (!fn) throw new Error(`cache miss: ${key}，read 需要传入取数函数`);
     return prefetch(key, fn);             // 无缓存：等待发起中的请求（合并）
   }
 

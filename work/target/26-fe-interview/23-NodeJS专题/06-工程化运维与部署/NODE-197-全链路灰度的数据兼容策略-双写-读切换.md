@@ -29,7 +29,7 @@ async function getOrder(id, { tint }) {
     const v2 = await db.orderV2.findUnique({ where: { id } }).catch(() => null);
     if (v2) return fromV2(v2);                   // 读新表
   }
-  return db.order.findUnique({ where: { id } }); // 回退旧表
+      return fromV1(await db.order.findUnique({ where: { id } })); // 回退旧表（同样转成统一结构）
 }
 // 阶段三：diff 归零 + 观察一个周期 → 停旧表写 → 归档；全程可秒级回退
 ```

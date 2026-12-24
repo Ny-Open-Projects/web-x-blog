@@ -11,7 +11,7 @@ type: 面试题
 **答**：
 - Vue2 用**双端比较**：新旧列表各拿头尾四个指针，四步匹配（旧头-新头、旧尾-新尾、旧头-新尾、旧尾-新头），能高效处理"列表反转/前插"这类常见变更，都失配时退化为按 key 查找。
 - Vue3 改用"先 patch 同前缀/后缀，再对中间乱序部分建 key→index 映射"：算出**最长递增子序列（LIS）**，LIS 里的节点 DOM 不用动，只移动其余节点——移动次数最少。
-- LIS 价值示例：`ABCDE → ABDEC`，LIS 是 `BDE`（或 ABE），只需移动 A 或 C，而不是全部重排。
+- LIS 价值示例：`ABCDE → ABDEC`，新序对应旧索引为 `[0,1,3,4,2]`，LIS 是 `A,B,D,E`（长度 4），只需移动 C 一个节点。
 - React 的简化策略是"单向从左到右遍历 + key Map 查找"，不做 LIS，靠 key 依然保证正确性（见 FRP-044）。
 
 ```javascript
@@ -21,7 +21,7 @@ function getSequence(arr) {
   const result = [0];          // result 存下标，贪心维护的递增序列
   let i, j, u, v, c;
   for (i = 0; i < arr.length; i++) {
-    if (arr[i] === 0) continue;             // 新增节点（索引 -1）不参与
+    if (arr[i] === 0) continue;             // 新增节点（标记为 0，Vue3 的 newIndexToOldIndexMap 即如此）不参与
     j = result[result.length - 1];
     if (arr[j] < arr[i]) {                  // 大于队尾：直接追加
       p[i] = j;
@@ -46,6 +46,6 @@ function getSequence(arr) {
 }
 
 // diff 中的应用：newToOldIndex 数组，LIS 即"不需要移动的节点集合"
-const newToOld = [5, 9, 3, 9, 10, 9, 4, 5, -1]; // -1 表示新增节点
+const newToOld = [5, 9, 3, 9, 10, 9, 4, 5, 0]; // 0 表示新增节点（用 -1 会被误算进 LIS）
 console.log(getSequence(newToOld)); // [5, 6, 7] —— 位于 LIS 的节点 DOM 不动，其余做 insertBefore
 ```

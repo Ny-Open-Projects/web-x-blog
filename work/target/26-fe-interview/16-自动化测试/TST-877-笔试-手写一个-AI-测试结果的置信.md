@@ -29,7 +29,7 @@ function calibrate(aiResults, policy) {
 }
 console.log(calibrate([
   { id: 1, score: 0.95 }, { id: 2, score: 0.7 }, { id: 3, score: 1.5 }
-], { calibrationFactor: 0.9 })); // 1 auto-merge(0.855? ->human-review), 2 review, 3 clamp->0.9 auto-merge
+], { calibrationFactor: 0.9 })); // 1 human-review(0.855), 2 human-review(0.63), 3 clamp→0.9 auto-merge
 
 // 历史准确率高时系数上修，更多结果可自动合并
 console.log(calibrate([{ id: 4, score: 0.95 }],

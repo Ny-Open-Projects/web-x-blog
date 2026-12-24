@@ -26,7 +26,7 @@ async function checkin(uid) {
     if (await redis.getbit(key(uid, ym), i - 1)) streak++;
     else break;
   }
-  const points = streak + 1 >= 7 ? 10 : 1;            // 连签 7 天奖励
+  const points = streak + 1 >= 7 ? 2 : 1;            // 连签 7 天奖励翻倍
   await addPoints(uid, points, `checkin:${ym}:${day}`);
   return { ok: true, streak: streak + 1, points };
 }

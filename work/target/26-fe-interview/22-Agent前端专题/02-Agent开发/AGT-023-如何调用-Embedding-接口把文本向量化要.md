@@ -14,6 +14,8 @@ type: 面试题
 - 查询与文档必须用同一个 embedding 模型，换模型要全量重建索引。
 
 ```typescript
+const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1';
+
 // 批量化 Embedding：分批请求，按 index 归位
 export async function embed(texts: string[]): Promise<number[][]> {
   const BATCH_SIZE = 64;

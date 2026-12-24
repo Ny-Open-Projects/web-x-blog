@@ -17,8 +17,12 @@ type: 面试题
 
 ```javascript
 // 反例：读写交替 → 每次读都强制 layout
-items.forEach(el => { el.style.height = el.offsetWidth + 1 + 'px'; });
+function bad(items) {
+  items.forEach(el => { el.style.height = el.offsetWidth + 1 + 'px'; });
+}
 // 正例：批量读 → 批量写
-const widths = items.map(el => el.offsetWidth);
-items.forEach((el, i) => (el.style.height = widths[i] + 1 + 'px'));
+function good(items) {
+  const widths = items.map(el => el.offsetWidth);
+  items.forEach((el, i) => (el.style.height = widths[i] + 1 + 'px'));
+}
 ```

@@ -14,22 +14,31 @@ function extractRequires(code, id) {
   const statics = [], dynamics = [];
   const lines = code.split('\n');
 
-  lines.forEach((line, i) => {
+  lines.forEach((rawLine, i) => {
     const lineNo = i + 1;
-    const isComment = /^\s*\/\//.test(line);
-    if (isComment) return;
-    // 剔除字符串字面量内伪 require：先把引号内容替换为占位再匹配（简化方案）
-    let sanitized = line.replace(/(['"]).*?\1/g, '""');
-    for (const m of sanitized.matchAll(/require\(\s*(.+?)\s*\)/g)) {
-      const arg = m[1];
-      if (/^(['"]).*\1$/.test(arg.trim())) {
-        statics.push({ spec: arg.slice(1, -1), line: lineNo });
-      } else {
-        dynamics.push({
-          arg, line: lineNo,
-          warning: `${id}:${lineNo} 动态 require("${arg}") 无法静态分析`,
-        });
+    // 先在引号外剥行注释（整体按 // 开头过滤会漏行尾注释；先清字符串又保不住 spec）
+    let line = rawLine;
+    {
+      let q = null;
+      for (let c = 0; c < line.length - 1; c++) {
+        const ch = line[c];
+        if (q) { if (ch === '\\') c++; else if (ch === q) q = null; continue; }
+        if (ch === '"' || ch === "'" || ch === '`') q = ch;
+        else if (ch === '/' && line[c + 1] === '/') { line = line.slice(0, c); break; }
       }
+    }
+    // 先摘「带字面量参数」的静态 require 并从行内抹掉已匹配片段
+    let work = line.replace(/require\(\s*(['"])([^'"]+)\1\s*\)/g, (_m, _q, spec) => {
+      statics.push({ spec, line: lineNo });
+      return '';
+    });
+    // 再抹掉剩余字符串字面量，防字符串内伪 require 误报为动态依赖
+    work = work.replace(/(['"]).*?\1/g, '""');
+    for (const m of work.matchAll(/require\(\s*([^'")\s][^)]*?)\s*\)/g)) {
+      dynamics.push({
+        arg: m[1], line: lineNo,
+        warning: `${id}:${lineNo} 动态 require("${m[1]}") 无法静态分析`,
+      });
     }
   });
   return { statics, dynamics };

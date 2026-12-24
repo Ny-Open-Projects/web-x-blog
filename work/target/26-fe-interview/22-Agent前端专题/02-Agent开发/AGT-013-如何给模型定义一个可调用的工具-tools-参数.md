@@ -14,6 +14,8 @@ type: 面试题
 - 模型不会真的执行工具，它只返回"想调用"的意图，执行永远在你的代码里（见 AGT-014）。
 
 ```typescript
+const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1';
+
 // 工具定义：description 决定调用准确率，JSON Schema 约束参数
 const tools = [
   {
@@ -46,6 +48,7 @@ async function runWithTools(messages: ChatMessage[]) {
     },
     body: JSON.stringify({ model: 'gpt-4o-mini', messages, tools }),
   });
+  if (!res.ok) throw new Error(`LLM 调用失败：${res.status}`);
   const data = await res.json();
   // finish_reason 为 tool_calls 表示模型请求调工具
   return data.choices[0];

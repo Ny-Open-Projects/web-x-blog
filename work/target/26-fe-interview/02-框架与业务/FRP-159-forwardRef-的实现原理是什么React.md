@@ -14,7 +14,7 @@ type: 面试题
 - 类组件一直不受影响（ref 指向实例）；DOM 元素的 ref 仍由 React 在 commit 阶段特殊处理（attach/detach）。
 - 19 的迁移收益：类型更简单（无需泛型双参）、ref 可与其他 props 一样在自定义 Hook 间传递、统一了"ref 也是 props"的心智。
 
-```javascript
+```jsx
 // 简化实现，帮助理解 forwardRef 与 React19 变化
 // —— 19 之前：特判包装元素 ——
 const ForwardRefSymbol = Symbol.for('react.forward_ref');

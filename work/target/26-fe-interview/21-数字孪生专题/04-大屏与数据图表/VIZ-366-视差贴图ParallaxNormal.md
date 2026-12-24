@@ -14,16 +14,17 @@ type: 面试题
 - 选型：静态展示 Normal Map 够用；第一人称/特写用 Parallax；开销敏感移动端降级 Normal。
 
 ```javascript
-// Parallax UV 偏移
+// Parallax UV 偏移（视差遮挡的步进版）：视线从高度场顶部一层层往下走，
+// 走到「视线所在层的高度已经不高于表面」就是命中，停在那里
 function parallaxUV(uv, viewDirTS, heightMap, { scale = 0.05, steps = 8 } = {}) {
   let depth = 0;
   const stepD = 1 / steps;
   const [vx, vy] = viewDirTS;
   for (let i = 0; i < steps; i++) {
-    const h = heightMap(uv[0], uv[1]);      // 当前高度
     depth += stepD;
-    if (h <= 1 - depth) break;
-    uv = [uv[0] + vx * scale * stepD, uv[1] + vy * scale * stepD];
+    uv = [uv[0] + vx * scale * stepD, uv[1] + vy * scale * stepD];   // 沿视线方向走一层
+    const h = heightMap(uv[0], uv[1]);      // 当前高度（1 最高）
+    if (h >= 1 - depth) break;              // 视线降到表面以下：命中
   }
   return uv;
 }

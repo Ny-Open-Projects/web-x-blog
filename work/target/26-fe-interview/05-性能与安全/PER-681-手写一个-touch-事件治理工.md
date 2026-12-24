@@ -10,7 +10,7 @@ type: 笔试题
 
 **答**：
 - 检测原理：包装 `EventTarget.prototype.addEventListener`，对 touchstart/touchmove/wheel 记录 options.passive 缺省的注册点（堆栈归因到代码位置），输出修复清单。
-- 要点：只针对可合成滚动的事件类型；区分需要 preventDefault 的合法非 passive"（通过后续调用标记）与漏配"；`passive: undefined` 与 `false` 都算缺省但 `false` 若真用了 preventDefault 则合法。
+- 要点：只针对可合成滚动的事件类型；区分需要 preventDefault 的合法非 passive（通过后续调用标记）与漏配；`passive: undefined` 与 `false` 都算缺省但 `false` 若真用了 preventDefault 则合法。
 - 边界：第三方库的监听也要覆盖（prototype 包装天然全局）；开发环境开警告，生产只统计。
 - 评分点：preventDefault 合法性判定。
 
@@ -30,10 +30,11 @@ function auditPassiveListeners({ warn = true } = {}) {
       if (!passive) {
         // 包装一次，检测是否真的调用 preventDefault
         const wrapped = function (e) {
-          if (e.cancelable && !e.defaultPrevented && e.type !== 'touchstart') {
-            entry.legit = true;                                // 合法非 passive
+          const r = fn.call(this, e);
+          if (e.cancelable && e.defaultPrevented) {
+            entry.legit = true;                                // 真调用了 preventDefault = 合法非 passive
           }
-          return fn.call(this, e);
+          return r;
         };
         findings.push(entry);
         return orig.call(this, type, wrapped, options);

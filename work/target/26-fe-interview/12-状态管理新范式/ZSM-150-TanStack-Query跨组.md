@@ -14,9 +14,13 @@ type: 面试题
 - 面试要点：主动给出识别信号——「key 不像 URL」「永远不会 stale」「组件卸载后数据不回服务端」。
 
 ```javascript
+import { create } from 'zustand'
+
 // ❌ 反模式：客户端状态塞缓存
-queryClient.setQueryData(['ui', 'drawer-open'], true)     // 幽灵 key
-function useDrawer() {
+function openDrawer(queryClient) {
+  queryClient.setQueryData(['ui', 'drawer-open'], true)     // 幽灵 key：缓存里多了一个没有 queryFn 的 key
+}
+function useDrawer(queryClient) {
   const open = useQuery({ queryKey: ['ui', 'drawer-open'] }).data
   return { open, setOpen: (v) => queryClient.setQueryData(['ui','drawer-open'], v) }
 }
@@ -26,10 +30,13 @@ const useDrawerStore = create((set) => ({
   open: false, setOpen: (open) => set({ open }),
 }))
 
-// ✅ getQueryData 正确用途：乐观更新基准
-onMutate: async (patch) => {
-  const prev = queryClient.getQueryData(['goods', patch.id])   // 读缓存做快照
-  queryClient.setQueryData(['goods', patch.id], { ...prev, ...patch })
-  return { prev }
+// ✅ getQueryData 正确用途：乐观更新基准（mutation 选项）
+const likeGoods = {
+  onMutate: async (patch) => {
+    await queryClient.cancelQueries({ queryKey: ['goods', patch.id] })   // 先停掉在途重取，否则它可能覆盖乐观值
+    const prev = queryClient.getQueryData(['goods', patch.id])   // 读缓存做快照
+    queryClient.setQueryData(['goods', patch.id], { ...prev, ...patch })
+    return { prev }
+  },
 }
 ```

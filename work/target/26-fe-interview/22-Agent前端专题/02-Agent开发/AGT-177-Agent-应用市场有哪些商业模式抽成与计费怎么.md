@@ -39,8 +39,10 @@ export class MeteringService {
 
   settleRun(runId: string, status: 'done' | 'failed') {
     const items = ledger.byRun(runId);
-    const total = items.reduce((s, i) => s + i.costUsd, 0);
-    if (status === 'failed') refund(items.filter((i) => i.kind !== 'llm_token')); // 失败：只收已消耗的模型成本
+    // 失败：退掉工具 / 子 Agent 调用，只收已消耗的模型成本；分成按实际收取的金额算
+    const charged = status === 'failed' ? items.filter((i) => i.kind === 'llm_token') : items;
+    if (status === 'failed') refund(items.filter((i) => i.kind !== 'llm_token'));
+    const total = charged.reduce((s, i) => s + i.costUsd, 0);
     const platformCut = total * 0.2, devShare = total * 0.8;                     // 平台抽成 20%
     payoutQueue.push({ runId, platformCut, devShare });
   }
@@ -48,7 +50,9 @@ export class MeteringService {
 
 // 免费额度风控：指纹绑定 + 异常用量检测
 export function guardFreeTier(userId: string, fingerprint: string, todayCount: number) {
-  if (fingerprintSeen(fingerprint) !== userId && todayCount > 0) return 'denied';  // 同指纹多账号
+  // 同指纹多账号：指纹已绑在别的账号上就拒（新账号今天次数为 0，不能拿 todayCount 把关）
+  const owner = fingerprintSeen(fingerprint);
+  if (owner && owner !== userId) return 'denied';
   if (todayCount > 50 && isHighFrequencyPattern(userId)) return 'captcha';          // 异常高频
   return 'allow';
 }
@@ -59,6 +63,6 @@ const ledger = {
 const quota = { consume: (u: string, c: number) => { void u; void c; } };
 const payoutQueue = { push: (x: unknown) => { void x; } };
 function refund(items: unknown[]) { void items; }
-function fingerprintSeen(f: string) { return 'user-a'; }
+function fingerprintSeen(f: string): string | null { return 'user-a'; }  // 该指纹已绑定的账号；没见过返回 null
 function isHighFrequencyPattern(u: string) { return false; }
 ```

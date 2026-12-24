@@ -16,6 +16,7 @@ type: 面试题
 ```javascript
 // 模板：<Child><template #row="{ item }">{{ item.name }}</template></Child>
 // 父组件编译：slot 编译为函数，接收子传入的 props
+function h(tag, attrs, text) { return { tag, attrs, text }; }   // vnode 工厂
 const slots = {
   row: ({ item }) => h('span', null, String(item.name)),
 };

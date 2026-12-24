@@ -17,12 +17,15 @@ type: 面试题
 
 ```javascript
 // WAAPI: 可编排且可中断接续
-const anim = el.animate(
-  [{ transform: 'translateX(0)' }, { transform: 'translateX(100vw)' }],
-  { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }
-);
-await anim.finished.catch(() => {});   // 取消也不抛未处理
-anim.pause(); anim.playbackRate = 0.5; // 编排能力
-const cur = el.getAnimations()[0]?.currentTime ?? 0; // 中断接续读当前值
+async function slideOut(el) {
+  const anim = el.animate(
+    [{ transform: 'translateX(0)' }, { transform: 'translateX(100vw)' }],
+    { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }
+  );
+  await anim.finished.catch(() => {});   // 取消也不抛未处理
+  anim.pause(); anim.playbackRate = 0.5; // 编排能力
+  const cur = el.getAnimations()[0]?.currentTime ?? 0; // 中断接续读当前值
+  return cur;
+}
 // 跟手场景仍走 JS: touchmove 更新值 + rAF 写 transform
 ```

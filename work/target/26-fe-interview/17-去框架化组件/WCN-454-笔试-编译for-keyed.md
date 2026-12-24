@@ -23,7 +23,7 @@ function keyedDiff(oldKeys, newKeys) {
   return ops;
 }
 console.log(keyedDiff(['a', 'b', 'c'], ['b', 'd', 'c']));
-// [['remove','a'], ['insert','d',1]]
+// [['remove','a'], ['move','b',0], ['insert','d',1]]
 
 ```
 

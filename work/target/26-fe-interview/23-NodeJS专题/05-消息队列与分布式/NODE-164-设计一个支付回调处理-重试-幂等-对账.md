@@ -14,24 +14,36 @@ type: 面试题
 - 红线：回调处理必须快（渠道有超时），重活（发货/通知）一律异步化。
 
 ```javascript
-app.post('/pay/callback', express.raw({ type: '*/*' }), async (ctx) => {
-  const evt = JSON.parse(ctx.request.body);
-  if (!verifySignature(ctx.request.body, ctx.get('x-signature'), PAY_SECRET)) {
-    return ctx.throw(401);                                   // 1. 验签
-  }
-  const handled = await db.$transaction(async (tx) => {
-    const updated = await tx.payment.updateMany({            // 2. 幂等：CAS 状态机
-      where: { orderId: evt.orderId, status: 'PENDING' },
-      data: { status: 'PAID', paidAt: new Date(), channelTradeNo: evt.tradeNo },
+// 验签要用原始报文：JSON 解析之前把请求体收成 Buffer，挂到 ctx.request.body
+function rawBody() {
+  return async (ctx, next) => {
+    const chunks = [];
+    for await (const chunk of ctx.req) chunks.push(chunk);
+    ctx.request.body = Buffer.concat(chunks);
+    await next();
+  };
+}
+
+function registerPayCallback(app) {
+  app.post('/pay/callback', rawBody(), async (ctx) => {
+    const evt = JSON.parse(ctx.request.body);
+    if (!verifySignature(ctx.request.body, ctx.get('x-signature'), PAY_SECRET)) {
+      return ctx.throw(401);                                   // 1. 验签
+    }
+    const handled = await db.$transaction(async (tx) => {
+      const updated = await tx.payment.updateMany({            // 2. 幂等：CAS 状态机
+        where: { orderId: evt.orderId, status: 'PENDING' },
+        data: { status: 'PAID', paidAt: new Date(), channelTradeNo: evt.tradeNo },
+      });
+      if (updated.count === 0) return false;                   // 重复回调
+      await tx.outbox.create({                                 // 3. 同事务发事件
+        data: { bizId: evt.orderId, payload: JSON.stringify(evt) },
+      });
+      return true;
     });
-    if (updated.count === 0) return false;                   // 重复回调
-    await tx.outbox.create({                                 // 3. 同事务发事件
-      data: { bizId: evt.orderId, payload: JSON.stringify(evt) },
-    });
-    return true;
+    ctx.status = 200; ctx.body = 'success';                    // 4. ACK 停止渠道重试
   });
-  ctx.status = 200; ctx.body = 'success';                    // 4. ACK 停止渠道重试
-});
+}
 // 主动查单兜底掉单：每 5min 扫 PENDING 超过 10min 的单，调渠道查单接口对齐状态
 // 对账：T+1 账单 diff → 差异表 → 财务工单
 ```

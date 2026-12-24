@@ -32,6 +32,7 @@ class OptimisticStore {
       this.#notify();                                  // 真实值落地或该条回滚
     }
   }
+  snapshot() { return { view: this.#view(), real: this.#real, pendingCount: this.#pending.length }; }   // ⑤ 答案承诺的双态导出（旧实现缺失）
 }
 // UI 只消费 view; 调试看 snapshot 区分 view/real
 ```

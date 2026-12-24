@@ -1,0 +1,2583 @@
+[
+ {
+  "keep": "AGT-494",
+  "drop": [
+   "NODE-728"
+  ],
+  "members": [
+   {
+    "id": "AGT-494",
+    "path": "22-Agent前端专题/02-Agent开发/AGT-494-笔试题-实现Agent任务的依赖超时传播.md",
+    "dir": "22-Agent前端专题/02-Agent开发",
+    "title": "笔试题——实现 deadline 传播（全链路死线+节点预算扣减+到期降级）？",
+    "len": 1611,
+    "code": 1111,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "NODE-728",
+    "path": "23-NodeJS专题/07-笔试手写题/NODE-728-笔试题-实现deadline传播中间件.md",
+    "dir": "23-NodeJS专题/07-笔试手写题",
+    "title": "笔试题——实现 deadline 传播中间件（剩余预算分配）？",
+    "len": 1298,
+    "code": 690,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "MFW-162",
+  "drop": [
+   "MFW-404"
+  ],
+  "members": [
+   {
+    "id": "MFW-162",
+    "path": "14-全栈元框架/MFW-162-笔试手写-SWR-响应头决策函数.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写一个 SWR 响应头决策函数",
+    "len": 2133,
+    "code": 1463,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "MFW-404",
+    "path": "14-全栈元框架/MFW-404-笔试手写-SWR-响应头决策器.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写 SWR 响应头决策器（路由画像→缓存头）",
+    "len": 1512,
+    "code": 802,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "MFW-196",
+  "drop": [
+   "MFW-409"
+  ],
+  "members": [
+   {
+    "id": "MFW-196",
+    "path": "14-全栈元框架/MFW-196-笔试手写流式渲染-deadline-兜底.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写流式渲染 deadline 兜底（超时切静态壳）",
+    "len": 1894,
+    "code": 1219,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "MFW-409",
+    "path": "14-全栈元框架/MFW-409-笔试手写-流式渲染-deadline-守护器.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写流式渲染 deadline 守护器",
+    "len": 1345,
+    "code": 735,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "MFW-621",
+  "drop": [
+   "MFW-500"
+  ],
+  "members": [
+   {
+    "id": "MFW-500",
+    "path": "14-全栈元框架/MFW-500-笔试手写-渲染模式决策引擎.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写渲染模式决策引擎（500 张收官）",
+    "len": 1684,
+    "code": 923,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "MFW-621",
+    "path": "14-全栈元框架/MFW-621-笔试手写渲染模式决策器.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写渲染模式决策器",
+    "len": 2544,
+    "code": 1700,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "NODE-095",
+  "drop": [
+   "NODE-174"
+  ],
+  "members": [
+   {
+    "id": "NODE-095",
+    "path": "23-NodeJS专题/02-运行时与核心机制/NODE-095-如何设计一个通知中心-多渠道聚合.md",
+    "dir": "23-NodeJS专题/02-运行时与核心机制",
+    "title": "如何设计一个通知中心（多渠道聚合）？",
+    "len": 2511,
+    "code": 2091,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "NODE-174",
+    "path": "23-NodeJS专题/02-运行时与核心机制/NODE-174-设计一个通知中心-多通道-模板-频控.md",
+    "dir": "23-NodeJS专题/02-运行时与核心机制",
+    "title": "设计一个通知中心（多通道/模板/频控）？",
+    "len": 1506,
+    "code": 1062,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "NODE-1018",
+  "drop": [
+   "NODE-1028"
+  ],
+  "members": [
+   {
+    "id": "NODE-1018",
+    "path": "23-NodeJS专题/07-笔试手写题/NODE-1018-笔试题-实现服务端灰度的发布SLA的SLA体系的跨租户知识共享.md",
+    "dir": "23-NodeJS专题/07-笔试手写题",
+    "title": "笔试题——实现跨租户 SLA 知识共享（同租户层知识复用）？",
+    "len": 924,
+    "code": 421,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "NODE-1028",
+    "path": "23-NodeJS专题/07-笔试手写题/NODE-1028-笔试题-实现服务端灰度的发布SLA的SLA体系的多租户知识共享.md",
+    "dir": "23-NodeJS专题/07-笔试手写题",
+    "title": "笔试题——实现租户 SLA 知识共享（跨租户脱敏共享）？",
+    "len": 913,
+    "code": 397,
+    "damaged": false,
+    "marked": true
+   }
+  ],
+  "already_marked": true,
+  "damaged": false
+ },
+ {
+  "keep": "NODE-1032",
+  "drop": [
+   "NODE-999"
+  ],
+  "members": [
+   {
+    "id": "NODE-999",
+    "path": "23-NodeJS专题/07-笔试手写题/NODE-999-笔试题-实现服务端灰度的发布SLA体系综合控制台.md",
+    "dir": "23-NodeJS专题/07-笔试手写题",
+    "title": "笔试题——实现 SLA 体系综合控制台（SLA 收束）？",
+    "len": 1339,
+    "code": 851,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "NODE-1032",
+    "path": "23-NodeJS专题/07-笔试手写题/NODE-1032-笔试题-实现服务端灰度的发布SLA体系综合控制台.md",
+    "dir": "23-NodeJS专题/07-笔试手写题",
+    "title": "笔试题——实现 SLA 体系综合控制台（NODE 收束）？",
+    "len": 1888,
+    "code": 1306,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "RBL-175",
+  "drop": [
+   "RBL-401"
+  ],
+  "members": [
+   {
+    "id": "RBL-175",
+    "path": "13-Rust系构建工具/RBL-175-笔试-手写-affected-计算器.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写 affected 计算器（变更文件 → 受影响包集合）",
+    "len": 2061,
+    "code": 1525,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "RBL-401",
+    "path": "13-Rust系构建工具/RBL-401-笔试手写-affected-计算器进阶版.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写 affected 计算器（变更文件 → 影响任务集）",
+    "len": 1999,
+    "code": 1409,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "RBL-177",
+  "drop": [
+   "RBL-403"
+  ],
+  "members": [
+   {
+    "id": "RBL-177",
+    "path": "13-Rust系构建工具/RBL-177-笔试-手写-远程缓存客户端.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写远程缓存客户端（HTTP 拉取 + 本地兜底）",
+    "len": 2359,
+    "code": 1755,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "RBL-403",
+    "path": "13-Rust系构建工具/RBL-403-笔试手写远程缓存客户端.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写远程缓存客户端（hash 校验 + 降级）",
+    "len": 2030,
+    "code": 1443,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "RBL-180",
+  "drop": [
+   "RBL-425"
+  ],
+  "members": [
+   {
+    "id": "RBL-180",
+    "path": "13-Rust系构建工具/RBL-180-笔试-手写-增量测试选择器.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写增量测试选择器（git diff → 相关测试集）",
+    "len": 2194,
+    "code": 1590,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "RBL-425",
+    "path": "13-Rust系构建工具/RBL-425-笔试手写-增量测试选择器.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写增量测试选择器",
+    "len": 1614,
+    "code": 985,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "RBL-186",
+  "drop": [
+   "RBL-404"
+  ],
+  "members": [
+   {
+    "id": "RBL-186",
+    "path": "13-Rust系构建工具/RBL-186-笔试-手写-构建产物-manifest-与-diff.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写构建产物 manifest 生成器（含缓存复用校验）",
+    "len": 2396,
+    "code": 1728,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "RBL-404",
+    "path": "13-Rust系构建工具/RBL-404-笔试手写构建产物-manifest-生成器.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写构建产物 manifest 生成器",
+    "len": 2221,
+    "code": 1610,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "RBL-191",
+  "drop": [
+   "RBL-454"
+  ],
+  "members": [
+   {
+    "id": "RBL-191",
+    "path": "13-Rust系构建工具/RBL-191-笔试-手写-PR-构建报告评论.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写 PR 构建报告生成器（聚合多 job 结果为一条评论）",
+    "len": 2495,
+    "code": 1894,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "RBL-454",
+    "path": "13-Rust系构建工具/RBL-454-笔试手写-构建系统-预检报告-Python-CI-评论.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写 PR 构建报告评论生成器",
+    "len": 1933,
+    "code": 1267,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "RBL-662",
+  "drop": [
+   "RBL-406"
+  ],
+  "members": [
+   {
+    "id": "RBL-406",
+    "path": "13-Rust系构建工具/RBL-406-笔试手写体积预算门禁器.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写体积预算门禁器",
+    "len": 2227,
+    "code": 1567,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "RBL-662",
+    "path": "13-Rust系构建工具/RBL-662-笔试手写产物体积预算门禁.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写产物体积预算门禁（双轨阈值 + 豁免机制）",
+    "len": 3094,
+    "code": 2214,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "RBL-770",
+  "drop": [
+   "MFW-045"
+  ],
+  "members": [
+   {
+    "id": "MFW-045",
+    "path": "14-全栈元框架/MFW-045-笔试手写一个-Link-的-hover-预取调.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写路由预取调度器（IO 预算 + 去重 + 失效）",
+    "len": 2106,
+    "code": 1729,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "RBL-770",
+    "path": "13-Rust系构建工具/RBL-770-笔试手写路由预取调度器.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写路由预取调度器（意图分级 + 预算 + 省流禁用）",
+    "len": 3226,
+    "code": 2428,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "TST-036",
+  "drop": [
+   "TST-401"
+  ],
+  "members": [
+   {
+    "id": "TST-036",
+    "path": "16-自动化测试/TST-036-笔试-手写迷你测试框架-describe.md",
+    "dir": "16-自动化测试",
+    "title": "笔试：手写迷你测试框架（一）describe / it / expect 核心 runner",
+    "len": 2070,
+    "code": 1405,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "TST-401",
+    "path": "16-自动化测试/TST-401-笔试-迷你测试框架.md",
+    "dir": "16-自动化测试",
+    "title": "笔试：手写一个迷你测试框架（describe/it/expect + 失败收集）。",
+    "len": 1280,
+    "code": 865,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "TST-553",
+  "drop": [
+   "TST-842"
+  ],
+  "members": [
+   {
+    "id": "TST-553",
+    "path": "16-自动化测试/TST-553-笔试-长任务检测归因.md",
+    "dir": "16-自动化测试",
+    "title": "笔试：笔试：长任务（Long Task）检测与归因",
+    "len": 1595,
+    "code": 700,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "TST-842",
+    "path": "16-自动化测试/TST-842-笔试-手写一个-长任务-long-t.md",
+    "dir": "16-自动化测试",
+    "title": "笔试：手写一个「长任务(long task)检测与归因」工具",
+    "len": 1513,
+    "code": 892,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "ZSM-096",
+  "drop": [
+   "ZSM-910"
+  ],
+  "members": [
+   {
+    "id": "ZSM-096",
+    "path": "12-状态管理新范式/ZSM-096-手写迷你useQuery核心.md",
+    "dir": "12-状态管理新范式",
+    "title": "笔试：手写迷你 useQuery 核心（缓存 + stale + 去重 + 重试）",
+    "len": 2239,
+    "code": 1639,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "ZSM-910",
+    "path": "12-状态管理新范式/ZSM-910-笔试题-手写迷你TanStack-Query核心.md",
+    "dir": "12-状态管理新范式",
+    "title": "笔试手写：实现迷你 useQuery（缓存+竞态+staleTime）",
+    "len": 1797,
+    "code": 1214,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "ZSM-408",
+  "drop": [
+   "ZSM-054"
+  ],
+  "members": [
+   {
+    "id": "ZSM-054",
+    "path": "12-状态管理新范式/ZSM-054-手写Jotai的atomFamily.md",
+    "dir": "12-状态管理新范式",
+    "title": "笔试：手写 Jotai 的 atomFamily（带缓存与 TTL 清理）",
+    "len": 1449,
+    "code": 907,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "ZSM-408",
+    "path": "12-状态管理新范式/ZSM-408-笔试手写原子-atomFamily-带过期清理.md",
+    "dir": "12-状态管理新范式",
+    "title": "笔试：手写 atomFamily（参数化 atom + LRU 清理）",
+    "len": 1542,
+    "code": 987,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": false
+ },
+ {
+  "keep": "AGT-968",
+  "drop": [
+   "AGT-1256"
+  ],
+  "members": [
+   {
+    "id": "AGT-968",
+    "path": "22-Agent前端专题/02-Agent开发/AGT-968-笔试题-手写评测门禁决策器.md",
+    "dir": "22-Agent前端专题/02-Agent开发",
+    "title": "笔试手写：实现评测门禁（多指标红线 + 综合分）",
+    "len": 1283,
+    "code": 724,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "AGT-1256",
+    "path": "10-AI与Agent/AGT-1256-笔试手写-实现-评测门禁判定器.md",
+    "dir": "10-AI与Agent",
+    "title": "笔试手写：实现 评测门禁判定器",
+    "len": 1163,
+    "code": 655,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "ARC-107",
+  "drop": [
+   "ARC-259"
+  ],
+  "members": [
+   {
+    "id": "ARC-107",
+    "path": "07-架构与设计/ARC-107-秒杀场景的前端架构-防刷-排队-降级-静态化-如.md",
+    "dir": "07-架构与设计",
+    "title": "秒杀场景的前端架构（防刷/排队/降级/静态化）如何设计？",
+    "len": 1273,
+    "code": 828,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "ARC-259",
+    "path": "07-架构与设计/ARC-259-大促秒杀场景的前端架构如何设计.md",
+    "dir": "07-架构与设计",
+    "title": "大促秒杀场景的前端架构如何设计？",
+    "len": 1056,
+    "code": 603,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "ARC-805",
+  "drop": [
+   "TST-543"
+  ],
+  "members": [
+   {
+    "id": "ARC-805",
+    "path": "07-架构与设计/ARC-805-笔试-手写性能预算校验器.md",
+    "dir": "07-架构与设计",
+    "title": "笔试：手写性能预算校验器",
+    "len": 2061,
+    "code": 1492,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "TST-543",
+    "path": "16-自动化测试/TST-543-笔试-性能预算校验器.md",
+    "dir": "16-自动化测试",
+    "title": "笔试：笔试：多指标性能预算校验器",
+    "len": 1584,
+    "code": 692,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "BLD-004",
+  "drop": [
+   "ENG-016"
+  ],
+  "members": [
+   {
+    "id": "BLD-004",
+    "path": "04-工程化与构建/BLD-004-loader-和-plugin-的本质区别是什么.md",
+    "dir": "04-工程化与构建",
+    "title": "loader 和 plugin 的本质区别是什么？",
+    "len": 1145,
+    "code": 652,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "ENG-016",
+    "path": "04-工程化与构建/ENG-016-loader-和-plugin-的区别.md",
+    "dir": "04-工程化与构建",
+    "title": "loader 和 plugin 的区别？",
+    "len": 803,
+    "code": 403,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "DP-183",
+  "drop": [
+   "ARC-092"
+  ],
+  "members": [
+   {
+    "id": "ARC-092",
+    "path": "07-架构与设计/ARC-092-出码与运行时渲染如何取舍.md",
+    "dir": "07-架构与设计",
+    "title": "出码与运行时渲染如何取舍？",
+    "len": 1153,
+    "code": 817,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "DP-183",
+    "path": "07-架构与设计/DP-183-低代码引擎的出码与运行时渲染如何取舍各用什么模式.md",
+    "dir": "07-架构与设计",
+    "title": "低代码引擎的\"出码\"与运行时渲染如何取舍？各用什么模式？（高频）",
+    "len": 1618,
+    "code": 1215,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "DP-185",
+  "drop": [
+   "V3-292"
+  ],
+  "members": [
+   {
+    "id": "DP-185",
+    "path": "07-架构与设计/DP-185-组件库的按需加载与-TreeShaking-如何.md",
+    "dir": "07-架构与设计",
+    "title": "组件库的按需加载与 Tree-Shaking 如何设计？（高频）",
+    "len": 1515,
+    "code": 1069,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "V3-292",
+    "path": "02-框架与业务/V3-292-组件库按需加载与-tree-shaking-实现.md",
+    "dir": "02-框架与业务",
+    "title": "组件库按需加载与 tree-shaking 怎么实现？",
+    "len": 1229,
+    "code": 563,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "DP-293",
+  "drop": [
+   "HW-112"
+  ],
+  "members": [
+   {
+    "id": "DP-293",
+    "path": "07-架构与设计/DP-293-笔试题手写-JSON-序列化循环引用与-BigInt.md",
+    "dir": "07-架构与设计",
+    "title": "笔试题：手写 JSON 序列化（循环引用/BigInt/函数）？",
+    "len": 1910,
+    "code": 1452,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "HW-112",
+    "path": "06-算法与手写/HW-112-手写-深比较含函数与-JSON-安全序列化.md",
+    "dir": "06-算法与手写",
+    "title": "手写安全 JSON 序列化——循环引用、BigInt、undefined、Date 自定义替换器",
+    "len": 1864,
+    "code": 1324,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "DP-297",
+  "drop": [
+   "V3-405"
+  ],
+  "members": [
+   {
+    "id": "DP-297",
+    "path": "07-架构与设计/DP-297-笔试题手写-权限指令-v-perm.md",
+    "dir": "07-架构与设计",
+    "title": "笔试题：手写权限指令 v-perm（隐藏/置灰/提示）？",
+    "len": 1438,
+    "code": 990,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "V3-405",
+    "path": "02-框架与业务/V3-405-笔试-手写-权限指令-vperm.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写按钮级权限指令 v-perm",
+    "len": 1002,
+    "code": 547,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "DP-481",
+  "drop": [
+   "JS-316"
+  ],
+  "members": [
+   {
+    "id": "DP-481",
+    "path": "07-架构与设计/DP-481-笔试-手写事件总线与命名空间.md",
+    "dir": "07-架构与设计",
+    "title": "笔试：手写事件总线（命名空间 + once + 错误隔离）",
+    "len": 1727,
+    "code": 1154,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-316",
+    "path": "01-语言与基础/JS-316-笔试-手写-事件总线.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写事件总线（on-off-once-emit）",
+    "len": 1523,
+    "code": 1113,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "DP-498",
+  "drop": [
+   "DP-291"
+  ],
+  "members": [
+   {
+    "id": "DP-291",
+    "path": "07-架构与设计/DP-291-笔试题手写依赖注入-IoC-容器.md",
+    "dir": "07-架构与设计",
+    "title": "笔试题：手写依赖注入（IoC 容器 + 单例作用域）？",
+    "len": 1476,
+    "code": 1084,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "DP-498",
+    "path": "07-架构与设计/DP-498-笔试-手写依赖注入容器.md",
+    "dir": "07-架构与设计",
+    "title": "笔试：手写依赖注入容器",
+    "len": 1926,
+    "code": 1407,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "DP-507",
+  "drop": [
+   "DP-319"
+  ],
+  "members": [
+   {
+    "id": "DP-319",
+    "path": "07-架构与设计/DP-319-笔试题手写-模态框队列.md",
+    "dir": "07-架构与设计",
+    "title": "笔试题：手写模态框队列（同屏限流+优先级）？",
+    "len": 1281,
+    "code": 864,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "DP-507",
+    "path": "07-架构与设计/DP-507-笔试-手写模态框队列.md",
+    "dir": "07-架构与设计",
+    "title": "笔试：手写模态框队列",
+    "len": 1349,
+    "code": 847,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "FRP-068",
+  "drop": [
+   "FRP-018"
+  ],
+  "members": [
+   {
+    "id": "FRP-018",
+    "path": "02-框架与业务/FRP-018-provide-inject-的实现原理是什么.md",
+    "dir": "02-框架与业务",
+    "title": "provide/inject 的实现原理是什么？",
+    "len": 1854,
+    "code": 1353,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "FRP-068",
+    "path": "02-框架与业务/FRP-068-provide-inject-的实现原理是什么为.md",
+    "dir": "02-框架与业务",
+    "title": "provide/inject 的实现原理是什么？为什么说它是\"原型链查找\"？",
+    "len": 2140,
+    "code": 1434,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "FRP-142",
+  "drop": [
+   "R19-103"
+  ],
+  "members": [
+   {
+    "id": "FRP-142",
+    "path": "02-框架与业务/FRP-142-Server-Actions-的完整闭环是怎样的.md",
+    "dir": "02-框架与业务",
+    "title": "Server Actions 的完整闭环是怎样的（RPC、序列化、revalidate）？",
+    "len": 2006,
+    "code": 1435,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "R19-103",
+    "path": "02-框架与业务/R19-103-Server-Actions-表单提交的完整链路.md",
+    "dir": "02-框架与业务",
+    "title": "Server Actions 表单提交的完整链路是怎样的？",
+    "len": 1800,
+    "code": 1280,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "FRP-162",
+  "drop": [
+   "R19-079"
+  ],
+  "members": [
+   {
+    "id": "FRP-162",
+    "path": "02-框架与业务/FRP-162-TanStack-Query-的乐观更新与回滚是.md",
+    "dir": "02-框架与业务",
+    "title": "TanStack Query 的乐观更新与回滚是怎么实现的？",
+    "len": 1523,
+    "code": 1019,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "R19-079",
+    "path": "02-框架与业务/R19-079-TanStack-Query-的乐观更新怎么写.md",
+    "dir": "02-框架与业务",
+    "title": "TanStack Query 的乐观更新怎么写？",
+    "len": 1312,
+    "code": 893,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-002",
+  "drop": [
+   "HW-004",
+   "JS-041",
+   "JS-081",
+   "JS-387"
+  ],
+  "members": [
+   {
+    "id": "HW-002",
+    "path": "06-算法与手写/HW-002-手写-Promiseall.md",
+    "dir": "06-算法与手写",
+    "title": "手写 Promise.all",
+    "len": 1842,
+    "code": 1443,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "HW-004",
+    "path": "06-算法与手写/HW-004-手写-PromiseallSettled.md",
+    "dir": "06-算法与手写",
+    "title": "手写 Promise.allSettled",
+    "len": 1757,
+    "code": 1394,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-041",
+    "path": "01-语言与基础/JS-041-如何手写-Promiseall.md",
+    "dir": "01-语言与基础",
+    "title": "如何手写 Promise.all？",
+    "len": 1006,
+    "code": 689,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-081",
+    "path": "01-语言与基础/JS-081-如何手写-PromiseallSettled-与.md",
+    "dir": "01-语言与基础",
+    "title": "如何手写 Promise.allSettled 与 Promise.any？",
+    "len": 1773,
+    "code": 1340,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-387",
+    "path": "01-语言与基础/JS-387-笔试-手写Promise-all与allSettled.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写 Promise.all 与 allSettled",
+    "len": 1663,
+    "code": 1118,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-003",
+  "drop": [
+   "JS-082"
+  ],
+  "members": [
+   {
+    "id": "HW-003",
+    "path": "06-算法与手写/HW-003-手写-Promiserace.md",
+    "dir": "06-算法与手写",
+    "title": "手写 Promise.race",
+    "len": 1378,
+    "code": 1052,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-082",
+    "path": "01-语言与基础/JS-082-如何手写-Promiserace-与带超时的-r.md",
+    "dir": "01-语言与基础",
+    "title": "如何手写 Promise.race 与带超时的 race？",
+    "len": 1100,
+    "code": 709,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-005",
+  "drop": [
+   "JS-388"
+  ],
+  "members": [
+   {
+    "id": "HW-005",
+    "path": "06-算法与手写/HW-005-手写-Promiseany.md",
+    "dir": "06-算法与手写",
+    "title": "手写 Promise.any",
+    "len": 2061,
+    "code": 1694,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-388",
+    "path": "01-语言与基础/JS-388-笔试-手写Promise.any与竞速超时.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写 Promise.any 与带超时的竞速",
+    "len": 1584,
+    "code": 1057,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-011",
+  "drop": [
+   "JS-138",
+   "JS-313"
+  ],
+  "members": [
+   {
+    "id": "HW-011",
+    "path": "06-算法与手写/HW-011-手写-call---apply---bind.md",
+    "dir": "06-算法与手写",
+    "title": "手写 call / apply / bind",
+    "len": 2532,
+    "code": 2064,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-138",
+    "path": "01-语言与基础/JS-138-手写-call-apply-bind-完整版要注.md",
+    "dir": "01-语言与基础",
+    "title": "手写 call/apply/bind 完整版要注意什么？",
+    "len": 1856,
+    "code": 1351,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-313",
+    "path": "01-语言与基础/JS-313-笔试-手写-call-apply.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写 call/apply",
+    "len": 1276,
+    "code": 869,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-013",
+  "drop": [
+   "JS-072"
+  ],
+  "members": [
+   {
+    "id": "HW-013",
+    "path": "06-算法与手写/HW-013-手写-instanceof.md",
+    "dir": "06-算法与手写",
+    "title": "手写 instanceof",
+    "len": 1619,
+    "code": 1236,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-072",
+    "path": "01-语言与基础/JS-072-如何手写-instanceof.md",
+    "dir": "01-语言与基础",
+    "title": "如何手写 instanceof？",
+    "len": 1122,
+    "code": 744,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-016",
+  "drop": [
+   "JS-294",
+   "JS-386"
+  ],
+  "members": [
+   {
+    "id": "HW-016",
+    "path": "06-算法与手写/HW-016-手写深拷贝.md",
+    "dir": "06-算法与手写",
+    "title": "手写深拷贝",
+    "len": 2559,
+    "code": 2165,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-294",
+    "path": "01-语言与基础/JS-294-笔试-手写-深拷贝.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写深拷贝",
+    "len": 1651,
+    "code": 1234,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-386",
+    "path": "01-语言与基础/JS-386-笔试-手写深拷贝.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写深拷贝（循环引用 + 特殊对象）",
+    "len": 1857,
+    "code": 1345,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-019",
+  "drop": [
+   "JS-391"
+  ],
+  "members": [
+   {
+    "id": "HW-019",
+    "path": "06-算法与手写/HW-019-手写-compose---pipe.md",
+    "dir": "06-算法与手写",
+    "title": "手写 compose / pipe",
+    "len": 1504,
+    "code": 1138,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-391",
+    "path": "01-语言与基础/JS-391-笔试-手写compose与pipe.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写 compose / pipe（含异步支持）",
+    "len": 1311,
+    "code": 832,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-021",
+  "drop": [
+   "JS-086",
+   "JS-293",
+   "JS-390"
+  ],
+  "members": [
+   {
+    "id": "HW-021",
+    "path": "06-算法与手写/HW-021-手写-LRU-缓存.md",
+    "dir": "06-算法与手写",
+    "title": "手写 LRU 缓存",
+    "len": 2727,
+    "code": 2280,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-086",
+    "path": "01-语言与基础/JS-086-如何手写-LRU-缓存Map-版与双链表版怎么选.md",
+    "dir": "01-语言与基础",
+    "title": "如何手写 LRU 缓存？Map 版与双链表版怎么选？",
+    "len": 2102,
+    "code": 1707,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-293",
+    "path": "01-语言与基础/JS-293-笔试-手写-LRU-缓存-Map-实现.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写 LRU 缓存（Map 实现）",
+    "len": 1187,
+    "code": 784,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-390",
+    "path": "01-语言与基础/JS-390-笔试-手写LRU缓存.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写 LRU 缓存（O(1) 读写）",
+    "len": 1289,
+    "code": 832,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-030",
+  "drop": [
+   "JS-281"
+  ],
+  "members": [
+   {
+    "id": "HW-030",
+    "path": "06-算法与手写/HW-030-手写千分位格式化.md",
+    "dir": "06-算法与手写",
+    "title": "手写千分位格式化",
+    "len": 1664,
+    "code": 1295,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-281",
+    "path": "01-语言与基础/JS-281-笔试-手写-千分位格式化.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写千分位格式化",
+    "len": 1064,
+    "code": 700,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-042",
+  "drop": [
+   "R19-418"
+  ],
+  "members": [
+   {
+    "id": "HW-042",
+    "path": "06-算法与手写/HW-042-手写-useEffect-简版.md",
+    "dir": "06-算法与手写",
+    "title": "手写 useEffect 简版",
+    "len": 2458,
+    "code": 2033,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "R19-418",
+    "path": "02-框架与业务/R19-418-笔试-手写useEffect简版.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写 useEffect 简版（deps 比较与 cleanup）",
+    "len": 1367,
+    "code": 910,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "HW-048",
+  "drop": [
+   "JS-314"
+  ],
+  "members": [
+   {
+    "id": "HW-048",
+    "path": "06-算法与手写/HW-048-手写防抖节流合并版-可配置.md",
+    "dir": "06-算法与手写",
+    "title": "手写防抖节流合并版（可配置）",
+    "len": 3336,
+    "code": 2916,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-314",
+    "path": "01-语言与基础/JS-314-笔试-手写-防抖节流合并版.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写防抖节流（合并版）",
+    "len": 1419,
+    "code": 993,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "JS-057",
+  "drop": [
+   "BAS-085"
+  ],
+  "members": [
+   {
+    "id": "BAS-085",
+    "path": "01-语言与基础/BAS-085-structuredClone-和-JSON-深.md",
+    "dir": "01-语言与基础",
+    "title": "structuredClone 和 JSON 深拷贝有什么区别？",
+    "len": 761,
+    "code": 342,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-057",
+    "path": "01-语言与基础/JS-057-structuredClone-与旧方案相比有什.md",
+    "dir": "01-语言与基础",
+    "title": "structuredClone 与旧方案相比有什么优势？",
+    "len": 1040,
+    "code": 586,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "JS-129",
+  "drop": [
+   "JS-066"
+  ],
+  "members": [
+   {
+    "id": "JS-066",
+    "path": "01-语言与基础/JS-066-动态-import---与代码分割如何配合.md",
+    "dir": "01-语言与基础",
+    "title": "动态 import() 与代码分割如何配合？",
+    "len": 865,
+    "code": 477,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-129",
+    "path": "01-语言与基础/JS-129-动态-import---的语义与代码分割如何配合.md",
+    "dir": "01-语言与基础",
+    "title": "动态 import() 的语义与代码分割如何配合？",
+    "len": 1219,
+    "code": 814,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "JS-283",
+  "drop": [
+   "WEB-501"
+  ],
+  "members": [
+   {
+    "id": "JS-283",
+    "path": "01-语言与基础/JS-283-笔试-手写-密码强度校验-前瞻断言.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写密码强度校验（前瞻断言）",
+    "len": 1185,
+    "code": 775,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "WEB-501",
+    "path": "01-语言与基础/WEB-501-笔试-手写密码强度校验器.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写密码强度校验器",
+    "len": 1126,
+    "code": 737,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "JS-394",
+  "drop": [
+   "WEB-509"
+  ],
+  "members": [
+   {
+    "id": "JS-394",
+    "path": "01-语言与基础/JS-394-笔试-手写熔断器.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写熔断器（三态状态机）",
+    "len": 1971,
+    "code": 1404,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "WEB-509",
+    "path": "01-语言与基础/WEB-509-笔试-手写请求熔断器.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写请求熔断器",
+    "len": 1206,
+    "code": 819,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "JS-417",
+  "drop": [
+   "DP-339"
+  ],
+  "members": [
+   {
+    "id": "DP-339",
+    "path": "07-架构与设计/DP-339-笔试题手写-WeakRef-缓存回收.md",
+    "dir": "07-架构与设计",
+    "title": "笔试题：手写 WeakRef 缓存（自动回收）？",
+    "len": 876,
+    "code": 494,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "JS-417",
+    "path": "01-语言与基础/JS-417-笔试-手写WeakRef资源缓存.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写 WeakRef 资源缓存（GC 感知）",
+    "len": 1704,
+    "code": 869,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "MFW-022",
+  "drop": [
+   "WEB-504"
+  ],
+  "members": [
+   {
+    "id": "MFW-022",
+    "path": "14-全栈元框架/MFW-022-笔试手写一个支持-SWR-语义的缓存层.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写支持 stale-while-revalidate 语义的缓存层",
+    "len": 2085,
+    "code": 1715,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "WEB-504",
+    "path": "01-语言与基础/WEB-504-笔试-手写-stale-while-revalidate-语义缓存请求.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写 stale-while-revalidate 语义的缓存请求",
+    "len": 1513,
+    "code": 790,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "MFW-063",
+  "drop": [
+   "FRP-379"
+  ],
+  "members": [
+   {
+    "id": "FRP-379",
+    "path": "02-框架与业务/FRP-379-笔试-手写hydration简版.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写 hydration 简版",
+    "len": 1664,
+    "code": 1062,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "MFW-063",
+    "path": "14-全栈元框架/MFW-063-笔试手写一个-Hydration-mismatch.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写一个简化版 Hydration 校验器",
+    "len": 1952,
+    "code": 1403,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "MFW-164",
+  "drop": [
+   "DP-327"
+  ],
+  "members": [
+   {
+    "id": "DP-327",
+    "path": "07-架构与设计/DP-327-笔试题手写性能监控-FP-FCP-LCP.md",
+    "dir": "07-架构与设计",
+    "title": "笔试题：手写 Web Vitals 上报（LCP/INP/CLS）？",
+    "len": 1530,
+    "code": 1046,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "MFW-164",
+    "path": "14-全栈元框架/MFW-164-笔试手写-Web-Vitals-上报-SDK.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写一个 Web Vitals 上报 SDK",
+    "len": 2394,
+    "code": 1722,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "R19-424",
+  "drop": [
+   "MFW-187",
+   "R19-323"
+  ],
+  "members": [
+   {
+    "id": "MFW-187",
+    "path": "14-全栈元框架/MFW-187-笔试手写简化版-useOptimistic.md",
+    "dir": "14-全栈元框架",
+    "title": "笔试：手写一个简化版 useOptimistic",
+    "len": 1937,
+    "code": 1172,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "R19-323",
+    "path": "02-框架与业务/R19-323-笔试-手写-useOptimistic-迷你实现.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写迷你 useOptimistic",
+    "len": 988,
+    "code": 498,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "R19-424",
+    "path": "02-框架与业务/R19-424-笔试-手写useOptimistic简版.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写 useOptimistic 简版",
+    "len": 1747,
+    "code": 1133,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "MFW-726",
+  "drop": [
+   "WEB-067"
+  ],
+  "members": [
+   {
+    "id": "MFW-726",
+    "path": "14-全栈元框架/MFW-726-元框架与Streaming-SSR的分块传输编码-Transfer-Encoding的chunked.md",
+    "dir": "14-全栈元框架",
+    "title": "Transfer-Encoding chunked",
+    "len": 1639,
+    "code": 765,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "WEB-067",
+    "path": "01-语言与基础/WEB-067-TransferEncoding-chunked.md",
+    "dir": "01-语言与基础",
+    "title": "Transfer-Encoding: chunked 的编码格式是什么？和 Content-Length 什么关系？",
+    "len": 1287,
+    "code": 740,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "MP-377",
+  "drop": [
+   "MP-276"
+  ],
+  "members": [
+   {
+    "id": "MP-276",
+    "path": "02-框架与业务/MP-276-笔试-手写-分包预下载策略生成器.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写分包预下载策略生成器（按漏斗数据计算）",
+    "len": 1226,
+    "code": 801,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "MP-377",
+    "path": "02-框架与业务/MP-377-笔试-手写分包预下载策略器.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写分包预下载策略器",
+    "len": 2178,
+    "code": 1461,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "NODE-071",
+  "drop": [
+   "NODE-180"
+  ],
+  "members": [
+   {
+    "id": "NODE-071",
+    "path": "08-服务端与全栈/NODE-071-设计一个短链接服务-发号器-302-缓存.md",
+    "dir": "08-服务端与全栈",
+    "title": "设计一个短链接服务（发号器、302、缓存）？",
+    "len": 2479,
+    "code": 1942,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "NODE-180",
+    "path": "23-NodeJS专题/02-运行时与核心机制/NODE-180-设计一个短链服务-发号-跳转-统计.md",
+    "dir": "23-NodeJS专题/02-运行时与核心机制",
+    "title": "设计一个短链服务（发号/跳转/统计）？",
+    "len": 1331,
+    "code": 900,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "NODE-325",
+  "drop": [
+   "NODE-582"
+  ],
+  "members": [
+   {
+    "id": "NODE-325",
+    "path": "23-NodeJS专题/02-运行时与核心机制/NODE-325-Node-服务的定时任务治理.md",
+    "dir": "23-NodeJS专题/02-运行时与核心机制",
+    "title": "Node 服务的定时任务治理？",
+    "len": 1025,
+    "code": 620,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "NODE-582",
+    "path": "08-服务端与全栈/NODE-582-Node-服务的定时任务可视化.md",
+    "dir": "08-服务端与全栈",
+    "title": "Node 服务的定时任务治理（可视化/依赖/误触发防护）如何做？",
+    "len": 870,
+    "code": 324,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "NODE-724",
+  "drop": [
+   "H5-305"
+  ],
+  "members": [
+   {
+    "id": "H5-305",
+    "path": "01-语言与基础/H5-305-笔试-手写-Worker-任务池.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写 Worker 任务池",
+    "len": 1715,
+    "code": 1243,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "NODE-724",
+    "path": "23-NodeJS专题/07-笔试手写题/NODE-724-笔试题-实现worker池任务调度.md",
+    "dir": "23-NodeJS专题/07-笔试手写题",
+    "title": "笔试题——实现 worker 任务池（调度 + 超时 + 池化复用）？",
+    "len": 1883,
+    "code": 1374,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "NODE-747",
+  "drop": [
+   "NODE-764"
+  ],
+  "members": [
+   {
+    "id": "NODE-747",
+    "path": "23-NodeJS专题/07-笔试手写题/NODE-747-笔试题-实现 Redis 大key扫描治理.md",
+    "dir": "23-NodeJS专题/07-笔试手写题",
+    "title": "笔试题——实现 Redis 大 key 扫描与渐进治理？",
+    "len": 1673,
+    "code": 1077,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "NODE-764",
+    "path": "08-服务端与全栈/NODE-764-笔试题-实现大key渐进治理任务.md",
+    "dir": "08-服务端与全栈",
+    "title": "笔试题——实现 Redis 大 key 渐进治理任务（扫描+删除+报告）？",
+    "len": 1181,
+    "code": 606,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "NODE-879",
+  "drop": [
+   "ENG-322"
+  ],
+  "members": [
+   {
+    "id": "ENG-322",
+    "path": "04-工程化与构建/ENG-322-笔试题-实现发布窗口校验器.md",
+    "dir": "04-工程化与构建",
+    "title": "笔试题——实现发布窗口校验器（日历规则 + 冲突检测）？",
+    "len": 1378,
+    "code": 919,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "NODE-879",
+    "path": "23-NodeJS专题/07-笔试手写题/NODE-879-笔试题-实现服务端发布窗口校验执行器.md",
+    "dir": "23-NodeJS专题/07-笔试手写题",
+    "title": "笔试题——实现发布窗口校验执行器（窗口+封网+豁免）？",
+    "len": 1418,
+    "code": 886,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "OPT-075",
+  "drop": [
+   "JS-114"
+  ],
+  "members": [
+   {
+    "id": "JS-114",
+    "path": "01-语言与基础/JS-114-WeakRef-与-FinalizationRe.md",
+    "dir": "01-语言与基础",
+    "title": "WeakRef 与 FinalizationRegistry 的用途与边界？",
+    "len": 1079,
+    "code": 633,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "OPT-075",
+    "path": "05-性能与安全/OPT-075-WeakRef-与-FinalizationRe.md",
+    "dir": "05-性能与安全",
+    "title": "WeakRef 与 FinalizationRegistry 是什么？为什么慎用？",
+    "len": 1387,
+    "code": 884,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "R19-422",
+  "drop": [
+   "ZSM-021"
+  ],
+  "members": [
+   {
+    "id": "R19-422",
+    "path": "02-框架与业务/R19-422-笔试-手写zustand核心.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写 zustand 核心（create + selector + 浅比较）",
+    "len": 2311,
+    "code": 1691,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "ZSM-021",
+    "path": "12-状态管理新范式/ZSM-021-手写迷你Zustand-core实现.md",
+    "dir": "12-状态管理新范式",
+    "title": "笔试：手写一个迷你 Zustand（create + useStore 核心）",
+    "len": 1924,
+    "code": 936,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "RBL-074",
+  "drop": [
+   "BLD-293",
+   "RBL-414"
+  ],
+  "members": [
+   {
+    "id": "BLD-293",
+    "path": "04-工程化与构建/BLD-293-笔试题-实现tree-shaking标记器.md",
+    "dir": "04-工程化与构建",
+    "title": "笔试题：实现 tree-shaking 标记器（导出使用分析）？",
+    "len": 1781,
+    "code": 1209,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "RBL-074",
+    "path": "13-Rust系构建工具/RBL-074-Rolldown-笔试-手写-simple-treeshake.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写简化 Tree Shaking（导出标记 + 未引用剔除）",
+    "len": 2085,
+    "code": 1459,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "RBL-414",
+    "path": "13-Rust系构建工具/RBL-414-笔试手写-Tree-Shaking-标记器.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写 Tree-Shaking 标记器（从入口标记可达导出）",
+    "len": 1899,
+    "code": 1200,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "RBL-905",
+  "drop": [
+   "DP-310"
+  ],
+  "members": [
+   {
+    "id": "DP-310",
+    "path": "07-架构与设计/DP-310-笔试题手写前端-SLO-错误预算计算器.md",
+    "dir": "07-架构与设计",
+    "title": "笔试题：手写前端 SLO 错误预算计算器？",
+    "len": 1541,
+    "code": 1186,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "RBL-905",
+    "path": "13-Rust系构建工具/RBL-905-笔试手写SLO错误预算计算器.md",
+    "dir": "13-Rust系构建工具",
+    "title": "笔试：手写 SLO 错误预算计算器（SLI 分桶 + 预算冻结判定）",
+    "len": 3194,
+    "code": 2116,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "SCN-403",
+  "drop": [
+   "SCN-887"
+  ],
+  "members": [
+   {
+    "id": "SCN-403",
+    "path": "03-场景实战/SCN-403-笔试题-实现秒杀按钮状态机.md",
+    "dir": "03-场景实战",
+    "title": "笔试题：实现秒杀按钮状态机（三态+倒计时+防抖）？",
+    "len": 2100,
+    "code": 1584,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "SCN-887",
+    "path": "03-场景实战/SCN-887-笔试题-实现秒杀按钮状态机.md",
+    "dir": "03-场景实战",
+    "title": "笔试题——实现秒杀按钮状态机（迁移表 + 防连点 + 静默拒绝）？",
+    "len": 1773,
+    "code": 1279,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "SOFT-1175",
+  "drop": [
+   "SOFT-1154"
+  ],
+  "members": [
+   {
+    "id": "SOFT-1154",
+    "path": "11-软技能与求职/SOFT-1154-晋升答辩-答辩与述职的区别.md",
+    "dir": "11-软技能与求职",
+    "title": "晋升答辩和年度述职是一回事吗",
+    "len": 587,
+    "code": 75,
+    "damaged": true,
+    "marked": true
+   },
+   {
+    "id": "SOFT-1175",
+    "path": "11-软技能与求职/SOFT-1175-晋升答辩-「答辩」与「述职」的区别.md",
+    "dir": "11-软技能与求职",
+    "title": "晋升答辩和年度述职是一回事吗",
+    "len": 558,
+    "code": 85,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": true,
+  "damaged": true
+ },
+ {
+  "keep": "SOFT-1179",
+  "drop": [
+   "SOFT-1158"
+  ],
+  "members": [
+   {
+    "id": "SOFT-1158",
+    "path": "11-软技能与求职/SOFT-1158-跨厂跳槽-薪酬谈判中的沉默技术.md",
+    "dir": "11-软技能与求职",
+    "title": "谈判中对方报价后沉默，怎么应对",
+    "len": 578,
+    "code": 69,
+    "damaged": true,
+    "marked": true
+   },
+   {
+    "id": "SOFT-1179",
+    "path": "11-软技能与求职/SOFT-1179-跨厂跳槽-「薪酬谈判」中的「沉默」技术.md",
+    "dir": "11-软技能与求职",
+    "title": "谈判中对方报价后沉默，怎么应对",
+    "len": 574,
+    "code": 94,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": true,
+  "damaged": true
+ },
+ {
+  "keep": "SOFT-1180",
+  "drop": [
+   "SOFT-1159"
+  ],
+  "members": [
+   {
+    "id": "SOFT-1159",
+    "path": "11-软技能与求职/SOFT-1159-晋升答辩-晋升后的定级复核应对.md",
+    "dir": "11-软技能与求职",
+    "title": "晋升后还有定级复核吗，怎么应对",
+    "len": 585,
+    "code": 66,
+    "damaged": true,
+    "marked": true
+   },
+   {
+    "id": "SOFT-1180",
+    "path": "11-软技能与求职/SOFT-1180-晋升答辩-「答辩」与「晋升后的定级复核」.md",
+    "dir": "11-软技能与求职",
+    "title": "晋升后还有「定级复核」吗，怎么应对",
+    "len": 586,
+    "code": 90,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": true,
+  "damaged": true
+ },
+ {
+  "keep": "SOFT-1182",
+  "drop": [
+   "SOFT-1161"
+  ],
+  "members": [
+   {
+    "id": "SOFT-1161",
+    "path": "11-软技能与求职/SOFT-1161-跨厂跳槽-背调期间的离职预告节奏.md",
+    "dir": "11-软技能与求职",
+    "title": "背调需要前主管参与，什么时候告诉前主管我要走",
+    "len": 623,
+    "code": 84,
+    "damaged": true,
+    "marked": true
+   },
+   {
+    "id": "SOFT-1182",
+    "path": "11-软技能与求职/SOFT-1182-跨厂跳槽-「背调期间」的离职预告节奏.md",
+    "dir": "11-软技能与求职",
+    "title": "背调需要前主管参与，什么时候告诉前主管我要走",
+    "len": 654,
+    "code": 106,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": true,
+  "damaged": true
+ },
+ {
+  "keep": "TST-051",
+  "drop": [
+   "JS-315"
+  ],
+  "members": [
+   {
+    "id": "JS-315",
+    "path": "01-语言与基础/JS-315-笔试-手写-深度比较.md",
+    "dir": "01-语言与基础",
+    "title": "笔试：手写深度比较 equal",
+    "len": 1698,
+    "code": 1330,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "TST-051",
+    "path": "16-自动化测试/TST-051-笔试-手写深度比较-toEqual-含循环.md",
+    "dir": "16-自动化测试",
+    "title": "笔试：手写深度比较（toEqual 内核，含循环引用与特殊类型）",
+    "len": 2021,
+    "code": 1411,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "V3-141",
+  "drop": [
+   "V3-392"
+  ],
+  "members": [
+   {
+    "id": "V3-141",
+    "path": "02-框架与业务/V3-141-手写-nextTick-微任务批处理.md",
+    "dir": "02-框架与业务",
+    "title": "手写 nextTick（微任务批处理）？",
+    "len": 1423,
+    "code": 958,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "V3-392",
+    "path": "02-框架与业务/V3-392-笔试-手写-nextTick-调度队列.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写 nextTick 批量调度队列",
+    "len": 1071,
+    "code": 653,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "V3-264",
+  "drop": [
+   "V3-417"
+  ],
+  "members": [
+   {
+    "id": "V3-264",
+    "path": "02-框架与业务/V3-264-手写-迷你-renderToString-组件树转-HTML.md",
+    "dir": "02-框架与业务",
+    "title": "手写：迷你 renderToString（组件树 → HTML 字符串）",
+    "len": 1830,
+    "code": 1346,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "V3-417",
+    "path": "02-框架与业务/V3-417-笔试-手写-迷你-renderToString.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写迷你 renderToString（组件树 → HTML）",
+    "len": 1569,
+    "code": 1064,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "V3-275",
+  "drop": [
+   "V3-396"
+  ],
+  "members": [
+   {
+    "id": "V3-275",
+    "path": "02-框架与业务/V3-275-手写-虚拟滚动列表-含动态行高与缓冲区.md",
+    "dir": "02-框架与业务",
+    "title": "手写：虚拟滚动列表（动态行高 + 二分定位 + 双向缓冲）",
+    "len": 2593,
+    "code": 2096,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "V3-396",
+    "path": "02-框架与业务/V3-396-笔试-手写-虚拟滚动列表含动态行高.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写虚拟滚动列表（动态行高版核心逻辑）",
+    "len": 1794,
+    "code": 1375,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "V3-525",
+  "drop": [
+   "V3-435"
+  ],
+  "members": [
+   {
+    "id": "V3-435",
+    "path": "02-框架与业务/V3-435-笔试-手写-迷你-EffectScope.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写迷你 EffectScope（嵌套 + detached）",
+    "len": 1203,
+    "code": 735,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "V3-525",
+    "path": "02-框架与业务/V3-525-笔试-手写effectScope.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写 effectScope（副作用作用域）",
+    "len": 1526,
+    "code": 1010,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "WCN-071",
+  "drop": [
+   "FRP-367",
+   "WCN-627"
+  ],
+  "members": [
+   {
+    "id": "FRP-367",
+    "path": "02-框架与业务/FRP-367-笔试-手写computed-signal.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写 computed signal（惰性 + 脏标记）",
+    "len": 1535,
+    "code": 1028,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "WCN-071",
+    "path": "17-去框架化组件/WCN-071-笔试手写computed（惰性+脏标记+相等短路）.md",
+    "dir": "17-去框架化组件",
+    "title": "笔试：手写 computed（惰性求值 + 脏标记 + 相等短路）",
+    "len": 1688,
+    "code": 1148,
+    "damaged": false,
+    "marked": false
+   },
+   {
+    "id": "WCN-627",
+    "path": "17-去框架化组件/WCN-627-computed惰性脏检查传播.md",
+    "dir": "17-去框架化组件",
+    "title": "笔试：实现 signal 的 computed——惰性求值 + 脏标记传播 + 缓存",
+    "len": 1502,
+    "code": 954,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "WEB-054",
+  "drop": [
+   "JS-048"
+  ],
+  "members": [
+   {
+    "id": "JS-048",
+    "path": "01-语言与基础/JS-048-Nodejs-事件循环与浏览器有什么差异.md",
+    "dir": "01-语言与基础",
+    "title": "Node.js 事件循环与浏览器有什么差异？",
+    "len": 921,
+    "code": 456,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "WEB-054",
+    "path": "01-语言与基础/WEB-054-Nodejs-的事件循环和浏览器有什么不同.md",
+    "dir": "01-语言与基础",
+    "title": "Node.js 的事件循环和浏览器有什么不同？",
+    "len": 1073,
+    "code": 613,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "WEB-055",
+  "drop": [
+   "JS-080"
+  ],
+  "members": [
+   {
+    "id": "JS-080",
+    "path": "01-语言与基础/JS-080-requestAnimationFrame-与.md",
+    "dir": "01-语言与基础",
+    "title": "requestAnimationFrame 与 setTimeout 做动画有何区别？",
+    "len": 1063,
+    "code": 650,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "WEB-055",
+    "path": "01-语言与基础/WEB-055-requestAnimationFrame-和.md",
+    "dir": "01-语言与基础",
+    "title": "requestAnimationFrame 和 setTimeout 做动画有什么区别？",
+    "len": 1255,
+    "code": 783,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "WEB-429",
+  "drop": [
+   "WEB-224"
+  ],
+  "members": [
+   {
+    "id": "WEB-224",
+    "path": "01-语言与基础/WEB-224-OAuth2-授权码模式的完整流程-为什么不用隐式模式.md",
+    "dir": "01-语言与基础",
+    "title": "OAuth2 授权码模式的完整流程？为什么弃用隐式模式？",
+    "len": 1102,
+    "code": 499,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "WEB-429",
+    "path": "01-语言与基础/WEB-429-OAuth20-授权码模式的完整流程是什么.md",
+    "dir": "01-语言与基础",
+    "title": "OAuth 2.0 授权码模式的完整流程是什么",
+    "len": 1119,
+    "code": 584,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "XP-049",
+  "drop": [
+   "ARC-111"
+  ],
+  "members": [
+   {
+    "id": "ARC-111",
+    "path": "07-架构与设计/ARC-111-跨端组件库如何设计平台适配层与条件编译.md",
+    "dir": "07-架构与设计",
+    "title": "跨端组件库如何设计平台适配层与条件编译？",
+    "len": 1586,
+    "code": 1161,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "XP-049",
+    "path": "09-垂直方向/XP-049-跨端组件库如何设计-平台适配层与样式系统.md",
+    "dir": "09-垂直方向",
+    "title": "跨端组件库如何设计（平台适配层与样式系统）？",
+    "len": 2087,
+    "code": 1568,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "XP-128",
+  "drop": [
+   "XP-059"
+  ],
+  "members": [
+   {
+    "id": "XP-059",
+    "path": "09-垂直方向/XP-059-设计一个跨端权限系统.md",
+    "dir": "09-垂直方向",
+    "title": "设计一个跨端权限系统？",
+    "len": 1459,
+    "code": 907,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "XP-128",
+    "path": "09-垂直方向/XP-128-设计一个跨端权限中心.md",
+    "dir": "09-垂直方向",
+    "title": "设计一个跨端权限中心？",
+    "len": 1708,
+    "code": 1128,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "XP-130",
+  "drop": [
+   "XP-056"
+  ],
+  "members": [
+   {
+    "id": "XP-056",
+    "path": "09-垂直方向/XP-056-设计一个跨端支付收银台.md",
+    "dir": "09-垂直方向",
+    "title": "设计一个跨端支付收银台？",
+    "len": 1717,
+    "code": 1171,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "XP-130",
+    "path": "09-垂直方向/XP-130-设计一个跨端支付中台-统一收银台.md",
+    "dir": "09-垂直方向",
+    "title": "设计一个跨端支付中台（统一收银台）？",
+    "len": 1980,
+    "code": 1361,
+    "damaged": true,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "ZSM-308",
+  "drop": [
+   "V3-391",
+   "V3-526"
+  ],
+  "members": [
+   {
+    "id": "V3-391",
+    "path": "02-框架与业务/V3-391-笔试-手写-带版本计数的-computed.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写带版本计数的 computed（脏检查 + 缓存）",
+    "len": 1353,
+    "code": 896,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "V3-526",
+    "path": "02-框架与业务/V3-526-笔试-手写computed带依赖清理.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写 computed（脏标记 + 分支依赖清理）",
+    "len": 1539,
+    "code": 1027,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "ZSM-308",
+    "path": "12-状态管理新范式/ZSM-308-笔试手写-computed-依赖收集.md",
+    "dir": "12-状态管理新范式",
+    "title": "笔试：手写简版 computed（运行时依赖收集）",
+    "len": 1825,
+    "code": 1297,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ },
+ {
+  "keep": "ZSM-406",
+  "drop": [
+   "R19-421"
+  ],
+  "members": [
+   {
+    "id": "R19-421",
+    "path": "02-框架与业务/R19-421-笔试-手写useSyncExternalStore简版.md",
+    "dir": "02-框架与业务",
+    "title": "笔试：手写 useSyncExternalStore 简版",
+    "len": 1339,
+    "code": 831,
+    "damaged": true,
+    "marked": false
+   },
+   {
+    "id": "ZSM-406",
+    "path": "12-状态管理新范式/ZSM-406-笔试手写-selector-浅比较记忆化.md",
+    "dir": "12-状态管理新范式",
+    "title": "笔试：手写 useSyncExternalStore + shallow selector Hook",
+    "len": 1506,
+    "code": 849,
+    "damaged": false,
+    "marked": false
+   }
+  ],
+  "already_marked": false,
+  "damaged": true
+ }
+]

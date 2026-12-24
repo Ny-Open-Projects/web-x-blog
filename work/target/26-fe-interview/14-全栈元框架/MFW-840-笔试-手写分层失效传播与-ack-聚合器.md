@@ -11,7 +11,7 @@ type: 笔试题
 **答**：
 - 结论：向所有层广播失效版本，用 Promise.allSettled 避免单层失败阻塞其他；每层带重试与超时，聚合 ack 全部成功才算完成。
 - 关键：失效必须带版本号，便于各层校验、防止旧版本并发回填重新污染。
-- 追问钩子：某层持续失败怎么办？——告警 + 降级（该层停用缓存直通源站），而不是无限重试。
+- 追问钩子：某层持续失败怎么办？简单说，告警 + 降级（该层停用缓存直通源站），而不是无限重试。
 
 ```javascript
 async function propagateInvalidation(layers, version, { retries = 1, timeout = 2000 } = {}) {

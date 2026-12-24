@@ -28,8 +28,8 @@ function smoothPath(points) {
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[Math.max(0, i-1)];
     const p3 = points[Math.min(points.length-1, i+2)];
-    for (let t = 0; t < 1; t += 0.1)
-      out.push(catmullRom(p0, points[i], points[i+1], p3, t));
+    for (let k = 0; k < 10; k++)             // 每段固定 10 个采样点；不用 t += 0.1：浮点累加会多出一个近似重复的末尾点
+      out.push(catmullRom(p0, points[i], points[i+1], p3, k / 10));
   }
   out.push(points[points.length-1]);
   return out;

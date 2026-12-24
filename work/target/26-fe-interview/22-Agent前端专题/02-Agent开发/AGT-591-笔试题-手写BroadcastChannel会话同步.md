@@ -18,23 +18,34 @@ class SessionSyncChannel {
   constructor(sessionId, myRole) {
     this.bc = new BroadcastChannel(`ai-session-${sessionId}`);
     this.role = myRole;                        // 'owner' | 'viewer'
-    this.lastSeq = 0; this.closed = false;
+    this.seq = 0; this.lastSeq = 0; this.closed = false;
     this.bc.onmessage = ({ data }) => this.receive(data);
   }
   receive(m) {
-    if (m.seq <= this.lastSeq) return;         // 幂等：seq 判重
-    this.lastSeq = m.seq;
+    if (!m || typeof m !== 'object') return;
+    if (Number.isFinite(m.seq)) {              // 带序号的消息才判重（seq 按会话单调递增）；release 这类控制消息不带 seq
+      if (m.seq <= this.lastSeq) return;       // 幂等：seq 判重
+      this.lastSeq = m.seq;
+    }
     if (m.type === 'turn_start') setReadOnly(true);
     if (m.type === 'delta') applyDelta(m);
-    if (m.type === 'done') {                   // 对账：哈希不一致重拉
-      reconcile(m.turnId, m.hash).catch(() => refetchTurn(m.turnId));
+    if (m.type === 'done') {                   // 对账：哈希不一致重拉（reconcile 返回 false 或抛错都算不一致）
+      reconcile(m.turnId, m.hash)
+        .then(ok => { if (ok === false) return refetchTurn(m.turnId); })
+        .catch(() => refetchTurn(m.turnId));
       setReadOnly(true);                       // 仍只读，等 owner 释放
     }
     if (m.type === 'release') setReadOnly(false);  // owner 关闭释放
   }
   broadcast(m) {                               // 仅 owner 调用
     if (this.role !== 'owner') throw new Error('viewer 不可广播');
+    if (this.closed) return false;
+    if (m.type !== 'release') {                  // release 这类控制消息不带 seq
+      if (Number.isFinite(m.seq)) this.seq = Math.max(this.seq, m.seq);   // 调用方自带 seq 时沿用
+      else m.seq = ++this.seq;                   // 否则在这里编会话内单调的 seq（接收方靠它判重）
+    }
     this.bc.postMessage(m);
+    return true;
   }
   close() {
     if (this.closed) return; this.closed = true;

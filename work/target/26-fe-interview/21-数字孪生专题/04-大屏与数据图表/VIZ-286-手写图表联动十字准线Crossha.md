@@ -21,17 +21,21 @@ class CrosshairSync {
     charts.forEach(c => c.onMouseLeave = () => this.clear());
   }
   broadcast(source, xPx) {
-    if (this.source) return;                               // 防重入
-    this.source = source;
-    requestAnimationFrame(() => {                           // rAF 节流
-      const xVal = source.scaleX.invert(xPx);              // 数据域坐标
+    this.pending = { source, xPx };                        // 同帧多次移动只留最新位置
+    if (this.raf) return;                                  // rAF 节流：每帧最多同步一次
+    this.raf = requestAnimationFrame(() => {
+      this.raf = 0;
+      const { source: s, xPx } = this.pending;
+      const xVal = s.scaleX.invert(xPx);                   // 数据域坐标
       for (const c of this.charts) {
         const px = c.scaleX.scale(xVal);                   // 各图独立映射
         c.drawCrosshair(px);                               // 各自画准线
       }
-      this.source = null;
     });
   }
-  clear() { this.charts.forEach(c => c.clearCrosshair()); }
+  clear() {
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    this.charts.forEach(c => c.clearCrosshair());
+  }
 }
 ```

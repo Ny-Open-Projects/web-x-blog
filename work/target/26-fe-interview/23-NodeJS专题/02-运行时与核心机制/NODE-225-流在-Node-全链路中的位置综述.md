@@ -14,21 +14,29 @@ type: 面试题
 - 面试表达：给一个"1GB 文件上传→转码→存储"的全流式链路图，标注每段的背压来源与水位线。
 
 ```javascript
+import { pipeline } from 'node:stream/promises';
+import { createDecipheriv } from 'node:crypto';
+import { createGunzip, createGzip } from 'node:zlib';
+
 // 全流式链路一页纸
 // 上行：req（IncomingMessage）→ Transform（解密）→ Transform（gzip 解压）→ 行解析 → DB 批量
-await pipeline(
-  req,                                             // 客户端上行流（背压来源：网络+res 侧）
-  createDecipheriv(...),
-  createGunzip(),
-  new CsvBatch(insertBatch),                       // NODE-215：批插 DB
-);
+async function ingest(req, { key, iv }) {
+  await pipeline(
+    req,                                             // 客户端上行流（背压来源：网络+res 侧）
+    createDecipheriv('aes-256-cbc', key, iv),        // 解密（key / iv 来自上传握手）
+    createGunzip(),
+    new CsvBatch(insertBatch),                       // NODE-215：批插 DB
+  );
+}
 // 下行：DB cursor（pg-cursor 流式）→ Transform 装配 → gzip → res
-await pipeline(
-  cursorStream(query),                             // 游标流式拉取
-  new CsvSerialize(),
-  createGzip(),
-  res,                                             // 客户端慢 → 全链背压
-  { signal: req.abortSignal },
-);
+async function download(query, req, res) {
+  await pipeline(
+    cursorStream(query),                             // 游标流式拉取
+    new CsvSerialize(),
+    createGzip(),
+    res,                                             // 客户端慢 → 全链背压
+    { signal: req.abortSignal },
+  );
+}
 // 面试金句："流的本质是让内存占用与数据规模解耦——buffer O(file) vs stream O(chunk)"
 ```

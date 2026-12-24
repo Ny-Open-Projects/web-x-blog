@@ -29,27 +29,37 @@ sequenceDiagram
 ```javascript
 const http = require('node:http');
 
+const state = { shuttingDown: false };
+
+// 请求处理：就绪探针在排空期返回 503
+function handler(req, res) {
+  if (req.url === '/healthz/ready') {
+    res.writeHead(state.shuttingDown ? 503 : 200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ready: !state.shuttingDown }));
+    return;
+  }
+  res.end('ok');
+}
+
 const server = http.createServer(handler);
 server.keepAliveTimeout = 65000;
-
-const state = { shuttingDown: false };
 
 async function shutdown(signal) {
   if (state.shuttingDown) return;
   state.shuttingDown = true;
   console.log(`[${signal}] 开始优雅退出`);
 
-  // 1. 健康检查返回失败 → LB/K8s 摘除流量
-  app.set('ready', false);
+  // 1. state.shuttingDown 置位后，就绪探针（见 handler）返回 503 → LB/K8s 摘除流量
 
-  // 2. 停止接受新连接；正在处理的请求继续完成
-  server.close(async () => console.log('全部连接已排空'));
+  // 2. 停止接受新连接；存量请求处理完、连接全部排空后 close 的回调才触发
+  const drained = new Promise((resolve) => server.close(() => {
+    console.log('全部连接已排空');
+    resolve();
+  }));
 
-  // 3. 主动断开 keep-alive 空闲连接（否则 close 会一直等待）
-  server.getConnections((err, count) => {
-    console.log(`剩余连接 ${count}`);
-    server.emit('close');
-  });
+  // 3. 主动断开 keep-alive 空闲连接（否则 close 会一直等它们超时）
+  server.getConnections((err, count) => console.log(`剩余连接 ${count}`));
+  server.closeIdleConnections();  // Node 18.2+
 
   // 4. 强制超时兜底：20s 内没排完也退出
   const forceTimer = setTimeout(() => {
@@ -58,7 +68,8 @@ async function shutdown(signal) {
   }, 20000);
   forceTimer.unref();               // 不阻止进程自然退出
 
-  // 5. 释放资源
+  // 5. 排空后再释放资源（最长等到上面的强制超时），避免切断在途请求
+  await drained;
   await Promise.allSettled([
     pool.end(),                     // MySQL 连接池
     redis.quit(),                   // Redis
@@ -69,9 +80,4 @@ async function shutdown(signal) {
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
-
-// 健康检查配合：就绪探针在排空期返回 503
-app.get('/healthz/ready', (req, res) => {
-  res.status(state.shuttingDown ? 503 : 200).json({ ready: !state.shuttingDown });
-});
 ```

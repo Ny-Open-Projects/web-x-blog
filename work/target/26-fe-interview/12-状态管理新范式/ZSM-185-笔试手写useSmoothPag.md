@@ -13,34 +13,41 @@ type: 笔试题
 export function useSmoothPagination({ fetcher, page, pageSize }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [tick, setTick] = useState(0)
   const pageRef = useRef(page)
+  const dataPage = useRef(page)                  // 当前 data 属于哪一页
   const ctrl = useRef()
+  const fetcherRef = useRef(fetcher); fetcherRef.current = fetcher   // 总用最新的 fetcher，不吃闭包里的旧值
 
   useEffect(() => {
     pageRef.current = page
     let alive = true
     setLoading(true)
+    setError(null)
     ctrl.current?.abort()
     ctrl.current = new AbortController()
 
-    fetcher({ page, pageSize, signal: ctrl.current.signal })
+    fetcherRef.current({ page, pageSize, signal: ctrl.current.signal })
       .then(result => {
         if (!alive || pageRef.current !== page) return   // 竞态守卫：旧响应丢弃
         setData(result)
+        dataPage.current = page
         setLoading(false)
       })
       .catch(e => {
         if (!alive || e.name === 'AbortError') return
         setLoading(false)
-        // 错误处理：保留上一页数据 + 暴露 error（此处省略 error state）
+        setError(e)                                // 错误处理：保留上一页数据 + 暴露 error（降级展示）
       })
     return () => { alive = false; ctrl.current?.abort() }
-  }, [page, pageSize])
+  }, [page, pageSize, tick])
 
   return {
     data,                                  // 上一页数据保留，直到新页到达
+    error,
     isLoading: loading && data === null,   // 首次才真正 loading
-    isStale: loading && data !== null,     // 有旧数据且在刷新
+    isStale: data !== null && (loading || (!!error && dataPage.current !== page)),   // 有旧数据且在刷新；刷新失败时旧数据也不代表当前页
     refetch: () => setTick(t => t + 1),
   }
 }

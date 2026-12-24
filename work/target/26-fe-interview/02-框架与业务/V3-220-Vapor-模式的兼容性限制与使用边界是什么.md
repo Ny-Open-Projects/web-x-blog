@@ -16,6 +16,11 @@ type: 面试题
 
 ```javascript
 // 判定清单：以下写法会退回或报错
+// 补桩：示意用渲染 API
+const h = (tag, ...args) => ({ tag, args });
+const createVNode = (Comp, props) => ({ Comp, props });
+const Table = 'Table';
+const props = {};
 // 1. 渲染函数组件（无模板）→ 保持 VDOM
 const Comp = () => h('div', 'runtime'); // 不参与 Vapor
 // 2. 动态组件名运行时解析 → 编译期无法定位，需显式声明分支或 keep VDOM

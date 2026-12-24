@@ -24,8 +24,9 @@ class Container {
     if (this.#resolving.includes(name))
       throw new Error(`循环依赖: ${[...this.#resolving, name].join(' -> ')}`);
     this.#resolving.push(name);
-    const instance = def.factory((dep) => this.resolve(dep));   // 注入 resolver
-    this.#resolving.pop();
+    let instance;
+    try { instance = def.factory((dep) => this.resolve(dep)); }  // 注入 resolver
+    finally { this.#resolving.pop(); }                           // 工厂抛错也回退，防 resolving 污染后续解析
     if (def.singleton) this.#singletons.set(name, instance);
     return instance;
   }

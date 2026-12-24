@@ -21,9 +21,12 @@ const AUTO_LEVELS = {
 };
 async function respond(issue, attribution) {
   const level = pickLevel(attribution, AUTO_LEVELS);
-  if (level === 'L1' && countToday(level) < 2)
-    return executeReversible(attribution.action, { snapshot: true,
-      undoable: true });
+  const { actions, maxPerDay } = AUTO_LEVELS.L1;
+  if (level === 'L1') {
+    if (actions.includes(attribution.action) && countToday(attribution.action) < maxPerDay)   // 同类动作限频，防抖动循环
+      return executeReversible(attribution.action, { snapshot: true, undoable: true });
+    return draftForReview(attribution);           // 超出频控：降为起草人工确认
+  }
   if (level === 'L2') return draftForReview(attribution);
   return pageEngineer(attribution);
 }

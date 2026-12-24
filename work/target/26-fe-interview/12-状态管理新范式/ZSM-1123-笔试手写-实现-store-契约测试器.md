@@ -8,7 +8,7 @@ type: 笔试题
 
 ## 1123：笔试手写：实现 store 契约测试器
 
-**答**：实现 contractTest(store, contract)：contract 为 { fields: [{ name, type, readonly }], actions: [name] }。校验：声明字段存在且类型匹配；readonly 字段被 store 的 action 修改则报违规（笔试以 setter 拦截模拟）；contract.actions 中不存在的 action 报缺失；store 上未声明的导出报多余。返回 { pass, violations }。
+**答**：实现 contractTest(store, contract)：contract 为了 { fields: [{ name, type, readonly }], actions: [name] }。校验：声明字段存在且类型匹配；readonly 字段被 store 的 action 修改则报违规（笔试以 setter 拦截模拟）；contract.actions 中不存在的 action 报缺失；store 上未声明的导出报多余。返回 { pass, violations }。
 
 ```js
 function contractTest(store, contract) {
@@ -35,4 +35,4 @@ function contractTest(store, contract) {
 - 字段类型表驱动校验（含 array/date 的 typeOf 细分）
 - 双向校验：缺失与多余都报（契约完整性）
 - actions 与 fields 分开判定
-- 能讨论：契约测试在 CI 的位置——store 导出即公共 API，破坏性变更必须过门禁
+- 能讨论：契约测试在 CI 的位置，store 导出即公共 API，破坏性变更必须过门禁

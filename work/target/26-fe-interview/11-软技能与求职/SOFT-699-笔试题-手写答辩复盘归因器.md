@@ -14,6 +14,11 @@ type: 笔试题
 
 **答**：
 ```javascript
+const countBy = (arr, k) => arr.reduce((m, x) => {   // 计数 helper（键名或函数）
+  const key = typeof k === 'function' ? k(x) : x[k];
+  m[key] = (m[key] ?? 0) + 1; return m;
+}, {});
+const maxBy = (arr, f) => arr.reduce((a, x) => f(x) > f(a) ? x : a);
 function attributeFailure(feedback) {
   if (!feedback?.length) throw new Error('无反馈无法归因');
   const RULES = [

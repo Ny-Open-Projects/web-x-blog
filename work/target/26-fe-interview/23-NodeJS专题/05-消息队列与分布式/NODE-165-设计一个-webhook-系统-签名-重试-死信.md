@@ -14,6 +14,7 @@ type: 面试题
 - 接收端守则：验签在解析处理前、按事件 id 幂等、处理慢先 202 入本地队列（我们的重试会打挂同步处理方）。
 
 ```javascript
+const crypto = require('node:crypto');
 async function deliver(sub, event) {
   const payload = JSON.stringify({ id: event.id, type: event.type, data: event.data, ts: Date.now() });
   const sig = crypto.createHmac('sha256', sub.secret).update(payload).digest('hex');

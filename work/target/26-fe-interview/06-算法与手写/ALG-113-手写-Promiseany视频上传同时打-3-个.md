@@ -10,6 +10,29 @@ type: 笔试题
 **答**：与 all 相反的短路方向：第一个 fulfill 就整体 resolve；全部 reject 才 reject 一个 `AggregateError`（携带按顺序收集的 errors）。注意错误要按原下标写入，保证 AggregateError.errors 顺序与输入一致。时间 O(n)，空间 O(n)。
 
 ```javascript
+// 补桩：教材前置的 MyPromise 最小实现（支持 resolve/then/catch/finally）
+class MyPromise {
+  constructor(exec) {
+    this.state = 'pending'; this.value = undefined; this.cbs = [];
+    const resolve = (v) => { if (this.state !== 'pending') return; this.state = 'fulfilled'; this.value = v; this.cbs.forEach(c => c.ok(v)); };
+    const reject = (e) => { if (this.state !== 'pending') return; this.state = 'rejected'; this.value = e; this.cbs.forEach(c => c.err(e)); };
+    try { exec(resolve, reject); } catch (e) { reject(e); }
+  }
+  then(ok, err) {
+    return new MyPromise((res, rej) => {
+      const onOk = (v) => { try { res(ok ? ok(v) : v); } catch (e) { rej(e); } };
+      const onErr = (e) => { try { err ? res(err(e)) : rej(e); } catch (x) { rej(x); } };
+      if (this.state === 'fulfilled') onOk(this.value);
+      else if (this.state === 'rejected') onErr(this.value);
+      else this.cbs.push({ ok: onOk, err: onErr });
+    });
+  }
+  catch(fn) { return this.then(null, fn); }
+  finally(fn) { return this.then(v => { fn(); return v; }, e => { fn(); throw e; }); }
+}
+MyPromise.resolve = v => (v instanceof MyPromise ? v : new MyPromise(r => r(v)));
+MyPromise.reject = e => new MyPromise((_, r) => r(e));
+
 MyPromise.any = function (list) {
   return new MyPromise((resolve, reject) => {
     const items = Array.from(list);

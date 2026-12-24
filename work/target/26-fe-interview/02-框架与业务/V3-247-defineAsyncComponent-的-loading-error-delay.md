@@ -15,6 +15,10 @@ type: 面试题
 - 选型：弹窗/懒挂小组件用 defineAsyncComponent（不影响主树渲染）；首屏主内容用 Suspense 统一编排。
 
 ```javascript
+// 补桩：异步组件 API 示意
+const defineAsyncComponent = (opts) => opts;
+const EditorSkeleton = 'EditorSkeleton';
+const report = (...a) => a;
 const Editor = defineAsyncComponent({
   loader: () => import('./Editor.vue'),          // chunk 拆分
   loadingComponent: EditorSkeleton,              // delay 后显示

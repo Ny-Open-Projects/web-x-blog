@@ -22,10 +22,11 @@ console.log(state.user.name);     // b — 改成功了
 // state.name = 'x' 会静默失败（严格模式抛错）
 
 // 2. 递归冻结
-function deepFreeze(obj) {
-  if (obj && typeof obj === 'object' && !Object.isFrozen(obj)) {
+function deepFreeze(obj, seen = new Set()) {
+  if (obj && typeof obj === 'object' && !seen.has(obj)) { // 用「访问过」把关，不能用 isFrozen：根对象已经浅冻结时会直接返回，嵌套的根本没冻
+    seen.add(obj);
     Object.freeze(obj);
-    for (const v of Object.values(obj)) deepFreeze(v);
+    for (const v of Object.values(obj)) deepFreeze(v, seen);
   }
   return obj;
 }
@@ -33,6 +34,7 @@ deepFreeze(state);
 try { state.user.name = 'c'; } catch (e) {
   console.log('冻结生效', e instanceof TypeError); // 严格模式 true
 }
+console.log(Object.isFrozen(state.user), state.user.name); // true 'b' — 没改成，嵌套的也冻结了
 
 // 3. Immutable 思想：返回新对象，旧引用不动
 const v1 = { list: [1, 2, 3], meta: { count: 3 } };

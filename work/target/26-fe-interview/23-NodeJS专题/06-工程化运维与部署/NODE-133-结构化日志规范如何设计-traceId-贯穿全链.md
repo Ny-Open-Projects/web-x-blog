@@ -25,20 +25,22 @@ const logger = pino({
 });
 
 // 请求级：ALS 注入 traceId，全链路日志自动贯穿
-app.use((ctx, next) => {
-  const traceId = ctx.get('x-trace-id') || randomUUID();
-  ctx.set('x-trace-id', traceId);                            // 回写响应头
-  const start = Date.now();
-  return als.run({ traceId, uid: ctx.state.uid }, async () => {
-    const log = logger.child({ traceId, uid: ctx.state.uid }); // 请求级 logger
-    try {
-      await next();
-      log.info({ route: ctx.path, status: ctx.status, cost: Date.now() - start }, 'access');
-    } catch (err) {
-      log.error({ route: ctx.path, stack: err.stack, cost: Date.now() - start }, 'error');
-      throw err;
-    }
+function installRequestLogger(app) {
+  app.use((ctx, next) => {
+    const traceId = ctx.get('x-trace-id') || randomUUID();
+    ctx.set('x-trace-id', traceId);                            // 回写响应头
+    const start = Date.now();
+    return als.run({ traceId, uid: ctx.state.uid }, async () => {
+      const log = logger.child({ traceId, uid: ctx.state.uid }); // 请求级 logger
+      try {
+        await next();
+        log.info({ route: ctx.path, status: ctx.status, cost: Date.now() - start }, 'access');
+      } catch (err) {
+        log.error({ route: ctx.path, stack: err.stack, cost: Date.now() - start }, 'error');
+        throw err;
+      }
+    });
   });
-});
-// 输出示例：{"level":30,"time":"...","service":"bff","traceId":"...","route":"/api/home","cost":86}
+}
+// 输出示例：{"level":"info","time":"...","service":"bff","traceId":"...","uid":"u1","route":"/api/home","status":200,"cost":86,"msg":"access"}
 ```

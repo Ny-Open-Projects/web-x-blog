@@ -14,6 +14,7 @@ type: 笔试题
 
 **答**：
 ```javascript
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 async function selfHeal(fn, { classify, policies,
   maxAttempts = 4, maxWallMs = 30e3 }) {
   const trail = []; const start = Date.now();
@@ -27,20 +28,25 @@ async function selfHeal(fn, { classify, policies,
       const policy = policies[cat];
       trail.push({ attempt: i + 1, error: e.message, cat,
         action: policy?.action });
-      if (!policy || policy.action === 'abort' ||
-          Date.now() - start > maxWallMs)
+      const elapsed = Date.now() - start;
+      // 没有可用策略、不可恢复、次数或时间预算用尽 → 放弃（最后一次失败后不再空等退避）
+      if (!policy || policy.action === 'abort' || i + 1 >= maxAttempts ||
+          elapsed >= maxWallMs)
         return { ok: false, trail, finalError: e.message };
       // 策略应用
       if (policy.action === 'backoff') {
         const base = Math.min(2 ** i * 500, 8000);
-        await sleep(base + Math.random() * base * 0.5); // 抖动防惊群
+        // 抖动防惊群；退避也不得超出剩余时间预算
+        await sleep(Math.min(base + Math.random() * base * 0.5, maxWallMs - elapsed));
+        if (Date.now() - start >= maxWallMs)  // 等完就没时间了：不再发起下一次
+          return { ok: false, trail, finalError: e.message };
       }
       if (policy.action === 'fix_args' && policy.fix)
         ctx.args = policy.fix(ctx.args, e);
-      if (policy.action === 'switch_model')
+      if (policy.action === 'switch_model' && policy.next)
         ctx.model = policy.next(ctx.model);
-      if (policy.action === 'degrade')
-        return { ok: true, result: policy.fallback(ctx),
+      if (policy.action === 'degrade' && policy.fallback)
+        return { ok: true, result: await policy.fallback(ctx),
           degraded: true, trail };
     }
   }

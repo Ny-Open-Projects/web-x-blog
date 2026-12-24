@@ -8,7 +8,7 @@ type: 笔试题
 
 ## MFW-585：笔试：手写 SSR 瀑布检测器
 
-**答**：实现 `detectWaterfalls(spanTree)`。span: `{ name, start, end, children }`（ms 时间戳）。规则：1) 找「兄弟串行」：同一父节点下、时间区间不重叠但顺序相连的兄弟 span（前一个 end ≤ 后一个 start）且无依赖声明 → 瀑布嫌疑；2) 计算并行化收益：若完全并行，总时长 = max(兄弟) 而非 sum——收益 = sum − max（父 span 内这些兄弟的总耗时差）；3) 只报告「收益 ≥ 100ms」的瀑布；4) 嵌套检测：递归子树。返回 `[{ parent, siblings: string[], gainMs }]`（gain 降序）。边界：单子节点；重叠兄弟（真依赖——不报）；全并行。
+**答**：实现 `detectWaterfalls(spanTree)`。span: `{ name, start, end, children }`（ms 时间戳）。规则：1) 找「兄弟串行」：同一父节点下、时间区间不重叠但顺序相连的兄弟 span（前一个 end ≤ 后一个 start）且无依赖声明 → 瀑布嫌疑；2) 计算并行化收益：若完全并行，总时长 = max(兄弟) 而非 sum，也就是收益 = sum − max（父 span 内这些兄弟的总耗时差）；3) 只报告「收益 ≥ 100ms」的瀑布；4) 嵌套检测：递归子树。返回 `[{ parent, siblings: string[], gainMs }]`（gain 降序）。边界：单子节点；重叠兄弟（真依赖，即不报）；全并行。
 
 ```javascript
 function detectWaterfalls(root, { minGain = 100 } = {}) {
@@ -85,6 +85,6 @@ console.log(r[1].gainMs === 200);
 
 **评分点**：
 - 串行段识别（时间不重叠的连续兄弟）；重叠兄弟视为真依赖不误报
-- 收益公式（sum − max——并行化的理论收益）；minGain 阈值过滤噪声
+- 收益公式（sum − max，即并行化的理论收益）；minGain 阈值过滤噪声
 - 递归嵌套 + 收益降序；边界
-- 能说清「SSR 火焰图的头号问题是 IO 串行阶梯——并行化零风险高收益优先于索引优化」属于加分
+- 能说清「SSR 火焰图的头号问题是 IO 串行阶梯，并行化零风险高收益优先于索引优化」属于加分

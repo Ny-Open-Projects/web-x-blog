@@ -36,9 +36,9 @@ async function optimisticToggle(todo) {
   }
 }
 
-// invalidateQueries 的简化语义：
+// invalidateQueries 的简化语义（与 cache.get / cache.set 用同一个 key）：
 function invalidateQueries(key) {
-  const query = cache.get(hash(key));
+  const query = cache.get(key);
   query.isStale = true;                            // 标记过期
   if (query.observers > 0) query.fetch();          // 活跃观察者：立即后台重取
   // 无观察者：只标记，等下次挂载时再取（配合 GC）

@@ -16,9 +16,11 @@ type: 面试题
 
 ```javascript
 // WebGL 全局状态机：绑定即切换上下文
-gl.bindBuffer(gl.ARRAY_BUFFER, bufA);   // 之后所有 buffer 操作都作用于 bufA
-gl.vertexAttribPointer(locA, ...);      // 指向当前绑定的 buffer
-gl.bindBuffer(gl.ARRAY_BUFFER, bufB);   // 切换状态
-gl.vertexAttribPointer(locB, ...);
+function bindAttributes(gl, bufA, locA, bufB, locB) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufA);   // 之后所有 buffer 操作都作用于 bufA
+  gl.vertexAttribPointer(locA, 3, gl.FLOAT, false, 0, 0);      // 指向当前绑定的 buffer
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufB);   // 切换状态
+  gl.vertexAttribPointer(locB, 3, gl.FLOAT, false, 0, 0);
+}
 // 每帧 draw 前都要恢复需要的状态——three.js 内部就在做这种状态管理
 ```

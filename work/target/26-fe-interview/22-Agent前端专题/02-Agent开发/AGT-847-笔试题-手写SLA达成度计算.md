@@ -19,10 +19,10 @@ function slaReport(tenant, month) {
   const avail = uptimeMinutes(month) / totalMinutes(month);
   const exempt = incidents(month, { tenant,
     type: ['vendor-failover', 'user-cancel'] });   // 豁免事件
-  const done = (completed(tenant, month) - exempt.count)
-    / attempts(tenant, month);
+  const kept = attempts(tenant, month) - exempt.length;   // 豁免的任务从分母剔除，不算失败
+  const done = kept > 0 ? completed(tenant, month) / kept : 1;
   const p95 = latencyP95(tenant, month);
-  const miss = Math.max(0, 0.999 - avail);
+  const miss = Math.max(0, +(0.999 - avail).toFixed(6));   // 取 6 位小数，避免浮点误差把 0.1% 边界挤到下一档
   const credit = CREDIT.find(([t]) => miss <= t)?.[1] ?? 0.3;
   return {
     availability: pct(avail), taskDone: pct(done), ttftP95: p95,

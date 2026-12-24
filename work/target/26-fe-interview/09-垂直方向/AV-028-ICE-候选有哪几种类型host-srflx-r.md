@@ -14,23 +14,26 @@ type: 面试题
 - 排查技巧：`getStats` 中 `candidate-pair` 的 `localCandidateId` 指向实际使用的候选类型，relay 说明走了中继（有带宽成本）。
 
 ```javascript
-// 枚举本端候选类型 + 从 getStats 确认实际链路
+// 补桩：RTCPeerConnection
+const statsMap = new Map([
+  ['c1', { type: 'local-candidate', candidateType: 'host', address: '192.168.1.5' }],
+  ['c2', { type: 'candidate-pair', state: 'succeeded', nominated: true, localCandidateId: 'c1' }],
+]);
+const pc = {
+  iceGatheringState: 'complete',
+  addEventListener: (e, fn) => { pc[e] = fn; },
+  getStats: async () => ({ forEach: (cb) => statsMap.forEach(cb), get: (id) => statsMap.get(id) }),
+};
+const console = { log() {} };
 pc.addEventListener('icegatheringstatechange', async () => {
   if (pc.iceGatheringState !== 'complete') return;
   const stats = await pc.getStats();
   const types = [];
-  stats.forEach((r) => {
-    if (r.type === 'local-candidate') types.push(`${r.candidateType}: ${r.address ?? r.ip}`);
-  });
+  stats.forEach((r) => { if (r.type === 'local-candidate') types.push(`${r.candidateType}: ${r.address ?? r.ip}`); });
   console.log('收集到的候选:', types);
-  // ['host: 192.168.1.5', 'srflx: 203.0.113.7', 'relay: 198.51.100.9']
-
-  // 找出当前生效的连接对
   let pair, localId;
-  stats.forEach((r) => {
-    if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.nominated) pair = r;
-  });
+  stats.forEach((r) => { if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.nominated) pair = r; });
   const local = stats.get(pair.localCandidateId);
-  console.log('实际链路类型:', local.candidateType); // host/srflx/relay
+  console.log('实际链路类型:', local.candidateType);
 });
 ```

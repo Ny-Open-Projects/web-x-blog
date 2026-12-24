@@ -16,6 +16,7 @@ type: 面试题
 
 ```ts
 const registry = {
+  byCap: {}, stats: {},                    // cap -> 实现列表；实现 id -> 表现统计
   find(cap, ctx) {
     const impls = this.byCap[cap].filter(i => i.status === 'ok');
     return impls.sort((a, b) => score(b, ctx) - score(a, ctx))[0]; // 数据驱动

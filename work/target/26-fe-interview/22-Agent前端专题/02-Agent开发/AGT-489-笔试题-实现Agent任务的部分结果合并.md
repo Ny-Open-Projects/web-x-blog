@@ -21,7 +21,7 @@ async function mergePartial(results, { aggregate, criticalityOf }) {
   const answer = await aggregate(done.map(r => r.value));
   // 2. 缺口分级
   const gaps = failed.map(f => ({
-    task: f.taskId, reason: f.reason,
+    task: f.taskId, reason: f.reason ?? f.status,
     critical: criticalityOf(f.taskId),   // 关键/边缘
   }));
   const criticalGaps = gaps.filter(g => g.critical);
@@ -31,17 +31,18 @@ async function mergePartial(results, { aggregate, criticalityOf }) {
         note: `以下关键信息缺失，结论可能不完整：${criticalGaps
           .map(g => g.task).join('、')}`,
         position: 'header' }             // 头部显著声明
-    : gaps.length
+    : (gaps.length
       ? { level: 'minor',
           note: `部分次要信息未获取：${gaps.map(g => g.task).join('、')}`,
-          position: 'footnote' };
+          position: 'footnote' }
+      : null);                               // 没有缺口
   return {
     answer,
     gaps,
     impact,
-    resume: {                             // 可续跑入口
-      failed: failed.map(f => f.taskId),
-      action: '重试失败项后增量合并（不重跑成功项）' },
+    // 可续跑入口：只重跑失败项，新结果与已完成项重新聚合（不重跑成功项）
+    resume: (retryResults) =>
+      mergePartial([...done, ...retryResults], { aggregate, criticalityOf }),
   };
 }
 // 增量合并：resume 时只跑 failed 项，

@@ -37,8 +37,14 @@ class ToolRouter {
 }
 
 // 主循环接入：候选工具受限，token 省且选择更准
-const candidates = await router.route(userInput);
-const toolsForLLM = candidates.length
-  ? allTools.filter((t) => candidates.includes(t.function.name))
-  : allTools;
+export async function pickTools(
+  router: ToolRouter,
+  userInput: string,
+  allTools: { function: { name: string } }[],
+) {
+  const candidates = await router.route(userInput);
+  return candidates.length                      // 有置信足够的候选就只给候选，否则回退全量
+    ? allTools.filter((t) => candidates.includes(t.function.name))
+    : allTools;
+}
 ```

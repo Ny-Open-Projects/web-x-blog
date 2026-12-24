@@ -31,7 +31,7 @@ export function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
 export function formatDate(d) { return d.toISOString(); } // 未被使用 将被 shake
 
 // src/index.js
-import { deepClone } from './utils'; // 只引入具名导出
-console.log(deepClone({ a: 1 }));
+import { deepClone as clone } from './utils'; // 只引入具名导出
+console.log(clone({ a: 1 }));
 // 产物验证：grep formatDate dist/main.js 应无结果
 ```

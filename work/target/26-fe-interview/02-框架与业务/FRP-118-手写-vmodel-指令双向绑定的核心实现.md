@@ -16,8 +16,9 @@ type: 笔试题
 
 ```javascript
 // 简化实现，帮助理解：v-model 指令的双向同步核心（30 行）
-// 依赖：reactive/effect 来自 FRP-113
-function vModel(el, state, key) {
+// effect 由响应式运行时提供，作为参数传入
+
+function vModel(el, state, key, effect) {
   // 方向 1：数据 -> 视图（初始 + 每次数据变化）
   const render = () => {
     if (el.value !== state[key]) el.value = state[key] ?? ''; // 值相同短路，防循环
@@ -40,17 +41,20 @@ const vModelDirective = {
   },
 };
 
-// 组合验证：输入框 <-> state 双向
-const state = reactive({ msg: 'hello' });
-const input = document.createElement('input');
-vModel(input, state, 'msg');
-console.log(input.value);        // hello：数据 -> 视图
+// 组合验证：输入框 <-> state 双向（reactive / effect 由运行时提供，这里作为参数注入）
+function demo({ reactive, effect }) {
+  const state = reactive({ msg: 'hello' });
+  const input = document.createElement('input');
+  vModel(input, state, 'msg', effect);
+  console.log(input.value);        // hello：数据 -> 视图
 
-input.value = 'world';
-input.dispatchEvent(new Event('input')); // 模拟用户输入
-console.log(state.msg);          // world：视图 -> 数据
+  input.value = 'world';
+  input.dispatchEvent(new Event('input')); // 模拟用户输入
+  console.log(state.msg);          // world：视图 -> 数据
 
-state.msg = 'changed';           // 外部改数据（如接口回填）
-console.log(input.value);        // changed：effect 自动同步回视图
-// 循环防护验证：state.msg === input.value 时 render 短路，不会死循环
+  state.msg = 'changed';           // 外部改数据（如接口回填）
+  console.log(input.value);        // changed：effect 自动同步回视图
+  // 循环防护验证：state.msg === input.value 时 render 短路，不会死循环
+  return { state, input };
+}
 ```

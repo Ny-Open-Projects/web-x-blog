@@ -15,17 +15,23 @@ type: 面试题
 - 内存控制：iOS/Android 的解码后位图缓存有限额，超限 LRU 逐出；大图必须给 resize 策略（Image 组件按目标尺寸下载缩略档，避免解码 4000px 原图）。
 
 ```javascript
-// 图片预加载与缓存命中率保障
-const normalizeUrl = (u) => {                 // URL 归一化保缓存 key 稳定
+// 补桩：RN 图片缓存（修前 url/parseUrl 等未定义）
+const parseUrl = (u) => ({ base: u.split('?')[0], q: { w: 300, t: '123' } });
+const clampToTier = (w, tiers) => tiers.reduce((a, b) => Math.abs(b - w) < Math.abs(a - w) ? b : a);
+const buildUrl = (base, q) => base + '?' + Object.entries(q).map(([k, v]) => `${k}=${v}`).join('&');
+const Image = { prefetch: async (u) => u };
+const report = (t, p) => ({ t, p });
+const url = 'https://cdn.example.com/img?w=300&t=123';
+const normalizeUrl = (u) => {
   const { base, q } = parseUrl(u);
-  q.w = clampToTier(q.w, [200, 400, 800]);    // 宽度归一到档位
-  delete q.t; delete q._t;                    // 去时间戳等随机参数
+  q.w = clampToTier(q.w, [200, 400, 800]);
+  delete q.t; delete q._t;
   return buildUrl(base, q);
 };
 function preloadVisible(list, idx, ahead = 2) {
   for (let i = idx; i <= Math.min(idx + ahead, list.length - 1); i++)
-    Image.prefetch(normalizeUrl(list[i].cover));    // 落磁盘缓存
+    Image.prefetch(normalizeUrl(list[i].cover));
 }
-// 失败兜底：prefetch 失败不阻塞主流程，进入页面走正常加载链路
+// 失败兜底：prefetch 失败不阻塞主流程
 Image.prefetch(url).catch(e => report('prefetch-fail', { url, msg: String(e) }));
 ```

@@ -27,10 +27,12 @@ async function onPost(post) {
 
 async function getFeed(userId, cursor = 0) {
   const bigVIds = await followedBigVIds(userId);
-  const [inbox, bigV] = await Promise.all([
+  const [rawInbox, bigV] = await Promise.all([
     redis.zrevrange(`feed:${userId}`, cursor, cursor + 20, 'WITHSCORES'),
     fetchBigVLatest(bigVIds, 20),                 // 实时拉大 V
   ]);
+  const inbox = [];                               // ZSET 取回的是 [id, score, id, score …] 扁平数组，先两两配对
+  for (let i = 0; i < rawInbox.length; i += 2) inbox.push({ id: rawInbox[i], score: Number(rawInbox[i + 1]) });
   const merged = [...inbox, ...bigV]
     .sort((a, b) => b.score - a.score);           // 归并排序
   const seen = new Set();

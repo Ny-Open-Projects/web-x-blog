@@ -11,7 +11,7 @@ type: 笔试题
 ```javascript
 class TabSync {
   constructor(channel, initialState, { merge = 'lww' } = {}) {
-    Object.assign(this, { state: initialState, version: 0, merge });
+    Object.assign(this, { state: initialState, version: 0, merge, channel });   // channel 必须存下：storage 兜底与持久化要用同一个 key
     this.bc = 'BroadcastChannel' in window ? new BroadcastChannel(channel) : null;
     if (this.bc) this.bc.onmessage = (e) => this.#apply(e.data);
     addEventListener('storage', (e) => {                 // 兜底：storage 跨标签页事件

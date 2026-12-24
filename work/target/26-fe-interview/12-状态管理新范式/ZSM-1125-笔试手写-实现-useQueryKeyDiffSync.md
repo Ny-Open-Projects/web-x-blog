@@ -12,10 +12,13 @@ type: 笔试题
 
 ```js
 function diffSync(prevKey, nextKey, critical = ['tab']) {
-  const all = new Set([...Object.keys(prevKey), ...Object.keys(nextKey)]);
+  // queryKey 是数组形态（如 [{tab:'a',q:'x'}]）——先取首段参数对象归一化
+  const [p, n] = [Array.isArray(prevKey) ? prevKey[0] ?? {} : prevKey,
+    Array.isArray(nextKey) ? nextKey[0] ?? {} : nextKey];
+  const all = new Set([...Object.keys(p), ...Object.keys(n)]);
   const changed = [], kept = [];
   for (const k of all) {
-    if (prevKey[k] !== nextKey[k]) changed.push(k);
+    if (p[k] !== n[k]) changed.push(k);
     else kept.push(k);
   }
   const criticalChanged = changed.some(k => critical.includes(k));

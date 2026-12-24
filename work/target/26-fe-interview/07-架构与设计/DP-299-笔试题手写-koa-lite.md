@@ -23,10 +23,14 @@ class Koa {
     return http.createServer(async (req, res) => {
       const ctx = { req, res, body: null, status: 200 };
       try {
+        const used = new Set();                                     // 防重复 next
         const dispatch = (i) => {
-          if (i > this.#mws.length) return;
-          if (i <= i - 1) throw new Error('next() multiple');       // 防重复（简版）
-          return Promise.resolve(this.#mws[i](ctx, () => dispatch(i + 1)));
+          if (i > this.#mws.length) return Promise.resolve();
+          return Promise.resolve(this.#mws[i](ctx, () => {
+            if (used.has(i)) throw new Error('next() multiple times');  // 原 i <= i-1 恒 false，防重复未生效
+            used.add(i);
+            return dispatch(i + 1);
+          }));
         };
         await dispatch(0);                                          // 2) 洋葱
       } catch (e) { this.onerror(e, ctx); }

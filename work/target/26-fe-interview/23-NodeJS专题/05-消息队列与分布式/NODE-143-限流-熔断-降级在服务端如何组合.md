@@ -21,7 +21,8 @@ class CircuitBreaker {
   }
   async exec(fn, fallback) {
     if (this.state === 'open') {
-      if (Date.now() - this.openedAt < this.cooldownMs) return fallback?.(); // 快速失败走降级
+      if (Date.now() - this.openedAt < this.cooldownMs)                   // 快速失败：走降级；没给降级也要明确报错，不能返回 undefined
+        return fallback ? fallback() : Promise.reject(new Error('circuit open'));
       this.state = 'half-open';                      // 冷却结束，放探针试探
     }
     try {
@@ -40,9 +41,11 @@ class CircuitBreaker {
 }
 
 const userBreaker = new CircuitBreaker();
-const user = await userBreaker.exec(
-  () => rpc.getUser(uid),
-  () => cachedUser(uid),    // 降级：返回 Redis 旧值
-);
+async function loadUser(uid) {
+  return userBreaker.exec(
+    () => rpc.getUser(uid),
+    () => cachedUser(uid),    // 降级：返回 Redis 旧值
+  );
+}
 // 舱壁：user 与 order 下游各用独立 http.Agent 与连接池，互不抢占（NODE-116/121）
 ```

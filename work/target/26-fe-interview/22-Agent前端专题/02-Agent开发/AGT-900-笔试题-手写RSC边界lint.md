@@ -16,25 +16,22 @@ type: 笔试题
 ```javascript
 const BROWSER_APIS = ['window', 'document', 'localStorage', 'sessionStorage'];
 function rscLint(files) {
-  const violations = []; let clientCount = 0;
+  const violations = []; let clientCount = 0, exempted = 0;
+  const isWrapper = /use(?:Swr|SWR|Query|Mutation)\w*\x28/;   // 经 SWR / react-query 取数的不算直接 fetch
   for (const f of files) {
     const isClient = /['"]use client['"]/.test(f.head);
     if (isClient) clientCount++;
-    for (const line of f.lines) {
-      if (line.includes('rsc-expect-error')) continue;  // 行级豁免
-      if (!isClient && BROWSER_APIS.some(a =>
-        new RegExp(`\b${a}\\.`).test(line)))
-        violations.push({ file: f.path, line: line.no,
-          kind: 'browser-api-in-server' });
-      if (isClient && /\bfetch\(/.test(line)
-        && !line.includes('swr') && !line.includes('query'))
-        violations.push({ file: f.path, line: line.no,
-          kind: 'data-fetch-in-client' });
+    for (const [idx, raw] of f.lines.entries()) {
+      const { no, text } = typeof raw === 'string' ? { no: idx + 1, text: raw } : raw;
+      if (text.includes('rsc-expect-error')) { exempted++; continue; }   // 行级豁免并计数
+      if (!isClient && BROWSER_APIS.some(a => new RegExp(`\\b${a}\\.`).test(text)))
+        violations.push({ file: f.path, line: no, kind: 'browser-api-in-server' });
+      if (isClient && /\bfetch\x28/.test(text) && !isWrapper.test(text))
+        violations.push({ file: f.path, line: no, kind: 'data-fetch-in-client' });
     }
   }
-  const ratio = clientCount / files.length;
-  return { violations,
-    clientRatio: ratio,
+  const ratio = files.length ? clientCount / files.length : 0;
+  return { violations, clientRatio: ratio, clientCount, exempted,
     hint: ratio > 0.3 ? 'use client 边界过多，考虑下沉服务端' : null };
 }
 ```

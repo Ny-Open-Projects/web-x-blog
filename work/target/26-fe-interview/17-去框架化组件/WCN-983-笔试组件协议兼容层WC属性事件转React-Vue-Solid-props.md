@@ -15,9 +15,9 @@ type: 笔试题
 ```javascript
 function adaptProtocol(spec, framework) {
   if (!['react', 'vue', 'solid'].includes(framework)) throw new Error('未知框架: ' + framework);
-  const toEventName = (evt, fw) => {
+  const toEventName = (prop, evt, fw) => {              // 事件名按框架转换
     const camel = evt.split('-').map(s => s[0].toUpperCase() + s.slice(1)).join('');
-    return fw === 'vue' ? 'on' + camel : 'on' + camel; // react/solid 亦用 on+驼峰
+    return fw === 'vue' ? 'on' + camel : prop;          // vue：on+事件名驼峰；react/solid：沿用 spec 的 prop 名
   };
   return {
     toProps(values = {}) {
@@ -27,7 +27,7 @@ function adaptProtocol(spec, framework) {
         out[key] = s.kind === 'attr' && v != null ? String(v) : v;
       }
       for (const [prop, evt] of Object.entries(spec.events || {}))
-        if (values[prop] != null) out[toEventName(evt, framework)] = values[prop];
+        if (values[prop] != null) out[toEventName(prop, evt, framework)] = values[prop];
       return out;
     },
   };
@@ -35,12 +35,12 @@ function adaptProtocol(spec, framework) {
 const spec = { props: { label: { kind: 'attr' }, data: { kind: 'prop' } },
   events: { onChange: 'ds-change' } };
 const values = { label: 5, data: { id: 1 }, onChange: () => {} };
-console.log(Object.keys(adaptProtocol(spec, 'react').toProps(values))); // ['label','data','onDsChange']
-console.log(Object.keys(adaptProtocol(spec, 'vue').toProps(values)));   // 同上
+console.log(Object.keys(adaptProtocol(spec, 'react').toProps(values))); // ['label','data','onChange']
+console.log(Object.keys(adaptProtocol(spec, 'vue').toProps(values)));   // ['label','data','onDsChange']
 ```
 
 **评分点**：
-- 三框架 toProps 转换正确（事件名 on+驼峰、attr转字符串、prop保原值）。
+- 三框架 toProps 转换正确（react/solid 用 spec 的 prop 名、vue 用 on+驼峰、attr转字符串、prop保原值）。
 - 事件名 ds-change→onDsChange 转换规则正确。
 - 未知框架抛错。
 - 不修改输入对象。

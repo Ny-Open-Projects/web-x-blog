@@ -22,7 +22,7 @@ class VendorGate {
     try { host = new URL(src, location.href).host; }
     catch { throw new Error('bad url'); }
     const v = this.registry[host];
-    if (!v) { report({ type: 'vendor-blocked', host }); throw new Error('未登记第三方'); }
+    if (!v) { console.warn('[vendor-gate] blocked', host); throw new Error('未登记第三方'); }
     if (region === 'CN' && v.region === 'EU') throw new Error('区域不允许');
     if (v.basis === 'consent' && !this.consent.get().ads)
       return null;                                 // 未同意不加载

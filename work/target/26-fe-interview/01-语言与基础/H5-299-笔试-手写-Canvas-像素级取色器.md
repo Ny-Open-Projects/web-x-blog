@@ -48,6 +48,6 @@ function createPicker(canvas) {
 
 **评分点**：
 - willReadFrequently 开启（取色器是典型读密集场景）
-- DPR 坐标换算：屏幕坐标 × dpr 得物理像素——漏掉必取错色
+- DPR 坐标换算：屏幕坐标 × dpr 得物理像素，漏掉必取错色
 - getImageData(1,1) 而非整图读取
 - hex 转换的 padStart 补零细节

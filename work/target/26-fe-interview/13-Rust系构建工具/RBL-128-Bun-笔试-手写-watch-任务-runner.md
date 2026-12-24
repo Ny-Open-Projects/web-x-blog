@@ -39,7 +39,7 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: Math.min(MAX, tasks.length) }, worker));
 
-console.log(`\n总耗时 ${(performance.now() - start / 1) .toFixed ? ((performance.now() - start) / 1000).toFixed(1) : 0}s`);
+console.log(`\n总耗时 ${((performance.now() - start) / 1000).toFixed(1)}s`);
 if (failures.length) {
   console.error('失败任务:', failures.join(', '));
   process.exit(1);

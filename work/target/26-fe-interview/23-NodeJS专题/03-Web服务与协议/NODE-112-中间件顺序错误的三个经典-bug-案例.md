@@ -15,23 +15,31 @@ type: 面试题
 
 ```javascript
 // ── 案例 1：错误顺序 ──
-app.use(router.routes()); // 错：路由先执行，此时 body 还没解析
-app.use(bodyParser());
+function wrongOrder(app) {
+  app.use(router.routes()); // 错：路由先执行，此时 body 还没解析
+  app.use(bodyParser());
+}
 // 修复：parser 一定在消费它的中间件之前
-app.use(bodyParser());
-app.use(router.routes());
+function rightOrder(app) {
+  app.use(bodyParser());
+  app.use(router.routes());
+}
 
 // ── 案例 2：Express 注册位次 ──
-app.use(requestLogger);    // 1. 日志与 traceId
-app.use(auth);             // 2. 鉴权，可能抛 401
-app.use(router);           // 3. 业务，可能抛错
-app.use(notFoundHandler);  // 4. 404 兜底
-app.use(errorHandler);     // 5. 4 参错误中间件最后注册但覆盖前面全部
+function expressOrder(app) {
+  app.use(requestLogger);    // 1. 日志与 traceId
+  app.use(auth);             // 2. 鉴权，可能抛 401
+  app.use(router);           // 3. 业务，可能抛错
+  app.use(notFoundHandler);  // 4. 404 兜底
+  app.use(errorHandler);     // 5. 4 参错误中间件最后注册但覆盖前面全部
+}
 
 // ── 案例 3：健康检查短路 ──
-app.use(async (ctx, next) => {
-  if (ctx.path === '/healthz') { ctx.body = 'ok'; return; } // 先于限流短路
-  await next();
-});
-app.use(rateLimit({ qps: 1000 })); // 探活不计入限流
+function healthShortCircuit(app) {
+  app.use(async (ctx, next) => {
+    if (ctx.path === '/healthz') { ctx.body = 'ok'; return; } // 先于限流短路
+    await next();
+  });
+  app.use(rateLimit({ qps: 1000 })); // 探活不计入限流
+}
 ```

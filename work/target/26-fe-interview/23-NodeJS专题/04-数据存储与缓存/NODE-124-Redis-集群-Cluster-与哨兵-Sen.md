@@ -35,6 +35,8 @@ const cluster = new Redis.Cluster(
   });
 
 // Cluster 多键操作：hash tag 强制同 slot
-await cluster.mset('user:{1001}:profile', 'a', 'user:{1001}:orders', 'b');
+async function warmup() {
+  await cluster.mset('user:{1001}:profile', 'a', 'user:{1001}:orders', 'b');
+}
 // 读从库：role: 'slave' + preferredSlaves 做读写分离（容忍复制延迟）
 ```

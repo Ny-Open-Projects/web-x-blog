@@ -9,7 +9,7 @@ type: 笔试题
 ## HW-005：手写 Promise.any
 
 **答**：
-- 评分点：与 all 相反——**任一成功即 resolve**，全部失败才 reject；全部失败时 reject 的是 `AggregateError`（errors 数组按传入顺序收集，不是失败顺序）；失败计数与成功标记是两个独立信号；空数组直接 reject `AggregateError`；这是 ES2021 API，手写要能说清与 race 的区别（race 看落定，any 看成功）。
+- 评分点：与 all 相反，**任一成功也就是说 resolve**，全部失败才 reject；全部失败时 reject 的是 `AggregateError`（errors 数组按传入顺序收集，不是失败顺序）；失败计数与成功标记是两个独立信号；空数组直接 reject `AggregateError`；这是 ES2021 API，手写要能说清与 race 的区别（race 看落定，any 看成功）。
 
 ```javascript
 // ===== 5 分钟速写版 =====

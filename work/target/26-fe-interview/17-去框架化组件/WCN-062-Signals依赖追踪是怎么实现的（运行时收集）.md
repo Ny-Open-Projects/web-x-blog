@@ -22,23 +22,25 @@ class Signal {
   #v; #subs = new Set();
   constructor(v) { this.#v = v; }
   get value() {
-    if (activeSub) { this.#subs.add(activeSub); activeSub.#deps.add(this); }
+    if (activeSub) { this.#subs.add(activeSub); activeSub.addDep(this); }
     return this.#v;
   }
   set value(nv) {
     if (nv === this.#v) return;
     this.#v = nv;
-    for (const s of this.#subs) s.#markDirty();
+    for (const s of this.#subs) s.markDirty();
   }
+  removeSub(s) { this.#subs.delete(s); } // 双向边走公共协议（跨类私有字段访问是语法错误）
 }
 
 class Effect {
-  #deps = new Set(); #dirty = true;
+  #deps = new Set();
   constructor(fn) { this.#fn = fn; Effect.#queue.add(this); }
   #fn; static #queue = new Set();
-  #markDirty() { Effect.#queue.add(this); }   // 微任务批量刷新
+  addDep(sig) { this.#deps.add(sig); }        // Signal getter 回填订阅者依赖
+  markDirty() { Effect.#queue.add(this); }    // 微任务批量刷新
   run() {
-    for (const d of this.#deps) d.#subs.delete(this); // 重建依赖
+    for (const d of this.#deps) d.removeSub(this); // 重建依赖
     this.#deps.clear();
     const prev = activeSub; activeSub = this;
     try { this.#fn(); } finally { activeSub = prev; }

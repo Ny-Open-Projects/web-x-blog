@@ -14,12 +14,13 @@ type: 面试题
 - 实现：渲染队列（透明度/材质/深度分组）+ 排序键（programId, textureId, depth）。
 
 ```javascript
-// 渲染队列排序
-function sortDraws(draws) {
+// 渲染队列排序：program > 纹理 > 深度；透明 pass 传 frontToBack: false
+function sortDraws(draws, { frontToBack = true } = {}) {
+  const byDepth = frontToBack ? (a, b) => a.z - b.z : (a, b) => b.z - a.z;
   return draws.sort((a, b) =>
     a.programId - b.programId ||
     a.textureId - b.textureId ||
-    a.z - b.z);   // 不透明从前到后（early-z），透明从后到前
+    byDepth(a, b));   // 不透明从前到后（early-z），透明从后到前
 }
 // 统计：
 function frameStats(draws) {

@@ -47,4 +47,3 @@ const chain = compose([
 console.log('判别完成');
 ```
 
-## 十、函数式与前端的模式变体

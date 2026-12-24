@@ -15,13 +15,15 @@ type: 面试题
 
 ```javascript
 function ciEvalPlan(pr) {
-  const impact = diffImpact(pr);                  // 影响面映射
+  const impact = diffImpact(pr);                  // 影响面映射：diff 精确路由到受影响用例子集
   const tier = impact.promptCore ? 'smoke+regress'
-    : impact.copilot ? 'smoke(affected)' : 'smoke';
+    : impact.copilot ? 'smoke(affected)' : 'smoke';   // 触发闸：按改动影响面决定跑哪层
   const plan = { tier, cases: routeCases(impact, tier) };
-  if (estCost(plan) > CI_BUDGET)
-    plan.cases = sampleStratified(plan.cases, 0.5),
-    plan.sampled = true;                          // 超预算抽样并标注
+  if (estCost(plan) > CI_BUDGET) {                // 预算闸：超预算降级为抽样子集
+    plan.cases = sampleStratified(plan.cases, 0.5);
+    plan.sampled = true;                          // 标注「抽样结论」
+  }
+  plan.bill = { pr: pr.id, team: pr.team, cost: estCost(plan) };   // 费用归因：每次 CI 评测记账到 PR / 团队
   return plan;
 }
 ```

@@ -33,7 +33,7 @@ function genFAQ(doc) {
   for (const c of perf)
     faq.push({ q: `性能声明「${c.text.slice(0, 30)}」有数据吗？`,
       a: '补：压测口径+环境声明' });
-  return faq.sort((a, b) => b.freq - a.freq);      // 频次排序
+  return faq.sort((a, b) => (b.freq ?? 0) - (a.freq ?? 0)); // 频次排序（freq 缺省 0，重复出现可累加）
 }
 ```
 

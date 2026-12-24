@@ -16,12 +16,18 @@ type: 面试题
 - 移动端特有：锁屏后 App 挂起 WS 必断，回前台立刻检测 readyState 并重建，别等下次心跳失败
 
 ```javascript
+let ws;
 let heartbeat;
-ws.onopen = () => { heartbeat = setInterval(() => ws.send(JSON.stringify({ type: 'PING' })), 30000); };
-ws.onclose = () => {
-  clearInterval(heartbeat);
-  setTimeout(connect, Math.min(30000, 1000 * 2 ** retry++) + Math.random() * 1000);
-};
+let retry = 0;
+function connect() {
+  ws = new WebSocket('wss://im.example.com/ws');
+  ws.onopen = () => { heartbeat = setInterval(() => ws.send(JSON.stringify({ type: 'PING' })), 30000); };
+  ws.onclose = () => {
+    clearInterval(heartbeat);
+    setTimeout(connect, Math.min(30000, 1000 * 2 ** retry++) + Math.random() * 1000);
+  };
+}
+connect();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && ws.readyState > 1) connect();
 });

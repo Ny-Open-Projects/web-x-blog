@@ -14,7 +14,7 @@ type: 笔试题
 import { createElementVNode as v, createTextVNode as t, openBlock, createElementBlock } from 'vue';
 
 // 静态提升: 只创建一次
-const HOISTED_SPAN = v('span', null, '标题', 1 /* STABLE */);
+const HOISTED_SPAN = v('span', null, '标题', -1 /* HOISTED */); // 静态提升节点不带动态 flag（1 是 TEXT）
 
 export function render(_ctx, _cache) {
   return (openBlock(), createElementBlock('div', { class: 'box' }, [

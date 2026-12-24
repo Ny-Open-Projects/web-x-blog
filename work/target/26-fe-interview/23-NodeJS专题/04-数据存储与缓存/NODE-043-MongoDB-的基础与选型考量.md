@@ -16,34 +16,38 @@ type: 面试题
 const { MongoClient } = require('mongodb');
 
 const client = new MongoClient(process.env.MONGO_URL, { maxPoolSize: 20 });
-await client.connect();
-const col = client.db('shop').collection('goods');
 
-// 写入：灵活 schema
-await col.insertOne({
-  title: '机械键盘',
-  specs: { switch: '红轴', keys: 87 },     // 嵌套对象
-  tags: ['外设', 'hot'],
-  stock: 100,
-});
+async function demo(goodsId) {
+  await client.connect();
+  const col = client.db('shop').collection('goods');
 
-// 聚合管道：分组统计 + 关联（$lookup 类似 join）
-const hotByTag = await col.aggregate([
-  { $match: { tags: 'hot' } },
-  { $group: { _id: '$tags', avgStock: { $avg: '$stock' }, count: { $sum: 1 } } },
-  { $sort: { count: -1 } },
-  { $limit: 10 },
-]).toArray();
+  // 写入：灵活 schema
+  await col.insertOne({
+    title: '机械键盘',
+    specs: { switch: '红轴', keys: 87 },     // 嵌套对象
+    tags: ['外设', 'hot'],
+    stock: 100,
+  });
 
-// 原子操作：库存扣减（findAndModify 保证条件扣减）
-const result = await col.findOneAndUpdate(
-  { _id: goodsId, stock: { $gte: 1 } },    // 条件更新防超卖
-  { $inc: { stock: -1 } },
-  { returnDocument: 'after' },
-);
-if (!result) throw new BizError('OUT_OF_STOCK', '库存不足', 409);
+  // 聚合管道：先把标签数组拆开再分组统计（跨集合关联用 $lookup，类似 join）
+  const hotByTag = await col.aggregate([
+    { $match: { tags: 'hot' } },
+    { $unwind: '$tags' },
+    { $group: { _id: '$tags', avgStock: { $avg: '$stock' }, count: { $sum: 1 } } },
+    { $sort: { count: -1 } },
+    { $limit: 10 },
+  ]).toArray();
 
-// 索引与解释
-await col.createIndex({ tags: 1, stock: -1 });
-console.log((await col.find({ tags: 'hot' }).explain()).queryPlanner.winningPlan);
+  // 原子操作：库存扣减（findAndModify 保证条件扣减）
+  const result = await col.findOneAndUpdate(
+    { _id: goodsId, stock: { $gte: 1 } },    // 条件更新防超卖
+    { $inc: { stock: -1 } },
+    { returnDocument: 'after' },
+  );
+  if (!result) throw new BizError('OUT_OF_STOCK', '库存不足', 409);
+
+  // 索引与解释
+  await col.createIndex({ tags: 1, stock: -1 });
+  console.log((await col.find({ tags: 'hot' }).explain()).queryPlanner.winningPlan);
+}
 ```

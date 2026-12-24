@@ -13,10 +13,17 @@ type: 面试题
 - 服务端要点：发送异步化（MQ，NODE-088）、频控（同用户同模板 10 分钟一条，Redis 窗口计数）、回执幂等。
 
 ```javascript
-// 渠道适配器：统一接口
+const { Queue, Worker } = require('bullmq');
+const Router = require('@koa/router');
+
+// BullMQ 的连接参数要放在 connection 字段下
+const IOREDIS_OPTS = { connection: { host: '127.0.0.1', port: 6379 } };
+const router = new Router();   // Koa 本身没有路由：router.post 是 koa-router 的方法
+
+// 渠道适配器：统一接口（to 是收件人资料：邮箱、手机号、设备 token 都从里面取）
 const channels = {
-  email: { async send(to, tpl, vars) { return emailProvider.send(to, render(tpl.email, vars)); } },
-  sms:   { async send(to, tpl, vars) { return smsProvider.send(to, render(tpl.sms, vars)); } },
+  email: { async send(to, tpl, vars) { return emailProvider.send(to.email, render(tpl.email, vars)); } },
+  sms:   { async send(to, tpl, vars) { return smsProvider.send(to.phone, render(tpl.sms, vars)); } },
   push:  { async send(to, tpl, vars) { return pushProvider.send(to.deviceTokens, render(tpl.push, vars)); } },
   inbox: { async send(to, tpl, vars) { return db.inbox.create({ uid: to.uid, ...vars }); } },
 };
@@ -39,6 +46,7 @@ async function dispatch(event) {
 
 new Worker('notify-center', async ({ data }) => {
   const { channel, event } = data;
+  const user = await userService.find(event.uid);   // 收件人资料在 worker 里取（dispatch 里的 user 到不了这）
   // 频控：同用户同模板 10 分钟 1 条（营销类）
   if (event.level === 'marketing') {
     const ok = await redis.set(`nf:${event.uid}:${event.template}`, '1', 'EX', 600, 'NX');

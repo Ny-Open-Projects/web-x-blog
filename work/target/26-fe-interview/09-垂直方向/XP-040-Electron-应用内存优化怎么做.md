@@ -31,14 +31,10 @@ setInterval(() => {
   for (const m of app.getAppMetrics()) {
     const heapMB = (m.memory?.workingSetSize ?? 0) / 1024;
     if (heapMB > 400) {
-      report('memory.high', { type: m.type, pid: m.pid, heapMB });
+      console.log('memory.high', { type: m.type, pid: m.pid, heapMB });
       if (m.type === 'Window' && isIdleWindow(m.pid)) recreateWindow(m.pid); // 空闲窗口重建释放
     }
   }
 }, 60_000);
 // 5) 渲染层：window.addEventListener('pagehide', disposeTimers) 防泄漏；大图 URL.revokeObjectURL
 ```
-
----
-
-## 六、小程序容器与 uni-app 深度（041-046）

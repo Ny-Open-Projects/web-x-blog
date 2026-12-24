@@ -38,6 +38,7 @@ async function extractFramesWithFFmpeg(videoUrl) {
 
 // WASM 软解兜底：优先 WebCodecs 硬解
 async function pickDecoder(codec) {
+  if (!window.VideoDecoder) return 'wasm-decoder';   // 无 WebCodecs 环境守卫（旧实现直调 ReferenceError）
   const hw = await VideoDecoder.isConfigSupported({ codec });
   return hw.supported ? 'webcodecs' : 'wasm-decoder'; // 按机型自动选择
 }

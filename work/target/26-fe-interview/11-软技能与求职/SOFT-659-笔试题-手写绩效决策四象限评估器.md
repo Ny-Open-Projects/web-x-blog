@@ -29,7 +29,7 @@ function careerQuadrant({ rating, trend, envOpportunity, fixable }) {
       ? { action: '一个周期改进（差距清单+领导支持）',
           recheck: '+1季度' }
       : { action: '改进+外部并行（可修复存疑）', recheck: '+2mo' },
-    'low-bad': { action: '外部机会为主，内部自救为辅',
+    'low-poor': { action: '外部机会为主，内部自救为辅',
       recheck: '+1mo' },
   };
   const key = `${rating}-${envOpportunity}`;

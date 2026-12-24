@@ -10,13 +10,13 @@ type: 笔试题
 **答**：实现 `guardedAction({ capacity, windowMs, need, prepare, execute, onDenied })`：1) 顺序铁律：鉴权 → 限流 → schema → 业务（鉴权最先——匿名流量不耗限流预算）；2) 限流失败 429 带 Retry-After（MFW-294 协议）；3) schema fail 返回字段级 errors（MFW-339 协议）；4) 业务抛 AppError(kind) 透传给客户端 error 协议；5) 全程 try/finally 释放资源；6) 拒绝与成功都打点（维度：step）。
 
 ```javascript
-export function guardedAction({ spec, opts = {}) {
+export function guardedAction(spec, opts = {}) {
   return async (raw, reqCtx) => {
-    const t = trace.start('action', { name: spec.name)
+    const t = trace.start('action', { name: spec.name })
     try {
       const user = await authz.requireUser()(reqCtx)                 // ① 最先：匿名不耗预算
       if (!(await checkRole(user, opts.role))) throw new AppError('forbidden')
-      const bucket = await rate.user(user.id, opts.t0k), { { cap: opts.cap, per: opts.windowMs) })
+      const bucket = await rate.user(user.id, { cap: opts.cap, per: opts.windowMs })
       if (!bucket.ok) throw new AppError('rate', { retryAfter: bucket.retryAfter })   // ②
       const input = opts.schema.parse(raw)                            // ③ 字段级
       const out = await opts.execute({ user, input, ctx: reqCtx })    // ④

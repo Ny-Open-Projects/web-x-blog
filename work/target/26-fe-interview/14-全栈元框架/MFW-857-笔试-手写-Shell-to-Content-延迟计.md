@@ -11,7 +11,7 @@ type: 笔试题
 **答**：
 - 结论：STC = 关键内容时间 − 壳时间；按阈值分档 good/needs-improvement/poor，用于告警与优化方向判断。
 - 关键：缺少任一 mark 返回 null（而非 NaN）；分档阈值要贴近业务体验。
-- 追问钩子：STC 和 INP 有什么区别？——STC 衡量内容到达延迟，INP 衡量交互响应，二者互补。
+- 追问钩子：STC 和 INP 有什么区别？简单说，STC 衡量内容到达延迟，INP 衡量交互响应，二者互补。
 
 ```javascript
 function calcSTC(marks) {

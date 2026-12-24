@@ -14,6 +14,7 @@ type: 面试题
 
 ```javascript
 const mysql = require('mysql2/promise');
+const pool = mysql.createPool(process.env.MYSQL_URL);   // 事务要从池里独占一条连接
 
 async function transfer(fromId, toId, amount) {
   const conn = await pool.getConnection(); // 事务必须独占一个连接

@@ -20,9 +20,9 @@ class PriorityScheduler {
     this.capacity = capacity; this.agingMs = agingMs;
   }
   enqueue(task) {
-    if (this.length() > this.capacity * 2)
+    if (this.length() >= this.capacity * 2)
       return { rejected: true, reason: 'queue_full' };  // 背压
-    this.queues[task.priority ?? 'normal'].push(task);
+    (this.queues[task.priority] ?? this.queues.normal).push(task);
     return { rejected: false, position: this.length() };
   }
   next() {
@@ -37,14 +37,17 @@ class PriorityScheduler {
     const now = Date.now();
     const promote = (from, to) => {
       const q = this.queues[from];
-      for (let i = q.length - 1; i >= 0; i--)
-        if (now - q[i].enqueuedAt > this.agingMs) {
-          this.queues[to].push({ ...q.splice(i, 1)[0],
-            promoted: true });
-        }
+      // 从队首往后扫：先来的先提权，进目标队列后仍是先来先服务
+      for (let i = 0; i < q.length; ) {
+        const since = q[i].since ?? q[i].enqueuedAt;   // since：进入当前队列的时间
+        if (now - since > this.agingMs) {
+          const [t] = q.splice(i, 1);
+          this.queues[to].push({ ...t, promoted: true, since: now });
+        } else i++;
+      }
     };
-    promote('low', 'normal');
-    promote('normal', 'high');
+    promote('low', 'normal');                      // 每级各等满一个 agingMs
+    promote('normal', 'high');                     // 刚提上来的任务本轮不会再提（逐级提权）
   }
   length() { return Object.values(this.queues)
     .reduce((s, q) => s + q.length, 0); }

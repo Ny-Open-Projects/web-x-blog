@@ -42,5 +42,3 @@ module.exports = {
 // npx webpack-cli migrate webpack.config.js
 // npx webpack --watch   # 观察 deprecation 警告逐条清理
 ```
-
-## 第八章 性能优化之产物体积（BLD-053 ~ BLD-060）

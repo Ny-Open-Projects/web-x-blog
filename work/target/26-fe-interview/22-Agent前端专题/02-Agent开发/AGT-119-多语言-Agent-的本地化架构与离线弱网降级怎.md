@@ -43,7 +43,7 @@ export async function chatWithDegradation(messages: ChatMessage[]) {
 export async function multilingualRetrieve(query: string, uiLocale: string) {
   const [sameLang, translated] = await Promise.all([
     vectorStore.search(await embed(query), 5, { filter: { lang: uiLocale } }),
-    translate(query, 'en').then((q) => vectorStore.search(await embed(q), 5, { filter: { lang: 'en' } })), // 英文知识库通道
+    translate(query, 'en').then(async (q) => vectorStore.search(await embed(q), 5, { filter: { lang: 'en' } })), // 英文知识库通道
   ]);
   return [...sameLang, ...translated];
 }

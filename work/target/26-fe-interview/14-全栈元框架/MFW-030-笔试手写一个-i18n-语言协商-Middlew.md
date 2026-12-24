@@ -19,13 +19,16 @@ const COOKIE = 'NEXT_LOCALE';
 
 function negotiate(acceptLanguage: string | null): string {
   if (!acceptLanguage) return DEFAULT_LOCALE;
-  // 解析 q 值排序：'zh-CN,en;q=0.8,ja;q=0.5'
+  // 解析 q 值排序：'zh-CN,en;q=0.8,ja;q=0.5'（兼容 '; q=0.8' 这种带空格的写法；q=0 表示不接受，直接剔除）
   const parsed = acceptLanguage
     .split(',')
     .map((part) => {
-      const [tag, q] = part.trim().split(';q=');
-      return { tag: tag.toLowerCase(), q: q ? parseFloat(q) : 1 };
+      const [tag, ...params] = part.trim().split(';');
+      const qParam = params.map((p) => p.trim()).find((p) => /^q\s*=/i.test(p));
+      const q = qParam ? parseFloat(qParam.split('=')[1]) : 1;
+      return { tag: tag.trim().toLowerCase(), q: Number.isNaN(q) ? 1 : q };
     })
+    .filter(({ q }) => q > 0)
     .sort((a, b) => b.q - a.q);
   for (const { tag } of parsed) {
     const base = tag.split('-')[0]; // zh-CN -> zh
@@ -52,11 +55,12 @@ export function middleware(req: NextRequest) {
     return res;
   }
 
-  // 无前缀：cookie 优先，其次协商
-  const locale = req.cookies.get(COOKIE)?.value ?? negotiate(req.headers.get('accept-language'));
+  // 无前缀：cookie 优先，其次协商（cookie 里的值不在支持列表内时当作没有）
+  const remembered = req.cookies.get(COOKIE)?.value;
+  const locale = LOCALES.includes(remembered as string) ? remembered : negotiate(req.headers.get('accept-language'));
   const url = req.nextUrl.clone();
   url.pathname = `/${locale}${pathname === '/' ? '' : pathname}`; // 保留 query：clone 自带
-  return NextResponse.redirect(url, 307); // 307 保方法，避免 POST 被 308 改写语义争议
+  return NextResponse.redirect(url, 307); // 307 是临时重定向且保方法；308 同样保方法，但会被浏览器永久缓存，协商结果不该被钉死
 }
 
 export const config = { matcher: ['/((?!_next|api).*)'] };

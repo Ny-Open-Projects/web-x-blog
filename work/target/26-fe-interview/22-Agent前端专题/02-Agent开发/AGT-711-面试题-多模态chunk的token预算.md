@@ -14,18 +14,23 @@ type: 面试题
 - 计量与缓存：vision 调用结果（描述/提取）缓存复用，同一图片在同会话内不重复计费。
 
 ```javascript
-function allocateBudget(candidates, budget) {
-  const intentWeights = detectModality(query);     // { image: 0.6, text: 0.4 }
-  const sorted = candidates.sort(byRelevance);
-  let used = 0; const kept = [];
-  for (const c of sorted) {
-    const cost = c.kind === 'image' ? IMG_TOKENS
-      : c.kind === 'thumb' ? 200 : tokenCount(c.text);
-    if (used + cost > budget * intentWeights[c.kind]) {
-      if (c.kind === 'image') kept.push(thumbnailize(c)); // 图片降档
-      continue;
-    }
-    used += cost; kept.push(c);
+function allocateBudget(candidates, budget, query) {
+  const intentWeights = detectModality(query);     // { image: 0.6, text: 0.4 }：按 query 意图分配预算权重
+  const cap = { image: budget * intentWeights.image, text: budget * intentWeights.text };
+  const used = { image: 0, text: 0 };
+  const costOf = c => c.kind === 'image' ? IMG_TOKENS : c.kind === 'thumb' ? 200 : tokenCount(c.text);
+  const kept = [];
+  for (const c of [...candidates].sort(byRelevance)) {      // 相关度高的先占预算
+    const modality = c.kind === 'text' ? 'text' : 'image';  // 缩略图仍算图片预算
+    if (used[modality] + costOf(c) <= cap[modality]) {
+      used[modality] += costOf(c);
+      kept.push(c);
+    } else if (c.kind === 'image' && used.image + 200 <= cap.image) {
+      used.image += 200;
+      kept.push(thumbnailize(c));                          // 图片降档：缩略图 + 描述文本
+    } else if (c.kind === 'image') {
+      kept.push({ ...c, kind: 'title', title: c.title });   // 弱相关只留标题引用，不占预算
+    }                                                      // 文本超预算的直接丢
   }
   return kept;
 }

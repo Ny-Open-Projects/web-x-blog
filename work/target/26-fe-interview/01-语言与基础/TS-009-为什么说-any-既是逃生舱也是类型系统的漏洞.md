@@ -15,7 +15,7 @@ type: 面试题
 
 ```typescript
 let anything: any = "hello";
-anything.foo.bar; // 不报错，运行时才炸
+try { anything.foo.bar; } catch (e) { console.log((e as Error).name); } // 编译不报错，运行时才炸：TypeError
 anything = 42;
 
 // any 具有传染性

@@ -31,5 +31,7 @@ window.__CAPS__ = CAPS;
   img.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
 })();
 // 降级执行: 不支持 IO 用 scroll 监听懒加载
-const lazy = CAPS.IntersectionObserver ? ioLazy : scrollLazy;
+function pickLazyLoader(ioLazy, scrollLazy) {
+  return CAPS.IntersectionObserver ? ioLazy : scrollLazy;
+}
 ```

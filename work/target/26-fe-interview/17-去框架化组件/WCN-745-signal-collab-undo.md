@@ -31,7 +31,13 @@ function undo() {
   local.value = applyOp(local.value, invert(op));
   broadcast({ ...invert(op), origin: 'local' });
 }
-function applyOp(s, op) { return { text: s.text + (op.insert || '') }; }
+function applyOp(s, op) {
+  if (op.delete) {   // 撤销（invert 产生 delete）也要真实生效
+    const i = s.text.lastIndexOf(op.delete);
+    return { text: i >= 0 ? s.text.slice(0, i) + s.text.slice(i + op.delete.length) : s.text };
+  }
+  return { text: s.text + (op.insert || '') };
+}
 function invert(op) { return { insert: '', delete: op.insert }; }
 console.log(typeof applyLocal, typeof applyRemote, typeof undo);
 ```

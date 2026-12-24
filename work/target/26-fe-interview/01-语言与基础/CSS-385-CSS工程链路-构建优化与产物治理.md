@@ -17,10 +17,14 @@ type: 面试题
 
 ```js
 // vite 配置要点
+import browserslist from 'browserslist';
+import { browserslistToTargets } from 'lightningcss';
 export default {
   css: {
     transformer: 'lightningcss',
-    lightningcss: { targets: { chrome: 100 << 16 }, browserslist: 'defaults' },
+    lightningcss: {
+      targets: browserslistToTargets(browserslist('defaults')),   // browserslist 驱动降级深度；也可以直接写 targets: { chrome: 100 << 16 }
+    },
   },
   build: { cssCodeSplit: true, rollupOptions: { output: { /* hash 分包 */ } } },
 };

@@ -14,6 +14,8 @@ type: 面试题
 - 注意依赖数组里的响应式值变化时缓存仍会更新，不要为了稳定引用而漏写依赖。
 
 ```jsx
+import { memo, useCallback, useState } from 'react';
+
 const Child = memo(function Child({ onSelect, label }) {
   console.log('render Child', label);
   return <button onClick={onSelect}>{label}</button>;

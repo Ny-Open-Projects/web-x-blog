@@ -26,11 +26,14 @@ async function vote(uid, pollId, optionId) {
   return { ok: true };
 }
 
-app.get('/api/poll/:id/result', async (ctx) => {
-  const poll = await db.poll.findUnique({ where: { id: ctx.params.id } });
-  if (poll.hideUntilResult && Date.now() < poll.endAt) {
-    return (ctx.body = { hidden: true, endAt: poll.endAt });  // 防提前开票
-  }
-  ctx.body = await redis.hgetall(`poll:count:${poll.id}`);
-});
+function registerPollRoutes(app) {
+  app.get('/api/poll/:id/result', async (ctx) => {
+    const poll = await db.poll.findUnique({ where: { id: ctx.params.id } });
+    if (!poll) ctx.throw(404, '投票不存在');
+    if (poll.hideUntilResult && Date.now() < poll.endAt) {
+      return (ctx.body = { hidden: true, endAt: poll.endAt });  // 防提前开票
+    }
+    ctx.body = await redis.hgetall(`poll:count:${poll.id}`);
+  });
+}
 ```

@@ -22,7 +22,7 @@ class LangRouter {
     const seg = path.split('/')[1];
     if (this.supported.has(seg)) return seg;
     if (saved && this.supported.has(saved)) return saved;
-    const al = acceptLanguage?.split(',')[0]?.split('-')[0];
+    const al = acceptLang?.split(',')[0]?.split('-')[0];
     return this.supported.has(al) ? al : this.def;
   }
   redirect(path, target, { remember = true } = {}) {

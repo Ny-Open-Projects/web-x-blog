@@ -32,9 +32,5 @@ export default app;
 
 // 顶层 await：初始化连接不再需要 async main 包裹
 await prisma.$connect();
-app.listen(env.PORT);
+app.listen(process.env.PORT);
 ```
-
----
-
-## 二十、综合与体系

@@ -15,6 +15,7 @@ export function createDebouncedCommit(fn, { wait = 800, maxWait = 5000 } = {}) {
   let timer = null, maxTimer = null, firstAt = 0
 
   function commit() {
+    if (!pendingArgs) return                                  // leading 已即时提交、无 trailing 待提交
     const [args, resolve, reject] = [pendingArgs, pendingResolve, pendingReject]
     pendingArgs = pendingResolve = pendingReject = null
     clearTimeout(timer); clearTimeout(maxTimer); timer = maxTimer = null
@@ -24,13 +25,14 @@ export function createDebouncedCommit(fn, { wait = 800, maxWait = 5000 } = {}) {
   return {
     call(...args) {
       return new Promise((resolve, reject) => {
-        if (timer) {          // 已有 pending：resolve 旧 promise 为 cancelled？不——旧 promise 追随同一提交
-          pendingReject?.(new Error('superseded'))            // 旧调用方感知被覆盖（可选语义）
-        }
-        if (!timer) {
+        if (!timer) {                                         // leading：首调立即提交
           firstAt = Date.now()
+          timer = setTimeout(commit, wait)                     // 窗口重置（窗口内的后续调用转 trailing）
           maxTimer = setTimeout(commit, maxWait)               // 防饿死
+          Promise.resolve(fn(...args)).then(resolve, reject)   // 立即提交
+          return
         }
+        pendingReject?.(new Error('superseded'))               // 旧调用方感知被覆盖（可选语义）
         pendingArgs = args; pendingResolve = resolve; pendingReject = reject
         clearTimeout(timer)
         timer = setTimeout(commit, wait)                       // trailing

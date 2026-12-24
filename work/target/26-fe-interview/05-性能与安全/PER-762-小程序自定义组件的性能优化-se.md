@@ -15,24 +15,23 @@ type: 面试题
 - 静态节点优化：纯静态子树用 `pure` 数据或直接写 wxml 静态片段（不进 data），减少 diff 范围；Skyline 引擎下组件通信成本进一步变化要重测。
 
 ```javascript
-
+// 补桩：小程序 Component 宿主 API
+const Component = (cfg) => cfg;
+const setInterval = (fn, ms) => 1, clearInterval = (id) => {};
+const getItemById = async (id) => ({ title: 'T' + id, price: 10 });
 // 高频更新收敛到小组件 + observer diff
 Component({
-  properties: {
-    itemId: String,                                             // 只传 id，子组件自取数
-  },
-  observers: {
-    itemId(v, old) { if (v === old) return; this.loadData(v); } // 值没变不触发
-  },
+  properties: { itemId: String },
+  observers: { itemId(v, old) { if (v === old) return; this.loadData(v); } },
   lifetimes: {
-    attached() { this.timer = setInterval(() => this.tick(), 1000); },  // 倒计时收进组件
-    detached() { clearInterval(this.timer); }                   // 严格清理
+    attached() { this.timer = setInterval(() => this.tick(), 1000); },
+    detached() { clearInterval(this.timer); },
   },
   methods: {
-    tick() { this.setData({ remain: this.remain() }); },        // 只更新本组件
+    tick() { this.setData({ remain: this.remain() }); },
     async loadData(id) {
       const item = await getItemById(id);
-      this.setData({ title: item.title, price: item.price });   // 最小字段
+      this.setData({ title: item.title, price: item.price });
     },
   },
 });

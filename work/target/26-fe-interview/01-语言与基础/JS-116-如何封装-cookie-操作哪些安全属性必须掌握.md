@@ -34,7 +34,7 @@ const cookie = {
     return found ? decodeURIComponent(found.slice(prefix.length)) : null;
   },
 
-  remove(name, path = '/') { this.set(name, '', { days: -1, path }); },
+  remove(name, { path = '/', domain } = {}) { this.set(name, '', { days: -1, path, domain }); }, // domain / path 要与写入时一致
 };
 
 cookie.set('token', 'a=b&c', { days: 1 });

@@ -14,25 +14,24 @@ type: 面试题
 - 识别要点：Express 链是"接力棒"（单向不回头），Koa 链是"洋葱"（双向穿透），对应职责链的两种形态。
 
 ```javascript
-// Koa compose 源码级简化
+// 补桩：Koa compose 演示（修前 app 未定义）
+const app = { use(fn) { (this.mw ??= []).push(fn); }, run(ctx) { return compose(this.mw)(ctx); } };
 function compose(middleware) {
   return function (ctx) {
     let index = -1;
     return dispatch(0);
     function dispatch(i) {
-      if (i <= index) return Promise.reject(new Error('next() called multiple times')); // 防重复 next
+      if (i <= index) return Promise.reject(new Error('next() called multiple times'));
       index = i;
       const fn = middleware[i];
       if (!fn) return Promise.resolve();
-      return Promise.resolve(fn(ctx, () => dispatch(i + 1)));   // 洋葱：进入 → 递归 → 离开
+      return Promise.resolve(fn(ctx, () => dispatch(i + 1)));
     }
   };
 }
-// Express 对比：app.use((req, res, next) => { /* 前置 */ next(); /* 只有同步返回后，无法拦截响应 */ });
-// Koa 洋葱的后置能力：
 app.use(async (ctx, next) => {
   const start = Date.now();
-  await next();                                        // 下游执行完才走这里
-  ctx.set('X-Response-Time', `${Date.now() - start}ms`);  // 后置切面
+  await next();
+  ctx.set('X-Response-Time', `${Date.now() - start}ms`);
 });
 ```

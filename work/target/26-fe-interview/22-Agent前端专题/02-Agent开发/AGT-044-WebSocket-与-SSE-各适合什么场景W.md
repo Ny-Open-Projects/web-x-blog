@@ -13,7 +13,7 @@ type: 面试题
 - 常用组合：LLM 输出走 HTTP+SSE，WS 只做控制信令（中断/续传/状态同步）；全双工语音对话才全走 WS。
 - WS 推流按「帧」分边界，比 SSE 的行解析简单，但消息仍是字符串协议，要自己定义 type 字段。
 
-```javascript
+```typescript
 // ws server：LLM 输出按帧推送，控制消息反向流动
 import { WebSocketServer } from 'ws';
 

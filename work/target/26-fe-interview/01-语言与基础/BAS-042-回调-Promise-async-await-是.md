@@ -15,10 +15,12 @@ type: 面试题
 ```javascript
 // 回调风格：getUser(id, (err, user) => ...)
 // Promise 链：
-getUser(id)
-  .then((user) => getOrders(user.id))
-  .then((orders) => console.log(orders))
-  .catch(handleError);
+function loadByPromise(id) {
+  return getUser(id)
+    .then((user) => getOrders(user.id))
+    .then((orders) => console.log(orders))
+    .catch(handleError);
+}
 // async/await：
 async function load(id) {
   try {

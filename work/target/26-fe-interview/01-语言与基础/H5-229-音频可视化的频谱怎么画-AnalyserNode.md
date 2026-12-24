@@ -16,19 +16,24 @@ type: 面试题
 - 坑：一个媒体元素只能 createMediaElementSource 一次，重复创建没声音
 
 ```javascript
-const ac = new AudioContext();
-const src = ac.createMediaElementSource(audio); // 只能一次
-const analyser = ac.createAnalyser();
-analyser.fftSize = 256;
-src.connect(analyser); analyser.connect(ac.destination);
+function attachVisualizer(audio, canvas) {
+  const ac = new AudioContext();
+  const src = ac.createMediaElementSource(audio); // 只能一次
+  const analyser = ac.createAnalyser();
+  analyser.fftSize = 256;
+  src.connect(analyser); analyser.connect(ac.destination);
 
-const data = new Uint8Array(analyser.frequencyBinCount);
-(function draw() {
-  requestAnimationFrame(draw);
-  analyser.getByteFrequencyData(data);
-  ctx.clearRect(0, 0, w, h);
-  [...data].forEach((v, i) => {
-    ctx.fillRect(i * 6, h - (v / 255) * h, 4, (v / 255) * h);
-  });
-})();
+  const ctx = canvas.getContext('2d');
+  const { width: w, height: h } = canvas;
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  (function draw() {
+    requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(data);
+    ctx.clearRect(0, 0, w, h);
+    [...data].forEach((v, i) => {
+      ctx.fillRect(i * 6, h - (v / 255) * h, 4, (v / 255) * h);
+    });
+  })();
+  return analyser;
+}
 ```

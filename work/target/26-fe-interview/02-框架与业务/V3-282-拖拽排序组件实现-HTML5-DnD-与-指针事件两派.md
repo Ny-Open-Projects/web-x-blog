@@ -29,10 +29,11 @@ function useDragSort(items, onCommit) {
     if (draggingIndex.value < 0) return;
     const from = draggingIndex.value, to = overIndex.value;
     if (to > -1 && to !== from) {
+      const prev = [...items.value];                  // 变更前快照（回滚必须用它）
       const next = [...items.value];
       next.splice(to, 0, ...next.splice(from, 1));    // 乐观交换
-      onCommit(next).catch(() => items.value = [...items.value]); // 失败回滚
       items.value = next;
+      onCommit(next).catch(() => items.value = prev); // 失败回滚到快照
     }
     draggingIndex.value = overIndex.value = -1;
   }

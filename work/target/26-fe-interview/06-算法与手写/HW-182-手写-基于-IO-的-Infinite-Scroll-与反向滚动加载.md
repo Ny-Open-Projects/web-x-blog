@@ -11,8 +11,8 @@ type: 笔试题
 ```javascript
 class BiScroll {
   #loadingPrev = false; #loadingNext = false;
-  constructor(container, { fetchPrev, fetchNext }) {
-    Object.assign(this, { container, fetchPrev, fetchNext });
+  constructor(container, { fetchPrev, fetchNext, hasNext = true, hasPrev = true }) {   // has* 必须默认 true：否则首屏 loadNext 直接短路死掉
+    Object.assign(this, { container, fetchPrev, fetchNext, hasNext, hasPrev });
     const prev = document.createElement('div'), next = document.createElement('div');
     prev.style.cssText = next.style.cssText = 'height:1px';
     container.prepend(prev); container.append(next);

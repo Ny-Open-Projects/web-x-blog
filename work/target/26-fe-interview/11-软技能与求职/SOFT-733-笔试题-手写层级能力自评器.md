@@ -26,7 +26,7 @@ function levelSelfAssess(current, target, myScores) {
     return { dim, mine, req, ok: mine >= req,
       advice: mine >= req ? null :
         `补齐${dim}：当前${mine}/要求${req}——` +
-        SUGGEST[dim] ?? '参与对应场景积累证据' };
+        (SUGGEST[dim] ?? '参与对应场景积累证据') };
   });
   const pass = rows.filter(r => r.ok).length;
   const rate = pass / rows.length;

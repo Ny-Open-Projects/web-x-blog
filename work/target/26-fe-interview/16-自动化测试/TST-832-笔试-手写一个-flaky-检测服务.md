@@ -8,7 +8,7 @@ type: 笔试题
 
 ## TST-832：笔试：手写一个「flaky 检测服务」，根据历史执行记录计算不稳定分数
 **答**：
-- 需求：实现 flakyScore(history) —— history 是每条用例的 {id, results:boolean[]} 数组，输出 flaky 分数与判定。
+- 需求：实现 flakyScore(history) ，也就是 history 是每条用例的 {id, results:boolean[]} 数组，输出 flaky 分数与判定。
 - 规则：分数 = 结果不一致次数 / 相邻结果对比次数；分数 > 0.1 判为 flaky。
 - 边界：结果不足 2 次返回 0（数据不足）；全通过或全失败分数为 0（稳定），需单独标记 alwaysFail。
 

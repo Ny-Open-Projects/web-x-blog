@@ -14,9 +14,13 @@ type: 面试题
 - 安全：魔数校验（防伪造扩展名）、转换容器无网络隔离、超大文件拒绝、预览 PDF 加水印。
 
 ```javascript
+const { Queue, Worker } = require('bullmq');
+const Router = require('@koa/router');
+
+const router = new Router();   // Koa 本身没有路由：router.get 是 koa-router 的方法
 const convertQueue = new Queue('convert', { connection: redis });
 
-app.get('/api/preview/:fileId', async (ctx) => {
+router.get('/api/preview/:fileId', async (ctx) => {
   const file = await db.file.findUnique({ where: { id: ctx.params.fileId } });
   const cacheKey = `preview:${file.id}:${file.md5}`;       // 内容 hash 缓存
   const cached = await redis.get(cacheKey);
@@ -35,5 +39,5 @@ new Worker('convert', async (job) => {
   await oss.put(`preview/${job.data.fileId}.pdf`, out);
   const meta = { pdfUrl: `${CDN}/preview/${job.data.fileId}.pdf`, pages: await pdfPages(out) };
   await redis.setex(`preview:${job.data.fileId}:${job.data.md5}`, 86_400, JSON.stringify(meta));
-}, { concurrency: 4 });                                    // CPU 大户限并发
+}, { connection: redis, concurrency: 4 });                  // CPU 大户限并发
 ```

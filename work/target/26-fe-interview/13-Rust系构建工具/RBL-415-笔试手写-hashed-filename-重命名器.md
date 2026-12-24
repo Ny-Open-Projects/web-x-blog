@@ -28,20 +28,21 @@ export function hashRename(files) {
   for (const [oldPath, content] of files) {
     const newPath = renamed.get(oldPath)
     let next = content
-    // 引用重写：归一相对路径 → 绝对映射
+    // 引用重写：以「当前文件如何引用目标文件」计算相对路径（from=目标旧名）
     for (const [from, to] of renamed) {
       if (from === oldPath) continue
-      const rel = normalizeRef(oldPath, from)
-      if (next.includes(rel)) next = next.replaceAll(rel, normalizeRef(newPath ?? to, from))
+      const rel = normalizeRef(from, oldPath)
+      if (next.includes(rel)) next = next.replaceAll(rel, normalizeRef(to, oldPath))
     }
     out.set(newPath, next)
   }
-  // 二轮校验：所有引用存在
+  // 二轮校验：所有引用存在（键是相对路径，需归一到同一坐标系再比对）
+  const absKeys = new Set([...out.keys()].map((k) => path.resolve(k)))
   for (const [p, content] of out) {
     const refs = content.match(/(?:\.\/|\.\.\/|\/)?[\w./-]+\.(?:js|css|png|woff2)/g) ?? []
     for (const r of refs) {
       const resolved = path.resolve(path.dirname(p), r)
-      if (!out.has(resolved) && !isExternal(r)) broken.push({ from: p, ref: r })
+      if (!absKeys.has(resolved) && !isExternal(r)) broken.push({ from: p, ref: r })
     }
   }
   return { renamed, files: out, brokenRefs: broken }
@@ -57,5 +58,5 @@ const isExternal = (r) => r.startsWith('http') || r.startsWith('//')
 **评分点**：
 - hash 插入位置正确（扩展名前）；内容 hash（非路径/时间）
 - 引用重写用「相对路径归一」后匹配（绝对路径比对会漏相对引用）
-- 二轮校验引用闭合（brokenRefs 输出——引用重写遗漏可检测）
+- 二轮校验引用闭合（brokenRefs 输出，即引用重写遗漏可检测）
 - 外链排除（http// 开头不重写）

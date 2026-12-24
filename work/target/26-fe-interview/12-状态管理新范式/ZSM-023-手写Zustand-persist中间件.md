@@ -35,19 +35,27 @@ export function persist(config, opts) {
       }
     } catch { restored = {} } // JSON 损坏兜底
 
-    // 2. 初始 state = 默认值 + 恢复值（恢复值优先）
-    api.setState(restored, false)
-
-    // 3. 包装 set：更新后落盘
-    const wrappedSet = (partial, replace) => {
-      set(partial, replace)
+    // 2. 落盘：partialize 挑字段并过滤函数
+    const save = () => {
       const s = get()
       const data = opts.partialize ? opts.partialize(s) : s
       const safe = {}
       for (const k in data) if (typeof data[k] !== 'function') safe[k] = data[k]
       try { localStorage.setItem(opts.name, JSON.stringify({ version: opts.version, state: safe })) } catch {}
     }
-    return config(wrappedSet, get, api)
+
+    // 3. 包装 set：更新后落盘
+    const wrappedSet = (partial, replace) => {
+      set(partial, replace)
+      save()
+    }
+
+    // 4. 先执行 creator 建立默认初始 state，
+    //    再合并恢复值（恢复值优先，且不覆盖未持久化的新增默认字段）
+    const initialState = config(wrappedSet, get, api)
+    api.setState(restored, false)
+    save() // 合并后再落盘一次，保证存储与最终 state 一致
+    return initialState
   }
 }
 ```

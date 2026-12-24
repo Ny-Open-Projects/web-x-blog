@@ -50,6 +50,6 @@ const getPath = (o, p) => p.split('.').reduce((c, s) => c?.[s], o)
 ```
 **评分点**：
 - diff 覆盖三类变化（set/del/类型变更），路径拼接正确（空路径首层）
-- apply 不可变更新语义（clone 后应用，不污染原状态——严格版应路径级 COW，可作加分讨论）
+- apply 不可变更新语义（clone 后应用，不污染原状态，即严格版应路径级 COW，可作加分讨论）
 - invert 依赖 before 快照（set 逆 = 旧值；del 逆 = set 旧值；新增 set 的逆 = del）
 - 引用相等短路（性能关键）；数组下标路径的平局（splice 语义局限）可作为追问点

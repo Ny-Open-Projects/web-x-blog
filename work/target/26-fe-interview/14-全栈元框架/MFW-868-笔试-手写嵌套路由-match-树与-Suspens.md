@@ -11,7 +11,7 @@ type: 笔试题
 **答**：
 - 结论：把按嵌套顺序排列的 match 数组递归映射为 Suspense 树；每个 match 一个边界，pending 决定 fallback，子挂起不波及父。
 - 关键：递归构造 child，末节点 child=null；空数组返回 null。
-- 追问钩子：为什么每个路由单独边界？——实现局部降级，子路由慢不拖累父布局。
+- 追问钩子：为什么每个路由单独边界？简单说，实现局部降级，子路由慢不拖累父布局。
 
 ```javascript
 function toSuspenseTree(matches) {

@@ -30,7 +30,8 @@ const loader = {
     mod.loading = true;
     const depExports = mod.deps.map((d) => this.require(d)); // 依赖先解析
     const result = mod.factory(...depExports);        // 再执行工厂
-    mod.exports = result !== undefined ? result : mod.exports;
+    if (typeof result === 'object' && result !== null) Object.assign(mod.exports, result); // 原地填满：循环依赖先拿到的那个对象随后能看到内容
+    else if (result !== undefined) mod.exports = result;
     mod.loaded = true; mod.loading = false;
     return mod.exports;
   },

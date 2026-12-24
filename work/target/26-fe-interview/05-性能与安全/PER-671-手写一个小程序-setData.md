@@ -25,7 +25,7 @@ class FrameBatcher {
     if (!this.timer) this.timer = setTimeout(() => this.flush(), 50);
   }
   spliceList(listPath, insertFn) {                              // 结构变化：整段更新
-    this.map.set(listPath, { __structural: true, apply: insertFn });
+    this.map.set(listPath, { __structural: true, apply: insertFn, path: listPath });
     this.flush();
   }
   flush() {
@@ -36,8 +36,8 @@ class FrameBatcher {
       else payload[path] = v;
     }
     for (const s of structs) {
-      const list = s.apply(this.page.data[s.listPath ?? 'list']);
-      payload[s.path ?? 'list'] = list;                         // 重算索引整段更新
+      const list = s.apply(this.page.data[s.path]);
+      payload[s.path] = list;                                    // 重算索引整段更新
     }
     this.map.clear();
     this.page.setData(payload);                                 // 一次跨线程通信

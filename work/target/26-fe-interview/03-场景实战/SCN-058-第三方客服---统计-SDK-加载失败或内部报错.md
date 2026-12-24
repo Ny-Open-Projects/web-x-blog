@@ -13,6 +13,14 @@ type: 面试题
 - SDK 提供的异步接口同样包超时（Promise.race），防止其内部 promise 永不 resolve 导致业务挂起；必要时用 iframe 沙箱隔离高危 SDK。
 
 ```javascript
+// 补桩：第三方 SDK 隔离示意
+const report = (...a) => a;
+const window = { ThirdChat: { init: () => {} } };
+const document = {
+  createElement: () => ({ remove() {}, set src(v) {}, get src() { return ''; }, set async(v) {} }),
+  head: { appendChild: () => {} },
+  querySelector: () => ({ remove() {} }),
+};
 // 第三方 SDK 加载器：超时兜底 + 失败降级 + 调用隔离
 function loadSDK(src, { timeout = 5000 } = {}) {
   return new Promise((resolve, reject) => {

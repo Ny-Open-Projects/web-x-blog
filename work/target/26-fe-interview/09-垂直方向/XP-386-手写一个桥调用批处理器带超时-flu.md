@@ -25,14 +25,13 @@ class BridgeBatcher {
       this.buf.push({ method, args, resolve });
       if (this.buf.length >= 20) return this.flush();
       if (!this.timer)
-        this.timer = setTimeout(() => this.flush(), this.windowMs ?? 100);
+        this.timer = setTimeout(() => this.flush(), this.win);   // 窗口期用构造参数
     });
   }
   async flush() {
     clearTimeout(this.timer); this.timer = null;
     if (!this.buf.length) return;
     const ops = this.buf; this.buf = [];
-    if (ops.length >= 50) this.flush();                // 超限保护（剩余）
     try {
       const results = await this.bridge.call('__batch__',
         ops.map(o => ({ method: o.method, args: o.args })));

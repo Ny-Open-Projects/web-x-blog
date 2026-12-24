@@ -42,7 +42,9 @@ function pLimit(concurrency) {
 
   const run = (fn, resolve, reject) => {
     activeCount += 1;
-    fn().then(resolve, reject).then(next); // 结算后释放槽位
+    let result;
+    try { result = Promise.resolve(fn()); } catch (e) { result = Promise.reject(e); } // 同步抛错也要结算，槽位才不泄漏
+    result.then(resolve, reject).then(next); // 结算后释放槽位
   };
 
   return function limit(fn) {

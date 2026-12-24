@@ -17,6 +17,7 @@ type: 面试题
 
 ```javascript
 let seq = 0;
+let currentCtrl = null;   // 不声明的话，模块或严格模式下是 ReferenceError
 async function search(q) {
   const mySeq = ++seq;
   const ctrl = new AbortController();

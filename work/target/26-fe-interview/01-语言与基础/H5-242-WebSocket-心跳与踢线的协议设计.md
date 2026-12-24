@@ -16,15 +16,24 @@ type: 面试题
 - 频率权衡：太密浪费流量、太疏受制于中间设备 idle 超时（常见 60~300s），30~50s 是安全区
 
 ```javascript
-let pongTimeout;
-function ping() {
-  ws.send(JSON.stringify({ type: 'PING', t: Date.now() }));
-  pongTimeout = setTimeout(() => ws.close(), 10000); // 10s 没回就重连
+// 心跳：客户端每 30s 发一次 PING；连续 2 次没等到 PONG 视为半开连接，主动 close 触发重连
+function startHeartbeat(ws, { intervalMs = 30000, timeoutMs = 10000, maxMissed = 2, onKicked = () => {} } = {}) {
+  let missed = 0, ponged = true, stopped = false;
+  ws.addEventListener('message', (e) => {
+    let m;
+    try { m = JSON.parse(e.data); } catch { return; }   // 非 JSON 的帧（比如二进制业务数据）不处理
+    if (m.type === 'PONG') ponged = true;
+    if (m.type === 'KICK') { stopped = true; onKicked(m.reason); } // 被踢线：不再重连，跳登录
+  });
+  const timer = setInterval(() => {
+    if (stopped) return clearInterval(timer);
+    ws.send(JSON.stringify({ type: 'PING', t: Date.now() }));
+    setTimeout(() => {                     // 超时后才判定：这段时间收到过 PONG 就不算失约
+      missed = ponged ? 0 : missed + 1;
+      ponged = false;
+      if (missed >= maxMissed) ws.close();  // 连续两次没回：主动 close，走重连
+    }, timeoutMs);
+  }, intervalMs);
+  return () => clearInterval(timer);
 }
-setInterval(ping, 30000);
-ws.onmessage = (e) => {
-  const m = JSON.parse(e.data);
-  if (m.type === 'PONG') clearTimeout(pongTimeout);
-  if (m.type === 'KICK') { stopped = true; gotoLogin(m.reason); } // 不再重连
-};
 ```

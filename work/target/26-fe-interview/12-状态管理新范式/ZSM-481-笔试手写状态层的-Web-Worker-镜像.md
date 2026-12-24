@@ -55,5 +55,5 @@ export function serveWorker(reduce, queries) {
 **评分点**：
 - 增量镜像协议（patch 优先，减少传输量）+ 双向 id 配对
 - query Promise 化 + 超时（Worker 卡死不悬挂主线程）
-- postMessage 天然强制可序列化（函数/DOM 传不过去即报错——校验语义说明）
+- postMessage 天然强制可序列化（函数/DOM 传不过去即报错，即校验语义说明）
 - Worker 重计算与主线程渲染解耦（大列表过滤/统计放 Worker）

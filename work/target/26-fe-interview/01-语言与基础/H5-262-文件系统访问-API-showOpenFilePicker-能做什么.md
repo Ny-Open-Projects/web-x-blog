@@ -16,9 +16,12 @@ type: 面试题
 - 兼容降级：Firefox/Safari 不支持时降级 input[type=file] + Blob 下载；IDE 类 Web 应用（VS Code Web、Photoshop Web）是典型用户
 
 ```javascript
-const [handle] = await showOpenFilePicker({ types: [{ accept: { 'text/plain': ['.md'] } }] });
-const file = await handle.getFile();
-const writable = await handle.createWritable();
-await writable.write(fileText.toUpperCase());
-await writable.close(); // 直接保存回原文件，无需再下载
+async function openAndSave() {
+  const [handle] = await showOpenFilePicker({ types: [{ accept: { 'text/plain': ['.md'] } }] });
+  const file = await handle.getFile();
+  const fileText = await file.text();
+  const writable = await handle.createWritable();
+  await writable.write(fileText.toUpperCase());
+  await writable.close(); // 直接保存回原文件，无需再下载
+}
 ```

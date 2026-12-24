@@ -17,7 +17,13 @@ type: 笔试题
 function acCount(text, patterns) {
   const root = buildAC(patterns);                          // 复用 ALG-423
   const nodes = [];
-  (function collect(u) { nodes.push(u); for (const c of Object.values(u.children)) collect(c); })(root);
+  (function collectBFS(rootNode) {                         // 必须按 BFS 序收集（fail 树父节点层浅）——DFS 前序无法保证 fail 父在后代之后，逆序聚合会漏加
+    const queue = [rootNode];
+    for (let qi = 0; qi < queue.length; qi++) {
+      const u = queue[qi]; nodes.push(u);
+      for (const c of Object.values(u.children)) queue.push(c);
+    }
+  })(root);
   const counter = new Map(patterns.map(p => [p, 0]));
   let node = root;
   for (let i = 0; i < text.length; i++) {
@@ -25,11 +31,16 @@ function acCount(text, patterns) {
     node = node.children[text[i]] ?? root;
     node.hitCount = (node.hitCount ?? 0) + 1;              // 当前节点命中计数
   }
-  for (const u of [...nodes].reverse()) {                  // 逆 BFS 序聚合 fail 链
+  for (const u of [...nodes].reverse()) {                  // 逆 BFS 序聚合 fail 树（子→父累加）
     if (u.fail && u.hitCount) u.fail.hitCount = (u.fail.hitCount ?? 0) + u.hitCount;
   }
-  for (const u of nodes)
-    for (const p of u.out) counter.set(p, counter.get(p) + (u.hitCount ?? 0));
+  // 聚合后 hitCount(u) = 以 u 串为后缀的扫描终点数；模式只在自己的词尾节点计数
+  // （out 已合并 fail 链——若再按 out 汇总会与树上传播重复计数）
+  for (const p of patterns) {
+    let u = root;
+    for (const c of p) u = u.children[c];
+    counter.set(p, u.hitCount ?? 0);
+  }
   return counter;                                          // 每个敏感词总次数
 }
 ```

@@ -17,6 +17,7 @@ type: 面试题
 
 ```javascript
 // 发起授权跳转
+const CLIENT_ID = 'your-client-id'; // 应用注册时分配
 const state = crypto.randomUUID();
 sessionStorage.setItem('oauth_state', state);
 const url = new URL('https://auth.example.com/authorize');
@@ -27,9 +28,11 @@ url.searchParams.set('scope', 'profile order');
 url.searchParams.set('state', state);
 location.href = url;
 
-// 回调页校验
-const p = new URLSearchParams(location.search);
-if (p.get('state') !== sessionStorage.getItem('oauth_state')) {
-  throw new Error('state 校验失败，疑似 CSRF');
+// 回调页校验（在回调路由里调用，别和发起页混在同一个顶层流程）
+function verifyCallbackState() {
+  const p = new URLSearchParams(location.search);
+  if (p.get('state') !== sessionStorage.getItem('oauth_state')) {
+    throw new Error('state 校验失败，疑似 CSRF');
+  }
 }
 ```

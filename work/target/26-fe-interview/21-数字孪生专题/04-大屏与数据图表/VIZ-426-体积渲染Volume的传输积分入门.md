@@ -15,7 +15,7 @@ type: 面试题
 
 ```javascript
 // 体积光线积分
-function volumeRender(ro, rd, sampler, { steps = 64, maxDist = 5 } = {}) {
+function volumeRender(ro, rd, sampler, { steps = 64, maxDist = 5, sigma = 10 } = {}) {
   let transmittance = 1, color = [0, 0, 0];
   const dt = maxDist / steps;
   for (let i = 0; i < steps && transmittance > 0.01; i++) {
@@ -23,7 +23,8 @@ function volumeRender(ro, rd, sampler, { steps = 64, maxDist = 5 } = {}) {
     const density = sampler(p);                        // 0~1
     if (density > 0.01) {
       const emit = colormap(density);
-      const a = density * dt * 10;                     // 吸收系数
+      // Beer–Lambert：一步的吸收概率恒在 [0, 1)，步长取大也不会把透射率乘成负数
+      const a = 1 - Math.exp(-density * sigma * dt);
       color = color.map((c, j) => c + transmittance * a * emit[j]);
       transmittance *= 1 - a;
     }

@@ -32,7 +32,7 @@ class BatchedBridge {
   }
   flush() {
     this.scheduled = false;
-    const batch = this.queue.splice(0, 10);                     // 上限防大包
+    const batch = this.queue.splice(0, this.maxBatch);           // 上限防大包
     if (!batch.length) return;
     this.native.invokeBatch(batch.map(b => ({ m: b.method, p: b.params, id: b.method + batch.indexOf(b) })))
       .then(results => results.forEach((r, i) => this.settle(batch[i], r)))
@@ -41,7 +41,8 @@ class BatchedBridge {
   execOne(item) { this.native.invoke(item.method, item.params).then(r => this.settle(item, r)); }
   settle(item, r) {
     const dur = performance.now() - item.t0;                    // 往返耗时统计
-    const s = this.stats.get(item.method) ??= { n: 0, total: 0, max: 0 };
+    let s = this.stats.get(item.method);
+    if (!s) this.stats.set(item.method, s = { n: 0, total: 0, max: 0 });
     s.n++; s.total += dur; s.max = Math.max(s.max, dur);
     r.ok ? item.resolve(r.data) : item.reject(r);
   }

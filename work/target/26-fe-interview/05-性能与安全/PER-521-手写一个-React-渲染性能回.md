@@ -13,7 +13,7 @@ type: 笔试题
 - 边界：jsdom 无真实布局，测不出 reflow 成本，所以断言阈值要宽松（如预算 ×1.5），真正的布局回归交给浏览器端跑分；首帧渲染含编译开销要丢弃预热轮。
 - 评分点：预热轮丢弃与中位数聚合是否体现抗噪意识。
 
-```javascript
+```jsx
 
 import { render } from '@testing-library/react';
 import { Profiler } from 'react';

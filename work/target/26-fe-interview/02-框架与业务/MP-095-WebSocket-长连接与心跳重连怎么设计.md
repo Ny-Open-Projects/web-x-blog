@@ -16,7 +16,7 @@ type: 面试题
 class WsClient {
   connect() {
     this.task = wx.connectSocket({ url: 'wss://ws.example.com' })
-    this.task.onOpen(() => { this.startHeartbeat(); this.resync() })
+    this.task.onOpen(() => { this.retry = 0; this.startHeartbeat(); this.resync() })
     this.task.onMessage((e) => this.handle(e.data))
     this.task.onClose(() => this.reconnect())   // 指数退避
   }
@@ -24,8 +24,8 @@ class WsClient {
     this.hbTimer = setInterval(() => this.task.send({ data: 'ping' }), 15000)
   }
   reconnect() {
-    clearTimeout(this.hbTimer)
-    const delay = Math.min(30000, (this.retry = (this.retry || 0) + 1) * 2000)
+    clearInterval(this.hbTimer)
+    const delay = Math.min(30000, 1000 * 2 ** (this.retry = (this.retry || 0) + 1))
     setTimeout(() => this.connect(), delay)
   }
 }

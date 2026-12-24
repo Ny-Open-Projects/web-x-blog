@@ -14,6 +14,7 @@ type: 面试题
 - 注意：restore 只恢复"状态"，不恢复画布像素——清像素用 clearRect；`clip()` 属于状态的一部分，在 save/restore 之间使用。
 
 ```javascript
+const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 
 // 反模式：不成对 —— rotate 会跨调用累积，图形越画越歪

@@ -21,7 +21,7 @@ module.exports.pitch = function (remainingRequest) {
   return `
     var content = require(${JSON.stringify('-!' + remainingRequest)}); // -! 禁用 pre/normal loader 防止递归
     var style = document.createElement('style');
-    style.setAttribute('data-vite-hmr-marker', 'webpack-style');
+    style.setAttribute('data-webpack-style', '1');
     style.innerHTML = content.toString();
     document.head.appendChild(style);
 

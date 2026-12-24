@@ -14,18 +14,30 @@ type: 笔试题
 
 **答**：
 ```javascript
+const CHEAP_MODEL = 'gpt-4o-mini', DEFAULT_MODEL = 'gpt-4o';
+// 单价（美元 / 百万 token，示意）：[输入, 输出]
+const PRICE = { [CHEAP_MODEL]: [0.15, 0.6], [DEFAULT_MODEL]: [2.5, 10] };
+const price = (model, inputTok, outputTok) => {
+  const [pi, po] = PRICE[model] ?? PRICE[DEFAULT_MODEL];
+  return (inputTok * pi + outputTok * po) / 1e6;
+};
 class TenantQuota {
   constructor({ quotas, usage }) { this.quotas = quotas; this.usage = usage; }
   async check({ tenantId, userId, taskId }) {
     const q = this.quotas[tenantId];
+    if (!q) return this.deny(tenantId, 'tenant_not_configured', { hint: '租户未配置配额，请联系平台开通' });
     // 1. 租户月配额
     const month = await this.usage.tenantMonth(tenantId);
-    if (month.cost >= q.monthCap) return this.deny(tenantId,
-      'tenant_month_cap', { renewAt: q.renewAt });
     // 2. 用户日配额
     const day = await this.usage.userDay(tenantId, userId);
-    if (day.cost >= q.userDailyCap) return this.deny(tenantId,
-      'user_daily_cap');
+    // 硬超（100%）：只拦新任务；已有用量的进行中任务放行到收尾，不硬掐
+    const inProgress = (await this.usage.task(tenantId, taskId)).cost > 0;
+    if (!inProgress) {
+      if (month.cost >= q.monthCap) return this.deny(tenantId,
+        'tenant_month_cap', { renewAt: q.renewAt });
+      if (day.cost >= q.userDailyCap) return this.deny(tenantId,
+        'user_daily_cap');
+    }
     // 3. 档位决定：软超降级模型，未超默认
     const ratio = month.cost / q.monthCap;
     const model = ratio > 0.9 ? CHEAP_MODEL : q.preferredModel;
@@ -35,14 +47,14 @@ class TenantQuota {
                  inputTok, outputTok, toolFee = 0 }) {
     const cost = price(model, inputTok, outputTok) + toolFee;
     // 原子记账（Lua/事务防并发超卖）
-    await this.usage.incr({ tenantId, userId, taskId },
+    await this.usage.incr({ tenantId, userId, taskId, model },   // 归因到模型
       { cost, tokens: inputTok + outputTok });
     return cost;
   }
   deny(tenantId, reason, extra = {}) {
     return { allow: false, reason, tenantId, ...extra,
-      hint: reason.includes('daily') || reason.includes('month')
-        ? '请联系管理员升级配额' : null };
+      hint: extra.hint ?? (reason.includes('daily') || reason.includes('month')
+        ? '请联系管理员升级配额' : null) };
   }
 }
 // usage.incr 原子性：Redis INCRBYFLOAT / SQL UPDATE ... SET x = x + ? 

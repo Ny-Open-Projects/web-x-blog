@@ -11,7 +11,7 @@ type: 笔试题
 **思路**：单遍 Set 检测 → 冲突处理策略（dev: throw 让测试发现；prod: 附加唯一后缀保留数据 + 上报缺陷）。
 
 ```javascript
-function stabilizeKeys(items, { env = 'prod' } = {}) {
+function stabilizeKeys(items, { env = 'prod', report = null } = {}) {
   const seen = new Map();                                 // id -> 出现次数
   const out = items.map((item) => {
     const c = seen.get(item.id) ?? 0;
@@ -20,7 +20,7 @@ function stabilizeKeys(items, { env = 'prod' } = {}) {
   });
   const dupes = [...seen].filter(([, c]) => c > 1);
   if (dupes.length) {
-    report?.({ type: 'dup-ids', ids: dupes.map(([id]) => id), count: dupes.length });   // 缺陷上报
+    report?.({ type: 'dup-ids', ids: dupes.map(([id]) => id), count: dupes.length });   // 缺陷上报（钩子注入）
     if (env === 'dev') console.error('重复 id（key 冲突）:', dupes);   // dev 期显式暴露
   }
   return out;

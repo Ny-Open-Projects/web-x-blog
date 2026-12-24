@@ -41,7 +41,7 @@ class WcImg extends HTMLElement {
     this.#img.onerror = () => {
       const btn = document.createElement('button');
       btn.className = 'err'; btn.textContent = '加载失败，点击重试';
-      btn.onclick = () => { btn.remove(); this.#load(); };
+      btn.onclick = () => { btn.replaceWith(this.#img); this.#load(); }; // 先把 img 放回 DOM 再重试
       this.#img.replaceWith(btn);
     };
   }

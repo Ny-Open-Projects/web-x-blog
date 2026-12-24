@@ -15,20 +15,30 @@ type: 笔试题
 **答**：
 ```javascript
 function srmCheck(exp, window) {
-  const { treat, ctrl } = window.groups;
+  const { treat = 0, ctrl = 0 } = window.groups ?? {};
   const n = treat + ctrl;
-  if (n < 1000) return { status: 'pending', n };
-  const expected = n * exp.ratio;                // 期望实验组数
+  const crossUsers = window.crossUsers ?? 0;
+  const polluted = crossUsers > 0;              // 同一用户出现在两组：和样本量无关，> 0 即告警
+  if (n < 1000) return polluted
+    ? { status: 'alarm', n, polluted, reasons: ['polluted'], action: 'fix_sticky_bucket' }
+    : { status: 'pending', n };                // 样本不足不误报分流偏离
+  const ratio = exp.ratio;
+  if (!(ratio > 0 && ratio < 1)) throw new RangeError('exp.ratio 必须在 (0, 1)');
+  const expected = n * ratio;                  // 期望实验组数
   const chi = (treat - expected) ** 2 / expected
     + (ctrl - (n - expected)) ** 2 / (n - expected); // 卡方统计量
-  const sig = chi > 3.84;                        // df=1, p=0.05
-  const dev = Math.abs(treat / n - exp.ratio);
+  const sig = chi > 3.84;                      // df=1, p=0.05
+  const dev = Math.abs(treat / n - ratio);     // 偏离度
+  const overDev = dev > 0.02 + 1e-9;           // 留一点浮点容差：恰好 2% 不算超
+  const reasons = [
+    overDev && 'deviation', sig && 'significant', polluted && 'polluted',
+  ].filter(Boolean);
   return {
-    status: sig || dev > 0.02 ? 'alarm' : 'ok',
-    dev, chi,
-    polluted: window.crossUsers,                 // 跨组用户数
-    action: window.crossUsers > 0
-      ? 'fix_sticky_bucket' : sig ? 'check_hash_salt' : null,
+    status: reasons.length ? 'alarm' : 'ok',   // 偏离度 > 2% 或统计显著或被污染，任一成立即告警
+    reasons, dev, chi,
+    polluted: crossUsers,                      // 跨组用户数
+    action: polluted ? 'fix_sticky_bucket'
+      : sig ? 'check_hash_salt' : null,        // 污染比分流偏离更严重，优先处理
   };
 }
 ```

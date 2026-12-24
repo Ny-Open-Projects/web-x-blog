@@ -16,7 +16,15 @@ export function Tabs({ value: controlled, defaultValue, onChange, children }) {
   const [inner, setInner] = useState(defaultValue);
   const value = controlled ?? inner;
   const setValue = (v) => { controlled === undefined && setInner(v); onChange?.(v); };
-  return <Ctx.Provider value={{ value, setValue }}>{children}</Ctx.Provider>;
+  const onKey = (e) => {                                   // 键盘左右导航（旧实现评分点声称但未提供）
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]'));
+    const idx = tabs.indexOf(document.activeElement);
+    const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    next?.focus();
+    next?.click();
+  };
+  return <div role="tablist" onKeyDown={onKey}><Ctx.Provider value={{ value, setValue }}>{children}</Ctx.Provider></div>;
 }
 Tabs.Tab = function Tab({ value, children }) {
   const ctx = useContext(Ctx);

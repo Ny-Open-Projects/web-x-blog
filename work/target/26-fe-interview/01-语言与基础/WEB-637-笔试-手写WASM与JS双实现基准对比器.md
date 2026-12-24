@@ -26,7 +26,7 @@ class AblBench {
       for (let i = 0; i < warmup; i++) { c.jsFn(c.prepare?.()); c.wasmFn(c.prepare?.()); }
       for (let i = 0; i < rounds; i++) {
         // 交叉执行减少 JIT 污染
-        for (const [store, fn] of [[jsT, c.jsFn], [wasmT, c.wasmFn]].map((x, idx) => i % 2 === 0 ? x : [x[0], x[1]] && (i % 2 === 0 ? [[jsT, c.jsFn], [wasmT, c.wasmFn]][idx] : [[wasmT, c.wasmFn], [jsT, c.jsFn]][idx]))) {
+        for (const [store, fn] of (i % 2 === 0 ? [[jsT, c.jsFn], [wasmT, c.wasmFn]] : [[wasmT, c.wasmFn], [jsT, c.jsFn]])) {
           const t0 = performance.now();
           const input = c.prepare?.();
           const prep = performance.now() - t0;

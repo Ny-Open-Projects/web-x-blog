@@ -16,14 +16,26 @@ type: 面试题
 - 页面隐藏恢复：切后台 CSS 动画暂停（时间轴停），回来时继续——但依赖 JS 时钟的 JS 动画要按绝对时间补偿
 
 ```javascript
-// 手势接续 CSS 动画
-const anims = el.getAnimations();
-anims.forEach(a => a.pause());                 // 手势接管
-const cur = getComputedStyle(el).transform;    // 读当前值
-// touchmove 中 JS 更新 transform
-el.style.transform = `translateX(${newX}px)`;
-el.addEventListener('touchend', () => {
-  anims.forEach(a => { a.play(); });           // 交还 CSS
-  // 或 el.animate([...], { composite: 'accumulate' }) 从当前值续
-});
+// 手势接续 CSS 动画：手势期间 JS 接管，松手后从当前值接着动，不跳回关键帧起点
+function gestureTakeover(el) {
+  const anims = el.getAnimations();
+  let x = 0, startX = 0;
+  el.addEventListener('touchstart', (e) => {
+    anims.forEach(a => a.pause());                 // 手势接管：暂停 CSS 动画，避免双驱动
+    const cur = getComputedStyle(el).transform;    // 读当前值
+    x = new DOMMatrixReadOnly(cur).m41;            // 当前的 translateX
+    startX = e.touches[0].clientX - x;
+  });
+  // touchmove 中 JS 更新 transform
+  el.addEventListener('touchmove', (e) => {
+    x = e.touches[0].clientX - startX;
+    el.style.transform = `translateX(${x}px)`;
+  });
+  el.addEventListener('touchend', () => {
+    anims.forEach(a => a.cancel());                // 原 CSS 动画不再接手：直接 play 会跳回它自己的时间轴
+    const back = el.animate([{ transform: `translateX(${x}px)` }, { transform: 'translateX(0)' }],   // 从当前值续
+      { duration: 200, easing: 'ease-out', fill: 'forwards' });
+    back.finished.then(() => { el.style.transform = ''; back.cancel(); });   // 回到原位后交还 CSS
+  });
+}
 ```

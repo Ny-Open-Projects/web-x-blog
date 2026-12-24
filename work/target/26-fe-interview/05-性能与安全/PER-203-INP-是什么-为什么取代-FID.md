@@ -15,16 +15,14 @@ type: 面试题
 - 与 FID 的口径差异决定了数据会"变差"：接入后 P75 INP 明显高于原 FID 是正常现象，应按 INP 重新定阈值，而不是拿 FID 的 100ms 硬套。
 
 ```javascript
-// FID 只测第一次交互的 input delay；INP 测每次交互到下一帧的完整耗时
-// 一次点击的生命周期（INP 口径）：
-// [事件排队] —— input delay ——> [handler 执行] —— processing ——> [渲染] —— presentation ——> 下一帧 paint
-//
-// 常见把 INP 打爆的写法：
+// 补桩：INP 示意（修前 listEl 等未定义）
+const listEl = { addEventListener: (e, fn) => { listEl.handler = fn; } };
+const filterHugeList = (id) => ({ id });
+const syncReportToBeacon = () => {};
+const renderThousands = (item) => item;
 listEl.addEventListener('click', (e) => {
-  const item = filterHugeList(e.target.dataset.id); // processing 慢：同步重计算
-  syncReportToBeacon();                              // 又叠一次同步 IO
-  renderThousands(item);                             // presentation 慢：强制大范围 reflow/paint
+  const item = filterHugeList(e.target.dataset.id);
+  syncReportToBeacon();
+  renderThousands(item);
 });
-// 优化方向：handler 里先同步做最小 UI 反馈（乐观更新），
-// 重计算用 requestAnimationFrame / scheduler.yield 切片，重渲染走虚拟列表
 ```

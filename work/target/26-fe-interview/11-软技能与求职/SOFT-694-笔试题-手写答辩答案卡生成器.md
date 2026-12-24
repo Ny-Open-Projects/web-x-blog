@@ -14,7 +14,7 @@ type: 笔试题
 
 **答**：
 ```javascript
-function genAnswerCards(case) {
+function genAnswerCards(cData) {                    // case 是保留字，不能作参数名
   const Q = [
     ['为什么选这个设计', c => c.decisions.map(d =>
       `${d.name}：选${d.choice}，依据${d.evidence}`)],
@@ -22,16 +22,16 @@ function genAnswerCards(case) {
       `${a.name}被否：${a.reason}（${a.evidence}）`)],
     ['数据口径', c => c.metrics.map(m =>
       `${m.name}：口径${m.scope}，基线${m.baseline}`)],
-    ['个人贡献边界', () => case.contribution || 'MISSING：需贡献切割表'],
-    ['失败与坑', () => case.pitfalls || 'MISSING：需至少2个真实坑'],
-    ['如果重来', () => case.hindsight || 'MISSING'],
-    ['与业界方案对比', () => case.benchmark || 'MISSING：需1个外部对照'],
+    ['个人贡献边界', () => cData.contribution || 'MISSING：需贡献切割表'],
+    ['失败与坑', () => cData.pitfalls || 'MISSING：需至少2个真实坑'],
+    ['如果重来', () => cData.hindsight || 'MISSING'],
+    ['与业界方案对比', () => cData.benchmark || 'MISSING：需1个外部对照'],
     ['方案的适用边界', c => c.risks.map(r => `不适用：${r.trigger}场景`)],
     ['影响面', c => `${c.scope}（受益方${c.beneficiaries}）`],
     ['风险处置', c => c.risks.map(r => `${r.name}→${r.fallback}`)],
   ];
   return Q.map(([q, gen], i) => {
-    const body = gen(case);
+    const body = gen(cData);
     const missing = String(body).includes('MISSING');
     return { no: i + 1, q, body,
       missing,                                        // 证据缺口

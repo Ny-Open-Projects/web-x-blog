@@ -1,12 +1,12 @@
 ---
-title: [HW-100] 手写可泛化的 undo/redo 命令栈——命令对象接口、合并连续操作、容量上限
+title: [HW-100] 手写可泛化的 undo/redo 命令栈：命令对象接口、合并连续操作、容量上限
 date: 2026-11-19
 categories: [手写代码]
 tags: [前端面试, 笔试题, 24]
 type: 笔试题
 ---
-## HW-100：手写可泛化的 undo/redo 命令栈——命令对象接口、合并连续操作、容量上限
-**答**：命令模式 undo/redo：每个操作封装 {execute, undo}；连续同类操作（如连续打字）合并为一个命令（coalesce 窗口内）；栈容量上限丢最旧；redo 指针语义（新命令入栈清空 redo 分支）。与 ALG-199（画板场景）的差异是通用接口化。
+## HW-100：手写可泛化的 undo/redo 命令栈：命令对象接口、合并连续操作、容量上限
+**答**：命令模式 undo/redo：每个操作封装 {execute, undo}；连续同类操作（如连续打字）合并为一个命令（coalesce 窗口内）；栈容量上限丢最旧；redo 指针语义（新命令入栈清空 redo 分支），这一点展开说。与 ALG-199（画板场景）的差异是通用接口化。
 
 ```javascript
 class CommandStack {
@@ -17,8 +17,15 @@ class CommandStack {
     cmd.execute();
     const last = this.done.at(-1);
     // 合并：同类型命令且间隔 < coalesceMs（连续打字合成一条，undo 一次退整段）
+    // 复合命令必须同时保留两条命令的 execute/undo（只换新命令会丢旧命令的撤销）
     if (last && cmd.mergeWith && cmd.mergeWith(last)) {
-      this.done[this.done.length - 1] = cmd;   // 合并替换
+      const prev = last;
+      this.done[this.done.length - 1] = {
+        execute: () => { prev.execute(); cmd.execute(); },
+        undo: () => { cmd.undo(); prev.undo(); },   // 逆序回退
+        mergeWith: (c) => cmd.mergeWith ? cmd.mergeWith(c) : false,
+        type: cmd.type, at: cmd.at,
+      };
     } else {
       this.done.push(cmd);
       this.undone = [];                        // 新命令清空 redo 分支
@@ -46,7 +53,7 @@ let text = '';
 function typeCmd(ch, at) {
   return {
     execute: () => { text = text.slice(0, at) + ch + text.slice(at); },
-    undo: () => { text = text.replace(ch, ''); },
+    undo: () => { text = text.slice(0, at) + text.slice(at + ch.length); },  // 按 at 精确回退（replace 会误删同字符）
     mergeWith: (last) => last.type === 'type' && Date.now() - last.at < 800,
     type: 'type', at: Date.now(), ch,
   };

@@ -26,7 +26,7 @@ class TokenManager {
   onKick(event) {
     if (event.deviceId === this.deviceId) {
       this._token = null;
-      navigate('/login');
+      console.warn('redirect /login');          // 跳登录页（路由示意）
       return { kickedSelf: true };
     }
     return { kickedSelf: false };

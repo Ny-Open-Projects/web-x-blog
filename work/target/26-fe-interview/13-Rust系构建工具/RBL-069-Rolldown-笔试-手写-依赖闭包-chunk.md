@@ -22,6 +22,7 @@ function checkClosure(chunkOf, deps) { // chunkOf: Map<modId, chunkId>
     for (const [c, mods] of chunks) cg.set(c, new Set());
     for (const [m, mods] of deps) {
       const from = chunkOf.get(m);
+      if (from === undefined) continue;           // deps 里可能含未划分 chunk 的模块
       for (const d of mods) {
         const to = chunkOf.get(d);
         if (to && to !== from) cg.get(from).add(to);
@@ -33,10 +34,8 @@ function checkClosure(chunkOf, deps) { // chunkOf: Map<modId, chunkId>
     // 3) 合并环上 chunk，重新校验
     const merged = cycle[0];
     for (const c of cycle.slice(1)) {
-      for (const m of chunks.get(c)) chunkOf.set(m, merged);
-      chunks.get(merged).addAll?.(chunks.get(c)); // 合并成员
+      for (const m of chunks.get(c)) { chunkOf.set(m, merged); chunks.get(merged).add(m); }  // Set 无 addAll，?. 静默跳过会丢成员，后续合并再读到不完整集合
       chunks.delete(c);
-      for (const [m, cc] of chunkOf) if (cc === c) chunkOf.set(m, merged);
     }
   }
   return { chunkOf, chunks };

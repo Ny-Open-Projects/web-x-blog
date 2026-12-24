@@ -8,7 +8,7 @@ type: 笔试题
 
 ## MFW-727：笔试：手写 chunked 流式检测
 
-**答**：实现 `detectStreaming(url, { fetchFn, firstByteBudgetMs, totalBudgetMs })`。规则：1) 发起请求，**分块读取**（reader.read()——不是一次性 text()）；2) 首块时间 = 第一个 chunk 到达的时间（TTFB 的流式版）；3) 流式判定：首块 < totalBudget 且首块与最后块时间差 > 100ms（有流式间隔——非一次性）；4) 返回 `{ streaming, firstChunkMs, totalMs, chunks, streamingType }`（type: 'chunked'|'single'）。边界：响应立即完成（chunks=1——非流式）；超时（fetch 超时——标记 error）；HEAD 请求（无 body——no-data）。
+**答**：实现 `detectStreaming(url, { fetchFn, firstByteBudgetMs, totalBudgetMs })`。规则：1) 发起请求，**分块读取**（reader.read()，即不是一次性 text()）；2) 首块时间 = 第一个 chunk 到达的时间（TTFB 的流式版）；3) 流式判定：首块 < totalBudget 且首块与最后块时间差 > 100ms（有流式间隔，即非一次性）；4) 返回 `{ streaming, firstChunkMs, totalMs, chunks, streamingType }`（type: 'chunked'|'single'）。边界：响应立即完成（chunks=1，即非流式）；超时（fetch 超时，即标记 error）；HEAD 请求（无 body，即no-data）。
 
 ```javascript
 async function detectStreaming(url, { fetchFn = fetch, totalBudgetMs = 30000 } = {}) {
@@ -76,7 +76,7 @@ console.log(r.chunks === 0 && r.streaming === false);
 ```
 
 **评分点**：
-- 分块读取（reader.read 循环——非一次性 text()）；流式判定（首块与最后块时间差 > 100ms）
+- 分块读取（reader.read 循环，即非一次性 text()）；流式判定（首块与最后块时间差 > 100ms）
 - firstChunkMs 的 TTFB 流式版；chunk 计数；超时保护
 - 边界（单 chunk 非流式/空响应/error）；CDN 缓冲的检测用途
-- 能说清「chunked 流式检测验证全链路（server→代理→CDN→client）——CDN 缓冲是流式的静默杀手」属于加分
+- 能说清「chunked 流式检测验证全链路（server→代理→CDN→client），也就是CDN 缓冲是流式的静默杀手」属于加分

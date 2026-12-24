@@ -17,24 +17,29 @@ type: 面试题
 ```javascript
 // 方案一：构建期共享 breakpoints 常量（tailwind/PostCSS 同源配置）
 const BP = { md: 768, lg: 1208 };
-const mq = window.matchMedia(`(max-width: ${BP.md}px)`);
-function sync(e) {
-  isMobile = e.matches;
-  renderNav();          // JS 行为与 CSS 断点同步
+
+function watchMobile(renderNav) {
+  const mq = window.matchMedia(`(max-width: ${BP.md}px)`);
+  let isMobile = false;
+  const sync = (e) => { isMobile = e.matches; renderNav(isMobile); };   // JS 行为与 CSS 断点同步
+  mq.addEventListener('change', sync);   // 老浏览器：mq.addListener(sync)
+  sync(mq);                              // 初始状态必须同步一次
+  return () => isMobile;
 }
-mq.addEventListener('change', sync);   // 老浏览器：mq.addListener(sync)
-sync(mq);                              // 初始状态必须同步一次
 
 // 方案二：CSS 变量提供断点数值，JS 动态构造查询
-const bp = getComputedStyle(document.documentElement)
-  .getPropertyValue('--bp-md');        // "768px"
-const mq2 = matchMedia(`(max-width: ${bp})`);
-mq2.addEventListener('change', e => {
-  grid.setColumns(e.matches ? 1 : 3);
-});
+function watchGrid(grid) {
+  const bp = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bp-md')) || BP.md;   // "768px" → 768；没声明就用常量兜底
+  const mq2 = matchMedia(`(max-width: ${bp}px)`);
+  const sync = (e) => grid.setColumns(e.matches ? 1 : 3);
+  mq2.addEventListener('change', sync);
+  sync(mq2);                             // 初始也同步一次：change 只在变化时触发
+}
 
 // 方案三：一次性判断（非监听场景）
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) skipIntro();
+function skipIntroIfReduced(skipIntro) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) skipIntro();
+}
 ```
 
 ## 三十、调试与质量

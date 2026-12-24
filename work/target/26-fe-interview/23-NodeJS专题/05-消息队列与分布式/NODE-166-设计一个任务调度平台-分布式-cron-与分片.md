@@ -15,7 +15,10 @@ type: 面试题
 
 ```javascript
 const cron = require('node-cron');
+const { Queue, Worker } = require('bullmq');
 const INSTANCE = process.env.INSTANCE_ID;
+const connection = { host: process.env.REDIS_HOST ?? '127.0.0.1', port: 6379 };   // BullMQ 的 connection 接 ioredis 的连接配置
+const taskQueue = new Queue('sync', { connection });
 
 cron.schedule('*/5 * * * *', async () => {
   const tick = new Date().toISOString().slice(0, 16);       // 分钟级 tick 标识
@@ -31,7 +34,8 @@ cron.schedule('*/5 * * * *', async () => {
 
 new Worker('sync', async (job) => {
   const { shard, total } = job.data;
-  await db.user.findMany({ where: { id: { mod: { total, remainder: shard } } } })
-    .then(syncBatch);                                        // 每实例领自己的分片
-}, { concurrency: 4 });
+  // Prisma 的 where 没有「取模」过滤：按 id 取模分片要走参数化的原生 SQL
+  const users = await db.$queryRaw`SELECT id FROM "user" WHERE id % ${total} = ${shard}`;
+  await syncBatch(users);                                        // 每实例领自己的分片
+}, { connection, concurrency: 4 });
 ```

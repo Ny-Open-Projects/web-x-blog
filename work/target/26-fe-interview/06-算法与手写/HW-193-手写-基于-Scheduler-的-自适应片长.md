@@ -15,7 +15,9 @@ class AdaptiveSlicer {
   constructor(tasks) { this.tasks = tasks; }
   #calibrate() {                                          // 实时校准：yield 后实际让出时长
     const t0 = performance.now();
-    return scheduler?.yield?.().then(() => {
+    // scheduler 全局可能不存在（Firefox/Safari）——裸 scheduler?. 会 ReferenceError，必须 typeof 守卫
+    const y = typeof scheduler !== 'undefined' ? scheduler?.yield?.() : null;
+    return y?.then(() => {
       const gap = performance.now() - t0;
       if (gap > 60) this.#budget = Math.max(15, this.#budget - 5);      // 让出等待久（设备忙）：缩片
       else if (gap < 25) this.#budget = Math.min(40, this.#budget + 5);  // 让出即回（空闲）：扩片

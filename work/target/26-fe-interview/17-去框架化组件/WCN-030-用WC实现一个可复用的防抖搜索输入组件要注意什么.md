@@ -17,6 +17,7 @@ type: 面试题
 
 ```javascript
 class DebounceSearch extends HTMLElement {
+  #input = null;
   static observedAttributes = ['debounce', 'placeholder'];
   #timer = 0; #seq = 0;
   connectedCallback() {

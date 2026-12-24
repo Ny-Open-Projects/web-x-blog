@@ -19,11 +19,15 @@ type: 面试题
 function isNative() { return /MyApp\/\d/.test(navigator.userAgent); }
 function callBridge(name, args, timeout = 5000) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('bridge timeout')), timeout);
-    const bridge = window.AndroidBridge || window.webkit?.messageHandlers;
-    if (!bridge) { clearTimeout(timer); return reject(new Error('no bridge')); }
-    bridge.postMessage(JSON.stringify({ name, args, cb: Date.now() }));
-    pendingCbs[cbId] = (res) => { clearTimeout(timer); resolve(res); };
+    const cbId = `${Date.now()}.${Math.random().toString(36).slice(2)}`;
+    const timer = setTimeout(() => { delete pendingCbs[cbId]; reject(new Error('bridge timeout')); }, timeout);
+    const payload = JSON.stringify({ name, args, cb: cbId });
+    const android = window.AndroidBridge;
+    const ios = window.webkit?.messageHandlers?.[name];   // iOS 是按方法名取 handler
+    if (!android && !ios) { clearTimeout(timer); return reject(new Error('no bridge')); }
+    pendingCbs[cbId] = (res) => { clearTimeout(timer); delete pendingCbs[cbId]; resolve(res); };   // 先登记回调，原生可能同步回调
+    if (android) android.postMessage(payload);
+    else ios.postMessage(payload);
   });
 }
 ```

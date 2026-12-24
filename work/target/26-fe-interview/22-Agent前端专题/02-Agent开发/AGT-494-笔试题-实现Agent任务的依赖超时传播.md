@@ -14,36 +14,47 @@ type: 笔试题
 
 **答**：
 ```javascript
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const TIMEOUT = Symbol('timeout');
 class Deadline {
   constructor({ totalMs, startedAt = Date.now() }) {
     this.end = startedAt + totalMs;
   }
   remaining() { return Math.max(0, this.end - Date.now()); }
   // 每步调用：决定执行策略
-  plan(step, { critical = false, estMs }) {
-    const left = this.remaining();
-    // 1. 关键步骤保护：剩余不足最低预算 → 直接收尾
+  plan(step, { critical = false, estMs } = {}) {
+    const est = estMs ?? Infinity;             // 没给预估：按未知处理，不因比较被误判
+    // 1. 关键步骤保护：给收尾（部分结果 + 缺口声明）预留最低预算，任何步骤都动不得
     const MIN = 2000;
-    if (left < MIN)
+    const usable = this.remaining() - MIN;       // 步骤真正可用的时间
+    if (usable <= 0)
       return { action: 'finalize', reason: 'deadline 临近' };
-    // 2. 可选步骤：剩余时间不够预估 → 跳过
-    if (!critical && estMs > left * 0.6)
-      return { action: 'skip', reason: `预计 ${estMs}ms > 剩余 ${left}`,
+    // 2. 可选步骤：可用时间不够预估 → 跳过
+    if (!critical && Number.isFinite(est) && est > usable * 0.6)
+      return { action: 'skip',
+        reason: `预计 ${est}ms 超过可用时间 ${usable}ms 的 60%`,
         degraded: true };
     // 3. 正常执行但带子预算（防止一步吃光）
     return { action: 'run',
-      subBudget: Math.min(estMs * 1.2,
-        critical ? left : left * 0.6),           // 可选步骤限 60%
+      subBudget: Math.min(est * 1.2,
+        critical ? usable : usable * 0.6),       // 可选步骤限 60%
       onSubTimeout: critical ? 'best_effort' : 'skip' };
   }
   async runWith(step, budget, fn) {
-    const r = await Promise.race([
-      fn(), sleep(budget).then(() => ({ timeout: true }))]);
-    if (r.timeout)
-      return step.critical
-        ? { partial: true, note: '尽力产出部分结果' }   // 关键步骤尽力而为
-        : { skipped: true };
-    return r;
+    const work = fn();
+    work.catch(() => {});                        // 超时后 fn 还在跑：迟到的失败不该变成未捕获异常
+    let timer;
+    const timeout = new Promise(resolve => {
+      timer = setTimeout(() => resolve(TIMEOUT), budget);
+    });
+    try {
+      const r = await Promise.race([work, timeout]);
+      if (r === TIMEOUT)
+        return step.critical
+          ? { partial: true, note: '尽力产出部分结果' }   // 关键步骤尽力而为
+          : { skipped: true };
+      return r;
+    } finally { clearTimeout(timer); }           // fn 先返回时不把定时器留到预算耗尽
   }
 }
 // finalize 出口：聚合已完成+缺口声明（AGT-489 联动）。

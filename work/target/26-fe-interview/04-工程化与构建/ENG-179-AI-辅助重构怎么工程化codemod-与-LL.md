@@ -14,10 +14,14 @@ type: 面试题
 - 持续沉淀：统计两类工具成功率，把 LLM 已稳定处理的语义规则固化成新 codemod。
 
 ```javascript
-// scripts/hybrid-refactor.mjs —— codemod 与 LLM 混合重构流水线
-import { execSync } from 'node:child_process'
+// 补桩：codemod + LLM 混合重构（execSync 从 node:child_process 导入）
+import { execSync as realExecSync } from 'node:child_process'
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs'
-
+const execSync = realExecSync;
+const llmRewrite = async (s) => s;
+const RULES_HOOK_STYLE = 'hooks';
+// scripts/hybrid-refactor.mjs —— codemod 与 LLM 混合重构流水线
+async function hybridRefactor() {
 // 1. 机械部分 codemod 全量执行
 execSync('npx jscodeshift -t codemods/api-v2.ts src/ --extensions=ts,tsx')
 
@@ -36,5 +40,6 @@ for (const file of left) {
     writeFileSync(file, original)               // 失败回滚单文件 进人审清单
     appendFileSync('refactor-manual-review.txt', `${file}\n`)
   }
+}
 }
 ```

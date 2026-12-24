@@ -13,7 +13,8 @@ type: 笔试题
 ```javascript
 function checkAbi(core, plugin, available = []) {
   if (plugin.major !== core.major) {
-    const candidates = available.filter(v => v.major === plugin.major && v.minor >= plugin.minor);
+    const candidates = available.filter(v => v.major === plugin.major && v.minor >= plugin.minor)
+      .sort((a, b) => b.minor - a.minor);                    // 取 ≥ 需求的最新版
     const suggestion = candidates.length
       ? `请使用核心 ${plugin.major}.${candidates[0].minor}.x（或更高）`
       : `无兼容核心版本，请等待核心 ${plugin.major}.x 支持或降级插件`;
@@ -36,7 +37,7 @@ console.log(r.reason === 'plugin-newer' && r.suggestion.includes('1.5'));
 r = checkAbi(core, { major: 2, minor: 0 },
   [{ major: 2, minor: 1 }, { major: 2, minor: 3 }, { major: 1, minor: 9 }]);
 console.log(r.reason === 'major-mismatch');
-console.log(r.suggestion.includes('2.1'));               // 选 ≥0 的最新同 major
+console.log(r.suggestion.includes('2.3'));               // 选 ≥0 的最新同 major（2.3 > 2.1）
 
 r = checkAbi(core, { major: 2, minor: 0 }, []);          // 无可用
 console.log(r.suggestion.includes('无兼容'));

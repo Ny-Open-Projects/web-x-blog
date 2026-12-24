@@ -14,27 +14,32 @@ type: 面试题
 - 响应体里带 traceId，用户报障可直接按 id 查日志（NODE-133）。
 
 ```javascript
-// 应用级错误中间件（洋葱最外层，业务抛错沿 Promise 冒泡到这）
-app.use(async (ctx, next) => {
-  try {
-    await next();
-  } catch (err) {
-    ctx.status = err.status ?? 500;
-    ctx.body = {
-      code: err.code ?? 'INTERNAL_ERROR',
-      // expose 标记的业务错误才回传 message，内部错误统一文案防泄漏
-      message: err.expose ? err.message : 'Internal Server Error',
-      traceId: als.getStore()?.traceId,
-    };
-    ctx.app.emit('error', err, ctx); // 交给 app.onerror 统一记录
-  }
-});
+// 统一错误处理骨架
+const logger = require('./logger');
 
-app.on('error', (err, ctx) => {
-  const level = (err.status ?? 500) >= 500 ? 'error' : 'warn';
-  logger[level]({ stack: err.stack, status: err.status, url: ctx?.url,
-    traceId: ctx?.state?.traceId }, 'request error');
-});
+// 应用级边界：错误中间件（洋葱最外层，业务抛错沿 Promise 冒泡到这）+ app.on('error') 统一记录
+function installErrorBoundary(app) {
+  app.use(async (ctx, next) => {
+    try {
+      await next();
+    } catch (err) {
+      ctx.status = err.status ?? 500;
+      ctx.body = {
+        code: err.code ?? 'INTERNAL_ERROR',
+        // expose 标记的业务错误才回传 message，内部错误统一文案防泄漏
+        message: err.expose ? err.message : 'Internal Server Error',
+        traceId: als.getStore()?.traceId,
+      };
+      ctx.app.emit('error', err, ctx); // 交给 app.onerror 统一记录
+    }
+  });
+
+  app.on('error', (err, ctx) => {
+    const level = (err.status ?? 500) >= 500 ? 'error' : 'warn';
+    logger[level]({ stack: err.stack, status: err.status, url: ctx?.url,
+      traceId: ctx?.state?.traceId }, 'request error');
+  });
+}
 
 // 进程级兜底：记录后退出优于带病运行，PM2/K8s 负责拉起（NODE-142/184）
 process.on('uncaughtException', (err) => {
@@ -43,7 +48,3 @@ process.on('uncaughtException', (err) => {
 });
 process.on('unhandledRejection', (err) => logger.error({ stack: err?.stack }, 'unhandled rejection'));
 ```
-
----
-
-## 十三、网络与协议深入

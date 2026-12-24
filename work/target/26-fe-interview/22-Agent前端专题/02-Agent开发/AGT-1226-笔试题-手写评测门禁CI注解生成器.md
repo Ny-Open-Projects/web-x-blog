@@ -31,7 +31,6 @@ function gateComment(report, baseline) {
 console.log(gateComment(
   { qa: { acc: 0.85, cost: 110 }, code: { acc: 0.9, cost: 100 } },
   { qa: { acc: 0.86, cost: 100 }, code: { acc: 0.88, cost: 100 } }));
-// qa acc -0.01 & cost +10% -> 通过（acc 降但 cost 增 <20% 需业务规则——本实现 acc 降即 fail）
 // 实现里 ok = d >= 0 && costUp < 0.2 —— qa d=-0.01 -> fail
 ```
 

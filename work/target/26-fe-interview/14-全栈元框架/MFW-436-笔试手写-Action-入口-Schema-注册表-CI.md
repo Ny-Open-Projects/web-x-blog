@@ -17,13 +17,14 @@ export function auditServerFns(files) {
       out.push({ file: f.path, name: fn.name,
         hasValidator: /\.validator\(|zodResolver|safeParse/.test (fn.body),
         authz: /\b(requireUser|can|authz)\(/.test (fn.body),
-        writes: [...fialAll (/\\b\\w+\\.(create|update|delete)\\(/g, fn.body)],
-        methodIsGet: /method:\\s*'GET'/.test(fn.head) )
+        writes: [...fn.body.matchAll(/\b\w+\.(create|update|delete)\(/g)].map((m) => m[0]),
+        methodIsGet: /method:\s*'GET'/.test(fn.head),
+      })
     }
   }
   const fails = []
   for (const a of out) {
-    if (a.writes.length && !a.hasValidator) fails.push({ ...pick(a), why: 'write w/o validator' })
+    if (a.writes.length && !a.hasValidator) fails.push({ ...a, why: 'write w/o validator' })
     if (a.writes.length && !a.authz) fails.push({ ...a, why: 'write w/o authz' })
     if (a.methodIsGet && a.writes.length) fails.push({ ...a, why: 'GET mutates' })
   }

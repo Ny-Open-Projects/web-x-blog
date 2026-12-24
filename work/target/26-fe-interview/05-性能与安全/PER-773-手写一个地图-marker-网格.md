@@ -26,7 +26,8 @@ class MarkerCluster {
     for (const m of this.markers) {
       if (!inBounds(m, bounds)) continue;                        // 只算可见
       const gx = Math.floor(m.lng / gridSize), gy = Math.floor(m.lat / gridSize);
-      const cell = cells.get(`${gx}:${gy}`) ??= { count: 0, lng: 0, lat: 0, members: [] };
+      let cell = cells.get(`${gx}:${gy}`);
+      if (!cell) cells.set(`${gx}:${gy}`, cell = { count: 0, lng: 0, lat: 0, members: [] });
       cell.count++; cell.lng += m.lng; cell.lat += m.lat;
       cell.members.push(m.id);
     }

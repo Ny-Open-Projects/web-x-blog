@@ -21,17 +21,17 @@ const queue = {
     if (!ok) await db.put('retryQueue', { id: crypto.randomUUID(), event }); // 页面关闭前的兜底
   },
 };
+let retryDelay = 1000; // 指数退避：失败翻倍，成功后复位，上限 60 秒
 async function drainRetryQueue() {
   const items = await db.getAll('retryQueue');
-  let delay = 1000;
   for (const it of items) {
     try {
       const res = await fetch('/collect', { method: 'POST', keepalive: true, body: JSON.stringify(it.event) });
-      if (res.ok) await db.delete('retryQueue', it.id);
+      if (res.ok) { await db.delete('retryQueue', it.id); retryDelay = 1000; }
       else throw new Error('retry later');
     } catch {
-      delay = Math.min(delay * 2, 60000);      // 指数退避，上限 60 秒
-      setTimeout(drainRetryQueue, delay);
+      retryDelay = Math.min(retryDelay * 2, 60000);
+      setTimeout(drainRetryQueue, retryDelay);
       return;
     }
   }

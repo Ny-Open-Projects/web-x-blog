@@ -15,6 +15,10 @@ type: 面试题
 - 约束：回调中不要做 DOM 修改（可能被下一帧打断导致样式闪烁）、不要做必须及时的任务。
 
 ```javascript
+// 补桩：空闲调度（修前 takeEventQueue/navigator 未定义）
+const window = {};
+const navigator = { sendBeacon: (u, d) => ({ u, d }) };
+const takeEventQueue = () => [{ e: 'click' }];
 // 一一对应：空闲调度 + Safari polyfill
 function scheduleIdle(fn, timeout = 2000) {
   if ('requestIdleCallback' in window) {

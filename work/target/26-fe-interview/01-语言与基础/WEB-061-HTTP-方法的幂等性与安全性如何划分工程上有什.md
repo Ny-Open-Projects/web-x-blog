@@ -16,7 +16,9 @@ type: 面试题
 ```javascript
 // 只有幂等方法才允许自动重试，这是网关和请求库的核心设计
 async function requestWithRetry(url, options, maxRetry = 2) {
-  const idempotent = ['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE'].includes(options.method);
+  // 不写 method 就是 GET：同样幂等，可以重试
+  const method = ((options && options.method) || 'GET').toUpperCase();
+  const idempotent = ['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE'].includes(method);
   for (let i = 0; ; i++) {
     try {
       return await fetch(url, options);

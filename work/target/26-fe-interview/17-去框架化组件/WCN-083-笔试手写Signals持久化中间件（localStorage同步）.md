@@ -18,18 +18,17 @@ export function persist(sig, key, {
 } = {}) {
   const tag = `${key}@${Math.random().toString(36).slice(2)}`; // 标识自己写入
 
-  // 1) 初始化：storage → signal
+  // 1) 初始化：storage → signal（值为 { __src, v } 包裹格式）
   try {
     const raw = storage.getItem(key);
-    if (raw !== null) sig(deserialize(raw));
+    if (raw !== null) sig(deserialize(raw).v);
   } catch (e) { console.warn('persist parse fail', key, e); }
 
-  // 2) signal → storage（节流写避免高频）
+  // 2) signal → storage（节流写避免高频；包裹写入避免对原始值加属性——原始值加属性在严格模式抛 TypeError，对象则污染调用方数据）
   let timer, pendingValue;
   const write = () => {
     try {
-      pendingValue.__src = tag;
-      storage.setItem(key, serialize(pendingValue));
+      storage.setItem(key, serialize({ __src: tag, v: pendingValue }));
     } catch { /* 配额溢出静默 */ }
   };
   const stop = effect(() => {
@@ -44,7 +43,7 @@ export function persist(sig, key, {
     if (e.key !== key || e.newValue === null) return;
     const val = deserialize(e.newValue);
     if (val?.__src === tag) return;   // 自己的写入跳过
-    untrack(() => sig(val));          // 读取方更新不建立依赖
+    untrack(() => sig(val.v));        // 读取方更新不建立依赖
   };
   window.addEventListener('storage', onStorage);
 

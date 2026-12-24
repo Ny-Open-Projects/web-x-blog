@@ -31,7 +31,7 @@ function List<T extends { id: string }>(props: {
 interface User { id: string; name: string }
 
 // Props 提取：先具象化
-type UserListProps = ComponentProps<typeof List<User>>;
+type UserListProps = React.ComponentProps<typeof List<User>>;
 const renderName: UserListProps["render"] = (u) => u.name; // u 自动是 User
 
 // 坑：ComponentProps<typeof List> 不具象化时拿到未解析的泛型签名，T 悬空

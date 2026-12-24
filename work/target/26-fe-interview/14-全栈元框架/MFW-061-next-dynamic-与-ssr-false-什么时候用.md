@@ -8,8 +8,8 @@ type: 面试题
 
 ## MFW-061：next/dynamic 与 ssr: false 的适用边界是什么？
 **答**：
-- `ssr: false` 只该用在**依赖浏览器 API 或窗口尺寸**的组件（图表 canvas、地图、编辑器），其他场景默认让组件参与 SSR，能流式渲染就别关。
-- App Router 里 `ssr: false` 只能在 **Client Component** 中使用——Server Component 里没有「渲染时关掉 SSR」的概念，SSR 与否是服务端整体决定的。
+- `ssr: false` 只该用在**依赖浏览器 API 或窗口尺寸**的组件（图表 canvas、地图、编辑器），其他场景默认让组件参与 SSR，能流式渲染就别关，这一点展开说。
+- App Router 里 `ssr: false` 只能在 **Client Component** 中使用，Server Component 里没有「渲染时关掉 SSR」的概念，SSR 与否是服务端整体决定的。
 - 代码分割角度：首屏不需要的重库（富文本、Excel 导出）用 dynamic 拆出去，配合骨架屏避免布局抖动。
 - 与 RSC 思路的对比：dynamic 是「整块拆包延迟加载」，RSC 是「服务端执行只传结果」，重展示组件优先考虑后者。
 

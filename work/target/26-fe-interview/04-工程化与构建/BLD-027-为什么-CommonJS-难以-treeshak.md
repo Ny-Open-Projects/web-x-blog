@@ -14,10 +14,12 @@ type: 面试题
 - 缓解手段：cjs-module-lexer 能静态识别"直白"的 `module.exports = { a, b }` 与 `exports.a = ...`，给 webpack 提供部分命名导出；npm 包提供 module/exports 字段给 ESM 入口；或构建前用 esbuild 把 CJS 转 ESM 再进主流程。
 
 ```javascript
-// cjs 分析示例
+// cjs 分析示例（补桩 formatDate/deepClone）
+const formatDate = () => {}, deepClone = () => {};
+const suffix = 'x';
 // 情形一 可静态分析 -> 命名导出可被标记未使用
-exports.formatDate = () => {};
-exports.deepClone = () => {};
+exports.formatDate = formatDate;
+exports.deepClone = deepClone;
 module.exports = { formatDate, deepClone };
 
 // 情形二 无法分析 -> 整个模块被保留

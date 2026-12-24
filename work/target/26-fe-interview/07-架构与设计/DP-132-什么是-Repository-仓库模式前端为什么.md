@@ -13,34 +13,36 @@ type: 面试题
 - 识别反例：组件里到处 `fetch('/api/...')` + 手拼 query + 裸吞错误，就是缺 Repository。
 
 ```javascript
-// 抽象接口：依赖倒置的分界线
-// interface UserRepository { getById(id): Promise<User>; save(user): Promise<void>; }
+// 补桩：import.meta.env.TEST / http / ref / User
+const import_meta = { env: { TEST: false } };
+const ref = (v) => ({ value: v });
+const http = { get: async (u) => ({ id: u, name: 'U' }), put: async (u, d) => d };
+const User = { fromDTO: (d) => d };
 class HttpUserRepository {
-  #http; #cache = new Map();                                  // 缓存收口在仓库内
+  #http; #cache = new Map();
   constructor(http) { this.#http = http; }
   async getById(id) {
     if (this.#cache.has(id)) return this.#cache.get(id);
     const dto = await this.#http.get(`/users/${id}`);
-    const user = User.fromDTO(dto);                           // DTO → 领域模型（见 DP-133）
+    const user = User.fromDTO(dto);
     this.#cache.set(id, user);
     return user;
   }
   async save(user) {
     const saved = await this.#http.put(`/users/${user.id}`, user.toDTO());
-    this.#cache.set(user.id, User.fromDTO(saved));            // 写后更新缓存
+    this.#cache.set(user.id, User.fromDTO(saved));
     return saved;
   }
 }
-class InMemoryUserRepository {                                // 测试替身：同接口
+class InMemoryUserRepository {
   #db = new Map();
   async getById(id) { return this.#db.get(id) ?? Promise.reject(new Error('not found')); }
   async save(user) { this.#db.set(user.id, user); }
 }
-// 组件只认接口，实现来自注入（组合根决定用哪个）
 function useUser(repo, id) {
   const user = ref(null);
   repo.getById(id).then((u) => (user.value = u));
   return user;
 }
-const repo = import.meta.env.TEST ? new InMemoryUserRepository() : new HttpUserRepository(http);
+const repo = import_meta.env.TEST ? new InMemoryUserRepository() : new HttpUserRepository(http);
 ```

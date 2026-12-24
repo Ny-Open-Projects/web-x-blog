@@ -16,9 +16,9 @@ type: 面试题
 ```javascript
 function onPromptPR(pr) {
   const run = evalBot.run(pr.diff, 'smoke');
-  requireBadge(pr, run);                          // 机器人盖章
-  archive({ promptVer: pr.version, evalSet: currentSetVer(),
-    scores: run, fails: run.failures });          // 版本-分数档案
+  requireBadge(pr, run);                          // 机器人盖章：防手工粘贴伪造
+  archive.save({ promptVer: pr.version, evalSet: currentSetVer(),
+    scores: run, fails: run.failures });          // 版本-分数档案：当时为什么过 / 挂可回溯
 }
 function onCanaryEnd(batch) {
   const offline = archive.get(batch.promptVer).scores;

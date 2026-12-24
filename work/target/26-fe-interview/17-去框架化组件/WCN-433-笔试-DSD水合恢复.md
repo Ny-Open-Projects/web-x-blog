@@ -10,6 +10,7 @@ type: 笔试题
 **答**：connectedCallback：① shadowRoot 已存在（DSD）则跳过模板注入 ② 读 data-state 恢复信号 ③ 只绑事件不重渲染。开发模式校验：恢复值与 DOM 文本一致。
 
 ```javascript
+class DsGoods extends HTMLElement {
 connectedCallback() {
   if (!this.shadowRoot) {   // polyfill 分支
     const tpl = this.querySelector('template[shadowrootmode]');
@@ -25,6 +26,8 @@ connectedCallback() {
   }
   this._bindEvents();
 }
+}
+customElements.define('ds-goods', DsGoods);
 
 ```
 

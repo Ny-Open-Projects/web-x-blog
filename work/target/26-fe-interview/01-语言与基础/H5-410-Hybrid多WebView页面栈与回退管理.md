@@ -25,8 +25,10 @@ function goBack() {
 async function selectGoods() {
   await bridge.call('push', { path: '/goods-select', params: { multi: true } });
 }
-bridge.on('page.result', ({ path, result }) => {
-  if (path === '/goods-select') applySelection(result);   // 上页接收返回值
-});
+function onPageResult(applySelection) {
+  bridge.on('page.result', ({ path, result }) => {
+    if (path === '/goods-select') applySelection(result);   // 上页接收返回值
+  });
+}
 // Native 侧: backWithResult → 广播 page.result 给栈内前一容器
 ```

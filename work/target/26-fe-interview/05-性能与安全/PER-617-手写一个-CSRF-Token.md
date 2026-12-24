@@ -9,8 +9,8 @@ type: 笔试题
 ## PER-617：手写一个 CSRF Token 双提交（Double-Submit）实现：无状态校验 + Token 与会话绑定防换用
 
 **答**：
-- 双提交模式：Token 同时放 cookie（`csrf=xxx`）与请求头/表单（`X-CSRF-Token: xxx`），服务端只比对两者一致——不需要存储（无状态），因为攻击者无法跨域读到 cookie 也无法设置目标域 cookie（除非有子域注入点）。
-- 绑定升级：纯双提交的弱点是"cookie 被注入"（子域 XSS/子域 cookie 注入），升级为 `HMAC(sessionId)`——Token = 签名（会话 ID + 随机数），校验时验证签名与会话匹配，换会话即失效。
+- 双提交模式：Token 同时放 cookie（`csrf=xxx`）与请求头/表单（`X-CSRF-Token: xxx`），服务端只比对两者一致，不需要存储（无状态），因为攻击者无法跨域读到 cookie 也无法设置目标域 cookie（除非有子域注入点）。
+- 绑定升级：纯双提交的弱点是"cookie 被注入"（子域 XSS/子域 cookie 注入），升级为 `HMAC(sessionId)`，也就是Token = 签名（会话 ID + 随机数），校验时验证签名与会话匹配，换会话即失效。
 - 边界：cookie 必须非 HttpOnly（JS 要读）但配 SameSite；会话轮换（登录态变化）时 Token 要重发；子域注入风险要在 cookie 设 domain 收窄。
 - 评分点：HMAC 绑定与轮换处理。
 

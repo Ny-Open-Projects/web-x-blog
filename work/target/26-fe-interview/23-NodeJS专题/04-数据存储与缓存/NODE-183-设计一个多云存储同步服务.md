@@ -23,7 +23,7 @@ async function syncObject(objKey) {
   if (primary.size > 1024 * 1024 * 1024) {
     await cos.copyFrom(oss.publicUrl(objKey));   // 大文件云间直拷，不过本机
   } else {
-    await limiter.schedule(() =>                 // 限速，保护出口带宽
+    await limiter.schedule(async () =>           // 限速，保护出口带宽
       cos.putStream(objKey, (await oss.getStream(objKey)).stream));
   }
   await db.syncLog.create({ data: { objKey, etag: primary.etag, ts: Date.now() } });

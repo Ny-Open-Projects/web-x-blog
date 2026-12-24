@@ -26,10 +26,14 @@ function mdAutoFormat(block, key, codeState) {
     return { action: codeState.open ? 'close-code' : 'open-code', consume: true };
   if (key !== ' ') return null;
   for (const r of MD_RULES) {
-    if (r.re.test(block.text)) {                               // 行首语法
+    const m = block.text.match(r.re);                          // 行首语法
+    if (m) {
+      const cut = m[0].length;                                 // 前缀实际长度（r.re.source 是正则源码长度，含 ^ 与 \\s，不能当偏移用）
       block.type = r.type;
-      block.text = block.text.replace(r.re, '');
-      block.marks = block.marks.map(m => ({ ...m, start: Math.max(0, m.start - r.re.source.length - 1) }));
+      block.text = block.text.slice(cut);
+      block.marks = block.marks
+        .map(mk => ({ ...mk, start: Math.max(0, mk.start - cut), end: Math.max(0, mk.end - cut) }))
+        .filter(mk => mk.end > mk.start);
       return { action: 'transform', type: r.type };
     }
   }

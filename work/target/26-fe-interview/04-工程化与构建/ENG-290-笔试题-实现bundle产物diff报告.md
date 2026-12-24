@@ -1,5 +1,5 @@
 ---
-title: [ENG-290] 笔试题——实现 bundle 产物 diff 报告（PR 注释生成）？
+title: [ENG-290] 笔试题：实现 bundle 产物 diff 报告（PR 注释生成）？
 date: 2026-11-21
 categories: [工程化]
 tags: [前端面试, 笔试题, 工程化]
@@ -10,7 +10,7 @@ type: 笔试题
 
 **需求与边界**：
 - 输入：基线与当前 manifest（chunk → { files: [{path,size,gzip}] }）；输出 markdown 报告：总量变化、Top 增减 chunk、超标告警。
-- 边界：① 按入口聚合（入口总 size 才是用户真实下载量）；② 新增/删除 chunk 分别列出；③ 超 Ratchet 预算的入口标 ⚠️；④ gzip 与 raw 分开报告（传输看 gzip）。
+- 边界：① 按照入口聚合（入口总 size 才是用户真实下载量）；② 新增/删除 chunk 分别列出；③ 超 Ratchet 预算的入口标 ⚠️；④ gzip 与 raw 分开报告（传输看 gzip）。
 
 **答**：
 ```javascript

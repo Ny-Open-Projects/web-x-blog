@@ -14,10 +14,22 @@ type: 笔试题
 
 **答**：
 ```javascript
-function costReport(rows, { dims = ['feature', 'model'], day }) {
-  const slice = (r) => dims.map(d => r[d]).join('/');
+async function costReport(rows, { dims = ['feature', 'model'], day,
+  prevDay, minSpikeCost = 1 } = {}) {
+  const dayOf = (ts) => new Date(ts).toISOString().slice(0, 10);
+  // 切片键：dims 可含 feature / model / userId / day（天维度按 ts 取日期）
+  const slice = (r) => dims.map(d => d === 'day' ? dayOf(r.ts) : r[d]).join('/');
+  const groupBy = (list, keyOf) => list.reduce((m, x) =>
+    ((m[keyOf(x)] ??= []).push(x), m), {});
+  const sum = (list, field) => list.reduce((s, x) => s + (x[field] ?? 0), 0);
+  const quantile = (sorted, q) => {               // 线性插值分位数（入参需已升序）
+    if (!sorted.length) return 0;
+    const pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+  };
+  const sortBy = (list, field) => [...list].sort((a, b) => a[field] - b[field]);
   const groups = groupBy(rows, slice);
-  const report = map(groups, (g, key) => {
+  const report = Object.entries(groups).map(([key, g]) => {
     const costs = g.map(x => x.cost).sort((a, b) => a - b);
     return {
       key,
@@ -28,13 +40,14 @@ function costReport(rows, { dims = ['feature', 'model'], day }) {
       retryWaste: sum(g.filter(x => x.retry), 'cost'),   // 重试浪费单列
     };
   });
-  // 环比突增检测（按天总量）
+  // 环比突增检测（按天总量，只看指定日；与昨日同切片对比）
   const daily = groupBy(rows.filter(r => dayOf(r.ts) === day), slice);
-  const prev = await prevDay(dims);
-  const alerts = map(daily, (g, key) => {
+  const prev = (await prevDay(dims)) ?? {};
+  const alerts = Object.entries(daily).map(([key, g]) => {
     const today = sum(g, 'cost');
     const yesterday = prev[key] ?? 0;
-    return yesterday > 0 && today > yesterday * 2
+    // 绝对值小的时候不算：昨日为 0、或今日不足 minSpikeCost 的不告警
+    return yesterday > 0 && today > yesterday * 2 && today >= minSpikeCost
       ? { key, today, yesterday,
           type: 'spike', ratio: today / yesterday }
       : null;
@@ -44,6 +57,7 @@ function costReport(rows, { dims = ['feature', 'model'], day }) {
     topWaste: sortBy(report, 'retryWaste').reverse().slice(0, 5) };
 }
 // 报表视图：总成本榜 / P95 长尾榜 / 重试浪费榜 / 突增告警。
+// prevDay(dims)：按同样的切片维度返回昨日各切片成本 { key: cost }。
 ```
 
 **评分点**:

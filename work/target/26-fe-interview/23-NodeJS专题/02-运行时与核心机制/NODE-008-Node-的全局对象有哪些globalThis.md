@@ -36,7 +36,3 @@ process.env.PORT = '0';            // 期望"未配置走默认 3000"
 const port = Number(process.env.PORT) || 3000; // 必须显式转数字，否则 '0' 是 truthy
 console.log(port);                 // 3000
 ```
-
----
-
-## 二、Stream 与 Buffer

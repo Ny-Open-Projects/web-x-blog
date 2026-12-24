@@ -15,7 +15,7 @@ export function createTracker({ endpoint, app, router }) {
   let timer = null
   function send(list = buffer.splice(0)) {
     if (!list.length) return
-    if (navigator.sendBeacon && !document.visibilityState) {
+    if (navigator.sendBeacon && document.visibilityState === 'hidden') {
       navigator.sendBeacon(endpoint, JSON.stringify(list))
     } else {
       fetch(endpoint, { method: 'POST', body: JSON.stringify(list), keepalive: true }).catch(() => {})

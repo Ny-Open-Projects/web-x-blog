@@ -19,36 +19,44 @@ const PRECONDITIONS = {
                { param: 'recipient', fromTool: 'lookup_user' }],
   refund: [{ param: 'orderId', fromTool: 'query_order' }],
 };
+// 工具产出字段：上游输出 → 下游输入的映射依据
+const TOOL_OUTPUTS = {
+  get_template: ['template'], query_order: ['orderId'], lookup_user: ['recipient'] };
 function checkDeps(sequence) {                    // [{tool, args}]
   const issues = [], fixes = [];
-  const seen = new Map();                         // 已执行工具 → 输出字段
+  const seen = new Map();                         // 已执行工具 → 它产出的字段集合
   for (let i = 0; i < sequence.length; i++) {
     const call = sequence[i];
     for (const pre of PRECONDITIONS[call.tool] ?? []) {
-      const provided = call.args?.[pre.param] != null;
-      if (provided) continue;                     // 显式提供则放行
-      const upstream = seen.get(pre.fromTool);
-      if (!upstream) {
-        // 前置工具未执行：能否自动补全？
-        if (!sequence.slice(0, i).some(c => c.tool === pre.fromTool)) {
-          issues.push({ at: i, tool: call.tool,
-            missing: pre.param, need: pre.fromTool });
+      if (call.args?.[pre.param] != null) continue;   // 显式提供则放行
+      const produced = seen.get(pre.fromTool);
+      if (produced?.has(pre.param)) continue;         // 上游已执行且产出该字段
+      const base = { at: i, tool: call.tool,
+        missing: pre.param, need: pre.fromTool };
+      if (produced)                                 // 上游执行过，但不产出这个字段
+        issues.push({ ...base, reason: `${pre.fromTool} 的输出不含 ${pre.param}` });
+      else {
+        const later = sequence.findIndex((c, j) => j > i && c.tool === pre.fromTool);
+        if (later !== -1) {                         // 前置工具在序列里，但排在了后面：顺序错误
+          issues.push({ ...base,
+            reason: `${pre.fromTool} 在第 ${later} 步才执行（顺序错误，应前移到第 ${i} 步之前）` });
+          fixes.push({ moveBefore: i, from: later });
+        } else {                                    // 前置工具不在序列里：可自动补全
+          issues.push(base);
           fixes.push({ insertBefore: i,
             call: { tool: pre.fromTool, args: {} } });
-        } else issues.push({ at: i, tool: call.tool,
-          missing: pre.param,
-          reason: `${pre.fromTool} 在其后才执行（顺序错误）` });
+        }
       }
     }
     // 记录本工具产出字段（供下游依赖）
-    for (const out of TOOL_OUTPUTS[call.tool] ?? [])
-      seen.set(call.tool, out);
+    const outs = seen.get(call.tool) ?? new Set();
+    for (const out of TOOL_OUTPUTS[call.tool] ?? []) outs.add(out);
+    seen.set(call.tool, outs);
   }
   return { ok: issues.length === 0, issues,
-    suggestedFixes: fixes,                        // 可自动插入前置调用
-    orderFixed: fixes.length && issues.every(x => x.reason) };
+    suggestedFixes: fixes,                        // 可自动插入 / 前移前置调用
+    orderFixed: fixes.length === issues.length }; // 全部问题都能靠调整调用顺序解决
 }
-// TOOL_OUTPUTS: { get_template: ['template'], query_order: ['orderId'] }
 ```
 
 **评分点**:

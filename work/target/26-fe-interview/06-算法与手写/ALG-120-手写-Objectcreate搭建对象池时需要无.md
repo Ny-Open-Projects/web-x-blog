@@ -7,7 +7,7 @@ type: 笔试题
 ---
 
 ## ALG-120：手写 Object.create：搭建对象池时需要"无构造副作用地继承某个原型"，还要支持第二参数的属性描述符？
-**答**：核心是临时构造函数桥接：`F.prototype = proto; new F()`——既挂上原型，又不执行任何用户构造逻辑。第二参数用 `Object.defineProperties` 处理属性描述符。注意 proto 为 null 时 F 的原型链会带 Object.prototype，需用 `__proto__`（或 `Object.setPrototypeOf`）置空。时间 O(1)。
+**答**：核心是临时构造函数桥接：`F.prototype = proto; new F()`，既挂上原型，又不执行任何用户构造逻辑。第二参数用 `Object.defineProperties` 处理属性描述符。注意 proto 为 null 时 F 的原型链会带 Object.prototype，需要用 `__proto__`（或 `Object.setPrototypeOf`）置空。时间 O(1)。
 
 ```javascript
 function objectCreate(proto, props) {

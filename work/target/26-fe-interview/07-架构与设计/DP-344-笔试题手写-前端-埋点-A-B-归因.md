@@ -17,7 +17,7 @@ type: 笔试题
 class FunnelTracker {
   #seen = new Set();           // 4) 防重复
   #last = {};                  // 2) 归因上下文
-  constructor(private track) {}
+  constructor(track) { this.track = track; }   // 旧版 TS 参数属性语法在 javascript 块内非法
   expose(el, { slot, exp }) {
     if (this.#seen.has(slot)) return;
     let timer;
@@ -35,8 +35,9 @@ class FunnelTracker {
   }
   #click(slot) {
     const ctx = this.#last[slot] ?? {};
-    this.track('click', { slot, ...ctx, clickId: crypto.randomUUID() });
-    this.#last[slot].clickId = this.#last[slot].clickId ?? '';
+    const clickId = crypto.randomUUID();
+    this.#last[slot] = { ...ctx, clickId };              // clickId 入归因链（旧实现只发不存，convert 链断在 click 一环）
+    this.track('click', { slot, ...ctx, clickId });
   }
   convert(orderId, slot) {                                     // 3) 转化链
     const ctx = this.#last[slot] ?? {};

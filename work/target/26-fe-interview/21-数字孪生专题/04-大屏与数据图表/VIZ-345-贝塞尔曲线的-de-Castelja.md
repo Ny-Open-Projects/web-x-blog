@@ -18,8 +18,9 @@ type: 面试题
 function deCasteljau(pts, t) {
   let p = pts.map(p => [...p]);
   while (p.length > 1) {
+    // 每级把相邻两点插成 (1-t)·p[i] + t·p[i+1]：t=0 落在首个控制点、t=1 落在末个控制点
     p = p.slice(1).map((v, i) =>
-      v.map((x, j) => x + (p[i][j] - x) * t));
+      v.map((x, j) => p[i][j] + (x - p[i][j]) * t));
   }
   return p[0];
 }
@@ -35,8 +36,15 @@ function arcTable(pts, samples = 100) {
   }
   return { table, total };
 }
-function byArcLength({ table, total }, s) {   // 匀速取 t
-  const i = table.findIndex(e => e.s >= s * total);
-  return table[Math.max(0, i)]?.t ?? 0;
+function byArcLength({ table, total }, s) {   // 匀速取 t：二分找区间，区间内线性插值
+  const target = Math.min(1, Math.max(0, s)) * total;
+  let lo = 0, hi = table.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (table[mid].s <= target) lo = mid; else hi = mid;
+  }
+  const a = table[lo], b = table[hi];
+  const k = b.s > a.s ? (target - a.s) / (b.s - a.s) : 0;
+  return a.t + (b.t - a.t) * k;
 }
 ```

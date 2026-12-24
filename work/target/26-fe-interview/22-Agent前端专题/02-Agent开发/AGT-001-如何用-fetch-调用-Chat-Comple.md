@@ -42,8 +42,12 @@ export async function chat(messages: ChatMessage[]): Promise<string> {
   return data.choices[0].message.content as string;
 }
 
-const reply = await chat([
-  { role: 'system', content: '你是一个简洁的前端技术助手' },
-  { role: 'user', content: '什么是事件循环' },
-]);
+// 用法：在路由或脚本里调用（别写在模块顶层——import 即发请求）
+export async function demo() {
+  const reply = await chat([
+    { role: 'system', content: '你是一个简洁的前端技术助手' },
+    { role: 'user', content: '什么是事件循环' },
+  ]);
+  return reply;
+}
 ```

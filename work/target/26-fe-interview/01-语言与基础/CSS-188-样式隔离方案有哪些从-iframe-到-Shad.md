@@ -25,7 +25,7 @@ class MyWidget extends HTMLElement {
         p { color: red; }               /* 与外部完全隔离 */
         ::slotted(span) { color: blue; } /* 插槽内容的有限控制 */
       </style>
-      <p>隔离内容</p>
+      <p part="title">隔离内容</p>
       <slot></slot>`;
   }
 }

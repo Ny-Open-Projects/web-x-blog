@@ -15,19 +15,23 @@ type: 面试题
 - 监控：未知 origin 的消息计数上报（探测攻击/联调错误）；消息体过大告警（防内存攻击）。
 
 ```javascript
+// 补桩：iframe/postMessage 安全示意
+const iframe = { contentWindow: { postMessage: (m, o) => ({ m, o }) } };
+const ALLOWED = new Set(['https://www.mysite.com']);
+const reportUnknown = (o) => o, resize = (h) => h, reportUnknownType = (t) => t;
+const validate = (d) => d && d.type ? d : null;
+const window = { addEventListener: (e, fn) => { window.msgHandler = fn; } };
 // 发送端
 iframe.contentWindow.postMessage({ type: 'v1:resize', h: 600 }, 'https://widget.partner.com');
-
 // 接收端（widget 页面）
-const ALLOWED = new Set(['https://www.mysite.com']);
 window.addEventListener('message', (e) => {
-  if (!ALLOWED.has(e.origin)) {                        // 1. origin 白名单
+  if (!ALLOWED.has(e.origin)) {
     reportUnknown(e.origin); return;
   }
-  const msg = validate(e.data);                        // 2. schema 白名单校验
+  const msg = validate(e.data);
   if (!msg) return;
   switch (msg.type) {
-    case 'v1:resize': resize(msg.h); break;            // 白名单 action 分发
+    case 'v1:resize': resize(msg.h); break;
     default: reportUnknownType(msg.type);
   }
 });

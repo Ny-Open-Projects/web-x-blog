@@ -16,9 +16,11 @@ type: 面试题
 - 直播场景特例：拉流类直播静音自动播 + 大角标「点击进入直播间」是行业通用解
 
 ```javascript
-const unlocked = { muted: localStorage.getItem('sound') === 'off' };
-document.addEventListener('pointerdown', () => { window.__userGesture = true; }, { once: true });
-video.addEventListener('playing', () => {
-  if (!unlocked.muted && window.__userGesture) video.muted = false; // 有手势记录后恢复声音
-});
+function setupAutoplayGuide(video) {
+  if (localStorage.getItem('sound') === 'off') return;   // 记住用户选择：选过「始终静音」就不再恢复声音
+  let unlocked = false;
+  const unmute = () => { if (unlocked && !video.paused) video.muted = false; };
+  document.addEventListener('pointerdown', () => { unlocked = true; unmute(); }, { once: true }); // 手势一到，已经在静音播放的就恢复声音
+  video.addEventListener('playing', unmute);              // 手势之后才开始播的：开播时恢复
+}
 ```
