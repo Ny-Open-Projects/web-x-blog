@@ -20,7 +20,14 @@ const MANIFEST_FILE = path.join(DATA_DIR, 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(MANIFEST_FILE, 'utf8'));
 
 // 各题型的答案字数下限，防止出现「略」这类空答案
+// 场景题的 L1/L2 放宽到 120 字：与 health_check.js 及批任务书口径一致
+//（「场景题答案 ≥300 字，L1/L2 可放宽到 120 字」）
 const MIN_ANSWER_LEN = { interview: 120, scenario: 300, algorithm: 80, written: 1 };
+const SCENARIO_EASY_MIN = 120;
+function minAnswerLen(q) {
+  if (q.type === 'scenario' && (q.level === 'L1' || q.level === 'L2')) return SCENARIO_EASY_MIN;
+  return MIN_ANSWER_LEN[q.type] ?? 1;
+}
 
 function walk(dir, acc = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -78,7 +85,8 @@ for (const file of files) {
 
     // 选择题校验（填空、改错题不需要选项）
     if (q.type === 'written') {
-      const needsOptions = q.subType !== 'fill' && q.subType !== 'bugfix';
+      // analysis 是开放式分析题，本来就没有选项，与 health_check.js / check-answers.js 口径一致
+      const needsOptions = q.subType !== 'fill' && q.subType !== 'bugfix' && q.subType !== 'analysis';
       if (needsOptions && (!Array.isArray(q.options) || q.options.length < 2)) {
         errors.push(`${where} 笔试题缺少 options`);
       } else if (needsOptions && q.subType !== 'multiple') {
@@ -94,7 +102,7 @@ for (const file of files) {
     }
 
     // 答案长度
-    const min = MIN_ANSWER_LEN[q.type] ?? 1;
+    const min = minAnswerLen(q);
     if (q.answer && q.answer.length < min) {
       errors.push(`${where} 答案过短(${q.answer.length} < ${min}): ${q.id}`);
     }

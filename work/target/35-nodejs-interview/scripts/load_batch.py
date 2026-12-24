@@ -15,8 +15,8 @@ import json
 import re
 import sys
 
-TYPES = {'I': 'interview', 'W': 'written', 'G': 'scenario', 'D': 'algorithm'}
-MIN_LEN = {'I': 120, 'G': 300, 'D': 80}
+TYPES = {'I': 'interview', 'W': 'written', 'WA': 'written', 'G': 'scenario', 'D': 'algorithm'}
+MIN_LEN = {'I': 120, 'G': 300, 'D': 80, 'WA': 120}
 ORDER = [0, 2, 1, 3, 1, 0, 3, 2]  # 正确项轮转位置，避免位置偏置
 OUT = '/tmp/c35_last_batch.py'
 
@@ -58,8 +58,16 @@ def build(blocks, mod, start):
              'freq': freq, 'stem': b['S'], 'answer': b.get('A', ''), 'followups': []}
         if 'F' in b:
             q['followups'] = [f.strip() for f in b['F'].split(';;') if f.strip()]
-        assert len(q['followups']) >= 2 and all(f.endswith('？') for f in q['followups']), f'{qid} 追问需不少于 2 条且以「？」结尾'
-        if kind == 'W':
+        if kind not in ('W', 'WA'):
+            assert len(q['followups']) >= 2 and all(f.endswith('？') for f in q['followups']), f'{qid} 追问需不少于 2 条且以「？」结尾'
+        if kind == 'WA':
+            # 论述型笔试：answer + followups + subType=analysis，无选项
+            assert 'O' not in b, f'{qid} 论述题不填 O 行'
+            assert q['answer'].endswith('。'), f'{qid} answer 未以句号结尾'
+            assert len(q['answer']) >= MIN_LEN['WA'], f'{qid} answer 过短（{len(q["answer"])} < {MIN_LEN["WA"]}）'
+            assert len(q['followups']) >= 2 and all(f.endswith('？') for f in q['followups']), f'{qid} 追问需不少于 2 条且以「？」结尾'
+            q['subType'] = 'analysis'
+        elif kind == 'W':
             opts = [o.strip() for o in b['O'].split(';;')]
             assert len(opts) == 4 and len(set(opts)) == 4, f'{qid} O 需 4 个互不相同的选项'
             assert 'A' not in b, f'{qid} 笔试题不填 A 行'
@@ -76,6 +84,7 @@ def build(blocks, mod, start):
         else:
             assert q['answer'].endswith('。'), f'{qid} answer 未以句号结尾'
             bare = re.sub(r'`[^`]*`', '', q['answer'])   # 行内代码里的 ? 与 || 是合法 JS，不计
+            bare = re.sub(r'\?\?|\|\||\?\.|\?\?', '', bare)  # 空值合并、逻辑或、可选链运算符
             assert '?' not in bare and '|' not in bare, f'{qid} answer 含半角问号或竖线'
             assert len(q['answer']) >= MIN_LEN[kind], f'{qid} answer 过短（{len(q["answer"])} < {MIN_LEN[kind]}）'
             assert not re.search(r'\b[ABCD]\d{2}-\d{3,4}\b', q['answer'] + q['stem']), f'{qid} 不要写题号交叉引用'

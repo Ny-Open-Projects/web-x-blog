@@ -221,7 +221,7 @@
   const BANK = window.__BANK__ || { meta:{ parts:{}, total:0, planned:0 }, questions:[] };
   const QS = BANK.questions;
   const PART_NAMES = { A:'面试', B:'笔试', C:'场景', D:'算法' };
-  const SUBTYPE_NAMES = { single:'单选', multiple:'多选', output:'输出', fill:'填空', judge:'判断', bugfix:'改错' };
+  const SUBTYPE_NAMES = { single:'单选', multiple:'多选', output:'输出', fill:'填空', judge:'判断', bugfix:'改错', analysis:'论述' };
 
   const store = {
     get(k, d){ try{ const v = localStorage.getItem('nib_'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
@@ -338,13 +338,14 @@
   function answerHtml(item){
     const revealed = state.revealed.has(item.id);
     const isWritten = item.type === 'written';
+    const isAnalysis = item.subType === 'analysis';
     let correct = '';
-    if(isWritten && item.subType !== 'fill' && item.subType !== 'bugfix'){
+    if(isWritten && !isAnalysis && item.subType !== 'fill' && item.subType !== 'bugfix'){
       const ai = item.answerIndex;
       const label = ai >= 0 && item.options ? item.options[ai] : item.answer;
       correct = `<span class="correct-line">正确答案：${esc(item.answer)}${label && String(label).length < 30 ? '' : ''}</span>`;
     }
-    const body = isWritten && item.subType !== 'fill' && item.subType !== 'bugfix'
+    const body = isWritten && !isAnalysis && item.subType !== 'fill' && item.subType !== 'bugfix'
       ? `<div class="ans-block">${esc(item.explain || '')}</div>`
       : `<div class="ans-block">${esc(item.answer)}</div>`;
     const follow = (item.followups && item.followups.length)
