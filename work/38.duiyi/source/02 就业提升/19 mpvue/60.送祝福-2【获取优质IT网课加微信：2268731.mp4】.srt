@@ -1,0 +1,1424 @@
+1
+00:00:00,000 --> 00:00:06,100
+现好，我们现在呢开始讲解我们怎么样去选择这一项，并且呢能够让它能够显示出来。
+
+2
+00:00:06,100 --> 00:00:10,540
+首先，我们回到我们的组件里面去，看一下组件。
+
+3
+00:00:10,540 --> 00:00:27,430
+如果要选择这一项的话呢，首先你必须在这儿进行操作，也就是说我们的 selector 上面，我们的 class 上面，除了一个 header 以外，应该还有个 selector，对吧？
+
+4
+00:00:27,430 --> 00:00:28,810
+我们先写一下。
+
+5
+00:00:29,670 --> 00:00:58,630
+我们建立一个 selector，那么我们建立一个 selector 的样式，一个 select 样式，这样进 background color 给它一个 D 9 B A 6 A 这样一个格式，同时呢让它透明度不用透明 opacity，这样好了以后，我们来先看一下页面效果。
+
+6
+00:01:01,660 --> 00:01:04,260
+是不是都被选中了？
+
+7
+00:01:04,260 --> 00:01:10,870
+好，默认呢应该是第一项，所以这边的话呢，我们可以给它一个解析。
+
+8
+00:01:10,870 --> 00:01:22,820
+解析的话，我们说这一项是一定要的 header，所以我们给个 true。
+
+9
+00:01:22,820 --> 00:01:24,140
+这一项要不要呢？
+
+10
+00:01:24,140 --> 00:01:26,850
+我们现在，那么它怎么给呢？
+
+11
+00:01:26,850 --> 00:01:28,200
+它怎么给呢？
+
+12
+00:01:28,200 --> 00:01:29,610
+那我们需要去定义一个。
+
+13
+00:01:30,150 --> 00:01:35,850
+i d，我们需要定一个i d，让这个p i d，我们说让它等于一。
+
+14
+00:01:35,850 --> 00:01:38,790
+如果它是第一项的话，那我们让它去等于这一项；
+
+15
+00:01:38,790 --> 00:01:43,300
+如果它不是第一项，那么它就没有办法完成啊第一项的选择。
+
+16
+00:01:43,300 --> 00:01:49,430
+那么第一项的选择呢，我们这边就需要给一个，把它那个p i d传进来，对吧？
+
+17
+00:01:49,430 --> 00:01:54,240
+把它的p i d传进来。
+
+18
+00:01:54,240 --> 00:01:59,180
+那么p i d要传进来的话呢，我们在前面使用它的时候。
+
+19
+00:02:04,530 --> 00:02:16,620
+这边传一个冒号，p i d 等于这个 p i d 等于的是什么呢？
+
+20
+00:02:16,620 --> 00:02:31,560
+这 p i d 等于的，我们直接拿你现在 item 里面的 i d，注意不是这个，在 item 里面的这个 i d，拿这一项，由于上下是一致的，所以呢，我们。
+
+21
+00:02:32,220 --> 00:02:37,580
+复制一下，下面也传 P I D，我们把这个 I D 传进去。
+
+22
+00:02:37,580 --> 00:02:45,590
+传进去以后，这边的话呢，如果 P I D 是等于第一个，比如说一进来的，那么肯定就一被选中了，对不对？
+
+23
+00:02:45,590 --> 00:02:53,400
+好，我们来看一下现在效果，应该是第一项被选中，对吧？
+
+24
+00:02:53,400 --> 00:02:55,010
+第一项被选中。
+
+25
+00:02:55,010 --> 00:03:03,540
+那么此时还有一个点，我们所看到的这个 selector，它其实是我们现在显示的，但最终页面所需要承受的应该是或者接收的。
+
+26
+00:03:04,000 --> 00:03:18,480
+应该是这个 radio，它整个结构形成了就是看是看 lever 数据接收应该是这个我们的那个 radio，所以呢，我们 radio 上面几项也得改一下。
+
+27
+00:03:18,480 --> 00:03:24,370
+这一项我们也改 pid，代表的是你现在传送过来哪一个 id 就往 radio 里面传。
+
+28
+00:03:24,370 --> 00:03:33,160
+那么那个 selector 的这一项呢，那么我们说一下，它也应该是这个结构，所以呢，我们应该完成的是。
+
+29
+00:03:34,110 --> 00:03:36,380
+checked，然后呢？
+
+30
+00:03:36,380 --> 00:03:38,370
+P I D 它是否等于一？
+
+31
+00:03:38,370 --> 00:03:43,240
+等于一的话，那么选中我 P I D 进行修改以后的话，那么这个没问题。
+
+32
+00:03:43,240 --> 00:03:48,220
+它比如说我现在选二了，那么就可以把这一项进行修改，理解吧？
+
+33
+00:03:48,220 --> 00:03:50,190
+把这一项我们可以把它进行修改。
+
+34
+00:03:50,190 --> 00:03:55,670
+那么我们对于 I D 来讲的话，我们每个都给它起一个 I D。
+
+35
+00:03:55,670 --> 00:04:02,530
+I D 的话呢，我们不要用那个呃直接用 P I D 方式，我们给它加一个二，我们给它加一个二。
+
+36
+00:04:03,280 --> 00:04:12,770
+所以呢，形式就变成的是二去加上现在的 PID 这个结构。
+
+37
+00:04:12,770 --> 00:04:15,630
+那么这个你是看不见的。
+
+38
+00:04:15,630 --> 00:04:20,950
+那我们来看一下，是不是这边会被有一个啊源码中看到？
+
+39
+00:04:20,950 --> 00:04:32,850
+我们看一下啊，它现在我们再次编译一下，编译成功。
+
+40
+00:04:33,270 --> 00:04:44,470
+我们来从源码中看一下，选中它，它在这儿往上找，往上找，我们去找到 radio 这一项。
+
+41
+00:04:44,470 --> 00:04:53,100
+那么 radio 这一项呢，我们看一下，它后面里边哎 value 没有出来，对吧？
+
+42
+00:04:53,100 --> 00:04:54,390
+我们来看一下这个值。
+
+43
+00:04:54,390 --> 00:05:01,840
+好，那么特别是在这一块上面啊，它的显示啊，你有时候要去刷一下这个事儿啊，它的它的页面还是比较有一点。
+
+44
+00:05:03,110 --> 00:05:11,230
+啊，显示上面特别在它的源码上面啊，你比如说你看我这边，首先我选长辈这一块，它这块里面没有出来东西，对不对？
+
+45
+00:05:11,230 --> 00:05:20,840
+然后告诉你说，呃，我们的整个这个 radio 它上面也是一个空值，但我现在这样切换一下啊，你再看一下，你看到吗？
+
+46
+00:05:20,840 --> 00:05:33,460
+它的值就有了，所以在这块上面呈现的时候你要注意一下啊，就是如果万一我们的那个叫做 WXML 啊数据没有出来的话，你看这边数据就有了。
+
+47
+00:05:34,410 --> 00:05:40,610
+啊，它不是说这个上那个程序上面的问题，而是属于你可能是在页面中的一个缓存结构啊，是这个意思。
+
+48
+00:05:40,610 --> 00:05:45,290
+你再来看一下，我们还是一样，就是属于你看一下啊。
+
+49
+00:05:45,290 --> 00:06:01,790
+首先，我们的 value 我们写上 pid，然后呢让它隐藏，然后呢这个 header 那个 character 呢，我们完成一个所谓的 pid 等于一这样的格式，然后呢代表这个被选中，然后呢后面的话二我们加一个二加个 pid。
+
+50
+00:06:02,820 --> 00:06:09,860
+然后呢，我们在中间所显示页面的时候呢，我们 selector，如果你现在 pid 等于一的话，那默认状态它是被选中的。
+
+51
+00:06:09,860 --> 00:06:17,760
+然后在图片上面的话呢，我们 image 显示，然后这边呈现一个 name 啊，我们没有动过任何东西，但很有意思。
+
+52
+00:06:17,760 --> 00:06:24,380
+你现在把它保存一下啊，在我们的这个里面更没有动啊，我们完成的是你看到吗？
+
+53
+00:06:24,380 --> 00:06:31,440
+pid 传了一个 item 那个 item 点 id 过来，然后此时呢，我们来看一下界面，你把它。
+
+54
+00:06:31,750 --> 00:06:36,100
+点击一下长辈，你会发现这一排这上面是没有东西的，对不对？
+
+55
+00:06:36,100 --> 00:06:43,910
+这盘你看到它告诉你 ID run and find r and find 没有定义。
+
+56
+00:06:43,910 --> 00:06:52,260
+但如果说你切一下其他的界面，啊，你切一下界面，你再回我们的 WXML 来看的话，那么它就有东西了。
+
+57
+00:06:52,260 --> 00:06:55,530
+啊，它是一个缓存概念，并不是它的一个结构。
+
+58
+00:06:55,530 --> 00:07:00,030
+你再回来，你再对它进行看，是不是就有了？
+
+59
+00:07:01,410 --> 00:07:07,290
+啊，它是一个缓存机制啊，这是一个至少我认为啊，这是一个在显示过程中调试过程中的一个巨坑啊。
+
+60
+00:07:07,290 --> 00:07:10,690
+那么这点就要大家嗯，主要注意一下啊。
+
+61
+00:07:10,690 --> 00:07:14,850
+听到我这样的一个讲解以后呢，之后大家可以看一下就可以，看到吗？
+
+62
+00:07:14,850 --> 00:07:21,700
+现在我们在这上面，我们的 ID 等于二一，value 等于一，然后这边的话呢，我们都是可以进去了。
+
+63
+00:07:21,700 --> 00:07:24,400
+然后这边有个 selector 对吧？
+
+64
+00:07:24,400 --> 00:07:25,400
+为什么它能出现？
+
+65
+00:07:25,400 --> 00:07:30,870
+原因这这里加了个 selector，那么这是这部分的一个初始化，同样的。
+
+66
+00:07:31,440 --> 00:07:38,040
+我们可以把第二部分，就是下面性别的这部分内容，也是这么一个逻辑，也是这么一个逻辑。
+
+67
+00:07:38,040 --> 00:07:50,280
+别的，我们 generate 里面啊 gender gender 的话呢，它有个那个 generate id 啊，它传一个 generate id 进来。
+
+68
+00:07:50,280 --> 00:07:57,210
+那么这个 id 呢，我们上面来做判别啊，我们不叫 pid，叫 generate 也是一样的。
+
+69
+00:07:57,210 --> 00:07:58,840
+首先我们到 radio 来做。
+
+70
+00:07:59,640 --> 00:08:07,360
+我们根据前面的规则，radio上面我们直接把这个 generate id 放上来。
+
+71
+00:08:07,360 --> 00:08:18,910
+第二部分 check error 我们不这样做，check error 就是 generate id 等于一，它等于一。
+
+72
+00:08:18,910 --> 00:08:28,380
+id 的话呢，我们依然啊，我们让它做一个 g 啊，我们不用做二，等于 g。
+
+73
+00:08:32,190 --> 00:08:45,660
+双引号，g放进去，去加上 generate ID。
+
+74
+00:08:45,660 --> 00:08:54,230
+好，别忘了讲解析。
+
+75
+00:08:54,230 --> 00:08:57,890
+好，这步做好，第二步呢，跑到 selector 来。
+
+76
+00:08:57,890 --> 00:09:01,640
+那我们看前面，我们在这边写的是它等于一，所以这边我们也是这么改。
+
+77
+00:09:02,840 --> 00:09:08,620
+我们让它这边等于等于一啊，如果它等于一的话呢，它显示 selector。
+
+78
+00:09:08,620 --> 00:09:21,340
+那么在这里边的话呢，我们把那个 selector 也给它放过来一下，selector。
+
+79
+00:09:21,340 --> 00:09:28,590
+好，那么这时候呢，我们回到页面中去，我们这边需要有一个，需要给它在操作过程中有一个 generate，对不对？
+
+80
+00:09:28,590 --> 00:09:30,130
+我们后面得加一个出来。
+
+81
+00:09:31,600 --> 00:09:36,260
+我们这边呢，我们完成 generate ID 的一个编写，放这儿。
+
+82
+00:09:36,260 --> 00:09:44,870
+强解析等于 item 点 ID。
+
+83
+00:09:44,870 --> 00:09:48,250
+保存，看一下编译有问题吗？
+
+84
+00:09:48,250 --> 00:09:48,770
+没有问题。
+
+85
+00:09:48,770 --> 00:09:49,300
+打开页面。
+
+86
+00:09:49,300 --> 00:09:57,700
+好，我们看一下这边的话呢，应该是 selector 的问题。
+
+87
+00:09:57,700 --> 00:10:00,830
+我们把 selector 那个加一下就行。
+
+88
+00:10:00,830 --> 00:10:01,460
+想找到它的。
+
+89
+00:10:01,920 --> 00:10:08,590
+Selector，小写，应该这样就可以了。
+
+90
+00:10:08,590 --> 00:10:13,380
+因为这样的话呢，男这一个选项上面应该会有一个已已选中状态，对不对？
+
+91
+00:10:13,380 --> 00:10:16,160
+好，那么这个就是我们的初始化的界面就出现了。
+
+92
+00:10:16,160 --> 00:10:24,230
+OK，那么在这个上面的话呢，我们接下来需要去点击后面每一项，点击每一项的时候呢，让它能够进行切换。
+
+93
+00:10:24,230 --> 00:10:33,380
+啊，它要进行切换的话呢，首先我们还是从 relation 开始，generator 其实是和我们 relation 是一样的。
+
+94
+00:10:33,910 --> 00:10:36,400
+回到上面来，它的点击是围绕谁来点击呢？
+
+95
+00:10:36,400 --> 00:10:41,870
+我们说，我们对它进行，就是 emitter 外层的这个 div 来操操作。
+
+96
+00:10:41,870 --> 00:11:01,900
+我们做一个 click，然后呢，我们写一个 tap 下杠，我们写一个 gender，呃，我们 tap 下杠 relation，那我们写的是 tap 下杠 relation，tap 下杠 relation，这样写。
+
+97
+00:11:04,870 --> 00:11:28,620
+好，那么一旦他需要的话呢，我们得传，把这个 ID 传给他，因为这些都是作为我现在的这个 DIV 的控制，所以呢，我们需要还要给他传一个 data ID 过来，传一个我们的 PID，传一个 PID，然后呢，接上冒号。
+
+98
+00:11:30,490 --> 00:11:43,710
+那么这样的话呢，我在这个组件里对它进行点击的时候，我会触发一个叫 tap relation 事件，然后它能接收到一个 pid，对吧？
+
+99
+00:11:43,710 --> 00:11:58,940
+这个是，这就是我们说的关系的切换，关系的切换在这上面写。
+
+100
+00:11:58,940 --> 00:12:00,010
+啊，这边其实呢。
+
+101
+00:12:00,270 --> 00:12:08,220
+有一个特别有意思的点，是这样的：我们已经把第一项给显示出来了。
+
+102
+00:12:08,220 --> 00:12:28,470
+那么此时呢，我们可以看到的是，如果我点第二项，我们在这边能看到的是，因为我现在是每一个操作，我们在组件里面我们都做了一个这样的格式，就是我们把当前的这个选项直接赋给我们的 relation ID，直接赋给 relation ID。
+
+103
+00:12:28,830 --> 00:12:37,690
+然后赋完以后的话，relation ID 本身就会改变这个 selector 啊，这个显示与否。
+
+104
+00:12:37,690 --> 00:12:44,200
+好，那么这样做完以后呢，我们感觉好像似乎我们只要对它进行改变以后，那么这边就会有值出现。
+
+105
+00:12:44,200 --> 00:12:46,710
+好，或者说这边就会改变。
+
+106
+00:12:46,710 --> 00:12:52,240
+那么你来看一下啊，这有一个特别有点就出来了。
+
+107
+00:12:52,240 --> 00:12:58,290
+我们选择师长，当我对它进行点击的时候，你会发现师长被选中了，但是问题是。
+
+108
+00:12:58,570 --> 00:13:24,280
+长辈没有消失，点领导，点同事是一样，也就是说，这个功能它能做到的是，它能帮助我们把现在的整个的这个 I D 啊进行切换或 selector 进行切换，但是它无法做到的是把原有的那些进行刷新或者称之为取消，原因是什么呢？
+
+109
+00:13:24,280 --> 00:13:28,510
+那么你来看一下，它的原因呢，其实是。
+
+110
+00:13:29,050 --> 00:13:37,680
+它的循环，也就是说它的 relation 一，它是在这个组件的外面。
+
+111
+00:13:37,680 --> 00:13:53,380
+你现在的这个事件是在组件里面执行，那么这种时候的话呢，它只会改变组件内部的整个这个环境，而它无法去重新刷新 relationship 一。
+
+112
+00:13:53,380 --> 00:13:58,550
+那么你要改变这个值的时候，你必须把当前的这套内容进行所谓的。
+
+113
+00:13:58,940 --> 00:14:03,310
+重新刷新，理解这个意思吧？
+
+114
+00:14:03,310 --> 00:14:13,610
+那么他并有些同学并不是这样说啊，他是说把这个改变一下，把这个写法改变，随便你怎么改，它永远是只能在内部把 selector 给加上，但它无法取消掉。
+
+115
+00:14:13,610 --> 00:14:19,210
+这个原因就是在于我们的 relationship 在外面。
+
+116
+00:14:19,210 --> 00:14:29,340
+那么如果是你不能动这个 block 的 relationship 的话，那么你只能做一件事儿，就是把内部的这个移出来，就是不用对它做组件。
+
+117
+00:14:29,780 --> 00:14:36,690
+我们试一下，你把整个这一套内容那移到这边来，我们把它给先删掉。
+
+118
+00:14:36,690 --> 00:14:40,420
+好，这个是我们说到的啊。
+
+119
+00:14:40,420 --> 00:14:58,100
+然后呢，我们我们把下面这套啊复制出来，在 Block 里面的这个。
+
+120
+00:15:00,910 --> 00:15:06,710
+好，我们来修改一下。
+
+121
+00:15:06,710 --> 00:15:12,390
+首先这块写 item，这块写 item。
+
+122
+00:15:12,390 --> 00:15:26,830
+然后呢，我们看一下，从上往下，那么在这个里面就没有 p i d 了啊，它是没有 p i d 的， d 就改成 item 点 i d。
+
+123
+00:15:34,460 --> 00:15:51,160
+第二，往下到这儿，item点id，item点id，没有image，称之为item点image，这个改过来了，item点name。
+
+124
+00:15:51,160 --> 00:15:59,770
+好，这样改完以后，然后这边有一个type relation，type relation。
+
+125
+00:16:00,370 --> 00:16:12,380
+它能传一个 ID 过来，所以在副页面这边，我们看，我们写一个 tab relation，对吧？
+
+126
+00:16:12,380 --> 00:16:21,770
+我们写完以后的话呢，我们直接把这个值里面这个值赋给现在的 relation ID，赋给它。
+
+127
+00:16:21,770 --> 00:16:28,560
+relation ID 赋到以后的话，那么它会在这边形成我们的一个改变。
+
+128
+00:16:28,560 --> 00:16:30,040
+我往上，就这个。
+
+129
+00:16:30,500 --> 00:16:35,520
+如果 ID 等于它的时候，那么它会做 selection。
+
+130
+00:16:35,520 --> 00:16:38,770
+那么同时呢，如果我切换的时候，是不是这个值会同时跟着变化？
+
+131
+00:16:38,770 --> 00:16:42,880
+那么这是我们把它现在所要看到的一个效果。
+
+132
+00:16:42,880 --> 00:16:45,580
+我们来看一下。
+
+133
+00:16:45,580 --> 00:16:57,750
+现在我们打开我们的页面，再刷新一下，点击看是不是变化了。
+
+134
+00:17:00,930 --> 00:17:12,330
+那么下面这个的话呢，它其实下面这个的话呢，我们是没有翻过来，我们还是用的是组件的结构。
+
+135
+00:17:12,330 --> 00:17:18,680
+那么此时呢，你再来看一下，是不是？
+
+136
+00:17:18,680 --> 00:17:27,200
+啊，组件本身内部没法去循环你外部的这个呃操作，所以呢，我们看到如果在出现这种组件内部操作结构。
+
+137
+00:17:27,530 --> 00:17:31,030
+啊，进行切换，并且需要你外部重新刷新来做样式处理的。
+
+138
+00:17:31,030 --> 00:17:34,960
+那么这种时候呢，最好你把这个结构还是写在外部啊。
+
+139
+00:17:34,960 --> 00:17:51,040
+那么这样的话呢，我们把这个移出来，同样的把它放这儿。
+
+140
+00:17:51,040 --> 00:17:56,500
+再来看下面，它的一个性别。
+
+141
+00:17:57,040 --> 00:18:23,810
+性别左右切换。
+
+142
+00:18:32,680 --> 00:18:33,290
+好，我们找一下。
+
+143
+00:18:33,290 --> 00:18:59,940
+它有个 generate ID 是 item点ID， item点ID， item点image。
+
+144
+00:19:02,750 --> 00:19:11,400
+item点点好，我们把下面这块也移出来了。
+
+145
+00:19:11,400 --> 00:19:14,580
+刷新。
+
+146
+00:19:14,580 --> 00:19:17,030
+那我们事件没做，对吧？
+
+147
+00:19:17,030 --> 00:19:20,970
+然后我们在外部这个generator上面，我们去做一个事件。
+
+148
+00:19:20,970 --> 00:19:29,170
+事件依然坐在我们的div上面，我们称之为add click tap。
+
+149
+00:19:31,740 --> 00:20:01,220
+Gender. Date ID等于item点ID，去做一个tap gender，做个tap gender。
+
+150
+00:20:01,550 --> 00:20:10,720
+Type gender 依然接受，我们这样，我们这边写 e 啊，这样好看一点。
+
+151
+00:20:10,720 --> 00:20:21,280
+那么我们在这里，我们再写一个，呃，我们这边有这个对吧？
+
+152
+00:20:21,280 --> 00:20:31,210
+我们有这个 gender，那我们就可以直接利用这个 gender 来做处理。
+
+153
+00:20:31,530 --> 00:20:34,310
+我们再写一个 gender ID 吧，啊，不用它了，这样就是依然写一。
+
+154
+00:20:34,310 --> 00:20:57,850
+第四点，gender ID 等于一点 current target 点 dataset 点 ID。
+
+155
+00:20:57,850 --> 00:20:59,970
+好，我们看，哎，它的效果对吧？
+
+156
+00:21:06,300 --> 00:21:15,380
+我们看，它是在这儿，它在这儿有个 gender。
+
+157
+00:21:15,380 --> 00:21:25,570
+好，我们来看一下，应该是我们没有给它赋值，也就是说这个 gender ID 我们没有给它应用上去，对吧？
+
+158
+00:21:25,570 --> 00:21:31,420
+好了，那么现在再来看一下。
+
+159
+00:21:34,110 --> 00:21:37,770
+刷新，对吧？
+
+160
+00:21:37,770 --> 00:21:44,580
+切换了，好，这个效果已经有了。
+
+161
+00:21:44,580 --> 00:21:51,160
+好了，那么接下去就是我们现在的一个最后那个呃，我们的捎句祝福话啊，捎句祝福话。
+
+162
+00:21:51,160 --> 00:21:58,920
+我们往下生成祝福捎句祝福话，我们做了一个提交按钮，它是作为 form type 存在的。
+
+163
+00:21:58,920 --> 00:22:04,170
+作为 form type 存在呢，那么它提交的时候一定会去到我们。
+
+164
+00:22:04,460 --> 00:22:20,440
+缝所指向的这个地方，缝指向一个叫 generate，所以我们要写一个 generate 方法。
+
+165
+00:22:20,440 --> 00:22:29,860
+我们写一个 generate 方法出来，需要去接收它现在所输入的内容。
+
+166
+00:22:29,860 --> 00:22:31,190
+用户，我们来查一下。
+
+167
+00:22:42,340 --> 00:22:50,400
+你好，或者说王老师，师长，女，助助孵化。
+
+168
+00:22:50,400 --> 00:23:06,190
+咱们来看在 target 里面是不是这边能拿到这三个值，性别一，然后 relation id 一，然后的话呢，王老师，我们换一下，张老师，长辈。
+
+169
+00:23:07,650 --> 00:23:13,860
+男 target 张老师对吧？
+
+170
+00:23:13,860 --> 00:23:24,860
+然后这两个好，我们看一下有个 relation ID 和 generate ID 这两个值。
+
+171
+00:23:24,860 --> 00:23:28,330
+他要传这两个值的话呢，这两个值一定是它的 value。
+
+172
+00:23:28,330 --> 00:23:36,290
+所以我们来看一下，是这个。
+
+173
+00:23:36,540 --> 00:23:36,880
+对吧？
+
+174
+00:23:36,880 --> 00:23:40,070
+应该是这个，我们给它的 name 写上去。
+
+175
+00:23:40,070 --> 00:23:47,120
+我们往上再看一下，这是性别。
+
+176
+00:23:47,120 --> 00:23:57,500
+那么 relation ID、net ID，我们看一下，我们这个，我们把它 name 写上。
+
+177
+00:23:57,500 --> 00:24:00,850
+那个内容的时候呢，我们可以看到它其实没有变。
+
+178
+00:24:00,850 --> 00:24:06,130
+那么这个原因呢，其实我们大家可以去看一下啊，它里面的结构，因为它这边始终是一一。
+
+179
+00:24:06,800 --> 00:24:07,670
+原因在哪儿呢？
+
+180
+00:24:07,670 --> 00:24:15,230
+我们看，它其实啊，这里边啊，radio group它有一个名称，没问题。
+
+181
+00:24:15,230 --> 00:24:20,000
+而接下去呢，它所选中的所有项都是这个radio里面的值。
+
+182
+00:24:20,000 --> 00:24:21,600
+那么这个值有没有呢？
+
+183
+00:24:21,600 --> 00:24:33,470
+我们看一下页面，在页面中我们会发现，到这儿来，随便选一个，你去看一下，往上移一下，我们刷一下。
+
+184
+00:24:45,240 --> 00:24:49,650
+你往上看，往这儿看，这边的值是有的，value三。
+
+185
+00:24:49,650 --> 00:24:53,110
+那么这样的方式呢，导致值没有问题。
+
+186
+00:24:53,110 --> 00:24:55,310
+那么哪里有一点小问题呢？
+
+187
+00:24:55,310 --> 00:24:56,430
+主要是这儿。
+
+188
+00:24:56,430 --> 00:25:08,550
+你在选中的时候，因为我们是要去动态改变的，那么这种情况下，我们这边写的e就始终你这边永远是selector checked value是e，所以怎么办？
+
+189
+00:25:09,010 --> 00:25:20,300
+把下面这项修改它，上面一样，把凡是 check 列的地方都拿下面你的选中值进行修改。
+
+190
+00:25:20,300 --> 00:25:30,550
+好，这样完成以后的话，你再来看一下它的操作。
+
+191
+00:25:30,550 --> 00:25:38,550
+这边我们随便写一下 a a，先不做提交，然后这边是两个。
+
+192
+00:25:38,930 --> 00:25:48,840
+都是第一项，因为它的索引是从或者说它的 I D 是从一开始的，所以我们点一下，从这儿开始看， target 按按是幺幺对吧？
+
+193
+00:25:48,840 --> 00:26:05,150
+然后我选择是选择恋人啊，或者是同事吧，同事选女，然后此时呢，我们来看一下，看一下是不是 relation I D 是四一二三四，然后 gender I D 是二，对吧？
+
+194
+00:26:05,150 --> 00:26:08,730
+它变了，再来看一个，选最后一个。
+
+195
+00:26:09,310 --> 00:26:13,540
+选哪？
+
+196
+00:26:13,540 --> 00:26:14,780
+是不是八和二？
+
+197
+00:26:14,780 --> 00:26:18,020
+它是第最后一项，因为它从一开始，所以最后一项是八。
+
+198
+00:26:18,020 --> 00:26:23,240
+然后 general ID 是一，所以这样的话呢，它就得到了啊。
+
+199
+00:26:23,240 --> 00:26:26,340
+注意，我们这个地方就改成我们现在的一个选项值了。
+
+200
+00:26:26,340 --> 00:26:34,870
+紧接着，现在我们在这边已经得到了，那就回来啊。
+
+201
+00:26:34,870 --> 00:26:40,540
+现在我们在这边已经得到了我们所需要的内容。
+
+202
+00:26:41,650 --> 00:26:45,150
+然后呢，我们可以把它进行操作了。
+
+203
+00:26:45,150 --> 00:26:47,820
+那么这个操作是什么？
+
+204
+00:26:47,820 --> 00:26:51,960
+我们先得判断一下啊。
+
+205
+00:26:51,960 --> 00:27:11,710
+首先判断初恋是否有值输入，if 它是否有值。
+
+206
+00:27:12,800 --> 00:27:42,880
+如果他有值情况下做这个事儿，如果他没值的话，那么我们下面需要给他做提示的，没有祝福语，no。
+
+207
+00:27:43,230 --> 00:28:14,690
+Wishes. We want to create a wishes out. So this wishes here has three values: relation ID, gender ID, year. Give out such a value.
+
+208
+00:28:15,230 --> 00:28:19,150
+然后这样你给出以后的话呢，你的特点就出来了。
+
+209
+00:28:19,150 --> 00:28:42,910
+我们需要的是创建，就是我们的数据对象，并存储 e 事件传送过来的值。
+
+210
+00:28:47,120 --> 00:28:49,200
+接下去，保存至全局对象。
+
+211
+00:28:49,200 --> 00:29:14,100
+我们来看 relationship ID，那么这个的话呢，我们从那边传过来是一点 target 点 value 点 relationship ID，第二个一点 target 点 value 点。
+
+212
+00:29:16,010 --> 00:29:28,020
+Gender ID. 第三个 a 点 target 点 value 点 trillion 这个结构。
+
+213
+00:29:28,020 --> 00:29:31,200
+好，which is 这几个结构好了以后，我们保存全局。
+
+214
+00:29:31,200 --> 00:29:34,720
+那么全局对象是什么？
+
+215
+00:29:34,720 --> 00:29:44,870
+Global data. Global data. 好，那么要做 global data 的话，你必须要在我们的 main .js 最大的上面进行声明。
+
+216
+00:29:44,870 --> 00:29:45,890
+那我这边就声明了一下。
+
+217
+00:29:46,900 --> 00:29:57,060
+那把它注册为原型 Global Data View 点 Property Type Global Data 等于 Get 那个 Get App 点 Global Data。
+
+218
+00:29:57,060 --> 00:30:00,250
+这句话注册好以后，那么你就可以在里面使用了。
+
+219
+00:30:00,250 --> 00:30:06,790
+使用就是 this 点 Global Data 点。
+
+220
+00:30:06,790 --> 00:30:16,080
+我们写上一个，比如说我们这叫做呃，Wishes Info 等于。
+
+221
+00:30:17,930 --> 00:30:20,330
+Wishes,把这个拿过来。
+
+222
+00:30:20,330 --> 00:30:24,100
+然后呢，我们在这边整体可以看一下，我们是否正常的去取到了所有数据。
+
+223
+00:30:24,100 --> 00:30:46,940
+This点，Global Data点Wishes Info. OK，取到了，取到了以后的话呢，我们看一下啊，打开运行，这是啊，王老师，师长女，确定。
+
+224
+00:30:48,260 --> 00:30:49,650
+啊，wishes对吧？
+
+225
+00:30:49,650 --> 00:31:02,240
+我们看一下啊，是这个，这个的话呢，我们在这边简单的给它定义一下，因为我们这个还没有给它完整的定义过。
+
+226
+00:31:02,240 --> 00:31:13,530
+它指的就是这一项，那么我们把它写在当前这里边吧，先给它一个空，好。
+
+227
+00:31:21,090 --> 00:31:23,750
+王老师，师长，女出来了，对吧？
+
+228
+00:31:23,750 --> 00:31:47,540
+这个 two name，他说是 two name 是空，我们来查一下啊，小写啊，再来看一下，有了吧？
+
+229
+00:31:48,260 --> 00:31:52,920
+好，现在告诉我，现在已经存好了这两个选项，并且和名字。
+
+230
+00:31:52,920 --> 00:31:57,320
+那么存好以后的话呢，我们就可以往一个新页面进行跳转了。
+
+231
+00:31:57,320 --> 00:32:19,820
+我们在一个新页面上面对它进行布局，然后再把一个卡片的形式给它放出来，跳转至新页面或者卡片页面，Navigate to。
+
+232
+00:32:21,770 --> 00:32:31,690
+Title. Navigate to title.然后呢，我们写上你要跳转的页面。
+
+233
+00:32:31,690 --> 00:32:34,970
+我们就用原有的这个页面进行修改啊。
+
+234
+00:32:34,970 --> 00:32:49,930
+Pages啊，下面的 Logs 的面，我们就用这个啊 Pages Logs 的面来修改。
+
+235
+00:32:49,930 --> 00:32:52,250
+那么紧接着，我们去到把这个可以隐藏掉了。
+
+236
+00:32:54,110 --> 00:32:57,510
+那么现在我们要去到 logs 里面修改 logs 的结构。
+
+237
+00:32:57,510 --> 00:33:00,690
+我们这个呢，我们改一下，不叫查看启动日志了，我们叫做卡片制作。
+
+238
+00:33:00,690 --> 00:33:14,160
+mains 里面，这里面不用动，不是这个啊。
+
+239
+00:33:14,160 --> 00:33:23,240
+我们在 logs 里面，这里面这个是不用动的，打开 index and view。
+
+240
+00:33:23,930 --> 00:33:53,610
+把它里面的几项内容，我们把它给清理一下。
+
+241
+00:33:53,610 --> 00:33:53,860
+好。
+
+242
+00:33:54,180 --> 00:33:58,840
+现在变成一个非常干净的结构。
+
+243
+00:33:58,840 --> 00:34:04,830
+紧接着，我们可以把它的页面搭建一下，同时呢，我们也可以先接收一下数据，对吧？
+
+244
+00:34:04,830 --> 00:34:15,190
+那么，如果你现在要把数据接收过来的话呢，那么由于我们是属于 global 对象，所以你哪儿都能用，所以在这里面你就直接可以接收到。
+
+245
+00:34:15,190 --> 00:34:23,350
+而你现在如果说要那个接收完以后，我们来做你现在的页面结构，页面呢，把我们的简单的卡片搭出来。
+
+246
+00:34:26,150 --> 00:34:54,800
+这个我们不要了啊，因为现在至少在现现在这个页面上面，我们不去做 component 用的时候，我们再来玩接收全局对象数据，放在这里面，咱们称之为 wishes，它等于一个。
+
+247
+00:34:56,030 --> 00:35:21,200
+数组，this wishes 等于 this 点 global data 点里边我们存的是叫做 wishes info，拿过来，好，那么它就有这个值了。
+
+248
+00:35:21,200 --> 00:35:24,370
+紧接着我们可以把页面搭建一下。
+
+249
+00:35:25,770 --> 00:35:33,570
+对它的页面来讲的话呢，啊，其实这个页面相对而言不复杂，啊，它主要的是一张卡片，啊，它是一张卡片的格式。
+
+250
+00:35:33,570 --> 00:35:56,420
+我们来，container 内部 div。
+
+251
+00:35:57,410 --> 00:36:12,590
+Class, ah, which is the panel?
+
+252
+00:36:12,590 --> 00:36:13,180
+先做一张图片。
+
+253
+00:36:13,180 --> 00:36:19,640
+这张图片 class 我们起称呼叫 B G，啊，是背景，待会儿来做。
+
+254
+00:36:19,640 --> 00:36:26,230
+那么他要的呢，是我们看一下，在我们这里边有一个 which is panel，这个看到吗？
+
+255
+00:36:26,760 --> 00:36:34,990
+这是一个大背景，把它给用上来。
+
+256
+00:36:34,990 --> 00:36:51,470
+Static images, wish panel，把这张图给用上来。
+
+257
+00:36:51,470 --> 00:36:55,260
+我们把这里呢称之为我们的啊面板，祝福面板。
+
+258
+00:36:59,560 --> 00:37:26,680
+祝福面板结束以后的话，那么后面开始就是卡片祝福卡片，卡片祝福，定位， on the view。
+
+259
+00:37:27,310 --> 00:37:43,610
+Tab. There we. User info. Image. 我们要给出一张图片的格式来。
+
+260
+00:37:43,610 --> 00:37:49,220
+那么这个的话呢，我们先空着，待会儿来给。
+
+261
+00:37:49,220 --> 00:37:55,050
+它图片是来自 class。
+
+262
+00:37:55,050 --> 00:37:55,740
+我们这样起名。
+
+263
+00:37:56,180 --> 00:38:25,800
+Use info. Tune in.祝福给谁？
+
+264
+00:38:26,180 --> 00:38:31,420
+祝后面我们可以写一个名字，叫做 Julian。
+
+265
+00:38:31,420 --> 00:38:52,630
+对，给这个人 Best wishes。
+
+266
+00:39:38,430 --> 00:39:48,430
+它应该是我们的昵称。
+
+267
+00:39:48,430 --> 00:39:52,720
+对于我的这张图片来讲，它应该拿的是。
+
+268
+00:39:53,340 --> 00:40:24,010
+我的头像，这样一个结构，当然下面还有一个时间。
+
+269
+00:40:24,610 --> 00:40:25,960
+好，我们把这个写好。
+
+270
+00:40:25,960 --> 00:40:34,510
+我们看一下啊，它呈现的时候呢，最中间会有一个图片，是我的一个个人头像，也就是所谓的就是微信头像吧。
+
+271
+00:40:34,510 --> 00:40:38,100
+第二个的话呢，就是你现在需要祝福送给谁。
+
+272
+00:40:38,100 --> 00:40:41,810
+第三个的话呢，就你现在去送的祝福语。
+
+273
+00:40:41,810 --> 00:40:48,520
+第四呢，就是你这边是你现在的昵称，也就是所谓的你的那个个人，我们从油嘴印缝里拿到。
+
+274
+00:40:48,520 --> 00:40:50,810
+第五最后一个显示的是你的当前时间。
+
+275
+00:40:50,810 --> 00:40:53,550
+啊，把这几项写一下。
+
+276
+00:40:53,910 --> 00:40:59,330
+那么首先呢，我们先把样式给定一下，啊，因为它的样式的话呢，相对而言啊不复杂。
+
+277
+00:40:59,330 --> 00:41:07,000
+把这几项定完样式以后，我们再把下面有个按钮，我们必须说是啊发送的时候会有一个按钮，对吧？
+
+278
+00:41:07,000 --> 00:41:18,380
+这按钮的话呢，我们可以先做两个排版，啊，先做两个排版，然后后面的话呢，我们再来切换，比如说下面是一个制作我的制作我的祝福画，第二个换一个，对吧？
+
+279
+00:41:18,380 --> 00:41:22,440
+这样的结构，好了，那么我们来说一下。
+
+280
+00:41:25,560 --> 00:41:26,170
+首先，样式定一下。
+
+281
+00:41:26,170 --> 00:41:53,210
+Container, position, relative, background.
+
+282
+00:41:56,740 --> 00:42:21,740
+一七四零四 D，然后给一个 background 渐变，to bottom 一七四零四 D。
+
+283
+00:42:23,540 --> 00:42:24,090
+百分之七十。
+
+284
+00:42:24,090 --> 00:42:31,330
+井号。
+
+285
+00:42:31,330 --> 00:42:38,600
+C C 三九四四，非常浅，两个渐变。
+
+286
+00:42:38,600 --> 00:42:51,260
+再往下，Inner Height 百分之一百，Display。
+
+287
+00:42:52,260 --> 00:43:21,400
+To flex, flex direction, just container, center, align item, center, widgets panel, position relative.
+
+288
+00:43:21,890 --> 00:43:50,460
+Width 460 R P X, height 700. We write a 754. Padding 132 R P X, 113 R P X. Up and down. Again, font size. We give out is 34 R P X.
+
+289
+00:43:52,800 --> 00:43:55,970
+给个颜色，四二四二四二。
+
+290
+00:43:55,970 --> 00:44:07,020
+哎，前面这边打错了啊，这边应该是冒号。
+
+291
+00:44:07,020 --> 00:44:19,390
+然后在 Whiches Panel， Whiches Panel 下面我们会发现，找一下。
+
+292
+00:44:20,450 --> 00:44:22,000
+下面这边有一个 B G，是它的图片。
+
+293
+00:44:22,000 --> 00:44:48,800
+which spanner B G B G 是一个 class 点 position absolute top 零 lefter 零 y。
+
+294
+00:44:49,560 --> 00:44:53,450
+百分百宽度，百分百。
+
+295
+00:44:53,450 --> 00:45:06,000
+我们继续往下，在下面的话呢，是我们看一下有个 use info，对吧？
+
+296
+00:45:06,000 --> 00:45:10,630
+我们做 use info。
+
+297
+00:45:27,370 --> 00:45:46,970
+Position relative. Display flex. Just container. Hi, one hundred eighty objects.接下去是一个。
+
+298
+00:45:47,430 --> 00:46:03,230
+Avatar. 网上看一下我们的 Avatar，是这张图片。
+
+299
+00:46:03,230 --> 00:46:16,470
+User info Avatar. 宽度一百八十二px，高度一百八十二px。
+
+300
+00:46:17,800 --> 00:46:20,770
+Border radius,用圆形。
+
+301
+00:46:20,770 --> 00:46:33,810
+然后我们有个to name，看一下，to name best wish from name data，对吧？
+
+302
+00:46:33,810 --> 00:46:41,750
+To name position relative.
+
+303
+00:46:49,240 --> 00:47:14,030
+Margin top. 给它一个六十 rpx. 宽度百分百. White space. No wrapper. Text overflow ellipsis. 超过部分用点表示.
+
+304
+00:47:16,390 --> 00:47:44,590
+Overflow hidden. Best wishes. Position relative. Width用百分百. Margin top.我们给的是三十二px. Text align给的是just.
+
+305
+00:47:45,070 --> 00:48:15,860
+Justy height, 180 rpx. Line height. Give out 45 rpx. And from name. Let's look at from name and data. From name position.
+
+306
+00:48:16,440 --> 00:48:41,100
+Relative, margin top, thirty rpx, text align right. It's going to the right. Width can be given to one hundred percent. White space, no wrapper.
+
+307
+00:48:47,230 --> 00:49:12,500
+Text overflow, ellipsis, overflow hidden.还有个 data，我们数据啊，data啊。
+
+308
+00:49:17,440 --> 00:49:41,550
+Position, relative, font size, rpx, text, align, right.好，我们把 data 写好了。
+
+309
+00:49:41,550 --> 00:49:44,540
+那么接下去呢，我们把下面的按钮做一下。
+
+310
+00:49:45,330 --> 00:49:47,200
+按钮，那么按钮的位置呢？
+
+311
+00:49:47,200 --> 00:50:14,530
+我们对一下啊，应该是和我们的 Wish Panel 属于同一级，所以在这儿我们写上 btns 按钮 button class changer btn.
+
+312
+00:50:15,070 --> 00:50:44,240
+它可以有一个按钮，点击事件 change one 啊，换一个啊， class 单击事件，它叫做送祝福。
+
+313
+00:50:48,820 --> 00:50:53,950
+好，那这样的话呢，我们说这边就可以看到我们简单的一个两个按钮啊。
+
+314
+00:50:53,950 --> 00:50:56,160
+我们脑中里面一定要有两个按钮。
+
+315
+00:50:56,160 --> 00:51:17,400
+当这个完成以后呢，我们最后再来一个高大上一点的啊，高大上一点的，也就是在它全部结束了，我们可以在后面再给它做一个 copyright。
+
+316
+00:51:21,590 --> 00:51:48,760
+第二位，这边写上 span 啊，噔噔噔噔啊，写写几行，然后告诉他腾讯网产品中心出品啊，类似于这样的一个简单的 copyright。
+
+317
+00:51:49,890 --> 00:51:56,720
+那么此时我们把它的样式给设定一下，它主要是在按钮这一块级上面的。
+
+318
+00:51:56,720 --> 00:52:18,130
+那么这个按钮呢，我们往上走一下，在这里我们最好给它加一个呃 div，这边最好有一个 div，把两个按钮包进去。
+
+319
+00:52:24,780 --> 00:52:28,370
+叫 B T N S，叫 B T N S。
+
+320
+00:52:28,370 --> 00:52:29,820
+然后这样的话呢，两个按钮就在里面了。
+
+321
+00:52:29,820 --> 00:52:34,490
+那我们来定制一下，从 B T N S 开始。
+
+322
+00:52:34,490 --> 00:52:50,400
+B T N S position relationship display.
+
+323
+00:52:51,400 --> 00:53:18,140
+Flex. Just container. Space between. Width 686 rpx. We now write padding. 30 rpx, 65 rpx, 0. Then in BTN S below.
+
+324
+00:53:20,710 --> 00:53:25,470
+我们看一下我们刚才的定义，在 BTN S 下面有很多的 button，对不对？
+
+325
+00:53:25,470 --> 00:53:28,570
+我们直接对于这 button 进行高宽的设定。
+
+326
+00:53:28,570 --> 00:53:41,800
+BTN S button 二百九十四个 R P X，它的高度设一下，设成八十八个 R P X。
+
+327
+00:53:41,800 --> 00:53:49,210
+当然，我们可以加一个 BTN button after。
+
+328
+00:53:52,040 --> 00:54:00,280
+Display. 我们做一个 display，然后上面是个 none。
+
+329
+00:54:00,280 --> 00:54:05,060
+然后呢，这个 BTN 本身自己呢，啊，我们下面有两个操作啊。
+
+330
+00:54:05,060 --> 00:54:17,100
+我们把这两个的样式啊，我们看到这两个按钮本身是在这边有的，一个叫做我们的 changer button，一个叫 first BTN，对吧？
+
+331
+00:54:17,100 --> 00:54:18,110
+我们这两个。
+
+332
+00:54:18,890 --> 00:54:20,610
+那么这两个的话呢，我们说一下啊。
+
+333
+00:54:20,610 --> 00:54:30,560
+特别是对于 Change Button，可以单独设定一下，因为呢，它的颜色，它的那个和那个 First 和 Finish BTN 啊，我们做两个颜色的设定。
+
+334
+00:54:30,560 --> 00:54:47,490
+来， BTN 下的 Change BTN Color E8。
+
+335
+00:54:48,450 --> 00:55:15,590
+C478. We give a这样的小黄色 border. Three Rpx solid. 把这个颜色再拿过来，E8 C478 background color.
+
+336
+00:55:20,660 --> 00:55:20,690
+D9, 3C48. We give out a this color. This is our called what?
+
+337
+00:55:20,690 --> 00:55:47,820
+Change a color. Layout format. Second one, we make a finish. Finish make one. We make a color. F border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border border
+
+338
+00:55:48,630 --> 00:56:17,180
+然后 e8 c4 c e8 c478 background color e8 c478 background also use this line height 分号
+
+339
+00:56:20,640 --> 00:56:25,710
+line height 做八十八个 rpx。
+
+340
+00:56:25,710 --> 00:56:30,760
+注意啊，每一个的高度它其实是在设定的时候呢，并没有你想象的那么的啊大。
+
+341
+00:56:30,760 --> 00:56:41,400
+你脑中脑中把它想小一点，然后呢，后期如果觉得不可以，或者说有任何问题，你再把它调一下，因为你大了以后页面的会被撑起来啊，这样的话对你后期的调试会有很大的一些影响。
+
+342
+00:56:41,400 --> 00:56:48,480
+好，copyright。
+
+343
+00:56:50,500 --> 00:57:19,070
+Copy, copyright, display flex, it goes in the middle. Just container, width do 100%. Font size, give out is.
+
+344
+00:57:19,740 --> 00:57:34,250
+二十六 rpx 字体色给白色，opacity 稍微给一点小透明，让它离上面也远一点，离开个三十 rpx。
+
+345
+00:57:34,250 --> 00:57:37,940
+好，这个就是我们现在要定义的样式结构啊。
+
+346
+00:57:37,940 --> 00:57:41,860
+opacity 是最后一个啊，copyright 是最后一个。
+
+347
+00:57:41,860 --> 00:57:49,440
+好，我们继续往下来看，往上啊，整个界面。
+
+348
+00:57:49,710 --> 00:57:52,980
+基本上现在就定完了。
+
+349
+00:57:52,980 --> 00:57:56,800
+现在我们写到这个时候，呃，我们把它样式已经出来了。
+
+350
+00:57:56,800 --> 00:57:59,730
+我们看一下它最后的呈现，看到吗？
+
+351
+00:57:59,730 --> 00:58:08,940
+它最后呈现出来是这个结构，啊，从前面随便你输什么东西，然后你点击以后，那么这边的长度呢，等会儿可以调一下啊。
+
+352
+00:58:08,940 --> 00:58:19,140
+基本上这个排版，这里应该有个头像，祝谁谁谁，然后下面是个你的昵称，然后这边是你的一个时间，然后换一个是红色的，中柱符是白，那个黄色的，对不对？
+
+353
+00:58:19,140 --> 00:58:19,740
+两个按钮。
+
+354
+00:58:20,360 --> 00:58:24,260
+OK，好，那么这样的话呢，我们第二个页面的排版就完成了。
+
+355
+00:58:24,260 --> 00:58:26,580
+接下去我们可以做里边的这样的一个数据了。
+
+356
+00:58:26,580 --> 00:58:27,730
+好，我们先。
+

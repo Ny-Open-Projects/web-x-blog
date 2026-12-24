@@ -1,0 +1,2108 @@
+1
+00:00:00,330 --> 00:00:01,930
+来啊！
+
+2
+00:00:01,930 --> 00:00:05,260
+哎呀，这天气好冷啊。
+
+3
+00:00:05,260 --> 00:00:10,830
+呃，这节课咱们就继续来进入这个文章详情页啊，到文章详情页里面去开发。
+
+4
+00:00:10,830 --> 00:00:16,010
+那这个页面呢，还没有那么简单啊，需要花我们一点点精力和时间。
+
+5
+00:00:16,010 --> 00:00:23,030
+而且呢，这个页面里边呢，还会有一些新知识，一节课肯定讲不完啊，啊，分成好几节课来讲。
+
+6
+00:00:23,030 --> 00:00:31,460
+不要小瞧这个页面啊，这个页面其实整体来说呢，还是蛮简单的，就是把文章的数据拿出来展示出来就完事儿了，对吧？
+
+7
+00:00:31,780 --> 00:00:35,260
+但是里边细节很多啊，来说吧。
+
+8
+00:00:35,260 --> 00:00:41,110
+首先呢，可能有些同学有疑问啊，就是我们的文章数据到底是怎么来的呢？
+
+9
+00:00:41,110 --> 00:00:44,300
+因为上节课我们不是模拟的一个数据嘛？
+
+10
+00:00:44,300 --> 00:00:50,740
+回顾一下啊，博客这里，博客这里呢有一个文章详情，在哪里呢？
+
+11
+00:00:50,740 --> 00:00:54,620
+在下面是评论了啊，在这儿。
+
+12
+00:00:54,620 --> 00:00:59,440
+文章详情，哎，其他的没啥问题对吧？
+
+13
+00:00:59,440 --> 00:01:01,340
+其他的都是后台上传的数据。
+
+14
+00:01:01,630 --> 00:01:05,490
+关键是这个，这个目录是怎么出来的，对吧？
+
+15
+00:01:05,490 --> 00:01:08,380
+它是一个数组，怎么来的？
+
+16
+00:01:08,380 --> 00:01:13,780
+啊，然后呢，有这么一个东西叫 item content，就是我们的内容，博客内容。
+
+17
+00:01:13,780 --> 00:01:15,770
+哎，它为什么是带标签的呢？
+
+18
+00:01:15,770 --> 00:01:16,130
+对吧？
+
+19
+00:01:16,130 --> 00:01:20,460
+带着各种元素，还有一些 class 样式，那样式又哪来呢？
+
+20
+00:01:20,460 --> 00:01:20,940
+对不对？
+
+21
+00:01:20,940 --> 00:01:29,260
+啊，这么一些小的问题，那么这里呢给大家说一下，因为这些问题呢，其实你要把整个网站全部开发完了过后，你才非常清楚。
+
+22
+00:01:29,260 --> 00:01:30,680
+那现在没有开发完，对吧？
+
+23
+00:01:30,680 --> 00:01:31,630
+我们只是只是呢。
+
+24
+00:01:32,060 --> 00:01:34,600
+做这个网站的前台页面，就是给用户看的页面；
+
+25
+00:01:34,600 --> 00:01:37,190
+后台的管理页面，我们都还没有动。
+
+26
+00:01:37,190 --> 00:01:42,260
+其实呢，这个东西呢，这个文章数据啊，跟后台管理页面有很大的关系。
+
+27
+00:01:42,260 --> 00:01:51,760
+我把这个图呢，这个可能看不清楚啊，嗯，给大家放出来看一下，就是那个图，你看是这么一个逻辑。
+
+28
+00:01:51,760 --> 00:01:57,330
+呃，我们作为管理员，将来呢会有一个后台页面，只不过呢我们现在还没有开，没有开发。
+
+29
+00:01:57,330 --> 00:02:01,560
+这个后台页面呢，它就其中有一个页面就是添加文章，或者是编辑文章。
+
+30
+00:02:02,280 --> 00:02:05,380
+这个编辑文章的时候呢，到时候呢就会有一个框框，让我们写什么呢？
+
+31
+00:02:05,380 --> 00:02:11,510
+写 Markdown，啊，写 Markdown，呃，这么一种 Markdown 都会写吧？
+
+32
+00:02:11,510 --> 00:02:12,930
+就这么一个格式。
+
+33
+00:02:12,930 --> 00:02:31,190
+哎，写好 Markdown 过后呢，这个后台页面呢，它有一部分功能，这功能我们以后要做的啊，就是把这个 Markdown 呢转换成 HTML，转换成这个东西，有一些第三方库啊可以完成这件这样这样的事情，啊，而且呢，有一些地方呢还会带它会自动带一些的样式，转换成这种格式，并且呢，我们要自己写代码。
+
+34
+00:02:32,310 --> 00:02:36,930
+把它的目录提取出来，形成一个 T O C 数组，明白意思吧？
+
+35
+00:02:36,930 --> 00:02:38,560
+这是我们要自己要做的。
+
+36
+00:02:38,560 --> 00:02:39,940
+哎，是不是有两部分数据了？
+
+37
+00:02:39,940 --> 00:02:44,600
+一个是 HTML，一个是 Markdown，一个是 T O C 一个数组。
+
+38
+00:02:44,600 --> 00:02:48,550
+那么把这三个数据呢一起提交给服务器，服务器那边只负责把它记录下来。
+
+39
+00:02:48,550 --> 00:02:59,260
+好，之后呢，前台页面去访问的时候呢，哎，我要拿一篇文章，哎，他就把这个之前记录的文章的什么 HTML 和 T O C 啊这个数组，以及呢它的 HTML，HTML 是什么？
+
+40
+00:02:59,260 --> 00:03:00,670
+就是这一部分，对吧？
+
+41
+00:03:00,670 --> 00:03:01,730
+是之前服务器记录的。
+
+42
+00:03:02,420 --> 00:03:09,340
+是后台上传的，然后包括 T O C 那个数组，就是我们目录的数组扔给前台页面，就是我们刚刚模拟的数据啊。
+
+43
+00:03:09,340 --> 00:03:18,780
+将来是从服务器获取的，那么这个前台页面呢，只负责把这个东西显示出来就完事儿了啊，就是这么一个过程，明儿的意思吧？
+
+44
+00:03:18,780 --> 00:03:23,390
+好，所以说我们把这个逻辑呢理清楚一下啊，避免有些同学呢可能提前有这些疑惑啊。
+
+45
+00:03:23,390 --> 00:03:29,090
+有些同学心里边有一种完美主义啊，跟我差不多，有一点点疑惑就受不了啊，天天觉都睡不着。
+
+46
+00:03:29,090 --> 00:03:31,520
+所以说给大家说一下啊。
+
+47
+00:03:31,940 --> 00:03:34,350
+好，那么接下来就是我们这个页面的组件逻辑了啊。
+
+48
+00:03:34,350 --> 00:03:38,360
+组件逻辑呢有三个组件，这三个组件呢我们这节课做不完，只能做两个啊。
+
+49
+00:03:38,360 --> 00:03:42,120
+呃，后边一个组件呢我们还要专单独来课程来说，一个个来吧。
+
+50
+00:03:42,120 --> 00:03:48,760
+首先组件组件逻辑，整个页面呢就是有这么一个地址啊，我们访问这个地址，哎，我们是不是这个地址啊？
+
+51
+00:03:48,760 --> 00:03:51,620
+好像不是，那我们直直接给 I D 的对吧？
+
+52
+00:03:51,620 --> 00:03:54,710
+那无所谓吧，无论是什么地址，它里面总归总归有 I D。
+
+53
+00:03:54,710 --> 00:03:57,650
+这个 I D 是不是文章 I D？
+
+54
+00:03:57,650 --> 00:04:01,950
+那么我们要做的事情就是到了哪个组件，到 detail 这个组件，看没到这儿。
+
+55
+00:04:03,880 --> 00:04:08,450
+是到这个组件了，这个组件是不是可能够获取路由里边的信息啊？
+
+56
+00:04:08,450 --> 00:04:11,650
+这个 I D 是不是能获取？
+
+57
+00:04:11,650 --> 00:04:12,800
+对不对？
+
+58
+00:04:12,800 --> 00:04:13,340
+怎么获取？
+
+59
+00:04:13,340 --> 00:04:15,150
+怎么获取？
+
+60
+00:04:15,150 --> 00:04:17,860
+讲过了啊，是不是这样？
+
+61
+00:04:17,860 --> 00:04:25,300
+I D 啊，是不是那个 route params 后边跟跟那个动态的路由的名字，这个名字你取的是啥就是啥，取决于啥呀？
+
+62
+00:04:25,300 --> 00:04:29,060
+取决于这边啊，罗里吧嗦给大家说哈，就希望大家搞清楚啊。
+
+63
+00:04:29,060 --> 00:04:30,950
+呃，就这个等地方对吧？
+
+64
+00:04:30,950 --> 00:04:33,120
+你取的是 I D，那么这里就是 I D。
+
+65
+00:04:33,490 --> 00:04:34,800
+非常简单啊！
+
+66
+00:04:34,800 --> 00:04:36,370
+你看啊，这边就不就出来了吗？
+
+67
+00:04:36,370 --> 00:04:38,500
+I D，对不对？
+
+68
+00:04:38,500 --> 00:04:46,030
+说就这个东西啊，就把这个东西取出来，取出来过后呢，远程来获取文章对象，所以用 AJAX 请求，对吧？
+
+69
+00:04:46,030 --> 00:04:47,890
+这个接口已经写好了。
+
+70
+00:04:47,890 --> 00:04:54,680
+文章对象拿到过后呢，把这个对象作为属性传递给两个子组件，一个是 Block Detail，还没有没有写这个组件啊。
+
+71
+00:04:54,680 --> 00:04:57,480
+这个组件就是根据一个文章对象显示文章的主题信息啊。
+
+72
+00:04:57,480 --> 00:04:59,040
+主题信息什么意思呢？
+
+73
+00:04:59,040 --> 00:05:01,400
+就是这个东西啊，应该说主体信息啊，写错了。
+
+74
+00:05:01,950 --> 00:05:06,140
+文章标题、文章日期还有文章的正文，就这么一部分啊，就这个组件。
+
+75
+00:05:06,140 --> 00:05:11,050
+呃，然后呢，另外一个组件呢，也要也要使用文章对象，因为文章对象里边有什么呢？
+
+76
+00:05:11,050 --> 00:05:12,310
+有 T O C 对吧？
+
+77
+00:05:12,310 --> 00:05:13,120
+是不是有目录？
+
+78
+00:05:13,120 --> 00:05:16,590
+哎，这个目录呢是要传传递给这个组件，对吧？
+
+79
+00:05:16,590 --> 00:05:19,990
+这边这边呢，我们要使用这个目录。
+
+80
+00:05:19,990 --> 00:05:27,410
+好，你看这是一个组件，哎，这边是一个组件，分别的要都有一个属性啊，要获取文章对象里边的关键信息传给他。
+
+81
+00:05:27,410 --> 00:05:31,440
+哎，那有同学说了，那为什么不这个文章对象啊不在这两个组件里边去获取呢？
+
+82
+00:05:31,910 --> 00:05:36,120
+哎，为什么我要用属性在这个父组件 detail 里边获取文章对象传递过去？
+
+83
+00:05:36,120 --> 00:05:38,060
+哎，不像之前那个文章列表页，对吧？
+
+84
+00:05:38,060 --> 00:05:40,730
+在组件里边去获取数据，它不是路由信息有吗？
+
+85
+00:05:40,730 --> 00:05:41,420
+为什么不呢？
+
+86
+00:05:41,420 --> 00:05:49,280
+因为如果说这样子做的话，你就会获取两次文章数据，是不是多了一次 AJAX 请求啊？
+
+87
+00:05:49,280 --> 00:05:54,290
+因为你在这个组件里边是不是要获取地址栏信息，这个 ID 获取吧？
+
+88
+00:05:54,290 --> 00:05:59,350
+那 ID 拿到过后是不是要从服务器拿文章对对象，是不是要拿到，对不对？
+
+89
+00:05:59,350 --> 00:06:02,310
+那么这个地方要获取一次，那这里边是不是也要获取一次？
+
+90
+00:06:03,090 --> 00:06:03,450
+对吧？
+
+91
+00:06:03,450 --> 00:06:07,260
+要啊，拿I D要远程获取文章数据，说就重复了啊。
+
+92
+00:06:07,260 --> 00:06:10,770
+之前列表页没有这个问题，那这里呢就会产生这个问题。
+
+93
+00:06:10,770 --> 00:06:14,470
+所以说以后开发的时候呢，不要去背啊这些东西，不要去背。
+
+94
+00:06:14,470 --> 00:06:20,410
+说列表页怎么做，详情页怎么做，具体情况具体分析，总会有一种比较好的方式啊来解决这个问题。
+
+95
+00:06:20,410 --> 00:06:25,190
+所以说我在父组件里边获取一次文章对象，作为属性给它传过去就O K了。
+
+96
+00:06:25,190 --> 00:06:28,260
+啊，这两个组件是我们这节课要做的。
+
+97
+00:06:28,260 --> 00:06:32,180
+然后呢，下边有呢还有个组件叫做博客评论，博客评论呢在下边啊。
+
+98
+00:06:33,180 --> 00:06:39,870
+叫下边这个组件，这个组件呢，我们需要花一点时间来讲啊，所以说现在这节课呢，我们不着急做，就这一部分。
+
+99
+00:06:39,870 --> 00:06:42,180
+你要有文本框，在这里可以添加评论，对吧？
+
+100
+00:06:42,180 --> 00:06:45,380
+呃，然后呢，这边有一个列表，对不对？
+
+101
+00:06:45,380 --> 00:06:49,400
+啊，那么这个组件呢，我们需要后边来进行开发。
+
+102
+00:06:49,400 --> 00:06:52,230
+好了，这个组件不用管啊，我们只看这两个组件。
+
+103
+00:06:52,230 --> 00:06:57,280
+首先呢，我们搞定 detail 啊， detail 做什么事儿呢？
+
+104
+00:06:57,280 --> 00:06:58,560
+是不是刚才说了啊？
+
+105
+00:06:58,560 --> 00:07:01,670
+要获取文章数据，那又是远程获取数据了，那肯定有加载中的效果呀。
+
+106
+00:07:02,040 --> 00:07:03,940
+那加载中的效果，我们是不是可以导入进来？
+
+107
+00:07:03,940 --> 00:07:04,950
+呃，导入什么？
+
+108
+00:07:04,950 --> 00:07:07,170
+Mixing，叫做什么？
+
+109
+00:07:07,170 --> 00:07:09,330
+Fetch Data。
+
+110
+00:07:09,330 --> 00:07:10,090
+哎呦，手好僵啊！
+
+111
+00:07:10,090 --> 00:07:10,470
+好冷啊！
+
+112
+00:07:10,470 --> 00:07:12,430
+南方的冬天，你们真的是想象不到了的。
+
+113
+00:07:12,430 --> 00:07:19,030
+Stand，哎不，那个Mixing是呃Fetch Data是吧？
+
+114
+00:07:19,030 --> 00:07:24,380
+导入进来，然后呢，这边把Mixing，我现在好希望我的电脑可以发热。
+
+115
+00:07:24,380 --> 00:07:30,790
+哎，Fetch Data，好，不要忘了，我又之前又忘了，差点忘了。
+
+116
+00:07:31,240 --> 00:07:33,550
+呃，默认值，默认值远程数据呢，就是文章嘛。
+
+117
+00:07:33,550 --> 00:07:38,420
+文章的远程数据呢，我们看一下模呃这个这里的模拟数据啊，不就是个对象嘛，对不对？
+
+118
+00:07:38,420 --> 00:07:47,360
+那我们就就是空对象嘛，默认就是一个空对象啊，或者是默认是 now 也行啊，空对象嘛，对象就空对象。
+
+119
+00:07:47,360 --> 00:07:54,460
+好，呃，然后或者是 now 吧， now 啊，表示没有啊，没有数据。
+
+120
+00:07:54,460 --> 00:07:58,840
+好了，我们要完成的远程获取数据的功能，是不是要 methods 啊？
+
+121
+00:07:58,840 --> 00:08:00,400
+写个方法，什么方法呢？
+
+122
+00:08:00,400 --> 00:08:01,170
+就是呃异步的。
+
+123
+00:08:01,750 --> 00:08:04,580
+fish zeta 方法啊，这么一个方法。
+
+124
+00:08:04,580 --> 00:08:11,360
+当然了，获取方法的时候呢，我们需要导入 A P I 啊，这些都是机械性的劳动，没有什么技术含量的。
+
+125
+00:08:11,360 --> 00:08:13,450
+它为什么不提示我了呢？
+
+126
+00:08:13,450 --> 00:08:14,790
+哦哦，我不是不是根目录对吧？
+
+127
+00:08:14,790 --> 00:08:16,550
+这个玩意儿不是根目录。
+
+128
+00:08:16,550 --> 00:08:24,430
+呃，A P I 那个啊，老是忘 blog。
+
+129
+00:08:24,430 --> 00:08:27,270
+好，那里边是不是有个 get blog 啊？
+
+130
+00:08:27,270 --> 00:08:28,880
+这么一个方法。
+
+131
+00:08:28,880 --> 00:08:29,830
+好，那这里怎么写呢？
+
+132
+00:08:31,010 --> 00:08:34,420
+Fetch data的时候直接return呗。
+
+133
+00:08:34,420 --> 00:08:37,090
+Await fetch blog ID传啥呀？
+
+134
+00:08:37,090 --> 00:08:42,140
+ID不就是传当前页面的route下边的什么parents下边的ID传过去？
+
+135
+00:08:42,140 --> 00:08:45,690
+好，那么这样子呢，魔力数据会得到一个魔力数据，对吧？
+
+136
+00:08:45,690 --> 00:08:52,940
+好，那么接下来我们看一下啊，看一下咱们的组件树里边有没有这样的数据啊？
+
+137
+00:08:52,940 --> 00:09:00,010
+Layout detail刷新 detail。
+
+138
+00:09:00,670 --> 00:09:04,310
+你看，不就 is loading 为 force 对吧？
+
+139
+00:09:04,310 --> 00:09:09,660
+加载完成了，然后呢，data 是我们一个数据，这些都是模拟数据了。
+
+140
+00:09:09,660 --> 00:09:18,440
+好了，拿到这个数据之后呢，我们要做的事情呢，就是这个副组件要做的事情，就是分为两栏嘛，左边一个 layout 就一个 layout 组件，左边一栏，右边一栏，对吧？
+
+141
+00:09:18,440 --> 00:09:21,130
+所以说我们把个 layout 再拿来用一下啊。
+
+142
+00:09:21,130 --> 00:09:24,180
+组件的好处就在于可以重用，是吧？
+
+143
+00:09:24,180 --> 00:09:29,810
+Components，你看之前的重用组件写好过后边我们是没有怎么去增加的，对吧？
+
+144
+00:09:29,810 --> 00:09:30,950
+后边开发就越来越快了。
+
+145
+00:09:31,520 --> 00:09:33,410
+那所以说开发还是慢，那还是慢的原因呢？
+
+146
+00:09:33,410 --> 00:09:34,710
+是要这样子想啊，要对比啊。
+
+147
+00:09:34,710 --> 00:09:37,790
+如果说你没有开发这些重复的组件的话，那开发起来更慢。
+
+148
+00:09:37,790 --> 00:09:46,570
+好，把个 layout 挤进来啊，然后呢注册一下组件 components layout。
+
+149
+00:09:46,570 --> 00:09:53,200
+好，那么这边呢我们就用这个 layout 组件了啊，layout，layout 组件。
+
+150
+00:09:53,200 --> 00:09:59,970
+呃，组件的主区域呢，主区域我们用一个 div 吧，因为这个主区域里边有两个地方啊，有两个组件啊，这两个组件，第一个这个这个组件还没有写。
+
+151
+00:10:00,350 --> 00:10:03,190
+就整个这个这一块儿是个主区，好吧？
+
+152
+00:10:03,190 --> 00:10:12,250
+所以说这一块呢，我们用一个 D I V 把包起来吧，呃 D I V main 冗填的啊主区。
+
+153
+00:10:12,250 --> 00:10:30,950
+呃，另外一个呢就是 template 了啊，要写 template 了，呃是它的右边那一部分啊 right 右边那一部分呢，我们是一个呃是另外一个组件啊，这两个组件我们都还没有写，那我把它写上吧，components 里边再加两个啊，一个是 blog。
+
+154
+00:10:31,350 --> 00:10:37,500
+detail就是博客详情，显示博客文标题内容的啊，这个东地这个地方。
+
+155
+00:10:37,500 --> 00:10:42,520
+博客详情就是一个blog detail了。
+
+156
+00:10:42,520 --> 00:10:56,400
+好，另外一个组件呢是toc blog toc啊，六blog toc还是大写的了啊？
+
+157
+00:10:56,400 --> 00:11:00,240
+这toc是缩写啊，表示目录的意思。
+
+158
+00:11:00,970 --> 00:11:12,380
+好，那么这里边呢，我们还要导入两个组件啊，一个是 blog detail from，啊，抱歉啊，手好冷啊。
+
+159
+00:11:12,380 --> 00:11:30,080
+blog 哎，不是当前目录下面的啊，detail，还有一个是呢，呃 toc blog toc 啊，这两个东西都注册一下 toc 注册一下。
+
+160
+00:11:31,260 --> 00:11:38,680
+好了，那行了，那这边我们先放一个 blog detail，后边还要放一个评论组件，对吧？
+
+161
+00:11:38,680 --> 00:11:47,230
+detail，呃，下边呢再放一个 blog toc， blog toc。
+
+162
+00:11:47,230 --> 00:11:50,940
+好了，写好了之后呢，我们来看一下效果啊。
+
+163
+00:11:50,940 --> 00:11:53,350
+刷新，你看不是左右分栏了吗？
+
+164
+00:11:53,350 --> 00:11:53,830
+对不对？
+
+165
+00:11:53,830 --> 00:11:57,110
+哎，来我们来稍微的设置一下它的样式。
+
+166
+00:11:57,110 --> 00:12:01,180
+好，首先是这一部分啊，这一部分麦康天的呢，我们设置一下样式。
+
+167
+00:12:01,780 --> 00:12:23,430
+Scoped, not great. Nice. Yeah, like this detail component here, is styles not many. Uh, make container. Give it a overflow, overflow y or two. Ah, right?
+
+168
+00:12:23,430 --> 00:12:31,210
+Scroll, a滚动条. Ah, a滚动条. Then, the whole area, the whole area, we.
+
+169
+00:12:31,950 --> 00:12:51,690
+高度还是要弄高一点啊，这个区域的高度，呃，来吧，我们给它一个min位置，最最小高度，最小宽度，不对，最小高度百分之百，好了，差不多了啊，就足够高了。
+
+170
+00:12:51,690 --> 00:12:59,650
+那么右边的区域的宽度呢，由这边来自己来它来控制啊，这个组件来控制，因为我这边的宽度呢是自动的。
+
+171
+00:12:59,650 --> 00:13:00,760
+那行了啊，那就。
+
+172
+00:13:01,170 --> 00:13:03,630
+没啥问题了，再是个 padding 得了，行吧？
+
+173
+00:13:03,630 --> 00:13:15,960
+再是个 padding 啊，呃，加上 box-sizing: border-box，加上个 padding，padding 为二十个像素，十五个像素，哎呀，你们自己定吧。
+
+174
+00:13:15,960 --> 00:13:20,180
+加上一个 padding，好了，差不多有这么个意思了啊，有这么个意思。
+
+175
+00:13:20,180 --> 00:13:25,140
+行，那么这个 make content 呢，我们就差不多了，就到这儿吧。
+
+176
+00:13:25,140 --> 00:13:25,990
+好，首先一个个来啊。
+
+177
+00:13:25,990 --> 00:13:31,050
+首先呢是这个 loading 效果啊，那么我们可以使用一个全局的指令 v loading 为什么 is loading？
+
+178
+00:13:31,050 --> 00:13:31,550
+这个很简单。
+
+179
+00:13:31,820 --> 00:13:33,100
+对不对？
+
+180
+00:13:33,100 --> 00:13:35,430
+刷新，你看不就有个一直楼梯吗？
+
+181
+00:13:35,430 --> 00:13:40,650
+一个楼梯效果，再来啊，一个楼梯效果，没啥问题对吧？
+
+182
+00:13:40,650 --> 00:13:44,420
+哎，我看一下这个尺寸好像有点点不太对呀，没看听到。
+
+183
+00:13:44,420 --> 00:13:53,530
+刷新，哦，没有把它设置为相对定位啊，position relative。
+
+184
+00:13:53,530 --> 00:13:56,000
+再来刷新，哎，差不多了，哎，楼梯效果出来了。
+
+185
+00:13:56,000 --> 00:14:01,640
+好，那么接下来就是做后边里边的组件了啊，一个是 blog detail，我们一个个来，首先是这个组件。
+
+186
+00:14:02,650 --> 00:14:14,620
+呃，这个组件我们刚才说了，它肯定有一个属性，这个属性呢要显示的是文章内容，就是文章对象啊给我的文章对象 blog 啊，什么类型呢？
+
+187
+00:14:14,620 --> 00:14:16,670
+类型是 object。
+
+188
+00:14:16,670 --> 00:14:19,220
+呃，默认值呢？
+
+189
+00:14:19,220 --> 00:14:24,270
+默认值没有默认值啊，required 为 true，必须要传递啊。
+
+190
+00:14:24,270 --> 00:14:26,640
+那现在没有传递，它是不是得报错？
+
+191
+00:14:26,640 --> 00:14:27,870
+至少呃报一个警告对吧？
+
+192
+00:14:27,870 --> 00:14:32,800
+War missing required pro blog。
+
+193
+00:14:33,210 --> 00:14:37,130
+好，那么这边呢就给它传递过去呗，就把 blog 数据给它传递过去。
+
+194
+00:14:37,130 --> 00:14:38,430
+blog 数据为啥呀？
+
+195
+00:14:38,430 --> 00:14:41,150
+是不是为 data，对不对？
+
+196
+00:14:41,150 --> 00:14:42,670
+是不是为为这个数据啊？
+
+197
+00:14:42,670 --> 00:14:52,650
+啊，嗯，就是我们的那个组件里边那个数据啊，远程获取的数据，它是来自于 mixing，来自于这里啊，这里给我们提供那个数据啊，给它传递过去。
+
+198
+00:14:52,650 --> 00:14:57,630
+好，传递过去了，在这边显示的时候呢，要注意一点啊，就是说有可能这个博客它传递的是 now，对吧？
+
+199
+00:14:57,630 --> 00:14:59,470
+一开始是 now，对不对？
+
+200
+00:14:59,470 --> 00:15:01,280
+啊，没有文章，对吧？
+
+201
+00:15:01,280 --> 00:15:03,930
+没有文章，没有文章的话，那么这个组件呢，我是不显示的啊。
+
+202
+00:15:04,420 --> 00:15:08,800
+不显示，那我这里就给它加上一个 v-if 啊，或者在这边加一个 v-if 也可以。
+
+203
+00:15:08,800 --> 00:15:15,080
+比方说这里一个给个 div，div 那就是一个 blog detail 啊，注意命名规范，container。
+
+204
+00:15:15,080 --> 00:15:17,910
+那么这个给它加个 v-if 啊，什么情况下显示呢？
+
+205
+00:15:17,910 --> 00:15:19,410
+只有有文章的时候才显示，对吧？
+
+206
+00:15:19,410 --> 00:15:23,700
+所以说这个 blog 得有值，有值的时候才显示，没有值的话就是这个组件啥都没有，是吧？
+
+207
+00:15:23,700 --> 00:15:29,010
+有没有这个组件有，但是这个组件是空的，啥都没有，啊，就这么个意思啊。
+
+208
+00:15:29,010 --> 00:15:31,470
+写到 v-if 写到这儿也可以，都行。
+
+209
+00:15:31,470 --> 00:15:33,910
+好，那行了，那咱们看一下啊。
+
+210
+00:15:34,300 --> 00:15:35,720
+刷新挺好的，对不对？
+
+211
+00:15:35,720 --> 00:15:41,650
+哎，这里，哈哈哈，他说希望是一个 object 呢，但是得到的是 now，那行吧。
+
+212
+00:15:41,650 --> 00:15:43,080
+它有一个约束，对吧？
+
+213
+00:15:43,080 --> 00:15:49,540
+呃，我们这里呢就给它传递啊，在这里放到这儿吧，放到这儿给他。
+
+214
+00:15:49,540 --> 00:15:52,890
+有对它的时候才显示，没有对它的时候就不不显示这个组件。
+
+215
+00:15:52,890 --> 00:15:55,830
+好，那行吧，那这边就不不写了啊。
+
+216
+00:15:55,830 --> 00:15:59,990
+再刷新，好了，那没啥问题，对吧？
+
+217
+00:15:59,990 --> 00:16:01,130
+哎，这个数据哪来的呢？
+
+218
+00:16:01,130 --> 00:16:04,450
+这个数据是我之前打印的数据，是吧？
+
+219
+00:16:05,090 --> 00:16:06,540
+啊，之前没事儿啊，扔那儿吧。
+
+220
+00:16:06,540 --> 00:16:11,230
+以后我们之后呢再清除那些抗生素的，应该是在默克里边，应该是在这儿。
+
+221
+00:16:11,230 --> 00:16:27,690
+哎，那就是之前的之前的 blog list 里边，还不是 index 里边，还不是，那就是之前的 API 里边这里边。
+
+222
+00:16:27,690 --> 00:16:32,410
+哎，之后再说吧，之后再清楚吧，这难弄了。
+
+223
+00:16:32,410 --> 00:16:35,310
+好，然后呢，现在我们看到这个组件呢，我们要做什么事情呢？
+
+224
+00:16:35,310 --> 00:16:35,830
+这个组件？
+
+225
+00:16:36,210 --> 00:16:39,330
+这个组件呢，无非要做的事情就是把这个博客文章显示出来。
+
+226
+00:16:39,330 --> 00:16:41,870
+那么有哪些信息要信息要显示呢？
+
+227
+00:16:41,870 --> 00:16:43,400
+首先有个 h1，对吧？
+
+228
+00:16:43,400 --> 00:16:46,960
+博客标题，来吧，h1 显示博客标题。
+
+229
+00:16:46,960 --> 00:16:50,670
+这这个组件非常简单啊，就是 blog 点什么 title，对吧？
+
+230
+00:16:50,670 --> 00:16:52,710
+就显示出来就完事儿了。
+
+231
+00:16:52,710 --> 00:16:55,070
+你看不就显示出来了吗？
+
+232
+00:16:55,070 --> 00:16:55,650
+博客标题。
+
+233
+00:16:55,650 --> 00:16:57,040
+好，然后下边的是什么呢？
+
+234
+00:16:57,040 --> 00:16:58,730
+下面是一些附加信息啊。
+
+235
+00:16:58,730 --> 00:17:02,230
+我们用一个 div 吧，aside 一些附加信息啊。
+
+236
+00:17:02,230 --> 00:17:05,850
+其实也可以用 html 语义化标签啊，aside 也可以。
+
+237
+00:17:06,200 --> 00:17:10,720
+啊，而side不并不表示特别难啊，它表示一些附加信息。
+
+238
+00:17:10,720 --> 00:17:16,290
+呃，我们就用div吧，得了，因为这国内的话，语义化它没有特别重视啊。
+
+239
+00:17:16,290 --> 00:17:27,960
+来写一些一些识别元素，呃，日期来自于blog点儿啊，这个日期是要不要转换成格式的？
+
+240
+00:17:27,960 --> 00:17:34,900
+导入啊，导入之前的util from utils。
+
+241
+00:17:35,800 --> 00:17:40,460
+里边有一个 format date 啊，把它写到方法里边啊。
+
+242
+00:17:40,460 --> 00:17:45,440
+没设置 format date。
+
+243
+00:17:45,440 --> 00:17:54,390
+好，这边我们使用 format date，把它的博客的创建日期放这儿。
+
+244
+00:17:54,390 --> 00:17:57,080
+对，人照啊，看一下日期出来了。
+
+245
+00:17:57,080 --> 00:18:04,890
+呃，然后是浏览量，浏览，那么这个就是得到的是 blog。
+
+246
+00:18:05,490 --> 00:18:10,870
+com哎，叫做 scan number。
+
+247
+00:18:10,870 --> 00:18:13,490
+啊，下面这个呢是评论啊。
+
+248
+00:18:13,490 --> 00:18:15,970
+注意评论这一块啊，评论评论它是个超链接哦。
+
+249
+00:18:15,970 --> 00:18:21,240
+评论是个超链接，你看啊，点评论是不是跳到下面这个位置啊？
+
+250
+00:18:21,240 --> 00:18:24,380
+它是个超链接啊，这个所以细节还是蛮多的。
+
+251
+00:18:24,380 --> 00:18:34,710
+我们给它一个超链接吧，先暂时给它一个哎啊，因为我们后边这一块跳转页跳转页面不同位置呢，我们后边还要慢慢去处理，先不着急啊，先给它一个哎，把样式给它弄出来再说。
+
+252
+00:18:35,300 --> 00:18:40,330
+呃，这边呢，我们就写上一个呃，scan，对不对？
+
+253
+00:18:40,330 --> 00:18:43,600
+comment就点了个超链接，过后干嘛？
+
+254
+00:18:43,600 --> 00:18:44,870
+我们后面再说吧。
+
+255
+00:18:44,870 --> 00:18:49,050
+number啊，评论又出来了啊，评论。
+
+256
+00:18:49,050 --> 00:18:51,450
+呃，接下来是分类啊，分类其实也是个超链接啊。
+
+257
+00:18:51,450 --> 00:18:57,900
+点击分类过后呢，它又跳到之前那个分类页面啊，分类页面啊，就这一块。
+
+258
+00:18:57,900 --> 00:19:02,530
+那么分类呢，我们也是一种超链接。
+
+259
+00:19:02,530 --> 00:19:03,840
+分类，分类的读的是什么？
+
+260
+00:19:03,840 --> 00:19:04,930
+博嗯，读的是博客的。
+
+261
+00:19:05,820 --> 00:19:12,070
+art不，category那那啊，分类啊是吧？
+
+262
+00:19:12,070 --> 00:19:32,450
+都出来了，哎，哦，span里边包超链接啊，搞错了，span里边包一个超链接，应该是这样子，调整一下啊。
+
+263
+00:19:37,830 --> 00:19:40,680
+啊，应该是这个样子啊。
+
+264
+00:19:40,680 --> 00:19:56,840
+你看一下这边，哦，分类，刚才写对了的呀，就是超链接啊，就是个超链接啊。
+
+265
+00:19:56,840 --> 00:19:58,570
+呃，只不过这里没有一个分类名字。
+
+266
+00:19:58,570 --> 00:20:04,720
+OK，好，行了啊，那么我们来设置一下样式。
+
+267
+00:20:05,680 --> 00:20:16,050
+scoped none. This.现在我们找到 block detail 下面的 container 下边的 h1 啊标题不管它了。
+
+268
+00:20:16,050 --> 00:20:20,660
+那么我找到它里边的 aside 吧。
+
+269
+00:20:20,660 --> 00:20:29,660
+aside 啊，其实这里呢，因为本身开启了 scoped，所以说也没有必要去嵌套了啊，嵌套意义不大了。
+
+270
+00:20:29,660 --> 00:20:29,980
+过去。
+
+271
+00:20:29,980 --> 00:20:33,580
+呃，aside 呢，我们给它写上一个呃。
+
+272
+00:20:35,410 --> 00:20:39,640
+字体大小 font size 十二个像素，字体颜色的话，我们用灰色吧。
+
+273
+00:20:39,640 --> 00:21:02,400
+啊，用灰色，所以说我们导入 import import 这个地址 styles v. dotless color gray 灰色，嗯，差不多。
+
+274
+00:21:02,400 --> 00:21:05,450
+然后把里边的什么 span 元素设置一下 margin left。
+
+275
+00:21:06,100 --> 00:21:11,670
+或者 margin right，呃，十五个像素吧。
+
+276
+00:21:11,670 --> 00:21:12,840
+哎，有点意思了啊。
+
+277
+00:21:12,840 --> 00:21:14,890
+然后呢，里边的 a 元素也是一样，a 元素。
+
+278
+00:21:14,890 --> 00:21:18,490
+哎，差不多了，对吧？
+
+279
+00:21:18,490 --> 00:21:19,270
+差不多了。
+
+280
+00:21:19,270 --> 00:21:21,960
+那么这个信息，基本信息呢，就显示到这儿了。
+
+281
+00:21:21,960 --> 00:21:24,020
+好了，那么接下来就是文章的内容了啊。
+
+282
+00:21:24,020 --> 00:21:26,520
+内容这一部分呢，我们用一个 div 吧。
+
+283
+00:21:26,520 --> 00:21:29,910
+呃，内容这一部分是不是可以显示到这儿？
+
+284
+00:21:29,910 --> 00:21:30,750
+那我们怎么显示呢？
+
+285
+00:21:30,750 --> 00:21:32,050
+我们给它显示一个 blog。
+
+286
+00:21:32,050 --> 00:21:33,190
+哎，听没有？
+
+287
+00:21:33,190 --> 00:21:35,030
+content 是不是这个属性？
+
+288
+00:21:35,030 --> 00:21:36,150
+这个属性里面是不是内容？
+
+289
+00:21:36,410 --> 00:21:41,690
+好，预保存，你看它显示出来这么一个效果，哈哈，是我们想要的吗？
+
+290
+00:21:41,690 --> 00:21:43,690
+不是，哎，为什么不能滑？
+
+291
+00:21:43,690 --> 00:21:44,260
+不能滑动呢？
+
+292
+00:21:44,260 --> 00:21:46,530
+我看一下啊，这个怎么回事？
+
+293
+00:21:46,530 --> 00:22:05,580
+不能滑动，有这么多这么多内容，呃，这上面的 blog detail content，看一下这里啊，上面这个 may container， may may container。
+
+294
+00:22:06,470 --> 00:22:36,640
+Overflow Y, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh height, oh
+
+295
+00:22:37,180 --> 00:22:39,040
+是不是用用大胡子语法把内容读出来？
+
+296
+00:22:39,040 --> 00:22:42,730
+哎，读出来的内容呢，它一定是作为纯文本，它不能作为元素的。
+
+297
+00:22:42,730 --> 00:22:47,760
+无论是什么元素，比方 H 一元素、P 元素都不能存在的。
+
+298
+00:22:47,760 --> 00:22:49,440
+它如果说有元素怎么办？
+
+299
+00:22:49,440 --> 00:22:52,620
+有元素呢，它会给你进行 A T M L 编码。
+
+300
+00:22:52,620 --> 00:22:56,540
+所以说呢，我们这里看到的，本来我们写的是一些元素，对吧？
+
+301
+00:22:56,540 --> 00:22:59,250
+我们看一下检查，它给我们变成什么的东西呢？
+
+302
+00:22:59,250 --> 00:23:07,040
+点击右键啊，编辑为 A T M L，它给我们变成了全部编码过后的，看到没？
+
+303
+00:23:07,410 --> 00:23:08,750
+这是为什么要这样做呢？
+
+304
+00:23:08,750 --> 00:23:10,120
+它是为了安全。
+
+305
+00:23:10,120 --> 00:23:11,710
+为什么说这这是为了安全呢？
+
+306
+00:23:11,710 --> 00:23:12,930
+我这里简单说一下啊。
+
+307
+00:23:12,930 --> 00:23:16,540
+你们以后学到漏的课程的时候呢，还会学到这个问题。
+
+308
+00:23:16,540 --> 00:23:19,600
+它是要叫做跨域跨站脚本攻击，啥意思呢？
+
+309
+00:23:19,600 --> 00:23:23,380
+就是说这一部分内容啊，它是动态的，它来自于一个数据。
+
+310
+00:23:23,380 --> 00:23:26,030
+那么这个数据呢，有可能就是用户提供的。
+
+311
+00:23:26,030 --> 00:23:32,070
+哎，有同学说不是啊，这个数据是我们模拟出来的，那是现在嘛？
+
+312
+00:23:32,070 --> 00:23:32,950
+那将来呢？
+
+313
+00:23:32,950 --> 00:23:35,460
+哎，有同学说将来是来自于服务器的。
+
+314
+00:23:35,460 --> 00:23:37,050
+那一想想，服务器又哪来的？
+
+315
+00:23:38,480 --> 00:23:40,530
+是不是用户写的呀？
+
+316
+00:23:40,530 --> 00:23:40,890
+对吧？
+
+317
+00:23:40,890 --> 00:23:46,320
+使用我们网站的人写的，但是这个用户呢，可可能是管理员，但是呢，也是存在安全隐患的。
+
+318
+00:23:46,320 --> 00:23:49,340
+是不是管理员写的东西啊？
+
+319
+00:23:49,340 --> 00:23:56,360
+这这一部分数据，通过这些数据到服务器，服务器再给我们，所以最终的数据来源呢，是来自于用户。
+
+320
+00:23:56,360 --> 00:24:00,320
+来源于用户的数据呢，你就不知道用户会写啥。
+
+321
+00:24:00,320 --> 00:24:05,460
+那么这里边你看到的可能是一些哎普通的元素，那万一他写的是一个这个东西呢？
+
+322
+00:24:05,460 --> 00:24:08,330
+他万一写的是这个玩意儿？
+
+323
+00:24:08,660 --> 00:24:11,980
+是不是可以把一些脚本在在在这在这里去执行啊？
+
+324
+00:24:11,980 --> 00:24:16,230
+如果说你不加处理的话，所以说为了安全起见啊，我就简单说一下啊。
+
+325
+00:24:16,230 --> 00:24:19,880
+将来你们学生豆的时候，还会详细的学怎么去防御。
+
+326
+00:24:19,880 --> 00:24:25,830
+呃，简单说一下，无U为了安全呢，他会把这一部分内容呢进行编码啊，放到这个位置。
+
+327
+00:24:25,830 --> 00:24:30,830
+就所以说，我们之前看到的这个大胡子语法，它里边东西都是安全内容。
+
+328
+00:24:30,830 --> 00:24:35,890
+就不管是你写的是不是安全内容，但读出来一定是安全的。
+
+329
+00:24:35,890 --> 00:24:37,650
+但是现在就不符合我们的要求了。
+
+330
+00:24:37,940 --> 00:24:39,200
+我们的要求是什么呢？
+
+331
+00:24:39,200 --> 00:24:46,710
+我们要求这一部分就得显示原本的东西，你不要给我考虑安全性问题，因为这个东西是管理员加的，对吧？
+
+332
+00:24:46,710 --> 00:24:50,920
+是管理员添加的内容，所以说是安全的。
+
+333
+00:24:50,920 --> 00:24:54,680
+再说了，你不显示，你不你这样子搞了，我就没法显示正常内容了。
+
+334
+00:24:54,680 --> 00:25:01,680
+因此呢，我想把这一部分内容呢作为它的 inner HTML 来显示，那怎么办呢？
+
+335
+00:25:01,680 --> 00:25:07,390
+这个时候呢，要使用一种特殊的方式，叫做新的知识了啊，v HTML 指令。
+
+336
+00:25:08,390 --> 00:25:11,810
+这个指令呢，你把这个放进去就完事儿了。
+
+337
+00:25:11,810 --> 00:25:13,570
+这个指令啥意思？
+
+338
+00:25:13,570 --> 00:25:19,200
+你这样子设置过后，就相当于是给这个 D I V 的 inner HTML 设这个东西。
+
+339
+00:25:19,200 --> 00:25:22,400
+而且在这个使用了这个指令之后，你里边再写啥已经没用了。
+
+340
+00:25:22,400 --> 00:25:22,810
+为啥呢？
+
+341
+00:25:22,810 --> 00:25:29,520
+你就想吧，这个 D I V 里边 inner HTML 已设置设置为这个玩意儿，你看这里边的东西还有用吗？
+
+342
+00:25:29,520 --> 00:25:30,140
+没用。
+
+343
+00:25:30,140 --> 00:25:31,720
+好，保存，你看一下。
+
+344
+00:25:31,720 --> 00:25:37,740
+哎，现在你看，是不是就已经出来了这个效果？
+
+345
+00:25:38,040 --> 00:25:38,330
+对吧？
+
+346
+00:25:38,330 --> 00:25:44,650
+这一部分是它的 in 的 HTML 了，而现在我们这个内容呢是被覆盖掉了，明白吧？
+
+347
+00:25:44,650 --> 00:25:45,440
+这是这一部分啊。
+
+348
+00:25:45,440 --> 00:25:49,960
+哎，看一下下面怎么出现横向滚动条了？
+
+349
+00:25:49,960 --> 00:25:53,180
+横向滚动条怎么出来了？
+
+350
+00:25:53,180 --> 00:26:06,330
+呃，给它加上一个属性，宽度百分之百啊， overflow x，拍着隐藏。
+
+351
+00:26:06,330 --> 00:26:07,310
+好，行了啊。
+
+352
+00:26:09,510 --> 00:26:15,140
+哎，那么刷新一次，为什么？
+
+353
+00:26:15,140 --> 00:26:18,420
+OK啊，现在可以了。
+
+354
+00:26:18,420 --> 00:26:20,320
+好，那现在我们就是这一部分的样式了。
+
+355
+00:26:20,320 --> 00:26:22,960
+这一部分是没有样式，的用的都是浏览器的默认样式啊。
+
+356
+00:26:22,960 --> 00:26:28,930
+你看这里边是有列表的，就是文章内容这一部分，你看是不是有O L L I对吧？
+
+357
+00:26:28,930 --> 00:26:30,020
+一些列表样式。
+
+358
+00:26:30,020 --> 00:26:32,130
+那么现在的样式呢，就是浏览器的默认样式。
+
+359
+00:26:32,130 --> 00:26:34,340
+当然说，你说觉得默认样式还OK，那就OK；
+
+360
+00:26:34,340 --> 00:26:37,140
+，那你觉得默认样式不OK，不好看啊？
+
+361
+00:26:37,140 --> 00:26:38,410
+你看这些代码都没有样式。
+
+362
+00:26:38,850 --> 00:26:55,760
+那么还要去加样式，这里呢，我给大家说一下啊，这个 blog detail 其他都没有什么难度，就是这一块儿啊，一个是 V A T M L 指令多了一个支持了啊，就是模板里边有指令，指令又多了一个了，叫做 V A T M L。
+
+363
+00:26:55,760 --> 00:27:04,160
+把总结一下啊，另外呢，就是生成的文章内容呢是不带样式的，就是这一部分啊，它不会有传样式过来，它只传传一个 A 原始的 A T M L。
+
+364
+00:27:04,160 --> 00:27:07,320
+那么样式呢，你在前台页面自己去自己去使用，自己去找一个样式。
+
+365
+00:27:07,810 --> 00:27:12,190
+关于 Markdown 的，因为这个这个 HTML 是 Markdown 生成的，对吧？
+
+366
+00:27:12,190 --> 00:27:15,270
+关于 Markdown 生成的 HTML 呢，有哪些样式呢？
+
+367
+00:27:15,270 --> 00:27:17,620
+多得很，你百度去搜，一搜一大堆。
+
+368
+00:27:17,620 --> 00:27:25,930
+啊，我这里呢就给他给大家把这个样式提供好了，就在这儿有个 Markdown CSS 啊，你把这个复制粘贴到你的 Style 里边儿啊。
+
+369
+00:27:25,930 --> 00:27:28,660
+有的同学呢觉得是我只想自己定义一下，你自己去定义吧。
+
+370
+00:27:28,660 --> 00:27:33,120
+你看吧，它给你生成的 HTML 里边呢都是带了一些啊元素的，对吧？
+
+371
+00:27:33,120 --> 00:27:35,920
+你把一元素的样式呢去设置一下就完事儿了啊。
+
+372
+00:27:35,920 --> 00:27:37,040
+而且呢，它这个整个容器。
+
+373
+00:27:37,970 --> 00:27:40,980
+整个容器呢，它是给你给了一个给了你一个样式叫做，哎，跑哪去了？
+
+374
+00:27:40,980 --> 00:27:44,540
+哦，没有给，没有给任何样式啊。
+
+375
+00:27:44,540 --> 00:27:48,050
+呃，那么你可以找到找到这个内样式下面的其他其他的地方去设置样式。
+
+376
+00:27:48,050 --> 00:27:52,910
+好，那么我们看一下这边，这边这个 CSS 里边，我们把这个粘贴过来，粘贴过来啊。
+
+377
+00:27:52,910 --> 00:27:57,220
+它有一个副元素啊，副元素都在 Markdown body 下边。
+
+378
+00:27:57,220 --> 00:28:07,320
+那么我们这里就简单了，Markdown body 呢，我们就把这个东西作为 Markdown body 吧，就把这个 plus。
+
+379
+00:28:07,980 --> 00:28:13,420
+Markdown body啊，这么个样式。
+
+380
+00:28:13,420 --> 00:28:16,310
+那么，也就是它下边的所有的内容呢，都受这个样式的影响。
+
+381
+00:28:16,310 --> 00:28:18,340
+好，我们加入进去啊。
+
+382
+00:28:18,340 --> 00:28:22,500
+呃，接下来我们只只需要把这个样式引入，在这个页面中引入。
+
+383
+00:28:22,500 --> 00:28:27,950
+呃，styles markdown叫CSS。
+
+384
+00:28:27,950 --> 00:28:30,240
+好，引入进来，你看样式就有了。
+
+385
+00:28:30,240 --> 00:28:38,130
+刷新，哎，你看样式是不是有了？
+
+386
+00:28:38,500 --> 00:28:38,820
+对吧？
+
+387
+00:28:38,820 --> 00:28:40,520
+样式要好看一些了。
+
+388
+00:28:40,520 --> 00:28:44,340
+嗯，这个整个容器呢，离上下有点 margin 吧，这是个 margin。
+
+389
+00:28:44,340 --> 00:28:56,680
+第二，mark down body 设置个 margin，上下呢为 e e m，左右为零。
+
+390
+00:28:56,680 --> 00:29:02,110
+嗯，没效果。
+
+391
+00:29:02,110 --> 00:29:07,730
+mark down，哎哎，我怎么写错到这儿来了？
+
+392
+00:29:08,560 --> 00:29:17,110
+这边啊，好，上下留点距离啊，或者是再多一点吧。
+
+393
+00:29:17,110 --> 00:29:19,610
+二眼，好，差不多。
+
+394
+00:29:19,610 --> 00:29:28,520
+呃，然后我们再再往下看啊，这一部分的样式呢，就是代码着色还没有，它有个代码区域的一个背景，一个淡色的背景，对吧？
+
+395
+00:29:28,520 --> 00:29:29,850
+但是呢，没有代码着色。
+
+396
+00:29:29,850 --> 00:29:32,460
+代码着色呢，这个央视里边就没提供了啊。
+
+397
+00:29:32,460 --> 00:29:39,180
+你可以使用一个第三方库叫做 Night High Light，就高亮高亮显示，专它专门用来高亮显示。
+
+398
+00:29:39,630 --> 00:29:45,110
+呃，一些代码位置的，你看这一部分呢，其实有很多的元素，它生成了很多的元素。
+
+399
+00:29:45,110 --> 00:29:53,810
+你看有个 pre 元素里边有 code 啊，有个 class language js 这些 class 都没有啊，都没有这些的样式。
+
+400
+00:29:53,810 --> 00:29:55,620
+那么这个这个元素是谁生成出来的呢？
+
+401
+00:29:55,620 --> 00:29:57,640
+这些元素其实也是它生成出来的。
+
+402
+00:29:57,640 --> 00:30:07,510
+将来我们做后台页面的时候，就会用到这个第三方库生成代码部分呢，要用到它来生成一些比较精细的元素，不然的话它就整个一大块儿啊。
+
+403
+00:30:07,510 --> 00:30:09,870
+你看，你看这一部分都全是生成元素了。
+
+404
+00:30:10,190 --> 00:30:23,040
+那么现在我们只需要用这个 G S 里边的一些 C S S，那我这里呢建议大家用这个 GitHub 的 C S S，啊，当然你可以根据自己喜欢啊，看一下它这个 Styles 目录，它下面有很多的 C S S。
+
+405
+00:30:23,040 --> 00:30:30,120
+那么首先我们安装，停止，安装一下这个 High Night 的 G S。
+
+406
+00:30:30,120 --> 00:30:35,420
+它的里边的 G S 功能我们现在用不上，将来呢我们做后台页面的时候还用得上啊，现在用不上。
+
+407
+00:30:35,420 --> 00:30:39,340
+那么我们再启动啊，我我现在只会用到它，哎。
+
+408
+00:30:40,130 --> 00:30:49,070
+我们只会用到它的一些 CSS，把这 CSS 导入进来。
+
+409
+00:30:49,070 --> 00:30:53,420
+呃，到这边，在这儿啊，导入啊。
+
+410
+00:30:53,420 --> 00:31:00,670
+刚才导入地方，刚才这个 detail 里边这这个地方导入错了啊，这个应该在这里导入，在这里导入。
+
+411
+00:31:00,670 --> 00:31:07,660
+好了，保存啊，然后再看，刷新。
+
+412
+00:31:07,660 --> 00:31:09,900
+你看代码位置啊，是不是代码左侧了？
+
+413
+00:31:10,640 --> 00:31:10,910
+对吧？
+
+414
+00:31:10,910 --> 00:31:11,740
+那么就差不多了啊。
+
+415
+00:31:11,740 --> 00:31:13,920
+这个页面文章内容部分是不是就显示出来了？
+
+416
+00:31:13,920 --> 00:31:17,260
+那么 blog detail 就做完了。
+
+417
+00:31:17,260 --> 00:31:24,670
+好，那么接着下一个组件啊， blog T O C 就这个组件，这个组件这个组件没有任何难度啊，我们直接来就行了。
+
+418
+00:31:24,670 --> 00:31:27,380
+好，新建一个文件啊，有了啊， blog T O C。
+
+419
+00:31:27,380 --> 00:31:31,470
+其实这一部分呢，跟我们之前做那个 blog category 差不多，对吧？
+
+420
+00:31:31,470 --> 00:31:32,290
+是不是跟差差不多？
+
+421
+00:31:32,290 --> 00:31:33,210
+而且样式都差不多啊。
+
+422
+00:31:33,210 --> 00:31:35,230
+我这里懒得去提取了，就把这个样式拿过来用吧。
+
+423
+00:31:35,230 --> 00:31:38,870
+呃， T O C。
+
+424
+00:31:42,240 --> 00:31:55,890
+叫做 blog toc container，好，这里边写个 div div blog toc container 啊，宽度呢也是三百个像素固定，呃，然后在这里边写啥呢？
+
+425
+00:31:55,890 --> 00:31:59,310
+这里边我们用另外一个组件啊，就把跟之前的差不多，我们把之前稍微复制一下吧。
+
+426
+00:31:59,310 --> 00:32:10,230
+category 这里导入导入这个 right list。
+
+427
+00:32:10,610 --> 00:32:30,750
+Right, right, list. 注册组件 components, right list. 好，然后这里边需要一些数据吧？
+
+428
+00:32:30,750 --> 00:32:32,000
+都这边这边的问题还多啊。
+
+429
+00:32:32,000 --> 00:32:36,160
+首先是一个 props，它本身需要一个数据，就这个组件需要一些数据，什么数据呢？
+
+430
+00:32:36,160 --> 00:32:38,390
+就是文章的 T O C 目录，对吧？
+
+431
+00:32:38,390 --> 00:32:39,950
+所以 T O C 你要给给我。
+
+432
+00:32:40,650 --> 00:32:41,340
+类型是什么呢？
+
+433
+00:32:41,340 --> 00:32:56,770
+类型是一个 array，啊，好，那么这边呢，我要传递给他 detail 里边，我要把这个文章的 t 目录 t o c 传递给他，就是 data 点 t o c，没什么问题吧？
+
+434
+00:32:56,770 --> 00:32:57,560
+这是文章对象嘛？
+
+435
+00:32:57,560 --> 00:33:00,110
+里边有个属性叫 t o c，把这个数据传给他。
+
+436
+00:33:00,110 --> 00:33:10,540
+同样的道理呢，如果说数据还没有出来的话，我这里呢给他一个呃 data，啊，data 点 t o c，啊 data。
+
+437
+00:33:10,810 --> 00:33:16,320
+如果说文章数据都还没有出来的话，那么我就什么都没有传递啊，就是它不显示这个组件啊。
+
+438
+00:33:16,320 --> 00:33:17,990
+其其他情况呢，我就显示啊。
+
+439
+00:33:17,990 --> 00:33:25,330
+另外呢，我这里给他给他个D I V吧，这个D I V就就是rise container。
+
+440
+00:33:25,330 --> 00:33:39,080
+这个D I V呢也要显示个加载中的效果，v loading is loading啊，把这个D I V设置一下啊。
+
+441
+00:33:39,860 --> 00:33:41,120
+宽度就三百吧，三百个像素。
+
+442
+00:33:41,120 --> 00:33:54,560
+高度的话百分之百，呃，overflow y，呃，scroll，呃，box-sizing: border-box，position relative。
+
+443
+00:33:54,560 --> 00:34:03,950
+好了，那这里边呢，不那个T O C呢，它就不需要宽度了，宽度百分之百就O K了，高度百分之百O K，overflow y这些都不要了啊。
+
+444
+00:34:03,950 --> 00:34:09,030
+你外面有那个呃有那个滚动条，其他的我看一下啊，pandy。
+
+445
+00:34:10,510 --> 00:34:16,500
+这写的没什么问题啊，高度不要了，好，没什么问题啊。
+
+446
+00:34:16,500 --> 00:34:22,050
+其实这些东西呢，我们都可以放到外面，对吧？
+
+447
+00:34:22,050 --> 00:34:22,810
+都可以放到外面。
+
+448
+00:34:22,810 --> 00:34:28,440
+这些样式这些东西啊，你朋友不不一定按照我的来，你自己去调整，放到外面来。
+
+449
+00:34:28,440 --> 00:34:35,310
+然后这里边其实就不需要啥了啊，不需要啥了，宽度本身就百分之百，对吧？
+
+450
+00:34:35,310 --> 00:34:39,260
+OK，好，行了，我们看一下啊，这样子呢就把TOC传过来了，这个东西先不要。
+
+451
+00:34:39,780 --> 00:34:46,300
+好，你看宽度就差不多了，对吧？
+
+452
+00:34:46,300 --> 00:34:48,170
+文章分类啊，这里不是文章分类，是目录。
+
+453
+00:34:48,170 --> 00:34:52,820
+好，那下面就显示目录，什么数据传过来了呢？
+
+454
+00:34:52,820 --> 00:34:54,500
+它就把这个 T O C 传过来了。
+
+455
+00:34:54,500 --> 00:34:55,790
+我们来看一下这个组件树啊。
+
+456
+00:34:55,790 --> 00:34:59,890
+有的时候做着做着搞不清楚这个数据逻辑了，就把组件树拿出来好好看一下。
+
+457
+00:34:59,890 --> 00:35:07,520
+Detail layout 里边有个 blog T O C，你看是不是传了个 T O C 数据过来？
+
+458
+00:35:07,520 --> 00:35:08,900
+那么我要把这个数据干干嘛呢？
+
+459
+00:35:08,900 --> 00:35:09,300
+转换成。
+
+460
+00:35:09,770 --> 00:35:12,130
+一种它能这个组件能识别的格式交给他，对不对？
+
+461
+00:35:12,130 --> 00:35:15,070
+那么这个组件能识别什么格式呢？
+
+462
+00:35:15,070 --> 00:35:21,100
+就是个 list，就是有 name 属性，有 is selected 属性，所以有这些东西，对吧？
+
+463
+00:35:21,100 --> 00:35:26,260
+那么我们现在的给它的数据里边，无非就是没有 is selected 属性，对吧？
+
+464
+00:35:26,260 --> 00:35:29,910
+其他都是有的，is selected 属属属性是没有的。
+
+465
+00:35:29,910 --> 00:35:34,300
+好，那么我们来处理一下吧。
+
+466
+00:35:34,300 --> 00:35:38,050
+这里边呢，如果说我们原封不动的给它 T O C，可不可以呢？
+
+467
+00:35:38,050 --> 00:35:39,190
+当然是可以的，你看一下。
+
+468
+00:35:39,830 --> 00:35:41,790
+是不是已经出来了？
+
+469
+00:35:41,790 --> 00:35:47,750
+缘分互动给他的 T O C，只不过呢，他没有选中效果，他不知道哪一个选中。
+
+470
+00:35:47,750 --> 00:35:49,390
+那么关键是到底哪一个选中了？
+
+471
+00:35:49,390 --> 00:35:53,190
+这个还不是一个简单的问题，它取决于啥呀？
+
+472
+00:35:53,190 --> 00:35:59,600
+它不仅取决于地址栏，要说有些同学啊，地址栏里边有概述，概述里边，嗯，我们这样吧，我们先暂时这样子。
+
+473
+00:35:59,600 --> 00:36:01,630
+然后呢，它不是有个点击事件吗？
+
+474
+00:36:01,630 --> 00:36:07,430
+是那个词，点击事件什么 handle 是那个词，我们来处理一下这个点击事件。
+
+475
+00:36:07,430 --> 00:36:09,550
+我们先看一下点击事件该怎么写。
+
+476
+00:36:09,880 --> 00:36:12,810
+看了点击事件过后呢，你就知道了这个选中状态跟什么东西有关系。
+
+477
+00:36:12,810 --> 00:36:18,500
+好，那么它是会给我们一个对象，这是我们之前写的组件啊。
+
+478
+00:36:18,500 --> 00:36:26,300
+右键检查，控制台点了过后，你看不得是一个对象吗？
+
+479
+00:36:26,300 --> 00:36:31,630
+Anchor name，点这个不得是个对象吗？
+
+480
+00:36:31,630 --> 00:36:36,640
+Anchor children 啊 name，我们要做啥事儿啊？
+
+481
+00:36:36,640 --> 00:36:39,160
+我们只是要改变这个地址的南端的哈希，对不对？
+
+482
+00:36:39,160 --> 00:36:40,040
+是不是只改动哈希？
+
+483
+00:36:41,090 --> 00:36:43,720
+比方说，你点这个东西，你是不是把哈希改为什么？
+
+484
+00:36:43,720 --> 00:36:48,400
+改为这个，它不会调，是不是调到这来了？
+
+485
+00:36:48,400 --> 00:36:49,290
+为什么调到这来了？
+
+486
+00:36:49,290 --> 00:36:52,420
+因为我们的内容部分它就对应这个哈希值，看没？
+
+487
+00:36:52,420 --> 00:37:00,090
+ID它为这个，所以说我们这里要做的事情其实很简单，就是location啊，改动了它的哈希，哈希为什么呢？
+
+488
+00:37:00,090 --> 00:37:08,740
+哈希为item点anchor，好，保存，你看一下啊，点这个，哎，刷新。
+
+489
+00:37:11,340 --> 00:37:16,800
+点这个，你看，点这个，所以可以跳转了，跳转位置了。
+
+490
+00:37:16,800 --> 00:37:21,120
+那么现在我我问大家，选中状态是什么呢？
+
+491
+00:37:21,120 --> 00:37:24,140
+选中状态是不是跟这个东西有关系啊？
+
+492
+00:37:24,140 --> 00:37:27,430
+跟哈希值有关系，对吧？
+
+493
+00:37:27,430 --> 00:37:29,370
+但是啊，还不仅仅跟它有关系。
+
+494
+00:37:29,370 --> 00:37:34,870
+你看这边，哎，哈希值为它，它是不是选中的？
+
+495
+00:37:34,870 --> 00:37:38,180
+接下来我们往下翻，哈希值变没？
+
+496
+00:37:38,180 --> 00:37:38,640
+没变吧？
+
+497
+00:37:40,350 --> 00:37:40,560
+啊！
+
+498
+00:37:40,560 --> 00:37:42,540
+你看这里，这个选中状态变没变？
+
+499
+00:37:42,540 --> 00:37:46,820
+是不是在变？
+
+500
+00:37:46,820 --> 00:37:47,440
+啊！
+
+501
+00:37:47,440 --> 00:37:54,090
+你看到这儿，到这儿，哎，上翻啊！
+
+502
+00:37:54,090 --> 00:37:56,850
+所以选中状态状态在变，但是哈希值没变。
+
+503
+00:37:56,850 --> 00:37:59,170
+所以选中状态呢，还跟其他东西有关系。
+
+504
+00:37:59,170 --> 00:38:03,490
+因此，这个选中状态呢，我们暂时还不知道该怎么处理。
+
+505
+00:38:03,490 --> 00:38:04,340
+我们后边再说啊！
+
+506
+00:38:04,340 --> 00:38:05,940
+这里呢，还要需要需要一些技巧。
+
+507
+00:38:05,940 --> 00:38:08,600
+我们后边再说，因为。
+
+508
+00:38:08,850 --> 00:38:10,300
+目前这个问题在在于什么呢？
+
+509
+00:38:10,300 --> 00:38:20,200
+因为这个滚动条不是这个组件的，是另外一个组件的，是它的兄弟组件，还也不是它的副组件，也不是它的子组件，是它的兄弟组件，别的组件跟它没有直接关系的组件。
+
+510
+00:38:20,200 --> 00:38:25,130
+那么这个时候，你要这两个组件之间通信，又不能光通过地址栏，对吧？
+
+511
+00:38:25,130 --> 00:38:27,290
+地址栏也没有变化呀，对吧？
+
+512
+00:38:27,290 --> 00:38:29,950
+它只是滚动条变化了，地址栏也没有变化呀。
+
+513
+00:38:29,950 --> 00:38:33,760
+那么这个时候通信的时候呢，会遇到一些问题啊。
+
+514
+00:38:33,760 --> 00:38:35,250
+我们之后再说。
+
+515
+00:38:35,250 --> 00:38:38,090
+好，OK，我们大概的呢就做成这个样子啊。
+
+516
+00:38:38,090 --> 00:38:39,200
+当然呢有很多的不是。
+
+517
+00:38:39,480 --> 00:38:41,350
+很完善的地方呢，我们慢慢来啊。
+
+518
+00:38:41,350 --> 00:38:45,500
+当然，我们如果说跳转的时候觉得跳转的太突兀了，你可以给它设置一个滚动条那一块啊。
+
+519
+00:38:45,500 --> 00:38:47,700
+具有滚动条的是不是在这儿？
+
+520
+00:38:47,700 --> 00:38:50,930
+这个没有 content 具有滚动条，对吧？
+
+521
+00:38:50,930 --> 00:38:57,120
+我们给它设置一个这个叫做 scroll behavior 啊，smooth，学过了对吧？
+
+522
+00:38:57,120 --> 00:38:59,440
+点击刷新一次啊。
+
+523
+00:38:59,440 --> 00:39:05,230
+点击，你看是不是跳过来了，对吧？
+
+524
+00:39:05,230 --> 00:39:09,000
+当然，你也可以复杂一点的话，可以用 JS 来去控制这个滚动条，哈哈，那那个这个。
+
+525
+00:39:09,430 --> 00:39:11,460
+就比较麻烦一点了。
+
+526
+00:39:11,460 --> 00:39:18,470
+好了，这是这个页面，还没有做完，但是我们把这一部分啊比较简单的先给它搞定。
+
+527
+00:39:18,470 --> 00:39:20,320
+好，这是这节课的内容。
+

@@ -1,0 +1,86 @@
+01 技术提升\01 HTML+CSS收官\02. 表单进阶-HTML【获取优质IT网课加微信：2268731.mp4】.mp4	RuntimeError	ffmpeg 抽音频失败:
+brubberband
+  libavutil      59. 39.100 / 59. 39.100
+  libavcodec     61. 19.100 / 61. 19.100
+  libavformat    61.  7.100 / 61.  7.100
+  libavdevice    61.  3.100 / 61.  3.100
+  libavfilter    10.  4.100 / 10.  4.100
+  libswscale      8.  3.100 /  8.  3.100
+  libswresample   5.  3.100 /  5.  3.100
+  libpostproc    58.  3.100 / 58.  3.100
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000022c8d1cd780] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000022c8d1cd780] moov atom not found
+[in#0 @ 0000022c8d1cd380] Error opening input: Invalid data found when processing input
+Error opening input file E:\前端\渡一前端大师课\01 技术提升\01 HTML+CSS收官\02. 表单进阶-HTML【获取优质IT网课加微信：2268731.mp4】.mp4.
+Error opening input files: Invalid data found when processing input
+
+01 技术提升\01 HTML+CSS收官\02. 表单进阶-HTML【获取优质IT网课加微信：2268731.mp4】.mp4	RuntimeError	ffmpeg 抽音频失败:
+brubberband
+  libavutil      59. 39.100 / 59. 39.100
+  libavcodec     61. 19.100 / 61. 19.100
+  libavformat    61.  7.100 / 61.  7.100
+  libavdevice    61.  3.100 / 61.  3.100
+  libavfilter    10.  4.100 / 10.  4.100
+  libswscale      8.  3.100 /  8.  3.100
+  libswresample   5.  3.100 /  5.  3.100
+  libpostproc    58.  3.100 / 58.  3.100
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000285b480ed40] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000285b480ed40] moov atom not found
+[in#0 @ 00000285b480e980] Error opening input: Invalid data found when processing input
+Error opening input file E:\前端\渡一前端大师课\01 技术提升\01 HTML+CSS收官\02. 表单进阶-HTML【获取优质IT网课加微信：2268731.mp4】.mp4.
+Error opening input files: Invalid data found when processing input
+
+01 技术提升\01 HTML+CSS收官\02. 表单进阶-HTML【获取优质IT网课加微信：2268731.mp4】.mp4	RuntimeError	ffmpeg 抽音频失败:
+brubberband
+  libavutil      59. 39.100 / 59. 39.100
+  libavcodec     61. 19.100 / 61. 19.100
+  libavformat    61.  7.100 / 61.  7.100
+  libavdevice    61.  3.100 / 61.  3.100
+  libavfilter    10.  4.100 / 10.  4.100
+  libswscale      8.  3.100 /  8.  3.100
+  libswresample   5.  3.100 /  5.  3.100
+  libpostproc    58.  3.100 / 58.  3.100
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001850f18eb80] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001850f18eb80] moov atom not found
+[in#0 @ 000001850f18e780] Error opening input: Invalid data found when processing input
+Error opening input file E:\前端\渡一前端大师课\01 技术提升\01 HTML+CSS收官\02. 表单进阶-HTML【获取优质IT网课加微信：2268731.mp4】.mp4.
+Error opening input files: Invalid data found when processing input
+
+01 技术提升\01 HTML+CSS收官\05. 绝对定位收官【获取优质IT网课加微信：2268731.mp4】.mp4	RuntimeError	ffmpeg 抽音频失败:
+69b5440] Sample rate index in program config element does not match the sample rate index configured by the container.
+[aac @ 0000025d669b5440] Reserved bit set.
+[aac @ 0000025d669b5440] Number of bands (2) exceeds limit (1).
+[aist#0:1/aac @ 0000025d688aba80] [dec:aac @ 0000025d6b2c0e40] Error submitting packet to decoder: Invalid data found when processing input
+[aac @ 0000025d669b5440] Number of bands (28) exceeds limit (16).
+[aist#0:1/aac @ 0000025d688aba80] [dec:aac @ 0000025d6b2c0e40] Error submitting packet to decoder: Invalid data found when processing input
+[out#0/wav @ 0000025d66a7eec0] video:0KiB audio:39862KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.000485%
+size=   39862KiB time=00:21:43.17 bitrate= 250.6kbits/s speed= 205x    
+Conversion failed!
+
+01 技术提升\01 HTML+CSS收官\02. 表单进阶-HTML【获取优质IT网课加微信：2268731.mp4】.mp4	RuntimeError	ffmpeg 抽音频失败:
+brubberband
+  libavutil      59. 39.100 / 59. 39.100
+  libavcodec     61. 19.100 / 61. 19.100
+  libavformat    61.  7.100 / 61.  7.100
+  libavdevice    61.  3.100 / 61.  3.100
+  libavfilter    10.  4.100 / 10.  4.100
+  libswscale      8.  3.100 /  8.  3.100
+  libswresample   5.  3.100 /  5.  3.100
+  libpostproc    58.  3.100 / 58.  3.100
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000202b310ed40] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000202b310ed40] moov atom not found
+[in#0 @ 00000202b310e9c0] Error opening input: Invalid data found when processing input
+Error opening input file E:\前端\渡一前端大师课\01 技术提升\01 HTML+CSS收官\02. 表单进阶-HTML【获取优质IT网课加微信：2268731.mp4】.mp4.
+Error opening input files: Invalid data found when processing input
+
+01 技术提升\01 HTML+CSS收官\05. 绝对定位收官【获取优质IT网课加微信：2268731.mp4】.mp4	RuntimeError	ffmpeg 抽音频失败:
+hen processing input
+[aac @ 0000019569344200] Sample rate index in program config element does not match the sample rate index configured by the container.
+[aac @ 0000019569344200] Number of bands (16) exceeds limit (13).
+[aist#0:1/aac @ 000001956b1abc40] [dec:aac @ 000001956dbf0c00] Error submitting packet to decoder: Invalid data found when processing input
+[aac @ 0000019569344200] Number of bands (37) exceeds limit (26).
+[aist#0:1/aac @ 000001956b1abc40] [dec:aac @ 000001956dbf0c00] Error submitting packet to decoder: Invalid data found when processing input
+[out#0/wav @ 00000195692cf200] video:0KiB audio:39862KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.000485%
+size=   39862KiB time=00:21:43.17 bitrate= 250.6kbits/s speed=1.26e+03x    
+Conversion failed!
+

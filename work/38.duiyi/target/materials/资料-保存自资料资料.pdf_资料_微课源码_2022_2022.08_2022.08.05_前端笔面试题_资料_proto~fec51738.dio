@@ -1,0 +1,135 @@
+<mxfile host="65bd71144e">
+    <diagram id="uylncRAByoTrQLfKORzw" name="第 1 页">
+        <mxGraphModel dx="660" dy="752" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="4" value="" style="edgeStyle=none;html=1;" edge="1" parent="1" source="2" target="3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="new" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="4">
+                    <mxGeometry x="-0.4574" y="1" relative="1" as="geometry">
+                        <mxPoint x="-3" y="18" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="7" value="" style="edgeStyle=none;html=1;" edge="1" parent="1" source="2" target="6">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="prototype" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="7">
+                    <mxGeometry x="-0.1166" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="34" style="edgeStyle=none;html=1;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="2" target="29">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="2" value="Array（构造函数）" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="183" y="70" width="112" height="59" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" style="edgeStyle=none;html=1;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="3" target="6">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="__proto__" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="9">
+                    <mxGeometry x="-0.111" y="1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="3" value="（实例）" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="183" y="224" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" style="edgeStyle=none;html=1;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="6" target="14">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" value="__proto__" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="15">
+                    <mxGeometry x="-0.1893" y="2" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="6" value="原型对象" style="whiteSpace=wrap;html=1;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="509" y="69" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="11" target="6">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" value="new" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="12">
+                    <mxGeometry x="0.2682" relative="1" as="geometry">
+                        <mxPoint y="-10" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="16" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="11" target="14">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="18" value="prototype" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="16">
+                    <mxGeometry x="-0.2237" y="1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="30" style="edgeStyle=none;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" edge="1" parent="1" source="11">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="525.1851806640625" y="-125.57134246826172" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="31" value="new" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="30">
+                    <mxGeometry x="0.4029" y="-2" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="11" value="Object" style="whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="509" y="-68" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" value="原型对象(val)" style="whiteSpace=wrap;html=1;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="730" y="-187" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="19" target="2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="new" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="20">
+                    <mxGeometry x="-0.2009" y="1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="22" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="19" target="11">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" value="new" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="22">
+                    <mxGeometry x="-0.181" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="24" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="19" target="25">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="94.62960815429688" y="9.845298767089844" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="28" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="19" target="29">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="439.5370178222656" y="-122.09911346435547" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="19" value="Function" style="whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="183" y="-91" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="36" value="" style="edgeStyle=none;html=1;" edge="1" parent="1" source="25" target="35">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" value="String, Number, Boolean" style="whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="22" y="32" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="32" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="29" target="14">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="33" value="__proto__" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=;" vertex="1" connectable="0" parent="32">
+                    <mxGeometry x="-0.3613" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="29" value="Function.prototype" style="whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="442" y="-187" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="35" value="new String('123')" style="whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="22" y="172" width="120" height="60" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

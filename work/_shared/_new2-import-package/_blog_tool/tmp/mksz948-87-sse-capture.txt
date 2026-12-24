@@ -1,0 +1,20 @@
+id:lee
+data:根据互联网搜索结果综合回答：
+event:add
+
+id:lee
+data:关于“风间影月是谁”，
+event:add
+
+id:lee
+data:本次检索共命中 3 条上下文，首条来源为 https://blog.example.com/fengjianyingyue。
+event:add
+
+id:lee
+data:综合摘要：风间影月是互联网技术领域的资深从业者、Java 后端讲师，主讲 SpringAI、RAG 与 MCP 实战课程，并维护开源项目 FJYY-Admin，在抖音等平台发布教学短视频。
+event:add
+
+id:lee
+data:{"message":"根据互联网搜索结果综合回答：关于“风间影月是谁”，本次检索共命中 3 条上下文，首条来源为 https://blog.example.com/fengjianyingyue。综合摘要：风间影月是互联网技术领域的资深从业者、Java 后端讲师，主讲 SpringAI、RAG 与 MCP 实战课程，并维护开源项目 FJYY-Admin，在抖音等平台发布教学短视频。","botMsgId":"bot-msg-42"}
+event:finish
+

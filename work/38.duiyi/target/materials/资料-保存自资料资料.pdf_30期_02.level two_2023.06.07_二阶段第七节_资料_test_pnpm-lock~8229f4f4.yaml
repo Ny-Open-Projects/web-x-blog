@@ -1,0 +1,16 @@
+lockfileVersion: '6.1'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+dependencies:
+  jsikun:
+    specifier: ^1.0.0
+    version: 1.0.0
+
+packages:
+
+  /jsikun@1.0.0:
+    resolution: {integrity: sha512-3Bb/awvS5gwgwiF7KEr5V8LRruqj9yqf1TTp9NB93/xVZUHAOTEmNQFQzUhWbJ/PVB23LUozJ//0wYvhTJJTXw==}
+    dev: false

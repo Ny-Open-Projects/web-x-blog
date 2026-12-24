@@ -1,0 +1,15 @@
+{
+	"pages": ,
+	"globalStyle": {
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "",
+		"navigationBarBackgroundColor": "#f25037",
+		"backgroundColor": "#F8F8F8"
+	},
+	"tabBar": {
+		"color": "#666",
+		"selectedColor": "#f25037",
+		"backgroundColor": "#fff",
+		"list": 
+	}
+}

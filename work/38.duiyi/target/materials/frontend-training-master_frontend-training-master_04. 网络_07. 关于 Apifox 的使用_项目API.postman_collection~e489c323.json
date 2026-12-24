@@ -1,0 +1,150 @@
+{
+	"info": {
+		"_postman_id": "aa3606c6-f553-4527-934a-1b3fdc1ef675",
+		"name": "项目API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": ,
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"loginId\": \"guagua\",\n    \"nickname\": \"呱呱\",\n    \"loginPwd\": \"123123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base}}/api/user/reg",
+							"host": ,
+							"path": 
+						}
+					},
+					"response": 
+				},
+				{
+					"name": "登录",
+					"request": {
+						"method": "POST",
+						"header": ,
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"loginId\": \"guagua\",\n    \"loginPwd\": \"123123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base}}/api/user/login",
+							"host": ,
+							"path": 
+						}
+					},
+					"response": 
+				},
+				{
+					"name": "验证账号",
+					"request": {
+						"method": "GET",
+						"header": ,
+						"url": {
+							"raw": "{{base}}/api/user/exists?loginId=guaguagua",
+							"host": ,
+							"path": ,
+							"query": 
+						}
+					},
+					"response": 
+				},
+				{
+					"name": "当前登录的用户信息",
+					"request": {
+						"method": "GET",
+						"header": ,
+						"url": {
+							"raw": "{{base}}/api/user/profile",
+							"host": ,
+							"path": 
+						}
+					},
+					"response": 
+				}
+			]
+		},
+		{
+			"name": "其他接口",
+			"item": ,
+						"url": {
+							"raw": "{{base}}/api/movies?size=4&page=3",
+							"host": ,
+							"path": ,
+							"query": 
+						}
+					},
+					"response": 
+				},
+				{
+					"name": "省市区三级列表",
+					"request": {
+						"method": "GET",
+						"header": ,
+						"url": {
+							"raw": "{{base}}/api/citylist",
+							"host": ,
+							"path": 
+						}
+					},
+					"response": 
+				}
+			]
+		},
+		{
+			"name": "聊天接口",
+			"item": ,
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"content\": \"你知道是谁吗？\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base}}/api/chat",
+							"host": ,
+							"path": 
+						}
+					},
+					"response": 
+				},
+				{
+					"name": "获取聊天记录",
+					"request": {
+						"method": "GET",
+						"header": ,
+						"url": {
+							"raw": "{{base}}/api/chat/history",
+							"host": ,
+							"path": 
+						}
+					},
+					"response": 
+				}
+			]
+		}
+	],
+	"event": 
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": 
+			}
+		}
+	]
+}

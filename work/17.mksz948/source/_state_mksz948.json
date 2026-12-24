@@ -1,0 +1,2199 @@
+{
+ "id": "mksz948",
+ "name": "mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）",
+ "resource_root": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）",
+ "target_dir": "X:\\new\\ai课程\\mksz948\\target",
+ "total": 79,
+ "lessons": [
+  {
+   "key": "lesson_ch01_1_1_LLM大模型智能引擎实战_课程导学_网盘分享wpfx_org_cn_",
+   "lesson_no": "1-1",
+   "handle": "1-1",
+   "chapter": "第1章 LLM大模型智能引擎实战--课程导学",
+   "title": "LLM大模型智能引擎实战--课程导学【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第1章 LLM大模型智能引擎实战--课程导学\\1-1 LLM大模型智能引擎实战--课程导学【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第1章 LLM大模型智能引擎实战--课程导学\\1-1 LLM大模型智能引擎实战--课程导学【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch02_2_1_SpringAI_项目功能介绍与演示_网盘分享wpfx_org_cn_",
+   "lesson_no": "2-1",
+   "handle": "2-1",
+   "chapter": "第2章 初识SpringAI 项目功能与架构全解析",
+   "title": "SpringAI 项目功能介绍与演示【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第2章 初识SpringAI 项目功能与架构全解析\\2-1 SpringAI 项目功能介绍与演示【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第2章 初识SpringAI 项目功能与架构全解析\\2-1 SpringAI 项目功能介绍与演示【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch02_2_2_项目架构与SpringAI技术介绍_网盘分享wpfx_org_cn_",
+   "lesson_no": "2-2",
+   "handle": "2-2",
+   "chapter": "第2章 初识SpringAI 项目功能与架构全解析",
+   "title": "项目架构与SpringAI技术介绍【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第2章 初识SpringAI 项目功能与架构全解析\\2-2 项目架构与SpringAI技术介绍【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第2章 初识SpringAI 项目功能与架构全解析\\2-2 项目架构与SpringAI技术介绍【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch03_3_1_OpenJDK21与maven环境介绍_网盘分享wpfx_org_cn_",
+   "lesson_no": "3-1",
+   "handle": "3-1",
+   "chapter": "第3章 配置高效开发环境",
+   "title": "OpenJDK21与maven环境介绍【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第3章 配置高效开发环境\\3-1 OpenJDK21与maven环境介绍【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第3章 配置高效开发环境\\3-1 OpenJDK21与maven环境介绍【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch03_3_2_使用IDEA配置基础项目环境_网盘分享wpfx_org_cn_",
+   "lesson_no": "3-2",
+   "handle": "3-2",
+   "chapter": "第3章 配置高效开发环境",
+   "title": "使用IDEA配置基础项目环境【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第3章 配置高效开发环境\\3-2 使用IDEA配置基础项目环境【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第3章 配置高效开发环境\\3-2 使用IDEA配置基础项目环境【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch03_3_3_数据库选型对比抉择_网盘分享wpfx_org_cn_",
+   "lesson_no": "3-3",
+   "handle": "3-3",
+   "chapter": "第3章 配置高效开发环境",
+   "title": "数据库选型对比抉择【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第3章 配置高效开发环境\\3-3 数据库选型对比抉择【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第3章 配置高效开发环境\\3-3 数据库选型对比抉择【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch03_3_4_Docker安装MySql8数据库_网盘分享wpfx_org_cn_",
+   "lesson_no": "3-4",
+   "handle": "3-4",
+   "chapter": "第3章 配置高效开发环境",
+   "title": "Docker安装MySql8数据库【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第3章 配置高效开发环境\\3-4 Docker安装MySql8数据库【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第3章 配置高效开发环境\\3-4 Docker安装MySql8数据库【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch03_3_5_数据库可视化Navicat_建库建表_网盘分享wpfx_org_cn_",
+   "lesson_no": "3-5",
+   "handle": "3-5",
+   "chapter": "第3章 配置高效开发环境",
+   "title": "数据库可视化Navicat 建库建表【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第3章 配置高效开发环境\\3-5 数据库可视化Navicat 建库建表【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第3章 配置高效开发环境\\3-5 数据库可视化Navicat 建库建表【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch03_3_6_通义灵码AI编程助手集成_网盘分享wpfx_org_cn_",
+   "lesson_no": "3-6",
+   "handle": "3-6",
+   "chapter": "第3章 配置高效开发环境",
+   "title": "通义灵码AI编程助手集成【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第3章 配置高效开发环境\\3-6 通义灵码AI编程助手集成【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第3章 配置高效开发环境\\3-6 通义灵码AI编程助手集成【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch03_3_7_内网互通原则_私有专有网络_网盘分享wpfx_org_cn_",
+   "lesson_no": "3-7",
+   "handle": "3-7",
+   "chapter": "第3章 配置高效开发环境",
+   "title": "内网互通原则（私有专有网络）【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第3章 配置高效开发环境\\3-7 内网互通原则（私有专有网络）【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第3章 配置高效开发环境\\3-7 内网互通原则（私有专有网络）【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch04_4_1_SpringBoot3_快速入门_网盘分享wpfx_org_cn_",
+   "lesson_no": "4-1",
+   "handle": "4-1",
+   "chapter": "第4章 SpringBoot3 快速入门与配置管理",
+   "title": "SpringBoot3 快速入门【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第4章 SpringBoot3 快速入门与配置管理\\4-1 SpringBoot3 快速入门【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第4章 SpringBoot3 快速入门与配置管理\\4-1 SpringBoot3 快速入门【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch04_4_2_使用Maven搭建SpringBoot3基础架构_网盘分享wpfx_org_cn_",
+   "lesson_no": "4-2",
+   "handle": "4-2",
+   "chapter": "第4章 SpringBoot3 快速入门与配置管理",
+   "title": "使用Maven搭建SpringBoot3基础架构【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第4章 SpringBoot3 快速入门与配置管理\\4-2 使用Maven搭建SpringBoot3基础架构【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第4章 SpringBoot3 快速入门与配置管理\\4-2 使用Maven搭建SpringBoot3基础架构【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch04_4_3_SpringBoot配置文件yml的妙用_网盘分享wpfx_org_cn_",
+   "lesson_no": "4-3",
+   "handle": "4-3",
+   "chapter": "第4章 SpringBoot3 快速入门与配置管理",
+   "title": "SpringBoot配置文件yml的妙用【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第4章 SpringBoot3 快速入门与配置管理\\4-3 SpringBoot配置文件yml的妙用【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第4章 SpringBoot3 快速入门与配置管理\\4-3 SpringBoot配置文件yml的妙用【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch04_4_4_SpringBoot多环境配置文件解耦与搭配_网盘分享wpfx_org_cn_",
+   "lesson_no": "4-4",
+   "handle": "4-4",
+   "chapter": "第4章 SpringBoot3 快速入门与配置管理",
+   "title": "SpringBoot多环境配置文件解耦与搭配【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第4章 SpringBoot3 快速入门与配置管理\\4-4 SpringBoot多环境配置文件解耦与搭配【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第4章 SpringBoot3 快速入门与配置管理\\4-4 SpringBoot多环境配置文件解耦与搭配【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch05_5_1_SpringAI集成DeepSeek同步调用与系统提示词设定_网盘分享wpfx_org_cn_",
+   "lesson_no": "5-1",
+   "handle": "5-1",
+   "chapter": "第5章 大模型集成与高阶功能开发",
+   "title": "SpringAI集成DeepSeek同步调用与系统提示词设定【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第5章 大模型集成与高阶功能开发\\5-1 SpringAI集成DeepSeek同步调用与系统提示词设定【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第5章 大模型集成与高阶功能开发\\5-1 SpringAI集成DeepSeek同步调用与系统提示词设定【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch05_5_2_SpringAI集成DeepSeek使用Flux流式输出_网盘分享wpfx_org_cn_",
+   "lesson_no": "5-2",
+   "handle": "5-2",
+   "chapter": "第5章 大模型集成与高阶功能开发",
+   "title": "SpringAI集成DeepSeek使用Flux流式输出【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第5章 大模型集成与高阶功能开发\\5-2 SpringAI集成DeepSeek使用Flux流式输出【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第5章 大模型集成与高阶功能开发\\5-2 SpringAI集成DeepSeek使用Flux流式输出【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch05_5_3_使用AOP切面化统计大模型调用执行时间_网盘分享wpfx_org_cn_",
+   "lesson_no": "5-3",
+   "handle": "5-3",
+   "chapter": "第5章 大模型集成与高阶功能开发",
+   "title": "使用AOP切面化统计大模型调用执行时间【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第5章 大模型集成与高阶功能开发\\5-3 使用AOP切面化统计大模型调用执行时间【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第5章 大模型集成与高阶功能开发\\5-3 使用AOP切面化统计大模型调用执行时间【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch05_5_4_StopWatch秒表时间的优雅统计_网盘分享wpfx_org_cn_",
+   "lesson_no": "5-4",
+   "handle": "5-4",
+   "chapter": "第5章 大模型集成与高阶功能开发",
+   "title": "StopWatch秒表时间的优雅统计【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第5章 大模型集成与高阶功能开发\\5-4 StopWatch秒表时间的优雅统计【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第5章 大模型集成与高阶功能开发\\5-4 StopWatch秒表时间的优雅统计【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch05_5_5_使用隐藏文件_env进行大模型配置_网盘分享wpfx_org_cn_",
+   "lesson_no": "5-5",
+   "handle": "5-5",
+   "chapter": "第5章 大模型集成与高阶功能开发",
+   "title": "使用隐藏文件.env进行大模型配置【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第5章 大模型集成与高阶功能开发\\5-5 使用隐藏文件.env进行大模型配置【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第5章 大模型集成与高阶功能开发\\5-5 使用隐藏文件.env进行大模型配置【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch05_5_6_env加载并集成通义千问大模型_网盘分享wpfx_org_cn_",
+   "lesson_no": "5-6",
+   "handle": "5-6",
+   "chapter": "第5章 大模型集成与高阶功能开发",
+   "title": ".env加载并集成通义千问大模型【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第5章 大模型集成与高阶功能开发\\5-6 .env加载并集成通义千问大模型【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第5章 大模型集成与高阶功能开发\\5-6 .env加载并集成通义千问大模型【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch06_6_1_SSE服务端推送事件原理机制剖析_网盘分享wpfx_org_cn_",
+   "lesson_no": "6-1",
+   "handle": "6-1",
+   "chapter": "第6章 SSE实时通信与前端联调实战",
+   "title": "SSE服务端推送事件原理机制剖析【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第6章 SSE实时通信与前端联调实战\\6-1 SSE服务端推送事件原理机制剖析【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第6章 SSE实时通信与前端联调实战\\6-1 SSE服务端推送事件原理机制剖析【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch06_6_2_手把手构建基于Spring的SSE服务器_网盘分享wpfx_org_cn_",
+   "lesson_no": "6-2",
+   "handle": "6-2",
+   "chapter": "第6章 SSE实时通信与前端联调实战",
+   "title": "手把手构建基于Spring的SSE服务器【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第6章 SSE实时通信与前端联调实战\\6-2 手把手构建基于Spring的SSE服务器【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第6章 SSE实时通信与前端联调实战\\6-2 手把手构建基于Spring的SSE服务器【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch06_6_3_使用H5客户端连接SSE服务端_网盘分享wpfx_org_cn_",
+   "lesson_no": "6-3",
+   "handle": "6-3",
+   "chapter": "第6章 SSE实时通信与前端联调实战",
+   "title": "使用H5客户端连接SSE服务端【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第6章 SSE实时通信与前端联调实战\\6-3 使用H5客户端连接SSE服务端【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第6章 SSE实时通信与前端联调实战\\6-3 使用H5客户端连接SSE服务端【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch06_6_4_连接SSE服务并发送单条消息_网盘分享wpfx_org_cn_",
+   "lesson_no": "6-4",
+   "handle": "6-4",
+   "chapter": "第6章 SSE实时通信与前端联调实战",
+   "title": "连接SSE服务并发送单条消息【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第6章 SSE实时通信与前端联调实战\\6-4 连接SSE服务并发送单条消息【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第6章 SSE实时通信与前端联调实战\\6-4 连接SSE服务并发送单条消息【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch06_6_5_解决SSE服务调用的跨域问题_网盘分享wpfx_org_cn_",
+   "lesson_no": "6-5",
+   "handle": "6-5",
+   "chapter": "第6章 SSE实时通信与前端联调实战",
+   "title": "解决SSE服务调用的跨域问题【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第6章 SSE实时通信与前端联调实战\\6-5 解决SSE服务调用的跨域问题【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第6章 SSE实时通信与前端联调实战\\6-5 解决SSE服务调用的跨域问题【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch06_6_6_SSE服务群发消息给所有客户端_网盘分享wpfx_org_cn_",
+   "lesson_no": "6-6",
+   "handle": "6-6",
+   "chapter": "第6章 SSE实时通信与前端联调实战",
+   "title": "SSE服务群发消息给所有客户端【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第6章 SSE实时通信与前端联调实战\\6-6 SSE服务群发消息给所有客户端【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第6章 SSE实时通信与前端联调实战\\6-6 SSE服务群发消息给所有客户端【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch06_6_7_前后端SpringAI联调实现大模型流式交互_网盘分享wpfx_org_cn_",
+   "lesson_no": "6-7",
+   "handle": "6-7",
+   "chapter": "第6章 SSE实时通信与前端联调实战",
+   "title": "前后端SpringAI联调实现大模型流式交互【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第6章 SSE实时通信与前端联调实战\\6-7 前后端SpringAI联调实现大模型流式交互【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第6章 SSE实时通信与前端联调实战\\6-7 前后端SpringAI联调实现大模型流式交互【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch06_6_8_MD转HTML优化大模型输出格式_网盘分享wpfx_org_cn_",
+   "lesson_no": "6-8",
+   "handle": "6-8",
+   "chapter": "第6章 SSE实时通信与前端联调实战",
+   "title": "MD转HTML优化大模型输出格式【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第6章 SSE实时通信与前端联调实战\\6-8 MD转HTML优化大模型输出格式【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第6章 SSE实时通信与前端联调实战\\6-8 MD转HTML优化大模型输出格式【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch07_7_1_RAG知识库原理_网盘分享wpfx_org_cn_",
+   "lesson_no": "7-1",
+   "handle": "7-1",
+   "chapter": "第7章 构建高效的RAG知识库系统功能",
+   "title": "RAG知识库原理【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第7章 构建高效的RAG知识库系统功能\\7-1 RAG知识库原理【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第7章 构建高效的RAG知识库系统功能\\7-1 RAG知识库原理【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch07_7_2_使用Docker安装Redis作为向量库_网盘分享wpfx_org_cn_",
+   "lesson_no": "7-2",
+   "handle": "7-2",
+   "chapter": "第7章 构建高效的RAG知识库系统功能",
+   "title": "使用Docker安装Redis作为向量库【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第7章 构建高效的RAG知识库系统功能\\7-2 使用Docker安装Redis作为向量库【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第7章 构建高效的RAG知识库系统功能\\7-2 使用Docker安装Redis作为向量库【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch07_7_3_在项目中配置Redis与嵌入式模型_网盘分享wpfx_org_cn_",
+   "lesson_no": "7-3",
+   "handle": "7-3",
+   "chapter": "第7章 构建高效的RAG知识库系统功能",
+   "title": "在项目中配置Redis与嵌入式模型【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第7章 构建高效的RAG知识库系统功能\\7-3 在项目中配置Redis与嵌入式模型【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第7章 构建高效的RAG知识库系统功能\\7-3 在项目中配置Redis与嵌入式模型【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch07_7_4_上传并读取知识文档_网盘分享wpfx_org_cn_",
+   "lesson_no": "7-4",
+   "handle": "7-4",
+   "chapter": "第7章 构建高效的RAG知识库系统功能",
+   "title": "上传并读取知识文档【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第7章 构建高效的RAG知识库系统功能\\7-4 上传并读取知识文档【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第7章 构建高效的RAG知识库系统功能\\7-4 上传并读取知识文档【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch07_7_5_自定义文本切分与向量库存储_网盘分享wpfx_org_cn_",
+   "lesson_no": "7-5",
+   "handle": "7-5",
+   "chapter": "第7章 构建高效的RAG知识库系统功能",
+   "title": "自定义文本切分与向量库存储【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第7章 构建高效的RAG知识库系统功能\\7-5 自定义文本切分与向量库存储【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第7章 构建高效的RAG知识库系统功能\\7-5 自定义文本切分与向量库存储【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch07_7_6_根据用户提问搜索知识库_网盘分享wpfx_org_cn_",
+   "lesson_no": "7-6",
+   "handle": "7-6",
+   "chapter": "第7章 构建高效的RAG知识库系统功能",
+   "title": "根据用户提问搜索知识库【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第7章 构建高效的RAG知识库系统功能\\7-6 根据用户提问搜索知识库【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第7章 构建高效的RAG知识库系统功能\\7-6 根据用户提问搜索知识库【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch07_7_7_结合大模型优化知识库内容输出_网盘分享wpfx_org_cn_",
+   "lesson_no": "7-7",
+   "handle": "7-7",
+   "chapter": "第7章 构建高效的RAG知识库系统功能",
+   "title": "结合大模型优化知识库内容输出【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第7章 构建高效的RAG知识库系统功能\\7-7 结合大模型优化知识库内容输出【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第7章 构建高效的RAG知识库系统功能\\7-7 结合大模型优化知识库内容输出【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch08_8_1_联网搜索的基本流程以及原理_网盘分享wpfx_org_cn_",
+   "lesson_no": "8-1",
+   "handle": "8-1",
+   "chapter": "第8章 SearXNG 联网搜索集成实战",
+   "title": "联网搜索的基本流程以及原理【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第8章 SearXNG 联网搜索集成实战\\8-1 联网搜索的基本流程以及原理【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第8章 SearXNG 联网搜索集成实战\\8-1 联网搜索的基本流程以及原理【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch08_8_2_使用Docker安装SearXNG_网盘分享wpfx_org_cn_",
+   "lesson_no": "8-2",
+   "handle": "8-2",
+   "chapter": "第8章 SearXNG 联网搜索集成实战",
+   "title": "使用Docker安装SearXNG【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第8章 SearXNG 联网搜索集成实战\\8-2 使用Docker安装SearXNG【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第8章 SearXNG 联网搜索集成实战\\8-2 使用Docker安装SearXNG【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch08_8_3_在项目中集成SearXNG_网盘分享wpfx_org_cn_",
+   "lesson_no": "8-3",
+   "handle": "8-3",
+   "chapter": "第8章 SearXNG 联网搜索集成实战",
+   "title": "在项目中集成SearXNG【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第8章 SearXNG 联网搜索集成实战\\8-3 在项目中集成SearXNG【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第8章 SearXNG 联网搜索集成实战\\8-3 在项目中集成SearXNG【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch08_8_4_构建SeraXNG的URL请求地址_网盘分享wpfx_org_cn_",
+   "lesson_no": "8-4",
+   "handle": "8-4",
+   "chapter": "第8章 SearXNG 联网搜索集成实战",
+   "title": "构建SeraXNG的URL请求地址【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第8章 SearXNG 联网搜索集成实战\\8-4 构建SeraXNG的URL请求地址【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第8章 SearXNG 联网搜索集成实战\\8-4 构建SeraXNG的URL请求地址【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch08_8_5_实现OKHttp基于SearXNG的实时搜索_网盘分享wpfx_org_cn_",
+   "lesson_no": "8-5",
+   "handle": "8-5",
+   "chapter": "第8章 SearXNG 联网搜索集成实战",
+   "title": "实现OKHttp基于SearXNG的实时搜索【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第8章 SearXNG 联网搜索集成实战\\8-5 实现OKHttp基于SearXNG的实时搜索【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第8章 SearXNG 联网搜索集成实战\\8-5 实现OKHttp基于SearXNG的实时搜索【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch08_8_6_限制SearXNG搜索结果集的列表长度_网盘分享wpfx_org_cn_",
+   "lesson_no": "8-6",
+   "handle": "8-6",
+   "chapter": "第8章 SearXNG 联网搜索集成实战",
+   "title": "限制SearXNG搜索结果集的列表长度【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第8章 SearXNG 联网搜索集成实战\\8-6 限制SearXNG搜索结果集的列表长度【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第8章 SearXNG 联网搜索集成实战\\8-6 限制SearXNG搜索结果集的列表长度【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch08_8_7_结合大模型优化实时联网搜索_网盘分享wpfx_org_cn_",
+   "lesson_no": "8-7",
+   "handle": "8-7",
+   "chapter": "第8章 SearXNG 联网搜索集成实战",
+   "title": "结合大模型优化实时联网搜索【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第8章 SearXNG 联网搜索集成实战\\8-7 结合大模型优化实时联网搜索【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第8章 SearXNG 联网搜索集成实战\\8-7 结合大模型优化实时联网搜索【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_1_初识MCP_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-1",
+   "handle": "9-1",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "初识MCP【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-1 初识MCP【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-1 初识MCP【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_2_MCP的使用场景_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-2",
+   "handle": "9-2",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "MCP的使用场景【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-2 MCP的使用场景【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-2 MCP的使用场景【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_3_MCP_的通信机制_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-3",
+   "handle": "9-3",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "MCP 的通信机制【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-3 MCP 的通信机制【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-3 MCP 的通信机制【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_4_MCP服务平台的使用_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-4",
+   "handle": "9-4",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "MCP服务平台的使用【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-4 MCP服务平台的使用【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-4 MCP服务平台的使用【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_5_Cursor_集成MCP工具_本地_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-5",
+   "handle": "9-5",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "Cursor 集成MCP工具 - 本地【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-5 Cursor 集成MCP工具 - 本地【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-5 Cursor 集成MCP工具 - 本地【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_6_Cursor_集成MCP服务_远程_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-6",
+   "handle": "9-6",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "Cursor 集成MCP服务 - 远程【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-6 Cursor 集成MCP服务 - 远程【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-6 Cursor 集成MCP服务 - 远程【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_7_SpringAI_集成sdtio与SSE类型MCP_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-7",
+   "handle": "9-7",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "SpringAI 集成sdtio与SSE类型MCP【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-7 SpringAI 集成sdtio与SSE类型MCP【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-7 SpringAI 集成sdtio与SSE类型MCP【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_8_使用SpringAI开发第一个MCP工具_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-8",
+   "handle": "9-8",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "使用SpringAI开发第一个MCP工具【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-8 使用SpringAI开发第一个MCP工具【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-8 使用SpringAI开发第一个MCP工具【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_9_大模型的MCP工具自动编排能力_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-9",
+   "handle": "9-9",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "大模型的MCP工具自动编排能力【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-9 大模型的MCP工具自动编排能力【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-9 大模型的MCP工具自动编排能力【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_10_开发邮件MCP工具_配置邮箱_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-10",
+   "handle": "9-10",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "开发邮件MCP工具 - 配置邮箱【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-10 开发邮件MCP工具 - 配置邮箱【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-10 开发邮件MCP工具 - 配置邮箱【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_11_开发邮件MCP工具_工具开发_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-11",
+   "handle": "9-11",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "开发邮件MCP工具 - 工具开发【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-11 开发邮件MCP工具 - 工具开发【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-11 开发邮件MCP工具 - 工具开发【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_12_开发邮件MCP工具_Markdown转HTML_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-12",
+   "handle": "9-12",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "开发邮件MCP工具 - Markdown转HTML【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-12 开发邮件MCP工具 - Markdown转HTML【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-12 开发邮件MCP工具 - Markdown转HTML【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_13_开发邮件MCP工具_实现大模型记忆功能_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-13",
+   "handle": "9-13",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "开发邮件MCP工具 - 实现大模型记忆功能【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-13 开发邮件MCP工具 - 实现大模型记忆功能【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-13 开发邮件MCP工具 - 实现大模型记忆功能【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch09_9_14_开发邮件MCP工具_大模型自动匹配数据类型_网盘分享wpfx_org_cn_",
+   "lesson_no": "9-14",
+   "handle": "9-14",
+   "chapter": "第9章 深入理解与实践MCP服务",
+   "title": "开发邮件MCP工具 - 大模型自动匹配数据类型【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第9章 深入理解与实践MCP服务\\9-14 开发邮件MCP工具 - 大模型自动匹配数据类型【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第9章 深入理解与实践MCP服务\\9-14 开发邮件MCP工具 - 大模型自动匹配数据类型【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch10_10_1_SpringBoot3集成MyBatisPlus_网盘分享wpfx_org_cn_",
+   "lesson_no": "10-1",
+   "handle": "10-1",
+   "chapter": "第10章 基于MCP的大模型与数据库交互开发",
+   "title": "SpringBoot3集成MyBatisPlus【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第10章 基于MCP的大模型与数据库交互开发\\10-1 SpringBoot3集成MyBatisPlus【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第10章 基于MCP的大模型与数据库交互开发\\10-1 SpringBoot3集成MyBatisPlus【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch10_10_2_数据库MCP工具_创建商品信息_网盘分享wpfx_org_cn_",
+   "lesson_no": "10-2",
+   "handle": "10-2",
+   "chapter": "第10章 基于MCP的大模型与数据库交互开发",
+   "title": "数据库MCP工具 - 创建商品信息【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第10章 基于MCP的大模型与数据库交互开发\\10-2 数据库MCP工具 - 创建商品信息【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第10章 基于MCP的大模型与数据库交互开发\\10-2 数据库MCP工具 - 创建商品信息【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch10_10_3_数据库MCP工具_删除商品信息_网盘分享wpfx_org_cn_",
+   "lesson_no": "10-3",
+   "handle": "10-3",
+   "chapter": "第10章 基于MCP的大模型与数据库交互开发",
+   "title": "数据库MCP工具 - 删除商品信息【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第10章 基于MCP的大模型与数据库交互开发\\10-3 数据库MCP工具 - 删除商品信息【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第10章 基于MCP的大模型与数据库交互开发\\10-3 数据库MCP工具 - 删除商品信息【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch10_10_4_数据库MCP工具_枚举映射参数_网盘分享wpfx_org_cn_",
+   "lesson_no": "10-4",
+   "handle": "10-4",
+   "chapter": "第10章 基于MCP的大模型与数据库交互开发",
+   "title": "数据库MCP工具 - 枚举映射参数【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第10章 基于MCP的大模型与数据库交互开发\\10-4 数据库MCP工具 - 枚举映射参数【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第10章 基于MCP的大模型与数据库交互开发\\10-4 数据库MCP工具 - 枚举映射参数【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch10_10_5_数据库MCP工具_查询商品数据_网盘分享wpfx_org_cn_",
+   "lesson_no": "10-5",
+   "handle": "10-5",
+   "chapter": "第10章 基于MCP的大模型与数据库交互开发",
+   "title": "数据库MCP工具 - 查询商品数据【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第10章 基于MCP的大模型与数据库交互开发\\10-5 数据库MCP工具 - 查询商品数据【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第10章 基于MCP的大模型与数据库交互开发\\10-5 数据库MCP工具 - 查询商品数据【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch10_10_6_数据库MCP工具_修改商品数据_网盘分享wpfx_org_cn_",
+   "lesson_no": "10-6",
+   "handle": "10-6",
+   "chapter": "第10章 基于MCP的大模型与数据库交互开发",
+   "title": "数据库MCP工具 - 修改商品数据【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第10章 基于MCP的大模型与数据库交互开发\\10-6 数据库MCP工具 - 修改商品数据【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第10章 基于MCP的大模型与数据库交互开发\\10-6 数据库MCP工具 - 修改商品数据【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_1_云服务器的采购推荐_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-1",
+   "handle": "11-1",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "云服务器的采购推荐【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-1 云服务器的采购推荐【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-1 云服务器的采购推荐【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_2_安全组配置与SSH工具使用_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-2",
+   "handle": "11-2",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "安全组配置与SSH工具使用【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-2 安全组配置与SSH工具使用【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-2 安全组配置与SSH工具使用【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_3_云服务器配置安装OpenJDK21_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-3",
+   "handle": "11-3",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "云服务器配置安装OpenJDK21【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-3 云服务器配置安装OpenJDK21【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-3 云服务器配置安装OpenJDK21【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_4_云服务器安装Docker容器_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-4",
+   "handle": "11-4",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "云服务器安装Docker容器【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-4 云服务器安装Docker容器【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-4 云服务器安装Docker容器【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_5_Docker安装MySql8与数据表迁移_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-5",
+   "handle": "11-5",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "Docker安装MySql8与数据表迁移【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-5 Docker安装MySql8与数据表迁移【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-5 Docker安装MySql8与数据表迁移【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_6_Docker安装Redis_Stack_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-6",
+   "handle": "11-6",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "Docker安装Redis Stack【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-6 Docker安装Redis Stack【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-6 Docker安装Redis Stack【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_7_Docker安装SearXNG_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-7",
+   "handle": "11-7",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "Docker安装SearXNG【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-7 Docker安装SearXNG【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-7 Docker安装SearXNG【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_8_发布项目_生产环境参数配置_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-8",
+   "handle": "11-8",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "发布项目 - 生产环境参数配置【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-8 发布项目 - 生产环境参数配置【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-8 发布项目 - 生产环境参数配置【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_9_发布项目_SpringBoot3_项目打包发布_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-9",
+   "handle": "11-9",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "发布项目 - SpringBoot3 项目打包发布【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-9 发布项目 - SpringBoot3 项目打包发布【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-9 发布项目 - SpringBoot3 项目打包发布【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_10_发布项目_安装配置Nginx_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-10",
+   "handle": "11-10",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "发布项目 - 安装配置Nginx【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-10 发布项目 - 安装配置Nginx【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-10 发布项目 - 安装配置Nginx【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch11_11_11_发布项目_Nginx发布前端项目_网盘分享wpfx_org_cn_",
+   "lesson_no": "11-11",
+   "handle": "11-11",
+   "chapter": "第11章 云服务器部署与项目上线全流程指南",
+   "title": "发布项目 - Nginx发布前端项目【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第11章 云服务器部署与项目上线全流程指南\\11-11 发布项目 - Nginx发布前端项目【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第11章 云服务器部署与项目上线全流程指南\\11-11 发布项目 - Nginx发布前端项目【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch12_12_1_Cursor_集成自己的MCP服务_网盘分享wpfx_org_cn_",
+   "lesson_no": "12-1",
+   "handle": "12-1",
+   "chapter": "第12章 多平台集成MCP服务与智能体应用",
+   "title": "Cursor 集成自己的MCP服务【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第12章 多平台集成MCP服务与智能体应用\\12-1 Cursor 集成自己的MCP服务【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第12章 多平台集成MCP服务与智能体应用\\12-1 Cursor 集成自己的MCP服务【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch12_12_2_CherryStudio_集成自己的MCP服务_网盘分享wpfx_org_cn_",
+   "lesson_no": "12-2",
+   "handle": "12-2",
+   "chapter": "第12章 多平台集成MCP服务与智能体应用",
+   "title": "CherryStudio 集成自己的MCP服务【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第12章 多平台集成MCP服务与智能体应用\\12-2 CherryStudio 集成自己的MCP服务【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第12章 多平台集成MCP服务与智能体应用\\12-2 CherryStudio 集成自己的MCP服务【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch12_12_3_MacOS私有化部署Dify引擎_网盘分享wpfx_org_cn_",
+   "lesson_no": "12-3",
+   "handle": "12-3",
+   "chapter": "第12章 多平台集成MCP服务与智能体应用",
+   "title": "MacOS私有化部署Dify引擎【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第12章 多平台集成MCP服务与智能体应用\\12-3 MacOS私有化部署Dify引擎【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第12章 多平台集成MCP服务与智能体应用\\12-3 MacOS私有化部署Dify引擎【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch12_12_4_Windows本地私有部署Dify引擎_网盘分享wpfx_org_cn_",
+   "lesson_no": "12-4",
+   "handle": "12-4",
+   "chapter": "第12章 多平台集成MCP服务与智能体应用",
+   "title": "Windows本地私有部署Dify引擎【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第12章 多平台集成MCP服务与智能体应用\\12-4 Windows本地私有部署Dify引擎【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第12章 多平台集成MCP服务与智能体应用\\12-4 Windows本地私有部署Dify引擎【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch12_12_5_Dify_工作流集成MCP服务_网盘分享wpfx_org_cn_",
+   "lesson_no": "12-5",
+   "handle": "12-5",
+   "chapter": "第12章 多平台集成MCP服务与智能体应用",
+   "title": "Dify 工作流集成MCP服务【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第12章 多平台集成MCP服务与智能体应用\\12-5 Dify 工作流集成MCP服务【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第12章 多平台集成MCP服务与智能体应用\\12-5 Dify 工作流集成MCP服务【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  },
+  {
+   "key": "lesson_ch13_13_1_课程总结_网盘分享wpfx_org_cn_",
+   "lesson_no": "13-1",
+   "handle": "13-1",
+   "chapter": "第13章 LLM大模型智能引擎实战--课程总结",
+   "title": "课程总结【网盘分享wpfx.org.cn】",
+   "audio": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\audio\\第13章 LLM大模型智能引擎实战--课程总结\\13-1 课程总结【网盘分享wpfx.org.cn】.md",
+   "audio_ok": true,
+   "vision": "X:\\学习\\AI\\done\\1-resource\\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\\vision\\第13章 LLM大模型智能引擎实战--课程总结\\13-1 课程总结【网盘分享wpfx.org.cn】.md",
+   "vision_ok": true,
+   "code": [
+    {
+     "node": "cgr_unzip_target",
+     "evidence": "course_repo"
+    }
+   ],
+   "doc": [],
+   "has_code": true
+  }
+ ],
+ "done": {
+  "lesson_ch01_1_1_LLM大模型智能引擎实战_课程导学_网盘分享wpfx_org_cn_": {
+   "article_title": "Spring AI 智能引擎导学：RAG、MCP 与实时搜索如何拼成一个项目",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\1-1-SpringAI智能引擎导学：RAG、MCP与实时搜索全景.md",
+   "file_name": "1-1-SpringAI智能引擎导学：RAG、MCP与实时搜索全景.md",
+   "cjk": 1637,
+   "mermaid": 3,
+   "code_blocks": 2,
+   "finished_at": "2026-11-17 00:05:28"
+  },
+  "lesson_ch02_2_1_SpringAI_项目功能介绍与演示_网盘分享wpfx_org_cn_": {
+   "article_title": "项目功能全景演示：一个聊天框串起五大 AI 能力",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\2-1-项目功能全景演示：一个聊天框串起五大AI能力.md",
+   "file_name": "2-1-项目功能全景演示：一个聊天框串起五大AI能力.md",
+   "cjk": 1438,
+   "mermaid": 3,
+   "code_blocks": 3,
+   "finished_at": "2026-11-17 00:07:56"
+  },
+  "lesson_ch02_2_2_项目架构与SpringAI技术介绍_网盘分享wpfx_org_cn_": {
+   "article_title": "项目全景架构拆解：大模型的双重身份与 Spring AI 选型",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\2-2-项目全景架构拆解：大模型的双重身份与SpringAI选型.md",
+   "file_name": "2-2-项目全景架构拆解：大模型的双重身份与SpringAI选型.md",
+   "cjk": 1435,
+   "mermaid": 2,
+   "code_blocks": 4,
+   "finished_at": "2026-11-17 00:09:18"
+  },
+  "lesson_ch03_3_1_OpenJDK21与maven环境介绍_网盘分享wpfx_org_cn_": {
+   "article_title": "工欲善其事：OpenJDK 21 与 Maven 环境一次配好",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\3-1-工欲善其事：OpenJDK21与Maven环境一次配好.md",
+   "file_name": "3-1-工欲善其事：OpenJDK21与Maven环境一次配好.md",
+   "cjk": 936,
+   "mermaid": 1,
+   "code_blocks": 5,
+   "finished_at": "2026-11-17 00:29:35"
+  },
+  "lesson_ch03_3_2_使用IDEA配置基础项目环境_网盘分享wpfx_org_cn_": {
+   "article_title": "IDEA 起步：搭好多模块 Maven 工程的父工程",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\3-2-IDEA起步：搭好多模块Maven工程的父工程.md",
+   "file_name": "3-2-IDEA起步：搭好多模块Maven工程的父工程.md",
+   "cjk": 1129,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-17 00:31:15"
+  },
+  "lesson_ch03_3_3_数据库选型对比抉择_网盘分享wpfx_org_cn_": {
+   "article_title": "数据库选型：从 MySQL 到 MariaDB 的五个候选怎么选",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\3-3-数据库选型：从MySQL到MariaDB的五个候选怎么选.md",
+   "file_name": "3-3-数据库选型：从MySQL到MariaDB的五个候选怎么选.md",
+   "cjk": 1340,
+   "mermaid": 1,
+   "code_blocks": 2,
+   "finished_at": "2026-11-17 00:34:19"
+  },
+  "lesson_ch03_3_4_Docker安装MySql8数据库_网盘分享wpfx_org_cn_": {
+   "article_title": "Docker 安装 MySQL：从镜像拉取到数据持久化的完整闭环",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\3-4-Docker安装MySQL：从镜像拉取到数据持久化的完整闭环.md",
+   "file_name": "3-4-Docker安装MySQL：从镜像拉取到数据持久化的完整闭环.md",
+   "cjk": 1369,
+   "mermaid": 1,
+   "code_blocks": 9,
+   "finished_at": "2026-11-17 00:47:43"
+  },
+  "lesson_ch03_3_5_数据库可视化Navicat_建库建表_网盘分享wpfx_org_cn_": {
+   "article_title": "Navicat 建库建表：把商品表立起来，给 MCP 一个操作对象",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\3-5-Navicat建库建表：把商品表立起来给MCP一个操作对象.md",
+   "file_name": "3-5-Navicat建库建表：把商品表立起来给MCP一个操作对象.md",
+   "cjk": 1356,
+   "mermaid": 1,
+   "code_blocks": 3,
+   "finished_at": "2026-11-17 00:49:15"
+  },
+  "lesson_ch03_3_6_通义灵码AI编程助手集成_网盘分享wpfx_org_cn_": {
+   "article_title": "把 AI 助手装进 IDE：通义灵码与前端预览环境一次配齐",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\3-6-把AI助手装进IDE：通义灵码与前端预览环境一次配齐.md",
+   "file_name": "3-6-把AI助手装进IDE：通义灵码与前端预览环境一次配齐.md",
+   "cjk": 1241,
+   "mermaid": 0,
+   "code_blocks": 4,
+   "finished_at": "2026-11-17 00:51:47"
+  },
+  "lesson_ch03_3_7_内网互通原则_私有专有网络_网盘分享wpfx_org_cn_": {
+   "article_title": "联调前的必修课：内网互通原则与私有网络",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\3-7-联调前的必修课：内网互通原则与私有网络.md",
+   "file_name": "3-7-联调前的必修课：内网互通原则与私有网络.md",
+   "cjk": 1379,
+   "mermaid": 1,
+   "code_blocks": 2,
+   "finished_at": "2026-11-17 01:01:35"
+  },
+  "lesson_ch04_4_1_SpringBoot3_快速入门_网盘分享wpfx_org_cn_": {
+   "article_title": "Spring Boot 3 快速入门：从 XML 地狱到三行代码一个 Web 应用",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\4-1-SpringBoot3快速入门：从XML地狱到三行代码一个Web应用.md",
+   "file_name": "4-1-SpringBoot3快速入门：从XML地狱到三行代码一个Web应用.md",
+   "cjk": 1106,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-17 01:06:16"
+  },
+  "lesson_ch04_4_2_使用Maven搭建SpringBoot3基础架构_网盘分享wpfx_org_cn_": {
+   "article_title": "Maven 搭建 Spring Boot 3 骨架：父工程、mcp-client 模块与第一个接口",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\4-2-Maven搭建SpringBoot3骨架：父工程、mcp-client模块与第一个接口.md",
+   "file_name": "4-2-Maven搭建SpringBoot3骨架：父工程、mcp-client模块与第一个接口.md",
+   "cjk": 1172,
+   "mermaid": 0,
+   "code_blocks": 5,
+   "finished_at": "2026-11-17 01:10:23"
+  },
+  "lesson_ch04_4_3_SpringBoot配置文件yml的妙用_网盘分享wpfx_org_cn_": {
+   "article_title": "application.yml：把应用的行为写进配置",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\4-3-application.yml：把应用的行为写进配置.md",
+   "file_name": "4-3-application.yml：把应用的行为写进配置.md",
+   "cjk": 1023,
+   "mermaid": 0,
+   "code_blocks": 5,
+   "finished_at": "2026-11-17 01:32:36"
+  },
+  "lesson_ch04_4_4_SpringBoot多环境配置文件解耦与搭配_网盘分享wpfx_org_cn_": {
+   "article_title": "SpringBoot 多环境配置：profile 拆分与一键切换环境",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\4-4-SpringBoot多环境配置：profile拆分与一键切换环境.md",
+   "file_name": "4-4-SpringBoot多环境配置：profile拆分与一键切换环境.md",
+   "cjk": 1385,
+   "mermaid": 3,
+   "code_blocks": 6,
+   "finished_at": "2026-11-17 23:41:38"
+  },
+  "lesson_ch05_5_1_SpringAI集成DeepSeek同步调用与系统提示词设定_网盘分享wpfx_org_cn_": {
+   "article_title": "Spring AI 集成 DeepSeek：同步调用与系统提示词设定",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\5-1-SpringAI集成DeepSeek：同步调用与系统提示词设定.md",
+   "file_name": "5-1-SpringAI集成DeepSeek：同步调用与系统提示词设定.md",
+   "cjk": 1479,
+   "mermaid": 1,
+   "code_blocks": 8,
+   "finished_at": "2026-11-17 23:48:52"
+  },
+  "lesson_ch05_5_2_SpringAI集成DeepSeek使用Flux流式输出_网盘分享wpfx_org_cn_": {
+   "article_title": "Flux 流式输出：让大模型的回答像打字机一样蹦出来",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\5-2-Flux流式输出：让大模型的回答像打字机一样蹦出来.md",
+   "file_name": "5-2-Flux流式输出：让大模型的回答像打字机一样蹦出来.md",
+   "cjk": 1379,
+   "mermaid": 1,
+   "code_blocks": 5,
+   "finished_at": "2026-11-18 00:15:28"
+  },
+  "lesson_ch05_5_3_使用AOP切面化统计大模型调用执行时间_网盘分享wpfx_org_cn_": {
+   "article_title": "5-3 AOP 环绕切面：给大模型调用自动计时",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\5-3-AOP环绕切面：给大模型调用自动计时.md",
+   "file_name": "5-3-AOP环绕切面：给大模型调用自动计时.md",
+   "cjk": 1743,
+   "mermaid": 4,
+   "code_blocks": 5,
+   "finished_at": "2026-11-19 23:26:41"
+  },
+  "lesson_ch05_5_4_StopWatch秒表时间的优雅统计_网盘分享wpfx_org_cn_": {
+   "article_title": "5-4 StopWatch 秒表：从手工计时到优雅分段统计",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\5-4-StopWatch秒表：从手工计时到优雅分段统计.md",
+   "file_name": "5-4-StopWatch秒表：从手工计时到优雅分段统计.md",
+   "cjk": 1395,
+   "mermaid": 2,
+   "code_blocks": 5,
+   "finished_at": "2026-11-19 23:40:28"
+  },
+  "lesson_ch05_5_5_使用隐藏文件_env进行大模型配置_网盘分享wpfx_org_cn_": {
+   "article_title": "5-5 .env 隐藏文件：把大模型密钥从 yml 里拿出去",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\5-5-.env隐藏文件：把大模型密钥从yml里拿出去.md",
+   "file_name": "5-5-.env隐藏文件：把大模型密钥从yml里拿出去.md",
+   "cjk": 1582,
+   "mermaid": 2,
+   "code_blocks": 10,
+   "finished_at": "2026-11-19 23:53:18"
+  },
+  "lesson_ch06_6_1_SSE服务端推送事件原理机制剖析_网盘分享wpfx_org_cn_": {
+   "article_title": "6-1 SSE 服务端推送事件：原理机制与线缆格式实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\6-1-SSE服务端推送事件：原理机制与线缆格式实测.md",
+   "file_name": "6-1-SSE服务端推送事件：原理机制与线缆格式实测.md",
+   "cjk": 1583,
+   "mermaid": 2,
+   "code_blocks": 3,
+   "finished_at": "2026-11-20 00:01:37"
+  },
+  "lesson_ch05_5_6_env加载并集成通义千问大模型_网盘分享wpfx_org_cn_": {
+   "article_title": "5-6 集成通义千问：OpenAI 兼容模型即插即用与 404 避坑",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\5-6-集成通义千问：OpenAI兼容模型即插即用与404避坑.md",
+   "file_name": "5-6-集成通义千问：OpenAI兼容模型即插即用与404避坑.md",
+   "cjk": 1454,
+   "mermaid": 2,
+   "code_blocks": 5,
+   "finished_at": "2026-11-20 00:17:39"
+  },
+  "lesson_ch06_6_2_手把手构建基于Spring的SSE服务器_网盘分享wpfx_org_cn_": {
+   "article_title": "6-2 手把手构建 Spring SSE 服务器：SseEmitter 连接管理与生命周期实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\6-2-手把手构建SpringSSE服务器：SseEmitter连接管理与生命周期实测.md",
+   "file_name": "6-2-手把手构建SpringSSE服务器：SseEmitter连接管理与生命周期实测.md",
+   "cjk": 1461,
+   "mermaid": 2,
+   "code_blocks": 4,
+   "finished_at": "2026-11-20 00:22:22"
+  },
+  "lesson_ch06_6_3_使用H5客户端连接SSE服务端_网盘分享wpfx_org_cn_": {
+   "article_title": "6-3 H5 客户端接入 SSE：EventSource 事件监听与 produces 协商实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\6-3-H5客户端接入SSE：EventSource事件监听与produces协商实测.md",
+   "file_name": "6-3-H5客户端接入SSE：EventSource事件监听与produces协商实测.md",
+   "cjk": 1341,
+   "mermaid": 2,
+   "code_blocks": 4,
+   "finished_at": "2026-11-20 00:27:12"
+  },
+  "lesson_ch06_6_4_连接SSE服务并发送单条消息_网盘分享wpfx_org_cn_": {
+   "article_title": "6-4 SSE 单条消息推送：事件帧实测与死连接的暴露时机",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\6-4-SSE单条消息推送：事件帧实测与死连接的暴露时机.md",
+   "file_name": "6-4-SSE单条消息推送：事件帧实测与死连接的暴露时机.md",
+   "cjk": 1519,
+   "mermaid": 1,
+   "code_blocks": 5,
+   "finished_at": "2026-11-20 01:28:11"
+  },
+  "lesson_ch06_6_5_解决SSE服务调用的跨域问题_网盘分享wpfx_org_cn_": {
+   "article_title": "6-5 SSE 跨域联调：CorsConfig 白名单与\"写错域名\"的真实下场",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\6-5-SSE跨域联调：CorsConfig白名单与写错域名的真实下场.md",
+   "file_name": "6-5-SSE跨域联调：CorsConfig白名单与写错域名的真实下场.md",
+   "cjk": 1510,
+   "mermaid": 1,
+   "code_blocks": 5,
+   "finished_at": "2026-11-20 01:37:46"
+  },
+  "lesson_ch06_6_6_SSE服务群发消息给所有客户端_网盘分享wpfx_org_cn_": {
+   "article_title": "6-6 SSE 群发消息：广播实现与 10 条 add 事件的流式到达实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\6-6-SSE群发消息：广播实现与10条add事件的流式到达实测.md",
+   "file_name": "6-6-SSE群发消息：广播实现与10条add事件的流式到达实测.md",
+   "cjk": 1348,
+   "mermaid": 2,
+   "code_blocks": 5,
+   "finished_at": "2026-11-20 01:43:37"
+  },
+  "lesson_ch06_6_7_前后端SpringAI联调实现大模型流式交互_网盘分享wpfx_org_cn_": {
+   "article_title": "6-7 前后端联调：一次提问如何变成逐字蹦出的回答",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\6-7-前后端联调：一次提问如何变成逐字蹦出的回答.md",
+   "file_name": "6-7-前后端联调：一次提问如何变成逐字蹦出的回答.md",
+   "cjk": 1312,
+   "mermaid": 1,
+   "code_blocks": 6,
+   "finished_at": "2026-11-20 02:05:00"
+  },
+  "lesson_ch06_6_8_MD转HTML优化大模型输出格式_网盘分享wpfx_org_cn_": {
+   "article_title": "6-8 MD 转 HTML：finish 事件里的 marked 渲染闭环实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\6-8-MD转HTML：finish事件里的marked渲染闭环实测.md",
+   "file_name": "6-8-MD转HTML：finish事件里的marked渲染闭环实测.md",
+   "cjk": 1414,
+   "mermaid": 1,
+   "code_blocks": 7,
+   "finished_at": "2026-11-20 02:09:42"
+  },
+  "lesson_ch07_7_1_RAG知识库原理_网盘分享wpfx_org_cn_": {
+   "article_title": "7-1 RAG 知识库原理：检索增强生成的两段流程与玩具实现",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\7-1-RAG知识库原理：检索增强生成的两段流程与玩具实现.md",
+   "file_name": "7-1-RAG知识库原理：检索增强生成的两段流程与玩具实现.md",
+   "cjk": 1619,
+   "mermaid": 2,
+   "code_blocks": 3,
+   "finished_at": "2026-11-20 02:12:11"
+  },
+  "lesson_ch07_7_2_使用Docker安装Redis作为向量库_网盘分享wpfx_org_cn_": {
+   "article_title": "7-2 Docker 安装 Redis Stack：一次 KNN 自命中实测证明它是向量库",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\7-2-Docker安装RedisStack：一次KNN自命中实测证明它是向量库.md",
+   "file_name": "7-2-Docker安装RedisStack：一次KNN自命中实测证明它是向量库.md",
+   "cjk": 1229,
+   "mermaid": 0,
+   "code_blocks": 5,
+   "finished_at": "2026-11-20 02:38:57"
+  },
+  "lesson_ch07_7_3_在项目中配置Redis与嵌入式模型_网盘分享wpfx_org_cn_": {
+   "article_title": "7-3 配置 Redis 与嵌入模型：应用一启动，索引自动建好",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\7-3-配置Redis与嵌入模型：应用一启动索引自动建好.md",
+   "file_name": "7-3-配置Redis与嵌入模型：应用一启动索引自动建好.md",
+   "cjk": 1370,
+   "mermaid": 1,
+   "code_blocks": 5,
+   "finished_at": "2026-11-20 02:43:43"
+  },
+  "lesson_ch07_7_4_上传并读取知识文档_网盘分享wpfx_org_cn_": {
+   "article_title": "7-4 上传知识文档：MultipartFile 进，Document 列表出",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\7-4-上传知识文档：MultipartFile进Document列表出.md",
+   "file_name": "7-4-上传知识文档：MultipartFile进Document列表出.md",
+   "cjk": 1268,
+   "mermaid": 0,
+   "code_blocks": 6,
+   "finished_at": "2026-11-20 02:48:01"
+  },
+  "lesson_ch07_7_5_自定义文本切分与向量库存储_网盘分享wpfx_org_cn_": {
+   "article_title": "7-5 自定义文本切分与向量库存储：4 个分块的真实入库",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\7-5-自定义文本切分与向量库存储：4个分块的真实入库.md",
+   "file_name": "7-5-自定义文本切分与向量库存储：4个分块的真实入库.md",
+   "cjk": 1322,
+   "mermaid": 1,
+   "code_blocks": 6,
+   "finished_at": "2026-11-20 03:13:14"
+  },
+  "lesson_ch07_7_6_根据用户提问搜索知识库_网盘分享wpfx_org_cn_": {
+   "article_title": "7-6 根据提问搜索知识库：similaritySearch 一行与 Top-4 实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\7-6-根据提问搜索知识库：similaritySearch一行与Top4实测.md",
+   "file_name": "7-6-根据提问搜索知识库：similaritySearch一行与Top4实测.md",
+   "cjk": 1233,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-20 03:17:54"
+  },
+  "lesson_ch07_7_7_结合大模型优化知识库内容输出_网盘分享wpfx_org_cn_": {
+   "article_title": "7-7 结合大模型优化知识库输出：RAG 闭环完整实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\7-7-结合大模型优化知识库输出：RAG闭环完整实测.md",
+   "file_name": "7-7-结合大模型优化知识库输出：RAG闭环完整实测.md",
+   "cjk": 1475,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-20 03:33:38"
+  },
+  "lesson_ch08_8_1_联网搜索的基本流程以及原理_网盘分享wpfx_org_cn_": {
+   "article_title": "8-1 联网搜索原理：联合搜索引擎与元搜索三机制",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\8-1-联网搜索原理：联合搜索引擎与元搜索三机制.md",
+   "file_name": "8-1-联网搜索原理：联合搜索引擎与元搜索三机制.md",
+   "cjk": 1313,
+   "mermaid": 1,
+   "code_blocks": 2,
+   "finished_at": "2026-11-20 03:56:37"
+  },
+  "lesson_ch08_8_2_使用Docker安装SearXNG_网盘分享wpfx_org_cn_": {
+   "article_title": "8-2 Docker 安装 SearXNG：从部署到 JSON 接口的验收",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\8-2-Docker安装SearXNG：从部署到JSON接口的验收.md",
+   "file_name": "8-2-Docker安装SearXNG：从部署到JSON接口的验收.md",
+   "cjk": 1246,
+   "mermaid": 0,
+   "code_blocks": 4,
+   "finished_at": "2026-11-20 04:00:18"
+  },
+  "lesson_ch08_8_3_在项目中集成SearXNG_网盘分享wpfx_org_cn_": {
+   "article_title": "8-3 在项目中集成 SearXNG：OkHttp 依赖、配置骨架与结果实体",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\8-3-在项目中集成SearXNG：OkHttp依赖、配置骨架与结果实体.md",
+   "file_name": "8-3-在项目中集成SearXNG：OkHttp依赖、配置骨架与结果实体.md",
+   "cjk": 1296,
+   "mermaid": 1,
+   "code_blocks": 9,
+   "finished_at": "2026-11-21 09:41:44"
+  },
+  "lesson_ch08_8_4_构建SeraXNG的URL请求地址_网盘分享wpfx_org_cn_": {
+   "article_title": "8-4 构建 SearXNG 的 URL 请求地址：HttpUrl 参数编码与 OkHttpClient 装配",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\8-4-构建SearXNG的URL请求地址：HttpUrl参数编码与OkHttpClient装配.md",
+   "file_name": "8-4-构建SearXNG的URL请求地址：HttpUrl参数编码与OkHttpClient装配.md",
+   "cjk": 1229,
+   "mermaid": 1,
+   "code_blocks": 7,
+   "finished_at": "2026-11-21 09:47:09"
+  },
+  "lesson_ch08_8_5_实现OKHttp基于SearXNG的实时搜索_网盘分享wpfx_org_cn_": {
+   "article_title": "8-5 实现 OKHttp 基于 SearXNG 的实时搜索：execute 同步调用、JSON 反序列化与 toString 陷阱",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\8-5-实现OKHttp基于SearXNG的实时搜索：execute同步调用、JSON反序列化与toString陷阱.md",
+   "file_name": "8-5-实现OKHttp基于SearXNG的实时搜索：execute同步调用、JSON反序列化与toString陷阱.md",
+   "cjk": 1373,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-21 09:51:29"
+  },
+  "lesson_ch08_8_6_限制SearXNG搜索结果集的列表长度_网盘分享wpfx_org_cn_": {
+   "article_title": "8-6 限制 SearXNG 搜索结果集的列表长度：Math.min 防越界与 Stream 降序截取",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\8-6-限制SearXNG搜索结果集的列表长度：Math.min防越界与Stream降序截取.md",
+   "file_name": "8-6-限制SearXNG搜索结果集的列表长度：Math.min防越界与Stream降序截取.md",
+   "cjk": 1596,
+   "mermaid": 1,
+   "code_blocks": 5,
+   "finished_at": "2026-11-21 10:20:39"
+  },
+  "lesson_ch08_8_7_结合大模型优化实时联网搜索_网盘分享wpfx_org_cn_": {
+   "article_title": "8-7 结合大模型优化实时联网搜索：搜索结果当上下文的完整闭环",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\8-7-结合大模型优化实时联网搜索：搜索结果当上下文的完整闭环.md",
+   "file_name": "8-7-结合大模型优化实时联网搜索：搜索结果当上下文的完整闭环.md",
+   "cjk": 1570,
+   "mermaid": 1,
+   "code_blocks": 7,
+   "finished_at": "2026-11-21 10:27:29"
+  },
+  "lesson_ch09_9_1_初识MCP_网盘分享wpfx_org_cn_": {
+   "article_title": "9-1 初识 MCP：模型上下文协议如何把工具插进大模型",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-1-初识MCP：模型上下文协议如何把工具插进大模型.md",
+   "file_name": "9-1-初识MCP：模型上下文协议如何把工具插进大模型.md",
+   "cjk": 1868,
+   "mermaid": 2,
+   "code_blocks": 5,
+   "finished_at": "2026-11-21 10:31:48"
+  },
+  "lesson_ch09_9_2_MCP的使用场景_网盘分享wpfx_org_cn_": {
+   "article_title": "9-2 MCP 的使用场景：从编程智能体到创意设计的五大陆地",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-2-MCP的使用场景：从编程智能体到创意设计的五大陆地.md",
+   "file_name": "9-2-MCP的使用场景：从编程智能体到创意设计的五大陆地.md",
+   "cjk": 1598,
+   "mermaid": 1,
+   "code_blocks": 1,
+   "finished_at": "2026-11-21 10:38:40"
+  },
+  "lesson_ch09_9_3_MCP_的通信机制_网盘分享wpfx_org_cn_": {
+   "article_title": "9-3 MCP 的通信机制：stdio 与 SSE 两种线缆的实测对照",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-3-MCP的通信机制：stdio与SSE两种线缆的实测对照.md",
+   "file_name": "9-3-MCP的通信机制：stdio与SSE两种线缆的实测对照.md",
+   "cjk": 1563,
+   "mermaid": 2,
+   "code_blocks": 3,
+   "finished_at": "2026-11-21 10:41:23"
+  },
+  "lesson_ch09_9_4_MCP服务平台的使用_网盘分享wpfx_org_cn_": {
+   "article_title": "9-4 MCP 服务平台的使用：五大目录与万能 mcpServers 配置",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-4-MCP服务平台的使用：五大目录与万能mcpServers配置.md",
+   "file_name": "9-4-MCP服务平台的使用：五大目录与万能mcpServers配置.md",
+   "cjk": 1590,
+   "mermaid": 1,
+   "code_blocks": 2,
+   "finished_at": "2026-11-21 10:43:50"
+  },
+  "lesson_ch09_9_5_Cursor_集成MCP工具_本地_网盘分享wpfx_org_cn_": {
+   "article_title": "9-5 Cursor 集成 MCP 工具 - 本地：一份 mcp.json 让 AI 动你的文件系统",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-5-Cursor集成MCP工具-本地：一份mcp.json让AI动你的文件系统.md",
+   "file_name": "9-5-Cursor集成MCP工具-本地：一份mcp.json让AI动你的文件系统.md",
+   "cjk": 1316,
+   "mermaid": 1,
+   "code_blocks": 2,
+   "finished_at": "2026-11-21 11:16:44"
+  },
+  "lesson_ch09_9_6_Cursor_集成MCP服务_远程_网盘分享wpfx_org_cn_": {
+   "article_title": "9-6 Cursor 集成 MCP 服务 - 远程：SSE 线缆接入高德地图 MCP",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-6-Cursor集成MCP服务-远程：SSE线缆接入高德地图MCP.md",
+   "file_name": "9-6-Cursor集成MCP服务-远程：SSE线缆接入高德地图MCP.md",
+   "cjk": 1277,
+   "mermaid": 1,
+   "code_blocks": 3,
+   "finished_at": "2026-11-21 11:19:57"
+  },
+  "lesson_ch09_9_7_SpringAI_集成sdtio与SSE类型MCP_网盘分享wpfx_org_cn_": {
+   "article_title": "9-7 Spring AI 集成 stdio 与 SSE 类型 MCP：工具发现不等于交给模型",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-7-SpringAI集成stdio与SSE类型MCP：工具发现不等于交给模型.md",
+   "file_name": "9-7-SpringAI集成stdio与SSE类型MCP：工具发现不等于交给模型.md",
+   "cjk": 1472,
+   "mermaid": 1,
+   "code_blocks": 7,
+   "finished_at": "2026-11-21 12:03:14"
+  },
+  "lesson_ch09_9_8_使用SpringAI开发第一个MCP工具_网盘分享wpfx_org_cn_": {
+   "article_title": "Spring AI 开发第一个 MCP 工具：一个 @Tool 注解，把 Java 方法交给大模型",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-8-SpringAI开发第一个MCP工具：一个@Tool注解把Java方法交给大模型.md",
+   "file_name": "9-8-SpringAI开发第一个MCP工具：一个@Tool注解把Java方法交给大模型.md",
+   "cjk": 1391,
+   "mermaid": 1,
+   "code_blocks": 9,
+   "finished_at": "2026-11-21 12:12:41"
+  },
+  "lesson_ch09_9_9_大模型的MCP工具自动编排能力_网盘分享wpfx_org_cn_": {
+   "article_title": "9-9 大模型的 MCP 工具自动编排能力：参数由模型填，时区随话变",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-9-大模型的MCP工具自动编排能力：参数由模型填，时区随话变.md",
+   "file_name": "9-9-大模型的MCP工具自动编排能力：参数由模型填，时区随话变.md",
+   "cjk": 1386,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-21 12:00:44"
+  },
+  "lesson_ch09_9_10_开发邮件MCP工具_配置邮箱_网盘分享wpfx_org_cn_": {
+   "article_title": "9-10 开发邮件 MCP 工具 - 配置邮箱：starter-mail、授权密码与 465 端口 SSL",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-10-开发邮件MCP工具-配置邮箱：starter-mail、授权密码与465端口SSL.md",
+   "file_name": "9-10-开发邮件MCP工具-配置邮箱：starter-mail、授权密码与465端口SSL.md",
+   "cjk": 1475,
+   "mermaid": 0,
+   "code_blocks": 3,
+   "finished_at": "2026-11-21 12:13:54"
+  },
+  "lesson_ch09_9_11_开发邮件MCP工具_工具开发_网盘分享wpfx_org_cn_": {
+   "article_title": "9-11 开发邮件 MCP 工具 - 工具开发：EmailRequest、MimeMessage 与双工具编排",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-11-开发邮件MCP工具-工具开发：EmailRequest、MimeMessage与双工具编排.md",
+   "file_name": "9-11-开发邮件MCP工具-工具开发：EmailRequest、MimeMessage与双工具编排.md",
+   "cjk": 1351,
+   "mermaid": 1,
+   "code_blocks": 5,
+   "finished_at": "2026-11-21 12:22:08"
+  },
+  "lesson_ch09_9_12_开发邮件MCP工具_Markdown转HTML_网盘分享wpfx_org_cn_": {
+   "article_title": "9-12 开发邮件 MCP 工具 - Markdown 转 HTML：flexmark 渲染与 text/html 邮件",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-12-开发邮件MCP工具-Markdown转HTML：flexmark渲染与text-html邮件.md",
+   "file_name": "9-12-开发邮件MCP工具-Markdown转HTML：flexmark渲染与text-html邮件.md",
+   "cjk": 1283,
+   "mermaid": 1,
+   "code_blocks": 5,
+   "finished_at": "2026-11-21 12:25:41"
+  },
+  "lesson_ch09_9_13_开发邮件MCP工具_实现大模型记忆功能_网盘分享wpfx_org_cn_": {
+   "article_title": "9-13 开发邮件 MCP 工具 - 实现大模型记忆功能：ChatMemory 与 MessageChatMemoryAdvisor",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-13-开发邮件MCP工具-实现大模型记忆功能：ChatMemory与MessageChatMemoryAdvisor.md",
+   "file_name": "9-13-开发邮件MCP工具-实现大模型记忆功能：ChatMemory与MessageChatMemoryAdvisor.md",
+   "cjk": 1264,
+   "mermaid": 0,
+   "code_blocks": 6,
+   "finished_at": "2026-11-21 12:35:08"
+  },
+  "lesson_ch09_9_14_开发邮件MCP工具_大模型自动匹配数据类型_网盘分享wpfx_org_cn_": {
+   "article_title": "9-14 大模型自动匹配数据类型：把格式判断交给模型",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\9-14-大模型自动匹配数据类型：把格式判断交给模型.md",
+   "file_name": "9-14-大模型自动匹配数据类型：把格式判断交给模型.md",
+   "cjk": 1295,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-21 12:40:24"
+  },
+  "lesson_ch10_10_1_SpringBoot3集成MyBatisPlus_网盘分享wpfx_org_cn_": {
+   "article_title": "10-1 Spring Boot 3 集成 MyBatis-Plus：四件套、@TableId 主键策略与字符集暗坑",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\10-1-SpringBoot3集成MyBatisPlus：四件套、TableId主键策略与字符集暗坑.md",
+   "file_name": "10-1-SpringBoot3集成MyBatisPlus：四件套、TableId主键策略与字符集暗坑.md",
+   "cjk": 1268,
+   "mermaid": 0,
+   "code_blocks": 8,
+   "finished_at": "2026-11-21 12:49:06"
+  },
+  "lesson_ch10_10_2_数据库MCP工具_创建商品信息_网盘分享wpfx_org_cn_": {
+   "article_title": "10-2 数据库MCP工具：创建商品——@ToolParam 参数说明书与大模型填单落库",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\10-2-数据库MCP工具：创建商品——@ToolParam参数说明书与大模型填单落库.md",
+   "file_name": "10-2-数据库MCP工具：创建商品——@ToolParam参数说明书与大模型填单落库.md",
+   "cjk": 1764,
+   "mermaid": 2,
+   "code_blocks": 8,
+   "finished_at": "2026-11-21 15:25:26"
+  },
+  "lesson_ch10_10_3_数据库MCP工具_删除商品信息_网盘分享wpfx_org_cn_": {
+   "article_title": "10-3 数据库MCP工具：删除商品——主键认知对齐与 @Transactional 的两个坑",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\10-3-数据库MCP工具：删除商品——主键认知对齐与@Transactional的两个坑.md",
+   "file_name": "10-3-数据库MCP工具：删除商品——主键认知对齐与@Transactional的两个坑.md",
+   "cjk": 1276,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-21 15:33:05"
+  },
+  "lesson_ch10_10_4_数据库MCP工具_枚举映射参数_网盘分享wpfx_org_cn_": {
+   "article_title": "10-4 数据库MCP工具：枚举映射参数——把\"正序倒序\"与\"不高于\"交给枚举",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\10-4-数据库MCP工具：枚举映射参数——把正序倒序与不高于交给枚举.md",
+   "file_name": "10-4-数据库MCP工具：枚举映射参数——把正序倒序与不高于交给枚举.md",
+   "cjk": 1534,
+   "mermaid": 1,
+   "code_blocks": 7,
+   "finished_at": "2026-11-21 15:41:39"
+  },
+  "lesson_ch10_10_5_数据库MCP工具_查询商品数据_网盘分享wpfx_org_cn_": {
+   "article_title": "10-5 数据库MCP工具：查询商品数据——QueryWrapper 条件组装的六连实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\10-5-数据库MCP工具：查询商品数据——QueryWrapper条件组装的六连实测.md",
+   "file_name": "10-5-数据库MCP工具：查询商品数据——QueryWrapper条件组装的六连实测.md",
+   "cjk": 1245,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-21 15:45:44"
+  },
+  "lesson_ch10_10_6_数据库MCP工具_修改商品数据_网盘分享wpfx_org_cn_": {
+   "article_title": "10-6 数据库MCP工具：修改商品数据——required=false 护住数据与受影响行数兜底",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\10-6-数据库MCP工具：修改商品数据——required=false护住数据与受影响行数兜底.md",
+   "file_name": "10-6-数据库MCP工具：修改商品数据——required=false护住数据与受影响行数兜底.md",
+   "cjk": 1258,
+   "mermaid": 1,
+   "code_blocks": 5,
+   "finished_at": "2026-11-21 15:46:41"
+  },
+  "lesson_ch11_11_1_云服务器的采购推荐_网盘分享wpfx_org_cn_": {
+   "article_title": "11-1 云服务器采购推荐：计费模式、地域与 2核4G 的内存账",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-1-云服务器采购推荐：计费模式、地域与2核4G的内存账.md",
+   "file_name": "11-1-云服务器采购推荐：计费模式、地域与2核4G的内存账.md",
+   "cjk": 1883,
+   "mermaid": 1,
+   "code_blocks": 2,
+   "finished_at": "2026-11-21 15:48:02"
+  },
+  "lesson_ch11_11_2_安全组配置与SSH工具使用_网盘分享wpfx_org_cn_": {
+   "article_title": "11-2 安全组配置与SSH工具：从公网 IP 到第一台可登录的云服务器",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-2-安全组配置与SSH工具：从公网IP到第一台可登录的云服务器.md",
+   "file_name": "11-2-安全组配置与SSH工具：从公网IP到第一台可登录的云服务器.md",
+   "cjk": 1496,
+   "mermaid": 0,
+   "code_blocks": 4,
+   "finished_at": "2026-11-21 15:49:38"
+  },
+  "lesson_ch11_11_3_云服务器配置安装OpenJDK21_网盘分享wpfx_org_cn_": {
+   "article_title": "11-3 云服务器安装OpenJDK21：tar 解压、环境变量与一次真实的全流程复刻",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-3-云服务器安装OpenJDK21：tar解压、环境变量与一次真实的全流程复刻.md",
+   "file_name": "11-3-云服务器安装OpenJDK21：tar解压、环境变量与一次真实的全流程复刻.md",
+   "cjk": 1056,
+   "mermaid": 1,
+   "code_blocks": 8,
+   "finished_at": "2026-11-21 15:52:04"
+  },
+  "lesson_ch11_11_4_云服务器安装Docker容器_网盘分享wpfx_org_cn_": {
+   "article_title": "11-4 云服务器安装Docker：yum 三连与开机自启的完整清单",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-4-云服务器安装Docker：yum三连与开机自启的完整清单.md",
+   "file_name": "11-4-云服务器安装Docker：yum三连与开机自启的完整清单.md",
+   "cjk": 1128,
+   "mermaid": 1,
+   "code_blocks": 11,
+   "finished_at": "2026-11-21 15:52:51"
+  },
+  "lesson_ch11_11_5_Docker安装MySql8与数据表迁移_网盘分享wpfx_org_cn_": {
+   "article_title": "11-5 云上Docker安装MySQL8：改密码、改端口、建库与一次真实的表迁移",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-5-云上Docker安装MySQL8：改密码改端口建库与一次真实的表迁移.md",
+   "file_name": "11-5-云上Docker安装MySQL8：改密码改端口建库与一次真实的表迁移.md",
+   "cjk": 1171,
+   "mermaid": 1,
+   "code_blocks": 6,
+   "finished_at": "2026-11-21 15:55:13"
+  },
+  "lesson_ch11_11_6_Docker安装Redis_Stack_网盘分享wpfx_org_cn_": {
+   "article_title": "11-6 云上Docker安装RedisStack：默认无密码的现场证据与端口 9379",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-6-云上Docker安装RedisStack：默认无密码的现场证据与端口9379.md",
+   "file_name": "11-6-云上Docker安装RedisStack：默认无密码的现场证据与端口9379.md",
+   "cjk": 1394,
+   "mermaid": 1,
+   "code_blocks": 6,
+   "finished_at": "2026-11-21 15:59:58"
+  },
+  "lesson_ch11_11_7_Docker安装SearXNG_网盘分享wpfx_org_cn_": {
+   "article_title": "11-7 云上Docker安装SearXNG：6080 端口、settings 挂载与验收实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-7-云上Docker安装SearXNG：6080端口、settings挂载与验收实测.md",
+   "file_name": "11-7-云上Docker安装SearXNG：6080端口、settings挂载与验收实测.md",
+   "cjk": 1459,
+   "mermaid": 1,
+   "code_blocks": 7,
+   "finished_at": "2026-11-21 15:59:58"
+  },
+  "lesson_ch11_11_8_发布项目_生产环境参数配置_网盘分享wpfx_org_cn_": {
+   "article_title": "11-8 发布项目-生产环境参数配置：dev/prod 双 profile 拆分实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-8-发布项目-生产环境参数配置：dev-prod双profile拆分实测.md",
+   "file_name": "11-8-发布项目-生产环境参数配置：dev-prod双profile拆分实测.md",
+   "cjk": 1209,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-21 16:02:20"
+  },
+  "lesson_ch11_11_9_发布项目_SpringBoot3_项目打包发布_网盘分享wpfx_org_cn_": {
+   "article_title": "11-9 发布项目-SpringBoot3打包发布：jar 上传、nohup 与日志重定向实测",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-9-发布项目-SpringBoot3打包发布：jar上传、nohup与日志重定向实测.md",
+   "file_name": "11-9-发布项目-SpringBoot3打包发布：jar上传、nohup与日志重定向实测.md",
+   "cjk": 1532,
+   "mermaid": 1,
+   "code_blocks": 6,
+   "finished_at": "2026-11-21 16:04:48"
+  },
+  "lesson_ch11_11_10_发布项目_安装配置Nginx_网盘分享wpfx_org_cn_": {
+   "article_title": "11-10 发布项目-安装配置Nginx：源码编译四依赖与 \"Welcome to nginx\" 验收",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-10-发布项目-安装配置Nginx：源码编译四依赖与Welcome to nginx验收.md",
+   "file_name": "11-10-发布项目-安装配置Nginx：源码编译四依赖与Welcome to nginx验收.md",
+   "cjk": 1320,
+   "mermaid": 0,
+   "code_blocks": 9,
+   "finished_at": "2026-11-21 16:09:15"
+  },
+  "lesson_ch11_11_11_发布项目_Nginx发布前端项目_网盘分享wpfx_org_cn_": {
+   "article_title": "11-11 Nginx发布前端项目：静态站点落位与全链路公网联调",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\11-11-Nginx发布前端项目：静态站点落位与全链路公网联调.md",
+   "file_name": "11-11-Nginx发布前端项目：静态站点落位与全链路公网联调.md",
+   "cjk": 1418,
+   "mermaid": 1,
+   "code_blocks": 4,
+   "finished_at": "2026-11-21 16:14:01"
+  },
+  "lesson_ch12_12_1_Cursor_集成自己的MCP服务_网盘分享wpfx_org_cn_": {
+   "article_title": "12-1 Cursor集成自己的MCP服务：一个 URL 接入十个云端工具",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\12-1-Cursor集成自己的MCP服务：一个URL接入十个云端工具.md",
+   "file_name": "12-1-Cursor集成自己的MCP服务：一个URL接入十个云端工具.md",
+   "cjk": 1371,
+   "mermaid": 1,
+   "code_blocks": 3,
+   "finished_at": "2026-11-21 16:16:56"
+  },
+  "lesson_ch12_12_2_CherryStudio_集成自己的MCP服务_网盘分享wpfx_org_cn_": {
+   "article_title": "12-2 CherryStudio集成自己的MCP服务：对话式多工具编排与 uv/bun 运行时",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\12-2-CherryStudio集成自己的MCP服务：对话式多工具编排与uv-bun运行时.md",
+   "file_name": "12-2-CherryStudio集成自己的MCP服务：对话式多工具编排与uv-bun运行时.md",
+   "cjk": 1275,
+   "mermaid": 1,
+   "code_blocks": 1,
+   "finished_at": "2026-11-21 16:52:35"
+  },
+  "lesson_ch12_12_3_MacOS私有化部署Dify引擎_网盘分享wpfx_org_cn_": {
+   "article_title": "MacOS私有化部署Dify引擎：克隆、env与compose的完整路径",
+   "file": "X:\\new\\ai课程\\mksz948\\target\\12-3-MacOS私有化部署Dify引擎：克隆、env与compose的完整路径.md",
+   "file_name": "12-3-MacOS私有化部署Dify引擎：克隆、env与compose的完整路径.md",
+   "cjk": 1417,
+   "mermaid": 1,
+   "code_blocks": 11,
+   "finished_at": "2026-11-21 17:10:20"
+  }
+ },
+ "failed": {},
+ "current": null,
+ "updated_at": "2026-11-21 17:29:19"
+}

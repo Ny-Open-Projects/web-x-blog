@@ -1,0 +1,13 @@
+# 本地开发环境参数
+db:
+  url: jdbc:mysql://127.0.0.1:3306/springai-items-mcp?useSSL=false
+
+redis:
+  password: "123456"
+
+websearch:
+  url: http://localhost:6080/search
+  counts: 10
+
+web:
+  domain: http://localhost:5501

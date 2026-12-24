@@ -1,0 +1,34 @@
+[ROOT] X:/学习/AI/done/1/mksz952-Java大模型工程能力必修课，LangChain4j入门到实践/code
+    .DS_Store
+  [D] unzip-target
+    [D] 课件代码
+      [D] 01
+          LangChain4j与SpringAi对比.docx
+          langchain4j入门.docx
+          大模型全景图.png
+          大模型应用场景.png
+      [D] 02
+          langchai4j接入大模型.docx
+          langchain4j创建SpringBoot应用程序.docx
+          langchain4j接入其他大模型介绍.docx
+      [D] 03
+          什么是AIService.docx
+      [D] 04
+          聊天记忆 ChatMemory.docx
+      [D] 05
+          提示词Prompt.docx
+      [D] 06
+          Tools.png
+          Tools工具.docx
+      [D] 07
+          失物招领.png
+      [D] 08
+          京东外卖实现原理.png
+          玄参架构失物招领智能小助手.docx
+      [D] 代码
+          langchain4j.zip
+  [D] zip-source
+      解压码.txt
+      课件代码.exe
+
+TOTAL entries: 33

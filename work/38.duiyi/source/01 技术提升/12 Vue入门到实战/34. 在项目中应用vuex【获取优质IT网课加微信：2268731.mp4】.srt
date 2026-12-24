@@ -1,0 +1,1068 @@
+1
+00:00:00,510 --> 00:00:04,460
+好，现在呢，我们又回到咱们这个项目啊。
+
+2
+00:00:04,460 --> 00:00:09,530
+有了前面两节课的知识呢，我们现在可以把这个网站的全局设置搞定了。
+
+3
+00:00:09,530 --> 00:00:21,990
+在我们的接口文档里边，这里有个全局设置，呃，就是我们网站里边儿什么标题啊，我们该有的头像啊，GitHub 地址啊，这些这些东西啊。
+
+4
+00:00:21,990 --> 00:00:30,110
+那么从逻辑上来说，甭管你的组件目前哪些组件用到了这个全局设置，这个全局设置本身就应该是一个全局共享的数据。
+
+5
+00:00:30,820 --> 00:00:36,300
+因为我也不清楚将来这个组件结构会不会突然又多了一个组件出来要用到这个全局设置，对吧？
+
+6
+00:00:36,300 --> 00:00:39,960
+我们往往全局设置啊、当前登录用户啊，都是一些共享的数据。
+
+7
+00:00:39,960 --> 00:00:47,170
+所以说呢，我这里呢打算用 Vuex 来保存这个全局设置啊，这是我们要做的第一件事儿啊。
+
+8
+00:00:47,170 --> 00:00:56,100
+呃，全我们的共享数据，一个是全局设置，呃，全局设置这个 API 呢，我其实已经写好了，在这儿。
+
+9
+00:00:56,100 --> 00:01:01,760
+这个东西没有什么技术含量啊，我就直接写了，按照一个接口文档。
+
+10
+00:01:02,070 --> 00:01:31,080
+我这里呢就获取全局设置就完事儿了，呃，然后呢，我同样的我提供了一个mock数据，因为我们目前没有服务器啊，呃，mock数据呢就mock了一些数据，按照那个接口文档的要求，这里边有哪些属性我就模拟了一些，啊，当然你们可以这这里去改一下你的mock数据啊，这些都无所谓，呃，然后我这边呢去测试一下啊，在这里去导入了个setting啊，去测试了一下，然后我们在网站上面去看一下，检查控制台里边，你看多了一个object什么，这就是我们的获取的全局设置。
+
+11
+00:01:31,540 --> 00:01:31,930
+对吧？
+
+12
+00:01:31,930 --> 00:01:36,900
+这A P I我们先打通，这是我们第一个要共享的数据啊。
+
+13
+00:01:36,900 --> 00:01:46,770
+呃，另外一个呢，其实我观察了一下啊，在首页这里，首页这里像这个数据，像这个首页的这个叫啥呀？
+
+14
+00:01:46,770 --> 00:01:48,770
+这个玩意儿叫首页标语。
+
+15
+00:01:48,770 --> 00:01:53,360
+这个标语呢，它从逻辑上来讲啊，还不算是共享数据，它没有共享，对吧？
+
+16
+00:01:53,360 --> 00:01:54,960
+就只有首页能用。
+
+17
+00:01:54,960 --> 00:02:00,540
+但是呢，这个数据呢，呃，它变动的非常非常少，它就是基本上不变动。
+
+18
+00:02:01,100 --> 00:02:08,220
+啊，偶尔变一下这个首页标语，所以说，如果说每一次都重都在首回到首页的时候都重新去获取一下，其实没有必要。
+
+19
+00:02:08,220 --> 00:02:12,330
+所以这个数据呢，我希望呢就也把它保存到仓库里边儿啊。
+
+20
+00:02:12,330 --> 00:02:19,470
+就有的时候呢，仓库里边保存的数据呢也不一定是共享的，有可能我们需要就是保存一份儿啊。
+
+21
+00:02:19,470 --> 00:02:27,820
+将来呢，在网站不刷新的情况下呢，我们就不再重新去获取了这个数据，那么就独此一份儿，我们也可以把它保存到仓库里边儿。
+
+22
+00:02:27,820 --> 00:02:29,380
+当然也可以有别的手段啊。
+
+23
+00:02:29,640 --> 00:02:32,990
+那我把这个数数据呢也保存到仓库里边，就是我们的首页标语。
+
+24
+00:02:32,990 --> 00:02:41,280
+好，呃，那么做的话，我们首先来搞定，要不然搞定些首页标语吧，因为首页我们之前都做好了，对吧？
+
+25
+00:02:41,280 --> 00:02:49,660
+好，我们在这里呢，呃，安装好了，已经安装好了这个 Vex，已经安装好了啊，在这儿，呃，我们直接弄就行了。
+
+26
+00:02:49,660 --> 00:02:54,760
+我们把这个注释掉，这个测试代码注释掉。
+
+27
+00:02:54,760 --> 00:02:58,980
+现在呢，我们到这个工程里边去新建一个文件夹，叫做 Stone。
+
+28
+00:02:59,560 --> 00:03:05,190
+store里边我们提供一个 index 的 js 来导出一个仓库。
+
+29
+00:03:05,190 --> 00:03:11,090
+然后呢，另另外两个模块呢，就是提供一个是全局设置，以后我们要做的；
+
+30
+00:03:11,090 --> 00:03:16,210
+还一个呢就是首页标语啊 banner 也是我们要做的啊。
+
+31
+00:03:16,210 --> 00:03:26,960
+就这么两个呃数据模块，我们首先搞定 index 吧，导入这个 views from views，呃导入这个 view 是吧？
+
+32
+00:03:26,960 --> 00:03:29,010
+view，呃然后呢 use。
+
+33
+00:03:29,290 --> 00:03:59,000
+vex，接下来呢就是导出一个仓库，export default 另一个vex store啊，这里边写配置啊，其实就是两个模块，把两个模块导入进来，一个是banner啊，一个是那个setting啊，这边把模块导入进来啊，modules。
+
+34
+00:03:59,350 --> 00:04:31,080
+Settings, ah, setting. Then, we add a strict. Set to true. Okay. Now, we will use this in media.js to import this library. Install, install, install. Install it here. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay. Okay
+
+35
+00:04:31,440 --> 00:04:33,720
+现在我们来搞定这个 banner 吧。
+
+36
+00:04:33,720 --> 00:04:38,840
+这个 banner 呢，我们之前，呃，这个基础文档里面我看一下啊，首页标语，呃，就是一个数组，对吧？
+
+37
+00:04:38,840 --> 00:04:48,160
+那行了，那我们这个 banner 呢，我们就直接导出吧，export default 导出一个对象 state 呢，呃，一个 loading 效果，对吧？
+
+38
+00:04:48,160 --> 00:04:58,070
+啊，默默认为 false，然后呢，有一个数据 banner 的数据，banner 数据我们就用 data 吧，啊，一个命名空间下面的 banner 数据，它默认是一个空数组。
+
+39
+00:04:58,070 --> 00:05:01,360
+接下来呢，我们这里呢，给它加上一个 namespace。
+
+40
+00:05:01,700 --> 00:05:03,630
+把它设回去，对吧？
+
+41
+00:05:03,630 --> 00:05:07,380
+呃，命名空间打开。
+
+42
+00:05:07,380 --> 00:05:10,040
+接下来我们给它写上这个 mutations。
+
+43
+00:05:10,040 --> 00:05:12,620
+我们有哪些数据变化呢？
+
+44
+00:05:12,620 --> 00:05:18,170
+一个是 set loading，呃，就是 state 啊 payload 这东西没什么好说的了啊。
+
+45
+00:05:18,170 --> 00:05:20,350
+你们之前那个代码写过的话，这些东西都都能理解了。
+
+46
+00:05:20,350 --> 00:05:26,890
+state，嗯，呃 loading，把它设为 payload。
+
+47
+00:05:26,890 --> 00:05:30,000
+对，这里哪里写错了？
+
+48
+00:05:31,940 --> 00:05:34,770
+嗯，哦，这个地方我把它写成函数了啊。
+
+49
+00:05:34,770 --> 00:05:45,050
+然后呢，一个是 set data state payload state data 啊等于 payload。
+
+50
+00:05:45,050 --> 00:05:47,320
+好了，然后写上 x 形式啊。
+
+51
+00:05:47,320 --> 00:05:52,030
+两个数据变化，一个是 data 针对 data 的，一个是针对 loading 的。
+
+52
+00:05:52,030 --> 00:05:56,270
+然后呢，副作用操作呢，其实就是获获取 banner，也没有什么其他副作用操作了，对吧？
+
+53
+00:05:56,270 --> 00:05:59,260
+fetch banner。
+
+54
+00:05:59,260 --> 00:06:00,150
+呃，目前的上下文。
+
+55
+00:06:00,790 --> 00:06:01,380
+有没有参数呢？
+
+56
+00:06:01,380 --> 00:06:02,380
+没，有没有额外的信息呢？
+
+57
+00:06:02,380 --> 00:06:03,960
+没有额外的信息啊，直接获取就完事儿了。
+
+58
+00:06:03,960 --> 00:06:19,880
+我们这里呢，把它是一个异步函数啊，因为它要去调用 A P I 导入呃 from A P I banner banner 里边好像我看一下啊，之前的 A P I 里边有点忘了 banner 里边就一个函数对吧？
+
+59
+00:06:19,880 --> 00:06:30,750
+Get banners 好，我们这里的首先把这个 loading 设置为 true context commit 呃 loading。
+
+60
+00:06:31,270 --> 00:06:57,790
+把它设诶不对，set loading，把它设为 true，然后呢再去等待啊，拿去这个 banner get banners，拿去服务器的响应结果，拿到响应结果过后呢，我再去设置 set 呃 commit set data，把它设为服务器的响应结果，然后呢再去 commit，把这个 loading 呢设为 false。
+
+61
+00:06:57,790 --> 00:07:01,170
+OK，那么这里呢就把这个 banner 的仓库写好了。
+
+62
+00:07:01,480 --> 00:07:05,480
+写好过后呢，我们再改回去那个页面啊，到 Home 页面去改造一下。
+
+63
+00:07:05,480 --> 00:07:13,510
+在这儿之前呢，我们在哎，之前呢，我们在这里用了这个 mixing，对不对？
+
+64
+00:07:13,510 --> 00:07:20,210
+那么现在呢就没有必要用 mixing 了啊，因为我们那个那个就是现在把它仓跑到仓库里面去了，对吧？
+
+65
+00:07:20,210 --> 00:07:26,270
+呃，不需要这个 mixing 了，我们把这个去掉，去掉啊。
+
+66
+00:07:26,270 --> 00:07:30,760
+呃，我们这边呢，这里呢有两个有两个数据，一个是 banner。
+
+67
+00:07:31,190 --> 00:07:32,960
+banner的数据在哪儿呢？
+
+68
+00:07:32,960 --> 00:07:34,890
+在这儿啊，我们在模板里边用到的。
+
+69
+00:07:34,890 --> 00:07:37,470
+然后呢，是一个loading效果，对吧？
+
+70
+00:07:37,470 --> 00:07:39,200
+这里用了一次loading。
+
+71
+00:07:39,200 --> 00:07:43,560
+好，我们这里呢，在computed里边去从仓库里边去取这两个数据就完事儿了。
+
+72
+00:07:43,560 --> 00:07:52,840
+好，来吧，来取呗，computed，嗯，computed，哦，这里有是吧？
+
+73
+00:07:52,840 --> 00:07:58,300
+呃，之前methods里边这个东西就不需要了，这个东西是不是不需要了？
+
+74
+00:07:58,300 --> 00:07:58,970
+对吧？
+
+75
+00:07:58,970 --> 00:08:00,510
+我们这里不用去获取API数据了。
+
+76
+00:08:01,620 --> 00:08:09,350
+It's banners. 不需要了啊，在 computed 里边跑了圈，在这儿啊。
+
+77
+00:08:09,350 --> 00:08:24,240
+我们可以使用 map map state 导入 u a u x map state 在这里 a 在哪儿呢？
+
+78
+00:08:24,240 --> 00:08:28,170
+在这 map state 命名空间呢就是 banner。
+
+79
+00:08:28,170 --> 00:08:29,520
+然后呢，我要获取什么数据呢？
+
+80
+00:08:29,520 --> 00:08:31,060
+我两个数据都要要啊，一个是楼顶。
+
+81
+00:08:31,580 --> 00:08:34,630
+呃，一个是那个 data，两个数据都要要，对吧？
+
+82
+00:08:34,630 --> 00:08:36,760
+我们直接从仓库里边拿这个两个数据完事儿了。
+
+83
+00:08:36,760 --> 00:08:44,070
+那么楼顶呢，我们在模板上就渲染到这儿，楼顶就渲染到这儿，呃，data呢就在这儿，对吧？
+
+84
+00:08:44,070 --> 00:08:47,870
+那就完事儿了啊，直接从仓库里边拿，没问题吧？
+
+85
+00:08:47,870 --> 00:08:48,480
+好，保存啊。
+
+86
+00:08:48,480 --> 00:08:52,020
+我们现在再看一下，刷新。
+
+87
+00:08:52,020 --> 00:08:53,550
+嗯，现在呢看不见了，为什么呢？
+
+88
+00:08:53,550 --> 00:09:00,750
+因为这个状态里边目前这个楼顶为 force data 呢是一个空数组，那么我们现在就需要去拿这个数据了，对不对？
+
+89
+00:09:01,320 --> 00:09:03,950
+啊，需要去拿这个数据，拿这个数据怎么拿呢？
+
+90
+00:09:03,950 --> 00:09:05,240
+怎么拿？
+
+91
+00:09:05,240 --> 00:09:06,430
+什么时什么时候去拿呢？
+
+92
+00:09:06,430 --> 00:09:08,670
+哎，是不是在首页加载的时候啊？
+
+93
+00:09:08,670 --> 00:09:11,350
+就首页加载的时候，我们就可以拿这个数据。
+
+94
+00:09:11,350 --> 00:09:13,510
+所以说我们这里呢去去写一个query的。
+
+95
+00:09:13,510 --> 00:09:19,140
+当我们这个首页加载的时候呢，我们去触发这个什么？
+
+96
+00:09:19,140 --> 00:09:27,660
+触发这个action this store dispatch什么action呢？
+
+97
+00:09:27,660 --> 00:09:30,800
+就是banner呃fetch。
+
+98
+00:09:31,070 --> 00:09:31,690
+变了，对吧？
+
+99
+00:09:31,690 --> 00:09:34,770
+触发这个 X，那么它就会改变仓库数据。
+
+100
+00:09:34,770 --> 00:09:40,040
+好，刷新啊，来看，来是不是出来了？
+
+101
+00:09:40,040 --> 00:09:40,970
+是不是效果一样的？
+
+102
+00:09:40,970 --> 00:09:43,710
+只不过把数据放到仓库里边啊，其他都一样。
+
+103
+00:09:43,710 --> 00:09:45,050
+那现在能够解决这个问题吗？
+
+104
+00:09:45,050 --> 00:09:49,300
+就是我们回到从文章又回到首页的时候，你看它是不是还要重新去拿？
+
+105
+00:09:49,300 --> 00:09:51,780
+尽管之前那个数据在，但是是不是还要重新去拿一次？
+
+106
+00:09:51,780 --> 00:09:52,190
+对不对？
+
+107
+00:09:52,190 --> 00:09:59,880
+哎，那我们这里呢，就在仓库里边统一处理一下啊，因为我们现在放到仓库里边去了，在仓库里边统一处理一下。
+
+108
+00:10:00,190 --> 00:10:06,800
+仓库里边呢，我们再加上一个属性，叫做“嗯”，当前就是是否已经拿过了啊？
+
+109
+00:10:06,800 --> 00:10:08,280
+是否已经拿过了？
+
+110
+00:10:08,280 --> 00:10:12,000
+或者是我们就看一下这个data的数组是不是空的？
+
+111
+00:10:12,000 --> 00:10:13,830
+如果是空着的话，我们就重新拿；
+
+112
+00:10:13,830 --> 00:10:16,560
+如果不是空的的话，那我们就再拿。
+
+113
+00:10:16,560 --> 00:10:18,350
+嗯，呃，就不不需要拿了。
+
+114
+00:10:18,350 --> 00:10:22,420
+所以说我们在feature判断呢，可以判断一下啊，当前的状态。
+
+115
+00:10:22,420 --> 00:10:29,620
+如果说当前的state状态里边的data length有值。
+
+116
+00:10:30,210 --> 00:10:36,170
+那么我们就不需要拿了，对它，啊，如果说没有值的话，那么再重新去拿，好吧？
+
+117
+00:10:36,170 --> 00:10:38,810
+我们这样子改了一下，现在我们再刷新。
+
+118
+00:10:38,810 --> 00:10:41,180
+第一次的时候我们是不是拿了个数据？
+
+119
+00:10:41,180 --> 00:10:47,050
+然后呢，到文章，然后再回去的时候，我们有没有回去过后是不是首页还是会触发那个 X？
+
+120
+00:10:47,050 --> 00:10:50,340
+但是呢，X 里边它判断现在已经有数据了啊，我就不需要再拿了啊。
+
+121
+00:10:50,340 --> 00:10:54,450
+点击首页，你看是不是直接就回去了，对吧？
+
+122
+00:10:54,450 --> 00:10:57,000
+这样子呢就避免了重复去请求这个东西啊，没有必要。
+
+123
+00:10:57,000 --> 00:10:59,170
+好，这是边的，我们把它搞定。
+
+124
+00:11:00,630 --> 00:11:05,030
+接下来呢，我们再搞定那个全局设置啊，也非常简单。
+
+125
+00:11:05,030 --> 00:11:11,720
+呃，这里肯定要用到 A P I 啊，直接导入 A P I 吧。
+
+126
+00:11:11,720 --> 00:11:26,760
+from A P I city，这里边含一个函数啊，get city，一个取获取全局设置的函数，然后导出一个仓库配置，它的 name space 开开启 space，没错。
+
+127
+00:11:26,760 --> 00:11:30,820
+呃，然后呢，它的默默认状态，默认状态的话也有个 loading 吧。
+
+128
+00:11:31,090 --> 00:11:32,700
+是不是正在加载中？
+
+129
+00:11:32,700 --> 00:11:39,640
+然后这里呢有一个 delta，默认为一个，默认为 null 吧？
+
+130
+00:11:39,640 --> 00:11:41,380
+好吧，我们把它默认为 null。
+
+131
+00:11:41,380 --> 00:11:56,560
+OK，呃，接下来我们写个 mutations mutations，呃，一个 is loading 啊，把直接复制过来了，都差不多。
+
+132
+00:11:56,560 --> 00:12:01,110
+然后 action。
+
+133
+00:12:01,580 --> 00:12:15,850
+X形式，X形式就就只有一个，就是 get setting，就是 fetch fetch，呃 setting，获取这个 setting，然后呢做法呢跟这个这边也差不多啊，我就直接来了。
+
+134
+00:12:15,850 --> 00:12:28,180
+嗯，好，然后这边呢先提交这个 set loading，再 get setting 啊，把这个改一下，看一下还有什么呢？
+
+135
+00:12:28,180 --> 00:12:31,070
+set data，好久没查了。
+
+136
+00:12:31,510 --> 00:12:35,440
+啊，那么这个仓库就写完了，这边好。
+
+137
+00:12:35,440 --> 00:12:37,550
+那么这个 action 什么时候触发呢？
+
+138
+00:12:37,550 --> 00:12:41,950
+在这边啊，这个全局网站设置，因为全局网站设置呢是可能会任何组件都可能会需要的。
+
+139
+00:12:41,950 --> 00:12:44,500
+那么像这种数据啊，就一开始就需要加载出来。
+
+140
+00:12:44,500 --> 00:12:46,740
+你这个东西要具体情况具体分析啊。
+
+141
+00:12:46,740 --> 00:12:49,670
+像这个全局网站数据呢，一开始是不是要都要加载出来？
+
+142
+00:12:49,670 --> 00:13:01,240
+所以说我们在 main.js 里面一开始就去触发一下啊，一开始就触发，start dispatch 触发这个呃 setting。
+
+143
+00:13:01,510 --> 00:13:04,800
+fetch sitting，好保存啊。
+
+144
+00:13:04,800 --> 00:13:08,530
+现在我们来看一下 vix。
+
+145
+00:13:08,530 --> 00:13:13,740
+哎，一开始怎么怎么没触发？
+
+146
+00:13:13,740 --> 00:13:17,310
+刷新是？
+
+147
+00:13:17,310 --> 00:13:18,230
+哎，没有触发是吧？
+
+148
+00:13:18,230 --> 00:13:28,740
+这里我触发了这个 sitting fetch sitting，这里没有没有看看到呢，没有观察到呢。
+
+149
+00:13:28,740 --> 00:13:29,350
+我看一下啊。
+
+150
+00:13:31,490 --> 00:13:32,420
+嗯，这里是怎么回事？
+
+151
+00:13:32,420 --> 00:13:38,700
+有报错，他说 context is not defined。
+
+152
+00:13:38,700 --> 00:13:43,590
+哦，在 setting 里边啊，他说 context，哦，在这里没有写参数。
+
+153
+00:13:43,590 --> 00:13:46,450
+好，刷新。
+
+154
+00:13:46,450 --> 00:13:50,470
+views，你看 setting 里边是不是也设置好了？
+
+155
+00:13:50,470 --> 00:13:53,960
+setting，啊，setting 里边就有数据了。
+
+156
+00:13:53,960 --> 00:13:59,910
+好，那么我们接下来就是在我们网页就是看我们网页上哪些组件需要用到这个全局设置，呃，一个个来吧。
+
+157
+00:13:59,910 --> 00:14:01,310
+就这边这边这个区域啊，慢慢来。
+
+158
+00:14:01,660 --> 00:14:04,150
+这边那个区域呢，是我们以前写的一个组件，在这里。
+
+159
+00:14:04,150 --> 00:14:08,270
+Side by side，就是我们的这个网站的左边栏。
+
+160
+00:14:08,270 --> 00:14:13,280
+那么这里边肯定要用到很多那个全局设置，这是我们的网站标题，对吧？
+
+161
+00:14:13,280 --> 00:14:14,110
+好，一个个来吧。
+
+162
+00:14:14,110 --> 00:14:22,600
+我们这里呢，Computed，拿到这个楼顶效果好像这里用不到啊，用不到就算了，我这里也不需要什么楼顶效果。
+
+163
+00:14:22,600 --> 00:14:30,950
+呃，这里我们导入这个 Map State，From Redux Map State。
+
+164
+00:14:32,570 --> 00:14:34,340
+好，这里直接输入啊。
+
+165
+00:14:34,340 --> 00:14:37,770
+命名空间就是 setting，我要取什么数据呢？
+
+166
+00:14:37,770 --> 00:14:40,560
+取它的 data 数据就可以了啊。
+
+167
+00:14:40,560 --> 00:14:46,650
+来吧，这里呢就是显示的是 data 点 size title 啊，这个根据接口文档来。
+
+168
+00:14:46,650 --> 00:14:52,090
+这这里显示的是全局设置，这里显示在 title 啊个人空间的标题显示到这儿。
+
+169
+00:14:52,090 --> 00:14:59,710
+好，保存啊，咱们来看一下，刷新啊，是不是显示出来了？
+
+170
+00:14:59,710 --> 00:15:00,320
+呃，然后呢？
+
+171
+00:15:01,410 --> 00:15:31,590
+avatar的地址啊，头像地址，这个地方改为data avatar啊，编这个地址啊，呃，然后是这个地方备案号，备案号是我看一下这里ICP，data ICP，好，备案号出来了，然后是这里边啊，这里边还去设置。
+
+172
+00:15:32,890 --> 00:15:40,520
+到这个 menu 里边，哦， menu 不是啊， context 里边联系方式，联系方式里边有很多这个就是这些数据。
+
+173
+00:15:40,520 --> 00:15:43,400
+那么这些数据我们都要改啊。
+
+174
+00:15:43,400 --> 00:16:00,850
+之前是写写着玩的， computed 也是一样， map state，嗯， state 导入命名空间 city data，好，来吧。
+
+175
+00:16:02,110 --> 00:16:31,360
+一个个来，首先是这个，这是我们的 GitHub， GitHub 的名字，哎， GitHub 的名字，啊， GitHub name 写到这儿，data 点 GitHub name 写到这儿，然后这个 GitHub 的超链接啊，超链接的话我们写到这儿，GitHub 在这儿，超链接的链接地址，data 点 GitHub，呃，然后我们点击过后呢，在新窗口的打开吧。
+
+176
+00:16:31,740 --> 00:16:39,420
+Plank. 好，这是 GitHub 啊，看一下吧。
+
+177
+00:16:39,420 --> 00:16:44,420
+点击啊，这 GitHub 新呃，打开一个 GitHub 的地址。
+
+178
+00:16:44,420 --> 00:16:48,840
+然后下边这个邮箱，邮箱的话，mail 在这儿啊。
+
+179
+00:16:48,840 --> 00:16:52,720
+所以说邮箱呢，我们绑定一个啊。
+
+180
+00:16:52,720 --> 00:16:56,960
+这个位置我们拼接一个字符串，data 没有。
+
+181
+00:16:56,960 --> 00:17:00,630
+下边是个邮箱地址，那就是 data 没有。
+
+182
+00:17:01,720 --> 00:17:02,420
+给他掉没有？
+
+183
+00:17:02,420 --> 00:17:18,380
+好，这是邮箱，下边这个呢是QQ，你看一下啊，QQ，好，这边我们直接显示啊，给他掉QQ，QQ号呢是要更改这个地方啊，更改这个地方是吧？
+
+184
+00:17:18,380 --> 00:17:26,890
+啊，没问题，更改这个地方，然后我们我们这里呢就动态绑定，哪个字不出来拼接？
+
+185
+00:17:26,890 --> 00:17:31,140
+这个位置改为。
+
+186
+00:17:31,610 --> 00:17:39,010
+data.点QQ，下边这个呢是QQ的二维码，QQ QR Code二维码地址。
+
+187
+00:17:39,010 --> 00:17:50,810
+data.点QQ啊，QR Code，这都没有什么技术含量的啊，就直接写就行了。
+
+188
+00:17:50,810 --> 00:18:01,690
+微信啊，微信，嗯，data.点微信，然后微信的二维码地址。
+
+189
+00:18:02,330 --> 00:18:12,050
+微信 QR code，嗯，data 对，微信 QR code。
+
+190
+00:18:12,050 --> 00:18:17,160
+好了，现在我们来看，哎，这些东西都是变成来自于服务器的数据了，对吧？
+
+191
+00:18:17,160 --> 00:18:19,230
+不过，只不过呢，这些数据呢是我们模拟的。
+
+192
+00:18:19,230 --> 00:18:25,080
+将来我们只要把 mock 一删除，服务器一弄好，基本上就是服务器的数据了。
+
+193
+00:18:25,080 --> 00:18:28,510
+好，那么这边呢，就是我们这些组件的都用了去用了共享数据。
+
+194
+00:18:28,510 --> 00:18:29,230
+那还有什么呢？
+
+195
+00:18:29,230 --> 00:18:32,740
+其实我们观察一下共享数据里边啊，还有一些东西呢，我们需要去控制一下。
+
+196
+00:18:33,320 --> 00:18:38,730
+呃，首先是这个，这个是我们的网站的这个图标，就这个图标的地址，对吧？
+
+197
+00:18:38,730 --> 00:18:42,930
+那么这个图标的地址呢，我们需要去控制一下，怎么控制呢？
+
+198
+00:18:42,930 --> 00:18:49,210
+其实我们就可以在这儿拿到这个数据过后，在仓库里边啊，不是有一个副作用操作的地方吗？
+
+199
+00:18:49,210 --> 00:18:57,530
+Stone C T 在这儿拿到这个仓库数据过后，是不是在这里呢就可以去设置了，对吧？
+
+200
+00:18:57,530 --> 00:19:00,010
+就可以去设置我们这个 favicon了。
+
+201
+00:19:00,010 --> 00:19:03,030
+我们这里判断一下吧，如果说 resp five。
+
+202
+00:19:03,300 --> 00:19:05,040
+这个什么什么数据啊？
+
+203
+00:19:05,040 --> 00:19:06,300
+favicon 有值。
+
+204
+00:19:06,300 --> 00:19:13,450
+如果说它有值，有值的话，我们就去设置一下网站的这个地方。
+
+205
+00:19:13,450 --> 00:19:15,510
+那这个玩意儿怎么设置呢？
+
+206
+00:19:15,510 --> 00:19:17,080
+无非就是加一个 link 元素嘛。
+
+207
+00:19:17,080 --> 00:19:32,350
+啊啊，这个我好像忘了，这个 link 元素，我记得好像是 short cut icon 啊，就这个东西啊，就这个玩意儿加上就行了啊，就是一个链接，就把这个玩意儿加上就行了。
+
+208
+00:19:33,130 --> 00:19:33,940
+好，那怎么加呢？
+
+209
+00:19:33,940 --> 00:19:36,240
+首先，我们判断判断页面上有没有这个东西。
+
+210
+00:19:36,240 --> 00:19:38,000
+如果说有的话，我就不加了啊；
+
+211
+00:19:38,000 --> 00:19:38,920
+没有的话，我就加。
+
+212
+00:19:38,920 --> 00:19:42,480
+好，来吧，我们判断一下吧。
+
+213
+00:19:42,480 --> 00:19:43,500
+这个东西怎么判断的？
+
+214
+00:19:43,500 --> 00:19:49,030
+一个 document query selector呗，看一下有没有这个元素啊。
+
+215
+00:19:49,030 --> 00:19:49,940
+呃，找什么元素呢？
+
+216
+00:19:49,940 --> 00:19:50,960
+找 link 元素。
+
+217
+00:19:50,960 --> 00:19:52,090
+它的什么属性呢？
+
+218
+00:19:52,090 --> 00:19:54,000
+它的 real 属性为什么呢？
+
+219
+00:19:54,000 --> 00:20:01,240
+为一个 short cut icon 这个值，看有没有这个元素啊？
+
+220
+00:20:01,240 --> 00:20:01,740
+link。
+
+221
+00:20:01,740 --> 00:20:03,270
+如果说有的话，就结束了啊，就。
+
+222
+00:20:03,780 --> 00:20:04,820
+之前加过了，对吧？
+
+223
+00:20:04,820 --> 00:20:05,510
+那就不加了。
+
+224
+00:20:05,510 --> 00:20:08,940
+如果说没有的话，我就创建这个元素，给它加上就完事儿了。
+
+225
+00:20:08,940 --> 00:20:27,220
+Documents create element，呃，link，然后呢，给它设置一下一些属性啊，ref ref的值等于 short cut icon，呃，然后给它设置一个图标类型嘛？
+
+226
+00:20:27,220 --> 00:20:34,240
+它这有个类型啊，type，这是 MIME 的类型，image images。
+
+227
+00:20:34,560 --> 00:20:37,610
+x icon，呃，接下来是一个链接地址啊。
+
+228
+00:20:37,610 --> 00:20:41,420
+ref，链接地址呢就来自于这个服务器响应结果里边的 file icon。
+
+229
+00:20:41,420 --> 00:20:47,800
+OK，然后把这个 link 呢加到 header 元素里边去。
+
+230
+00:20:47,800 --> 00:20:48,430
+呃，怎么加呢？
+
+231
+00:20:48,430 --> 00:20:56,310
+就是 document query selector 找到 header 元素啊，然后呢用 append child 加进去完事儿。
+
+232
+00:20:56,310 --> 00:21:03,670
+嗯，append child link 加进去完事儿。
+
+233
+00:21:05,000 --> 00:21:07,790
+好了，反正这些东西都都是副作用操作嘛，就可以写到 X 里边。
+
+234
+00:21:07,790 --> 00:21:13,140
+接下来我们再看一下啊，刷新检查。
+
+235
+00:21:13,140 --> 00:21:16,380
+现在我们看一下，哎，这个报错了啊，他说什么呢？
+
+236
+00:21:16,380 --> 00:21:22,400
+Cannot read property avatar of now。
+
+237
+00:21:22,400 --> 00:21:24,920
+哦，明白了啊，这个这个问题还没有解决。
+
+238
+00:21:24,920 --> 00:21:28,960
+之前在这个组件里边儿，这一小问题啊，非常容易解决的。
+
+239
+00:21:28,960 --> 00:21:34,240
+呃，这个组件里边呢，一开，因为它需要需要一个加载过程嘛，我们这个仓库数据呢，一开始是 now 对吧？
+
+240
+00:21:34,240 --> 00:21:35,540
+这个 data 是 now。
+
+241
+00:21:35,870 --> 00:21:50,430
+它是需要一个呃加载过程，所以说呢，我这里呢可以这样吧，就这样子简单处理一下，就是这个 avatar 呀，它首先得有这个值，没有这个值的话，没有这个 data 的话，那我就显示什么头像呢？
+
+242
+00:21:50,430 --> 00:21:51,500
+我就啥都不显示啊。
+
+243
+00:21:51,500 --> 00:21:53,000
+这里简单处理一下啊。
+
+244
+00:21:53,000 --> 00:21:56,250
+如果说 data 没有值的话，有值吗？
+
+245
+00:21:56,250 --> 00:21:58,950
+有值的话我才显示这个啊。
+
+246
+00:21:58,950 --> 00:22:03,280
+那没有值，没有值的话，呃，有值我才显示这个。
+
+247
+00:22:03,280 --> 00:22:05,420
+那没有值的话，它就是 now 对吧？
+
+248
+00:22:06,290 --> 00:22:11,080
+好刷新，不把它好，那么这个问题解决了。
+
+249
+00:22:11,080 --> 00:22:15,570
+接下来就是这这边的问题啊，context里边的问题啊，这边也是啊。
+
+250
+00:22:15,570 --> 00:22:19,650
+这个side title，哎呦，这个好多地方都要用到这个data啊。
+
+251
+00:22:19,650 --> 00:22:25,180
+那我干脆用v if算了，我用个v if算了。
+
+252
+00:22:25,180 --> 00:22:32,550
+你看这两个东西要用到，我们用个template啊，用v if算了。
+
+253
+00:22:32,550 --> 00:22:36,270
+呃，用个v if，要data有值的时候才显示啊，才显示这两个组件。
+
+254
+00:22:37,040 --> 00:22:48,650
+没有值的时候是不显示的，好，呃，然后这个 context 也是一样啊，没有得 data 有值，好，这个没问题了。
+
+255
+00:22:48,650 --> 00:22:59,110
+现在这边也是啊，得 data 有值，啊，把这个问题解决了，没问题吧？
+
+256
+00:22:59,110 --> 00:23:02,190
+哎，刚才我们回到回到这儿啊，刚才我们回做到哪儿呢？
+
+257
+00:23:02,190 --> 00:23:06,210
+做到那个图标网站图标，然后我们看一下这个元素有没有生成，没生。
+
+258
+00:23:06,680 --> 00:23:13,220
+在 header 里边看一下有没有生成那个，哎，生成了，生成了。
+
+259
+00:23:13,220 --> 00:23:15,450
+哎，那个它 ref 值怎么没有呢？
+
+260
+00:23:15,450 --> 00:23:20,870
+我看一下，这个值怎么没有呢？
+
+261
+00:23:20,870 --> 00:23:30,760
+哦， real 我写错误了， real 就 relative 啊。
+
+262
+00:23:30,760 --> 00:23:35,520
+放心，哎，你看做出来了，这个图标，好，这个图标出来了。
+
+263
+00:23:35,520 --> 00:23:36,550
+然后还有什么问题呢？
+
+264
+00:23:37,130 --> 00:23:40,820
+还有一个就是网站标题的问题啊，算了，完全网站标题我们下节课再讲吧。
+
+265
+00:23:40,820 --> 00:23:43,360
+我们先把这个全句数据给弄进去再说，好吧？
+
+266
+00:23:43,360 --> 00:23:44,920
+这个问题先解决。
+
+267
+00:23:44,920 --> 00:23:48,450
+OK，这是这节课的内容，没有什么新知识啊，也非常简单。
+

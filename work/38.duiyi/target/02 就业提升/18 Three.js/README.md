@@ -1,0 +1,28 @@
+# 18 Three.js
+
+> 所属阶段：[就业提升](../README.md) ｜ 共 24 篇，按学习顺序排列
+
+- [threejs简介](./1-threejs%E7%AE%80%E4%BB%8B.md)
+- [threejs第一个程序](./2-threejs%E7%AC%AC%E4%B8%80%E4%B8%AA%E7%A8%8B%E5%BA%8F.md)
+- [threejs透视相机和正交相机](./3-threejs%E9%80%8F%E8%A7%86%E7%9B%B8%E6%9C%BA%E5%92%8C%E6%AD%A3%E4%BA%A4%E7%9B%B8%E6%9C%BA.md)
+- [threejs渲染器](./4-threejs%E6%B8%B2%E6%9F%93%E5%99%A8.md)
+- [threejs渲染器补充](./4-threejs%E6%B8%B2%E6%9F%93%E5%99%A8%E8%A1%A5%E5%85%85.md)
+- [1-three.js-几何体之Geometry](./5-1-three.js-%E5%87%A0%E4%BD%95%E4%BD%93%E4%B9%8BGeometry.md)
+- [2-three.js-几何体（二）](./5-2-three.js-%E5%87%A0%E4%BD%95%E4%BD%93%EF%BC%88%E4%BA%8C%EF%BC%89.md)
+- [1-threejs之材质基类](./6-1-threejs%E4%B9%8B%E6%9D%90%E8%B4%A8%E5%9F%BA%E7%B1%BB.md)
+- [2-threejs之材质属性使用](./6-2-threejs%E4%B9%8B%E6%9D%90%E8%B4%A8%E5%B1%9E%E6%80%A7%E4%BD%BF%E7%94%A8.md)
+- [3-threejs之裁剪demo](./6-3-threejs%E4%B9%8B%E8%A3%81%E5%89%AAdemo.md)
+- [4-threejs之材质基类（二）](./6-4-threejs%E4%B9%8B%E6%9D%90%E8%B4%A8%E5%9F%BA%E7%B1%BB%EF%BC%88%E4%BA%8C%EF%BC%89.md)
+- [5-threejs之材质](./6-5-threejs%E4%B9%8B%E6%9D%90%E8%B4%A8.md)
+- [1threejs光源之环境光](./7-1threejs%E5%85%89%E6%BA%90%E4%B9%8B%E7%8E%AF%E5%A2%83%E5%85%89.md)
+- [2-threejs光源之平行光](./7-2-threejs%E5%85%89%E6%BA%90%E4%B9%8B%E5%B9%B3%E8%A1%8C%E5%85%89.md)
+- [3-threejs光源之半球光](./7-3-threejs%E5%85%89%E6%BA%90%E4%B9%8B%E5%8D%8A%E7%90%83%E5%85%89.md)
+- [4-threejs光源之点光源](./7-4-threejs%E5%85%89%E6%BA%90%E4%B9%8B%E7%82%B9%E5%85%89%E6%BA%90.md)
+- [5-threejs光源之平面光光源](./7-5-threejs%E5%85%89%E6%BA%90%E4%B9%8B%E5%B9%B3%E9%9D%A2%E5%85%89%E5%85%89%E6%BA%90.md)
+- [6-threejs光源之聚光灯](./7-6-threejs%E5%85%89%E6%BA%90%E4%B9%8B%E8%81%9A%E5%85%89%E7%81%AF.md)
+- [7-threejs点光源补充-阴影](./7-7-threejs%E7%82%B9%E5%85%89%E6%BA%90%E8%A1%A5%E5%85%85-%E9%98%B4%E5%BD%B1.md)
+- [1-threejs之纹理（一）](./8-1-threejs%E4%B9%8B%E7%BA%B9%E7%90%86%EF%BC%88%E4%B8%80%EF%BC%89.md)
+- [2-threejs之纹理（二）](./8-2-threejs%E4%B9%8B%E7%BA%B9%E7%90%86%EF%BC%88%E4%BA%8C%EF%BC%89.md)
+- [3-threejs之纹理参数](./8-3-threejs%E4%B9%8B%E7%BA%B9%E7%90%86%E5%8F%82%E6%95%B0.md)
+- [4-threejs之纹理旋转和偏移](./8-4-threejs%E4%B9%8B%E7%BA%B9%E7%90%86%E6%97%8B%E8%BD%AC%E5%92%8C%E5%81%8F%E7%A7%BB.md)
+- [5-threejs之纹理demo](./8-5-threejs%E4%B9%8B%E7%BA%B9%E7%90%86demo.md)

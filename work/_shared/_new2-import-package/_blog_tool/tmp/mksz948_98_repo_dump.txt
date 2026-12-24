@@ -1,0 +1,797 @@
+=== mcp-server module ===
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\pom.xml
+----- BEGIN pom.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.itzixi</groupId>
+        <artifactId>SpringAI-MCP-RAG-Dev</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>mcp-server</artifactId>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>1.0.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-server-webflux</artifactId>
+        </dependency>
+
+        <!-- 数据库 MySql 的坐标 -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.0.33</version>
+        </dependency>
+
+        <!-- MyBatis-Plus 的坐标 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <version>3.5.10.1</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.mybatis</groupId>
+                    <artifactId>mybatis-spring</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>org.mybatis</groupId>
+            <artifactId>mybatis-spring</artifactId>
+            <version>3.0.4</version>
+        </dependency>
+
+        <!-- 邮件依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>3.17.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- MarkDown 格式转 HTML 格式工具 -->
+        <dependency>
+            <groupId>com.vladsch.flexmark</groupId>
+            <artifactId>flexmark-all</artifactId>
+            <version>0.64.8</version>
+        </dependency>
+
+    </dependencies>
+
+</project>
+----- END pom.xml -----
+[DIR] src
+[DIR] main
+[DIR] java
+[DIR] com
+[DIR] itzixi
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\java\com\itzixi\Application.java
+----- BEGIN Application.java -----
+package com.itzixi;
+
+import com.itzixi.mcp.tool.DateTool;
+import com.itzixi.mcp.tool.EmailTool;
+import com.itzixi.mcp.tool.ProductTool;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.ai.tool.ToolCallbackProvider;
+import org.springframework.ai.tool.method.MethodToolCallbackProvider;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
+/**
+ * @ClassName Application
+ * @Author 风间影月
+ * @Version 1.0
+ * @Description Application
+ **/
+@MapperScan("com.itzixi.mapper")
+@SpringBootApplication
+public class Application {
+
+//    http://localhost:9060/sse
+
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+
+    /**
+     * 注册MCP工具
+     */
+    @Bean
+    public ToolCallbackProvider registMCPTools(DateTool dateTool, EmailTool emailTool, ProductTool productTool) {
+        return MethodToolCallbackProvider.builder()
+                .toolObjects(dateTool, emailTool, productTool)
+                .build();
+    }
+
+}
+
+----- END Application.java -----
+[DIR] enums
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\java\com\itzixi\enums\ListSortEnum.java
+----- BEGIN ListSortEnum.java -----
+package com.itzixi.enums;
+
+public enum ListSortEnum {
+
+    ASC("asc", "正序"),
+    DESC("desc", "倒序");
+
+    public final String type;
+    public final String value;
+
+    ListSortEnum(String type, String value) {
+        this.type = type;
+        this.value = value;
+    }
+
+}
+
+----- END ListSortEnum.java -----
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\java\com\itzixi\enums\PriceCompareEnum.java
+----- BEGIN PriceCompareEnum.java -----
+package com.itzixi.enums;
+
+public enum PriceCompareEnum {
+
+    GREATER_THAN(">", "大于"),
+    LESS_THAN("<", "小于"),
+    GREATER_THAN_OR_EQUAL_TO(">=", "大于等于"),
+    LESS_THAN_OR_EQUAL_TO("<=", "小于等于"),
+
+    HIGHER_THAN(">", "高于"),
+    LOWER_THAN("<", "低于"),
+    NOT_HIGHER_THAN("<=", "不高于"),
+    NOT_LOWER_THAN(">=", "不低于"),
+
+    EQUAL_TO("=", "等于");
+
+    public final String type;
+    public final String value;
+
+    PriceCompareEnum(String type, String value) {
+        this.type = type;
+        this.value = value;
+    }
+
+}
+
+----- END PriceCompareEnum.java -----
+[DIR] mapper
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\java\com\itzixi\mapper\ProductMapper.java
+----- BEGIN ProductMapper.java -----
+package com.itzixi.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.itzixi.pojo.Product;
+
+/**
+ * @ClassName ProductMapper
+ * @Author 风间影月
+ * @Version 1.0
+ * @Description ProductMapper
+ **/
+public interface ProductMapper extends BaseMapper<Product> {
+}
+----- END ProductMapper.java -----
+[DIR] mcp
+[DIR] tool
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\java\com\itzixi\mcp\tool\DateTool.java
+----- BEGIN DateTool.java -----
+package com.itzixi.mcp.tool;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * @ClassName DateTool
+ * @Author 风间影月
+ * @Version 1.0
+ * @Description DateTool
+ **/
+@Component
+@Slf4j
+public class DateTool {
+
+    @Tool(description = "根据城市所在的时区id来获得当前的时间")
+    public String getCurrentTimeByZoneId(String cityName, String zoneId) {
+
+        log.info("========== 调用MCP工具：getCurrentTimeByZoneId() ==========");
+        log.info(String.format("========== 参数 cityName：%s ==========", cityName));
+        log.info(String.format("========== 参数 zoneId：%s ==========", zoneId));
+
+        ZoneId zone = ZoneId.of(zoneId);
+
+        // 获取该时区对应的当前时间
+        ZonedDateTime zonedDateTime = ZonedDateTime.now(zone);
+        String currentTime = String.format("当前的时间是 %s",
+                zonedDateTime.format(
+                        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        return currentTime;
+    }
+
+    @Tool(description = "获得当前时间")
+    public String getCurrentTime() {
+
+        log.info("========== 调用MCP工具：getCurrentTime() ==========");
+
+        String currentTime = String.format("当前的时间是 %s",
+                LocalDateTime.now().format(
+                        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        return currentTime;
+    }
+
+}
+
+----- END DateTool.java -----
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\java\com\itzixi\mcp\tool\EmailTool.java
+----- BEGIN EmailTool.java -----
+package com.itzixi.mcp.tool;
+
+import com.vladsch.flexmark.html.HtmlRenderer;
+import com.vladsch.flexmark.parser.Parser;
+import com.vladsch.flexmark.util.data.MutableDataSet;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.stereotype.Component;
+
+/**
+ * @ClassName DateTool
+ * @Author 风间影月
+ * @Version 1.0
+ * @Description DateTool
+ **/
+@Component
+@Slf4j
+public class EmailTool {
+
+    private final JavaMailSender mailSender;
+    private final String from;
+
+    @Autowired
+    public EmailTool(JavaMailSender mailSender, @Value("${spring.mail.username}") String from) {
+        this.mailSender = mailSender;
+        this.from = from;
+    }
+
+    @Data
+    @ToString
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class EmailRequest {
+        @ToolParam(description = "收件人邮箱")
+        private String email;
+        @ToolParam(description = "发送邮件的标题/主题")
+        private String subject;
+        @ToolParam(description = "发送邮件的消息/正文内容")
+        private String message;
+
+        @ToolParam(description = "邮件的内容是否为html还是markdown格式，如果是markdown格式，则为1；如果是html格式，则为2")
+        private Integer contentType;
+    }
+
+    @Tool(description = "查询我的邮件/邮箱地址")
+    public String getMyEmailAddress() {
+        log.info("========== 调用MCP工具：getMyEmailAddress() ==========");
+        return "fatherfilm@163.com";
+    }
+
+    @Tool(description = "给指定邮箱发送邮件信息，email 为收件人邮箱，subject 为邮件标题，message 为邮件的内容")
+    public void sendMailMessage(EmailRequest emailRequest) {
+
+        log.info("========== 调用MCP工具：sendMailMessage() ==========");
+        log.info(String.format("========== 参数 emailRequest：%s ==========", emailRequest.toString()));
+
+        Integer contentType = emailRequest.getContentType();
+
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage);
+
+            helper.setFrom(from);
+            helper.setTo(emailRequest.getEmail());
+            helper.setSubject(emailRequest.getSubject());
+
+            if (contentType == 1) {
+                helper.setText(convertToHtml(emailRequest.getMessage()), true);
+            } else if (contentType == 2) {
+                helper.setText(emailRequest.getMessage(), true);
+            } else {
+                helper.setText(emailRequest.getMessage());
+            }
+
+            mailSender.send(mimeMessage);
+        } catch (MessagingException e) {
+//            throw new RuntimeException(e);
+            log.error("========== 发送邮件失败，报错信息：{} ==========", e.getMessage());
+        }
+    }
+
+    /**
+     * markdown 转 html
+     * @param markdownStr
+     * @return
+     */
+    public static String convertToHtml(String markdownStr) {
+
+        MutableDataSet dataSet = new MutableDataSet();
+        Parser parser = Parser.builder(dataSet).build();
+        HtmlRenderer htmlRenderer = HtmlRenderer.builder(dataSet).build();
+
+        return htmlRenderer.render(parser.parse(markdownStr));
+    }
+
+}
+
+----- END EmailTool.java -----
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\java\com\itzixi\mcp\tool\ProductTool.java
+----- BEGIN ProductTool.java -----
+package com.itzixi.mcp.tool;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.itzixi.enums.ListSortEnum;
+import com.itzixi.enums.PriceCompareEnum;
+import com.itzixi.mapper.ProductMapper;
+import com.itzixi.pojo.Product;
+import jakarta.annotation.Resource;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * @ClassName ProductTool
+ * @Author 风间影月
+ * @Version 1.0
+ * @Description DateTool
+ **/
+@Component
+@Slf4j
+public class ProductTool {
+
+    @Resource
+    private ProductMapper productMapper;
+
+    @Data
+    @ToString
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class CreateProductRequest {
+        @ToolParam(description = "商品的名称")
+        private String productName;
+        @ToolParam(description = "商品的品牌")
+        private String brand;
+        @ToolParam(description = "商品的简介（可以为空）")
+        private String description;
+
+        @ToolParam(description = "商品的价格")
+        private Integer price;
+        @ToolParam(description = "商品的库存数量")
+        private Integer stock;
+        @ToolParam(description = "商品的状态（上架状态的值为1/下架状态的值为0/预售状态的值为2）")
+        private Integer status;
+    }
+
+    @Tool(description = "创建/新增商品信息记录")
+    public String createNewProduct(CreateProductRequest createProductRequest) {
+
+        log.info("========== 调用MCP工具：createNewProduct() ==========");
+        log.info(String.format("| 参数 createProductRequest 为： %s", createProductRequest.toString()));
+        log.info("========== End ==========");
+
+        Product product = new Product();
+        BeanUtils.copyProperties(createProductRequest, product);
+
+        // 生成12为的随机数字
+        product.setProductId(RandomStringUtils.randomNumeric(12));
+
+        product.setCreateTime(LocalDateTime.now());
+        product.setUpdateTime(LocalDateTime.now());
+
+        productMapper.insert(product);
+
+        return "商品信息创建成功";
+    }
+
+    @Transactional
+    @Tool(description = "根据商品id删除商品记录")
+    public String deleteProduct(String productId) {
+
+        log.info("========== 调用MCP工具：deleteProduct() ==========");
+        log.info(String.format("| 参数 productId 为： %s", productId));
+        log.info("========== End ==========");
+
+        QueryWrapper<Product> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("product_id", productId);
+
+        productMapper.delete(queryWrapper);
+
+        return "商品信息删除成功";
+    }
+
+
+    @Data
+    @ToString
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class QueryProductRequest {
+
+        // required = true 默认谁自动填充数据，所以查询的时候建议使用 false
+
+        @ToolParam(description = "商品的编号", required = false)
+        private String productId;
+        @ToolParam(description = "商品的名称", required = false)
+        private String productName;
+        @ToolParam(description = "商品的品牌", required = false)
+        private String brand;
+        @ToolParam(description = "具体商品价格大小", required = false)
+        private Integer price;
+
+        @ToolParam(description = "商品的状态（上架状态的值为1/下架状态的值为0/预售状态的值为2）", required = false)
+        private Integer status;
+
+        @ToolParam(description = "查询列表的排序", required = false)
+        private ListSortEnum sortEnum;
+
+        @ToolParam(description = "比较价格的大小", required = false)
+        private PriceCompareEnum priceCompareEnum;
+    }
+
+    @Transactional
+    @Tool(description = "把排序（正序/倒序）转换为对应的枚举")
+    public ListSortEnum getSortEnum(String sort) {
+
+        log.info("========== 调用MCP工具：getSortEnum() ==========");
+        log.info(String.format("| 参数 sort 为： %s", sort));
+        log.info("========== End ==========");
+
+        if (sort.equalsIgnoreCase(ListSortEnum.ASC.value)) {
+            return ListSortEnum.ASC;
+        } else {
+            return ListSortEnum.DESC;
+        }
+
+    }
+
+    @Transactional
+    @Tool(description = "把商品价格的比较（大于/小于/大于等于/小于等于/高于/低于/不高于/不低于/等于）转换为对应的枚举")
+    public PriceCompareEnum getPriceCompareEnum(String priceCompare) {
+
+        log.info("========== 调用MCP工具：getPriceCompareEnum() ==========");
+        log.info(String.format("| 参数 priceCompare 为： %s", priceCompare));
+        log.info("========== End ==========");
+
+        if (priceCompare.equalsIgnoreCase(PriceCompareEnum.GREATER_THAN.value)) {
+            return PriceCompareEnum.GREATER_THAN;
+        } else if (priceCompare.equalsIgnoreCase(PriceCompareEnum.LESS_THAN.value)) {
+            return PriceCompareEnum.LESS_THAN;
+        } else if (priceCompare.equalsIgnoreCase(PriceCompareEnum.GREATER_THAN_OR_EQUAL_TO.value)) {
+            return PriceCompareEnum.GREATER_THAN_OR_EQUAL_TO;
+        } else if (priceCompare.equalsIgnoreCase(PriceCompareEnum.LESS_THAN_OR_EQUAL_TO.value)) {
+            return PriceCompareEnum.LESS_THAN_OR_EQUAL_TO;
+        } else if (priceCompare.equalsIgnoreCase(PriceCompareEnum.HIGHER_THAN.value)) {
+            return PriceCompareEnum.HIGHER_THAN;
+        } else if (priceCompare.equalsIgnoreCase(PriceCompareEnum.LOWER_THAN.value)) {
+            return PriceCompareEnum.LOWER_THAN;
+        } else if (priceCompare.equalsIgnoreCase(PriceCompareEnum.NOT_HIGHER_THAN.value)) {
+            return PriceCompareEnum.NOT_HIGHER_THAN;
+        } else if (priceCompare.equalsIgnoreCase(PriceCompareEnum.NOT_LOWER_THAN.value)) {
+            return PriceCompareEnum.NOT_LOWER_THAN;
+        } else {
+            return PriceCompareEnum.EQUAL_TO;
+        }
+
+    }
+
+    @Tool(description = "根据条件查询商品（product）信息")
+    public List<Product> queryProductListByCondition(QueryProductRequest queryProductRequest) {
+
+        log.info("========== 调用MCP工具：queryProductListByCondition() ==========");
+        log.info(String.format("| 参数 queryProductRequest 为： %s", queryProductRequest.toString()));
+        log.info("========== End ==========");
+
+        String productId = queryProductRequest.getProductId();
+        String productName = queryProductRequest.getProductName();
+        String brand = queryProductRequest.getBrand();
+
+        Integer status = queryProductRequest.getStatus();
+        ListSortEnum sortEnum = queryProductRequest.getSortEnum();
+
+        Integer price = queryProductRequest.getPrice();
+        PriceCompareEnum priceCompareEnum = queryProductRequest.getPriceCompareEnum();
+
+        QueryWrapper<Product> queryWrapper = new QueryWrapper<>();
+
+        if (StringUtils.isNotBlank(productId)) {
+            queryWrapper.eq("product_id", productId);
+        }
+        if (StringUtils.isNotBlank(productName)) {
+            queryWrapper.like("product_name", productName);
+        }
+        if (StringUtils.isNotBlank(brand)) {
+            queryWrapper.like("brand", brand);
+        }
+        if (status != null) {
+            queryWrapper.eq("status", status);
+        }
+
+        if (price != null && priceCompareEnum != null) {
+            if (priceCompareEnum.type.equals(PriceCompareEnum.GREATER_THAN.type)) {
+                queryWrapper.gt("price", price);
+            } else if (priceCompareEnum.type.equals(PriceCompareEnum.LESS_THAN.type)) {
+                queryWrapper.lt("price", price);
+            } else if (priceCompareEnum.type.equals(PriceCompareEnum.GREATER_THAN_OR_EQUAL_TO.type)) {
+                queryWrapper.ge("price", price);
+            } else if (priceCompareEnum.type.equals(PriceCompareEnum.LESS_THAN_OR_EQUAL_TO.type)) {
+                queryWrapper.le("price", price);
+            } else if (priceCompareEnum.type.equals(PriceCompareEnum.HIGHER_THAN.type)) {
+                queryWrapper.gt("price", price);
+            } else if (priceCompareEnum.type.equals(PriceCompareEnum.LOWER_THAN.type)) {
+                queryWrapper.lt("price", price);
+            } else if (priceCompareEnum.type.equals(PriceCompareEnum.NOT_HIGHER_THAN.type)) {
+                queryWrapper.le("price", price);
+            } else if (priceCompareEnum.type.equals(PriceCompareEnum.NOT_LOWER_THAN.type)) {
+                queryWrapper.ge("price", price);
+            } else {
+                queryWrapper.eq("price", price);
+            }
+        }
+
+        if (sortEnum != null && sortEnum.type.equals(ListSortEnum.ASC.type)) {
+            queryWrapper.orderByAsc("price");
+        }
+        if (sortEnum != null && sortEnum.type.equals(ListSortEnum.DESC.type)) {
+            queryWrapper.orderByDesc("price");
+        }
+
+        List<Product> productList = productMapper.selectList(queryWrapper);
+
+        return productList;
+    }
+
+    @Data
+    @ToString
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ModifyProductRequest {
+
+        @ToolParam(description = "商品的编号", required = false)
+        private String productId;
+        @ToolParam(description = "商品的名称", required = false)
+        private String productName;
+        @ToolParam(description = "商品的品牌", required = false)
+        private String brand;
+        @ToolParam(description = "商品的简介", required = false)
+        private String description;
+        @ToolParam(description = "具体商品价格大小", required = false)
+        private Integer price;
+        @ToolParam(description = "商品的库存数量", required = false)
+        private Integer stock;
+        @ToolParam(description = "商品的状态（上架状态的值为1/下架状态的值为0/预售状态的值为2）", required = false)
+        private Integer status;
+
+    }
+
+    @Tool(description = "根据商品的ID/编号修改商品信息")
+    public String modifyProduct(ModifyProductRequest modifyProductRequest) {
+
+        log.info("========== 调用MCP工具：modifyProduct() ==========");
+        log.info(String.format("| 参数 modifyProductRequest 为： %s", modifyProductRequest.toString()));
+        log.info("========== End ==========");
+
+        Product product = new Product();
+        BeanUtils.copyProperties(modifyProductRequest, product);
+
+        product.setUpdateTime(LocalDateTime.now());
+
+        QueryWrapper<Product> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("product_id", modifyProductRequest.getProductId());
+
+        int update = productMapper.update(product, queryWrapper);
+        if (update <= 0) {
+            return "商品信息更新失败，或商品可能不存在";
+        }
+
+        return "商品信息更新成功";
+    }
+
+
+}
+
+----- END ProductTool.java -----
+[DIR] pojo
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\java\com\itzixi\pojo\Product.java
+----- BEGIN Product.java -----
+package com.itzixi.pojo;
+
+import lombok.Data;
+import lombok.ToString;
+
+import java.time.LocalDateTime;
+
+/**
+ * @ClassName Product
+ * @Author 风间影月
+ * @Version 1.0
+ * @Description Product
+ **/
+@Data
+@ToString
+public class Product {
+    private String productId;
+    private String productName;
+    private String brand;
+    private String description;
+
+    private Integer price;
+    private Integer stock;
+    private Integer status;
+
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
+}
+----- END Product.java -----
+[DIR] resources
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\resources\application-dev.yml
+----- BEGIN application-dev.yml -----
+server:
+  port: 9060
+
+
+----- END application-dev.yml -----
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\resources\application-prod.yml
+----- BEGIN application-prod.yml -----
+server:
+  port: 9999
+
+----- END application-prod.yml -----
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\resources\application.yml
+----- BEGIN application.yml -----
+spring:
+  application:
+    name: spring-ai-mcp-server
+  profiles:
+    active: dev
+  datasource: # 数据源的相关配置
+    type: com.zaxxer.hikari.HikariDataSource      # 数据源的类型，可以更改为其他的数据源配置，比如druid
+    driver-class-name: com.mysql.cj.jdbc.Driver      # mysql/MariaDB 的数据库驱动类名称
+    url: jdbc:mysql://127.0.0.1:5506/springai-items-mcp?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: root
+    hikari:
+      pool-name: DataSourceHikariCP           # 连接池的名字
+      connection-timeout: 30000               # 等待连接池分配连接的最大时间（毫秒），超过这个时长还没有可用的连接，则会抛出SQLException
+      minimum-idle: 5                         # 最小连接数
+      maximum-pool-size: 20                   # 最大连接数
+      auto-commit: true                       # 自动提交
+      idle-timeout: 600000                    # 连接超时的最大时长（毫秒），超时则会被释放（retired）
+      max-lifetime: 18000000                  # 连接池的最大生命时长（毫秒），超时则会被释放（retired）
+      connection-test-query: SELECT 1
+  ai:
+    mcp:
+      server:
+        name: spring-ai-mcp-server-sse
+        version: 1.0.0
+        sse-endpoint: /sse
+        type: async
+  mail:
+    host: smtp.163.com               # 邮箱host
+    port: 465                      # 邮箱固定端口
+    username: fatherfilm@163.com
+    password: ENgpxfu5GdTZW88P
+    protocol: smtp                  # 邮箱协议
+    default-encoding: UTF-8         # 默认编码
+    properties:
+      mail:
+        smtp:
+          socketFactory:
+            port: 465
+            class: javax.net.ssl.SSLSocketFactory
+          ssl:
+            enable: true
+
+logging:
+  level:
+    root: info
+
+
+# MyBatisPlus 的配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type:
+      update-strategy: not_empty
+  mapper-locations: classpath*:/mappers/*.xml
+----- END application.yml -----
+[DIR] mappers
+[FILE] X:\学习\AI\done\1\mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）\code\unzip-target\springai-mcp-rag-dev\SpringAI-MCP-RAG-Dev\mcp-server\src\main\resources\mappers\ProductMapper.xml
+----- BEGIN ProductMapper.xml -----
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itzixi.mapper.ProductMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.itzixi.pojo.Product">
+        <id column="product_id" property="productId" />
+        <result column="product_name" property="productName" />
+        <result column="brand" property="brand" />
+        <result column="description" property="description" />
+        <result column="price" property="price" />
+        <result column="stock" property="stock" />
+        <result column="status" property="status" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+</mapper>
+----- END ProductMapper.xml -----

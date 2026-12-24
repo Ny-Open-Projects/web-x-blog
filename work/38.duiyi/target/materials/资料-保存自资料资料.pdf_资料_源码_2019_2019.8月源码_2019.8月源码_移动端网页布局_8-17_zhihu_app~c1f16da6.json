@@ -1,0 +1,20 @@
+{
+  "pages": ,
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#0068C4",
+    "navigationBarTitleText": "知乎",
+    "navigationBarTextStyle": "white",
+    "enablePullDownRefresh": true,
+    "backgroundColor": "#ddd"
+  },
+  "debug":true,
+  "newworkTimeout":{
+    "request":10000,
+    "downloadFile":10000
+  },
+  "sitemapLocation": "sitemap.json",
+  "tabBar": {
+    "list": 
+  }
+}

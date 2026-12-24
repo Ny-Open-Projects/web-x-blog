@@ -1,0 +1,1 @@
+{"to": "receiver@example.com", "subject": "MCP 邮件工具配置验证", "text": "你好，这封邮件由 Spring Boot 的 JavaMailSender 通过 mock SMTP 服务器发出，用于验证 spring.mail 配置。"}

@@ -1,0 +1,21 @@
+{
+  "requiredBackgroundModes": ,
+  "pages": ,
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#000",
+    "navigationBarTitleText": "音乐风云榜",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999",
+    "backgroundColor": "#fafafa",
+    "selectedColor": "#333",
+    "borderStyle": "white",
+
+    "list": ,
+
+    "items": ,
+    "position": "bottom"
+  }
+}

@@ -1,0 +1,5 @@
+packages:
+  # components 下面所有的包，我要将它放到工作空间里面
+  - 'components/*'
+  - 'projects/*'
+  - 'utils/*'

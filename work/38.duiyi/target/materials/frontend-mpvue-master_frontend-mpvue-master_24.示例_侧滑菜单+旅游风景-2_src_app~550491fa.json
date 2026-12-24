@@ -1,0 +1,20 @@
+{
+  "pages": ,
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#009688",
+    "navigationBarTitleText": "侧滑菜单",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999",
+    "backgroundColor": "#fafafa",
+    "selectedColor": "#333",
+    "borderStyle": "white",
+
+    "list": ,
+
+    "items": ,
+    "position": "bottom"
+  }
+}

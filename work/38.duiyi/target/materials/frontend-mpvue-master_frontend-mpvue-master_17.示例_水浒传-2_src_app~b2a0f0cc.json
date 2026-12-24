@@ -1,0 +1,20 @@
+{
+  "pages": ,
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#A79e72",
+    "navigationBarTitleText": "水浒传",
+    "navigationBarTextStyle": "white",
+    "enablePullDownRefresh":true,
+    "backgroundColor": "#ccc"
+  },
+  "tabBar": {
+    "color": "#999",
+    "backgroundColor": "#fafafa",
+    "selectedColor": "#333",
+    "borderStyle": "white",
+ 
+    "list": 
+   
+  }
+}

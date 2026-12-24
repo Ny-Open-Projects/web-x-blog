@@ -1,0 +1,150 @@
+第一招html+css，第二招javascript
+yanyu.chu@duyi-inc.com,
+
+ 今日目标：
+1、介绍jquer y  因为有好多新的学员，没有了解过个，老学员不要烦，在听一遍没有坏处。
+2、jquery中的选择器-重点
+
+
+1、看一下官网，jquery版本已经到3.多了，更新的非常快
+jquery 有这么几个版本 
+jquery1- 功能少但是兼容老IE
+jquery2- 不兼容老IE-功能丰富 
+jquery3-  不兼容老IE-功能丰富 
+
+
+共100+操作函数，分为四类：
+（1）*DOM操作
+（2）事件处理
+（3）动画
+（4）ajax
+
+
+
+复习：常见的DOM操作
+查找元素：	
+document.getElementById();
+document.getElementClass Name（）；
+document.getElementTagName();
+document.getElementByName();
+document>querySelector();
+document>querySelectorAll();
+(最后两个可以使用css选择器来查找元素)
+操作元素的属性：
+e.setAttribute();(设置属性元素，IE不支持此方法，)
+e.setAttribute();（老IE要用）
+e.getAttribute();(得到一个属性)
+操作元素的内容：
+ 	e.innerHTML(他是一个属性不是方法)
+ e.innerText (ie不支持)
+e.textContent(ie支持)
+操作元素的值：
+input.value
+操作元素的样式：
+e.style.backgroudColor
+e.className = 
+c.parentNode(节点树)
+遍历元素（查找孩子）：
+p.childNodess
+遍历元素（查找兄弟）：
+e.nextSibling
+e.previousSibling
+添加元素：
+var c = document.createElement()
+p.appendChild(c)
+删除元素：
+p.removeClild(c)
+p.innerHTML = ""
+替换元素：
+p.replaceChild(newChild,oldChild)
+克隆元素：
+e.cloneNode()  
+
+
+
+
+2.HTML中使用jquery
+(1) jquery。js 可以在head 或body的最后来引入，推荐在body最后引入
+(2) jquey.js中提共两个全局变量，$和jquery。二者等价
+（3） jquery 对象和dom对象区别--
+jquery 对象  ： 由$/jquer 返回的对象-----类数组对象
+DOM对象：浏览器根据标签创建的对象 
+注意：jquery对象不能使用dom对象的属性和方法，反之亦然！
+
+
+jquery对象转换为dom对象：
+ var jqobj = $("button");
+var domobj = jqobj[0]
+var domobj = jqobj.get(0)
+var domobj =  $("button")[0];
+dom对象转换为jquer'y对象
+$(document);
+$(this)
+
+3、jQuery中的函数第一组：Dom操作函数查找元素相关方法
+提示：jQuery查找元素直接使用选择器，语法上几乎兼容素有css选择器，又有一定的扩展作用上有点类似于querySelectorAll（） 但是兼容性更好。
+
+使用语法：$("选择器")
+1、基本选择器（Basic）
+#id  。class   div   *     s1,s2,s3...
+
+2、层级选择器（Hi	erarchy）
+$(‘parent child’)  //所有子元素
+$(‘parent>child’)  //直接子元素 
+$(‘prev+next’)  //下一个兄弟
+$('prev~nextAll')  //之后所有的
+
+
+3、属性选择器（Attribute ）
+$('[attr]')  $('div[title]')  $('[attr = "value"]') $("a[href = "#"]")   //具有指定属性，而且指定属性还得有特定的值的
+$('[attr^ = "value"]')  //以谁开头
+$('[attr$ = "value"]')  //以谁结尾
+$('[attr* = "value"]')  //只要有就行无论在哪
+$('[attr！ = "value"]')  //属性存在但不等于某个值的
+
+4、表单元素选择器（Form）
+：text       //type = text 的input
+ ：password    //type = password 的input
+：radio     //
+：checkbox   
+   :file    :
+hidden    
+ :submit    
+:reset    
+:button   
+：image
+:input
+：checked
+：selected
+：disabled
+：enabled
+
+
+5、基本过滤选择器（Basic Filter）
+：first
+：last
+：eq
+：lt（i） //小于i
+：gt(i)   //大于i
+：odd
+：even
+特点：把所有选中元素放在一个大的集合中，编号从0开始，不管是否在同一个父元素下
+
+
+6、子代过滤选择器（Child Filter）
+：frist-child 
+:last-child
+:nth-child(i/odd/even/3n+1/5n-2  )
+:only-child   //特点：把选中的元素按照所在的父元素进行分组，从每一组里取第i个 ，i编号从1开始
+
+
+7、内容过滤选择器（Content Filter）
+：contains(text)    //包含指定内容的，指定文本的   innerHTML中包含txt
+:empty								//innerHTML为空
+:has(selector)							//innerHTML中有指定的选择器
+:parent								//innerHTML不为空
+
+
+8、可见性过滤 选择器（Visibility Filter）
+：hidden    //不可见的    head  meta  script title display：none  type = hidden
+：visible	  //可见的

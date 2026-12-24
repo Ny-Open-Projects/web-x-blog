@@ -1,0 +1,25 @@
+<mxfile host="65bd71144e">
+    <diagram id="Ih0Teu7WkqvobEMLd-7h" name="第 1 页">
+        <mxGraphModel dx="238" dy="423" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1200" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" value="w: 500px" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="281" y="282" width="216" height="156" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" parent="1" vertex="1">
+                    <mxGeometry x="307.5" y="91.5" width="209" height="149" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" value="width: 100%" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+                    <mxGeometry x="316.5" y="99.5" width="191" height="133" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="width:100%" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+                    <mxGeometry x="526" y="99.5" width="191" height="133" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="width:100%" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+                    <mxGeometry x="730" y="99.5" width="191" height="133" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

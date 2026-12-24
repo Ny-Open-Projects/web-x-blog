@@ -1,0 +1,8 @@
+backend started ok = True
+backend container ip: 172.31.0.2
+frontend page /pages/spring-ai/ -> HTTP 200
+css /pages/spring-ai/assets/style.css -> HTTP 200
+js /pages/spring-ai/assets/app.js -> HTTP 200
+page contains API_BASE = http://101.32.223.87:9090
+--- node client -> backend /probe ---
+BACKEND_RESP: {"profile": "dev", "db.url": "jdbc:mysql://127.0.0.1:3306/springai-items-mcp?useSSL=false", "redis.password": "123456", "websearch.url": "http://localhost:6080/search", "web.domain": "http://localhost:5501"}

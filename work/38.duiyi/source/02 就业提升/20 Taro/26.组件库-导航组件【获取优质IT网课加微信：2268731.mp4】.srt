@@ -1,0 +1,1132 @@
+1
+00:00:00,430 --> 00:00:03,160
+好，我们继续讲解 Tailor 系列课程。
+
+2
+00:00:03,160 --> 00:00:07,030
+这节课呢，主要给大家讲解一下我们的导航组件。
+
+3
+00:00:07,030 --> 00:00:13,500
+导航组件呢，其实对于我们的啊，无论是小程序端还是属于 H5 端，那么它其实都可以使用。
+
+4
+00:00:13,500 --> 00:00:18,940
+但是这边额外说一下，就是它对我们的 N RN 来讲，它是没有实现的啊。
+
+5
+00:00:18,940 --> 00:00:26,320
+它对 RN 来讲，就是 React Native 来讲的话，导航组件是不可用的啊。
+
+6
+00:00:26,320 --> 00:00:29,830
+这点上面，在我们的 Tailor 上面是有强烈规定的。
+
+7
+00:00:30,490 --> 00:00:36,820
+那么我们现在的导航组件呢，基本都用于要不就是 H5，要不就是我们现在的小程序生态圈。
+
+8
+00:00:36,820 --> 00:00:45,590
+然后呢，我们导航里面呢有好几个属性啊，有些属性呢是属于啊呃行为属性，有些属性是属于我们的呃表现属性。
+
+9
+00:00:45,590 --> 00:00:55,290
+表现属性呢，就比方说是啊颜色改一改呀，背景改一改啊，字体改一改啊，这种称为表现啊，它不影响你现在导航的一个使用。
+
+10
+00:00:55,290 --> 00:00:59,960
+那么行为属性的话呢，比如说啊，它可以有 target。
+
+11
+00:01:00,340 --> 00:01:29,120
+表示的是那个跳转目标，跳转，然后 U R L 的位置，Open Type 啊类型以及 Delta 啊跳转位置呃跳转的一个啊返回的深度，这是还有的呢，就是属于我们在跳转过程中呢，你现在讲除了应用内的跳转以外，我们还可以讲应用外，但是小程序本身的应用外跳转的话呢，那么注意一下，它只能往小程序进行跳，它不存在于你说。
+
+12
+00:01:29,490 --> 00:01:33,730
+小程序跳到百度页面去啊，这种情况是不存在的。
+
+13
+00:01:33,730 --> 00:01:44,100
+小程序跳到小程序，那么这是可以啊，但是请注意一下，这种操作呢，呃，在之前无论是安卓、iOS，那么都是可以运行的。
+
+14
+00:01:44,100 --> 00:01:53,380
+但是在后期的时候呢，就是在iOS端的话呢，它禁掉了小程序跳小程序这个功能，但是在安卓端是可以运行的。
+
+15
+00:01:53,380 --> 00:01:58,860
+所以，我们这个功能呢，我们给大家介绍一下，并且告知大家怎么去操作。
+
+16
+00:01:59,470 --> 00:02:28,010
+但是，是不是所有的现在的，呃，就是微信所能够提供这样的一个跳转，它还是有待后面的我们来看的，因为小程序跳小程序，其实它其实要借助于微信的接口，而微信本身自己在 iOS 端的一个限制啊，因为我们之前在操作的时候，原来那么操作过程中是没有问题的，但后期的话，微信给出了它禁止小程序和小程序在 iOS 端的一个跳转功能。
+
+17
+00:02:28,580 --> 00:02:36,270
+但是呢，小程序本身的语法上面还是有的，所以呢，我们还是给大家介绍一下吧。
+
+18
+00:02:36,270 --> 00:02:42,430
+至少来说，如果你开发的是一个安卓端的话，那么其实这个是肯定能够运行的。
+
+19
+00:02:42,430 --> 00:02:51,000
+OK，那么我们对这个导航功能啊做一个简单的介绍，当然里面所用到的功能我们都给大家演示一把。
+
+20
+00:02:51,000 --> 00:02:56,980
+还是一样，我们打开我们的项目，然后在项目中呢，我们创建一个我们最简单的页面。
+
+21
+00:02:57,530 --> 00:03:25,580
+啊，称为 navigate navigator，然后我们的 country jxx，我们就不再去做它的一个样式了，因为样式的创建对我们来讲其实很简单，只不过呢，我们现在。
+
+22
+00:03:26,050 --> 00:03:29,100
+啊，更多的想希望能看到现在的一些跳转语句的使用。
+
+23
+00:03:29,100 --> 00:03:52,830
+然后我们把上面的这个 import 语句写一下：Taro Component from TaroJS Taro import，把两个常用的拿进来，然后导航。
+
+24
+00:03:58,120 --> 00:04:19,940
+拿进来 from components, 然后 default class, 然后写上我们现在当前这个功能 never gator country.
+
+25
+00:04:26,910 --> 00:04:50,570
+T R O L extends 继承自我们的 component extends. Okay. 然后呢，我们把里面最简单的一个 Randle 结构写一下。
+
+26
+00:04:59,810 --> 00:05:01,690
+复制一下，我们把它做一个标签。
+
+27
+00:05:01,690 --> 00:05:06,950
+然后呢，我们在这个过程中，我们写上一个我们的 never。
+
+28
+00:05:06,950 --> 00:05:14,990
+好，我们把 never 这个词我们写到哪儿呢？
+
+29
+00:05:14,990 --> 00:05:17,490
+写到我们的 never country。
+
+30
+00:05:17,490 --> 00:05:22,940
+我们重命名，重命名的目的就是我们选 Control C 复制一下。
+
+31
+00:05:28,040 --> 00:05:35,800
+我把它写这儿，然后呢，我把下面的复制上来粘进去啊，这样做好了。
+
+32
+00:05:35,800 --> 00:05:40,770
+我们把这个页面生成了，然后同时这边也保存一下。
+
+33
+00:05:40,770 --> 00:05:43,320
+打开我们的程序，我们来看一下。
+
+34
+00:05:43,320 --> 00:05:50,950
+好，来到 navigate 这个页面了，我们准备对它做一个跳转操作。
+
+35
+00:05:50,950 --> 00:05:55,250
+我们写 navigate。
+
+36
+00:05:57,140 --> 00:06:16,460
+Navigator. 在 Navigator 里面的话呢，我们可以看到的是，我们这边可以写，比如说导航啊，你可以写上这样一个字体。
+
+37
+00:06:16,460 --> 00:06:19,540
+然后呢，在它的属性里面需要注意一下啊。
+
+38
+00:06:19,540 --> 00:06:26,900
+一般性，我们的属性呢，我们在官方上面的话呢，特别是针对于我们的呃微信端的小程序端的话呢，它的属性。
+
+39
+00:06:27,290 --> 00:06:31,060
+是有几个特殊的，但是我们啊也是有几个我们常用到的。
+
+40
+00:06:31,060 --> 00:06:57,040
+但是有几个特殊的话呢，我这边先说一下，在 Tailor 的官方文档中，这边有一个 font，啊 font color，它有一个这个词，这个词呢啊我们说一下，在现在的小程序端它是不起作用，它表示它改变它的标题状态栏颜色啊，改变这些，并且它只支持的是啊零和我们的 F。
+
+41
+00:06:57,310 --> 00:07:01,350
+啊，形成这两种，但是我们所要知道的是什么？
+
+42
+00:07:01,350 --> 00:07:05,800
+我们的小程序本身，它在状态栏、标题栏颜色不是由它来改变的，对吧？
+
+43
+00:07:05,800 --> 00:07:10,120
+我们的小程序的这个是在哪儿？
+
+44
+00:07:10,120 --> 00:07:19,980
+是在A P P点J X X里面，在这儿由他们来改变的，所以这部分我们需要去知道一下。
+
+45
+00:07:19,980 --> 00:07:26,370
+你如果说你强烈的你去看那个Taro的官方文档的话，它本身告诉你说这边有个前景色，有个背景色。
+
+46
+00:07:26,850 --> 00:07:31,720
+那么这两个本身在这上面是不能起作用的啊，这点需要明确。
+
+47
+00:07:31,720 --> 00:07:39,660
+第二个的话呢，就是导航本身自己呢，它的很多的属性就和我们的小程序端保持着一致，小程序端保持的一致。
+
+48
+00:07:39,660 --> 00:07:47,640
+比如说，它有个 target，它指的是你现在跳转，你的目标是在哪儿？
+
+49
+00:07:47,640 --> 00:07:50,670
+我们先介绍一下，它给的是目标。
+
+50
+00:07:50,670 --> 00:07:57,450
+目标的话呢，小程序一般有两个目标啊，这是我们前面说到的。
+
+51
+00:07:58,090 --> 00:08:00,460
+第一个是应用内，我们称之为；
+
+52
+00:08:00,460 --> 00:08:11,490
+第二个呢，我们称之为叫做 mini program。
+
+53
+00:08:11,490 --> 00:08:13,830
+那么，如果说不写它，默认都是应用内。
+
+54
+00:08:13,830 --> 00:08:15,520
+应用内就是当前小程序内部。
+
+55
+00:08:15,520 --> 00:08:21,140
+如果说你需要跳转到其他小程序，那你需要在这边写上 mini program。
+
+56
+00:08:21,140 --> 00:08:27,090
+那我们写上，写上其他小程序。
+
+57
+00:08:27,440 --> 00:08:28,530
+好，我们来看一下。
+
+58
+00:08:28,530 --> 00:08:35,120
+首先，我们做应用内应用内的跳转，这是第一个参数。
+
+59
+00:08:35,120 --> 00:08:42,360
+第二个参数呢是 URL，你想跳到哪个页面？
+
+60
+00:08:42,360 --> 00:08:45,030
+好，这个页面的话呢，就是根据你当前的路径啊。
+
+61
+00:08:45,030 --> 00:08:47,690
+我们如果从根路径出发的话，那就是 OK 的。
+
+62
+00:08:47,690 --> 00:08:56,980
+然后我们找一下，我们比如说我们想去到这个 home 页面啊，这个页面的话是视图上的一些内容，我们去到这个 home 页面。
+
+63
+00:08:57,460 --> 00:09:07,130
+所以呢，你这边只要是，pages 下的 home 下的 home，而这个路径其实你从哪里拿更舒服呢？
+
+64
+00:09:07,130 --> 00:09:11,720
+你是从 a p p 点 j x 差里面去拿，这里面都有，对吧？
+
+65
+00:09:11,720 --> 00:09:13,890
+你从这里边拿的话会更舒服。
+
+66
+00:09:13,890 --> 00:09:19,540
+所以呢，我们这样点击一下，然后我们运行一下。
+
+67
+00:09:19,540 --> 00:09:24,490
+导航本身自己它是没有一个样式的，它不像你现在的一个 button 啊。
+
+68
+00:09:24,490 --> 00:09:27,930
+点击以后，我们看到上面会出现这样一个箭头，它直接会跳转过来。
+
+69
+00:09:28,630 --> 00:09:31,750
+然后我们通过这个箭头又可以返回过去。
+
+70
+00:09:31,750 --> 00:09:39,250
+那么我们一直强调的是，这个的打开，它是意味着后面的那个页面也打开着，只不过被其隐藏了，没有关闭。
+
+71
+00:09:39,250 --> 00:09:54,900
+当我现在点击这个箭头的时候，其实后面页面从未激活到激活状态，所以当前页面的我们的 show 啊这样一个生命周期它会被激活，啊，这是我们说到的第一个，就是正常情况下的我们的两个属性。
+
+72
+00:09:54,900 --> 00:09:56,250
+再有。
+
+73
+00:09:56,910 --> 00:10:02,700
+我们在打开一个页面以后，我们如果想现在这个页面的跳转方式是否可以改变？
+
+74
+00:10:02,700 --> 00:10:06,320
+现在默认情况下，我们都是属于新打开页面。
+
+75
+00:10:06,320 --> 00:10:17,590
+那么我们其实有一个属性，注意哦，它会提示你一个中中间连着的 type，我们不要用它这个，我们直接是用到的是这个属性。
+
+76
+00:10:17,590 --> 00:10:27,670
+你先看 open type 本身自己来指向的就是所谓的是一个导航的位置，或者称之为跳转方向。
+
+77
+00:10:28,310 --> 00:10:29,600
+这个跳转方向有几种呢？
+
+78
+00:10:29,600 --> 00:10:39,790
+我们这边给他说一下。
+
+79
+00:10:39,790 --> 00:10:46,950
+第一种是我们的 navy gate，就是新打开页面。
+
+80
+00:10:46,950 --> 00:10:58,200
+第二种呢，其实是 redirector，它是叫做什么？
+
+81
+00:10:59,380 --> 00:11:03,450
+重定向当前页面。
+
+82
+00:11:03,450 --> 00:11:21,470
+第三种是称之为 swapper，呃，switch tabber，它称之为叫做 tab bar 导航打开，触摸栏打开。
+
+83
+00:11:21,470 --> 00:11:28,700
+还有一个我们叫做 relaunch，relaunch 呢，它其实叫做。
+
+84
+00:11:29,060 --> 00:11:41,320
+它是两种性操作，第一步，它是关闭其他页面，打开当前页面，它是做两步操作。
+
+85
+00:11:41,320 --> 00:11:58,550
+再有，我们称为 navigate back，它叫做啊导航后的回跳，就是我如果用到的是 navigate 这个功能，它打开一个新页面。
+
+86
+00:11:59,050 --> 00:12:04,480
+然后新页面利用 navigate back 进行回来啊，是这个结构。
+
+87
+00:12:04,480 --> 00:12:11,910
+因为我们除了点上面那个箭头以外，我们想点一个按钮表示返回，或者从程序中进行返回，我们经常会有这样的概念。
+
+88
+00:12:11,910 --> 00:12:19,670
+那么我们就用的是 navigate back 来做，它是跳转后的返回。
+
+89
+00:12:19,670 --> 00:12:27,590
+那么既然有跳转后返回，就一定会有一个，就是我们刚才在 PPT 中看到的这个词，就是 delta，啊。
+
+90
+00:12:28,520 --> 00:12:39,900
+这个词的意思呢，是告诉我们你跳返回时候的你的所谓的呃，你跳转返回的整个整个这个深度，或者称之为层次。
+
+91
+00:12:39,900 --> 00:12:52,460
+好，它就不在这上面啊，它主要的是在一旦你有跳返回的话，你要在跳返回上面设置这个值。
+
+92
+00:12:52,460 --> 00:12:57,550
+待会儿我们来设，它主要的是你现在回跳一个一一层。
+
+93
+00:12:57,840 --> 00:13:00,000
+还是两层，对吧？
+
+94
+00:13:00,000 --> 00:13:05,880
+它是给的是这个意思，因为我们不断的在每一个页面都用 navigate 跳转，它会不断的打开。
+
+95
+00:13:05,880 --> 00:13:15,010
+你可可能打开两到三个以后，那么你后面的一个操作，到底你想回退到前面哪里去，还是说把前面的所有关掉，然后重新进行那个叫什么打开？
+
+96
+00:13:15,010 --> 00:13:22,950
+那么这就根据这两个属性，一个是 relaunch，一个是我们的一个一一个是我们的 navigate back 来操作。
+
+97
+00:13:22,950 --> 00:13:27,140
+navigate back 它会带上这个 delta。
+
+98
+00:13:27,550 --> 00:13:29,650
+就是我们所谓的深度或者层次。
+
+99
+00:13:29,650 --> 00:13:31,530
+好，我们一个来看。
+
+100
+00:13:31,530 --> 00:13:34,680
+首先，我们先完成前面这个，就是这是一个正常现象。
+
+101
+00:13:34,680 --> 00:13:43,890
+我们把它写着，然后我复制一下，修改一下下面的 redirector。
+
+102
+00:13:43,890 --> 00:13:50,520
+那我们来看一下这个的跳转格式。
+
+103
+00:13:50,520 --> 00:13:55,620
+点击啊，我把这两个名称都重命名一下啊。
+
+104
+00:13:56,280 --> 00:14:25,720
+我们把它叫做 Terra 导航，这个叫做 Terra 导航的，这里是 Navigate，这个是 Terra 导航的 Redirector，再来，先点上面这个，上面呢是称为 Navigator，新开页面的。
+
+105
+00:14:27,000 --> 00:14:37,960
+再点这个，这个是当前页面，发现没有这个箭头了，它直接把这页面给呈现出来，那就是叫做重定向，我们是这么称呼的。
+
+106
+00:14:37,960 --> 00:14:43,330
+好，我们看到了，它都是属于调用了我们的这两个操作。
+
+107
+00:14:43,330 --> 00:14:56,400
+那么紧接着，我们这个操作呢，它主要我们其实很简单，我们需要把当前页面你要跳转到的这个页面是属于触摸栏上面所设定到的，因为我们强调过触摸栏的设定。
+
+108
+00:14:56,660 --> 00:15:00,330
+跳转和我们本身页面的打开，它是两个概念。
+
+109
+00:15:00,330 --> 00:15:06,320
+我们本身页面，它是无论是重定向还是新打开，它都是作为一种打开操作。
+
+110
+00:15:06,320 --> 00:15:13,720
+但是对于我们触摸栏来讲，它是不带参数的页面的切换，啊，是这个逻辑。
+
+111
+00:15:13,720 --> 00:15:24,570
+所以呢，我们在做的过程中，一旦你现在这个，因为我现在页面中咱们没有去设定所谓的一个触摸栏，一旦你现在打开的这个页面。
+
+112
+00:15:25,090 --> 00:15:38,720
+在你当初在 A P P 点 J X X 里面所定义的位置上面，在这里面你做过 Tab Bar 设置的话，那么你就需要用这样的方式直接加我们的 Switch Tab 的方式来进行跳转。
+
+113
+00:15:38,720 --> 00:15:51,290
+再往下，我们的 On Launch On Launch On Launch 的话呢，我们需要做两层跳转，它是关闭其他页面来打开当前页面，就像我们刚才一样。
+
+114
+00:15:51,290 --> 00:15:53,760
+我们刚才现在点击这个导航的时候，这时候。
+
+115
+00:15:54,140 --> 00:15:56,100
+其实是两个页面被打开了，对吧？
+
+116
+00:15:56,100 --> 00:16:00,070
+然后我现在再点一个按钮的话呢，它会打开第三个页面。
+
+117
+00:16:00,070 --> 00:16:01,510
+这时候有三个页面打开。
+
+118
+00:16:01,510 --> 00:16:08,800
+当我再有一个点打开四个，如果四个页面全打开以后，我想再点一下，那么它会把前面四个页面全关掉。
+
+119
+00:16:08,800 --> 00:16:23,130
+Launch 是在这个点上进行处理，啊，它并非是，如果你在四个页面打开以后，你用 Redirector，它只会对于当前第四个页面进行所谓的重定向，但是前面三个页面它还是打开着。
+
+120
+00:16:23,440 --> 00:16:25,860
+只是这个时间呢，你无法再对它操作了。
+
+121
+00:16:25,860 --> 00:16:29,620
+这个是一个不是特别舒服的一个事儿，因为内存被占用了。
+
+122
+00:16:29,620 --> 00:16:30,560
+你理解这逻辑吧？
+
+123
+00:16:30,560 --> 00:16:30,910
+对吧？
+
+124
+00:16:30,910 --> 00:16:38,820
+我们做一个简单的呃画图，那给大家理解一下这个逻辑啊。
+
+125
+00:16:38,820 --> 00:16:43,870
+有同学可能如果不理解的话，他会有一定的误区，他会认为我不是就重定向了吗？
+
+126
+00:16:43,870 --> 00:16:53,050
+A页面，当你 redirect navigate to 的时候，navigate 的时候，它打开 B 页面。
+
+127
+00:16:53,730 --> 00:17:03,800
+你所眼睛所看到的是你的B页面，但是A页面一直打开着，但是它是有回退方式能够回去的。
+
+128
+00:17:03,800 --> 00:17:17,680
+当你B页面里面又是一个navigate链接，你又跳转到了C页面，那么C页面本身也有这个链接可以回。
+
+129
+00:17:17,680 --> 00:17:23,770
+此时你眼睛能看到的是C页面，然后在C页面中，此时。
+
+130
+00:17:24,070 --> 00:17:31,290
+你用了一个 launch，啊，我就这么写一下了啊。
+
+131
+00:17:31,290 --> 00:17:37,660
+你用个 launch，你这时候或者说你不用 launch，我们先用 redirect 来做。
+
+132
+00:17:37,660 --> 00:17:41,150
+你这时候用了个 redirecter，叫做重定向。
+
+133
+00:17:41,150 --> 00:17:54,380
+这时候你打开了一个 D 页面，那么你注意了，你的 D 页面虽然在本页面打开的，但是此时你已经没有这个按钮了，因为它是当前页面打开以后，那么你前面两个怎么办？
+
+134
+00:17:55,270 --> 00:18:17,600
+是这个逻辑，那并且呢，一旦你在当前页面做更多的操作，其实你不用回到前面页面，所以我们的做法应该是把前面两个页面全关掉它，你就得用 launch，我就写个 ar 了啊，你用 launch 的方式把前面关了，就在当前页面直接看就可以了，而你不需要再把前面开着，因为没有用了，是这个逻辑，理解吧？
+
+135
+00:18:17,600 --> 00:18:20,820
+launch 是在这一层上面的。
+
+136
+00:18:20,820 --> 00:18:25,280
+好，那么这样的话呢，我们可以啊做一个简单的案例给大家看一下。
+
+137
+00:18:25,650 --> 00:18:29,320
+它的一个频繁跳转的情况，我们跳转到 home 对吧？
+
+138
+00:18:29,320 --> 00:18:42,500
+然后我们在 home 上面再做一层跳转，我们把它复制一下，也做 navigate 的跳转啊。
+
+139
+00:18:42,500 --> 00:18:55,090
+我们也做的是 navigate 的跳转，然后把它进行所谓的放到 home 去，在 home 的最上面，我们再做一个跳转，它再跳转到哪里呢？
+
+140
+00:18:55,600 --> 00:19:27,640
+My page. My page. Then, to my page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page page
+
+141
+00:19:29,610 --> 00:19:54,010
+把这个词改了啊，或者做一个 redirector redirector 啊，做成这个词 redirector，然后保存保存以后的话，我们来看一下整个跳转的一个呃形式是什么样的。
+
+142
+00:19:54,010 --> 00:19:58,290
+首先第一层点击跳到了 home。
+
+143
+00:19:58,760 --> 00:20:04,990
+Home再点击，这时候去到了我们的那个 My Pager。
+
+144
+00:20:04,990 --> 00:20:09,520
+My Pager 啊，这个按钮名称不对啊，我们把它名称改一下，不然大家看起来。
+
+145
+00:20:09,520 --> 00:20:18,250
+我们这个时候我们把它名称改成 Redirector，它去到了我们的，它再跳一个 My Pager，不能跳自己对吧？
+
+146
+00:20:18,250 --> 00:20:24,420
+My Pager 我们说再给它一个啊 Text Pager。
+
+147
+00:20:28,850 --> 00:20:33,890
+我们这边有这个页面 test page。
+
+148
+00:20:33,890 --> 00:20:42,870
+好，我们再来看一下，这个我们名称改了，我们改成的是 redirector 了。
+
+149
+00:20:42,870 --> 00:20:47,650
+首先我们点击第一个按钮，让它跳过来，这时候跳到了，此时打开了两个页面。
+
+150
+00:20:47,650 --> 00:20:50,650
+再点下去，此时打开了三个页面，对吧？
+
+151
+00:20:50,650 --> 00:20:56,460
+redirector 跳，注意这个时候，这个时候的你的跳转啊，注意啊。
+
+152
+00:20:56,890 --> 00:21:15,550
+它本身来说，上面这个按钮和你现在的这个效果是不匹配的，因为你的这个时候你的跳转虽然它出了这个啊，但是呢，我们讲一下本身的这个内容，你的回退它的 navigator 的跳转和 redirector，你看到它其实这个效果是不是你要的？
+
+153
+00:21:15,550 --> 00:21:26,400
+我要的是在当前页面全部重新打开，所以这时候呢，你的应该的逻辑啊，应该是用的是 launch，啊，我们把 launch 去改一下，注意哦。
+
+154
+00:21:27,020 --> 00:21:39,220
+这个格式的话呢，它会把你，因为你有一个框在外面，但是在我们其他的几个小程序里面，特别是在于百度的或这种上面的话，那么这种跳转也会受到影响，有些有，有些没有。
+
+155
+00:21:39,220 --> 00:21:49,630
+啊，我们与其这样，我们还不如我们在这上面我们使用我们的 launch relaunch，用这个功能来做。
+
+156
+00:21:49,630 --> 00:21:57,420
+好，你再来看一下页面的效果格式啊，刚才那个其实是它是不稳定的。
+
+157
+00:21:57,910 --> 00:22:05,410
+也就是说，小程序有可能这样，有可能在我们的呃支付微信小程序上、百度小程序和支付宝小程序，它的显示是不一样的。
+
+158
+00:22:05,410 --> 00:22:14,360
+但是呢，它的那个 redirector 它和我们现在的整个这页面已经或者 navigate 已经形成了没有区别。
+
+159
+00:22:14,360 --> 00:22:20,820
+那么你看，多打开以后，我这边用 launch 的方式，那就对了，一点没有了。
+
+160
+00:22:20,820 --> 00:22:25,830
+没有的意味着它把前面的都给关闭掉了，然后这时候它才会出当前就一个页面了。
+
+161
+00:22:25,830 --> 00:22:27,640
+记住这个逻辑。
+
+162
+00:22:28,760 --> 00:22:44,700
+啊，那个前面的，所以我们在打开多个页面的时候，再强调一点啊，在打开多个页面的时候，你如果你不想再返回了，你这时候就用我们的 relaunch，然后完成把其他页面关闭，把自己再打开啊这个过程。
+
+163
+00:22:44,700 --> 00:22:59,300
+那么如果单页面进行跳转的话，redirector，如果你非是单页面跳转，那么你就会形成一个你在多页面结构下面 redirector 和 navigator 它其实是一样效果的情况。
+
+164
+00:22:59,870 --> 00:23:03,340
+这个是啊，并不是你所需要的，对吧？
+
+165
+00:23:03,340 --> 00:23:15,000
+然后同时我们也强调了，这个在不同小程序上它的呈现是不一样，因为你要用到的是 redirector，但是本身你的页面跳转方式又变成了 navigate，对吧？
+
+166
+00:23:15,000 --> 00:23:16,570
+好，那么这个需要注意一下。
+
+167
+00:23:16,570 --> 00:23:21,040
+所以我们把 open type 的这个词说了一下。
+
+168
+00:23:21,040 --> 00:23:22,740
+好， relaunch。
+
+169
+00:23:22,740 --> 00:23:29,490
+同时我们现在再来看，我们现在回到我们一级跳转的上面，我们刚刚所谓的一个操作，我们第一个页面是我们的。
+
+170
+00:23:32,180 --> 00:23:37,670
+我们回来，我们第一个页面操作的是我们的 Navigate Country，对吧？
+
+171
+00:23:37,670 --> 00:23:42,660
+我们在 Navigate Country 上面，我们跳转到了第二个页面。
+
+172
+00:23:42,660 --> 00:23:46,270
+哎，我们跳转到第二个页面，第二个页面是我们的什么？
+
+173
+00:23:46,270 --> 00:23:53,240
+我们要做一个回跳，Home 页面，所以我们在 Home 上面再做一个链接。
+
+174
+00:23:53,240 --> 00:23:56,890
+我们在 Home 上面在这下面再做一个链接，我们称为回退。
+
+175
+00:24:08,080 --> 00:24:32,200
+回退按钮，整个回退按钮的话呢，这边的话，呃，我们写上我们现在的一个 target 不写了，self 是自己，写上 open type，写上 open type，open type 里面首先给到的是。
+
+176
+00:24:32,790 --> 00:24:41,970
+我们的 navigate back 就做这个操作。
+
+177
+00:24:41,970 --> 00:24:43,790
+那我们来看一下。
+
+178
+00:24:43,790 --> 00:24:49,990
+首先 navigator 跳过去，这时候你点它会去到其他地方。
+
+179
+00:24:49,990 --> 00:24:55,680
+我们点回退，和你点上面那个箭头是一样的功能，它回来了，对吧？
+
+180
+00:24:55,680 --> 00:24:58,340
+这个逻辑，这个很简单吧？
+
+181
+00:24:58,340 --> 00:24:59,920
+这个逻辑回来了。
+
+182
+00:24:59,920 --> 00:25:00,900
+同时呢，我们说。
+
+183
+00:25:01,270 --> 00:25:01,520
+啊！
+
+184
+00:25:01,520 --> 00:25:08,320
+你现在还可以在我们后面的，你再往后再做一层，就是它再跳一级，走，它再跳到哪里呢？
+
+185
+00:25:08,320 --> 00:25:21,150
+我们看到这边写的是 my page，所以我们去到 my page 去，在 my page 上面我们也点回退按钮。
+
+186
+00:25:21,150 --> 00:25:25,370
+那我们再来看一下，也就是它打开两层以后的回退。
+
+187
+00:25:25,370 --> 00:25:30,800
+点击第一层，打开了，再点第二层，打开了。
+
+188
+00:25:31,060 --> 00:25:35,030
+此时回退，回退到上一层，咱们看到吗？
+
+189
+00:25:35,030 --> 00:25:36,980
+它回退到上一层的结构。
+
+190
+00:25:36,980 --> 00:25:46,330
+OK，那么这是我们说到的，就是这个一个叫做 navigate 啊，那 navigate back 的功能。
+
+191
+00:25:46,330 --> 00:25:50,510
+回退还涉及到一个词叫做 delta。
+
+192
+00:25:50,510 --> 00:25:57,040
+delta 的话呢，它主要是回退层次，默认值是一，默认值是一。
+
+193
+00:25:57,040 --> 00:25:59,070
+这个，那么我们怎么样给它更多的？
+
+194
+00:25:59,070 --> 00:25:59,960
+比如说我回二。
+
+195
+00:26:00,340 --> 00:26:09,870
+你来看一下这个进口，我们给一个二，它是在两层上面。
+
+196
+00:26:09,870 --> 00:26:16,450
+这边是字符串啊。
+
+197
+00:26:16,450 --> 00:26:23,860
+我们看一下，哎，它给我报了啊，这个 delta，这是我们的一个属性。
+
+198
+00:26:23,860 --> 00:26:28,450
+属性上面的话呢，啊，这个词有一点。
+
+199
+00:26:29,490 --> 00:26:36,160
+就是对于我们的整个这个那个 terror 来讲的话呢，它是需要这上面都带上字符串结构的啊。
+
+200
+00:26:36,160 --> 00:26:43,120
+但是对于我们的小程序来讲，这个词呢，它需要的是一个那个 number 类型。
+
+201
+00:26:43,120 --> 00:26:51,020
+那我们看一下啊，去自动的进行回转啊，它用字符串的方式直接自己转。
+
+202
+00:26:51,020 --> 00:26:54,910
+小程序是有带有这功能啊，我们不用去做这个。
+
+203
+00:26:54,910 --> 00:26:58,330
+我们现在看一下小程序是否能完成这个自己的回转。
+
+204
+00:26:59,080 --> 00:27:05,540
+首先点一下，点一级跳转第一个页面，点第二级跳转第二个，对不对？
+
+205
+00:27:05,540 --> 00:27:06,720
+现在打开了几个？
+
+206
+00:27:06,720 --> 00:27:07,160
+三个。
+
+207
+00:27:07,160 --> 00:27:16,010
+我要回退的时候，我们看到这边给了一个字符串的二啊，小程序 number 数据它会自行完成转换。
+
+208
+00:27:16,010 --> 00:27:18,780
+我们来看一下，点击它回到哪里去？
+
+209
+00:27:18,780 --> 00:27:22,390
+回到我的第一页面来了，对不对？
+
+210
+00:27:22,390 --> 00:27:28,230
+这个就是它的回退的一个层次，我们也可以把它理解成叫深度啊。
+
+211
+00:27:28,230 --> 00:27:30,000
+这是在当前我们的应用内。
+
+212
+00:27:30,330 --> 00:27:34,800
+所要做的一个非常简单，或者说啊比较快速的一种跳转模型。
+
+213
+00:27:34,800 --> 00:27:43,140
+OK，紧接着我们下面再来说一下小程序本身自己的这四个功能啊，我们刚才都用到了。
+
+214
+00:27:43,140 --> 00:27:53,700
+那么它其实也能跳转其他小程序，这个的话呢，我们前面在刚开始讲这堂课的时候我们就说过，它其实有受到微信的一个跳转的功能的限制。
+
+215
+00:27:53,700 --> 00:27:59,830
+那我们这边呢给大家去介绍一下，啊，大家也可以在安卓机上去测试啊。
+
+216
+00:28:00,310 --> 00:28:05,120
+安卓之上是肯定没问题的。
+
+217
+00:28:05,120 --> 00:28:22,480
+Navigator，我们写上，我们在这边写上 target，写上 mini program，你可以写上这个词。
+
+218
+00:28:22,480 --> 00:28:26,180
+然后呢，这个就代表跳转其他小程序，它需要的一股脑的参数有几个？
+
+219
+00:28:26,180 --> 00:28:30,290
+第一个，它需要这个参数，APP ID。
+
+220
+00:28:31,110 --> 00:28:43,030
+A P P I D 是每个小程序特有的，并且这个 I D 你一定要让它是形成一个真实有效 I D，你不能说我自己做个测试 I D 进行跳转，那不行。
+
+221
+00:28:43,030 --> 00:28:53,100
+那么我们写一下啊，跳转其他小程序的啊参数设定，你要给个 I D。
+
+222
+00:28:53,100 --> 00:28:59,200
+那么我现在的小程序呢，我们在这边啊，我们由于我们是本地化的操作，所以我这边呢，咱们看到。
+
+223
+00:28:59,660 --> 00:29:03,980
+我可以给一个我自己的ID，也可以不呃给一个测试ID。
+
+224
+00:29:03,980 --> 00:29:07,750
+那我可以把这个ID给过来，当然自己挑自己那肯定不行。
+
+225
+00:29:07,750 --> 00:29:13,250
+你把这ID给过来，他会进行服务器转发的时候去找到这个ID。
+
+226
+00:29:13,250 --> 00:29:19,000
+第二个，找到ID以后，你后面还得给第二个参数，就是你的pass。
+
+227
+00:29:19,000 --> 00:29:21,840
+你想把它定位到你页面的哪里去？
+
+228
+00:29:21,840 --> 00:29:26,000
+也就是当前这个ID所对应小程序的页面。
+
+229
+00:29:26,000 --> 00:29:29,620
+那么一般性啊，我们一般性所对应的都是它的起始页面。
+
+230
+00:29:30,000 --> 00:29:38,100
+也就是所谓的呃那个入口页面啊，我比如说我写一下 pages 下的我们的 home 啊，你说能跳转其他页面吗？
+
+231
+00:29:38,100 --> 00:29:41,410
+可以，但是这个页面你得根据它的本身的参数来。
+
+232
+00:29:41,410 --> 00:29:47,100
+如果当前页面需要参数的话，你还得带参过去，因为它本身页面有业务逻辑的概念，是吧？
+
+233
+00:29:47,100 --> 00:29:52,190
+然后这样好了以后的话呢，那么我们后面还会有一些额外的参数数据。
+
+234
+00:29:52,190 --> 00:29:59,480
+我们说，比如说我们有个 extra date，我们有个 extra date，就是。
+
+235
+00:29:59,760 --> 00:30:05,180
+你可以向这个页面传送数据的方式就是这样写：extra date。
+
+236
+00:30:05,180 --> 00:30:10,540
+你可以这样写：extra date。
+
+237
+00:30:10,540 --> 00:30:29,520
+然后你给它传参，这里边的结构是一个JSON结构，所以一般性我们这个时候你都可以用我们的啊，比如说一个变量的方式，this点state点，我们里面写上呃一个怎么说，就是一个变量名吧。
+
+238
+00:30:29,960 --> 00:30:43,770
+就是我们称之为 extra data， extra data 数据啊。
+
+239
+00:30:43,770 --> 00:30:49,500
+好，这样你去把这个数据写在它意味着你可以把这个数据的值啊，它里面是一个JSON格式。
+
+240
+00:30:49,500 --> 00:30:57,400
+那么这个数据呢，它可以在你的新的这个小程序的，比如说我现在指定的这个 home 页面的哪里呢？
+
+241
+00:30:57,400 --> 00:31:00,220
+它的生命周期里面会涉及到获取到，比如说。
+
+242
+00:31:00,470 --> 00:31:07,520
+on show，你可以在 on show 中去获取这个值，OK 吧？
+
+243
+00:31:07,520 --> 00:31:09,230
+是这个逻辑。
+
+244
+00:31:09,230 --> 00:31:16,610
+那么你当你这样做好以后的话，它就跳过去了，啊，这个是最简单的一种格式啊，也没有所谓的复杂的。
+
+245
+00:31:16,610 --> 00:31:30,770
+那么当然这边额外的说一下，就是你跳转到新小程序以后，那么本身来讲，在当前我的本身的这个小程序里面，我们会有一个三参数的啊事件回调操作，有三参数的事件回调操作。
+
+246
+00:31:31,360 --> 00:31:32,790
+我们在这里，我们写一个什么呢？
+
+247
+00:31:32,790 --> 00:31:38,870
+微信小程序本身自己是有一个 bound success, bound file, and bound complete。
+
+248
+00:31:38,870 --> 00:31:41,010
+但是我们可以直接在这边写成什么？
+
+249
+00:31:41,010 --> 00:31:49,020
+我们的事件，比如说 on，你可以写上什么 success。
+
+250
+00:31:49,020 --> 00:31:54,760
+你可以这样写 on success。
+
+251
+00:31:54,760 --> 00:32:01,400
+第二，我们这边写成 on file。
+
+252
+00:32:01,400 --> 00:32:02,070
+再往下写的是。
+
+253
+00:32:02,370 --> 00:32:11,900
+Incomplete.这三个属性啊，三个属性分别对应三个事件。
+
+254
+00:32:11,900 --> 00:32:16,930
+它是属于你跳转过去成功以后会调取这个事件，一旦失败了会调这个事件。
+
+255
+00:32:16,930 --> 00:32:20,640
+无论你是否执行成功和失败，它都会做一个完成事件。
+
+256
+00:32:20,640 --> 00:32:23,980
+啊，这三个时间我就在不在这里面去做了。
+
+257
+00:32:23,980 --> 00:32:31,480
+那么微信本身自己，如果你在微信中写这个事情的话，你只要把 on 改成棒的啊就可以了。
+
+258
+00:32:32,580 --> 00:32:33,370
+是这个格式啊。
+
+259
+00:32:33,370 --> 00:32:38,610
+那么这边的话，由于我没有一个，我不能说我自己跳自己这事儿是啊。
+
+260
+00:32:38,610 --> 00:32:41,100
+跳自己的话，这个你看它能不能行啊？
+
+261
+00:32:41,100 --> 00:32:47,320
+我把它这边写一下，我说跳转自己，跳转其他小程序，就这样说。
+
+262
+00:32:47,320 --> 00:32:59,770
+但是他跳的I D是我自己，所以你看一下有反应吗？
+
+263
+00:32:59,770 --> 00:33:01,480
+没有。
+
+264
+00:33:02,240 --> 00:33:06,630
+啊，所以这个上面咱们需要知道一下就可以了。
+
+265
+00:33:06,630 --> 00:33:17,430
+啊，小程序本身的跳转来说，而且我现在是属于我们的模拟器啊，模拟器本身自己也不会进行跳转，所以这种方式其实在我们生活中是哪里用到呢？
+
+266
+00:33:17,430 --> 00:33:20,950
+就是我们小程序可以做一个汇总页啊，做个汇总页。
+
+267
+00:33:20,950 --> 00:33:31,840
+比如说我见过的啊，有一些游戏的页面啊，比如说这是个游戏列表，当你只要关注这个游戏列表进行进行收藏以后的话呢，你只要看到里面某一个游戏，你点击一下。
+
+268
+00:33:32,270 --> 00:33:37,680
+它就会跳到这个游戏的小程序页面去，啊，是这样的一个过程。
+
+269
+00:33:37,680 --> 00:33:49,720
+那么，当你玩好以后，你想把这个关了，那么它其实小程序还可以再跳回来，啊，这是我们所谓的一个啊跳转过程中所涉及到的其他小程序的格式。
+
+270
+00:33:49,720 --> 00:33:58,650
+但是，永远还强调一点：小程序的跳转除了自己和其他小程序外，你不可以向外网进行跳转，这是非常强调的一点啊。
+
+271
+00:33:58,650 --> 00:34:02,770
+如果你再往外跳的话，那这个小程序就没有它的一个。
+
+272
+00:34:03,340 --> 00:34:12,750
+呃，安全性了，因为本身自己很简单，你也拿不到任何的链接，你也拿不到数据，反正是在自己里面玩儿，所以它的话呢，这是安全的。
+
+273
+00:34:12,750 --> 00:34:24,020
+然后小程序到小程序，小程序本身的申请和操作，你都是离不开我们现在的微信的啊穿穿越的微信本身自己里面会对它进行安全防御，所以的话呢，你本身自己也是安全的。
+
+274
+00:34:24,020 --> 00:34:34,000
+但是你让它跳到外面去，我自个儿做一个网站，自己做一个A P P，自己做一个任何的一个A页面，你跳过去以后，那小程序本身的安全性就没有了。
+
+275
+00:34:34,780 --> 00:34:35,590
+对吧？
+
+276
+00:34:35,590 --> 00:34:42,430
+我们所谓的什么钓鱼网站啊，或者说是其他的一些啊，是那个反正不合法的一些的话呢，我们都可以去了。
+
+277
+00:34:42,430 --> 00:34:50,360
+那这个的话，小程序就非常不安全了，并且我可以通过你的数据过去，还能反知道你这边里面是怎么样的一个结构啊。
+
+278
+00:34:50,360 --> 00:34:53,740
+这种的话，抓包操作的话会非常的啊简便。
+
+279
+00:34:53,740 --> 00:34:57,460
+所以我们讲，小程序不允许你去做这个事情。
+
+280
+00:34:57,460 --> 00:35:00,830
+所以这个呢，就是我们导航的啊组件的一个应用。
+
+281
+00:35:00,830 --> 00:35:05,970
+这边呢，我们主要是啊给它做一个基础介绍和作为一个远程其他小程序的一个调用规则。
+
+282
+00:35:06,420 --> 00:35:18,910
+但是受到我们的一个微信端的和我们现在的啊，呃不同时移动端的，比如说苹果和安卓端的影响，我们可能这个操作不一定能够完全适用，但是语法是存在着的，好吧？
+
+283
+00:35:18,910 --> 00:35:24,270
+那我这边呢就把这个就介绍一下，这也就是我们现在的导航的部分。
+

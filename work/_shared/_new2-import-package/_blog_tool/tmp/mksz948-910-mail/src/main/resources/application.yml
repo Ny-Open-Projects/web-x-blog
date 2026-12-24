@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: mail-config-demo
+  mail:
+    # 验证工程指向本地 mock SMTP（显式标注）；真实 163 邮箱配置见文章正文（host smtp.163.com / port 465 / SSL）
+    host: mksz948-10-smtp
+    port: 1025
+    username: sender@163-demo.com
+    password: mock-auth-code-not-real
+    protocol: smtp
+    default-encoding: UTF-8
+
+server:
+  port: 8080

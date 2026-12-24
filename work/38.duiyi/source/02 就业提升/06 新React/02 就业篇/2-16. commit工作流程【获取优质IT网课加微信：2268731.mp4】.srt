@@ -1,0 +1,2308 @@
+1
+00:00:00,340 --> 00:00:06,350
+好，这节课的话，我们来看一下关于这个 commit 的这个工作流程。
+
+2
+00:00:06,350 --> 00:00:12,170
+好，这边的话有道面试题，嗯，commit 阶段它的工作流程是怎样的？
+
+3
+00:00:12,170 --> 00:00:13,980
+那么这个阶段的话有哪些模块啊？
+
+4
+00:00:13,980 --> 00:00:16,140
+每个模块的话它在做什么？
+
+5
+00:00:16,140 --> 00:00:25,650
+那么关于这个 commit 啊，这个这个阶段，我们之前的话在讲这个 React 渲染流程的时候啊，我们做了一个大致的这个介绍，对吧？
+
+6
+00:00:25,650 --> 00:00:29,940
+啊，我们之前讲过，整个这个 React 它可以分成两个这个两大阶段。
+
+7
+00:00:31,210 --> 00:00:35,020
+整个 React 的这个工作流程可以分为两大阶段，对吧？
+
+8
+00:00:35,020 --> 00:00:36,340
+一个是什么？
+
+9
+00:00:36,340 --> 00:00:40,990
+一个是不是就是我们的这个 Render 阶段？
+
+10
+00:00:40,990 --> 00:00:42,340
+Render 阶段，一个就是什么？
+
+11
+00:00:42,340 --> 00:00:48,750
+是不是就这个 Commit 阶段？
+
+12
+00:00:48,750 --> 00:00:49,070
+对不对？
+
+13
+00:00:49,070 --> 00:00:55,590
+好，其中的话，你这个 Render 阶段， Render 阶段的话又可以分成两个，一个是什么呢？
+
+14
+00:00:55,590 --> 00:00:59,770
+一个是个是 Schedule Schedule。
+
+15
+00:01:02,020 --> 00:01:09,230
+啊，这个呢是调度 schedule 啊，另外一个是什么？
+
+16
+00:01:09,230 --> 00:01:13,000
+另外一个是这个 reconcile，对不对？
+
+17
+00:01:13,000 --> 00:01:20,450
+reconcile 啊，那前面的话我们针对这个 schedule 和这个 reconcile 啊，我们已经做了这个介绍。
+
+18
+00:01:20,450 --> 00:01:30,520
+那接下来的话，我们这节课的话，我们主要就看一下这个关于这个 commit 啊 commit 阶段的话，我们说过 commit 阶段的话，它这边呃分成三这个三个子阶段。
+
+19
+00:01:31,260 --> 00:01:42,600
+哦，首先有个要说一下啊，就是你前面这个 render 阶段，它的话是在内存中运行的。
+
+20
+00:01:42,600 --> 00:01:46,240
+注意，render 阶段的这个行为是在什么呢？
+
+21
+00:01:46,240 --> 00:01:49,340
+是在内存中运行的。
+
+22
+00:01:49,340 --> 00:01:51,490
+那在内存中运行的意味着什么呢？
+
+23
+00:01:51,490 --> 00:01:55,410
+意味着是不是可以被打断？
+
+24
+00:01:55,410 --> 00:01:56,440
+对不对？
+
+25
+00:01:56,440 --> 00:02:00,750
+这意味着，嗯，可能被打断啊，也可以。
+
+26
+00:02:01,390 --> 00:02:04,880
+被打断，哎，这句话能理解吧？
+
+27
+00:02:04,880 --> 00:02:08,200
+就他有可能的话会被打断，那能不能被打断？
+
+28
+00:02:08,200 --> 00:02:09,500
+可以，对不对？
+
+29
+00:02:09,500 --> 00:02:11,620
+就你这种打断的这种行为，允不允许？
+
+30
+00:02:11,620 --> 00:02:12,750
+也允许啊。
+
+31
+00:02:12,750 --> 00:02:16,640
+对于这个就是用户来讲的话，他看到就是他这边看不到任何东西，对不对？
+
+32
+00:02:16,640 --> 00:02:21,760
+因为他是在内存里面嘛，啊，说他可能被打断啊，而且这种打断也是可以的啊。
+
+33
+00:02:21,760 --> 00:02:29,500
+而这个 commit commit 阶段则是什么呢？
+
+34
+00:02:29,500 --> 00:02:29,810
+则是。
+
+35
+00:02:31,830 --> 00:02:37,270
+则是一旦开始就会这个同步啊，同步执行，直到什么呢？
+
+36
+00:02:37,270 --> 00:02:38,600
+直到完成。
+
+37
+00:02:38,600 --> 00:02:46,040
+OK，你一定要注意哦，这个 commit 阶段的话，它是同步的啊。
+
+38
+00:02:46,040 --> 00:02:58,030
+你这边的话，这个 render 阶段，这这里面的这个工作啊，它是在内存里面啊，就是异步的，因为它这个通过这个 schedule 啊，这个派发任务嘛，对不对？
+
+39
+00:02:58,030 --> 00:03:00,050
+它是异步的啊，然后可以被打断的。
+
+40
+00:03:00,620 --> 00:03:07,980
+OK，但是这个 commit 阶段，这个的话它是同步的，把这个给你加粗。
+
+41
+00:03:07,980 --> 00:03:14,130
+OK，好，然后接下来 commit 阶段的话，整体可以分成三个子阶段。
+
+42
+00:03:14,130 --> 00:03:21,650
+commit 阶段整体可以分为三个子阶段，哪三个子阶段呢？
+
+43
+00:03:21,650 --> 00:03:24,870
+好，这边把它拿过来啊。
+
+44
+00:03:24,870 --> 00:03:30,080
+这个呢，之前在介绍那个 React 渲染流程的时候，这个是介绍过的，对吧？
+
+45
+00:03:30,080 --> 00:03:30,680
+分别分为就是。
+
+46
+00:03:31,000 --> 00:03:42,440
+Before mutation,然后 mutation,然后 layout啊，我们接下来的话其实就是围绕这三个阶段来，就是来展开啊。
+
+47
+00:03:42,440 --> 00:03:48,180
+好，这边的话有张图啊，整体流程图如下。
+
+48
+00:03:48,180 --> 00:03:54,060
+好，我把这张图把它过来。
+
+49
+00:03:54,060 --> 00:03:55,980
+嗯，好，这边可以看一下这张图啊。
+
+50
+00:03:55,980 --> 00:03:58,010
+这张图的话应该是之前看过的哈。
+
+51
+00:03:58,010 --> 00:04:00,870
+这边呢，首先判断是否有这个副作用啊，然后如果是 no。
+
+52
+00:04:01,150 --> 00:04:06,380
+no的话，然后接下来这边就直接呃过来，过来之后，然后叫这个 fiber tree 进行一个这个切换啊。
+
+53
+00:04:06,380 --> 00:04:12,160
+你注意这个 fiber tree 的切换，实际上是在 commit 阶段进行这个切换的。
+
+54
+00:04:12,160 --> 00:04:16,790
+就我们之前讲那个 fiber 双缓冲的时候，是不是有两颗这个 fiber 树啊？
+
+55
+00:04:16,790 --> 00:04:17,930
+对不对？
+
+56
+00:04:17,930 --> 00:04:23,650
+一个是 current 啊 current fiber tree，一个是 web fiber tree。
+
+57
+00:04:23,650 --> 00:04:30,360
+好，然后接下来这边它是在这个 commit 阶段进行一个切换，切换完了之后，然后接下来这边嗯调度新的更新。
+
+58
+00:04:30,800 --> 00:04:32,180
+啊，调度新的更新呢，就是重新回到什么？
+
+59
+00:04:32,180 --> 00:04:34,980
+就重新回到这个 schedule，对不对？
+
+60
+00:04:34,980 --> 00:04:37,740
+render 的这个 schedule 啊。
+
+61
+00:04:37,740 --> 00:04:39,730
+好，如果有副作用，那接下来会进行什么呢？
+
+62
+00:04:39,730 --> 00:04:51,270
+会进行这个 before mutation 啊 mutation mutation 完了之后，然后在这边 fiber tree 切换，切换完了之后，然后接下来这边 layout 啊。
+
+63
+00:04:51,270 --> 00:04:53,420
+这个 before mutation 就是什么呢？
+
+64
+00:04:53,420 --> 00:04:57,000
+就是 mutation 就是修改的意思啊，修改变动。
+
+65
+00:04:57,000 --> 00:05:00,220
+这个在变动之前，它首先有一个阶段要做一些事情。
+
+66
+00:05:00,220 --> 00:05:00,940
+好，然后接下来的话。
+
+67
+00:05:01,240 --> 00:05:01,950
+这边进行什么呢？
+
+68
+00:05:01,950 --> 00:05:09,750
+进行一个这个变动，变动完了之后，然后在这边进行一个 layout， layout 就布局的意思啊。
+
+69
+00:05:09,750 --> 00:05:19,420
+那你 layout 一旦执行完了，是不是这个对应的这个真实的这个 UI 就发生改变了？
+
+70
+00:05:19,420 --> 00:05:19,770
+对不对？
+
+71
+00:05:19,770 --> 00:05:21,000
+OK，整体流程啊是这样子的。
+
+72
+00:05:21,000 --> 00:05:28,100
+好，然后接下来的话，这边的话它分成这个，就每个阶段它又分成三个子阶段。
+
+73
+00:05:28,100 --> 00:05:30,400
+你注意，每个阶段又。
+
+74
+00:05:32,960 --> 00:05:34,850
+又分成三个子阶段，对不对？
+
+75
+00:05:34,850 --> 00:05:47,650
+你会发现这个 before mutation 这边三个子阶段，mutation 三个子阶段，layout 三个子阶段，对不对？
+
+76
+00:05:47,650 --> 00:05:49,860
+而且这三个子阶段都是有规律可循的。
+
+77
+00:05:49,860 --> 00:05:52,850
+它们基本上都是什么样子？
+
+78
+00:05:52,850 --> 00:06:01,040
+基本上都是这样子的，就是这边的话是比如说呃 commit，然后叉叉叉，然后这个 effects。
+
+79
+00:06:04,380 --> 00:06:05,190
+就都这样子了。
+
+80
+00:06:05,190 --> 00:06:14,490
+然后接下来 commit，然后这边的话这个叉叉叉，然后这个 begin，effects begin。
+
+81
+00:06:14,490 --> 00:06:31,490
+好，然后加这边呢 commit，哎 commit 刺叉叉，然后加这边 effects，effects，然后 complete。
+
+82
+00:06:31,490 --> 00:06:32,460
+OK，啊每一个都是，对不对？
+
+83
+00:06:32,460 --> 00:06:33,700
+啊，先这边的话先执行这个当前的这个。
+
+84
+00:06:33,980 --> 00:06:38,820
+比如你这个是 before mutation，这边呢就是 commit before mutation effects。
+
+85
+00:06:38,820 --> 00:06:43,170
+你这边呢是 mutation，这边就是 commit mutation effects。
+
+86
+00:06:43,170 --> 00:06:46,230
+啊，这边 layout，这边就是 layout effects。
+
+87
+00:06:46,230 --> 00:06:53,440
+好，完了之后，然后现在这边 begin complete，begin complete，对吧？
+
+88
+00:06:53,440 --> 00:06:54,750
+begin complete。
+
+89
+00:06:54,750 --> 00:06:57,380
+OK，所以这边的话就是，呃，它每个阶段分成这三个子阶段啊。
+
+90
+00:06:57,380 --> 00:06:58,980
+那这三个子阶段有没有共同的规律呢？
+
+91
+00:06:58,980 --> 00:07:01,230
+啊，是有共同的规律的啊。
+
+92
+00:07:01,230 --> 00:07:01,950
+所分成的。
+
+93
+00:07:03,570 --> 00:07:09,500
+所分成的这三个子阶段啊，是有一些共同的事情要做的，是有一些共同的事情要做的。
+
+94
+00:07:09,500 --> 00:07:13,670
+好，这边的话要做什么呢？
+
+95
+00:07:13,670 --> 00:07:21,000
+啊，我们这边来看一下，把这三个把它过来。
+
+96
+00:07:21,000 --> 00:07:32,100
+哎，好，这边这边呢，首先我们来看这个叉叉叉effects。
+
+97
+00:07:33,050 --> 00:07:35,720
+好，这个叉叉叉一 fix 它是做什么呢？
+
+98
+00:07:35,720 --> 00:07:44,000
+这个的话，它是每个子阶段的入口函数，啊，就该函数，该函数是每个这个子阶段的这个入口函数。
+
+99
+00:07:44,000 --> 00:08:01,410
+好，在这个入口函数里面的话，然后有一个叫做 finish 的 work， finish 的，finish， finish 的 work，啊，它会作为什么呢？
+
+100
+00:08:01,410 --> 00:08:03,290
+它会作为这个 first child 的参数。
+
+101
+00:08:04,190 --> 00:08:19,850
+传入会作为 first child 参数啊，传入进去，传入进去。
+
+102
+00:08:19,850 --> 00:08:25,750
+OK，好，相关代码相关代码如下。
+
+103
+00:08:25,750 --> 00:08:32,530
+好，这边我把这个代码片段我把它拿过来啊，你看这边。
+
+104
+00:08:33,300 --> 00:08:44,130
+这边让它接收两个参数，一个 root，一个 first child，啊 first child，然后来了之后，然后在这边给这个 next effect，好，然后完事儿之后，然后接下来这边调用什么？
+
+105
+00:08:44,130 --> 00:08:47,640
+就调用这个 begin，对不对？
+
+106
+00:08:47,640 --> 00:08:52,120
+调用 begin，啊，也就是说这边的话，在这个叉叉叉 effect 里面，它主要就是什么呢？
+
+107
+00:08:52,120 --> 00:09:03,720
+主要就是把这个 first child，啊，给这个全局变量 next effect，然后执行这个 begin，啊，因此，因此在该函数中。
+
+108
+00:09:04,780 --> 00:09:05,720
+主要的工作就是什么呢？
+
+109
+00:09:05,720 --> 00:09:23,290
+就是将这个 first first child 然后赋值给这个全局变量，给全局变量这个 next effect 啊，然后执行什么呢？
+
+110
+00:09:23,290 --> 00:09:34,650
+执行这个 begin commit 差差差这个 begin 差差差，然后一。
+
+111
+00:09:34,920 --> 00:09:45,550
+Effects, effects,然后begin啊，主要就是执行这个每个每个阶段都是对吧？
+
+112
+00:09:45,550 --> 00:09:45,990
+它它它对吧？
+
+113
+00:09:45,990 --> 00:09:47,750
+基本上都是在做这个这样的事情啊。
+
+114
+00:09:47,750 --> 00:10:01,590
+首先的话，把这个做一个全局变量的一个标记啊，把你这边传入的这个first child给这个next effect好，然后接下来这边调用这个begin啊，好，然后接下来我们来看一下这个啊，这个begin begin它又会做什么啊？
+
+115
+00:10:01,590 --> 00:10:03,310
+这边有啊。
+
+116
+00:10:05,900 --> 00:10:09,720
+好，接下来来看一下这个 begin。
+
+117
+00:10:09,720 --> 00:10:12,720
+好，begin，begin 它要做的工作就是什么呢？
+
+118
+00:10:12,720 --> 00:10:22,300
+它要做的工作其实就是向下便利，向下便利这个 fiber load。
+
+119
+00:10:22,300 --> 00:10:25,590
+啊，它要做的主要是这个事情。
+
+120
+00:10:25,590 --> 00:10:28,620
+好，那么它向下便利的话，然后便利到什么时候停止呢？
+
+121
+00:10:28,620 --> 00:10:34,210
+啊，有这么两个条件，啊，就是呃便利的时候，便利的时候。
+
+122
+00:10:35,000 --> 00:10:39,540
+会，呃，便利到，啊，便利，直到什么呢？
+
+123
+00:10:39,540 --> 00:10:53,850
+便利，直到这个第一个满足如下条件，如下条件之一的这个 fiber load，啊，这边有两个条件，第一个就是什么呢？
+
+124
+00:10:53,850 --> 00:11:04,610
+第一个就是当前的这个 fiber load，当前的 fiber load 的这个值 fiber load，然后不包含。
+
+125
+00:11:05,910 --> 00:11:08,770
+不包含该这个，就是不包含这个呃副作用。
+
+126
+00:11:08,770 --> 00:11:19,330
+不包含该啊，应该说是该阶段哈，就该子阶段，因为它这边三个子阶段嘛，对吧？
+
+127
+00:11:19,330 --> 00:11:23,090
+啊，不包含该子阶段对应的这个 flex。
+
+128
+00:11:23,090 --> 00:11:26,070
+OK，这个很好理解嘛，对吧？
+
+129
+00:11:26,070 --> 00:11:34,310
+你这边不包含这个 flex，那我这边就没有必要再向向下遍历了。
+
+130
+00:11:34,710 --> 00:11:36,890
+因为我们这边主要就是处理什么？
+
+131
+00:11:36,890 --> 00:11:39,760
+说主要就是处理副作用的，对不对？
+
+132
+00:11:39,760 --> 00:11:41,880
+主要就是处理副作用啊。
+
+133
+00:11:41,880 --> 00:11:46,870
+说这边你如果不包含这个对应的这个 flag，啊，它这边就停止啊，或者什么呢？
+
+134
+00:11:46,870 --> 00:11:54,110
+或者是当前的这个 fiber load，然后不存在不存在这个子 fiber load。
+
+135
+00:11:54,110 --> 00:12:04,360
+OK，不存在子 fiber load，啊，它就是嗯这两个条件任意一个，它这边的话它就会停止。
+
+136
+00:12:04,790 --> 00:12:08,060
+停止向下遍历，停止向下遍历，然后接下来它会做什么呢？
+
+137
+00:12:08,060 --> 00:12:13,830
+啊，接下来，接下来会对目标这个 fiber load 执行什么呢？
+
+138
+00:12:13,830 --> 00:12:27,390
+执行这个 commit，然后叉叉叉 effects，effects，然后这个这个 complete complete 方法。
+
+139
+00:12:27,390 --> 00:12:34,570
+OK，好，我们来看一下这个 begin 相关的代码。
+
+140
+00:12:34,830 --> 00:12:54,550
+如下哈，这个这个 begin begin 相关代码如下。
+
+141
+00:12:54,550 --> 00:12:57,340
+啊，这边儿啊，你看一下这边，这边呢是一个 while 循环啊。
+
+142
+00:12:57,340 --> 00:12:59,660
+while 循环的话，你看这边，这边它是不是就是在向下遍历？
+
+143
+00:12:59,660 --> 00:13:01,030
+对不对？
+
+144
+00:13:01,030 --> 00:13:04,330
+如果你的这个 fiber 它的这个 subtree flags。
+
+145
+00:13:04,630 --> 00:13:08,680
+啊，如果不等于 flag，这个 no flag，并且什么呢？
+
+146
+00:13:08,680 --> 00:13:11,460
+并且你这边的话有这个子元素啊，这边它就继续向下遍历。
+
+147
+00:13:11,460 --> 00:13:17,250
+好，然后如果你这边没有进 if，啊，你这边只要有一个不满足，对吧？
+
+148
+00:13:17,250 --> 00:13:20,320
+只要有一个不满足，不会进 if，那接下来这边就干嘛？
+
+149
+00:13:20,320 --> 00:13:24,060
+是不是执行 complete，对不对？
+
+150
+00:13:24,060 --> 00:13:31,200
+就是我们这边上上面所描述的啊，你这边遍历的时候啊，只要就是这两个条件有一个不满足，那这边它就会干嘛？
+
+151
+00:13:31,200 --> 00:13:33,760
+它这边的话就会进入到这边这个 else，然后。
+
+152
+00:13:34,220 --> 00:13:41,500
+针对这个目标的这个 fiber load 执行这个 complete，对不对啊？
+
+153
+00:13:41,500 --> 00:13:42,700
+这是这个 begin 方法。
+
+154
+00:13:42,700 --> 00:13:49,670
+好，然后接下来的话来看一下这个 complete 方法。
+
+155
+00:13:49,670 --> 00:13:53,130
+complete，那 complete 方法的话，它就是什么呢？
+
+156
+00:13:53,130 --> 00:13:59,480
+它就是针对这个 flex，是不是做这个具体的这个操作了？
+
+157
+00:13:59,480 --> 00:13:59,820
+对不对？
+
+158
+00:13:59,820 --> 00:14:03,760
+该方法，该方法主要就是针对 flex 做。
+
+159
+00:14:04,010 --> 00:14:08,960
+具体的这个操作了啊，主要主要包含以下三个步骤。
+
+160
+00:14:08,960 --> 00:14:10,810
+哪三个步骤呢？
+
+161
+00:14:10,810 --> 00:14:15,250
+啊，把它拿过来啊，主要包含这三个步骤。
+
+162
+00:14:15,250 --> 00:14:26,940
+首先的话就是当前这个 flag load 啊，对当前的这个啊执行这个 flag 对应的这个操作啊，对应的方法是什么呢？
+
+163
+00:14:26,940 --> 00:14:32,580
+对应的方法是这个 commit 刺刺刺 effects on fiber。
+
+164
+00:14:33,550 --> 00:14:39,570
+OK，也就在这个方法里面是针对你对应的这个 flag，啊，你不同的 flag 做不同的操作。
+
+165
+00:14:39,570 --> 00:14:47,000
+好，然后接下来的话就是看你当前的这个 fiber node 是否存在这个兄弟节点，啊，它可不可能存在子节点？
+
+166
+00:14:47,000 --> 00:14:49,580
+啊，不可能嘛，对不对？
+
+167
+00:14:49,580 --> 00:14:51,600
+你刚才上面这边遍历的时候是不是就是往下走的？
+
+168
+00:14:51,600 --> 00:14:51,970
+对不对？
+
+169
+00:14:51,970 --> 00:14:56,770
+所以你这边是不可能再存在存存在子节点了啊！
+
+170
+00:14:56,770 --> 00:14:58,150
+你这个当前的节点已经是什么呢？
+
+171
+00:14:58,150 --> 00:15:00,410
+已经是最下面的了啊。
+
+172
+00:15:00,410 --> 00:15:02,160
+好，这边呢就是如果看它有没有兄弟节点。
+
+173
+00:15:02,910 --> 00:15:04,530
+如果有兄弟节点，然后接下来这边再执行什么？
+
+174
+00:15:04,530 --> 00:15:07,980
+是不是执行刚才的这个 begin，对不对？
+
+175
+00:15:07,980 --> 00:15:10,270
+然后回到这边 begin，然后这样往下走啊。
+
+176
+00:15:10,270 --> 00:15:13,130
+好，如果不存在兄弟节点，然后接下来就是对什么呢？
+
+177
+00:15:13,130 --> 00:15:15,310
+对这个父的这个 fiber load 执行什么呢？
+
+178
+00:15:15,310 --> 00:15:19,830
+执行这个 complete，看到没有？
+
+179
+00:15:19,830 --> 00:15:23,330
+啊，主要就是这样子的啊，这三个步骤。
+
+180
+00:15:23,330 --> 00:15:29,010
+OK，好，相关代码如下，啊，把它拉过来。
+
+181
+00:15:35,900 --> 00:15:37,930
+啊，这边大家可以看一下，对吧？
+
+182
+00:15:37,930 --> 00:15:43,440
+你看这边进行个，首先这边 commit 差差差 effects on fiber，这个的话是处理这个对应的这个 flags。
+
+183
+00:15:43,440 --> 00:15:46,990
+好，完事儿之后，然后在这边这个 sibling 是不是找兄弟，对不对？
+
+184
+00:15:46,990 --> 00:15:51,470
+啊，如果这个兄弟不等于空，那接下来把兄弟的这个节点给什么？
+
+185
+00:15:51,470 --> 00:15:54,370
+是不是给这个 next effect，对不对？
+
+186
+00:15:54,370 --> 00:16:00,070
+return 啊，否则的话这边就是 fiber 点 return 给这个 next effect，对不对？
+
+187
+00:16:00,070 --> 00:16:01,970
+OK。
+
+188
+00:16:03,440 --> 00:16:09,340
+Okay. Ah,这是关于这个complete.啊，所以说我们总总结一下。
+
+189
+00:16:09,340 --> 00:16:18,050
+那这边的话，它这个就是各个阶段啊，各个阶段它其实主每个子阶段它都会干嘛呢？
+
+190
+00:16:18,050 --> 00:16:24,190
+啊，总结一下，总结一下，每个子阶段都会啊，以什么呢？
+
+191
+00:16:24,190 --> 00:16:26,530
+以这个DFS，DFS是什么？
+
+192
+00:16:26,530 --> 00:16:28,600
+是不是深度优先？
+
+193
+00:16:28,600 --> 00:16:29,380
+对不对？
+
+194
+00:16:29,380 --> 00:16:32,610
+深度优先啊，都会以这个DFS的这个。
+
+195
+00:16:33,210 --> 00:17:02,050
+原则来进行便利啊，进行便利，进行便利之后，然后接下来的话，然后便利完了之后，然后接下来这边针对这个不同的这个 flags 啊，应该是在这个方法中，在这个方法中，最终会在这个方法中针对不同的这个 flags 啊，做出不同的处理。
+
+196
+00:17:03,370 --> 00:17:05,600
+对不对啊？
+
+197
+00:17:05,600 --> 00:17:09,140
+主要的话就是在做这个工作啊。
+
+198
+00:17:09,140 --> 00:17:12,950
+好，这是这三个啊，这就是每个子阶段啊都会有的这三个公共函数。
+
+199
+00:17:12,950 --> 00:17:16,500
+好，然后接下来的话，我们就一个阶段一个阶段来看啊。
+
+200
+00:17:16,500 --> 00:17:24,460
+我们这边三个阶段，分别是 before before mutation 阶段。
+
+201
+00:17:24,460 --> 00:17:28,270
+好，然后接下来是什么？
+
+202
+00:17:28,270 --> 00:17:32,380
+接下来是 mutation mutation。
+
+203
+00:17:33,040 --> 00:17:34,680
+阶段，对吧？
+
+204
+00:17:34,680 --> 00:17:35,650
+然后还有一个什么？
+
+205
+00:17:35,650 --> 00:17:41,020
+还有一个是 layout layout 阶段啊。
+
+206
+00:17:41,020 --> 00:17:41,720
+我们一个一个来看。
+
+207
+00:17:41,720 --> 00:17:49,650
+首先的话是关于这个 before mutation before mutation 的话，它这边的话，它的工作啊，主要工作还是就是发生在哪里？
+
+208
+00:17:49,650 --> 00:17:52,660
+是不是在这个 complete 对不对？
+
+209
+00:17:52,660 --> 00:17:57,430
+你这个的话，这个首先第一个函数，第一个函数呢，它这边相当于是一个就是做一个全局变量的一个标记，对不对？
+
+210
+00:17:57,430 --> 00:18:03,230
+然后这样调用这个 begin 好，然后在 begin 里面，在 begin 里面。
+
+211
+00:18:03,650 --> 00:18:05,450
+在 begin 里面是不是主要就是向下遍历啊？
+
+212
+00:18:05,450 --> 00:18:06,230
+对不对？
+
+213
+00:18:06,230 --> 00:18:09,250
+每一个哈，包括 mutation 这边也是啊，主要就是往下遍历啊。
+
+214
+00:18:09,250 --> 00:18:12,600
+这边 begin 也是主要就是往下遍历，主要就是进行工作了，还是在哪里面？
+
+215
+00:18:12,600 --> 00:18:14,370
+是不是在 complete 里面？
+
+216
+00:18:14,370 --> 00:18:16,120
+这个是不是刚才说了的？
+
+217
+00:18:16,120 --> 00:18:17,050
+对不对？
+
+218
+00:18:17,050 --> 00:18:18,610
+complete 里面它主要是调用什么？
+
+219
+00:18:18,610 --> 00:18:23,030
+是不是调用那个那个呃，哎哪个在这里？
+
+220
+00:18:23,030 --> 00:18:26,550
+是不是主要是调用这个 on fiber 这个方法？
+
+221
+00:18:26,550 --> 00:18:28,020
+对不对？
+
+222
+00:18:28,020 --> 00:18:32,060
+啊，所以这边的话，这个 before mutation 阶段，它这个主要工作。
+
+223
+00:18:32,360 --> 00:18:41,090
+啊，其实就是发生在这个 on fiber before mutation 阶段的这个主要工作。
+
+224
+00:18:41,090 --> 00:18:42,270
+嗯，发生在什么呢？
+
+225
+00:18:42,270 --> 00:19:00,810
+发生在这个 commit commit，然后 before before mutation，啊，然后这个嗯 effects effects complete。
+
+226
+00:19:03,740 --> 00:19:15,990
+Complete,啊，然后中的中的这个commit before,然后mutation,然后effects.它这名字真的是很长哈。
+
+227
+00:19:15,990 --> 00:19:21,200
+然后on fiber,啊，这个方法中。
+
+228
+00:19:21,200 --> 00:19:23,170
+OK,主要是发生在这个方法中。
+
+229
+00:19:23,170 --> 00:19:25,730
+好，然后相关代码如下。
+
+230
+00:19:25,730 --> 00:19:30,400
+相关代码如下。
+
+231
+00:19:30,400 --> 00:19:31,310
+好，把这边这个代码把。
+
+232
+00:19:31,780 --> 00:19:39,130
+拉过来，OK。
+
+233
+00:19:39,130 --> 00:19:41,290
+好，这边的话，你看一下，这边呢，它其实主要是什么呢？
+
+234
+00:19:41,290 --> 00:19:43,380
+主要是处理了两种类型的组件，一个是什么呢？
+
+235
+00:19:43,380 --> 00:19:48,410
+一个是这个 class component，另外一个是 host component。
+
+236
+00:19:48,410 --> 00:19:52,360
+那针对这个 class component，它主要是什么？
+
+237
+00:19:52,360 --> 00:19:59,380
+它主要是执行这个啊，get snapshot before update，主要是执行这个方法。
+
+238
+00:19:59,380 --> 00:20:00,710
+而针对这个 host root。
+
+239
+00:20:01,530 --> 00:20:02,430
+它主要是什么呢？
+
+240
+00:20:02,430 --> 00:20:12,940
+它主要是清空啊，主要是就是清空这个之前挂载的内容啊，方便你这个 mutation 阶段进行一个这个渲染啊。
+
+241
+00:20:12,940 --> 00:20:23,790
+这边的话就是，呃，整个过程上面代码的整个过程中，整个过程中呃，主要是处理什么呢？
+
+242
+00:20:23,790 --> 00:20:29,230
+处理如下两种类型的这个 fiber load。
+
+243
+00:20:31,270 --> 00:20:31,780
+哪两种类型呢？
+
+244
+00:20:31,780 --> 00:20:40,250
+一种的话是这个 class component component 啊，另外一种是什么呢？
+
+245
+00:20:40,250 --> 00:20:44,180
+另外一种是啊 host root。
+
+246
+00:20:44,180 --> 00:20:46,890
+OK，那针对这个 class component，它主要是什么呢？
+
+247
+00:20:46,890 --> 00:20:50,480
+主要是执行执行这个方法，对吧？
+
+248
+00:20:50,480 --> 00:20:58,280
+啊，主要是执行这个 get snapshot before update 方法。
+
+249
+00:20:58,280 --> 00:21:00,620
+好，针对这个 host root，主要是什么呢？
+
+250
+00:21:00,620 --> 00:21:01,060
+主要是清空。
+
+251
+00:21:01,780 --> 00:21:08,700
+啊，清空这个 host root 挂载的挂载的这个内容啊，方便什么呢？
+
+252
+00:21:08,700 --> 00:21:15,770
+方便这个 mutation mutation 阶段啊，然后进行渲染。
+
+253
+00:21:15,770 --> 00:21:25,440
+OK，啊，这是关于这个 before mutation 啊，主要做了这些工作啊。
+
+254
+00:21:25,440 --> 00:21:27,270
+好，然后接下来的重点其实主要是在什么呢？
+
+255
+00:21:27,270 --> 00:21:30,410
+主要是在这个 mutation 啊。
+
+256
+00:21:31,300 --> 00:21:46,670
+对于这个 host component, host component, 啊，那这边这个 mutation, mutation 阶段的这个主要工作，主要工作就是对什么呢？
+
+257
+00:21:46,670 --> 00:21:54,840
+就是对 DOM 元素进行增、进行增删，然后改。
+
+258
+00:21:54,840 --> 00:21:59,430
+OK，主要就是做做这个。
+
+259
+00:21:59,430 --> 00:22:01,380
+好，来我们一个一个来看啊。
+
+260
+00:22:01,860 --> 00:22:08,460
+我们这边的话，啊，我们来看一下，就是关于比如说删除段木元素。
+
+261
+00:22:08,460 --> 00:22:13,630
+好，然后这边是这个插入和这个移动段木元素。
+
+262
+00:22:13,630 --> 00:22:16,210
+好，然后还有什么呢？
+
+263
+00:22:16,210 --> 00:22:19,760
+还有就是这个更新更新段木元素。
+
+264
+00:22:19,760 --> 00:22:23,940
+OK，我们一个一个来看啊。
+
+265
+00:22:23,940 --> 00:22:31,730
+首先的话是关于这个删除，删除的话我们在前面前面我们介绍这个，哎，我想想这个删除之前。
+
+266
+00:22:33,750 --> 00:22:37,500
+之前我们在讲那个图解 DFS 的时候啊，大家还记不记得？
+
+267
+00:22:37,500 --> 00:22:44,250
+就我们在讲那个图解那个 DFS 算法的时候，我们之前讲过删除的话，它会把要删除的这个 fiber 节点放到哪儿里面？
+
+268
+00:22:44,250 --> 00:22:48,360
+是放到一个叫做 deletions 数组里面，对不对？
+
+269
+00:22:48,360 --> 00:22:51,470
+然后接下来在 commit 阶段统一删除。
+
+270
+00:22:51,470 --> 00:22:55,640
+那这边的话，你这个删除 DOM 的话，这边实际上就是什么呢？
+
+271
+00:22:55,640 --> 00:23:02,480
+实际上就是把那个 deletions 那个数组里面所有的东西啊，挨着挨着把它删除掉。
+
+272
+00:23:03,210 --> 00:23:14,900
+OK，好，我们这边来看一下啊，看一下这个相关代码，相关啊删除 DOM 元素元素相关相关代码如下。
+
+273
+00:23:14,900 --> 00:23:17,490
+OK，我们这边把它过来。
+
+274
+00:23:17,490 --> 00:23:32,120
+好，可以看到这个的话，首先它是在这个 begin 里面，对不对啊？
+
+275
+00:23:32,120 --> 00:23:33,100
+就是这边的话，它这边是。
+
+276
+00:23:33,480 --> 00:23:36,310
+是在发生在这里，啊，发生在这里啊。
+
+277
+00:23:36,310 --> 00:23:42,070
+begin这边，begin这边的话，我们看一下它做做了什么事情。
+
+278
+00:23:42,070 --> 00:23:45,310
+begin这边，这边呢，它首先拿到当前的这个 fiber，然后加这边拿到什么？
+
+279
+00:23:45,310 --> 00:23:47,410
+是不是拿到当前的这个 deletions？
+
+280
+00:23:47,410 --> 00:23:49,680
+是不是拿到这个数组？
+
+281
+00:23:49,680 --> 00:23:54,510
+拿到数组之后，然后加这边便利这个数组，便利这个数组之后，然后加这边的话，是不是就在做这个删除操作？
+
+282
+00:23:54,510 --> 00:23:58,740
+这个 commit deletions，它是不是就是在做这个删除？
+
+283
+00:23:58,740 --> 00:23:59,080
+对不对？
+
+284
+00:23:59,080 --> 00:24:03,220
+OK，好，那这边我们来记录一下哈。
+
+285
+00:24:03,860 --> 00:24:10,640
+删除删除 DOM 元素的这个操作发生在什么呢？
+
+286
+00:24:10,640 --> 00:24:21,020
+发生在这个 begin 啊 mutation begin 方法中方法中啊。
+
+287
+00:24:21,020 --> 00:24:22,960
+那首先会拿到什么呢？
+
+288
+00:24:22,960 --> 00:24:33,650
+首先首先会拿到这个 deletion deletion 是数组。
+
+289
+00:24:34,200 --> 00:24:46,510
+啊，先把这个数组拿到啊，拿到这个数组之后，然后接下来便利该数组进行删除，之后便利该数组进行这个删除操作，对吧？
+
+290
+00:24:46,510 --> 00:24:52,580
+啊，对应对应这个删除 DOM 元素的这个方法，为什么呢？
+
+291
+00:24:52,580 --> 00:25:01,950
+为这个 commit deletion 啊，主要是这个方法，OK。
+
+292
+00:25:03,430 --> 00:25:11,250
+然后有一点儿你需要注意哈，就是它整个这个 commit deletion 啊，我们说了它具体删除这个惰姆元素的方法是这个，对不对？
+
+293
+00:25:11,250 --> 00:25:14,110
+它内部的话，它其实它的完整逻辑是比较复杂的啊。
+
+294
+00:25:14,110 --> 00:25:30,530
+commit commit deletion 方法内部的这个完整逻辑，实际上实际上是比较复杂的啊。
+
+295
+00:25:30,530 --> 00:25:31,040
+为什么呢？
+
+296
+00:25:31,550 --> 00:25:38,770
+因为就是你，当你删除一个 DOM 元素的时候，不是说说删除就删除了啊。
+
+297
+00:25:38,770 --> 00:25:51,550
+原因是，因为在删除一个这个 DOM 元素的时候啊，不是说删除就直接删除，还需要考虑什么呢？
+
+298
+00:25:51,550 --> 00:25:55,860
+考虑以下的一些因素啊，比如什么呢？
+
+299
+00:25:55,860 --> 00:25:59,600
+啊，这边大致有这么几点。
+
+300
+00:26:02,730 --> 00:26:09,150
+有这么几点，OK，就是你指数中啊所有组件它的这个 unmount 这个逻辑，对吧？
+
+301
+00:26:09,150 --> 00:26:12,410
+你指数里面的这个组件有没有 unmount？
+
+302
+00:26:12,410 --> 00:26:14,340
+如果有的话，你这边要考虑，对吧？
+
+303
+00:26:14,340 --> 00:26:22,020
+然后接下来你指数中所有的这个 ref 属性要做一个卸载操作，这个我们之前在讲那个 ref 是怎么说过的，对不对？
+
+304
+00:26:22,020 --> 00:26:24,800
+好，然后接下来还有什么呢？
+
+305
+00:26:24,800 --> 00:26:29,940
+还有就是所有 effect 相关的 hook 它的这个 destroy 回调，这个你也得执行。
+
+306
+00:26:31,330 --> 00:26:32,220
+对不对？
+
+307
+00:26:32,220 --> 00:26:47,580
+好，比如说啊，假设假设有如下的这个代码，比如有这这个代码啊，比如这边啊，有个 div div，人家这边呢有个什么呢？
+
+308
+00:26:47,580 --> 00:26:49,070
+有一个这个嗯内组件。
+
+309
+00:26:49,070 --> 00:26:54,460
+好，然后我们把这个写成 js 它好有个内组件。
+
+310
+00:26:54,460 --> 00:26:59,500
+好，然后接下来这边又有一个这个 div，那 div 要加这边有个 ref，那这样里面又包了一个什么呢？
+
+311
+00:26:59,500 --> 00:27:00,370
+又包了一个函数组件。
+
+312
+00:27:00,780 --> 00:27:16,950
+好，那当你当你删除最外层最外层这的这个最外层的这个div这个DOM元素时，DOM元素是啊需要考虑哪些东西呢？
+
+313
+00:27:16,950 --> 00:27:20,070
+啊需要考虑这些。
+
+314
+00:27:20,070 --> 00:27:24,930
+首先第一个就是执行这个这个是内组件，对吧？
+
+315
+00:27:24,930 --> 00:27:30,800
+执行这个内组件对应的这个。
+
+316
+00:27:31,480 --> 00:27:44,570
+component component，然后 will unmount 方法啊，执行这个啊，如果有的话啊，好，然后第二个什么呢？
+
+317
+00:27:44,570 --> 00:27:48,790
+第二个就是执行执行这个，你这个是一个什么？
+
+318
+00:27:48,790 --> 00:27:51,860
+是不是是一个函数组件？
+
+319
+00:27:51,860 --> 00:27:52,200
+对不对？
+
+320
+00:27:52,200 --> 00:27:54,250
+执行这个函数组件中啊，如果你有什么呢？
+
+321
+00:27:54,250 --> 00:28:00,570
+你有这个 use effect 或者这个 use layout layout。
+
+322
+00:28:01,790 --> 00:28:18,440
+effect啊，那如果有这些啊，这些方法，然后如果你写了什么，写了这个 destroy 方法啊，那就要需要执行，呃，这些 hook 中，这些 hook 中的这个 destroy destroy 方法。
+
+323
+00:28:18,440 --> 00:28:19,340
+好，然后最后就是什么呢？
+
+324
+00:28:19,340 --> 00:28:27,770
+最后就是关于这个 div ref 的这个卸载操作。
+
+325
+00:28:27,770 --> 00:28:30,180
+OK，所以你整个这个 commit deletion 方法的话。
+
+326
+00:28:30,660 --> 00:28:35,330
+它实际上它内部的逻辑是比较复杂的，OK，不是说就是你便利了这个数组，对吧？
+
+327
+00:28:35,330 --> 00:28:38,380
+便利数组之后，然后挨着这一个删除就可以了。
+
+328
+00:28:38,380 --> 00:28:42,300
+它里面其实有很多这个对应的工作要做的啊。
+
+329
+00:28:42,300 --> 00:28:46,000
+但是这边的话，其实你只需要理解什么呢？
+
+330
+00:28:46,000 --> 00:28:54,210
+你只需要理解就是整个这个删除操作，整个删除操作是以是以这个DFS啊，也是就向下便利的这个顺序。
+
+331
+00:28:54,210 --> 00:29:00,390
+OK，那便利啊这个指数的这个每个。
+
+332
+00:29:01,010 --> 00:29:09,070
+fiber load， fiber load啊，然后叫执行什么呢？
+
+333
+00:29:09,070 --> 00:29:12,170
+执行对应的操作。
+
+334
+00:29:12,170 --> 00:29:14,470
+OK，你只需要理解这个就可以了啊。
+
+335
+00:29:14,470 --> 00:29:23,140
+但这边所说的便便利指数的每一个 fiber load 是从这个呃 deletion 里面 deletion 里面取出来的这个 fiber load 哈，你不要整混了哈。
+
+336
+00:29:23,140 --> 00:29:27,850
+啊，有同学说，哎，不是便利这个 deletion 数组里面的 fiber load 然啊对应执行这个删除操作吗？
+
+337
+00:29:27,850 --> 00:29:29,530
+怎么这边又在便利指数啊？
+
+338
+00:29:29,530 --> 00:29:31,600
+比如说我从这个 deletion 是数组里面拿出一个。
+
+339
+00:29:32,210 --> 00:29:34,440
+fiber load啊，我要对它进行删除。
+
+340
+00:29:34,440 --> 00:29:37,880
+那它下面的这些指数是不是都要删除啊？
+
+341
+00:29:37,880 --> 00:29:38,200
+对不对？
+
+342
+00:29:38,200 --> 00:29:40,340
+那指数要删除的话，就是也是以什么？
+
+343
+00:29:40,340 --> 00:29:46,780
+也是以这个 DFS 的这个顺序，是这个意思，明白吧？
+
+344
+00:29:46,780 --> 00:29:48,490
+OK，好，那是这个关于删除。
+
+345
+00:29:48,490 --> 00:29:55,320
+好，然后接下来的话，我们来看一下关于这个嗯插入和这个移动。
+
+346
+00:29:55,320 --> 00:29:57,660
+好，刚才我们在讲删除的时候，我们看到删除的话，它是在哪个？
+
+347
+00:29:57,660 --> 00:30:01,530
+删除的话，它是不是在这个 commit mutation effects？
+
+348
+00:30:01,850 --> 00:30:06,610
+begin 方法里面，对不对？
+
+349
+00:30:06,610 --> 00:30:08,700
+好，我们这边记录一下啊。
+
+350
+00:30:08,700 --> 00:30:12,220
+上面的删除，上面的删除操作是在什么呢？
+
+351
+00:30:12,220 --> 00:30:19,280
+是在这个 begin 方法里面，里面执行的啊。
+
+352
+00:30:19,280 --> 00:30:21,140
+你回头再来看一下这个图啊。
+
+353
+00:30:21,140 --> 00:30:22,430
+你第一次看的话容易晕啊。
+
+354
+00:30:22,430 --> 00:30:24,430
+这边的话，刚才删除是在这里面的，对吧？
+
+355
+00:30:24,430 --> 00:30:27,040
+是在这里面啊。
+
+356
+00:30:27,040 --> 00:30:30,670
+这个 begin 的话，我们说它主要做的事情是什么？
+
+357
+00:30:30,670 --> 00:30:31,800
+主要做的事情是不是向下遍历？
+
+358
+00:30:32,610 --> 00:30:32,990
+对不对？
+
+359
+00:30:32,990 --> 00:30:37,870
+我们刚才在讲这个这个这个begin啊，公共的这个代码的时候啊，它主要是向下便利。
+
+360
+00:30:37,870 --> 00:30:43,100
+好，向下便利的话，然后接下来这边删除操作的话，它这边的话是在begin里面做的。
+
+361
+00:30:43,100 --> 00:30:47,610
+好，然后接下来的话，这边这个插入和移动，它就是在什么呢？
+
+362
+00:30:47,610 --> 00:30:53,670
+它就是在complete里面啊。
+
+363
+00:30:53,670 --> 00:30:55,750
+好，回到我们这边，回到这边。
+
+364
+00:30:55,750 --> 00:31:00,980
+好，上面的删除操作啊是在begin方法里面执行的，而这个插入和这个移动。
+
+365
+00:31:02,850 --> 00:31:04,630
+动某元素，啊，则是在什么呢？
+
+366
+00:31:04,630 --> 00:31:20,970
+在这个 commit， commit mutation，然后 effects， effects，然后 complete， complete，啊，它是在这个方法，这个方法里面的什么呢？
+
+367
+00:31:20,970 --> 00:31:30,240
+commit mutation mutation effects on fiber，看到没有？
+
+368
+00:31:30,240 --> 00:31:31,650
+它是在这个 on fiber。
+
+369
+00:31:32,160 --> 00:31:39,650
+这个 on fiber 方法里面执行的啊，相关代码如下。
+
+370
+00:31:39,650 --> 00:31:45,720
+相关代码如下。
+
+371
+00:31:45,720 --> 00:31:50,720
+好，把这拉过来。
+
+372
+00:31:50,720 --> 00:31:56,980
+OK，你看它这边的话会有一个 switch，switch 大家这边有不同的这个 case 啊，这边呢它首先取到什么呢？
+
+373
+00:31:56,980 --> 00:32:00,230
+取到你的这个啊 flag，对吧？
+
+374
+00:32:00,230 --> 00:32:02,630
+取到你的 flag，然后接下来根据你这边的这个 flag。
+
+375
+00:32:02,970 --> 00:32:03,910
+然后在这边做不同的事情啊！
+
+376
+00:32:03,910 --> 00:32:10,750
+你可以看到这边，无论是 placement 还是这个 placement and update，它最终执行的是什么？
+
+377
+00:32:10,750 --> 00:32:15,650
+是不是最终执行的是 commit placement？
+
+378
+00:32:15,650 --> 00:32:15,940
+对不对？
+
+379
+00:32:15,940 --> 00:32:18,440
+那你看一下这个代码，看一下这个代码啊！
+
+380
+00:32:18,440 --> 00:32:20,470
+你仔细看一下，你是看得懂的。
+
+381
+00:32:20,470 --> 00:32:21,110
+这边首先拿什么嘛？
+
+382
+00:32:21,110 --> 00:32:23,000
+是不是拿这个 flag？
+
+383
+00:32:23,000 --> 00:32:23,290
+对不对？
+
+384
+00:32:23,290 --> 00:32:24,970
+flag 是我们这个副作用的标记啊。
+
+385
+00:32:24,970 --> 00:32:29,660
+然后拿到这上面，拿到这上面，然后在这边 switch 是不是进行判断？
+
+386
+00:32:29,660 --> 00:32:29,950
+对不对？
+
+387
+00:32:29,950 --> 00:32:31,720
+不同的分支，然后接着这边进入到不同的这个。
+
+388
+00:32:33,040 --> 00:32:39,470
+呃，就是进入到不同的这个逻辑，但是你会发现，这个无论是 placement 还是 placement and update，它执行的都是什么？
+
+389
+00:32:39,470 --> 00:32:45,990
+是不是执行的都是 commit placement？
+
+390
+00:32:45,990 --> 00:32:46,720
+对不对？
+
+391
+00:32:46,720 --> 00:33:01,060
+OK，好，我们在这边下面记录一下啊，可以看出，可以看出这个 placement placement 这个 flag 对应的呃这个操作方法，操作方法为什么呢？
+
+392
+00:33:01,060 --> 00:33:01,900
+为这个。
+
+393
+00:33:02,570 --> 00:33:09,090
+Commit placement. 好，代码如下。
+
+394
+00:33:09,090 --> 00:33:16,530
+好，把这边对应的这个代码片段，我们把它拿过来。
+
+395
+00:33:16,530 --> 00:33:20,310
+啊，这里，这里的话，你可以看到这边，这边的话，你看它这边是不是实际上就是在做什么？
+
+396
+00:33:20,310 --> 00:33:22,040
+是不是执行这个插入或者移动操作？
+
+397
+00:33:22,040 --> 00:33:22,330
+对不对？
+
+398
+00:33:22,330 --> 00:33:29,420
+Insert or append place node. 啊，这边呢就是在具进行这个具体的这个多木的这种操作了。
+
+399
+00:33:29,420 --> 00:33:29,560
+啊。
+
+400
+00:33:33,290 --> 00:33:39,130
+好，然后整个这个这个 commit placement 方法，它这里面的话，实际上它的操作其实可以分成三个步骤啊。
+
+401
+00:33:39,130 --> 00:33:57,100
+整个整个这个 commit placement placement 方法的这个流程啊，方法的这个执行流程，执行流程可以分为什么呢？
+
+402
+00:33:57,100 --> 00:34:00,440
+分为三个步骤。
+
+403
+00:34:01,240 --> 00:34:01,780
+哪三个步骤呢？
+
+404
+00:34:01,780 --> 00:34:06,640
+好，这边拿过来。
+
+405
+00:34:06,640 --> 00:34:09,080
+好，这边的话其实可以分成这三个步骤啊。
+
+406
+00:34:09,080 --> 00:34:20,450
+第一个，从当前的这个 fiber load 向上遍历啊，获取第一个类型为这个 host component、host root 或者 host 这个 portal 啊三者之一的这个祖先 fiber load。
+
+407
+00:34:20,450 --> 00:34:26,650
+OK，首先呢拿到这边，拿到这个祖先的这个 fiber load 啊。
+
+408
+00:34:26,650 --> 00:34:29,930
+然后接下来的话，这边第二步，第二步的话就是执行什么呢？
+
+409
+00:34:29,930 --> 00:34:30,770
+啊哦，第二步就是获取。
+
+410
+00:34:31,610 --> 00:34:35,790
+获取你这边，你到时候要执行这个 parent node.点 insert before，对吧？
+
+411
+00:34:35,790 --> 00:34:38,460
+然后这边是你要插入的子元素，这边是插入到哪个位置？
+
+412
+00:34:38,460 --> 00:34:44,100
+那接下来拿到这个 before，啊，拿到这个 before 对应的这个 DOM 元素，啊，就是这一步。
+
+413
+00:34:44,100 --> 00:34:51,180
+OK，这一步拿到这个 before，啊，对应的 DOM 元素。
+
+414
+00:34:51,180 --> 00:34:58,840
+好，最后最后的话就是针对啊，如果你存在这个 before，那就执行这个 insert before，啊，如果你不存在 before，那这边就是什么呢？
+
+415
+00:34:58,840 --> 00:35:00,610
+这边就是 append child。
+
+416
+00:35:01,270 --> 00:35:03,150
+啊，主要就是这三个步骤啊。
+
+417
+00:35:03,150 --> 00:35:13,210
+第三个就对应到这里，啊，对应是这里，主要就是这三个步骤。
+
+418
+00:35:13,210 --> 00:35:22,550
+OK，好，那么对于对于如果是那种就是还没有插入到，就是还没有插入的这种动木元素啊，还没有插入的动木元素啊，这种对应的是哪种场景呢？
+
+419
+00:35:22,550 --> 00:35:26,950
+对应的就是这个啊，对应的就是 mount 场景。
+
+420
+00:35:26,950 --> 00:35:30,000
+OK，那你这边呢？
+
+421
+00:35:30,000 --> 00:35:30,930
+这个 insert。
+
+422
+00:35:31,230 --> 00:35:31,750
+Before insert before, it will insert the target DOM element into what?
+
+423
+00:35:31,750 --> 00:36:01,550
+Into before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before before
+
+424
+00:36:01,990 --> 00:36:05,580
+目标 DOM 元素啊，作为什么呢？
+
+425
+00:36:05,580 --> 00:36:20,980
+作为这个父元素啊，父元素啊，父 DOM 元素和父 DOM 元素的最后一个子元素这个插入，这个实际上是 DOM 的知识了，对不对啊？
+
+426
+00:36:20,980 --> 00:36:26,170
+这个其实和这个 React 无关的，这个是 DOM 的行为了啊。
+
+427
+00:36:26,170 --> 00:36:32,150
+你这边 insert before 它就会插入到 before 之前啊，append child 就会。
+
+428
+00:36:32,490 --> 00:36:34,100
+插入到这个父的这个动木元素之后，对不对？
+
+429
+00:36:34,100 --> 00:36:36,330
+好，然后如果对于对于什么呢？
+
+430
+00:36:36,330 --> 00:36:43,250
+对于这个 U I 中 U I 中已经存在的这个动木元素，它其实做的就是一个什么？
+
+431
+00:36:43,250 --> 00:36:47,110
+就做的就是一个移动，对不对？
+
+432
+00:36:47,110 --> 00:36:48,420
+这个对应的什么场景？
+
+433
+00:36:48,420 --> 00:36:48,900
+对应的是吧？
+
+434
+00:36:48,900 --> 00:36:51,700
+Update 场景，对不对？
+
+435
+00:36:51,700 --> 00:36:55,490
+对应是 Update。
+
+436
+00:36:55,490 --> 00:37:00,120
+那么你这个 Insert Before Insert。
+
+437
+00:37:01,660 --> 00:37:09,330
+Before,啊，它会干什么？
+
+438
+00:37:09,330 --> 00:37:18,030
+会将目标这个动木元素，然后移动到移动到这个before之前，对不对？
+
+439
+00:37:18,030 --> 00:37:29,150
+好，如果是append child，如果是append child，那么它就会干嘛？
+
+440
+00:37:29,150 --> 00:37:30,000
+它就会将这个。
+
+441
+00:37:30,520 --> 00:37:35,430
+目标 dom，目标 dom 这个元素移动到什么呢？
+
+442
+00:37:35,430 --> 00:37:37,140
+移动到同级，同级最后，对吧？
+
+443
+00:37:37,140 --> 00:37:41,920
+它做的就是一个移动的这个操作。
+
+444
+00:37:41,920 --> 00:37:45,340
+你注意这个这个不是 react 的姿势哟，你不要整晕了哟。
+
+445
+00:37:45,340 --> 00:37:47,530
+这个是 dom 的姿势啊。
+
+446
+00:37:47,530 --> 00:37:53,980
+dom 的话，你比如说通过这个 append child，如果没有的话，它就是新增，对不对？
+
+447
+00:37:53,980 --> 00:37:55,070
+直接插入进去。
+
+448
+00:37:55,070 --> 00:37:57,170
+如果已有的话，它这边的话是一个移动操作。
+
+449
+00:37:57,170 --> 00:37:59,830
+你不信的话，你可以自己那个把那个。
+
+450
+00:38:00,320 --> 00:38:10,390
+就是写一个dummy节点，自己通过这个append child或者这个insert before啊，自己这个试一试。
+
+451
+00:38:10,390 --> 00:38:19,110
+OK，啊，所以这也是啊，因此这也是为什么在这个React中插入和这个移动所对应的这个flag都是什么呢？
+
+452
+00:38:19,110 --> 00:38:29,850
+都是这个placement placement这个placement flag的这个原因。
+
+453
+00:38:30,440 --> 00:38:47,620
+没有没有啊，这个的话可能面试的时候会被问到啊，可能面试的时候会被问到，就他是会问你啊，为什么在这个 React 中啊，为什么在 React 中它的这个插入和移动所对应的这个 flag 对应的都是 placement flag 啊？
+
+454
+00:38:47,620 --> 00:38:51,000
+为什么是同一个这个 flag？
+
+455
+00:38:51,000 --> 00:38:55,190
+实际上就是这个原因，对不对啊？
+
+456
+00:38:55,190 --> 00:38:55,690
+就这个原因。
+
+457
+00:38:55,690 --> 00:38:57,630
+好，这是关于这个插入和移动。
+
+458
+00:38:57,630 --> 00:38:59,790
+好，然后接下来的话是这个更新啊。
+
+459
+00:39:00,450 --> 00:39:06,680
+接下来是更新，好，我们来看一下这个更新。
+
+460
+00:39:06,680 --> 00:39:12,130
+好，更新DOM元素的话，其实所谓更新，其实主要就是更新什么呢？
+
+461
+00:39:12,130 --> 00:39:15,380
+主要就是更新它的属性，对不对？
+
+462
+00:39:15,380 --> 00:39:22,960
+更新DOM元素啊，一个最主要、最主要的这个工作就是更新什么呢？
+
+463
+00:39:22,960 --> 00:39:26,610
+更新这个对应的属性，对。
+
+464
+00:39:26,610 --> 00:39:29,980
+但是它那种也算是更新，比如说我同样都是DIV，之前DIV里面。
+
+465
+00:39:30,350 --> 00:39:35,910
+这个文字是一，那现在的话新的是二，它这种的话也是这，因为它这个 key 那些都没变嘛，对吧？
+
+466
+00:39:35,910 --> 00:39:40,450
+key 和 type 都没变，所以这边呢也是需要做这个更新操作啊。
+
+467
+00:39:40,450 --> 00:39:45,360
+回头它也是在这个更新 DOM 这边啊，然后这个做操作。
+
+468
+00:39:45,360 --> 00:39:59,610
+OK，好，然后接下来这边的话，它执行的执行的这个方法，执行的方法为 commit work 啊，然后相关代码如下。
+
+469
+00:40:02,090 --> 00:40:08,500
+好，把它拿过来。
+
+470
+00:40:08,500 --> 00:40:11,480
+OK，执行的是这个 commit work。
+
+471
+00:40:11,480 --> 00:40:12,500
+好，这边呢仍然是什么呢？
+
+472
+00:40:12,500 --> 00:40:16,250
+仍然是根据你这个不同的这个 tag 啊，这边做这个不同的这个处理。
+
+473
+00:40:16,250 --> 00:40:30,410
+OK，然后我这边只看到这边 case 这个呃 host component 啊，就如果是这种原生组件，原生组件，然后接着你看这边，看这边，这边的话是不是就是有一步，是不是去处理这个变化的这个属性，对不对？
+
+474
+00:40:30,950 --> 00:40:38,180
+啊，那么之前实际上有讲过，变化的属性它会以这个 key 和 value 啊，以这种形式保存在什么呢？
+
+475
+00:40:38,180 --> 00:40:44,450
+保存在这个 fiber load 的这个 update queue 里面，对不对？
+
+476
+00:40:44,450 --> 00:40:53,910
+啊，回顾一下哈，之前有讲过，之前有讲过变化的属性啊，嗯，会以什么呢？
+
+477
+00:40:53,910 --> 00:41:00,680
+会以这个 key，然后 value 的这种就是相邻的。
+
+478
+00:41:01,140 --> 00:41:04,930
+形式相邻的形式保存在什么呢？
+
+479
+00:41:04,930 --> 00:41:13,410
+保存在 fiber node 点的 update queue 是保存在这里面，对吧？
+
+480
+00:41:13,410 --> 00:41:23,210
+好，那接下来当你这个如果你这个 fiber node update queue 存在，那么最终的话这个 update queue 它就会在哪里面呢？
+
+481
+00:41:23,210 --> 00:41:30,460
+就会在一个叫做 update dom property 的方法里面啊进行处理啊，最终在。
+
+482
+00:41:31,520 --> 00:41:56,640
+fiber load 点 q 啊 up 啊这边是 update 啊啊，最终在这个 fiber load update q 里面里面所保存的呃这个要变化的属性，要变化的属性就会在什么呢？
+
+483
+00:41:56,640 --> 00:42:00,450
+就会在一个名为这个 update。
+
+484
+00:42:01,330 --> 00:42:15,200
+update，然后 DOM，啊 property，properties，啊这个方法中进行啊就是被遍历，被遍历，然后进行处理。
+
+485
+00:42:15,200 --> 00:42:20,150
+OK，就会在这个方法里面进行处理。
+
+486
+00:42:20,150 --> 00:42:21,570
+还记得吧？
+
+487
+00:42:21,570 --> 00:42:28,180
+我们之前讲过的，就你这边变化的这个新的属性，它是不是会以这个 key value 的形式，它是个数组，对不对？
+
+488
+00:42:28,180 --> 00:42:29,960
+那保存到这个 update queue 里面啊。
+
+489
+00:42:31,370 --> 00:42:41,620
+好，这边处理的话，主要是处理啊，就是四种类型的数据，啊，这里的处理主要是呃处理如下的四种数据，哪四种呢？
+
+490
+00:42:41,620 --> 00:42:59,370
+啊，这四种，这四种啊，一个是关于这个 style 的变化，啊，另外一个的话是这个 inner html，啊，就是刚才我讲的那种情况，对吧？
+
+491
+00:42:59,370 --> 00:43:00,290
+你。
+
+492
+00:43:00,550 --> 00:43:03,010
+div里面是个一啊，变成了div里面是个二。
+
+493
+00:43:03,010 --> 00:43:06,740
+好，然后还有就是文本节点的变化啊，然后还有就是其他的这个属性。
+
+494
+00:43:06,740 --> 00:43:11,420
+OK，好，我们来看一下相关的代码，相关代码如下。
+
+495
+00:43:11,420 --> 00:43:24,410
+好，这边把它过来，这里你看一下。
+
+496
+00:43:24,410 --> 00:43:27,390
+好，它这边呢就是进就进行了很多if else的判断，看到没有？
+
+497
+00:43:27,390 --> 00:43:30,280
+进行了很多if else的判断。
+
+498
+00:43:30,590 --> 00:43:37,030
+啊，这边呢处理 style，处理 inner HTML，啊，处理文本节点，处理这个其他元素。
+
+499
+00:43:37,030 --> 00:43:40,650
+OK，好，那我们这边这个更新操作也就完成了。
+
+500
+00:43:40,650 --> 00:43:47,030
+啊，好，那整个这个 mutation 完成之后，那我们的这个之后的话，它在进入到这个 layout 阶段之前，它还会做什么事情？
+
+501
+00:43:47,030 --> 00:43:59,670
+来看一下，在等一下，在这边 mutation 阶段啊， mutation 阶段呢，我们现在呢是不是已经把这个 DOM 的这种操作是不是已经执行完了？
+
+502
+00:44:00,280 --> 00:44:00,650
+对不对？
+
+503
+00:44:00,650 --> 00:44:03,040
+删除、插入、移动、更新，执行完了。
+
+504
+00:44:03,040 --> 00:44:06,900
+执行完了之后，然后现在再进入到这个 layout 之前，它这边会做一步什么？
+
+505
+00:44:06,900 --> 00:44:11,750
+是 fiber tree 的这个切换呀？
+
+506
+00:44:11,750 --> 00:44:20,590
+注意哦，啊，这边会进行 fiber tree 的这个切换啊。
+
+507
+00:44:20,590 --> 00:44:28,340
+当当这个 mutation mutation 阶段的主要工作啊，然后完成后，再进入什么呢？
+
+508
+00:44:28,340 --> 00:44:30,120
+再进入 layout。
+
+509
+00:44:30,970 --> 00:44:37,890
+阶段之前会执行如下的代码，如下的代码来完成什么呢？
+
+510
+00:44:37,890 --> 00:44:42,180
+来完成这个 fiber tree fiber tree 的这个切换啊。
+
+511
+00:44:42,180 --> 00:45:00,000
+它这边的话会执行这个，会执行这个啊，这边 root 点 current 等于一个 finished work finished work。
+
+512
+00:45:00,490 --> 00:45:10,040
+啊，这边来进行一个 fiber tree 的这个切换，OK，好，切换完了之后，然后接下来的话，这边进入到这个 layout 啊 layout 阶段。
+
+513
+00:45:10,040 --> 00:45:12,660
+layout 阶段的话，这边就是什么呢？
+
+514
+00:45:12,660 --> 00:45:17,000
+啊，这边呢，顾名思义就是进行一个布局了，对吧？
+
+515
+00:45:17,000 --> 00:45:19,680
+啊，不过它这边这个 layout 的话，其实倒不是布局哈。
+
+516
+00:45:19,680 --> 00:45:24,760
+你 layout 的话，你翻译成那个，就你直接去翻译这个单词的话，它是布局，对，这个是布局的意思。
+
+517
+00:45:24,760 --> 00:45:29,100
+但其实它在这个阶段其实并不是做布局，它这边呢，在这个 mutating 这个阶段。
+
+518
+00:45:29,510 --> 00:45:32,540
+它是不是已经完成了这个 DOM 的操作，对吧？
+
+519
+00:45:32,540 --> 00:45:34,580
+好，在 layout 阶段呢，它主要是执行什么呢？
+
+520
+00:45:34,580 --> 00:45:44,570
+主要是执行一些就是，嗯，比如说你的钩子函数啊，比如说对针对这个 class component，它会去执行这个 component did mount 啊或者 did update。
+
+521
+00:45:44,570 --> 00:45:56,080
+对于这个 function component，它会去执行这个，比如说呃 use layout effect 啊，执行它的这个回调函数。
+
+522
+00:45:56,080 --> 00:45:59,140
+OK，嗯，在 layout 中，在
+
+523
+00:46:00,270 --> 00:46:08,810
+Layout. Ah, in layout stage, main main work is concentrated in what?
+
+524
+00:46:08,810 --> 00:46:25,290
+Concentrated in this commit, then layout, then layout mount. I look at it. Oh, is commit layout effects effects on fiber?
+
+525
+00:46:25,290 --> 00:46:28,770
+Ah, mainly concentrated in this method.
+
+526
+00:46:29,980 --> 00:46:40,360
+OK，然后在该方法在该方法内部会针对会针对不同类型的这个 fiber load，然后执行什么呢？
+
+527
+00:46:40,360 --> 00:46:44,360
+执行不同的操作，执行不同的操作。
+
+528
+00:46:44,360 --> 00:47:00,010
+好，比如说呃，对于这个 class class component，啊，对于这种内组件，那它这边的话，它会干嘛呢？
+
+529
+00:47:00,400 --> 00:47:10,760
+啊，该阶段会执行这个 component component did mount，或者什么呢？
+
+530
+00:47:10,760 --> 00:47:15,310
+或者 did update 会执行这个方法。
+
+531
+00:47:15,310 --> 00:47:29,150
+那么对于呃对应这个 function 啊，应该是对于哈，对于啊，对于这个 function。
+
+532
+00:47:30,990 --> 00:47:41,140
+Function component. For this, that stage, that stage will execute what?
+
+533
+00:47:41,140 --> 00:47:58,770
+Will execute this use layout, use layout effect's this callback function. Ah, will execute this. Okay. So you pay attention to its this layout stage. Ah, layout stage, it actually mainly executes what?
+
+534
+00:47:58,770 --> 00:48:00,170
+Mainly executes some this.
+
+535
+00:48:00,760 --> 00:48:09,180
+呃，对应的一些这个回调函数啊，比如内组件的话，它这边的话就是执行 component did mount 啊，然后 did update。
+
+536
+00:48:09,180 --> 00:48:14,690
+如果是那个函数组件啊，这边呢执行的是 use layout effect，主要是执行这个啊。
+
+537
+00:48:14,690 --> 00:48:21,110
+你这边关于这个 DOM 的操作的话，实际上在这个 mutation 阶段是不是已经就结束了？
+
+538
+00:48:21,110 --> 00:48:22,800
+对吧？
+
+539
+00:48:22,800 --> 00:48:29,370
+我们这边记一笔啊，啊，有关有关 DOM 元素的操作。
+
+540
+00:48:29,750 --> 00:48:37,420
+啊，在这个 mutation mutation 阶段已经结束了，OK。
+
+541
+00:48:37,420 --> 00:48:42,160
+那么在这个 layout 阶段的话，主要就是做这些事情啊。
+
+542
+00:48:42,160 --> 00:48:46,920
+好，这是关于这个 layout 阶段，而其他的话就没什么了啊。
+
+543
+00:48:46,920 --> 00:48:49,970
+整个这个还是有点多，对不对啊？
+
+544
+00:48:49,970 --> 00:48:53,720
+你这边的话就是整个这个 commit 工作流程，你这边要把它一个一个说清楚啊。
+
+545
+00:48:53,720 --> 00:48:56,870
+其实还是蛮多的啊。
+
+546
+00:48:56,870 --> 00:48:58,880
+好，那最后的话，我们这边我们来看一下关于这道题。
+
+547
+00:49:00,670 --> 00:49:02,310
+嗯，commit 阶段的工作流程是怎样的？
+
+548
+00:49:02,310 --> 00:49:04,160
+啊，可以分成哪些模块？
+
+549
+00:49:04,160 --> 00:49:05,020
+啊，每个模块在做什么？
+
+550
+00:49:05,020 --> 00:49:15,680
+啊，那你这边上就可以把那个整个 commit 这个阶段啊，它分成了几个子阶段：before mutation、mutation 和 layout，对吧？
+
+551
+00:49:15,680 --> 00:49:17,160
+那这样每个子阶段它又在做什么？
+
+552
+00:49:17,160 --> 00:49:22,200
+啊，每个的话你可以把它描述出来，对不对？
+
+553
+00:49:22,200 --> 00:49:29,570
+啊，我这边呢给个这个参考答案，好，把它放到这里，啊。
+
+554
+00:49:30,450 --> 00:49:36,550
+整整个这个 commit 可以分成三个子阶段啊，before mutation、mutation 和 layout。
+
+555
+00:49:36,550 --> 00:49:38,770
+然后每个子阶段的话，其实都可以分成什么呢？
+
+556
+00:49:38,770 --> 00:49:41,280
+可以分成这个呃，叉叉叉 effects。
+
+557
+00:49:41,280 --> 00:49:47,050
+那叉叉叉 effects begin 啊，然后加这边叉叉叉 effects complete。
+
+558
+00:49:47,050 --> 00:49:48,950
+啊，那 begin 的话主要是在做便利节点的操作啊。
+
+559
+00:49:48,950 --> 00:49:52,120
+当然有，它根据你不同的这个子阶段呢，可能会有些不一样。
+
+560
+00:49:52,120 --> 00:49:56,970
+比如在这个 mutation 里面，mutation 里面的话，它这个 begin 的话，它还要做什么？
+
+561
+00:49:56,970 --> 00:49:58,370
+是不还要做这个删除的操作？
+
+562
+00:49:58,370 --> 00:49:59,800
+对不对？
+
+563
+00:50:00,470 --> 00:50:02,590
+好，然后加这个 complete 主要是处理这个副作用啊。
+
+564
+00:50:02,590 --> 00:50:07,250
+好，然后加这边 before mutation 阶段啊，它主要是什么呢？
+
+565
+00:50:07,250 --> 00:50:15,000
+主要是处理如下两种类型的这个 fiber node、这个 class component、host root。
+
+566
+00:50:15,000 --> 00:50:21,830
+好，然后接下来如果是这个 mutation 阶段，mutation 阶段对于这个 host component 来讲，它主要是做什么呢？
+
+567
+00:50:21,830 --> 00:50:25,170
+它主要是做 DOM 元素的这个增删改，对不对？
+
+568
+00:50:25,170 --> 00:50:26,700
+那完事儿之后会进行什么呢？
+
+569
+00:50:26,700 --> 00:50:29,040
+会进行这个 fiber tree 的这个切换啊。
+
+570
+00:50:29,750 --> 00:50:36,770
+好，然后接下来这个 layout 阶段，layout 阶段的话，它这边的话会针对每个 fiber node 执行这个 commit layout effect on fiber，对不对？
+
+571
+00:50:36,770 --> 00:50:42,070
+就我们刚才所讲的啊，执行这个。
+
+572
+00:50:42,070 --> 00:50:45,540
+好，执行这个的话呢，根据你 fiber node 这个类型不同啊，执行不同的操作啊。
+
+573
+00:50:45,540 --> 00:50:50,600
+比如如果是内组件，它这边呢就是执行 component did mount update；
+
+574
+00:50:50,600 --> 00:50:55,450
+如果是方形组件，它这边就执行 use layout effect 的这个回调函数。
+
+575
+00:50:55,450 --> 00:50:59,130
+OK，好，这就。
+
+576
+00:50:59,450 --> 00:51:07,490
+关于整个这个 commit，啊，commit 的一个工作流程，这边大家下来可以再看一看，好吧？
+
+577
+00:51:07,490 --> 00:51:10,650
+好，这节课的话就到这里啊，再见。
+

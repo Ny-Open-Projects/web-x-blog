@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: spring-ai-mcp-client-demo
+  ai:
+    openai:
+      # OpenAI 兼容 mock（显式标注），容器内经 host.docker.internal 访问宿主机
+      base-url: http://host.docker.internal:26093
+      api-key: ${OPENAI_API_KEY:sk-mock-mksz948}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:mock-model}
+    mcp:
+      client:
+        enabled: true
+        name: spring-ai-mcp-client
+        type: ASYNC
+        sse:
+          connections:
+            server1:
+              url: http://host.docker.internal:26095
+              sse-endpoint: /sse
+        stdio:
+          servers-configuration: classpath:mcp-server.json
+
+chat:
+  # 对照实验开关：false = 工具已发现但不交给模型（熊孩子没拿到玩具）
+  tools.enabled: true
+
+server:
+  port: 8080

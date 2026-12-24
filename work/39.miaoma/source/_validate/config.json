@@ -1,0 +1,21 @@
+{
+  "blog_dir": "../blog",
+  "batch_size": 10,
+  "workers": 4,
+  "port": 45160,
+  "bind": "127.0.0.1",
+  "max_docker_blocks_per_file": 12,
+  "docker_timeout_sec": 60,
+  "file_timeout_sec": 90,
+  "images": {
+    "js": "node:20-alpine",
+    "ts": "vld-ts:5",
+    "py": "python:3.12-alpine",
+    "java": "eclipse-temurin:21",
+    "sh": "node:20-alpine"
+  },
+  "brand_words": ["妙码", "博学谷", "黑马", "尚硅谷", "讲师", "同学们", "本课程", "本节课程"],
+  "cross_refs": ["上一篇", "下一篇", "上一篇文章", "下一篇文章", "上篇文章", "下篇文章"],
+  "template_phrases": ["综上所述", "总而言之", "通过本文", "让我们一起", "值得注意的是", "总的来说", "首先我们来看"],
+  "stall_seconds": 90
+}

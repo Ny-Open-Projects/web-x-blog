@@ -1,0 +1,59 @@
+  [D] main
+    [D] java
+      [D] org
+        [D] example
+            Application.java
+          [D] aiserivce
+              Assistant.java
+              McpAssiatant.java
+          [D] chatmemory
+              MySqlAssistant.java
+              PersistentChatMemoryStore.java
+              SeparateAssistant.java
+              SeparateMySqlAssistant.java
+          [D] config
+              AgentConfig.java
+              EmbeddingStoreConfig.java
+              MemoryChatConfig.java
+              SeparateAssistantConfig.java
+          [D] factory
+              LLMFactory.java
+            [D] service
+                LLMService.java
+                OpenAiLLMService.java
+                QwenLLMService.java
+          [D] jd
+            [D] aiservice
+                DataCalculator.java
+                JdAiSerivce.java
+          [D] product
+              ProductAiService.java
+              ProductInfo.java
+              ProductTools.java
+          [D] prompt
+              LegalAdvisor.java
+              LegalPrompt.java
+              NumberPrompt.java
+              Person.java
+          [D] tool
+              AssistantTools.java
+              CalculatorTools.java
+    [D] resources
+        JD.txt
+        application.properties
+        db.setting
+        my_sysMessage.txt
+        my_sysMessage2.txt
+  [D] test
+    [D] java
+      [D] org
+        [D] example
+            AiServiceTest.java
+            ChatMemoryTest.java
+            JDRagTest.java
+            LLMTest.java
+            McpTest.java
+            MyDocumentSplitter.java
+            PromptTest.java
+            RAGTest.java
+            ToolsTest.java

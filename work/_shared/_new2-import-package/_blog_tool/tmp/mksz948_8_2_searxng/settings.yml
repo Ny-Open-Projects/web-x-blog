@@ -1,0 +1,18 @@
+use_default_settings: true
+
+server:
+  secret_key: "mksz948-test-secret-key"
+  limiter: false
+
+search:
+  formats:
+    - html
+    - json
+
+engines:
+  - name: bing
+    disabled: false
+  - name: baidu
+    disabled: false
+  - name: sogou
+    disabled: false

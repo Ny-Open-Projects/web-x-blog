@@ -1,0 +1,736 @@
+1
+00:00:00,590 --> 00:00:02,410
+好，我们继续啊。
+
+2
+00:00:02,410 --> 00:00:19,460
+我们之前讲到了，我们做了一个拖动和我们现在的一个按下，使其能够绘制这样的一个啊图形出来了，也不是图形嘛，就是我们现在可以有这样的一个绘制啊，随便这样点都可以。
+
+3
+00:00:19,460 --> 00:00:27,380
+那么接下去呢，我们将做这个粗体、颜色和橡皮。
+
+4
+00:00:27,380 --> 00:00:30,430
+前面我们讲到了，我们的绘制的有些功能。
+
+5
+00:00:30,840 --> 00:00:43,200
+它是微信特有的，所以呢，我们在做的过程中，特别是针对于我们的这一块儿，那么你需要拿微信的这一块来写，看到吗？
+
+6
+00:00:43,200 --> 00:00:49,600
+好，那么接下去释放，我们来写一下释放的功能。
+
+7
+00:00:49,600 --> 00:00:58,960
+十啊，如果你真的什么都不写也可以，那我们也可以把释放的两个坐标得到，我们只要得到它的坐标就可以了。
+
+8
+00:00:59,570 --> 00:01:06,140
+我们把它的坐标依然可以放置在我们当前的，先拿出来。
+
+9
+00:01:06,140 --> 00:01:22,000
+我们拿这个拿出来啊。
+
+10
+00:01:22,000 --> 00:01:24,610
+我们把两个坐标再放到x y里面去。
+
+11
+00:01:29,640 --> 00:01:35,650
+我们可以之后啊延续后面的做法，可以是，就这样就可以了。
+
+12
+00:01:35,650 --> 00:01:40,090
+释放并不需要你做过多的设置。
+
+13
+00:01:40,090 --> 00:01:52,470
+接下去我们把颜色做一下，我们看一下啊，回到颜色位，我们首先颜色呢啊啊这两个我们要通过这个来做笔触是吧？
+
+14
+00:01:52,470 --> 00:01:58,120
+Pen Selector，那么这个Pen Selector呢？
+
+15
+00:01:58,440 --> 00:02:10,100
+我们说一下啊，它的笔触，我们先要去通过你现在的变量来获得你这个内容，pen selector，获得你的这个笔触。
+
+16
+00:02:10,100 --> 00:02:17,400
+首先，笔触的获得，我们直接这个 font size，我们说能够得到。
+
+17
+00:02:17,400 --> 00:02:27,290
+你来看一下，五。
+
+18
+00:02:28,650 --> 00:02:31,050
+十五是不是？
+
+19
+00:02:31,050 --> 00:02:36,340
+好，回忆一下，我们如果在小程序里面，你需要做怎么样的笔触才能够这样去得呢？
+
+20
+00:02:36,340 --> 00:02:38,170
+你小程序里面是不能这样写的。
+
+21
+00:02:38,170 --> 00:02:49,940
+那么你的做法一定是通过后面我们自己写个 data，我们自己写一个 size，然后呢给一个五这样的结构。
+
+22
+00:02:49,940 --> 00:02:54,350
+那么这边我们看一下，这边是否可以得到？
+
+23
+00:02:54,350 --> 00:02:56,440
+因为有些同学希望这样去得这个值。
+
+24
+00:02:57,880 --> 00:03:04,170
+我们把这个值呢，啊，我们一直写成 data size，然后用这个 e 的方式。
+
+25
+00:03:04,170 --> 00:03:07,010
+小程序是这样，通过 e 的方式，对吧？
+
+26
+00:03:07,010 --> 00:03:13,420
+小程序是用中杠来表示的，但是在我们这里边中杠都被取消，采用小驼峰命名。
+
+27
+00:03:13,420 --> 00:03:27,140
+所以我们在这边可以尝试一下这个 e，我们来看一下，打开。
+
+28
+00:03:29,080 --> 00:03:38,370
+你可以找一下，看在 dataset 里面有一个 size，是不是这个？
+
+29
+00:03:38,370 --> 00:03:39,600
+我们换一下，再来点一下啊。
+
+30
+00:03:39,600 --> 00:03:52,760
+dataset current target dataset 里面十五是不是？
+
+31
+00:03:52,760 --> 00:03:57,590
+所以告知你的是，其实对 taro 来讲，它的两种传值方式都可以。
+
+32
+00:03:58,600 --> 00:04:10,440
+第一种方式是利用 Terra 本身自定义的，我们有个 bound，你把 this 放在第一位，把你要的参数往后放，这是第一种传值。
+
+33
+00:04:10,440 --> 00:04:18,640
+那我现在在接收值的时候，我只要把这个值放在我接收的第一位啊，把参数 e 放在后面一位。
+
+34
+00:04:18,640 --> 00:04:27,330
+第二种方式呢，是我们自定义一个所谓的属性，这个属性是 data 杠开始，但是放到我们的 Terra 中呢。
+
+35
+00:04:27,700 --> 00:04:31,620
+data开头，后面定上你现在所需要的一个变量名，给值。
+
+36
+00:04:31,620 --> 00:04:36,860
+那这样的话呢，我们就可以通过代码里面啊，我们的e的方式来获得。
+
+37
+00:04:36,860 --> 00:04:38,870
+所以这两个你都可以操作。
+
+38
+00:04:38,870 --> 00:04:56,710
+那么我们就用tail的模式来写，回上去，font size。
+
+39
+00:04:57,030 --> 00:05:01,070
+是不是这样可以得到？
+
+40
+00:05:01,070 --> 00:05:12,200
+好了，接下来，当你现在得到了 font size 这样一个值以后，那么我们现在就可以对它进行修改。
+
+41
+00:05:12,200 --> 00:05:14,650
+注意一下，笔触是在哪里的？
+
+42
+00:05:14,650 --> 00:05:17,920
+你注意哦，我们这里边是定义过这个的，看到吗？
+
+43
+00:05:17,920 --> 00:05:26,680
+但是它的值是从 state 里面来的，所以你的修改，也就是说，你只需要去修改 state 里面的。
+
+44
+00:05:27,210 --> 00:05:46,290
+这个 pen 那就可以了，所以我们来写 this 点 set state 修改一下 pen。
+
+45
+00:05:46,290 --> 00:05:53,010
+我们拿的时候呢，那么把这个值我们当然做一个简单的转换，我们转成整形啊， font size。
+
+46
+00:05:53,010 --> 00:05:54,720
+你传过来时候是一个字符串。
+
+47
+00:05:57,020 --> 00:06:00,480
+这样放进去。
+
+48
+00:06:00,480 --> 00:06:10,990
+那么，在点完这个操作的时候，随便你点的是粗笔还是细笔，啊，你一定是完成的是绘制操作，对吧？
+
+49
+00:06:10,990 --> 00:06:25,270
+绘制的话就是改变现在的 is clear，让其。
+
+50
+00:06:26,040 --> 00:06:36,880
+不为橡皮擦，所以 is clear 等于 false。
+
+51
+00:06:36,880 --> 00:06:50,610
+你需要做这个动作，直接修改 state 中的 pen。
+
+52
+00:06:50,610 --> 00:06:51,730
+那我们来看一下效果，现在。
+
+53
+00:06:57,950 --> 00:07:00,580
+点这个没什么用啊，因为默认是这个。
+
+54
+00:07:00,580 --> 00:07:05,540
+但是我们点后面一个，是不是粗了？
+
+55
+00:07:05,540 --> 00:07:11,250
+这时候好处是你还可以点回来，是吗？
+
+56
+00:07:11,250 --> 00:07:24,220
+所以他们两者的修改其实只是完成 state 里面笔触的那个操作，而你现在绘图的这个操作是通过我们 canvas 上面这个所谓的。
+
+57
+00:07:24,840 --> 00:07:31,510
+start跟move来做的，OK吧？
+
+58
+00:07:31,510 --> 00:07:32,650
+这个理解吧。
+
+59
+00:07:32,650 --> 00:07:39,850
+所以现在大家应该是你需要理解的，并不是我你需要去完全知道的或者掌握的，并不是我刚才的所有的代码，而是是这个逻辑。
+
+60
+00:07:39,850 --> 00:07:51,440
+我们的所有的操作是针对于canvas来做的，而这两个是改变canvas里面的一个pen的数值，对吧？
+
+61
+00:07:51,440 --> 00:07:54,120
+当你这个逻辑有了。
+
+62
+00:07:54,760 --> 00:08:00,920
+那我问你，红、黄、蓝任何一个颜色，是不是针对于它的操作？
+
+63
+00:08:00,920 --> 00:08:11,530
+如果这点你也有了，那么我们现在回过头来，我们可以针对于现在所谓的这个 color selector 来操作。
+
+64
+00:08:11,530 --> 00:08:20,910
+color selector 就是画笔的颜色，我们给了两个十六进制位的颜色值，我们在这边改一下。
+
+65
+00:08:25,230 --> 00:08:29,970
+我们依然来按照前面的做法，它的值直接可以通过这拿，我就不测试了。
+
+66
+00:08:29,970 --> 00:08:50,480
+this点set，state color，然后它我们直接拿到的是font color，哎，font color这样给到。
+
+67
+00:08:55,230 --> 00:09:06,900
+同时，依然改变 clear，保存。
+
+68
+00:09:06,900 --> 00:09:12,090
+现在我们来看一下颜色的变化。
+
+69
+00:09:12,090 --> 00:09:16,490
+首先，点一下粗体，这是粗体字。
+
+70
+00:09:16,490 --> 00:09:19,430
+点一下这个按钮，红色出来了。
+
+71
+00:09:19,430 --> 00:09:22,530
+点一下这个，黄色出来了。
+
+72
+00:09:23,420 --> 00:09:30,100
+是不是这两个改变了 color，而绘图的这功能是改变的。
+
+73
+00:09:30,100 --> 00:09:37,290
+具体讲的是，在 canvas 中有一个 color 参数改变了，所以你绘的时候就变这样的了。
+
+74
+00:09:37,290 --> 00:09:39,370
+OK 吧？
+
+75
+00:09:39,370 --> 00:09:42,720
+这个应该说是咱们理解了。
+
+76
+00:09:42,720 --> 00:09:45,740
+所以这四个按钮功能是相同的。
+
+77
+00:09:45,740 --> 00:09:48,840
+咱们来做橡皮擦。
+
+78
+00:09:48,840 --> 00:09:53,540
+橡皮擦功能呢，主要的是，当我们对它进行点击的时候，我们来看啊。
+
+79
+00:09:54,200 --> 00:10:07,510
+Clear canvas. 当我们对它进行点击的时候，我们需要去知道一下，你现在究竟是不是一个呃画图这个功能。
+
+80
+00:10:07,510 --> 00:10:11,750
+我们去做成这样的结构啊啊！
+
+81
+00:10:11,750 --> 00:10:21,380
+如果我们做一个橡皮擦的切换，点一下是橡皮擦，再点一下就不是橡皮擦了。
+
+82
+00:10:21,380 --> 00:10:23,960
+我们把它做成的是好像是。
+
+83
+00:10:24,410 --> 00:10:27,410
+手放上去，再放开，这样的结构。
+
+84
+00:10:27,410 --> 00:10:39,460
+所以我们判断一下，is clear是for还是true？
+
+85
+00:10:39,460 --> 00:10:42,040
+那我们对它进行改变一下。
+
+86
+00:10:42,040 --> 00:10:45,480
+你用if操作，那我们直接写的是这样来吧。
+
+87
+00:10:45,480 --> 00:10:53,520
+clear等于取反。
+
+88
+00:10:54,110 --> 00:11:10,320
+Is clear. True,改false, false改true.当这步好了以后，那我们得回来了。
+
+89
+00:11:10,320 --> 00:11:19,860
+我们的橡皮擦其实是我们依然同样的绘制，只不过是我们的颜色需要和我们现在的呃背景色保持一致，理解吧？
+
+90
+00:11:19,860 --> 00:11:21,600
+那我们来做。
+
+91
+00:11:22,400 --> 00:11:24,820
+我们到上面，我们有两个橡皮擦的位置还没写。
+
+92
+00:11:24,820 --> 00:11:39,110
+首先跑到 touch start 里面，touch start 里面我们刚才判断过是不是清除，如果为 true，那就表示它现在是清除位。
+
+93
+00:11:39,110 --> 00:11:41,840
+那我们来做里面的。
+
+94
+00:11:41,840 --> 00:11:51,750
+首先第一个啊，你可以设置线条的样式。
+
+95
+00:11:52,760 --> 00:12:02,590
+那么此处设置为画布的背景颜色。
+
+96
+00:12:02,590 --> 00:12:20,070
+橡皮擦的原理就是，我们写一下啊，利用擦过的地方填充画布的背景色。
+
+97
+00:12:22,480 --> 00:12:50,830
+We'll come texture. First, set line cap. We'll call it setting the style of the line ends. Contexter.
+
+98
+00:12:51,850 --> 00:13:07,860
+点 set 来 join，它叫做设置两线相交处的样式。
+
+99
+00:13:07,860 --> 00:13:19,960
+再来 contester 来。
+
+100
+00:13:22,700 --> 00:13:29,800
+vice线条粗细，那我们就直接用呃当前的啊。
+
+101
+00:13:29,800 --> 00:13:52,080
+我们直接这里边，你可以固定一个值，你也可以去设定，就是当前在我们的 this 点 status 里面的 pen，用你之前设置过的这个粗体，就是粗橡皮，细就是细橡皮，设置。
+
+102
+00:13:53,340 --> 00:14:21,460
+线条的宽度，保存当前坐标的保存当前的信息，我们就这样写，contestor。
+
+103
+00:14:24,190 --> 00:14:36,160
+Begin path. 它是开始绘制路径。
+
+104
+00:14:36,160 --> 00:14:42,220
+然后我这边写上 context arc。
+
+105
+00:14:42,220 --> 00:14:45,920
+从当前的这是添绘制一个添加一个弧形路径到当前的路径上面。
+
+106
+00:14:45,920 --> 00:14:51,100
+那么我们待会儿写一下啊，我们把这个先写出来，start x。
+
+107
+00:14:54,260 --> 00:15:18,500
+Start y 五零二乘 math 点 pi 注释。
+
+108
+00:15:18,500 --> 00:15:21,740
+我们添加一个弧形的路径。
+
+109
+00:15:24,410 --> 00:15:31,670
+到当前路径，顺时针绘制。
+
+110
+00:15:31,670 --> 00:15:51,610
+这里总共啊，我们是画了三百六十度啊，也就是一个小的圆弧。
+
+111
+00:15:57,780 --> 00:15:59,770
+这边都是和画图有关的一些操作。
+
+112
+00:15:59,770 --> 00:16:07,720
+fill，对当前路径进行填充。
+
+113
+00:16:07,720 --> 00:16:26,130
+context restore，它是。
+
+114
+00:16:26,710 --> 00:16:49,560
+恢复之前保存过的坐标轴啊，这是属于我按下去那一刻，按下去那一刻你要做一些设置啊，把这些设置都在这边写好。
+
+115
+00:16:49,560 --> 00:16:54,960
+然后呢，我们手移动的时候，我们来做擦除。
+
+116
+00:16:57,350 --> 00:17:02,770
+在这儿，首先我们做第一步。
+
+117
+00:17:02,770 --> 00:17:08,650
+Context点Save，把之前内容都存保。
+
+118
+00:17:08,650 --> 00:17:13,140
+它是保存当前坐标的信息。
+
+119
+00:17:13,140 --> 00:17:27,270
+Context点Move it to Start X。
+
+120
+00:17:29,000 --> 00:17:46,160
+Start Y. 把路径移动到画布中的指定点，但不创建线条。
+
+121
+00:17:46,160 --> 00:17:56,620
+Context点 Line Two. 画我们第二个。
+
+122
+00:17:57,150 --> 00:18:23,040
+就是上面六十二、呃六十三、六十四行所得到的 y 一，添加一个新坐标点，然后在画布中创建从该点到最后指定点的线条。
+
+123
+00:18:28,230 --> 00:18:52,320
+Context. Dot. Stroke. 对当前路径进行描边. Context. Dot. Restore. 恢复.
+
+124
+00:18:58,090 --> 00:19:25,520
+之前保存过的坐标轴信息，当然，最后把结束坐标。
+
+125
+00:19:29,370 --> 00:19:54,210
+复制到开始坐标，start x 等于 start x 一，start y 等于 start y 一。
+
+126
+00:19:55,320 --> 00:19:58,530
+好，我们基本上把结构全搭好了，然后我们来看看效果。
+
+127
+00:19:58,530 --> 00:20:07,590
+一、二、三，橡皮。
+
+128
+00:20:07,590 --> 00:20:14,060
+好，橡皮涂是涂了，对吧？
+
+129
+00:20:14,060 --> 00:20:15,470
+但是颜色不对。
+
+130
+00:20:15,470 --> 00:20:23,130
+好，我们来看一下，设置它的颜色，我们在这边设置一下。
+
+131
+00:20:28,710 --> 00:20:48,920
+在这个下面第一行这里啊，context点set stroke style，它的颜色我们拿背景色过来，背景色我们给的是一个灰色，对不对？
+
+132
+00:20:48,920 --> 00:20:51,840
+所以应该是灰色，应该是D D D，我们给的是对吧？
+
+133
+00:21:01,150 --> 00:21:11,540
+设置橡皮颜色，给它刷一下。
+
+134
+00:21:11,540 --> 00:21:24,080
+哎，这个是我们看一下，为啥它的颜色啊啊 is clear。
+
+135
+00:21:28,320 --> 00:21:55,700
+It's clear, it's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It's clear. It
+
+136
+00:21:56,010 --> 00:21:59,160
+再点一下，恢复到原来那个颜色。
+
+137
+00:21:59,160 --> 00:22:06,610
+但是这个呢，我们需要给用户一个提示，不然你这样我多点两下，你怎么知道我现在是在什么状态，对吧？
+
+138
+00:22:06,610 --> 00:22:10,750
+所以我们要给用户一个提示。
+
+139
+00:22:10,750 --> 00:22:21,850
+提示的话呢，就是我们在这边我们需要分开写，给用户一个提示。
+
+140
+00:22:21,850 --> 00:22:24,450
+如果 is
+
+141
+00:22:25,930 --> 00:22:52,800
+Clear. It is now true state. Let's make a simple variable. Let's make message. Message equals eraser function. Otherwise.
+
+142
+00:22:56,230 --> 00:22:57,060
+我们做一个输出吧。
+
+143
+00:22:57,060 --> 00:22:58,340
+我们直接在这里面写啊。
+
+144
+00:22:58,340 --> 00:23:00,300
+我们变量不要它。
+
+145
+00:23:00,300 --> 00:23:21,040
+我们这样写：title. Show toast. Title. 我们写上 is clear.
+
+146
+00:23:23,680 --> 00:23:51,070
+这边写上，如果它是一个 true，开启，不然关闭，no，再来。
+
+147
+00:23:53,000 --> 00:24:18,710
+duration 一秒钟，这样做，点一下橡皮擦开启，你可以擦，再点一下橡皮擦关闭，是不是又可以写了？
+
+148
+00:24:18,710 --> 00:24:21,120
+它这样方便你写个东西擦掉。
+
+149
+00:24:22,610 --> 00:24:29,010
+你不用再去点了，可以继续写，可以继续画，是不是？
+
+150
+00:24:29,010 --> 00:24:32,610
+那这样的话，是不是这功能就有了？
+
+151
+00:24:32,610 --> 00:24:41,040
+红色、粗体、黄色可以擦，是不是？
+
+152
+00:24:41,040 --> 00:24:42,540
+这个就出来了吧？
+
+153
+00:24:42,540 --> 00:24:51,550
+啊，所以我们讲整个画布功能，我们或者称之为涂鸦板功能，其实它的逻辑还是算比较简单的，它不会做成很复杂的这样的一个。
+
+154
+00:24:52,010 --> 00:24:52,620
+啊，操作！
+
+155
+00:24:52,620 --> 00:24:57,300
+我们大家看到这个操作以后的话，你脑中一定要出现的是它里面的逻辑结构。
+
+156
+00:24:57,300 --> 00:24:59,250
+我们看着这个功能，我们来捋一下。
+
+157
+00:24:59,250 --> 00:25:02,070
+看这功能，我们来捋一下。
+
+158
+00:25:02,070 --> 00:25:14,380
+啊，我们把那个 console 那个给去掉。
+
+159
+00:25:14,380 --> 00:25:20,820
+首先，当你打开这个界面的时候，其实我们中间这个画布，首先布局我就不讲了啊，中间这个画布。
+
+160
+00:25:21,500 --> 00:25:30,520
+我们就做了几个功能，最主要的是它的点下去，和它的所谓的呃拖动。
+
+161
+00:25:30,520 --> 00:25:36,200
+点下去以后，它会得到它当前的起始坐标，这是最主要的。
+
+162
+00:25:36,200 --> 00:25:50,290
+在拖动过程中，它需要去找到第二个点坐标，因为所谓的画其实是两点之间画一条直线，但是两个点太近了，所以的话呢，连起来又太快，就形成了我们所要的一个。
+
+163
+00:25:50,780 --> 00:25:56,030
+画质效果，啊，点进又快速的绘制。
+
+164
+00:25:56,030 --> 00:26:07,070
+然后我们呢，在点按钮的时候，这两个按钮主要是改变现在在画布上面的一个参数，那就是画笔的粗细。
+
+165
+00:26:07,070 --> 00:26:13,160
+我们点击一个，我们看到很粗，再点另外一个就很细。
+
+166
+00:26:13,160 --> 00:26:16,380
+它其实是改变了这个粗细以后所出现的效果。
+
+167
+00:26:16,380 --> 00:26:18,950
+再往下。
+
+168
+00:26:19,900 --> 00:26:38,180
+我们看到的有两个颜色，其实两个颜色也是改变我们画布 canvas 当中的我们的两个值啊，一个值就是 color，这是我们其实很简单能够看到的效果。
+
+169
+00:26:38,180 --> 00:26:49,080
+然后，当然我没有做的更确细一点，再细下去就是你可以做一个列表出来啊，选择一个颜色，然后的话再给出一个我们的笔，你可以自己设定粗细。
+
+170
+00:26:49,620 --> 00:26:52,750
+啊，然后的话，你可以做其他的。
+
+171
+00:26:52,750 --> 00:27:00,920
+那我这边做个橡皮，点一下，我们其实里面有个变量 is clear。
+
+172
+00:27:00,920 --> 00:27:05,740
+这个变量可以形成开启、关闭。
+
+173
+00:27:05,740 --> 00:27:16,560
+开启以后的话，那么它其实也是绘制，它其实也在绘，只不过呢，它的区别是在于，它是完成了把背景色覆盖上去。
+
+174
+00:27:16,560 --> 00:27:18,830
+那这样你看上去好像就是擦除。
+
+175
+00:27:19,150 --> 00:27:20,650
+看到了吗？
+
+176
+00:27:20,650 --> 00:27:25,030
+你把背景色放上去就是擦除。
+
+177
+00:27:25,030 --> 00:27:31,480
+第二，你现在如果再点一下，那么橡皮擦一关闭，那么你又可以写了。
+
+178
+00:27:31,480 --> 00:27:38,340
+而你写的时候，所谓的颜色其实是你之前一次定义的值。
+
+179
+00:27:38,340 --> 00:27:39,440
+OK吧？
+
+180
+00:27:39,440 --> 00:27:47,320
+这个就是我们这边要介绍的一个橡皮擦功能，啊，不是不是，就是整个的一个绘图板的一个功能。
+
+181
+00:27:47,320 --> 00:27:49,380
+这功能主要结合了几个知识点。
+
+182
+00:27:49,910 --> 00:28:09,220
+第一个的话呢，canvas我们这个不用说了，canvas画图的所有的一些技巧都在这里面全部我们出现了，然后通过我们的我们的这个叫做tail来画，同时tail里面又结合了我们部分的微信的功能啊，做这几方面的一个结合操作，最后呢形成了我们刚才要的这个效果。
+
+183
+00:28:09,220 --> 00:28:16,410
+好了，具体的话呢，大家可以去再去看一下，因为这个东西呢它不是难，主要是你把逻辑理解了，这就好写了。
+
+184
+00:28:16,410 --> 00:28:18,430
+好，那么这节课呢就先上。
+

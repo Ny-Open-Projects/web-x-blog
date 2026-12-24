@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: searxng-llm-search
+  ai:
+    openai:
+      # 容器内通过 host.docker.internal 访问宿主机上的本地 OpenAI 兼容 mock 服务（显式标注：mock）
+      base-url: http://host.docker.internal:26093
+      api-key: ${OPENAI_API_KEY:sk-mock-mksz948}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:mock-model}
+
+internet:
+  websearch:
+    searxng:
+      url: http://host.docker.internal:26088/search
+      counts: 10

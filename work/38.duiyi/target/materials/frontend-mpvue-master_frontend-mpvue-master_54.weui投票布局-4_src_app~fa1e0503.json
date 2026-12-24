@@ -1,0 +1,18 @@
+{
+  "pages": ,
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "投票",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#fff",
+    "backgroundColor": "#333",
+    "selectedColor": "#3CC51f",
+    "borderStyle": "black",
+    
+    "list": 
+
+  }
+}

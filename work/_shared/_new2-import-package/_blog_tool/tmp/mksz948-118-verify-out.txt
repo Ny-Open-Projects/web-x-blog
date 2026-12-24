@@ -1,0 +1,5 @@
+run1 (SPRING_PROFILES_ACTIVE unset, yml default dev) -> HTTP 200
+{"profile": "dev", "db.url": "jdbc:mysql://127.0.0.1:3306/springai-items-mcp?useSSL=false", "redis.password": "123456", "websearch.url": "http://localhost:6080/search", "web.domain": "http://localhost:5501"}
+run2 (SPRING_PROFILES_ACTIVE=prod) -> HTTP 200
+{"profile": "prod", "db.url": "jdbc:mysql://127.0.0.1:5506/springai-items-mcp?useSSL=false", "redis.password": "fengjianyingyue", "websearch.url": "http://172.19.32.5:6080/search", "web.domain": "http://101.32.223.87"}
+LOG> 2026-11-21T08:01:38.672Z  INFO 1 --- [profile-probe] [           main] com.itzixi.Application                   : The following 1 profile is active: "prod"

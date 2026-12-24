@@ -1,0 +1,2 @@
+\set id random(1, 100000)
+SELECT pg_advisory_xact_lock(:id);

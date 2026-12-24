@@ -1,0 +1,564 @@
+1
+00:00:00,510 --> 00:00:04,290
+好，我们继续讲解我们的 Taro 系列课程。
+
+2
+00:00:04,290 --> 00:00:11,080
+啊，这节课呢讲解的 API 呢是音频，音频的播放和刚之前的有点不一样。
+
+3
+00:00:11,080 --> 00:00:14,240
+之前是我们做录音啊，录音功能。
+
+4
+00:00:14,240 --> 00:00:29,960
+那么这边呢，我们会调用在线的一些音乐啊，然后形成一个基础的一个音乐播放的这功能，包括是，我们这里边的有的是呃播放按钮，包括我们有暂停，我们还有停止，那么这些操作。
+
+5
+00:00:30,440 --> 00:00:33,390
+在 Taro 中怎么去调取这些接口来完成？
+
+6
+00:00:33,390 --> 00:00:36,920
+好，这个是我们这边需要做的事情。
+
+7
+00:00:36,920 --> 00:00:40,610
+那么之前呢，我们讲的是录音啊，录你的课程。
+
+8
+00:00:40,610 --> 00:00:43,980
+好了，那么我们呢现在对它来做分成两个步骤来完成。
+
+9
+00:00:43,980 --> 00:00:49,810
+第一个呢，我们讲接 Taro 的一个 A P I 接口中的录音的基本功能。
+
+10
+00:00:49,810 --> 00:00:53,610
+把这基本功能讲完以后的话呢，我们做一个案例。
+
+11
+00:00:53,610 --> 00:00:57,270
+好，先讲基本功能。
+
+12
+00:00:57,270 --> 00:00:59,100
+我们首先去建立一个我们的。
+
+13
+00:00:59,870 --> 00:01:29,010
+音乐播放啊，一个文件夹作为在 Pages 下面，咱们把它起名为叫做 Play Music，Play Music . J X X。
+
+14
+00:01:29,960 --> 00:01:43,450
+同样，给它去创建一个我们的样式界面。
+
+15
+00:02:12,830 --> 00:02:16,050
+这是一个常规的写法。
+
+16
+00:02:16,050 --> 00:02:30,450
+我们如果要把它写全的话，那么它一定是 constrained。
+
+17
+00:02:31,660 --> 00:02:58,990
+Construct. Oh,哟，这边少了一个东西啊。
+
+18
+00:02:58,990 --> 00:02:59,290
+构造。
+
+19
+00:03:03,490 --> 00:03:20,770
+状态数据、配置数据、生命周期。
+
+20
+00:03:34,610 --> 00:03:57,800
+jx叉保存修改这里面的部分。
+
+21
+00:04:01,090 --> 00:04:16,740
+泰若的音频放在首页。
+
+22
+00:04:16,740 --> 00:04:29,150
+编译完成以后。
+
+23
+00:04:29,680 --> 00:04:39,580
+待会儿查一下界面。
+
+24
+00:04:39,580 --> 00:04:49,880
+Play music 出来了，基础操作，这是一个。
+
+25
+00:04:49,880 --> 00:04:58,050
+首先我们来做页面。
+
+26
+00:04:59,370 --> 00:05:30,580
+这是 title。
+
+27
+00:05:33,670 --> 00:05:46,350
+Line height 也是三十，高度百分百。
+
+28
+00:05:46,350 --> 00:05:50,410
+紧接着我们开始里面的部分，里面部分相对而言比较容易。
+
+29
+00:05:50,410 --> 00:05:58,010
+我们是做几个按钮，分别来执行这一张呃歌城啊歌的话呢，我们从线上去拿一个歌下来就可以了啊。
+
+30
+00:05:58,010 --> 00:06:00,300
+首先我们从这儿来啊。
+
+31
+00:06:04,400 --> 00:06:08,580
+先做个基础，基础也要稍微有点一样，对吧？
+
+32
+00:06:08,580 --> 00:06:33,580
+这呢是我们的整个区域，我们称之为 section，然后这边呢 image。
+
+33
+00:06:33,930 --> 00:06:48,230
+src，先把major挂上去。
+
+34
+00:06:48,230 --> 00:07:04,470
+得到一个歌啊，就是薛之谦唱的《哑巴》，所以我们这边就拿出这个图片过来，然后呢，我们直接完成这样的一个歌曲的。
+
+35
+00:07:05,350 --> 00:07:10,900
+图片的显示，待会儿我们再把它的歌拿出来。
+
+36
+00:07:10,900 --> 00:07:13,890
+好，我们把样式简单的做一下。
+
+37
+00:07:13,890 --> 00:07:33,530
+这有个section，我们做一下，让它的宽度依然是百分百，高度我们做到的是四四百rpx，我们就做两百吧px。
+
+38
+00:07:35,810 --> 00:08:04,780
+Display, flex, flex direction, row, justify content, center, align item, center, section.里面的图片. Vice.
+
+39
+00:08:05,250 --> 00:08:34,250
+二八零，或者设置为一百四十 px 宽度，一百四十 px border radius 好，最后的话呢，我们下面可以做按钮，我们下面设定几个按钮出来，先做个 view。
+
+40
+00:08:36,500 --> 00:09:04,970
+Button. Play. Primary. Unclick. Display. Play.
+
+41
+00:09:05,990 --> 00:09:35,030
+或者说, action play. Bound this type. Primary. On click. 这个呢，我们称之为叫暂停。
+
+42
+00:09:39,120 --> 00:10:04,920
+This day, action, pass, bond. This, this. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This. This
+
+43
+00:10:09,480 --> 00:10:10,020
+停止操作。
+
+44
+00:10:10,020 --> 00:10:27,220
+我们把这都写上去。
+
+45
+00:10:27,220 --> 00:10:37,460
+Action play。
+
+46
+00:10:40,690 --> 00:11:11,900
+Action pass. Action stop.
+
+47
+00:11:17,790 --> 00:11:22,130
+好，三个事件我们都把它写在这儿了。
+
+48
+00:11:22,130 --> 00:11:25,290
+OK，那这样的话呢，我们还可以做指定播放啊。
+
+49
+00:11:25,290 --> 00:11:32,380
+我们再还有一个，就是它可以跳到指定一个秒值来播放啊，或者说帧值来播放。
+
+50
+00:11:52,650 --> 00:12:03,380
+这里是跳转指定播放，然后按钮的话呢，我们把它按钮也做一下。
+
+51
+00:12:03,380 --> 00:12:07,780
+咱们这写一个。
+
+52
+00:12:12,690 --> 00:12:40,000
+逼天，逼天下的 button，先把外面逼天设定一下，我们把它的宽度往前往里面割一点。
+
+53
+00:12:40,530 --> 00:13:09,260
+就是百分之八十，然后所有的 button 宽度做百分之一百，同时每个 button 有个 margin，看一下页面，现在变啥样了？
+
+54
+00:13:12,550 --> 00:13:20,290
+形成这个效果了。
+
+55
+00:13:20,290 --> 00:13:34,140
+Display Flex，我们把它直接放进去。
+
+56
+00:13:34,140 --> 00:13:37,220
+我们看一下啊，它指的话，我们把它直接放在中间。
+
+57
+00:13:40,770 --> 00:13:42,390
+Okay,就像上面一样，我们直接把它放在中间。
+
+58
+00:13:42,390 --> 00:14:08,730
+Display flex, flex direction row, just container, center, align items.
+
+59
+00:14:10,250 --> 00:14:38,680
+Center. This is not a colon. Out. Still keep this structure. It can do 100%.
+
+60
+00:14:41,160 --> 00:14:42,350
+他们做百分之八十。
+
+61
+00:14:42,350 --> 00:14:49,040
+现在再来看一下页面，出来了吧？
+
+62
+00:14:49,040 --> 00:14:50,760
+我们播放的是这首歌，对吧？
+
+63
+00:14:50,760 --> 00:14:56,850
+然后的话呢，我们这边有一个播放器，图片你可以稍微再大一点，这个也没有关系啊。
+
+64
+00:14:56,850 --> 00:15:05,420
+这就是 image，image 两百四。
+
+65
+00:15:05,420 --> 00:15:10,240
+好了，紧接着呢，我们要看的是我们对它几个按钮的操作了。
+
+66
+00:15:11,220 --> 00:15:17,330
+这是基础格式，所以呢，我们可以做的比较的简单一点啊。
+
+67
+00:15:17,330 --> 00:15:22,000
+我们不去对它进行，比如说过多的一个设定，之后我们会还在后面来做啊。
+
+68
+00:15:22,000 --> 00:15:29,810
+比如说我们做个唱片机，比如说我们做一个在线的那个音乐的 apps 啊，这样的功能我们都可以做。
+
+69
+00:15:29,810 --> 00:15:40,110
+小一点吧。
+
+70
+00:15:43,250 --> 00:15:50,850
+首先，我们回过头来，我们来做音乐的播放。
+
+71
+00:15:50,850 --> 00:15:55,500
+音乐的播放，我们要做它之前，我们要去设定啊几个值。
+
+72
+00:15:55,500 --> 00:16:01,130
+第一，你音乐播放的这个呃播放内容它在哪里？
+
+73
+00:16:01,130 --> 00:16:11,920
+或者说我们定位一个 audio URL。
+
+74
+00:16:13,130 --> 00:16:26,160
+我们从网上拿一个下来，之前我拿过，所以呢我把这个放过来，那么大家可以看一下，只要是你是一个 MP3 格式，你在网上去拿。
+
+75
+00:16:26,160 --> 00:16:34,300
+咱们看这边啊，我是一个 MP3，然后呢我直接拿好以后，页面中就会出现这样一个标签，你点击以后就会有音乐。
+
+76
+00:16:34,300 --> 00:16:37,560
+那看到这个数值在走，表示音乐成功了。
+
+77
+00:16:37,560 --> 00:16:42,550
+好，那么这样的话呢，我们就拿着这个音乐来试用一下。
+
+78
+00:16:45,320 --> 00:16:50,510
+我把这音乐先放这儿，再往下。
+
+79
+00:16:50,510 --> 00:17:13,370
+那么，首先我们来点击这按钮啊，播放歌曲（括弧背景播放，背景音乐）。
+
+80
+00:17:13,830 --> 00:17:19,860
+我们俗称的 B M G。
+
+81
+00:17:19,860 --> 00:17:34,040
+taro 点 play，咱们看到有一个 background audio，叫做利用背景音乐来播放。
+
+82
+00:17:34,040 --> 00:17:40,940
+我们有一个 data URL，看音乐链接，它支持现在的几种格式。
+
+83
+00:17:40,940 --> 00:17:43,990
+我们就把当前前面的这个 audio。
+
+84
+00:17:44,270 --> 00:18:13,190
+URL 给它，all URL，同时你还能再指定它一个 title 音乐标题，我们写上的是哑巴，同时再可以指上逗号啊，它的播放时候我们可以把所有参数都给它。
+
+85
+00:18:14,660 --> 00:18:18,130
+Cover image URL,看到吗？
+
+86
+00:18:18,130 --> 00:18:25,280
+封面URL，我们就把之前我放在之前那边的一张图片给他。
+
+87
+00:18:25,280 --> 00:18:43,480
+那么这张图片呢，我也把它定义在我们的 state 里面，封面。
+
+88
+00:18:44,340 --> 00:19:12,730
+我从这儿把它拿上来，然后页面我们去使用这个 JavaScript 表达式来显示。
+
+89
+00:19:13,050 --> 00:19:28,560
+同样，我们在这里面也用JSON表达式，各位Major，三个给他了。
+
+90
+00:19:28,560 --> 00:19:38,260
+那么这样的话呢，他就能够进行啊播放，但是播放期间监控，或者说开始播放监控。
+
+91
+00:19:47,720 --> 00:20:09,950
+Use on backgrounder audio play. Cancel log.
+
+92
+00:20:13,040 --> 00:20:16,120
+开始播放歌曲。
+
+93
+00:20:16,120 --> 00:20:22,400
+先到这儿，我们看一下几行代码，它就能实现我的播放。
+
+94
+00:20:22,400 --> 00:20:31,720
+咱们有没有看到这边有一个部分内容出来了？
+
+95
+00:20:31,720 --> 00:20:37,180
+只要它这边显示出来了，代表着它就是有一个背景音乐在播放的。
+
+96
+00:20:37,180 --> 00:20:39,390
+好，我可以暂停。
+
+97
+00:20:39,390 --> 00:20:42,020
+好，继续播放音乐。
+
+98
+00:20:42,470 --> 00:20:54,110
+啊，它会继续执行，所以这点的话，我们需要知道，它只要下面那个出来了，代表着你的音乐是可以播放的。
+
+99
+00:20:54,110 --> 00:21:11,240
+紧接着我们再来，当你现在正在啊播放的时候，那我们现在继续可以做一个暂停，暂停按钮在这儿，暂停依然。
+
+100
+00:21:11,630 --> 00:21:41,450
+第一个是调用暂停，第二个是暂停的一个事件，暂停操作，Taro 点 Pass Background Audio，暂停，Taro 点 On Background。
+
+101
+00:21:41,880 --> 00:21:55,130
+Pause.提示。
+
+102
+00:21:55,130 --> 00:22:03,730
+暂停播放歌曲。
+
+103
+00:22:03,730 --> 00:22:04,290
+继续打开。
+
+104
+00:22:04,290 --> 00:22:07,850
+点击播放。
+
+105
+00:22:13,140 --> 00:22:14,490
+此时你点暂停，看到吗？
+
+106
+00:22:14,490 --> 00:22:16,030
+这边就归为暂停了。
+
+107
+00:22:16,030 --> 00:22:20,430
+再点播放，它又能播放，是不是？
+
+108
+00:22:20,430 --> 00:22:25,910
+这个会有这个变化。
+
+109
+00:22:25,910 --> 00:22:31,060
+再来啊，如果你过程如果你在用的过程中你不能播放了，那你去找一下啊，这歌是不是不行了？
+
+110
+00:22:31,060 --> 00:22:32,780
+那你换一个歌曲啊，就这意思。
+
+111
+00:22:32,780 --> 00:22:39,550
+不一定，我现在给你录的时候的话，这歌是OK的，但是你过一段时间，万一这歌不能放了啊。
+
+112
+00:22:41,760 --> 00:22:44,270
+然后我们紧接着接下来，我们把这个先收一下。
+
+113
+00:22:44,270 --> 00:22:48,770
+我们已经开始可以播放了，我们现在也可以暂停了，对吧？
+
+114
+00:22:48,770 --> 00:23:10,670
+然后呢，我们现在再做一个停止啊，这是这是基础事件，停止接口，Taro 点 Stop Background Audio 停止背景音乐播放，同时停止监控。
+
+115
+00:23:13,050 --> 00:23:28,690
+Background stop. 停止。
+
+116
+00:23:28,690 --> 00:23:38,990
+播放歌曲。
+
+117
+00:23:38,990 --> 00:23:39,470
+打开页面。
+
+118
+00:23:42,000 --> 00:23:47,730
+播放这个是，然后呢，这是暂停，再播放是接着播放。
+
+119
+00:23:47,730 --> 00:23:52,010
+你点停止，下面这个就没了，没了以后就代表着停止播放了。
+
+120
+00:23:52,010 --> 00:23:53,470
+你再点就是从头开始了。
+
+121
+00:23:53,470 --> 00:24:10,040
+这是停止播放所要求做的，stop background audio，可以监控 on background audio stop，还有一个称之为叫。
+
+122
+00:24:10,350 --> 00:24:15,580
+指定播放就是 seek，什么叫 seek 呢？
+
+123
+00:24:15,580 --> 00:24:40,010
+seek 是你可以指定到某一帧来播放，指定播放到某一。
+
+124
+00:24:40,780 --> 00:25:11,060
+特定位置，那么比如说我们这边来，咱们做一个，terror background audio position 有一个，你看它的提示，音乐位置多少第第几秒时候播放，那么这个值呢，我们呢你可以固定。
+
+125
+00:25:11,320 --> 00:25:19,790
+啊，比如说我就播放到二十秒，你可以这样去写，这个是没有问题的，能够执行。
+
+126
+00:25:19,790 --> 00:25:25,660
+但是我希望点一下往后走一点，点一下往后走一点。
+
+127
+00:25:25,660 --> 00:25:29,120
+那这种情况下的话呢，我们该怎么去做？
+
+128
+00:25:29,120 --> 00:25:36,480
+也就是它需要记录住你现在正在播放的位置，或者说现在正在运行的位置。
+
+129
+00:25:36,480 --> 00:25:40,870
+那么这个的话呢，我们待会儿来，这就是我们平时说到的快进。
+
+130
+00:25:41,880 --> 00:25:43,410
+理解吗？
+
+131
+00:25:43,410 --> 00:25:47,210
+那么现在只要是我们现在给出一个数值来，它就能指定到这个位置。
+
+132
+00:25:47,210 --> 00:25:58,910
+我们先来看基础格式，播放、跳转，它立马这样一个跳转语句，跳转语句。
+
+133
+00:25:58,910 --> 00:26:10,830
+我们再来看一下啊，它就会去进行播放，然后呢暂停、再播放、停止，那都可以。
+
+134
+00:26:11,450 --> 00:26:19,070
+你这时候点跳转是没用的，在没有播放情况下，你点跳转是没有用的。
+
+135
+00:26:19,070 --> 00:26:21,040
+OK，那这是我们所谓的跳转。
+
+136
+00:26:21,040 --> 00:26:29,750
+而跳转播放的话呢，它依然会启动我们现在的这个叫做播放的一个事件。
+
+137
+00:26:29,750 --> 00:26:32,910
+好了，那么这都是我们说的一些基础功能。
+
+138
+00:26:32,910 --> 00:26:41,490
+那么页面上面呢，也是一些基础的按钮，咱们可以通过这些按钮的方式去控制某一个所谓的啊音乐的播放。
+
+139
+00:26:42,310 --> 00:26:45,070
+接下来呢，我们做一个音乐播放器啊。
+
+140
+00:26:45,070 --> 00:26:51,010
+下面把按钮我们全部换掉，就像真正的音乐播放一样的这样的一个操作。
+
+141
+00:26:51,010 --> 00:26:58,200
+好，基础课程先讲到这儿，我们下个视频讲解音乐播放器。
+

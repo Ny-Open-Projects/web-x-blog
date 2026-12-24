@@ -1,0 +1,24 @@
+{
+  "name": "jsikun",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/index.common.js",
+  "module": "dist/index.esm.js",
+  "brower":"dist/index.js",
+  "scripts": {
+    "test": "jest",
+    "build": "rollup -c"
+  },
+  "keywords": ,
+  "author": "",
+  "license": "ISC",
+  "files":,
+  "devDependencies": {
+    "jest": "^29.5.0",
+    "jest-environment-jsdom": "^29.5.0",
+    "rollup": "^3.24.0",
+    "rollup-plugin-commonjs": "^10.1.0",
+    "rollup-plugin-node-resolve": "^5.2.0",
+    "rollup-plugin-terser": "^7.0.2"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "pages": ,
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "医疗机构",
+    "navigationBarTextStyle": "black"
+  }
+  
+}

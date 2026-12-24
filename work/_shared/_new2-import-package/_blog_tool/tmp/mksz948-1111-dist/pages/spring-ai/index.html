@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>SpringAI 智能引擎前端</title>
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <h1>SpringAI 智能引擎</h1>
+  <div id="chat"></div>
+  <script>
+    // 生产环境地址：云服务器公网 IP + MCP Client 端口 9090
+    var API_BASE = "http://101.32.223.87:9090";
+    var SSE_BASE = "http://101.32.223.87:8888";
+    function sendQuestion(q) {
+      fetch(API_BASE + "/chatMessage?msg=" + encodeURIComponent(q))
+        .then(function (r) { return r.body; })
+        .catch(function (e) { console.error(e); });
+    }
+  </script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

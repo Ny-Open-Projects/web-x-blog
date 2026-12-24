@@ -1,0 +1,79 @@
+<mxfile>
+    <diagram id="9XpkFUOJ1myaotBhWVVr" name="第 1 页">
+        <mxGraphModel dx="651" dy="470" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#F4F1DE" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="4" style="edgeStyle=orthogonalEdgeStyle;curved=0;rounded=1;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" edge="1" parent="1" source="2" target="3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="2" value="哈尔滨" style="rounded=0;whiteSpace=wrap;html=1;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="109" y="80" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="亚布力" style="rounded=0;whiteSpace=wrap;html=1;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="463" y="80" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="发车规则1： 每来一个人就发一辆车" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="239" y="149" width="200" height="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="车" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;rounded=0;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="109" y="511" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="车" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;rounded=0;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="617" y="69" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="车" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;rounded=0;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="711" y="70" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" value="车" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;rounded=0;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="805" y="70" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" value="车" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;rounded=0;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="906" y="70" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" value="压力：终点占用资源多（车位，服务人多）" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="465" y="167" width="238" height="17" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" style="edgeStyle=orthogonalEdgeStyle;curved=0;rounded=1;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" edge="1" parent="1" source="14" target="15">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" value="哈尔滨" style="rounded=0;whiteSpace=wrap;html=1;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="105" y="237" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" value="亚布力" style="rounded=0;whiteSpace=wrap;html=1;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="459" y="237" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="16" value="发车规则2： 从上车的第一人开始计时，五分钟内，没有上人，就发车。如果上人，重新计时五分钟" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="136" y="317" width="536" height="17" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" value="车" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;rounded=0;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="613" y="226" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="18" style="edgeStyle=orthogonalEdgeStyle;curved=0;rounded=1;sketch=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" edge="1" parent="1" source="19" target="20">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" value="哈尔滨" style="rounded=0;whiteSpace=wrap;html=1;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="105" y="348" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" value="亚布力" style="rounded=0;whiteSpace=wrap;html=1;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="459" y="348" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="发车规则3： 从上车的第一人开始计时，五分钟后发车" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="139" y="425" width="296" height="17" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="车" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;rounded=0;sketch=0;strokeColor=#E07A5F;fillColor=#F2CC8F;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="609" y="334" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" value="目的：提高资源利用率，减少终端的压力" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="202" y="477" width="226" height="17" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" value="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="61" y="253" width="16" height="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" value="2" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;fontColor=#393C56;" vertex="1" parent="1">
+                    <mxGeometry x="61" y="360" width="16" height="18" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

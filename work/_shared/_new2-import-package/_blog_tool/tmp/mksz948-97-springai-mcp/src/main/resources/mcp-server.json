@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "mini-file": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "/mcp/mcp-stdio-mini-server.jar"
+      ]
+    }
+  }
+}

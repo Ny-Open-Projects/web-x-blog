@@ -1,0 +1,25 @@
+=== RAG_erag-master (all files) ===
+    728  .\.gitignore
+    588  .\erag.py
+   1769  .\logger.py
+   3478  .\model.py
+   1945  .\prompt_cfg.py
+  12315  .\RAG优化方案.md
+    654  .\README.md
+   3578  .\router.py
+   9021  .\utils.py
+ 189264  assets\arch1.png
+ 273667  assets\arch2.png
+ 121578  assets\bot.png
+ 108102  assets\demo1.png
+ 103687  assets\demo2.png
+  23869  assets\logo.png
+  26148  assets\user.png
+    392  ui\theme.py
+   8997  ui\ui.py
+     68  ui\__init__.py
+
+=== graph_final (top level) ===
+F     939  INDEX.md
+F  250160  knowledge_graph.json
+F  110231  mappings.json

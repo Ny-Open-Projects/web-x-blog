@@ -1,0 +1,20 @@
+{
+  "name": "hotcss",
+  "version": "2.2.1",
+  "description": "Make Mobile Development Layout More Easy.",
+  "main": "src/hotcss.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imochen/hotcss.git"
+  },
+  "keywords": ,
+  "author": "mochen <imochen@163.com>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/imochen/hotcss/issues"
+  },
+  "homepage": "https://github.com/imochen/hotcss"
+}

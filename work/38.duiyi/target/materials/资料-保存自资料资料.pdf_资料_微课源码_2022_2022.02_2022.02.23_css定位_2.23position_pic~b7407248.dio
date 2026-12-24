@@ -1,0 +1,58 @@
+<mxfile host="65bd71144e">
+    <diagram id="6hUt1LbSzKQ9R0JLitf2" name="第 1 页">
+        <mxGraphModel dx="592" dy="467" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" value="" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="78" y="52" width="449" height="298" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="教室" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="562" y="74" width="34" height="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="黑板" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="272" y="52" width="34" height="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="1" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="99" y="110" width="110" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="2" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="236" y="110" width="110" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="3" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="373" y="110" width="110" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" value="4" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="99" y="196" width="110" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="5" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="236" y="196" width="110" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" value="6" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="373" y="196" width="110" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" value="7" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="97" y="274" width="110" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" value="8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;fontColor=#ffffff;strokeColor=#006EAF;" parent="1" vertex="1">
+                    <mxGeometry x="236" y="277" width="110" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" value="9" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="371" y="274" width="110" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" value="调整8号的位置" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="564" y="106" width="88" height="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" value="坐到1号的头上" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="564" y="142" width="88" height="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="18" value="参照物：自己， 教室" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=;autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="547.5" y="202" width="121" height="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" value="8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;fontColor=#ffffff;strokeColor=#006EAF;" vertex="1" parent="1">
+                    <mxGeometry x="99" y="110" width="110" height="52" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

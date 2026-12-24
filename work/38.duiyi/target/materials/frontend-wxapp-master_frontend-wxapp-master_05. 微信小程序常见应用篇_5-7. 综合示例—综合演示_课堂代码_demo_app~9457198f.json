@@ -1,0 +1,15 @@
+{
+  "pages":,
+  "window":{
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#f8f8f8",
+    "navigationBarTitleText": "识别二维码条形码",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f8f8f8"
+  },
+  "tabBar": {
+    "list": 
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

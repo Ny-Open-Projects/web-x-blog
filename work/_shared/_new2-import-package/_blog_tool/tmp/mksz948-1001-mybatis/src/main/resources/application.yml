@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: mcp-server-db
+  datasource: # 数据源的相关配置
+    type: com.zaxxer.hikari.HikariDataSource      # 数据源的类型，Spring Boot 默认就是 Hikari
+    driver-class-name: com.mysql.cj.jdbc.Driver   # mysql 驱动类
+    # 验证工程指向 Docker 网络内的 mysql 容器；本机开发时 host 写 127.0.0.1（端口按实际映射）
+    url: jdbc:mysql://mksz948-1001-mysql:3306/springai-items-mcp?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: root
+    hikari:
+      pool-name: DataSourceHikariCP           # 连接池的名字
+      connection-timeout: 30000               # 等待连接池分配连接的最大时间（毫秒）
+      minimum-idle: 5                         # 最小连接数
+      maximum-pool-size: 20                   # 最大连接数
+      auto-commit: true                       # 自动提交
+      idle-timeout: 600000                    # 连接超时的最大时长（毫秒），超时则会被释放
+      max-lifetime: 18000000                  # 连接池的最大生命时长（毫秒）
+      connection-test-query: SELECT 1
+
+logging:
+  level:
+    root: info
+
+# MyBatisPlus 的配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 打印 SQL 到控制台
+  global-config:
+    db-config:
+      id-type: assign_id                      # 主键策略：雪花 ID（也是 3.5.x 的默认值）
+      update-strategy: not_empty              # 仅在字段不为空时参与更新
+  mapper-locations: classpath*:/mappers/*.xml # XML 映射文件位置

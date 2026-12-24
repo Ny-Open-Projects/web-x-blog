@@ -1,0 +1,19 @@
+{
+  "pages":,
+  "window":{
+    "backgroundTextStyle":"light",
+    "navigationBarBackgroundColor": "#4b3c96",
+    "navigationBarTitleText": "小度翻译",
+    "navigationBarTextStyle":"white",
+    "backgroundColor": "#4b3c96"
+  },
+  "tabBar": {
+    "borderStyle": "white",
+    "position": "bottom",
+    "color": "#bfbfbf",
+    "selectedColor": "#1c1b21",
+    "list": 
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
