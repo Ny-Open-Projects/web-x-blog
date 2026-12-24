@@ -11,15 +11,15 @@ type: 面试题
 - 接入：setup 文件 `import '@testing-library/jest-dom/vitest'`（Vitest 专用入口），之后所有 expect 获得 DOM 扩展 matcher；TS 下类型自动注入。
 - 高频 matcher：toBeInTheDocument / toBeVisible（可见性含 aria-hidden 与样式隐藏）、toBeDisabled/toBeEnabled、toHaveValue、toBeChecked、toHaveAttribute、toHaveClass、toHaveTextContent、toHaveFocus、toBePartiallyChecked（半选）。
 - 价值：失败信息可读——expect(el).toBeDisabled() 失败时直接告诉你元素可交互，比 expect(el.disabled).toBe(false) 的布尔差异友好得多。
-- 易混点：toBeInTheDocument 只查「在 DOM 里」，toBelVisible 还考虑 display:none/visibility/size；toHaveTextContent 是子串匹配（整串要 `^...$` 或 toHaveTextContent(str, { trimAndCollapse })）。
+- 易混点：toBeInTheDocument 只查「在 DOM 里」，toBeVisible 还考虑 display:none/visibility/size；toHaveTextContent 是子串匹配（整串匹配传正则 `/^...$/`（空白折叠用 `{ trim: true, collapseWhitespace: true }` 选项控制））。
 
-```typescript
+```tsx
 // vitest.setup.ts
 import '@testing-library/jest-dom/vitest';
 
 // 用法示例
 import { render, screen } from '@testing-library/react';
-render(<input type="checkbox" checked disabled aria-label="同意协议" />);
+render(<input type="checkbox" defaultChecked disabled aria-label="同意协议" />);
 
 const box = screen.getByRole('checkbox', { name: '同意协议' });
 expect(box).toBeDisabled();
