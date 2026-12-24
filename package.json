@@ -1,0 +1,20 @@
+{
+  "name": "web-x-blog",
+  "version": "1.0.0",
+  "description": "> **个人创作者工作空间** —— 技术内容生产流水线。 > 仓库里只分两块：**`work/` 管干活，`ai/` 管 agent。**",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ny-Open-Projects/web-x-blog.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Ny-Open-Projects/web-x-blog/issues"
+  },
+  "homepage": "https://github.com/Ny-Open-Projects/web-x-blog#readme"
+}

@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "work/source/20.体系课_人人都能学会数据分析[完结]"
+SRC = ROOT / "work/20.data-analysis/source"
 WEEK_DIR = re.compile(r"^第(\d+)周")
 NUM_PREFIX = re.compile(r"^\s*(\d+)\s*[-.]\s*(\d+)\s*")
 # 只删「整行都是推广/工具痕迹」的行；正文里偶尔提到的词保留，避免误伤语义

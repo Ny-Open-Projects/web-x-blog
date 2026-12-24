@@ -9,10 +9,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-STATE = ROOT / "work/target/34-java-suite/m4/_m4_state.json"
-POSTS = ROOT / "work/target/34-java-suite/m4/posts"
+STATE = ROOT / "work/34.java-suite/target/m4/_m4_state.json"
+POSTS = ROOT / "work/34.java-suite/target/m4/posts"
 # agent 偶发把连字符写成点号（34.java-suite），自动回收
-STRAY = ROOT / "work/target/34.java-suite"
+STRAY = ROOT / "work/34.java-suite/target"
 
 def recover_stray() -> None:
     if STRAY.exists():

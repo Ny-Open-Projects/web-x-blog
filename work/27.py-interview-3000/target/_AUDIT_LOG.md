@@ -128,3 +128,10 @@
 - 新卡首版 11 张实跑失败已全部定位修正（浮点相等改 `math.isclose`、macOS 16KB 页导致页表位宽假设失效改按 4KB 页建模且索引断言改 `[511]*4`、SQLite 不支持 `FOR UPDATE` 改注释示例 + `BEGIN IMMEDIATE`、`ExitStack` 回调顺序、生成器不可 pickle、`lru_cache` 重试计数等）；最终 38/38 实跑 PASS（最慢约 1.4s）。
 - 全量实跑顺带修复 3 张旧卡：Q577（`C-扩展与释放-GIL-ctypes-实验`）：`rand()` 循环 3000000 次实测 82.7s 超时，且模块顶层用 `sys.platform` 但 `import sys` 写在 `if __name__ == "__main__"` 内（靠 `find_library("c")` 非空短路侥幸不报 NameError）；已把 `import sys` 移到顶部、循环降到 300000（约 8s）。Q5612（`TLSSNI缺失校验失败事故`）：`socket.gethostbyname(host)` 在 DNS 超时/高负载时抛出未捕获的 `TimeoutError`，已包进 `try/except OSError` 并在解析失败时跳过后续 IP 直连两段；第 2 段补 `except OSError`。Q5524（`事件循环空转的CPU满分复盘`）：`spin > 0.3 and idle < 0.15` 的计时断言在 12 并发实跑时被机器负载压低比例而假失败（单跑 3/3 PASS），改为最多测 3 轮取最好一轮并断言 `spin > 0.15 and idle < 0.15 and spin > 5 * idle`（打印实测值）。三张卡单独复跑均 PASS，blog 同步。
 - 复验：全量 `py27_full_exec.py`（8 并发，15s 超时 / 超时块 45s 复跑）5098 张卡 5098 个代码块 **PASS 5098 / FAIL 0**（超时 0，慢卡 Q364 17.4s、Q6815 16.9s、A301 14.4s 均复跑通过）；题库 5098 张；`py27_full_struct.py` 18 项异常全 0（`self_ref:0`）；`publish.py --check` 5098/5098 缺 0 / 多 0 / 不同 0；`polish stats` changed 0 / bad 0（两张新卡的半角分号已改全角）；`py27_auto.py check` PASS 7 / SKIP 1 / FAIL 0。未改 hexo、未 push、未动定时调度。
+
+## 十三、2026-12-23 10:25 夜班巡检（零产出、全绿）
+
+- 实盘 5098 张（Q 4829 + A 269），已达 5000 上限；`## 背诵要点` / `## 复盘追问` 缺失 0，复盘化阶段无待补卡。
+- 复核：front-matter 5098/5098 合规（title/date/categories/tags/type 齐全）；题号 0 重复；`title`↔文件名↔正文 `### QID` 一致 5098/5098；围栏配平 5097/5097（Q138 为 Nginx 配置块，无 python 代码块，属预期）；target 与 blog 逐字节一致 5098/5098。
+- 代码实跑：5098 个 python 块全量抽取执行，16 并发下 5087 PASS + 11 个高负载基准卡 30s 超时；11 张串行复跑（≤180s）全 PASS（最慢 Q6815 33.4s、Q2665 31.7s、Q5590 24.4s），合计 **5098/5098 零失败**。
+- 本轮未新增卡片、未改文件（除本日志/索引/断点的巡检记录），未 commit。

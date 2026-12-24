@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """mksz824（24.真实高质量低代码商业项目）基础卡片生成器。
 
-从 work/source/24.../ 的 .md 讲稿确定性生成 work/target/mksz824/ 基础卡片：
+从 work/source/24.../ 的 .md 讲稿确定性生成 work/24.mksz824/target/ 基础卡片：
   - 文件名：<编号>-<清洗标题>.md（编号取章节号-讲号，如 1-1、15-3）
   - 正文：口播稿按句分段落（不做 LLM 改写，status: raw，待精修）
   - front-matter：仅存 _META 字段于 _CARDS_META.json，blog 落位时再加 hexo front-matter

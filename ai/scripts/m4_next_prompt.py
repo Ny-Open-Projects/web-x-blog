@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-M4T = ROOT / "work/target/34-java-suite/m4"
-SRC_PREFIX = "/Users/Wang/Code/github/web-x-blog/work/source/34.java-suite/m4-advanced-6projects"
+M4T = ROOT / "work/34.java-suite/target/m4"
+SRC_PREFIX = "/Users/Wang/Code/github/web-x-blog/work/34.java-suite/source/m4-advanced-6projects"
 
 PROJECT_TAGS = {
     "品达物流TMS": "物流TMS", "智牛股": "股票交易",
@@ -37,7 +37,7 @@ def main() -> None:
         print(f"源目录前缀：{SRC_PREFIX}/")
         print("逐个 Read：")
         print(files)
-        print(f"输出（文件名必须一字不差）：/Users/Wang/Code/github/web-x-blog/work/target/34-java-suite/m4/posts/{u['out']}")
+        print(f"输出（文件名必须一字不差）：/Users/Wang/Code/github/web-x-blog/work/34.java-suite/target/m4/posts/{u['out']}")
         print(f"categories: [Java后端进阶全套, M4 六大进阶项目, {u['project']}]；tags: [Java, 项目实战, {tag}]")
         print()
     print("（以上为两篇单元的输入/输出事实，写作规范与去口播腔规则见固定模板，稍后拼接）")

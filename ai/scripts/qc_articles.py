@@ -5,7 +5,7 @@
 脚本能给出全量数字。
 
 用法:
-    python3 ai/scripts/qc_articles.py work/target/k8stop
+    python3 ai/scripts/qc_articles.py work/03.k8stop/target
     python3 ai/scripts/qc_articles.py work/blog/source/_posts --top 20
 """
 import argparse

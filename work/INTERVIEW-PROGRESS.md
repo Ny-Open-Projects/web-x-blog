@@ -32,6 +32,8 @@
 - 门禁：`cd py-interview && python3 _pipeline/validate.py`（须 0 error）
 - 分诊：`py-interview/_pipeline/TRIAGE.md`（**第1/2/11/12 章为导学·面试流程·经验·总结，R1/R4 剔除，不出卡**）
 - 已有样卡：`301-python-dynamic-strong-typing.md`、`303-monkey-patch(.deep).md` → **下一批从 302 起编号，避免撞号**
+- **文件名规范修复（已完成）**：门禁规则 2 要求 `<三位编号>-<英文短横线>.md`，原 235 张写成 `<编号>_<英文短横线>.md`（下划线分隔）导致全 FAIL。映射口径 = **编号补足三位前缀 + 分隔符下划线改短横线**，零冲突零丢失。**2026-12-14T08:22 复核：`python3 _pipeline/validate.py` 输出「通过 236/236 张 error 0 warn 0」，target/ 下已无带下划线的文件名，本项收口。**
+- ⚠️ **编号口径提醒（历史遗留，本轮未改）**：本表「产出」列用的是 301–532 段号，而 `target/` 实际文件名用的是 1–232 连续段号（两者不是同一套号）。新增卡一律按**实际文件名**续号（当前从 **233** 起），不按本表「产出」列的 532 续。
 
 | 状态 | 单元 | 源目录 | 备注 |
 |---|---|---|---|
@@ -41,7 +43,7 @@
 | done | 第6章 操作系统·6-1 Linux命令 | source/第6章 操作系统考察点/6-1*.txt | 4 文件：6-1 12824B/6-2 14350B/6-3 23660B/6-4 2182B。**7 张（445–451）**：445 Linux为什么学+命令查找 / 446 软硬链接 / 447 文件权限命令 / 448 find-locate-grep / 449 进程命令 / 450 网络命令 / 451 free内存-users-crontab |
 | done | 第6章 操作系统·6-2 进程线程 | source/第6章 操作系统考察点/6-2*.txt | 14350B。**9 张（452–460）**：452 进程vs线程本质 / 453 并发vs并行(GIL) / 454 线程安全+i+=1陷阱 / 455 锁(mutex) / 456 信号量 / 457 事件+三者对比 / 458 IPC全景(Ctrl+C=SIGINT, RPC≠IPC) / 459 Python多线程threading / 460 Python多进程multiprocessing(master-slave) |
 | done | 第6章 操作系统·6-3 内存管理+GC | source/第6章 操作系统考察点/6-3*.txt | 23660B。**10 文件（461–468 主卡 + 467/468 两张 .deep）**：461 分页 / 462 分段 / 463 虚拟内存+局部性 / 464 内存抖动+置换策略(LRU/LFU/FIFO,Redis) / 465 Python GC总览 / 466 引用计数(del/getrefcount/小整数池) / 467 循环引用+标记清除(L3) / 468 分代回收(L3,get_threshold 700/10/10)。**第6章完结（6-4 为 R4 元内容剔除）** |
-| pending | 第6章 操作系统·6-4 章末总结 | source/第6章 操作系统考察点/6-4*.txt | R4 元内容（作业/总结），按 TRIAGE 剔除不出卡 |
+| done | 第6章 操作系统·6-4 章末总结 | source/第6章 操作系统考察点/6-4*.txt | 2182B。前 4 行为章末回顾（Linux 命令 / 线程与进程 / 内存管理与 GC，均已由 145–168 覆盖），但第 5~14 段给出**可落地的技术规格**：用 threading 写多线程抓取类，构造传入最大线程数与待抓 URL 列表，通过继承提供处理 response 的钩子，两个子类分别把网页存文件、把 JSON 存进数据库。TRIAGE §三把 6-4 列入「进入转换清单（46 篇）」且主题域为「多线程编程」，§四定「<3KB → 1 张主卡，不出深挖」，与 7-6/9-4/10-3（纯回顾、仅点名作业）不同，故按 TRIAGE 出 **1 张主卡（233）**：threading 并发抓取类设计 —— 模板方法 + 线程数上限 + 抓取并行/落地串行。**第6章完结** |
 | done | 第7章 网络编程·7-1 网络基础 | source/第7章 网络编程考察点/7-1*.txt | 19446B。**4 张（469–472）**：469 URL输入到返回全流程(DNS→TCP→Nginx→WSGI→web应用) / 470 TCP三次握手 / 471 TCP四次挥手 / 472 TCP vs UDP |
 | done | 第7章 网络编程·7-2 HTTP协议 | source/第7章 网络编程考察点/7-2*.txt | 24796B。**6 张（473–478）**：473 HTTP报文结构(请求/响应) / 474 状态码五大类(301vs302,304) / 475 方法GET/POST/PUT/DELETE+RESTful / 476 幂等性与安全性 / 477 长连接keep-alive(Content-Length/chunked) / 478 Cookie与Session |
 | done | 第7章 网络编程·7-3 Socket编程 | source/第7章 网络编程考察点/7-3*.txt | 12608B。**3 张（479–481）**：479 TCP服务端 socket(bind→listen→accept) / 480 TCP客户端 socket 与 bytes(encode/decode) / 481 手工拼 HTTP 请求(socket+请求行+Host+\r\n\r\n) |

@@ -2,13 +2,13 @@
 """把 source/27.python-interview-3000 的章节 md 拆成题目卡片，落 target/27-python-interview/。
 
 题头形如 `### Q001 · 标题`（正文）与 `### A001 · 标题`（算法专题，type: 笔试题）。
-前作 13 号课（work/py-interview，238 卡）偏服务端速查；本课为工程向原理+追问链题库，编号口径 Q001-Q3000 / A001+。
+前作 13 号课（work/13.py-interview/target，238 卡）偏服务端速查；本课为工程向原理+追问链题库，编号口径 Q001-Q3000 / A001+。
 """
 import re
 from pathlib import Path
 
-SRC = Path("/Users/Wang/Code/github/web-x-blog/work/source/27.python-interview-3000")
-DST = Path("/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview")
+SRC = Path("/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/source")
+DST = Path("/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target")
 
 # 章节目录 -> (大类目录, hexo 分类)
 DIR_MAP = {

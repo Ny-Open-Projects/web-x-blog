@@ -1,20 +1,31 @@
 # 课程总编号表（唯一事实源）
 
 > **本表是全工作区唯一的课程编号依据。** 任何目录改名、新课程入库、发布 hookup 之前先查这里。
-> 三段目录（`source` 素材 → `target` 卡片 → `blog` 成品）共用**同一套编号（当前已分配 1–36，28/29 让位顺延）**，不再各自编号。
+> 三段目录（`source` 素材 → `target` 卡片 → `blog` 成品）共用**同一套编号（当前已分配 1–40，28/29 让位顺延）**，不再各自编号。
 > 建立日期：2026-11-13 · 依据：实盘磁盘计数，非陈旧进度文档。
+
+> **⚠️ 2026-12-22 目录范式重构（本表路径列的旧值已失效，以本段为准）**
+> 全库已从「阶段优先」改为**「课程优先」**：每门课一个独立单元 `work/NN.slug/{source,target,blog}`，
+> 三段都收进课程目录内。迁移清单见 `ai/memory/migration-20261222/moves.json`，方案见 `ai/MIGRATION-PLAN-20261222.md`。
+> - 旧 `work/source/<名>` → `work/NN.slug/source`；旧 `work/target/<名>` → `work/NN.slug/target`；
+>   旧 `work/blog/source/_posts/<slug>` → `work/NN.slug/blog`。
+> - 旧 `work/blog/`（hexo 站点，含 public/node_modules）已整体移入废纸篓，可重建；blog 成品现在是**纯 md 目录**。
+> - **26.前端面试工程是禁改例外**：仍留在 `work/source/26.前端面试工程` + `work/target/26-fe-interview`，
+>   未建课程单元、未搬动，等待其并发任务结束。下表 26 行的路径即为其当前真实位置。
+> - 新增 40.ai-agent（成品课，546 篇，原 `_posts/ai-agent`）。下表「blog 落点」列是**重构前快照**，
+>   新位置按本节规则换算；26 除外。
 
 ## 编号规则
 
 1. **1–20**：来自 `work/source/NN.课程名` 的素材序号，一门课一个号，跨三段不变。
 2. **21–22**：外部移入的**成品课**（无 source 素材），接续 20 之后编号。
-3. **`work/blog/source/_posts/` 下 23 个物理目录保持纯 slug**（`es` / `campus` / …），
-   **不**再加数字前缀 —— 改 3282 篇文章路径会破坏发布流水线与已有链接，编号统一由本表承担。
+3. **`work/blog/source/_posts/` 下 32 个物理目录保持纯 slug**（`es` / `campus` / `duiyi` / …），
+   **不**再加数字前缀 —— 改 14214 篇文章路径会破坏发布流水线与已有链接，编号统一由本表承担。
 4. `code`（代码片段，2 篇）是**辅助目录、不占课程号**；它是 blog 总览页第 19 张卡片，但不是独立课程。
 5. 已删除的编号**不复用**：原 21（渡一前端大师课）由用户裁定清掉，21 号顺延给 DSA 成品课，
    这是本次「做成一套」后的新分配，**不是**历史编号。
 
-## 全表（1–36，28/29 让位顺延）
+## 全表（1–38，28/29 让位顺延）
 
 | # | 课程 | source 素材（文件数） | target 卡片 | blog 落点 | 已发布篇数 | 状态 |
 |---|---|---|---|---|---|---|
@@ -52,21 +63,22 @@
 | 33 | Java后端面试全库（对标阿里P10） | `33.java-interview` (160 文件 / 45.4M：体系 25 册 + 13 域事实矩阵 + 双 2 万题库 + 自测三件套，win1 交付成品入库，只读) | `target/33-java-interview` (5463 卡：体系精讲 12 章 + 实战演练 9 类 + 导览 3 + 背诵卡 13 域 2550 + 话术卡 13 域 2550) | `_posts/java-interview` (363) + `_posts/java-interview-cards` (2550) + `_posts/java-interview-talk` (2550) | 5463 | ✅ 已进站（hexo 11101 files 构建通过） |
 | 34 | Java后端进阶全套（四模块：面试专题·就业指导·十大中级项目·六大进阶项目） | `34.java-suite` (外置盘 ai-done 07/08/09/10 四目录归档，161M / 11726 md / 376 png；排除 wav/audio_line 19G/vision_line/materials-code 1.1G，只读锁) | `target/34-java-suite` (M1 257 + M2 12 + M3 1629 + M4 214 单元重写稿 = 2112 篇带 front-matter；QC 门禁全过) | `_posts/java-suite` (2112 篇单目录，categories 分四模块) + `source/images/java-suite/m1` (188 png) + `source/demos/java-suite` (8 交互 demo) | 2112 | ✅ 已进站（hexo 14302 files 构建通过，node 22） |
 
-| 35 | Node.js 大厂面试题库（含 Node×AI Agent 维度，面试5440+笔试5200+场景360+算法180=**11180** 目标，v1.1） | `35.nodejs-interview-bank` (44 文件 / 2.3M：大纲+jsonl 题库+build.js 过闸+离线刷题 app，workbuddy 会话 31a7c3c3 成品入库 2026-11-28，只读锁) | `target/35-nodejs-interview` (入库基线 1003 题；v1.1 增补 A13 Node×AI Agent 面试 400 + B11 Agent 笔试 200 + C04 Agent 场景 60；A01 分片串号重组中) | 待定 | 0 | 🟡 已入库，扩量生成中（波1：A01 收尾六路 agent；Agent 维度首批 A13-1 在跑） |
-| 36 | Rust 系统编程实战 | —（成品课，Desktop `全部课程交付/03-Rust-系统编程实战` 移入，原形态归档） | — | `blog/courses/36.Rust系统编程实战` (62 md / 379001 bytes) | — | 🟦 成品课 · 62 篇 / 13 章 / 62 篇含 Mermaid，sha256 62/62 一致；不补 front-matter、不改正文，在 hexo `source/` 之外 |
+| 35 | Node.js 大厂面试题库（含 Node×AI Agent 维度，面试5440+笔试5200+场景360+算法180=**11180** 目标，v1.1） | `35.nodejs-interview-bank` (44 文件 / 2.3M：大纲+jsonl 题库+build.js 过闸+离线刷题 app，workbuddy 会话 31a7c3c3 成品入库 2026-11-28，只读锁) | `target/35-nodejs-interview` (2026-12-06 实盘 **7359 题**：面试 3470 + 笔试 2917 + 场景 532 + 算法 440；A 15 模块 3520 / B 11 模块 2892 / C 4 模块 442 / D 16 模式 440；`coverage.py` 缺题 0 缺考点 0，47 模块每考点支撑≥3，`build.js` 通过) | 待定 | 0 | ✅ **深度补齐全量收官（2026-12-06）**：零覆盖与配额缺口清零，深度补齐让每个考点至少有 3 题支撑；已多次 commit（最新见 git log），**未 push**，blog 进站待定 |
+| 36 | Rust 系统编程实战 | —（成品课，Desktop `全部课程交付/03-Rust-系统编程实战` 移入，原形态归档） | — | `blog/courses/36.Rust系统编程实战` (62 md / 379095 bytes) | — | 🟦 成品课 · 62 篇 / 13 章 / 62 篇含 Mermaid；迁移时 sha256 62/62 一致，语义复审定点修正 `13-1 Rust课程总结.md` 实战项目口径（Brainfuck/JIT/SOCKS5，非 Git）；不补 front-matter，在 hexo `source/` 之外 |
 | 37 | AI时代首选数据库 PostgreSQL 入门到进阶实战（new2 桌面包新课） | `37.mksz1009-AI时代首选数据库-PostgreSQL入门到进阶实战`（成品原件 44 篇只读归档；缺 22 篇 2026-11-29 补写——pgvector/pgbadger/TimescaleDB 容器+本机 PG16 真库实测） | `target/mksz1009` (67 = 66 篇 + 进度表) | `_posts/mksz1009` | 67 | ✅ 已发布（新课全课 66 课时：44 原件 + 22 篇 11-29 真库实测补写；初编 36 因 Rust 课撞号顺延 37） |
+| 38 | 渡一前端大师课（new2 桌面包，结构化 Markdown 站） | `38.渡一前端大师课`（Desktop `new2/渡一前端大师课` 除 `target/` 外全部复制入库，原件保留不删） | `target/38.渡一前端大师课`（`target/` 完整复制，1900 篇实录 + 18 知识域 + 资料库 + 475 图） | `_posts/duiyi` (1900 篇 ASCII slug) + `source/images/duiyi` (475 图) | 1900 | ✅ 已发布（2026-12-05 专用管线：补 front-matter / 图片绝对化 / 3797 内链改写 / 13406 失效内链降级 / 34202 口语伪标题降级 / 1148 处 P1 术语误写修复（复扫 0 处）；QC 18 项全过，渡一 1900 页构建齐全） |
 
 **辅助（不占号）**：`code` — `target/code` (2 md) → `_posts/code` (2 篇)。
 
-## 计数基线（2026-11-29 实盘，补写轮收官后）
+## 计数基线（2026-12-05 实盘，渡一入库后）
 
 | 段 | 数量 | 说明 |
 |---|---|---|
-| `work/source/` | 29 目录 | 28 个编号课目录（15-18 为 new2 成品原件同名归档，37 号 mksz1009 新增）+ `_new2-import-package` 辅助包（不占号）；补写轮素材源 = 外置盘 `/Volumes/SAMSUNG/学习/1-resource`（audio/vision） |
-| `work/target/` | 33 目录 | 含 new2 五课全课覆盖基准（100/90/80/101/67 篇）；26/27 号扩量由并发会话推进 |
-| `work/blog/source/_posts/` | 31 物理目录 / **12314 篇** | new2 五课合计 438 篇（433 课时全覆盖 + 5 进度表）；hexo 构建见变更记录 |
-| `work/blog/courses/` | 7 门成品 | 21.dsa / 22.股市 / 36.Rust 在 hexo `source/` 之外，不进渲染链（暂不发布） |
-| 全局课程实体 | **28 门** | 含 3 门成品 + 1 独立站 + 素材/产出中课程（26/27/35 号扩量由各会话持续推进，计数以其实盘为准） |
+| `work/source/` | 30 目录 | 29 个编号课目录（15-18 为 new2 成品原件同名归档，37 号 mksz1009、38 号渡一新增）+ `_new2-import-package` 辅助包（不占号）；补写轮素材源 = 外置盘 `/Volumes/SAMSUNG/学习/1-resource`（audio/vision） |
+| `work/target/` | 30 目录 | 含 new2 五课全课覆盖基准（100/90/80/101/67 篇）+ 38 号渡一完整 target；26/27 号扩量由并发会话推进 |
+| `work/blog/source/_posts/` | 32 物理目录 / **14214 篇** | new2 五课合计 438 篇（433 课时全覆盖 + 5 进度表）+ 38 号渡一 1900 篇；hexo 构建见变更记录 |
+| `work/blog/courses/` | 6 门成品 | 21.dsa / 22.股市 / 36.Rust 等，在 hexo `source/` 之外，不进渲染链（暂不发布） |
+| 全局课程实体 | **36 门** | 编号 1–38，其中 28/29 让位缺号，实为 36 门；含 6 门 `blog/courses/` 归档成品课 + 1 独立站 + 素材/产出中课程（26/27/35 号扩量由各会话持续推进，计数以其实盘为准） |
 
 > **2026-12-20 增量**：27 号 Python 面试 5000 篇入站 `_posts/py-interview-3000`（已提交）；`_posts` 实盘 **34 物理目录 / 19791 篇**（渡一现为 1931 篇）。全站完整构建在本机已做不动，27 号做过隔离构建验证（5000 页、0 错误）。
 
@@ -183,7 +195,6 @@
   - 实测质量：1009 用本机 PG16.4 临时集群 + pgvector:pg16 / dalibo/pgbadger / TimescaleDB 三容器真库实测（SQL 报错原文、锁级别对照、召回账本）；920 stdlib 实测输出 diff 校验；952 两篇纯 JDK 实验 Java 12 真跑；948 Dify 部署复用 12-3 已验证结论；全部无伪造输出。
   - 运维：952-g1/1009-g2 两次撞限/僵死均 SendMessage 原实例救活（僵死判定=60 分钟+零落盘）；Docker 磁盘满清 build cache 解决。
   - 收口：进度表重建 5/5 全覆盖（0000-*.md，0 缺）；QC 全库 438 篇 0 问题；target→blog 逐字节对账全绿；COURSES/导航计数更新（_posts 12314 篇）；工具 new2_gap_material/gap_batches/regenerate_idx.py 三件入 ai/scripts。
-
 - 2026-12-20：**27 号 Python 面试 5000 卡质量与正确性重审收官 + 入站**（用户指令：重新审核质量和正确性 → 继续推进直到全部完成 → 完成所有收尾）。
   - 重审：机检 5000 张逐块编译 + 空目录实跑 0 失败；语义抽查每第 8 张共 625 张，257 条问题全部修完（高 41 / 中 119 / 低 97）；07 目录 A 卡跨卡引用纠 220 处；早期分片未改动的 72 张复核出 29 张已修。台账 `target/27-python-interview/_AUDIT_LOG.md`，工具 `ai/scripts/py27/`，记录 `ai/memory/py27-audit/`。
   - 排版与 hexo 加固：删全角标点后的多余空格 6906 处，英文词后的半角逗号和分号转全角（3052 张），裸写的双下划线名与 `**` 补反引号（294 张 1590 处，免得被渲染成加粗）；5000 张 `title` 加引号（裸 `[Qxxxx]` 标题会让 hexo 的 js-yaml 直接抛异常）；26 张加 `disableNunjucks`。

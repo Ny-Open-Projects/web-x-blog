@@ -7,8 +7,8 @@ import os
 import re
 import sys
 
-POSTS = "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/duiyi"
-IMAGES = "/Users/Wang/Code/github/web-x-blog/work/blog/source/images/duiyi"
+POSTS = "/Users/Wang/Code/github/web-x-blog/work/38.duiyi/blog"
+IMAGES = "/Users/Wang/Code/github/web-x-blog/work/38.duiyi/blog/images"
 MAP = "/Users/Wang/Code/github/web-x-blog/ai/memory/duyi-publish-map.json"
 REPORT = "/Users/Wang/Code/github/web-x-blog/ai/memory/duyi-publish-report.json"
 EXPECT_ARTICLES = 2026

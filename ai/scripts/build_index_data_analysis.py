@@ -11,8 +11,8 @@
 用法:
     /usr/local/bin/python3 ai/scripts/build_index_data_analysis.py
 产出:
-    work/target/data-analysis/_INDEX.md
-    work/target/data-analysis/_PROGRESS.md   （已存在则不覆盖，保护断点）
+    work/20.data-analysis/target/_INDEX.md
+    work/20.data-analysis/target/_PROGRESS.md   （已存在则不覆盖，保护断点）
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 COURSE_SLUG = "data-analysis"
-SRC = ROOT / "work/source/20.体系课_人人都能学会数据分析[完结]"
+SRC = ROOT / "work/20.data-analysis/source"
 OUT_DIR = ROOT / "work/target" / COURSE_SLUG
 
 # 文件名噪音：课程推广、转写工具痕迹、重复副本标记（~1[16]）。
@@ -102,7 +102,7 @@ def build_index(groups: OrderedDict[tuple[int, str], list[dict]]) -> str:
     lines = [
         "# 人人都能学会数据分析 · 素材清单",
         "",
-        f"- 源目录：`work/source/20.体系课_人人都能学会数据分析[完结]`",
+        f"- 源目录：`work/20.data-analysis/source`",
         f"- 总文件数：**{len(all_rows)}**",
         f"- 周数：**{len(groups)}**（第 1–16 周，编号无缺口）",
         f"- 总字数：{sum(r['chars'] for r in all_rows):,}",

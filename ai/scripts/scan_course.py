@@ -11,9 +11,9 @@
 
 用法：
   python3 ai/scripts/scan_course.py --key lottery \
-      --src "work/source/6. mksz295 - 高并发 高性能 Go语言开发企业级抽奖项目"
+      --src "work/06.lottery/source"
   python3 ai/scripts/scan_course.py --key paas \
-      --src "work/source/7.mksz535-Go开发者的涨薪通道：自主开发PaaS平台核心功能[完结]"
+      --src "work/07.paas/source"
 """
 from __future__ import annotations
 

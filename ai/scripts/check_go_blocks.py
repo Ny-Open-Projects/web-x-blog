@@ -3,7 +3,7 @@
 抽取 md 里 '''go 围栏的代码块，逐个真编译，验证「可直接复制运行」不是嘴上说说。
 
 用法:
-    python3 ai/scripts/check_go_blocks.py work/target/es/xxx.md
+    python3 ai/scripts/check_go_blocks.py work/01.es-go/target/xxx.md
 环境变量:
     GOPROXY  默认走 goproxy.cn（国内源）
 """

@@ -1,12 +1,12 @@
 #!/bin/bash
-# 34.java-suite 素材归档 v2：外置盘 07/08/09/10 → work/source/34.java-suite（只读锁在最后统一加）
+# 34.java-suite 素材归档 v2：外置盘 07/08/09/10 → work/34.java-suite/source（只读锁在最后统一加）
 # 修正点：① 全部拷完才 chmod ② 先 mkdir -p 父目录 ③ src 带尾斜杠避免嵌套
 # 排除大体积二进制与流水线中间产物：wav / class / pyc / _bin / _logs / _state / _smoke / _tmp* / audio_line / vision_line / __pycache__ / _code_*
 set -uo pipefail
 
 SRC="/Volumes/SAMSUNG/ai-done"
-DST="/Users/Wang/Code/github/web-x-blog/work/source/34.java-suite"
-LOG="/Users/Wang/Code/github/web-x-blog/work/target/34-java-suite/_ingest_source.log"
+DST="/Users/Wang/Code/github/web-x-blog/work/34.java-suite/source"
+LOG="/Users/Wang/Code/github/web-x-blog/work/34.java-suite/target/_ingest_source.log"
 
 EXCLUDES=(
   --exclude '*.wav' --exclude '*.class' --exclude '*.pyc' --exclude '*.pyo'

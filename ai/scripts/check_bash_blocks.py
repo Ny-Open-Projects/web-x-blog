@@ -2,8 +2,8 @@
 """抽取 markdown 里所有 ```bash 块，逐个跑 `bash -n` 语法校验。
 
 用法:
-    python3 ai/scripts/check_bash_blocks.py work/target/kcna/xxx.md
-    python3 ai/scripts/check_bash_blocks.py work/target/kcna/          # 整个目录
+    python3 ai/scripts/check_bash_blocks.py work/02.kcna/target/xxx.md
+    python3 ai/scripts/check_bash_blocks.py work/02.kcna/target/          # 整个目录
 
 背景：入库校验 ingest_target.py 只管格式契约（纲要/mermaid/表格/目录树/总结），
 **不管 bash 块能不能跑**。标着 ```bash 却 `bash -n` 报错的块会原样进站，读者照抄就出错。

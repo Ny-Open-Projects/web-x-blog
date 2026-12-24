@@ -65,6 +65,19 @@ def slugify(text, limit=24):
     s = "".join(keep).strip("-")
     return s or "q"
 
+DRY = False      # --dry：只统计会覆盖多少已有文件，不写盘
+OVERWRITE = 0    # dry 模式下统计「目标文件已存在、会被覆盖」的个数
+
+
+def _write(path, text):
+    if DRY:
+        global OVERWRITE
+        if path.exists():
+            OVERWRITE += 1
+        return
+    path.write_text(text, encoding="utf-8")
+
+
 def main():
     stats = {}
     for f in sorted(SRC.glob("*.md")):
@@ -82,11 +95,9 @@ def main():
             continue
         # body 是从第一题开始；文件头（总览/目录）留在 index
         header_end = starts[0]
-        (outdir / f"_{f.stem}-index.md").write_text(
+        _write(outdir / f"_{f.stem}-index.md",
             f"---\ntitle: {category} · 题库总览\n categories: [{category}]\ntags: [前端面试, 总览]\n---\n\n"
-            + "\n".join(lines[:header_end]) + "\n",
-            encoding="utf-8",
-        )
+            + "\n".join(lines[:header_end]) + "\n")
         count = 0
         for idx, s in enumerate(starts):
             e = starts[idx + 1] if idx + 1 < len(starts) else len(lines)
@@ -108,7 +119,7 @@ def main():
                 "type: " + qtype + "\n"
                 "---\n\n"
             )
-            (outdir / fname).write_text(fm + body, encoding="utf-8")
+            _write(outdir / fname, fm + body)
             count += 1
         stats[f.name] = count
 
@@ -117,6 +128,9 @@ def main():
         print(f"{k}: {v}")
         total += v
     print(f"TOTAL: {total}")
+    if DRY:
+        print(f"DRY：没有写盘；其中会覆盖已有文件 {OVERWRITE} 个")
+        return
     # 生成总索引
     with (DST / "_INDEX.md").open("w", encoding="utf-8") as w:
         w.write("# 26 前端面试工程 · 拆题索引\n\n| 文件 | 拆出题数 |\n|---|---|\n")
@@ -125,4 +139,16 @@ def main():
         w.write(f"| **合计** | **{total}** |\n")
 
 if __name__ == "__main__":
+    # 这个脚本会用 source 的原始题目覆盖 target 下的同名卡片。课程 26 已入库并一直在修，正常流程不再需要它；
+    # 2026-12-12 被当参数手册误跑过一次（不解析参数，带 --help 也会直接执行），冲掉了两千多个文件的未提交改动。
+    # 所以默认什么都不做：看影响用 --dry，真要重跑必须显式 --overwrite（先 commit 或备份 target）。
+    args = sys.argv[1:]
+    if args == ["--dry"]:
+        DRY = True
+    elif args != ["--overwrite"]:
+        sys.exit(
+            "split_fe_interview.py 默认拒绝执行：它会用 source 原始题目覆盖 target 下已有的卡片。\n"
+            "只看影响：python3 ai/scripts/split_fe_interview.py --dry\n"
+            "确认重跑：加 --overwrite（会覆盖 target/26-fe-interview 下同名卡片，请先 commit 或备份）"
+        )
     main()

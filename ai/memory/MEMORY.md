@@ -51,6 +51,7 @@
 - [x] 素材清单 + 相似标题分组脚本 `ai/scripts/build_source_index.py`
 - [ ] 打通 source → target 第一条完整链路
 - [ ] 定 target 归档粒度与索引生成方式
+- [ ] 27 号 Python 面试题库：重审、排版、入站已收官（已本地 commit；到 a576685d6 的提交在 2026-12-20 被误推到 origin，见交接文档第 4.4 节）；剩 4370 张未逐张语义核查，等用户点头。接手先读 `ai/handoff/py27-python-interview.md`
 
 ## 断点：1.es-go → 97 篇博客（2026-10-01 22:4x 停在这里）
 
@@ -1955,3 +1956,29 @@
 - 复跑门禁 1394/1394 PASS 0 error；本地 commit（ahead 244，未 push）。
 - 夜班无人值守三件套（NIGHT-SHIFT.md + watchdog + 自动化 344365e2）因队列已空，自动化列表已空、watchdog 已退出——course11 目标达成。
 - [课程11 · Desktop原始工作区吸收完毕](GO-INTERVIEW-DESKTOP-ABSORBED.md) — ~/Desktop/go-interview 三遍扫描确认后已删除；缺口 9 卡已补（2001-2005/1854/1855/821/822），815 存疑已解，读物格式能力存于 _pipeline/gen-*.py
+
+## 2026-12-13 · 新增两条链式批处理自动化（用户拍板：不用定时任务，一批 5 个，做完接下一批）
+
+### 链 1：渡一前端大师课 批量改稿接力
+- 自动化 id `caf29b70-20dd-4a39-83b5-3d1faaaeeb70`，once，`scheduledAt` = NEXT_AT
+- 台账 `ai/state/chain-duyi-restart/CHAIN.md`，任务书 `ai/memory/duyi-batch-prompt.md`（已增强）
+- 账本 `ai/memory/duyi-batch-ledger.json`：done 315 / 795，候选 467 篇，每批 5 篇约 90 批
+- 沿用 2026-12-10 验证过的机制：收口时**复用同一任务 ID 改 scheduledAt**，不新建、不堆叠
+- 清理了 20 条过期的一次性残留任务（12-06 ~ 12-12），另 3 条转 PAUSED
+
+### 链 2：面试卡 + Node.js 题库 双目标
+- 自动化 id `6002faa2-7efb-4edd-bba2-54012dd546e9`，once，`scheduledAt` = NEXT_AT
+- 台账 `ai/state/chain-interview-cards/CHAIN.md`，任务书 `ai/state/chain-interview-cards/BATCH_BOOK.md`
+- 目标① Node.js 题库补 L1/L5：L1 缺 896、L5 缺 709（8248 → 目标 11180）
+- 目标② 面试卡：py-interview 235 张卡门禁全 FAIL（文件名缺三位前缀/用下划线），
+  重命名方案已验证零冲突零丢失，约 47 批修完；MySQL 146 张已全 PASS
+
+### 关键设计：为什么不用 cron
+固定周期轮询会撞车（上一批没跑完下一批就启动），且各批耗时差异大必然空转。
+改用「一次性任务接力」：收口时按脚本/实测算出的 NEXT_AT 改自己下一次触发时间，
+任何时刻只保留 1 条 ACTIVE 接力任务。NEXT_AT 必须是真实计算值，不许 `date -v+NM` 盲算。
+
+### 事故教训（写进两条链的红线）
+2026-12-13 批量转换题型时把 179 道题的 explain 正文删掉（只 delete 没并入 answer），
+靠 `scripts/health_check.js` 才发现。最终从 git HEAD 按 ID 还原 62 道 + 用 spec 重建 117 道。
+**改类型必须把 explain 并入 answer；改数据前备份，改完必跑 health_check.js。**

@@ -1,0 +1,408 @@
+[
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/15.mksz737-AI人人必修-提示词工程+大模型多场景实战[完结]",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/15.mksz737/source",
+    "kind": "source",
+    "course": "15.mksz737",
+    "md": 71
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz737",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/15.mksz737/target",
+    "kind": "target",
+    "course": "15.mksz737",
+    "md": 100
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz737",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/15.mksz737/blog",
+    "kind": "blog",
+    "course": "15.mksz737",
+    "md": 100
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/16.mksz920-RAG全栈技术从基础到精通 ，打造高精准AI应用",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/16.mksz920/source",
+    "kind": "source",
+    "course": "16.mksz920",
+    "md": 75
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz920",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/16.mksz920/target",
+    "kind": "target",
+    "course": "16.mksz920",
+    "md": 90
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz920",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/16.mksz920/blog",
+    "kind": "blog",
+    "course": "16.mksz920",
+    "md": 90
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/17.mksz948-LLM大模型智能引擎实战--SpringAI+RAG+MCP+实时搜索（13章完结）",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/17.mksz948/source",
+    "kind": "source",
+    "course": "17.mksz948",
+    "md": 76
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz948",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/17.mksz948/target",
+    "kind": "target",
+    "course": "17.mksz948",
+    "md": 80
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz948",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/17.mksz948/blog",
+    "kind": "blog",
+    "course": "17.mksz948",
+    "md": 80
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/18.mksz952-Java大模型工程能力必修课，LangChain4j入门到实践",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/18.mksz952/source",
+    "kind": "source",
+    "course": "18.mksz952",
+    "md": 65
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz952",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/18.mksz952/target",
+    "kind": "target",
+    "course": "18.mksz952",
+    "md": 101
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz952",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/18.mksz952/blog",
+    "kind": "blog",
+    "course": "18.mksz952",
+    "md": 101
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/19.wyy0008 - 数字货币python量化投资（价值1688元）",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/19.quant/source",
+    "kind": "source",
+    "course": "19.quant",
+    "md": 0
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/20.体系课_人人都能学会数据分析[完结]",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/20.data-analysis/source",
+    "kind": "source",
+    "course": "20.data-analysis",
+    "md": 0
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/data-analysis",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/20.data-analysis/target",
+    "kind": "target",
+    "course": "20.data-analysis",
+    "md": 11
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/courses/21.dsa",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/21.dsa/blog",
+    "kind": "blog",
+    "course": "21.dsa",
+    "md": 1261
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/courses/22.股市入门实操课",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/22.stock/blog",
+    "kind": "blog",
+    "course": "22.stock",
+    "md": 25
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz826",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/23.mksz826/target",
+    "kind": "target",
+    "course": "23.mksz826",
+    "md": 138
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz826",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/23.mksz826/blog",
+    "kind": "blog",
+    "course": "23.mksz826",
+    "md": 138
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/24.真实高质量低代码商业项目-前端后端运维管理系统",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/24.mksz824/source",
+    "kind": "source",
+    "course": "24.mksz824",
+    "md": 547
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz824",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/24.mksz824/target",
+    "kind": "target",
+    "course": "24.mksz824",
+    "md": 516
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz824",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/24.mksz824/blog",
+    "kind": "blog",
+    "course": "24.mksz824",
+    "md": 512
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/25.xiaodi-lowcode",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/25.lowcode/source",
+    "kind": "source",
+    "course": "25.lowcode",
+    "md": 478
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/25-lowcode",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/25.lowcode/target",
+    "kind": "target",
+    "course": "25.lowcode",
+    "md": 299
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/xiaodi-lowcode",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/25.lowcode/blog/xiaodi-lowcode",
+    "kind": "blog",
+    "course": "25.lowcode",
+    "md": 229
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/xiaodi-lowcode-cards",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/25.lowcode/blog/xiaodi-lowcode-cards",
+    "kind": "blog",
+    "course": "25.lowcode",
+    "md": 35
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/27.python-interview-3000",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/source",
+    "kind": "source",
+    "course": "27.py-interview-3000",
+    "md": 80
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/27-python-interview",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/target",
+    "kind": "target",
+    "course": "27.py-interview-3000",
+    "md": 5006
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/py-interview-3000",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/27.py-interview-3000/blog",
+    "kind": "blog",
+    "course": "27.py-interview-3000",
+    "md": 5000
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz980",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/30.mksz980/target",
+    "kind": "target",
+    "course": "30.mksz980",
+    "md": 116
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz980",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/30.mksz980/blog",
+    "kind": "blog",
+    "course": "30.mksz980",
+    "md": 116
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz981",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/31.mksz981/target",
+    "kind": "target",
+    "course": "31.mksz981",
+    "md": 125
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz981",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/31.mksz981/blog",
+    "kind": "blog",
+    "course": "31.mksz981",
+    "md": 125
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz982",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/32.mksz982/target",
+    "kind": "target",
+    "course": "32.mksz982",
+    "md": 62
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz982",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/32.mksz982/blog",
+    "kind": "blog",
+    "course": "32.mksz982",
+    "md": 62
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/33.java-interview",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/33.java-interview/source",
+    "kind": "source",
+    "course": "33.java-interview",
+    "md": 104
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/33-java-interview",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/33.java-interview/target",
+    "kind": "target",
+    "course": "33.java-interview",
+    "md": 5467
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/java-interview",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/33.java-interview/blog/java-interview",
+    "kind": "blog",
+    "course": "33.java-interview",
+    "md": 363
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/java-interview-cards",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/33.java-interview/blog/java-interview-cards",
+    "kind": "blog",
+    "course": "33.java-interview",
+    "md": 2550
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/java-interview-talk",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/33.java-interview/blog/java-interview-talk",
+    "kind": "blog",
+    "course": "33.java-interview",
+    "md": 2550
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/34.java-suite",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/34.java-suite/source",
+    "kind": "source",
+    "course": "34.java-suite",
+    "md": 11726
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/34-java-suite",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/34.java-suite/target",
+    "kind": "target",
+    "course": "34.java-suite",
+    "md": 2116
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/java-suite",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/34.java-suite/blog",
+    "kind": "blog",
+    "course": "34.java-suite",
+    "md": 2112
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/35.nodejs-interview-bank",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/35.nodejs/source",
+    "kind": "source",
+    "course": "35.nodejs",
+    "md": 2
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/35-nodejs-interview",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/35.nodejs/target",
+    "kind": "target",
+    "course": "35.nodejs",
+    "md": 2
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/courses/36.Rust系统编程实战",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/36.rust/blog",
+    "kind": "blog",
+    "course": "36.rust",
+    "md": 62
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/37.mksz1009-AI时代首选数据库-PostgreSQL入门到进阶实战",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/37.mksz1009/source",
+    "kind": "source",
+    "course": "37.mksz1009",
+    "md": 44
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/mksz1009",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/37.mksz1009/target",
+    "kind": "target",
+    "course": "37.mksz1009",
+    "md": 67
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/mksz1009",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/37.mksz1009/blog",
+    "kind": "blog",
+    "course": "37.mksz1009",
+    "md": 67
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/38.渡一前端大师课",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/38.duiyi/source",
+    "kind": "source",
+    "course": "38.duiyi",
+    "md": 2039
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/38.渡一前端大师课",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/38.duiyi/target",
+    "kind": "target",
+    "course": "38.duiyi",
+    "md": 3983
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/duiyi",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/38.duiyi/blog",
+    "kind": "blog",
+    "course": "38.duiyi",
+    "md": 2026
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/source/39.妙码学院-大前端架构师训练营",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/39.miaoma/source",
+    "kind": "source",
+    "course": "39.miaoma",
+    "md": 435
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/target/39.妙码学院-大前端架构师训练营",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/39.miaoma/target",
+    "kind": "target",
+    "course": "39.miaoma",
+    "md": 400
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts/ai-agent",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/40.ai-agent/blog",
+    "kind": "blog",
+    "course": "40.ai-agent",
+    "md": 546
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/images/duiyi",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/38.duiyi/blog/images",
+    "kind": "resource",
+    "course": "38.duiyi",
+    "md": 0
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/images/java-suite",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/34.java-suite/blog/images",
+    "kind": "resource",
+    "course": "34.java-suite",
+    "md": 0
+  },
+  {
+    "src": "/Users/Wang/Code/github/web-x-blog/work/blog/source/demos/java-suite",
+    "dst": "/Users/Wang/Code/github/web-x-blog/work/34.java-suite/blog/demos",
+    "kind": "resource",
+    "course": "34.java-suite",
+    "md": 0
+  }
+]

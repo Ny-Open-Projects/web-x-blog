@@ -91,3 +91,18 @@ work/target/{科目}/{卡片}.md  --拷-->  work/blog/source/_posts/{卡片}.md 
   - 起本地服务：`cd work/blog && ./node_modules/.bin/hexo server -p 4000`
   - 重新生成：`./node_modules/.bin/hexo generate`
 - 最近动作：工作空间初始化（骨架 + 交接文档 + hexo 站点）
+
+### 8.1 `39.妙码学院-大前端架构师训练营`（2026-12-10 纳入事实源）
+
+- 素材：`work/source/39.妙码学院-大前端架构师训练营/`（23M / 452 文件），**只读**，与旧科目同等红线。
+- 成稿：`work/source/39.妙码学院-大前端架构师训练营/blog/` 下 **285 篇**，14 个分组；不要与 `work/blog/` 混为一谈。
+- 第一遍检查（只看正确性与严谨性，**不做修订**）已全部完成：
+  - 批次清单 `ai/memory/miaoma39-batches.json`（57 批 × 5 篇）；断点 `ai/memory/miaoma39-review-progress.md`（状态 = 完成）。
+  - 报告 `work/target/39.妙码学院-大前端架构师训练营/batches/batch-01.md` … `batch-57.md`。
+  - 复核口径：报告正文逐条 `#### [硬错/存疑/严谨性]` 与批次表、各报告汇总表三处必须相等；当前一致，合计 **硬错 532 / 存疑 191 / 严谨性 645**。
+  - 所有硬错均为「只读检查」结论，原文未改；开始修订前须用户明确授权，并另建修订台账。
+- 修订/优化（2026-12-11 用户授权「全部推进 修复和优化」）**已全部完成**：
+  - 57/57 批、285/285 篇修订稿落盘 `work/target/39.妙码学院-大前端架构师训练营/blog/<原分组>/<同名>.md`；修复记录 `fixes/batch-01..57.md`（逐条对应报告条目）。
+  - 断点/台账 `ai/memory/miaoma39-fix-progress.md`（状态 = 已全部完成）；质检脚本 `ai/scripts/miaoma39_verifyfix.py`，全量重跑 **硬性 0**。
+  - 全库残留的存疑项均已在 fixes 中写明「缺什么证据」；14 条提示为已核实的原文固有项或脚本误报。
+  - `work/source/` 全程只读未动。后续如需 Hexo 出站，需把 target 侧 blog 接入 `work/blog/source`（未做）。

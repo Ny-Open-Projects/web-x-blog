@@ -22,10 +22,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "work/source/34.java-suite"
-TGT = ROOT / "work/target/34-java-suite"
-POSTS = ROOT / "work/blog/source/_posts/java-suite"
-IMG_DST = ROOT / "work/blog/source/images/java-suite"
+SRC = ROOT / "work/34.java-suite/source"
+TGT = ROOT / "work/34.java-suite/target"
+POSTS = ROOT / "work/34.java-suite/blog"
+IMG_DST = ROOT / "work/34.java-suite/blog/images"
 DEMO_DST = ROOT / "work/blog/source/demos/java-suite"
 RPT = TGT / "_reports"
 

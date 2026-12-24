@@ -6,7 +6,7 @@
 实测证据重建：22 章节点 + 25 个补录技术点 + 7 个代码模块 + 引用的既有概念；
 删除 PASS3 判定的 4 条幽灵/弱边，补齐 6 类缺边。每条边带 evidence。
 
-产出：work/target/mksz824/_SCANS/knowledge_graph_v2.json
+产出：work/24.mksz824/target/_SCANS/knowledge_graph_v2.json
 """
 from __future__ import annotations
 

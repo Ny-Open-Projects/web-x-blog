@@ -1,0 +1,22 @@
+[
+  {
+    "file": "ai/scripts/ingest_java_suite.py",
+    "hits": [
+      [
+        "work/blog/source/images/java-suite",
+        "work/34.java-suite/blog/images",
+        1
+      ]
+    ]
+  },
+  {
+    "file": "ai/scripts/duyi_qc.py",
+    "hits": [
+      [
+        "/work/blog/source/images/duiyi",
+        "/work/38.duiyi/blog/images",
+        1
+      ]
+    ]
+  }
+]

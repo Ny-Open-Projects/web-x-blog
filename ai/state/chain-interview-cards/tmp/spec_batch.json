@@ -1,0 +1,114 @@
+{
+ "A04": {
+  "L1": [
+   {
+    "topic": "fs 与文件 IO",
+    "stem": "同样是把一个 500MB 的日志文件读进程序，fs.readFile 和 fs.createReadStream 在内存占用上有什么本质差别？什么时候该用哪一个？",
+    "answer": "readFile 会先把整个文件读进一段连续内存，一次性拿到完整 Buffer 或字符串，峰值内存至少等于文件大小，文件越大越容易触发堆外内存压力和 GC 抖动，好处是接口简单、拿到的内容可随机访问。createReadStream 内部按 highWaterMark 分块读取，默认每次只拿到一小段 Buffer，处理完一块再读下一块，峰值内存与文件大小无关，只和分块大小与下游消费速度有关。因此读配置文件、小 JSON 用 readFile 更直接；读大文件做逐行解析、上传转发、压缩转码时用流式接口，配合背压机制才不会把内存打满。需要注意流式接口是异步事件模型，错误要监听 error 事件，结束要等 end 或 finished 回调，不能像同步代码那样顺序书写。",
+    "followups": [
+     "如果只要统计一个大文件里某关键字出现的次数，用哪种方式更省内存？",
+     "用流处理时怎样确保最后一块也被消费完再返回结果？"
+    ]
+   },
+   {
+    "topic": "fs 与文件 IO",
+    "stem": "fs.readdir 带 withFileTypes 选项时返回的元素是什么类型？怎样区分普通文件、目录和符号链接？",
+    "answer": "带上 withFileTypes 之后，readdir 返回的不再是字符串名称，而是 Dirent 对象。每个 Dirent 提供 name 属性，以及 isFile、isDirectory、isSymbolicLink、isBlockDevice 等一系列判断方法，直接调用即可分辨条目类型，不需要再对每个路径额外做一次 stat。这个细节在遍历目录树时很重要：不带该选项时，想判断一个条目是不是目录，只能拼出完整路径再逐个 stat，会多出大量系统调用；带了该选项，类型信息随目录项一起返回，遍历成本明显降低。要注意 Dirent 只描述条目本身，符号链接不会被自动跟随，如果想判断链接最终指向的是不是目录，仍需要额外调用 stat 或 realpath，而不能用 isDirectory 的结果代替。",
+    "followups": [
+     "遍历一个只有条目名称的字符串数组时，怎样判断某个条目是目录？",
+     "为什么符号链接用 isDirectory 判断可能和 stat 的结果不一致？"
+    ]
+   },
+   {
+    "topic": "fs 与文件 IO",
+    "stem": "fs.unlink 和 fs.rmdir 都能删除路径，它们的适用对象有什么不同？删一个非空目录该用哪个接口？",
+    "answer": "unlink 用于删除单个文件链接，对应系统调用 unlink，传入目录路径会报错；rmdir 用于删除空目录，目录里只要还有任何条目就删除失败。两者职责单一，不能互换。要删除一个可能非空的目录，现代 Node 应该用 fs.rm 并传入 recursive 与 force 选项，前者递归删除子目录和文件，后者在路径不存在时静默处理，避免竞态条件下抛出 ENOENT。历史上有人用 rmdir 配 recursive 参数，这个用法已经被废弃并会触发弃用警告，新代码不应再依赖。清理临时目录时还要注意：递归删除是不可撤销操作，路径一定要由代码内部拼接并校验，绝不能把用户输入直接当作删除目标，否则会形成任意路径删除漏洞。",
+    "followups": [
+     "为什么删除文件叫 unlink 而不是 delete，和硬链接有什么关系？",
+     "删除一个目录前怎样先判断它可能非空？"
+    ]
+   },
+   {
+    "topic": "fs 与文件 IO",
+    "stem": "调用 fs.stat 时，bigint 和 throwIfNoEntry 这两个选项分别解决什么问题？",
+    "answer": "bigint 选项让 stat 返回的数值字段以 BigInt 类型给出，而不是普通的 Number。默认情况下文件大小、时间戳等字段是浮点数表示，超过安全整数范围的大文件时间戳或 inode 号会丢失精度，开启后这些字段变成 BigInt，适合处理超大文件或需要与底层系统精确对齐的场景，代价是这些值不能直接和 Number 做混合算术，需要显式转换。throwIfNoEntry 选项控制路径不存在时的行为，默认值为 true，文件不存在直接抛出 ENOENT 异常；设为 false 时改为返回 undefined，让调用方自己判断存在性，这在探测性检查里可以少写一层 try catch。两个选项可以一起使用，它们分别作用于返回值的数值类型和不存在时的错误策略，互不冲突。",
+    "followups": [
+     "为什么默认情况下 stat 的 size 字段在大文件上可能不准？",
+     "把 throwIfNoEntry 设为 false 后，调用方还要处理哪些情况？"
+    ]
+   },
+   {
+    "topic": "fs 与文件 IO",
+    "stem": "fs.access 的 X_OK 常量表示什么？检查一个脚本是否可执行时，为什么不能只看文件是否存在？",
+    "answer": "X_OK 是 fs.constants 里的访问模式常量，表示检查调用进程对目标路径是否具有执行权限。access 的其他常用模式还有 F_OK 检查存在性、R_OK 检查读权限、W_OK 检查写权限，多种模式可以用按位或组合一次检查。只看文件存在是不够的：一个文件可能没有执行位，当前用户也可能因为属主或用户组关系没有相应权限，存在性和可执行性是两件独立的事。要提醒的是，access 检查的是发起检查那一刻的权限，实际打开文件之间可能发生权限变更，所以正确做法是直接用 open 或 exec 并捕获错误，把 access 当作提前给出更友好提示的手段，而不是安全保证。另外检查权限时使用的是进程的有效用户 ID，和文件本身的模式位要一起看。",
+    "followups": [
+     "F_OK 与 R_OK 的检查结果在什么情况下会不同？",
+     "为什么 access 检查通过之后打开文件仍可能失败？"
+    ]
+   },
+   {
+    "topic": "Buffer 与二进制",
+    "stem": "Buffer.from 传入一个 ArrayBuffer 或 TypedArray 视图时，新 Buffer 和原内存是什么关系？修改其中一方会影响另一方吗？",
+    "answer": "当 Buffer.from 接收 ArrayBuffer 时，新 Buffer 与传入的内存共享同一段底层存储，不会复制字节，因此通过 Buffer 修改内容会反映到原 ArrayBuffer 上，反过来也一样。接收 TypedArray 或其视图时，Buffer 只覆盖视图所引用的那段区间，起始位置和长度由 byteOffset 与 byteLength 决定，而不是整个底层缓冲。这个共享语义在解析网络包或复用大块内存时很有用，可以避免一次昂贵的拷贝，但也意味着把 Buffer 交给不了解这一点的下游代码可能造成数据被意外改写。如果需要独立副本，应该显式调用 Buffer.from(buffer) 的单参数拷贝形式，或者先分配新 Buffer 再用 copy 写入。还要区分 Buffer.from(arrayBuffer, byteOffset, length) 传入偏移与长度的重载，它同样共享内存，只是限定了可见窗口。",
+    "followups": [
+     "怎样从一个 TypedArray 视图创建不共享内存的独立 Buffer？",
+     "为什么用共享 Buffer 解析网络包时下游改写会带来隐患？"
+    ]
+   },
+   {
+    "topic": "Buffer 与二进制",
+    "stem": "Buffer.byteLength 和字符串 length 结果常常不同，UTF-8 下一个中文字符占几个字节？为什么计算 HTTP 响应体长度必须用 byteLength？",
+    "answer": "字符串的 length 返回的是 UTF-16 代码单元的个数，和最终写进网络或文件的字节数不是一回事。在 UTF-8 编码下一个常用汉字占三个字节，emoji 一类增补字符占四个字节，而英文和数字只占一个字节，所以直接拿 length 当字节数会系统性偏小。Buffer.byteLength 会按指定编码计算真实字节数，第二个参数可传 utf8、base64、hex 等，默认是 utf8。HTTP 的 Content-Length 头描述的是实体主体的八位字节数，服务器写回响应时若用字符数填写，客户端按字节读取就会在内容没传完时提前结束连接，或者在字节数多时挂起等待。涉及 multipart 拼接、文件分片上传的边界计算同样要用字节长度，否则中文内容很容易出现截断和乱码。",
+    "followups": [
+     "为什么字符串 length 会把一个 emoji 算成两个字符？",
+     "计算 base64 编码后内容的字节长度时要注意什么？"
+    ]
+   },
+   {
+    "topic": "Buffer 与二进制",
+    "stem": "Buffer.compare 的返回值规则是什么？为什么它可以直接传给数组的 sort 方法对 Buffer 列表排序？",
+    "answer": "Buffer.compare 按字典序逐字节比较两段 Buffer，返回一个整数：相等返回零，第一个在字典序上更小返回负数，更大返回正数。这里比较的是无符号字节值，比较长度不同的内容时，前缀相同则较短的一方更小。数组的 sort 方法正是依靠比较函数返回负数、零、正数来决定两个元素的相对顺序，而 Buffer.compare 的签名和这个约定天然吻合，写成 bufList.sort(Buffer.compare) 就能按字节序排列，不需要自己再包一层转换。排序二进制数据常见于确定性序列化、内容寻址和去重：把候选人名称、哈希摘要等字节序列统一排序后再拼接，能让相同输入始终得到相同结果。注意 sort 默认是原地排序，会改变原数组顺序，且字符串形式的小写字母与大写字母按 ASCII 值比较，和中文本的拼音或笔画顺序无关。",
+    "followups": [
+     "两个 Buffer 前缀相同但长度不同时，compare 如何判定大小？",
+     "为什么做内容寻址时要先对字节序列排序再拼接？"
+    ]
+   },
+   {
+    "topic": "Stream 四类型",
+    "stem": "Writable 流开启 writableObjectMode 后，write 方法可以接收什么数据？和默认字节模式有什么区别？",
+    "answer": "默认的 Writable 流面向字节，write 只接受字符串或 Buffer，其它类型会抛出类型错误，内部统计的 highWaterMark 单位是字节。开启 writableObjectMode 之后，write 可以接收任意 JavaScript 值，包括对象、数组、数字，highWaterMark 的单位也随之变成对象个数而不是字节数，背压判断改为按缓存队列里的对象数量计算。这个模式常见于把处理结果写进下游队列或数据库写入器，例如上游 Transform 产出结构化记录，下游 Writable 每条记录执行一次插入。要注意对象模式不会自动序列化，写入对象时若要落盘或发到网络，需要自己决定 JSON 序列化和分隔格式；另外对象计数与内存占用不再等价，一个对象可能远大于一个字节，highWaterMark 需要根据对象体积重新估算，否则背压阈值会形同虚设。",
+    "followups": [
+     "对象模式下 highWaterMark 的单位发生了什么变化？",
+     "把对象模式流的数据写入文件时还缺少哪一步？"
+    ]
+   },
+   {
+    "topic": "背压与 pipeline",
+    "stem": "Writable 流的 write 返回 false 后，为什么要等 drain 事件再继续写？不理会返回值直接循环写会怎样？",
+    "answer": "write 返回 false 表示内部缓冲区已经达到或超过 highWaterMark，继续写入不会立刻被拒绝，但数据会堆积在内存里，直到流把已有数据交给底层并腾出空间。drain 事件正是缓冲区排空、可以安全恢复写入的信号。正确写法是当 write 返回 false 时暂停上游读取或停止生产，监听一次 drain 后再继续；如果完全不管返回值，在一个快速生产者对慢速消费者的场景里，缓冲区会无界增长，最终内存耗尽，或者对象模式下队列长度失控。手工处理背压容易漏掉错误与清理逻辑，实际项目更推荐直接用 pipeline，它把背压传播、错误转发和流销毁都封装好。需要注意 write 返回 false 并不表示写入失败，只是提示应当放缓节奏，返回 true 也不代表数据已经落盘，确认落盘要看回调或 finish 事件。",
+    "followups": [
+     "write 返回 false 是否意味着这次写入被拒绝了？",
+     "为什么实际项目更推荐用 pipeline 而不是手写 drain 监听？"
+    ]
+   },
+   {
+    "topic": "net / dgram / dns",
+    "stem": "dns.promises 模块和传统的 dns.lookup 回调接口有什么不同？resolve4 返回的记录又和 lookup 返回的地址有什么区别？",
+    "answer": "dns.promises 提供基于 Promise 的接口，例如 lookup、resolve4、resolvePtr 都返回 Promise，可以用 async 加 await 顺序书写，避免回调嵌套和手动错误转换，行为和对应的回调版本一致。关键差异在解析路径：lookup 走操作系统解析机制，会读取本机 hosts 文件并遵循系统配置，返回单个或多个 IP 地址；resolve4 则直接发起 DNS 查询，读取的是权威记录，不经过 hosts 文件映射，返回的是记录对象，除 address 外还带 ttl。因此排查本机 hosts 覆盖域名解析的问题时，用 lookup 才能复现真实应用程序的行为，而想知道 DNS 侧的配置是否生效要用 resolve4。做服务发现或需要缓存策略时，ttl 信息也很有用。两者都可能因为网络或域名不存在而抛错，生产代码应设置超时并考虑重试。",
+    "followups": [
+     "为什么改了 hosts 文件后 resolve4 的结果看起来没变化？",
+     "lookup 返回的 IPv4 与 IPv6 顺序可以用什么选项控制？"
+    ]
+   },
+   {
+    "topic": "child_process",
+    "stem": "spawn 的 shell 选项设为 true 时带来了什么额外风险？为什么拼接用户输入的命令字符串是危险的？",
+    "answer": "spawn 默认不经过 shell，直接执行指定程序并把参数数组按原样传入，参数里即使含有分号、反引号、管道符，也只会被当成普通字符串，不会被解释成命令语法。把 shell 设为 true 之后，整条命令字符串会交给系统 shell 解析，元字符获得语法含义，于是把用户输入拼进命令字符串就等于把执行权交给用户，典型场景是文件下载工具把文件名拼进命令导致任意命令执行。正确做法是把程序名和参数分开传递，例如 spawn(命令, [参数数组])，并对必须走 shell 的场景做严格白名单和转义。exec 与 execFile 的区别也源于此：exec 内部启动 shell 解析字符串，更适合短命令；execFile 直接执行文件，安全性更好。另外启用 shell 后进程树结构会变化，终止子进程时可能只杀掉 shell 而留下真正的子进程，需要按进程组处理。",
+    "followups": [
+     "为什么 execFile 比 exec 更适合处理包含用户输入的命令？",
+     "用 shell 启动的子进程在 kill 时可能遇到什么问题？"
+    ]
+   }
+  ]
+ }
+}

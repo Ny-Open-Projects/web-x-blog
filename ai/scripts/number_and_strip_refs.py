@@ -302,7 +302,7 @@ def backup():
     path = os.path.join(BACKUP_DIR, f"pass1-pre-{ts}.tar.gz")
     with tarfile.open(path, "w:gz") as tar:
         tar.add(TARGET, arcname="work/target")
-        tar.add(PYI, arcname="work/py-interview/target")
+        tar.add(PYI, arcname="work/13.py-interview/target/target")
     return path
 
 def do_run():

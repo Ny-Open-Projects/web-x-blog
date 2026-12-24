@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """mksz824 target 卡片 → blog _posts 落位。
 
-读取 work/target/mksz824/_CARDS_META.json，把每张卡片加 hexo front-matter
-后拷到 work/blog/source/_posts/mksz824/<NNNN>-<原文件名>（4 位全局序号，与 mksz826 同范式）。
+读取 work/24.mksz824/target/_CARDS_META.json，把每张卡片加 hexo front-matter
+后拷到 work/24.mksz824/blog/<NNNN>-<原文件名>（4 位全局序号，与 mksz826 同范式）。
 
 用法：python3 ai/scripts/publish_mksz824.py [--only-status polished]
 """

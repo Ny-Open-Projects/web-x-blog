@@ -15,8 +15,8 @@ C. 背诵卡 notes/quiz/facts/ 13 域 2550 条事实矩阵 → 一条一卡（�
 import re
 from pathlib import Path
 
-SRC = Path("/Users/Wang/Code/github/web-x-blog/work/source/33.java-interview")
-DST = Path("/Users/Wang/Code/github/web-x-blog/work/target/33-java-interview")
+SRC = Path("/Users/Wang/Code/github/web-x-blog/work/33.java-interview/source")
+DST = Path("/Users/Wang/Code/github/web-x-blog/work/33.java-interview/target")
 DATE = "2026-11-18"
 COURSE_TAG = "33"
 

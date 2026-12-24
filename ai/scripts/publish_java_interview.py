@@ -8,7 +8,7 @@
 import shutil
 from pathlib import Path
 
-TGT = Path("/Users/Wang/Code/github/web-x-blog/work/target/33-java-interview")
+TGT = Path("/Users/Wang/Code/github/web-x-blog/work/33.java-interview/target")
 POSTS = Path("/Users/Wang/Code/github/web-x-blog/work/blog/source/_posts")
 MAIN = POSTS / "java-interview"
 CARDS = POSTS / "java-interview-cards"

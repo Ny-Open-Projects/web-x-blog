@@ -19,8 +19,8 @@ import collections
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-M4 = ROOT / "work/source/34.java-suite/m4-advanced-6projects"
-OUT = ROOT / "work/target/34-java-suite/m4"
+M4 = ROOT / "work/34.java-suite/source/m4-advanced-6projects"
+OUT = ROOT / "work/34.java-suite/target/m4"
 UNITS = OUT / "_units.json"
 STATE = OUT / "_m4_state.json"
 

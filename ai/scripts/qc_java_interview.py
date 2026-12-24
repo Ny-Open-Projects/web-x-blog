@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-DST = Path("/Users/Wang/Code/github/web-x-blog/work/target/33-java-interview")
+DST = Path("/Users/Wang/Code/github/web-x-blog/work/33.java-interview/target")
 
 def main():
     problems = []

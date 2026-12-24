@@ -10,7 +10,7 @@ check() {
   /Users/Wang/.workbuddy/binaries/python/versions/3.13.12/bin/python3 - "$BATCHES" <<'PY'
 import json, re, sys
 from pathlib import Path
-NIGHT = Path("ai/night"); TGT = Path("work/target/k8stop")
+NIGHT = Path("ai/night"); TGT = Path("work/03.k8stop/target")
 want = []
 for b in sys.argv[1].split():
     want += json.loads((NIGHT / f"todo_{b}.json").read_text(encoding="utf-8"))

@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-M4T = ROOT / "work/target/34-java-suite/m4"
+M4T = ROOT / "work/34.java-suite/target/m4"
 UNITS = M4T / "_units.json"
 STATE = M4T / "_m4_state.json"
 POSTS = M4T / "posts"
