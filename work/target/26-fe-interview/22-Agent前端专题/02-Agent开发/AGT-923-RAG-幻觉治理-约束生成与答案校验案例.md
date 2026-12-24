@@ -26,10 +26,35 @@ async function guardedAnswer(q, hits) {
     }
   }
   // 数字双盲：数字类幻觉零容忍，不走同义改写豁免
-  const stray = (ans.match(NUM_RE) ?? []).filter(n => !hits.some(h => h.text.includes(n)));
+  const sources = hits.map(h => normalizeNumbers(h.text));
+  const stray = (ans.match(NUM_RE) ?? [])
+    .filter(n => !sources.some(t => numberAppears(t, n)));
   if (stray.length) return degrade(ans, `数字未在材料中出现：${stray.join('、')}`);
   return ans;
 }
-const NUM_RE = /\d+(?:\.\d+)?(?:%|元|万|亿|年|个月|天|小时|分钟)?/g;   // 时间 / 金额 / 百分比
+const NUM_RE = /\d+(?:\.\d+)?(?:%|元|万|亿|年|个月|月|天|小时|分钟|秒|个|件|次|人|倍|条|行)?/g;   // 时间 / 金额 / 百分比
+// 数字与单位之间的空格不算差异："2024 年" ≡ "2024年"
+const normalizeNumbers = (text) =>
+  String(text ?? '').replace(/(\d)\s+(?=[%元万亿年月日时分秒个件次人倍条行])/g, '$1');
+// 单位可折算成数值比对：来源写 "100000" 也算命中答案里的 "10万"
+const UNIT_SCALE = { 万: 1e4, 亿: 1e8 };
+function numberAppears(text, token) {
+  const m = /^(\d+(?:\.\d+)?)(.*)$/.exec(token);
+  if (!m) return text.includes(token);
+  const [, num, unit] = m;
+  const candidates = [num + unit];
+  // 量词差异不算冲突："3个" 与来源 "3" 视为同一数字
+  if (!UNIT_SCALE[unit] && unit) candidates.push(num);
+  if (UNIT_SCALE[unit]) {
+    const scaled = Number(num) * UNIT_SCALE[unit];
+    if (Number.isFinite(scaled)) candidates.push(String(scaled));
+  }
+  return candidates.some(c => {
+    const esc = c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // 边界匹配：数字前后不能紧邻其它数字字符，
+    // 否则答案里的 "24" 会被来源 "2024" 命中，数字幻觉直接放行
+    return new RegExp(`(?<![0-9])${esc}(?![0-9])`).test(text);
+  });
+}
 ```
 
