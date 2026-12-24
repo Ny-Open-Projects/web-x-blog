@@ -1,7 +1,7 @@
 ---
 title: [SOFT-205] 谈薪三大策略：锚定、条件交换、BATNA 各怎么用？
 date: 2026-11-20
-categories: [软技能够]
+categories: [软技能]
 tags: [前端面试, 面试题, 22]
 type: 面试题
 ---
