@@ -13,7 +13,7 @@ type: 笔试题
 **答**：
 
 ```javascript
-import { createSignal } from './mini.js';
+import { createSignal, untrack } from './mini.js';
 
 function parseHash() {
   const raw = location.hash.slice(1) || '/';

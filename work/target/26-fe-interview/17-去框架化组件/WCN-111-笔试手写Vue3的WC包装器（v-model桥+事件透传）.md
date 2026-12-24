@@ -14,7 +14,7 @@ type: 笔试题
 
 ```ts
 // defineWcBridge.ts
-import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue';
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 export function defineWcBridge(tag, { events = [] } = {}) {
   return defineComponent({
@@ -37,6 +37,8 @@ export function defineWcBridge(tag, { events = [] } = {}) {
           }
         }
       });
+      // 首帧之后宿主更新 modelValue 也要回写 property（双向桥的另一半）
+      watch(() => props.modelValue, (v) => { if (el.value) el.value.value = v; });
       onBeforeUnmount(() => unbinders.forEach((u) => u()));
       const onInput = (e) => emit('update:modelValue', e.detail?.value ?? e.target.value);
       return () => h(tag, { ...attrs, ref: el, onInput });

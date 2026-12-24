@@ -26,11 +26,11 @@ export async function retryFetch(url, { retries = 3, base = 500, signal, ...init
     for (let attempt = 0; attempt <= retries; attempt++) {
       try {
         const res = await fetch(url, { ...init, signal });
-        if (res.ok || (res.status >= 400 && res.status < 500)) {
-          breaker.delete(url);                      // 成功重置熔断
+        if (res.ok) {
+          breaker.delete(url);                      // 仅 2xx 成功重置熔断
           return res;
         }
-        if (res.status < 500) return res;           // 4xx 语义错误不重试
+        if (res.status < 500) return res;           // 4xx（及 3xx）语义错误不重试，也不重置熔断
         throw new Error(`http ${res.status}`);
       } catch (e) {
         if (e.name === 'AbortError') throw e;       // 用户取消不重试

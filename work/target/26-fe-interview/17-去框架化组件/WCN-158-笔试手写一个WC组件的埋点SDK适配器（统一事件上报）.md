@@ -18,6 +18,10 @@ export function installWcTracker(trackFn, { tags = null, flushMs = 500, maxBatch
   const seen = new Map();     // "tag|event" -> lastTs（1 秒去重）
   let timer;
 
+  // 页面上下文：path / referrer / uid（uid 取业务注入或本地匿名标识）
+  const readUid = () => { try { return localStorage.getItem('uid') ?? 'anonymous'; } catch { return 'anonymous'; } };
+  const pageCtx = () => ({ path: location.pathname, referrer: document.referrer, uid: readUid() });
+
   const handler = (e) => {
     if (e.type !== 'wc-track') return;
     const host = e.composedPath().find((n) => n?.nodeType === 1 && n.tagName?.includes('-') && n.localName !== 'wc-track');
@@ -30,7 +34,7 @@ export function installWcTracker(trackFn, { tags = null, flushMs = 500, maxBatch
     queue.push({
       tag, version: host.constructor.__WC_VERSION__ ?? 'unknown',
       name: e.detail?.name, props: e.detail?.props,
-      path: location.pathname, ts: now,
+      ...pageCtx(), ts: now,
     });
     if (queue.length >= maxBatch) flush();
     else { clearTimeout(timer); timer = setTimeout(flush, flushMs); }

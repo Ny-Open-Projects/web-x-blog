@@ -8,7 +8,7 @@ type: 笔试题
 
 ## WCN-194：笔试：手写共享 IntersectionObserver 调度器
 
-**题目**：长页面有 500 个组件各自 new IntersectionObserver——实现共享调度器 `SharedIO`：① 单例 observer（按 rootMargin 分桶，同配置共用）；② `observe(el, cb)` / `unobserve(el)`；③ 回调隔离：只调用自己的 cb；④ 页面隐藏（visibilitychange）暂停派发，恢复时补发变化；⑤ 元素移除 DOM 自动清理；⑥ 统计： observers created（应恒为分桶数）、tracked 数。
+**题目**：长页面有 500 个组件各自 new IntersectionObserver，实现共享调度器 `SharedIO`：① 单例 observer（按 rootMargin 分桶，同配置共用）；② `observe(el, cb)` / `unobserve(el)`；③ 回调隔离：只调用自己的 cb；④ 页面隐藏（visibilitychange）暂停派发，恢复时补发变化；⑤ 元素移除 DOM 自动清理；⑥ 统计： observers created（应恒为分桶数）、tracked 数。
 
 **答**：
 
@@ -22,7 +22,7 @@ export class SharedIO {
   }
 
   #obs; #cbs = new WeakMap(); #pending = [];
-  #paused = false;
+  #tracked = 0; #paused = false;
   constructor(rootMargin) {
     this.#obs = new IntersectionObserver((entries) => {
       if (this.#paused) { this.#pending.push(...entries); return; }  // 页面隐藏攒批
@@ -39,9 +39,15 @@ export class SharedIO {
       }
     });
   }
-  observe(el, cb) { this.#cbs.set(el, cb); this.#obs.observe(el); }
-  unobserve(el) { this.#cbs.delete(el); this.#obs.unobserve(el); }
-  get stats() { return { buckets: SharedIO.#buckets.size, tracked: this.#cbs.size ?? 'WeakMap' }; }
+  observe(el, cb) {
+    if (!this.#cbs.has(el)) this.#tracked++;       // WeakMap 无 size，单独计数
+    this.#cbs.set(el, cb); this.#obs.observe(el);
+  }
+  unobserve(el) {
+    if (this.#cbs.delete(el)) this.#tracked--;
+    this.#obs.unobserve(el);
+  }
+  get stats() { return { observers: SharedIO.#buckets.size, buckets: SharedIO.#buckets.size, tracked: this.#tracked }; }
 }
 // 组件用法（500 个组件 → 只有几个 observer 实例）
 // SharedIO.get('200px').observe(this, (en) => { if (en.isIntersecting) this.#load(); });

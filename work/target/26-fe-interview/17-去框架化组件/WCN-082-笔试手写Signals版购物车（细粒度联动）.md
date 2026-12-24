@@ -13,7 +13,7 @@ type: 笔试题
 **答**：
 
 ```javascript
-import { createSignal, computed } from './mini.js';
+import { createSignal, computed, effect } from './mini.js';
 import { bindList } from './w73.js';
 
 export function createCart(container, rowTpl) {

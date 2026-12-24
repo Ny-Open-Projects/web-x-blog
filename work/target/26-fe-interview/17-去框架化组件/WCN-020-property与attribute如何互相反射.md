@@ -17,13 +17,15 @@ type: 面试题
 
 ```javascript
 class Gauge extends HTMLElement {
-  static observedAttributes = ['max', 'label'];
+  static observedAttributes = ['value', 'max', 'label']; // value 也要观察：反射回的 attribute 才能触发回调
   #value = 0; // 私有字段承载 property 真值
   get value() { return this.#value; }
   set value(v) {
     this.#value = Number(v) || 0;
-    // 原始值反射到 attribute，SSR/no-JS 可见；复杂值不反射
-    if (typeof v === 'number') this.setAttribute('value', String(v));
+    // 原始值（number/string）反射到 attribute，SSR/no-JS 可见；对象/数组/函数等复杂值不反射
+    if (typeof v === 'number' || typeof v === 'string') {
+      if (this.getAttribute('value') !== String(v)) this.setAttribute('value', String(v));
+    }
     this.render();
   }
   attributeChangedCallback(name, o, n) {

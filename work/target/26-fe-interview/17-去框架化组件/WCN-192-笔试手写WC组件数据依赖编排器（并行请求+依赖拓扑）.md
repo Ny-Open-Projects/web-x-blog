@@ -13,31 +13,33 @@ type: 笔试题
 **答**：
 
 ```javascript
-export async function orchestrate(spec) {
-  const resolving = new Set();              // 循环检测
+export async function orchestrate(spec, ctx = {}) {
+  const pending = new Map();                // name -> Promise：同一节点只执行一次，共享上游不误判成环
+  const resolving = new Set();              // 循环检测（当前调用链）
   const results = {}; const timings = {};
 
   function run(name, stack = []) {
-    if (name in results) return results[name];
+    if (pending.has(name)) return pending.get(name);   // 已启动（含并发共享的上游）
     if (resolving.has(name)) throw new Error(`循环依赖: ${[...stack, name].join(' -> ')}`);
     resolving.add(name);
     const node = spec[name];
     const deps = node.dep ?? [];
     const started = performance.now();
-    return Promise.all(deps.map((d) => run(d, [...stack, name])))
+    const p = Promise.all(deps.map((d) => run(d, [...stack, name])))
       .then(async (depResults) => {
         const depMap = Object.fromEntries(deps.map((d, i) => [d, depResults[i]]));
         try {
-          const value = await node.fetch(depMap);
-          results[name] = value;
+          results[name] = await node.fetch(depMap, ctx); // ctx 透传（如 abortSignal / 缓存）
         } catch (e) {
           if (node.optional) results[name] = null;   // optional 降级为 null
           else throw Object.assign(e, { failedNode: name });
         }
         timings[name] = performance.now() - started;
-        resolving.delete(name);
         return results[name];
-      });
+      })
+      .finally(() => { resolving.delete(name); });      // 成功/失败都清理
+    pending.set(name, p);
+    return p;
   }
 
   await Promise.all(Object.keys(spec).map((n) => run(n)));

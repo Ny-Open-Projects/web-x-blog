@@ -16,29 +16,32 @@ type: 笔试题
 let activeSub = null;
 
 export function computed(fn) {
-  let value, dirty = true;
-  const deps = new Set();        // 我依赖的上游
-  const subs = new Set();        // 依赖我的下游
-  const self = {                 // 作为上游订阅者身份
-    deps, run: recompute,
+  let value, dirty = true, computing = false;
+  const deps = new Set();        // 我依赖的上游节点（signal / computed）
+  const subs = new Set();        // 依赖我的下游节点（computed / effect）
+  const self = {
+    deps, subs,
+    invalidate: () => { dirty = true; recompute(); }, // 上游变更：标脏并重算（pull）
   };
   function recompute() {
-    if (!dirty) return;
-    for (const d of deps) d.delete(self); deps.clear();
+    if (!dirty || computing) return; // 正在重算时只标脏，由本轮结束后读取方再拉取
+    computing = true;
+    for (const d of deps) d.subs.delete(self); deps.clear(); // 重算前清空并重建依赖（动态分支）
     const prev = activeSub; activeSub = self;
     try {
       const nv = fn();
       dirty = false;
-      if (!Object.is(nv, value)) {         // 相等短路：不惊动下游
+      if (!Object.is(nv, value)) {         // 相等短路：值没变就不向下游传播 invalidate
         value = nv;
-        for (const s of subs) s.invalidate();
+        for (const s of [...subs]) s.invalidate(); // 快照遍历：下游重算会重建依赖 Set
       }
-    } finally { activeSub = prev; }
+    } finally { activeSub = prev; computing = false; }
   }
   const read = () => {
-    if (activeSub) {                       // 被别人读取：建立双向依赖
+    if (activeSub === self) throw new Error('循环依赖: computed 读取了自身'); // 重入 = 成环
+    if (activeSub) {                       // 被别人读取：双向登记（下游 subs ← 我，我的 deps ← 下游）
       subs.add(activeSub);
-      if (activeSub.deps) activeSub.deps.add(subsKey);
+      activeSub.deps.add(self);
     }
     if (dirty) recompute();
     return value;
@@ -46,10 +49,9 @@ export function computed(fn) {
   read.invalidate = () => { dirty = true; recompute(); }; // pull 时立即重算
   return read;
 }
-const subsKey = Symbol('computed'); // 依赖集合登记（示意，实际实现里 deps 存上游 subs Set）
 
 // 链式口径：c = computed(() => b() + a())；改 a → b/c 都只标脏 → 读 c 时一条链重算一次
-// 循环：computed(() => c() + 1) 依赖自身 → recompute 重入检测：activeSub === self 时抛错
+// 循环：computed(() => c() + 1) 依赖自身 → read 时 activeSub === self 抛错（重入检测）
 ```
 
 **评分点**：
