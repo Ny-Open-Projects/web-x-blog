@@ -21,9 +21,12 @@ async function decisionSlaCompliance(period) {
     const delays = list.map(d => d.decidedAt - d.triggeredAt).sort((a, b) => a - b);
     const maxDelay = SLA_TIERS[lvl]?.maxDelay ?? Infinity;
     const p50 = quantile(delays, 0.5), p99 = quantile(delays, 0.99);   // 分位
+    // 合规按分位判（边界①：合规的分位 P50/P99）——用 P99 判级，
+    // 少量超时的长尾不判整级违规，但超限条数仍要报出来供定位
+    const withinSla = p99 <= maxDelay;
     return [lvl, { p50, p99, samples: delays.length, maxDelay,
-      withinSla: p99 <= maxDelay,                     // SLA 按分位判：P99 不超过该级别的时限
-      breaches: delays.filter(d => d > maxDelay).length }];
+      withinSla,
+      breaches: delays.filter(d => d > maxDelay).length }];   // 超限条数（长尾定位用，不参与判级）
   }));
   const violations = Object.entries(compliance)        // 分级约束（OPS-210）
     .filter(([, c]) => !c.withinSla).map(([level, c]) => ({ level, ...c }));

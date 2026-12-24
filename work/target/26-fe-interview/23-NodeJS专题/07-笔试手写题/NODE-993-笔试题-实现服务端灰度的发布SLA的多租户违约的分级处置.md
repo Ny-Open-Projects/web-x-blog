@@ -20,12 +20,20 @@ const ESCALATION_BY_TIER = {
   silver: { P0: 'immediate', P1: '4h', P2: 'next-day' },
   bronze: { P0: 'immediate', P1: 'next-day', P2: 'next-day' },
 };
+const TIERS = ['gold', 'silver', 'bronze'];
+const LEVELS = ['P0', 'P1', 'P2'];
 // 租户等级 × 违约级别的处置矩阵：9 个组合全覆盖，金租户走专属团队
 const HANDLING_MATRIX = Object.fromEntries(
   Object.entries(ESCALATION_BY_TIER).flatMap(([tier, byLevel]) =>
     Object.entries(byLevel).map(([level, escalate]) => [
       `${tier}-${level}`, { escalate, team: tier === 'gold' ? 'gold-team' : 'shared' },
     ])));
+// 构建期校验矩阵完整性：少配一格会让该组合在运行时才炸，
+// 这里直接指出来缺哪一格（需求①要求矩阵全覆盖）
+for (const tier of TIERS)
+  for (const level of LEVELS)
+    if (!HANDLING_MATRIX[`${tier}-${level}`])
+      throw new Error(`HANDLING_MATRIX_INCOMPLETE:${tier}-${level}`);
 async function handleTenantBreach(breach) {
   const handling = HANDLING_MATRIX[`${breach.tier}-${breach.level}`];
   if (!handling) throw new Error(`NO_HANDLING:${breach.tier}-${breach.level}`);   // 矩阵没覆盖到的组合：显式报错，别悄悄按错的处理

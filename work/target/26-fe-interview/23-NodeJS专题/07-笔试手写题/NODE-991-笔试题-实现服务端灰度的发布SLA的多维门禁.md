@@ -16,9 +16,9 @@ type: 笔试题
 ```javascript
 async function slaGates(release) {
   const checks = [
-    { name: 'compliance-7d', run: async () => (await recentCompliance(release.sla, 7)) >= release.sla.compliance, level: 'block' },   // 
-    { name: 'budget-remaining', run: async () => (await errorBudget(release.slo, 30)).remaining > 0, level: 'block' },   // 
-    { name: 'degrade-matrix', run: () => degradeMatrixCovers(release.sla), level: 'warn' },   // 
+    { name: 'compliance-7d', run: async () => (await recentCompliance(release.sla, 7)) >= release.sla.compliance, level: 'block' },   // 达标：直接比承诺值（边界① 近 7 天窗口）
+    { name: 'budget-remaining', run: async () => (await errorBudget(release.slo, 30)).remaining > 0, level: 'block' },   // 预算
+    { name: 'degrade-matrix', run: () => degradeMatrixCovers(release.sla), level: 'warn' },   // 降级预案
   ];
   const fails = [];
   for (const c of checks) {
@@ -28,7 +28,9 @@ async function slaGates(release) {
   const blocking = fails.filter(f => f.level === 'block');
   const waived = blocking.length > 0 && release.waiver?.valid === true;   // 门禁的豁免（OPS-229）
   return { pass: blocking.length === 0 || waived, waived, fails,
-    waiver: blocking.length && !waived ? requireWaiver(release) : null };
+    // 只有「确实被 block 且没有有效豁免」才需要走审批；
+    // 用布尔判断而不是 `blocking.length &&`，否则会返回 0 而不是 null
+    waiver: blocking.length > 0 && !waived ? requireWaiver(release) : null };
 }
 ```
 

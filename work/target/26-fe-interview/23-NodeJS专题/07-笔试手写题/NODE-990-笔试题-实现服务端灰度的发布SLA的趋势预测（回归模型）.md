@@ -14,12 +14,18 @@ type: 笔试题
 
 **答**：
 ```javascript
-const interceptOf = (reg) => reg.intercept ?? reg.b ?? 0;   // 有的回归实现把截距记在 b 上
+const interceptOf = (reg) => {
+  // 截距缺失不能静默当 0：那会让预测值整体偏移，且没有任何提示
+  const v = reg.intercept ?? reg.b;
+  if (typeof v !== 'number' || !Number.isFinite(v))
+    throw new Error('REGRESSION_INTERCEPT_MISSING');
+  return v;
+};
 async function slaTrendForecast(sla, { excludeEvents = true, events = [], applyAction = true } = {}) {
   const history = await monthlyCompliance(sla, 12, { exclude: excludeEvents ? events : null });   // 排除事件
   if (history.length < 3) return { forecast: null, ci: null, atRisk: false, action: null, reason: 'HISTORY_TOO_SHORT' };   // 样本太少不出预测
   const reg = linearRegression(history.map((h, i) => ({ x: i, y: h })));
-  const forecast = reg.slope * history.length + interceptOf(reg);   // 下月预测：x = 现有月数
+  const forecast = reg.slope * history.length + interceptOf(reg);   // 下月预测：x = 现有月数（即最后一个月之后）
   const ci = confidenceInterval(history, reg);         // 区间
   const atRisk = forecast < sla.slo.compliance;        // 风险
   return {

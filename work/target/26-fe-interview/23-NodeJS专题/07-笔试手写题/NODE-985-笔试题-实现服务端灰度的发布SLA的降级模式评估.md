@@ -20,12 +20,21 @@ async function degradedSlaAssessment(degradation, sla) {
   const exempt = degradationMatrix[degradation.type]?.slaExempt ?? false;   // 豁免声明（OPS-329）
   const metrics = await metricsDuring(degradation.window);
   const impacted = sla.metrics                              // 降级期间违约（豁免除外）
-    .filter(m => breached(m, metrics[m.key]))
+    .filter(m => {
+      const v = metrics[m.key];
+      if (typeof v !== 'number' || !Number.isFinite(v)) return false;   // 缺数据不当作违约
+      return breached(m, v);
+    })
     .map(m => ({ ...m, actual: metrics[m.key], degradedPeriod: true }));   // 降级期间的指标标记（NODE-690）
-  const verdict = exempt ? 'SLA_EXEMPT（OPS-329 声明）' : impacted.length ? 'BREACH' : 'OK';
-  await audit({ degradation: degradation.type, sla: sla.id, exempt, impacted, verdict });   // 评估的审计（OPS-273）
-  return { exempt, impacted, verdict,
-    propose: !exempt && impacted.length ? await slaChangeFlow(sla, { adjust: impacted }) : null };   // SLA 变更：真违约才提
+  // 窗口内取不到值的指标要单独列出来：缺数据不等于达标，不能静默放过
+  const missing = sla.metrics
+    .filter(m => typeof metrics[m.key] !== 'number' || !Number.isFinite(metrics[m.key]))
+    .map(m => ({ ...m, actual: metrics[m.key] ?? null, degradedPeriod: true, missing: true }));
+  const verdict = exempt ? 'SLA_EXEMPT（OPS-329 声明）'
+    : (impacted.length || missing.length) ? 'BREACH' : 'OK';
+  await audit({ degradation: degradation.type, sla: sla.id, exempt, impacted, missing, verdict });   // 评估的审计（OPS-273）
+  return { exempt, impacted, missing, verdict,
+    propose: !exempt && (impacted.length || missing.length) ? await slaChangeFlow(sla, { adjust: impacted }) : null };   // SLA 变更：真违约才提
 }
 ```
 

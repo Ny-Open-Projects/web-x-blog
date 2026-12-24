@@ -36,8 +36,15 @@ async function executeDecision(decision) {
     throw e;
   }
   let compensated = null;
-  if (!outcome.verified) {                              // 执行后指标没稳住：放量动作自动收回（OPS-227 善后）
-    if (decision.action === 'ramp') compensated = await ACTIONS.rollback({ ...decision.context, reason: 'unverified' });
+  if (!outcome.verified) {
+    // 执行后指标没稳住（OPS-227 善后）：
+    // 放量类动作要收回已放出的量；熔断/回滚类动作「收紧」本身就是安全方向，
+    // 再补偿反而会做反方向的事，只需告警转人工。
+    if (decision.action === 'ramp') {
+      // 补偿单独幂等：与动作本身共用幂等键会让「动作已执行、验证未过」的重试跳过补偿
+      compensated = await withIdempotency(`comp:${decision.id}`, async () =>
+        ACTIONS.rollback({ ...decision.context, reason: 'unverified' }));
+    }
     await alert({ type: 'DECISION_UNVERIFIED', decision, compensated });
   }
   await audit({ decision, ok: true, result: outcome, compensated });   // 审计（OPS-273）

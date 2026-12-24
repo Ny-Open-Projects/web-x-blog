@@ -20,12 +20,22 @@ function canonical(x) {
   if (x && typeof x === 'object') return `{${Object.keys(x).sort().map(k => `${JSON.stringify(k)}:${canonical(x[k])}`).join(',')}}`;
   return JSON.stringify(x) ?? 'undefined';            // JSON.stringify(undefined) 是 undefined，补成字符串
 }
+// 分析代码本体：可复核包要带「快照 + 口径 + 代码」三样，
+// 只给版本号常量的话第三方拿不到能重算的代码，包并不自足
+const ANALYSIS_CODE = `
+function computeCompliance(metrics) {
+  return metrics.length
+    ? metrics.reduce((s, m) => s + m.compliance, 0) / metrics.length
+    : 1;
+}`;                                                    // 分析代码（随包分发）
+const ANALYSIS_CODE_VER = 'v3';                       // 代码版本号（与代码本体一起给，便于对版本）
 async function slaReplicationPack(report) {
   const expectedHash = sha256(canonical(report.results));   // 期望结果
   const pack = {
     config: report.calVer,                             // 口径版本
     dataSnapshot: report.dataRev,                      // 快照
-    analysisCode: ANALYSIS_CODE_VER,                   // 分析代码
+    analysisCode: ANALYSIS_CODE,                       // 分析代码本体（可复核包三要素之一：快照+口径+代码）
+    analysisCodeVer: ANALYSIS_CODE_VER,               // 代码版本号（与代码本体一起给，便于对版本）
     expectedHash,
     verify: async (third) => {                         // 第三方重算（OPS-284）
       const recomputed = await third.recompute(pack.dataSnapshot, pack.config);   // 用包里的快照与口径版本去重算
