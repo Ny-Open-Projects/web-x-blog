@@ -22,7 +22,9 @@ const RULES = [
 ];
 
 function tint(ctx) {
-  const uid = ctx.state.uid ?? 0;
+  const uid = ctx.state.uid;                 // 未登录是 undefined：不再兜底成 0
+  // 匿名流量不进灰度：uid 缺失时取模会恒落在 0 号桶，导致匿名流量整体进灰度
+  if (uid == null) return 'stable';
   for (const rule of RULES) {
     const m = rule.match;
     if (m.uidIn && !m.uidIn.includes(uid)) continue;
@@ -33,10 +35,12 @@ function tint(ctx) {
   return 'stable';
 }
 
-app.use(async (ctx, next) => {                   // 染色中间件
-  const t = tint(ctx);
-  ctx.state.tint = t;
-  ctx.set('x-tint', t);                          // 响应可见 + 下游透传
-  await next();
-});
+function installTint(app) {
+  app.use(async (ctx, next) => {                   // 染色中间件
+    const t = tint(ctx);
+    ctx.state.tint = t;
+    ctx.set('x-tint', t);                          // 响应可见 + 下游透传
+    await next();
+  });
+}
 ```

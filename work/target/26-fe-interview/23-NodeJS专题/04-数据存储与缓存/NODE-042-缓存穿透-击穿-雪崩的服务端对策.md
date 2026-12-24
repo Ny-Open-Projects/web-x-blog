@@ -13,8 +13,6 @@ type: 面试题
 - **雪崩**（大量 key 同时过期/Redis 宕机）：过期时间加随机抖动（`base + random`）、多级缓存（本地 LRU + Redis）、Redis 高可用（哨兵/集群）、熔断降级兜底（DB 限流，宁可返回旧数据/默认数据）。
 
 ```javascript
-const pLimit = require('p-limit');
-
 // singleflight：进程内合并对同一 key 的并发回源
 const inflight = new Map();
 async function singleflight(key, loader) {
@@ -27,7 +25,9 @@ async function singleflight(key, loader) {
 async function getHotData(id) {
   const key = `hot:${id}`;
   // 1. 布隆过滤器前置（防穿透）：不存在直接返回 null，不碰 DB
-  if (!(await redis.bf?.exists('bloom:ids', id))) return null;
+  //    注意客户端口径统一：setex 是 ioredis 的 API，bf 是 node-redis 的 RedisBloom 模块，
+  //    同一个客户端不可能两者皆有。这里按 ioredis 口径，bf 走可选的独立 bloom 客户端
+  if (bloomClient?.bf && !(await bloomClient.bf.exists('bloom:ids', id))) return null;   // 没部署布隆模块就跳过预筛，别把请求全挡掉
 
   const cached = await redis.get(key);
   if (cached) return JSON.parse(cached);

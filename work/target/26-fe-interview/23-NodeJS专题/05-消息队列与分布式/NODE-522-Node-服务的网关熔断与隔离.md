@@ -18,12 +18,29 @@ class CircuitOpen extends Error {
   constructor(name) { super(`circuit open: ${name}`); this.code = 'CIRCUIT_OPEN'; }
 }
 class Breaker {
-  constructor(name, { errorRate = 0.5, minRequests = 20, probeAfterMs = 30e3, okToClose = 3 } = {}) {
-    Object.assign(this, { name, errorRate, minRequests, probeAfterMs, okToClose });
+  constructor(name, { errorRate = 0.5, minRequests = 20, probeAfterMs = 30e3, okToClose = 3, halfOpenMax = 1 } = {}) {
+    Object.assign(this, { name, errorRate, minRequests, probeAfterMs, okToClose, halfOpenMax });
     this.state = 'closed'; this.total = 0; this.fails = 0; this.okStreak = 0;
+    this.halfOpenInFlight = 0;   // 半开态在途探测数：必须限流，否则半开等于全开
   }
   async call(fn) {
     if (this.state === 'open') throw new CircuitOpen(this.name);  // 快速失败 → 降级
+    if (this.state === 'half-open') {
+      // 半开只放有限个探测请求进来：其余继续快速失败，
+      // 否则冷却一结束，下游就会同时涌入全部流量（熔断形同虚设）
+      if (this.halfOpenInFlight >= this.halfOpenMax) throw new CircuitOpen(this.name);
+      this.halfOpenInFlight++;
+      try {
+        const r = await fn();
+        this.onSuccess();
+        return r;
+      } catch (e) {
+        this.onFailure(e);
+        throw e;
+      } finally {
+        this.halfOpenInFlight--;
+      }
+    }
     this.total++;
     try { const r = await fn(); this.onSuccess(); return r; }
     catch (e) { this.onFailure(e); throw e; }

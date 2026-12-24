@@ -14,34 +14,51 @@ type: 面试题
 
 ```javascript
 // Node 作为 CDN 回源站
+const fs = require('node:fs');
+const path = require('node:path');
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const NO_CACHE = 'no-cache';
 
-router.get('/static/*', async (ctx) => {
-  const filePath = ctx.path.replace('/static/', '');
-  // 1. 指纹资源判断：含 hash 才允许长缓存，index.html 强协商
-  const isFingerprinted = /\.[0-9a-f]{8,}\.[a-z]+$/.test(filePath);
-  ctx.set('cache-control', isFingerprinted ? IMMUTABLE : NO_CACHE);
+function registerStaticRoute(router) {
+  router.get('/static/*', async (ctx) => {
+    const filePath = path.join(PUBLIC_DIR, ctx.path.replace('/static/', ''));
 
-  const stat = await fs.stat(path.join(PUBLIC_DIR, filePath)).catch(() => null);
-  if (!stat) { ctx.status = 404; return; }
+    // 防目录穿越：拼出来的路径必须还在静态目录里（先校验再设置任何响应头）
+    if (!filePath.startsWith(PUBLIC_DIR + path.sep)) { ctx.status = 403; return; }
 
-  // 2. 协商缓存：CDN 回源带 If-None-Match
-  const etag = `"${stat.size}-${stat.mtimeMs}"`;
-  ctx.set('etag', etag);
-  if (ctx.get('if-none-match') === etag) { ctx.status = 304; return; }   // 304：CDN 直接用缓存
+    // 1. 指纹资源判断：含 hash 才允许长缓存，index.html 强协商
+    const isFingerprinted = /\.[0-9a-f]{8,}\.[a-z]+$/.test(filePath);
+    ctx.set('cache-control', isFingerprinted ? IMMUTABLE : NO_CACHE);
 
-  // 3. 防盗链：回源请求带 CDN 签名（URL 签名在 CDN 配置，回源时验证）
-  const sign = ctx.get('x-cdn-sign');
-  if (PROTECTED_PATHS.some((p) => filePath.startsWith(p)) && !verifyCdnSign(sign, ctx.path)) {
-    ctx.status = 403; return;
-  }
+    const stat = await fs.promises.stat(filePath).catch(() => null);
+    if (!stat) { ctx.status = 404; return; }
 
-  ctx.type = mime(path.extname(filePath));
-  ctx.body = fs.createReadStream(path.join(PUBLIC_DIR, filePath));       // 流式回源
-});
+    // 2. 协商缓存：CDN 回源带 If-None-Match / If-Modified-Since
+    const etag = `"${stat.size}-${stat.mtimeMs}"`;
+    ctx.set('etag', etag);
+    const lastMod = stat.mtime.toUTCString();
+    ctx.set('last-modified', lastMod);
+    // 条件请求要覆盖三种形态：ETag 精确匹配、If-Modified-Since 时间比较、两者并存
+    // （只比 ETag 精确值会漏掉「只带 If-Modified-Since」的 CDN 回源）
+    const inm = ctx.get('if-none-match');
+    const ims = ctx.get('if-modified-since');
+    const etagMatch = inm === etag || (inm && inm.split(',').some((t) => t.trim() === etag));
+    const imsMatch = !etagMatch && ims && new Date(ims).getTime() >= Math.floor(stat.mtimeMs / 1000) * 1000;
+    if (etagMatch || imsMatch) { ctx.status = 304; return; }   // 304：CDN 直接用缓存
+
+    // 3. 防盗链：回源请求带 CDN 签名（URL 签名在 CDN 配置，回源时验证）
+    const sign = ctx.get('x-cdn-sign');
+    if (PROTECTED_PATHS.some((p) => filePath.startsWith(p)) && !verifyCdnSign(sign, ctx.path)) {
+      ctx.status = 403; return;
+    }
+
+    const type = mime(path.extname(filePath));
+    if (type) ctx.type = type;          // mime 未识别扩展名时返回 null：Koa 的 type setter 传 null 会抛错
+    ctx.body = fs.createReadStream(filePath);       // 流式回源
+  });
+}
 
 // 发版配合：构建产物文件名带 hash + HTML 引用新 hash
-// app.3f8a2b.js（immutable 一年） ← index.html（no-cache 每次协商）
+// app.3f8a2b91.js（immutable 一年） ← index.html（no-cache 每次协商）
 // 发版后：CDN 缓存 index.html 过期回源拿新 HTML → 新 HTML 引用新 hash 资源 → 未命中回源拉取
 ```
