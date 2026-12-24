@@ -14,16 +14,17 @@ function loadScript(url, sri, timeout = 5000) {
   return new Promise((res, rej) => {
     const s = document.createElement('script');
     s.src = url; if (sri) s.integrity = sri; s.crossOrigin = 'anonymous';
-    const t = setTimeout(() => rej(new Error('timeout')), timeout);
+    const t = setTimeout(() => { s.remove(); rej(new Error('timeout')); }, timeout);
     s.onload = () => { clearTimeout(t); res(); };
-    s.onerror = () => { clearTimeout(t); rej(new Error('load-fail')); };
+    s.onerror = () => { clearTimeout(t); s.remove(); rej(new Error('load-fail')); };
     document.head.append(s);
   });
 }
-async function loadWithFallback(urls, sris) {
+async function loadWithFallback(urls, { sri, sris, timeout = 5000 } = {}) {
   const tried = [];
+  const integrity = (i) => (Array.isArray(sri) ? sri[i] : sri) ?? sris?.[i];
   for (let i = 0; i < urls.length; i++) {
-    try { await loadScript(urls[i], sris?.[i]); return { url: urls[i], tried }; }
+    try { await loadScript(urls[i], integrity(i), timeout); return { url: urls[i], tried }; }
     catch (e) { tried.push({ url: urls[i], err: e.message }); }
   }
   throw new Error(`全部 CDN 失败：${JSON.stringify(tried)}`);

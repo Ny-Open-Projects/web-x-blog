@@ -17,13 +17,17 @@ function codemod(src, mappings) {
     for (const m of mappings) {
       if (m.kind === 'prop') {
         const re = new RegExp(`\\.${m.from}\\b`, 'g');
-        const hits = line.match(re)?.length || 0;
-        if (hits > 1) ambiguous.push({ line: i + 1, text: line.trim() });
+        const hits = (out.match(re) || []).length;      // 按当前文本统计，多映射时不再偏大
+        if (hits > 1) ambiguous.push({ line: i + 1, text: out.trim() });
         out = out.replace(re, `.${m.to}`); count += hits;
       } else if (m.kind === 'event') {
-        out = out.replace(new RegExp(`['"]${m.from}['"]`, 'g'), `'${m.to}'`);
+        const re = new RegExp(`['"]${m.from}['"]`, 'g');
+        count += (out.match(re) || []).length;          // 事件替换同样计入总数
+        out = out.replace(re, `'${m.to}'`);
       } else if (m.kind === 'tag') {
-        out = out.replace(new RegExp(`<${m.from}\\b`, 'g'), `<${m.to}`);
+        const re = new RegExp(`<${m.from}\\b`, 'g');
+        count += (out.match(re) || []).length;          // 标签替换同样计入总数
+        out = out.replace(re, `<${m.to}`);
       }
     }
     return out;

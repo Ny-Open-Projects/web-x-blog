@@ -13,7 +13,7 @@ type: 笔试题
 function dsdBudget(html, { threshold = 0.4 } = {}) {
   const total = html.length;
   const by = new Map();
-  for (const m of html.matchAll(/<([\w-]+)[^>]*>\s*<template shadowrootmode="open">([\s\S]*?)<\/template>/g)) {
+  for (const m of html.matchAll(/<([\w-]+)[^>]*>(?:\s|<!--[\s\S]*?-->)*<template[^>]*shadowrootmode\s*=\s*["']open["'][^>]*>([\s\S]*?)<\/template>/g)) {
     by.set(m[1], (by.get(m[1]) || 0) + m[2].length);
   }
   const tmplBytes = [...by.values()].reduce((a, b) => a + b, 0);

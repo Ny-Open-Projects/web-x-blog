@@ -22,12 +22,33 @@ function register(scope, name, version, impl) {
   if (!registry.has(key)) registry.set(key, new Map());
   registry.get(key).set(version, impl);
 }
-function resolve(scope, name, range /* e.g. '^2.0.0' */) {
+function resolve(scope, name, range /* e.g. '^2.0.0' */, defaultImpl = null) {
   const versions = [...(registry.get(`${scope}/${name}`)?.keys() || [])];
   const hit = versions.filter(v => satisfies(v, range)).sort(cmpSemver).pop();
   if (!hit) return { fallback: true, impl: defaultImpl }; // 冲突/缺失降级
   return { fallback: false, impl: registry.get(`${scope}/${name}`).get(hit) };
 }
-function satisfies(v, r) { return r === '*' || v.startsWith(r.replace('^', '')); }
-function cmpSemver(a, b) { return a.localeCompare(b, undefined, { numeric: true }); }
+function parseSemver(v) {
+  const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v));
+  return m ? m.slice(1).map(Number) : [0, 0, 0];
+}
+function cmpSemver(a, b) {
+  const x = parseSemver(a), y = parseSemver(b);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+  return 0;
+}
+function satisfies(v, r) {                    // 支持 '*' / 精确版本 / ^x.y.z / ~x.y.z
+  const range = String(r ?? '*').trim();
+  if (range === '*' || range === '') return true;
+  const [maj, min, pat] = parseSemver(v);
+  if (range.startsWith('^')) {
+    const b = parseSemver(range.slice(1));
+    return maj === b[0] && (min > b[1] || (min === b[1] && pat >= b[2]));
+  }
+  if (range.startsWith('~')) {
+    const b = parseSemver(range.slice(1));
+    return maj === b[0] && min === b[1];
+  }
+  return String(v) === range;
+}
 ```

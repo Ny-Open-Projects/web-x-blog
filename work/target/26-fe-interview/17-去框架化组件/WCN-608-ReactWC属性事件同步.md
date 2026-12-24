@@ -15,24 +15,38 @@ type: 笔试题
 
 ```javascript
 import { useRef, useEffect } from 'react';
+export function toEventName(evt) {              // onDsChange → ds-change；onDSCustom → ds-custom（保原分段）
+  const raw = evt.startsWith('on') && evt.length > 2 ? evt.slice(2) : evt;
+  return raw.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2').toLowerCase();
+}
 export function useWC(tag, props, handlers = {}) {
   const ref = useRef(null);
+  const propsRef = useRef(props), handlersRef = useRef(handlers);
+  propsRef.current = props; handlersRef.current = handlers;
+  // 只在「真正影响 DOM 的属性集合 / 事件名集合」变化时重挂，避免每渲染重跑
+  const propKey = Object.keys(props).sort().map(k => `${k}=${typeof props[k] === 'object' ? 'obj' : String(props[k])}`).join('|');
+  const evtKey = Object.keys(handlers).sort().join('|');
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    for (const [k, v] of Object.entries(props)) {
+    for (const [k, v] of Object.entries(propsRef.current)) {
+      if (typeof v === 'function') continue;                   // 函数不写进 DOM
       if (typeof v === 'object' && v !== null) el[k] = v;
       else if (v === false || v == null) el.removeAttribute(k);
       else el.setAttribute(k, String(v));
     }
-    const offs = Object.entries(handlers).map(([evt, fn]) => {
-      const name = evt.startsWith('on') ? evt.slice(2).toLowerCase() : evt;
+  }, [propKey]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const offs = Object.entries(handlersRef.current).map(([evt, fn]) => {
+      const name = toEventName(evt);
       const h = e => fn(e.detail ?? e);
       el.addEventListener(name, h);
       return () => el.removeEventListener(name, h);
     });
     return () => offs.forEach(off => off());
-  }, [props, handlers]);
+  }, [evtKey]);
   return ref;
 }
 // 用法：const ref = useWC('ds-input', { value, disabled }, { onDsChange: setV });

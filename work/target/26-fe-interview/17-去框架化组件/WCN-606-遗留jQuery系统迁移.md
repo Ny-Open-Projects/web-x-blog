@@ -16,20 +16,30 @@ type: 面试题
 ```javascript
 class LegacyWrapper extends HTMLElement {
   connectedCallback() {
-    this.attachShadow({ mode: 'open' });
-    this.shadowRoot.innerHTML =
-      '<link rel="stylesheet" href="legacy.css"><div class="root"></div>';
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });   // 二次进入不重复 attachShadow
+    if (!this.shadowRoot.querySelector('.root')) {
+      this.shadowRoot.innerHTML =
+        '<link rel="stylesheet" href="legacy.css"><div class="root"></div>';
+    }
     const root = this.shadowRoot.querySelector('.root');
+    const link = this.shadowRoot.querySelector('link');
     // 把原本 $(document) 的初始化收敛到 shadow 作用域
-    this.instance = window.initLegacyWidget(root, {
-      value: this.getAttribute('value'),
-      onChange: (v) => this.dispatchEvent(
-        new CustomEvent('ds-change', { detail: v, composed: true })
-      ),
-    });
+    const init = () => {
+      if (this.instance) return;
+      this.instance = window.initLegacyWidget(root, {
+        value: this.getAttribute('value'),
+        onChange: (v) => this.dispatchEvent(
+          new CustomEvent('ds-change', { detail: v, composed: true })
+        ),
+      });
+    };
+    // 样式就绪后再初始化，避免首帧用错布局
+    if (link.sheet) init();
+    else link.addEventListener('load', init, { once: true });
   }
   disconnectedCallback() {
     this.instance?.destroy(); // 关键：销毁 jQuery 插件副作用
+    this.instance = null;
   }
 }
 customElements.define('ds-legacy-widget', LegacyWrapper);

@@ -16,7 +16,27 @@ async function createFixture(tag, props = {}) {
   for (const [k, v] of Object.entries(props)) el[k] = v;   // property 注入
   document.body.append(el);
   await customElements.whenDefined(tag);
-  return { el, cleanup: () => el.remove() };
+  return { el, cleanup: () => { el.dispose?.(); el.remove(); } };
+}
+function oneEvent(el, name, { timeout = 2000 } = {}) {
+  return new Promise((res, rej) => {
+    function onEvt(e) { clearTimeout(t); el.removeEventListener(name, onEvt); res(e); }
+    const t = setTimeout(() => {
+      el.removeEventListener(name, onEvt);
+      rej(new Error(`oneEvent 超时：未收到 ${name} 事件`));
+    }, timeout);
+    el.addEventListener(name, onEvt);
+  });
+}
+function oneEvent(el, name, { timeout = 2000 } = {}) {
+  return new Promise((res, rej) => {
+    function onEvt(e) { clearTimeout(t); el.removeEventListener(name, onEvt); res(e); }
+    const t = setTimeout(() => {
+      el.removeEventListener(name, onEvt);
+      rej(new Error(`oneEvent 超时：未收到 ${name} 事件`));
+    }, timeout);
+    el.addEventListener(name, onEvt);
+  });
 }
 async function waitForProp(el, name, match, { timeout = 2000 } = {}) {
   const t0 = Date.now();

@@ -15,28 +15,48 @@ type: 笔试题
 
 ```javascript
 class ScopedSandbox {
-  constructor(scopeId) {
+  constructor(scopeId, { css = '' } = {}) {
     this.scopeId = scopeId;
     this.originals = new Map();
+    this.sourceCss = css;                       // 子应用原本的全局样式
     this.style = document.createElement('style');
-    this.style.textContent =
-      `[data-wc-scope="${scopeId}"]{all:revert}`;
+    this.style.textContent = this.buildScopedCss();
     this.injected = false;
   }
+  buildScopedCss() {                            // 把裸选择器改写为带 scope 的属性选择器
+    const attr = `[data-wc-scope="${this.scopeId}"]`;
+    const out = [];
+    for (const chunk of this.sourceCss.split('}')) {
+      const body = chunk.trim();
+      if (!body || !body.includes('{')) continue;
+      const i = body.indexOf('{');
+      const sel = body.slice(0, i).trim();
+      const decl = body.slice(i + 1);
+      if (!sel) continue;
+      const scoped = sel.split(',').map(s => `${attr} ${s.trim()}`).join(', ');
+      out.push(`${scoped}{${decl}}`);
+    }
+    return out.join('\n');
+  }
   mount(el) {
-    if (!el || this.injected) return;
+    if (!el) return;
     el.setAttribute('data-wc-scope', this.scopeId);
-    document.head.appendChild(this.style);
-    this.injected = true;
+    if (!this.injected) {                        // style 只注入一次，重复 mount 幂等
+      document.head.appendChild(this.style);
+      this.injected = true;
+    }
   }
   captureGlobal(key) {
-    if (!this.originals.has(key)) {
-      this.originals.set(key, window[key]);
+    if (!this.originals.has(key)) {              // snapshot 只记录首次原值
+      this.originals.set(key, { existed: key in window, value: window[key] });
     }
   }
   dispose() {
-    this.style.remove();
-    this.originals.forEach((v, k) => { window[k] = v; });
+    this.style.remove();                        // 回收注入的样式
+    this.originals.forEach((rec, k) => {
+      if (rec.existed) window[k] = rec.value;   // 回滚到首次原值
+      else delete window[k];                    // 本次新增的全局副作用直接删除
+    });
     this.originals.clear();
     this.injected = false;
   }
