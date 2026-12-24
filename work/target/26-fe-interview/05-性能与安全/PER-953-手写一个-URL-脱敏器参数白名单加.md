@@ -20,14 +20,15 @@ function sanitizeUrl(url, whitelist = DEFAULT_WHITELIST) {
     const u = new URL(url, 'https://x.example');
     for (const [k, v] of [...u.searchParams]) {
       if (/token|key|auth|session|sign|secret/i.test(k))
-        u.searchParams.set(k, '***');
-      else if (!whitelist.includes(k) && /\d{6,}/.test(v))
-        u.searchParams.set(k, v.replace(/\d{6,}/g, 'N'));
+        u.searchParams.set(k, '***');                       // 敏感键：值整体打码
+      else if (!whitelist.includes(k))
+        u.searchParams.set(k, '***');                       // 非白名单参数：整体打码（不能只挑数字替换，
+                                                              // 那样 'bizId=99887766' 会被改成 'N' 反而丢了键语义）
     }
-    const path = u.pathname.replace(/\d{6,}/g, 'N');
+    const path = u.pathname.replace(/\d{6,}/g, 'N');       // 路径里的长数字（订单号等）分段替换
     return path + (u.search || '') + (u.hash || '');
   } catch { return null; }
 }
 // sanitizeUrl('/order/88273412?token=abc&page=2&bizId=99887766')
-// -> '/order/N?token=***&page=2&bizId=N99887766N... ' 见实现
+// -> '/order/N?token=***&page=2&bizId=***'
 ```
