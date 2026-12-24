@@ -18,7 +18,7 @@ function signal(v) {
   return {
     get value() { return val; },
     set value(nv) { val = nv; subs.forEach((f) => f(val)); },
-    subscribe(f) { subs.add(f); },
+    subscribe(f) { subs.add(f); return () => subs.delete(f); },
   };
 }
 function compile(path) {
@@ -46,7 +46,7 @@ function createRouter(routes) {
   return {
     current,
     navigate(to) { location.value = to; },
-    subscribe(fn) { location.subscribe(fn); },
+    subscribe(fn) { return location.subscribe(() => fn(current.value)); }, // 回调收到派生后的 { name, params }
   };
 }
 const r = createRouter([{ path: '/user/:id', name: 'user' }]);

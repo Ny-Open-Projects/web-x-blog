@@ -16,11 +16,16 @@ type: 面试题
 ```javascript
 function foldAndPrune(node, env = { NODE_ENV: 'production' }) {
   if (!node) return node;
-  if (node.type === 'Cond' && node.test.type === 'Lit') {
-    return node.test.value ? foldAndPrune(node.consequent, env) : foldAndPrune(node.alt, env);
-  }
   if (node.type === 'Ident' && node.name.startsWith('process.env.')) {
     return { type: 'Lit', value: env[node.name.slice('process.env.'.length)] };
+  }
+  if (node.type === 'Cond') {
+    const test = foldAndPrune(node.test, env);        // 先折叠条件本身（如 process.env.NODE_ENV）
+    if (test.type === 'Lit') {                        // 常量条件 → 剪掉不可达分支
+      return test.value ? foldAndPrune(node.consequent, env) : foldAndPrune(node.alt, env);
+    }
+    return { ...node, test,
+      consequent: foldAndPrune(node.consequent, env), alt: foldAndPrune(node.alt, env) };
   }
   if (node.children) node.children = node.children.map((c) => foldAndPrune(c, env)).filter(Boolean);
   return node;

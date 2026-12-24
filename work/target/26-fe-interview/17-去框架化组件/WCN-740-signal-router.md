@@ -15,9 +15,10 @@ type: 面试题
 
 ```javascript
 function createRouter(routes) {
-  const location = signal({ path: location.pathname, query: location.search });
+  // 不要用 location 命名局部 signal：会遮蔽全局 location，初始化表达式里读 location 直接 TDZ 报错
+  const loc = signal({ path: window.location.pathname, query: window.location.search });
   const match = computed(() => {
-    const { path } = location.value;
+    const { path } = loc.value;
     for (const r of routes) {
       const m = path.match(r.re);
       if (m) return { route: r, params: m.groups || {} };
@@ -26,10 +27,11 @@ function createRouter(routes) {
   });
   function navigate(to) {
     history.pushState({}, '', to);
-    location.value = { path: new URL(to, origin).pathname, query: new URL(to, origin).search };
+    const url = new URL(to, window.location.origin);
+    loc.value = { path: url.pathname, query: url.search };
   }
   window.addEventListener('popstate', () => {
-    location.value = { path: location.pathname, query: location.search };
+    loc.value = { path: window.location.pathname, query: window.location.search };
   });
   return { match, navigate };
 }

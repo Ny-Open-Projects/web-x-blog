@@ -23,18 +23,23 @@ function genWrapper(meta) {
   const name = pascal(meta.tag);
   const props = meta.props || [], events = meta.events || [];
   const destruct = props.length ? `{ ${props.join(', ')}, ...rest }` : '{ ...rest }';
-  const listeners = events.map((ev) =>
-    `el.addEventListener('${ev}', (e) => rest[${JSON.stringify(toHandler(ev))}]?.(e));`).join('\n    ');
-  const cleanups = events.map((ev) =>
-    `el.removeEventListener('${ev}', rest[${JSON.stringify(toHandler(ev))}]);`).join('\n      ');
+  const propSpread = props.length ? `${props.join(', ')}, ` : '';      // 空 props 不能留多余逗号
+  // 用 ref 保存最新 rest：监听器只绑一次也总能调到最新回调；cleanup 移除同一函数引用
+  const listeners = events.map((ev, i) => {
+    const h = JSON.stringify(toHandler(ev));
+    return `const on${i} = (e) => latest.current[${h}]?.(e);\n    el.addEventListener('${ev}', on${i});`;
+  }).join('\n    ');
+  const cleanups = events.map((ev, i) => `el.removeEventListener('${ev}', on${i});`).join('\n      ');
   return `function ${name}(${destruct}) {
   const ref = React.useRef(null);
+  const latest = React.useRef(rest);
+  latest.current = rest;                 // 每次渲染同步最新回调，避免闭包捕获首帧 rest
   React.useEffect(() => {
     const el = ref.current;
     ${listeners}
     return () => { ${cleanups} };
   }, []);
-  return React.createElement('${meta.tag}', { ref, ${props.join(', ')}, ...rest });
+  return React.createElement('${meta.tag}', { ref, ${propSpread}...rest });
 }`;
 }
 console.log(genWrapper({ tag: 'ds-switch', props: ['checked'], events: ['ds-change'] }));

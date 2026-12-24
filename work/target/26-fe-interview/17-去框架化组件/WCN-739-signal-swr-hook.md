@@ -20,7 +20,7 @@ function createSWR(fetcher, ttl = 5000) {
     get(key) {
       const e = store.get(key);
       if (!isStale(e)) return Promise.resolve(e.data);  // 未过期直接返回
-      if (inflight.has(key)) return inflight.get(key);  // 并发去重
+      if (inflight.has(key)) return e ? Promise.resolve(e.data) : inflight.get(key); // 并发去重；有旧值仍先返回旧值
       const p = (async () => {
         try {
           const data = await fetcher(key);
@@ -28,8 +28,12 @@ function createSWR(fetcher, ttl = 5000) {
           return data;
         } finally { inflight.delete(key); }             // 失败也清理
       })();
-      inflight.set(key, p);
-      return e ? Promise.resolve(e.data) : p;           // 有旧值先返回旧值
+      const handled = p.catch((err) => {
+        if (!e) throw err;                              // 无旧值：错误抛给调用方
+        console.warn('swr revalidate failed', err);     // 有旧值：后台刷新失败告警，不打断旧值展示
+      });
+      inflight.set(key, handled);
+      return e ? Promise.resolve(e.data) : handled;     // 有旧值先返回旧值
     },
     invalidate(key) { store.delete(key); },
   };

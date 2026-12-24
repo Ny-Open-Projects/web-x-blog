@@ -17,8 +17,11 @@ type: 面试题
 // 组件定义 -> 虚拟 TS（供语言服务检查）
 const def = { props: { size: String, disabled: Boolean }, emits: ['change'] };
 function genVirtualCode(def) {
+  const TS_TYPE = { String: 'string', Number: 'number', Boolean: 'boolean' };
+  const fields = Object.entries(def.props || {})
+    .map(([k, T]) => `${k}?: ${TS_TYPE[T.name] ?? 'unknown'};`).join(' ');
   return `
-declare const props: { size?: string; disabled?: boolean };
+declare const props: { ${fields} };
 // 模板 <Comp size="large" disabled /> 会映射到此处的类型检查
 const checked: boolean = props.disabled;
 `;

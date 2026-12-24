@@ -18,7 +18,10 @@ function dce(nodes, env = {}) {
   for (const n of nodes || []) {
     if (n.type === 'If') {
       const t = n.test;
-      let known = typeof t === 'boolean' ? t : (t in env ? env[t] === 'prod' : null);
+      const v = t in env ? env[t] : undefined;          // env 值支持布尔 true/false 与 'prod'/'dev'
+      const known = typeof t === 'boolean' ? t
+        : typeof v === 'boolean' ? v
+        : v === 'prod' ? true : v === 'dev' ? false : null;
       if (known === true) out.push(...dce(n.children, env));       // 保留 then 分支
       else if (known === false) { /* 删除 */ }
       else out.push({ ...n, children: dce(n.children, env) });      // 未知，递归保留

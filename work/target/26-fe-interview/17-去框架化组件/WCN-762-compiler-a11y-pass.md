@@ -19,7 +19,7 @@ function a11yPass(node, diagnostics) {
     node.attrs = { ...node.attrs, alt: '' };           // 安全默认：装饰性图片
     diagnostics.push({ level: 'warn', msg: 'img 缺少 alt，已填空', line: node.loc?.line });
   }
-  if (node.type === 'El' && node.attrs?.onClick && !node.attrs?.role) {
+  if (node.type === 'El' && node.attrs?.onClick && (!node.attrs?.role || !node.attrs?.tabindex)) {
     diagnostics.push({ level: 'error', msg: '可点击元素缺少 role/tabindex', line: node.loc?.line });
   }
   if (node.children) node.children.forEach((c) => a11yPass(c, diagnostics));

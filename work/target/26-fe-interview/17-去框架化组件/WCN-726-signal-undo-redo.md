@@ -14,25 +14,28 @@ type: 面试题
 - 追问钩子：异步操作（如保存成功）如何纳入历史？考察「乐观更新 + 失败回滚」与历史栈的协同。
 
 ```javascript
-function createHistory(initial) {
+function createHistory(initial, { maxDepth = 100 } = {}) {
   const past = signal([]), future = signal([]), state = signal(initial.value);
-  function apply(patch, dir) { state.value = dir === 'do' ? patch.next : patch.prev; }
+  function apply(patch, dir) { state.value = dir === 'undo' ? patch.prev : patch.next; }
   function commit(next) {
-    past.value = [...past.value, { prev: state.value, next }];
+    past.value = [...past.value, { prev: state.value, next }].slice(-maxDepth); // 限制栈深度防内存膨胀
     future.value = [];
     state.value = next;
   }
   function undo() {
-    const p = past.value.pop();
-    if (!p) return;
+    if (!past.value.length) return;
+    const p = past.value[past.value.length - 1];
+    past.value = past.value.slice(0, -1);       // 不可变弹出，触发 signal 订阅
     apply(p, 'undo'); future.value = [...future.value, p];
   }
   function redo() {
-    const p = future.value.pop();
-    if (!p) return;
+    if (!future.value.length) return;
+    const p = future.value[future.value.length - 1];
+    future.value = future.value.slice(0, -1);
     apply(p, 'redo'); past.value = [...past.value, p];
   }
-  return { state, commit, undo, redo, canUndo: () => past.value.length > 0 };
+  return { state, commit, undo, redo,
+    canUndo: () => past.value.length > 0, canRedo: () => future.value.length > 0 };
 }
 console.log(typeof createHistory);
 ```

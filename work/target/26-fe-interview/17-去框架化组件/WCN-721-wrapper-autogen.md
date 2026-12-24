@@ -16,16 +16,20 @@ type: 面试题
 ```javascript
 // 元数据 → React wrapper（简化生成逻辑）
 const meta = { tag: 'ds-switch', props: ['checked'], events: ['ds-change'] };
+const toPascal = (tag) => tag.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(''); // ds-switch -> DsSwitch
+const toHandler = (ev) => 'on' + ev.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(''); // ds-change -> onDsChange
 function genReactWrapper(m) {
-  const props = m.props.join(', ');
+  const props = (m.props || []).join(', ');
+  const destruct = props ? `{ ${props}, ...rest }` : '{ ...rest }';
   return `
-export function ${m.tag.replace(/^ds-/, '').replace(/-/g, '')}({ ${props}, ...rest }) {
+import React from 'react';
+export function ${toPascal(m.tag)}(${destruct}) {
   const ref = React.useRef(null);
   React.useEffect(() => {
     const el = ref.current;
-    ${m.events.map(e => `el.addEventListener('${e}', e => rest['on${e}']?.(e));`).join('\n    ')}
+    ${m.events.map(e => `el.addEventListener('${e}', (e) => rest['${toHandler(e)}']?.(e));`).join('\n    ')}
   }, []);
-  return React.createElement('${m.tag}', { ref, ${props}, ...rest });
+  return React.createElement('${m.tag}', { ref, ${props ? props + ', ' : ''}...rest });
 }`;
 }
 console.log(genReactWrapper(meta));

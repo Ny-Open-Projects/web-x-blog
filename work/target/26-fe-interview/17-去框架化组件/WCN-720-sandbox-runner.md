@@ -26,14 +26,24 @@ function createSandbox(container) {
   container.appendChild(frame);
   const listeners = new Set();
   let seq = 0;
+  let ready = false;
+  const pending = [];                                    // iframe 未就绪时缓存待执行代码
+  frame.addEventListener('load', () => {
+    ready = true;
+    for (const code of pending.splice(0)) send(code);
+  });
+  function send(code) {
+    frame.contentWindow.postMessage({ type: 'RUN', id: ++seq, code }, '*');
+  }
   function onMessage(e) {
     if (e.source !== frame.contentWindow) return;        // 校验来源
-    if (e.data?.type === 'ERR') listeners.forEach((cb) => cb(e.data.msg));
+    if (e.data?.type === 'ERR') listeners.forEach((cb) => cb(e.data.msg, e.data.id)); // 带上 run id 便于关联
   }
   window.addEventListener('message', onMessage);
   return {
     run(code) {
-      frame.contentWindow.postMessage({ type: 'RUN', id: ++seq, code }, '*');
+      if (!ready) { pending.push(code); return; }        // srcdoc 脚本还没挂上监听，先缓存
+      send(code);
     },
     onError(cb) { listeners.add(cb); },
     destroy() {
