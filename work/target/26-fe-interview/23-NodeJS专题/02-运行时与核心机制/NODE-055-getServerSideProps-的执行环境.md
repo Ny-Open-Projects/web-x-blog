@@ -23,7 +23,10 @@ export async function getServerSideProps({ params, req, res }) {
     fetchJSON(`${BFF}/product/${params.id}`, 800),
     fetchJSON(`${BFF}/reviews?gid=${params.id}&limit=5`, 500),
   ]);
-  if (product.status === 'rejected') return { notFound: true };  // 404 而非 500
+  if (product.status === 'rejected') {
+    if (product.reason?.status === 404) return { notFound: true };  // BFF 明确 404 才 404
+    throw product.reason;                                           // 超时/5xx 抛错走 500，避免瞬时故障被当成软 404
+  }
 
   // 2. 匿名可缓存时，直接告诉 CDN/浏览器缓存整页
   if (!uid) {
