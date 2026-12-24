@@ -16,7 +16,7 @@ type: 面试题
 ```javascript
 const RELIABILITY_DIMS = {
   determinism: results => new Set(results).size === 1, // 多次运行结果一致
-  stability: flakes => flakes / results.length < 0.01,
+  stability: (flakes, runs) => flakes / runs < 0.01,
   maintainability: (survived, total) => survived / total > 0.8,
 };
 function reliabilityReport({ runs, flakeCount, survived, total }) {

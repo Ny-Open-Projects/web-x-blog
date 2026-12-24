@@ -20,8 +20,9 @@ function scanPII(records, rules) {
     if (!rec.values?.length) continue;
     let best = null;
     for (const rule of rules) {
-      const valueHit = rec.values.some(v => rule.re.test(String(v)));
-      const fieldHit = rule.fieldHints.some(h => rec.field.toLowerCase().includes(h));
+      // 每次 test 前复位 lastIndex，防止带 g 标志的正则因状态残留漏检
+      const valueHit = rec.values.some(v => { rule.re.lastIndex = 0; return rule.re.test(String(v)); });
+      const fieldHit = rule.fieldHints.some(h => rec.field.toLowerCase().includes(String(h).toLowerCase()));
       const confidence = valueHit && fieldHit ? 1.0 : (valueHit || fieldHit ? 0.6 : 0);
       if (confidence >= 0.6 && (!best || confidence > best.confidence))
         best = { field: rec.field, type: rule.type, confidence };
@@ -30,7 +31,7 @@ function scanPII(records, rules) {
   }
   return hits.sort((a, b) => b.confidence - a.confidence);
 }
-const rules = [{ type: 'phone', re: /^1[3-9]\d{9}$/, fieldHints: ['phone', 'mobile'] }];
+const rules = [{ type: 'phone', re: /^(?:\+?86)?1[3-9]\d{9}$/, fieldHints: ['phone', 'mobile'] }];
 console.log(scanPII([
   { field: 'phone', values: ['13800000000'] },
   { field: 'phoneMasked', values: ['13800000000'] },

@@ -33,7 +33,13 @@ function flakeReport(results) {
     out.push({ caseId, runs: rs.length, passRate: +(pass / rs.length).toFixed(2),
       pattern, ...(slowFlake ? { slowFlake: true } : {}) });
   }
-  return out.sort((a, b) => (a.pattern === 'stable') - (b.pattern === 'stable'));
+  // 按 flake 严重度降序：broken > random > warmup > insufficient > stable
+  const rank = { broken: 4, random: 3, warmup: 2, insufficient: 1, stable: 0 };
+  return out.sort((a, b) =>
+    (rank[b.pattern] - rank[a.pattern]) ||
+    (Number(!!b.slowFlake) - Number(!!a.slowFlake)) ||
+    (b.passRate - a.passRate) ||
+    (a.runs - b.runs));
 }
 console.log(flakeReport([
   { caseId: 'c1', run: 1, passed: false, durationMs: 100 },

@@ -23,11 +23,12 @@ function buildBenchmark(bugs) {
     tags: b.tags,                         // 场景/框架标签
   }));
 }
-function scoreOnBenchmark(generatedTests, benchmark) {
+// runTest 默认做断言字符串比对（示意），实际应注入测试执行器跑注入缺陷版本
+function scoreOnBenchmark(generatedTests, benchmark, runTest = (test, b) => test.assertion === b.expectedAssertion) {
   let killed = 0;
   for (const b of benchmark) {
     const test = generatedTests.find(t => t.target === b.id);
-    if (test && test.assertion === b.expectedAssertion) killed++;
+    if (test && runTest(test, b)) killed++;
   }
   return { score: +(killed / benchmark.length).toFixed(2), killed, total: benchmark.length };
 }
