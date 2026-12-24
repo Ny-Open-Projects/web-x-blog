@@ -44,6 +44,18 @@ function dependencyHealth(depsGraph, liveStatus) {
     drillSuggest: singlePoints.map(s => `演练 ${s.svc} 依赖 ${s.single} 故障（OPS-281 注入）`),
   };
 }
+// 边界③：图变更检测（依赖变化即审计——OPS-260）
+function diffDepsGraph(prev, next) {
+  const changes = [];
+  const svcs = new Set([...Object.keys(prev ?? {}), ...Object.keys(next ?? {})]);
+  for (const svc of svcs) {
+    const before = new Set(prev?.[svc] ?? []), after = new Set(next?.[svc] ?? []);
+    for (const d of after) if (!before.has(d)) changes.push({ svc, dep: d, type: 'added' });
+    for (const d of before) if (!after.has(d)) changes.push({ svc, dep: d, type: 'removed' });
+  }
+  if (changes.length) audit({ action: 'deps-graph-changed', changes, at: Date.now() });
+  return changes;
+}
 ```
 
 **评分点**:

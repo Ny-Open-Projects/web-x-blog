@@ -15,10 +15,13 @@ type: 笔试题
 **答**：
 ```javascript
 const inflight = new Map();
-function dedupeMiddleware({ maxWait = 3000, maxBody = 1 << 20 } = {}) {
+function dedupeMiddleware({ maxWait = 3000, maxBody = 1 << 20, vary = [] } = {}) {
   return (req, res, next) => {
     if (req.method !== 'GET') return next();           // 只合并幂等 GET（NODE-691）
-    const key = sha256([req.url, req.grayBucket, req.user?.id ?? 'anon'].join('|'));   // 用户级（不跨用户——NODE-692）
+    // 边界①：fingerprint 键含影响响应的请求头（路由声明的 Vary 维度，如 accept-language）
+    const varyDims = req.vary ?? req.route?.vary ?? vary;
+    const varyKey = varyDims.map(h => `${h}=${req.headers?.[String(h).toLowerCase()] ?? ''}`).join('&');
+    const key = sha256([req.url, req.grayBucket, req.user?.id ?? 'anon', varyKey].join('|'));   // 用户级（不跨用户——NODE-692）
     const pending = inflight.get(key);
     if (pending) {                                     // 等待者：共享响应
       pending.waiters.push(res);

@@ -14,6 +14,19 @@ type: 笔试题
 
 **答**：
 ```javascript
+// 边界②：误报率统计（OPS-276）——按规则记命中 / 试用期放行 / 人工判误报
+const WAF_STATS = new Map();
+function wafStat(ruleId) {
+  let s = WAF_STATS.get(ruleId);
+  if (!s) { s = { hits: 0, logged: 0, blocked: 0, falsePositive: 0 }; WAF_STATS.set(ruleId, s); }
+  return s;
+}
+function reportFalsePositive(ruleId) { wafStat(ruleId).falsePositive++; }   // 人工回捞误报
+function wafStats() {
+  return Object.fromEntries([...WAF_STATS].map(([id, s]) => [id, {
+    ...s, falsePositiveRate: s.logged ? s.falsePositive / s.logged : 0,
+  }]));
+}
 const WAF_RULES = [
   { id: 'sqli', re: /(\bunion\b.+\bselect\b)|(--\s)|('\s*or\s*'1')/i, action: 'block' },
   { id: 'xss', re: /<script|javascript:|on\w+\s*=/i, action: 'captcha' },
@@ -27,8 +40,10 @@ function waf(req) {
     if (hit === 'TIMEOUT') { report({ type: 'WAF_RE_TIMEOUT', rule: rule.id }); continue; }
     if (hit) {
       const action = ruleTrust(rule) === 'trial' ? 'log' : rule.action;   // 新规则试用期（OPS-276）
-      if (action === 'block') throw new AppError('WAF-001', 'blocked', { http: 403 });
-      if (action === 'captcha') return captchaChallenge(req);
+      const stat = wafStat(rule.id); stat.hits++;
+      if (action === 'block') { stat.blocked++; throw new AppError('WAF-001', 'blocked', { http: 403 }); }
+      if (action === 'captcha') { stat.blocked++; return captchaChallenge(req); }
+      stat.logged++;
       report({ type: 'WAF_LOG', rule: rule.id });      // 试用期只记录
     }
   }

@@ -39,10 +39,19 @@ function verifySignedUrl(req) {
 // 恒时比较：两边先做成定长摘要，长度不等也不抛 RangeError
 const safeEqual = (a, b) => crypto.timingSafeEqual(
   crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
+// 续签限频：同一 key 5 分钟内最多续签 5 次，防拿旧 URL 无限续签
+const renewHits = new Map();
+function allowRenew(key) {
+  const now = Date.now(), w = renewHits.get(key) ?? { start: now, n: 0 };
+  if (now - w.start > 5 * 60_000) { w.start = now; w.n = 0; }
+  w.n++; renewHits.set(key, w);
+  return w.n <= 5;
+}
 // 续签：鉴权后新签名——不能拿旧 URL 无限续
 function mountRenewRoute(app) {
   app.post('/files/renew', auth(), async (req, res) => {
     await assertCanRenew(req.user, req.body.key, req.body.op);   // 续签也要鉴权：对这个 key 有权限才续
+    if (!allowRenew(req.body.key)) return res.status(429).json({ code: 'RENEW_TOO_FREQUENT' });   // 限频：不能无限续
     const out = signUrl({ ...req.body, userId: req.user.id, ttl: 300_000 });
     res.setHeader('Cache-Control', 'no-store');         // 签名 URL 不进前端缓存
     logger.info({ key: out.url.split('?')[0], op: req.body.op }, 'signed-url-renew');   // 日志只记路径：查询串里的 s / e 是授权凭证

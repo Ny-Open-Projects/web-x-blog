@@ -25,17 +25,35 @@ const UI_ACTIONS = {
   recommend: { stale: 'show-static-badge' },           // 推荐：陈旧标注即可
   price: { default: 'disable-order-button' },          // 价格：禁用下单（语义敏感）
 };
+// 边界③：降级恢复的联动——上次降级、这次不再降级的字段恢复 UI 并发恢复通知
+const RECOVERY_ACTIONS = {
+  recommend: { stale: 'hide-static-badge' },
+  price: { default: 'enable-order-button' },
+};
 function installDegradedFeedback(app) {
+  const active = new Set();                           // 当前处于降级的字段:level
   app.interceptors.response.use((resp) => {
     const deg = resp.headers['x-degraded'];
+    const now = new Set();
     if (deg) {
       deg.split(';').forEach((d) => {
         const [field, level] = d.split(':');
+        now.add(`${field}:${level}`);
         const act = UI_ACTIONS[field]?.[level];
         if (act) applyUiAction(act);                   // 语义映射
       });
-      telemetry.push({ type: 'CLIENT_DEGRADED', degradations: deg });   // 前端降级率上报（NODE-690 聚合闭环）
     }
+    const recovered = [...active].filter(k => !now.has(k));
+    if (recovered.length) {
+      for (const k of recovered) {
+        const [field, level] = k.split(':');
+        const act = RECOVERY_ACTIONS[field]?.[level];
+        if (act) applyUiAction(act);
+      }
+      telemetry.push({ type: 'CLIENT_DEGRADED_RECOVERED', recovered });   // 恢复通知（NODE-690）
+    }
+    active.clear(); for (const k of now) active.add(k);
+    if (deg) telemetry.push({ type: 'CLIENT_DEGRADED', degradations: deg });   // 前端降级率上报（NODE-690 聚合闭环）
     return resp;
   });
 }

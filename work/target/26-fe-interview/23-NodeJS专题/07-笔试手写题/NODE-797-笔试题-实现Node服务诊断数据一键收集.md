@@ -26,6 +26,7 @@ function registerDiagRoute(app) {
         safe(() => runtimeSnapshot()),                 // ELD/池/队列（NODE-704）
         safe(() => ringBuffer.last(50)),
       ]), 60_000, 'DIAG_TIMEOUT');                     // 收集总超时：超了就用已拿到的那部分兜底报错
+      // 注意：总超时只是不再等待——heapdump 自带 30s 超时、CPU profile 固定 10s 采样会自行结束（无取消接口）
       const url = await uploadDiag({ heap, cpu, runtime, errors }, req.user);   // 上传（值班拉取）
       await audit({ action: 'diag', by: req.user?.id, url });
       res.json({ url });                               // 签名直链

@@ -36,6 +36,13 @@ async function negotiateQuota(downstream) {
     scheduleRevert(downstream, request.until);         // TTL 到期回收
   } else escalateQuotaConflict(downstream, granted);   // 协商失败升级（人工）
 }
+// 需求④：全局一致性校验（NODE-699）——所有下游配额之和不超过全局上限，且单下游配额合法
+function verifyQuotaConsistency(downstreams, globalLimit) {
+  const items = downstreams.map(d => ({ downstream: d, q: quota(d) }));
+  const sum = items.reduce((a, x) => a + x.q, 0);
+  const bad = items.filter(x => !(x.q >= 0) || x.q > globalLimit).map(x => x.downstream);
+  return { ok: sum <= globalLimit && bad.length === 0, sum, globalLimit, bad };
+}
 ```
 
 **评分点**:

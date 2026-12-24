@@ -14,7 +14,12 @@ type: 笔试题
 
 **答**：
 ```javascript
+const dashboardCache = new Map();                       // 边界②：大屏数据缓存 30s
+const DASHBOARD_TTL = 30_000;
 async function oncallDashboard(instanceIds) {
+  const cacheKey = JSON.stringify(instanceIds ?? []);
+  const cached = dashboardCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < DASHBOARD_TTL) return cached.data;   // 命中缓存直接返回
   const [qps, latency, errors, pools, queues, alerts] = await Promise.all([
     metrics.sum('http_requests', { window: '1m', by: 'instance' }),
     metrics.percentile('http_duration', { p: 99, window: '1m' }),
@@ -24,12 +29,14 @@ async function oncallDashboard(instanceIds) {
     alertsStore.query({ state: 'FIRING', unclaimed: true }),   // 告警联动
   ]);
   const baseline = await dynamicBaseline(metrics, now());   // OPS-304 动态基线
-  return {
+  const data = {
     qps, latencyP99: latency, errorRate: errors,
     anomalies: diffVsBaseline({ qps, latency, errors }, baseline),   // 基线对比
     pools, queues, alerts,
     drill: (metric) => detailUrl(metric),              // 下钻链接
   };
+  dashboardCache.set(cacheKey, { at: Date.now(), data });   // 写缓存（30s 内轮询不再打指标源）
+  return data;
 }
 ```
 

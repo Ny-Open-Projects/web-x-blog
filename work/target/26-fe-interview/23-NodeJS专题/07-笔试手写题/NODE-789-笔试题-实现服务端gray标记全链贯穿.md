@@ -48,4 +48,4 @@ const runWithGray = (snapshot, fn) => ctx.run(snapshot, fn);
 - 网关权威重写（不信任客户端——OPS-216）。
 - ALS 注入 + interceptor 透传 + 链断哨兵（遗漏审计——NODE-670）。
 - MQ outbox 携带标记（异步链路——NODE-746）。
-- 下游版本路由联动（NODE-776）。
+- 下游版本路由联动（本卡负责把标记透传下去，按标记路由实例见 NODE-776）。
