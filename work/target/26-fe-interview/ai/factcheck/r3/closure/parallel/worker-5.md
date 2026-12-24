@@ -24,7 +24,7 @@
    - `awk -F'\t' '$2=="gNNN"{print NR": "$3" | "$4}' ai/factcheck/r3/closure/doubts-triage.tsv`
    - `cat ai/factcheck/r3/groups/gNNN.txt`
    - 个别台账行被换行截断，以卡片实读为准；台账提到的卡若不存在，查 `git log --diff-filter=D -- <路径>` 判断是否已删（记为「台账滞后」）。
-2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。
+2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。台账里 `TST-943/944` 这类合并写法表示多张卡，分配表已展开为独立卡号；逐条都要裁决，不要漏卡。
 3. **逐条裁决**：
    - 确定缺陷 / 答文与代码口径不一致 / 缺实现 / 边界错误 → 修复；
    - 示意简化、严格口径且与答文自洽 → 不改维持（在报告里写清理由）；
@@ -62,7 +62,7 @@
 | g196 | 119 | 3 | 45 | XP-214（无代码块）, EXT 3 张（XP-015 react-native、XP-181/183 electron；未改）, 本组题面（未改） |
 | g201 | 124 | 2 | 45 | SOFT 45 张（未改）, 本组题面（未改） |
 | g206 | 129 | 11 | 45 | VIZ-318, AGT-032, AGT-049, AGT-046, AGT-056 / VIZ-426, AGT-004, VIZ-373（未改）, VIZ-472（未改）, AGT-052（未改）, VIZ-317 / VIZ-320, 本组 14 张 |
-| g211 | 134 | 15 | 45 | NODE-155（未改）, NODE-004（未改）, NODE-168, NODE-124, NODE-042, NODE-178, NODE-183, NODE-097, NODE-091 / NODE-176, NODE-317, NODE-352, NODE-522, NODE-453（未改）, 题面（未改）, 题面（未改） |
+| g211 | 134 | 14 | 45 | NODE-155（未改）, NODE-004（未改）, NODE-168, NODE-124, NODE-042, NODE-178, NODE-183, NODE-097, NODE-091 / NODE-176, NODE-317, NODE-352, NODE-522, NODE-453（未改）, 题面（未改） |
 
 ## 4. 完成标准
 

@@ -24,6 +24,25 @@ def doubt_cids():
     return out
 
 
+def expand_cids(cids):
+    """展开台账里 'TST-943/944'、'WCN-080/081/082' 这类合并卡号。"""
+    out = []
+    seen = set()
+    for c in cids:
+        parts = [c]
+        if '/' in c:
+            head, *tails = c.split('/')
+            m = re.fullmatch(r'([A-Z]+-\d+)', head)
+            if m:
+                prefix = re.sub(r'\d+$', '', head)
+                parts = [head] + [prefix + t for t in tails]
+        for p in parts:
+            if p not in seen:
+                seen.add(p)
+                out.append(p)
+    return out
+
+
 def next_report_no():
     nos = []
     for fn in os.listdir(FOCUS):
@@ -43,7 +62,7 @@ def main():
         gp = os.path.join(GROUPS, f'{gname}.txt')
         assert os.path.exists(gp), gp
         cards = sum(1 for l in open(gp, encoding='utf-8') if l.strip())
-        cids = doubts.get(gname, [])
+        cids = expand_cids(doubts.get(gname, []))
         w = (gi % WORKERS) + 1
         assignments[w].append((gname, report_no, cids, cards))
         queue_rows.append((gname, w, report_no, cards, len(cids)))

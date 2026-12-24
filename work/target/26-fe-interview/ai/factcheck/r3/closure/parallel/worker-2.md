@@ -24,7 +24,7 @@
    - `awk -F'\t' '$2=="gNNN"{print NR": "$3" | "$4}' ai/factcheck/r3/closure/doubts-triage.tsv`
    - `cat ai/factcheck/r3/groups/gNNN.txt`
    - 个别台账行被换行截断，以卡片实读为准；台账提到的卡若不存在，查 `git log --diff-filter=D -- <路径>` 判断是否已删（记为「台账滞后」）。
-2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。
+2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。台账里 `TST-943/944` 这类合并写法表示多张卡，分配表已展开为独立卡号；逐条都要裁决，不要漏卡。
 3. **逐条裁决**：
    - 确定缺陷 / 答文与代码口径不一致 / 缺实现 / 边界错误 → 修复；
    - 示意简化、严格口径且与答文自洽 → 不改维持（在报告里写清理由）；
@@ -46,7 +46,7 @@
 
 | 组 | 报告编号 | 存疑条数 | 组内卡数 | 存疑卡号 |
 |---|---:|---:|---:|---|
-| g128 | 51 | 26 | 45 | WCN-020, WCN-022, WCN-042, WCN-044, WCN-052, WCN-071, WCN-074, WCN-092, WCN-093, WCN-098, WCN-104, WCN-111, WCN-131, WCN-132, WCN-143, WCN-144, WCN-149, WCN-158, WCN-161, WCN-170, WCN-192, WCN-193, WCN-194, WCN-196, WCN-1000, WCN-080/081/082/084/091/095/097 |
+| g128 | 51 | 32 | 45 | WCN-020, WCN-022, WCN-042, WCN-044, WCN-052, WCN-071, WCN-074, WCN-092, WCN-093, WCN-098, WCN-104, WCN-111, WCN-131, WCN-132, WCN-143, WCN-144, WCN-149, WCN-158, WCN-161, WCN-170, WCN-192, WCN-193, WCN-194, WCN-196, WCN-1000, WCN-080, WCN-081, WCN-082, WCN-084, WCN-091, WCN-095, WCN-097 |
 | g133 | 56 | 39 | 45 | WCN-718, WCN-719, WCN-720, WCN-721, WCN-722, WCN-723, WCN-724, WCN-726, WCN-728, WCN-729, WCN-731, WCN-732, WCN-733, WCN-734, WCN-738, WCN-739, WCN-740, WCN-741, WCN-743, WCN-744, WCN-745, WCN-746, WCN-747, WCN-748, WCN-751, WCN-752, WCN-753, WCN-755, WCN-756, WCN-757, WCN-762, WCN-763, WCN-765, WCN-767, WCN-768, WCN-770, WCN-771, WCN-772, WCN-773 |
 | g138 | 61 | 12 | 45 | AGT-106, AGT-1066, AGT-1072, AGT-1075, AGT-1087, AGT-1096, AGT-1098, AGT-111, AGT-1122, AGT-1125, AGT-114, AGT-1146 |
 | g143 | 66 | 22 | 45 | AGT-546, AGT-539, AGT-543 / AGT-640, AGT-544, AGT-547, AGT-548, AGT-550, AGT-585, AGT-586, AGT-587, AGT-588, AGT-589, AGT-591 / AGT-597, AGT-598, AGT-636, AGT-637, AGT-639, AGT-641, AGT-642, AGT-643, AGT-644, AGT-646 |
@@ -61,7 +61,7 @@
 | g188 | 111 | 2 | 45 | ARC-041（未改，EXT）, 本组题面（未改） |
 | g193 | 116 | 2 | 45 | EXT 3 张（AV-140 js-md5、AV-202/206 getUserMedia 离线垫片；未改）, 本组题面（未改） |
 | g198 | 121 | 2 | 45 | SOFT 45 张（未改）, 本组题面（未改） |
-| g203 | 126 | 13 | 45 | ZSM-141, ZSM-202, ZSM-205, ZSM-205, ZSM-174, ZSM-179, ZSM-164, ZSM-183, ZSM-395, ZSM-387 / ZSM-357, ZSM-203 / ZSM-381, 全组, ZSM-328 |
+| g203 | 126 | 12 | 45 | ZSM-141, ZSM-202, ZSM-205, ZSM-174, ZSM-179, ZSM-164, ZSM-183, ZSM-395, ZSM-387 / ZSM-357, ZSM-203 / ZSM-381, 全组, ZSM-328 |
 | g208 | 131 | 9 | 45 | AIC-246, NODE-006（只改注释与示例）, AGT-684, AGT-817, AGT-802, AGT-680 / AGT-711 / AGT-712 / AGT-623, AGT-881（未改）, AGT-678（未改）, 本组 27 张 |
 
 ## 4. 完成标准

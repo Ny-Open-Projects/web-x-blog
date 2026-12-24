@@ -24,7 +24,7 @@
    - `awk -F'\t' '$2=="gNNN"{print NR": "$3" | "$4}' ai/factcheck/r3/closure/doubts-triage.tsv`
    - `cat ai/factcheck/r3/groups/gNNN.txt`
    - 个别台账行被换行截断，以卡片实读为准；台账提到的卡若不存在，查 `git log --diff-filter=D -- <路径>` 判断是否已删（记为「台账滞后」）。
-2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。
+2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。台账里 `TST-943/944` 这类合并写法表示多张卡，分配表已展开为独立卡号；逐条都要裁决，不要漏卡。
 3. **逐条裁决**：
    - 确定缺陷 / 答文与代码口径不一致 / 缺实现 / 边界错误 → 修复；
    - 示意简化、严格口径且与答文自洽 → 不改维持（在报告里写清理由）；
@@ -51,7 +51,7 @@
 | g140 | 63 | 15 | 45 | AGT-1231, AGT-1241, AGT-1243, AGT-1283, AGT-129, AGT-148, AGT-149, AGT-146, AGT-152, AGT-157, AGT-159, AGT-160, AGT-162, AGT-145, AGT-173 |
 | g145 | 68 | 6 | 45 | AGT-835, AGT-837, AGT-848, AGT-889, AGT-896, AGT-902 |
 | g150 | 73 | 8 | 45 | NODE-070（题面，未改）, NODE-068（题面，未改）, NODE-485（未改）, NODE-400（未改）, NODE-050（实跑器限制）, NODE-120、NODE-347（已核实，未改）, NODE-077（未改）, 题面（未改） |
-| g155 | 78 | 16 | 45 | NODE-892, NODE-894, NODE-903, NODE-904, NODE-906, NODE-923, NODE-925, NODE-926, NODE-928, NODE-934, NODE-935, NODE-939, NODE-941 / NODE-900, NODE-947, 全组, 全组 |
+| g155 | 78 | 15 | 45 | NODE-892, NODE-894, NODE-903, NODE-904, NODE-906, NODE-923, NODE-925, NODE-926, NODE-928, NODE-934, NODE-935, NODE-939, NODE-941 / NODE-900, NODE-947, 全组 |
 | g160 | 83 | 9 | 45 | JS-093（题面，未改）, JS-064 / JS-065 / JS-127（未改，工具限制）, JS-082（未改，工具限制）, JS-069 / JS-070 / JS-080 / JS-116 / JS-117（未改）, JS-070（未改）, JS-067（未改）, JS-068（未改）, JS-104（修法取舍）, 本组题面（未改） |
 | g165 | 88 | 9 | 45 | WEB-164（未改，工具限制）, WEB-165、WEB-166（未改，工具限制）, 本组题面（未改）, WEB-223（未改）, WEB-193（未改）, WEB-439（未改的部分）, WEB-462（未改）, WEB-542（未改）, WEB-191（未改） |
 | g170 | 93 | 5 | 45 | R19-380、V3-067（未改，工具限制）, R19-399（修后 EXT）, EXT 15 张（未改）, R19-371（修后示意）, 本组题面（未改） |
@@ -62,7 +62,7 @@
 | g195 | 118 | 1 | 45 | 本组题面（未改） |
 | g200 | 123 | 2 | 45 | SOFT 45 张（未改）, 本组题面（未改） |
 | g205 | 128 | 6 | 45 | VIZ-316, VIZ-424, VIZ-443, VIZ-225 / VIZ-372, VIZ-358, VIZ-231 |
-| g210 | 133 | 12 | 45 | NODE-030（未改）, NODE-325（未改）, NODE-331, NODE-203, NODE-170, NODE-128（未改）, NODE-117, NODE-313, NODE-268, NODE-570（未改）, 题面（未改）, 题面（未改） |
+| g210 | 133 | 11 | 45 | NODE-030（未改）, NODE-325（未改）, NODE-331, NODE-203, NODE-170, NODE-128（未改）, NODE-117, NODE-313, NODE-268, NODE-570（未改）, 题面（未改） |
 
 ## 4. 完成标准
 

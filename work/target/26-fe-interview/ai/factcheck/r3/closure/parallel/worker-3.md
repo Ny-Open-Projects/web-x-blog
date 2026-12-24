@@ -24,7 +24,7 @@
    - `awk -F'\t' '$2=="gNNN"{print NR": "$3" | "$4}' ai/factcheck/r3/closure/doubts-triage.tsv`
    - `cat ai/factcheck/r3/groups/gNNN.txt`
    - 个别台账行被换行截断，以卡片实读为准；台账提到的卡若不存在，查 `git log --diff-filter=D -- <路径>` 判断是否已删（记为「台账滞后」）。
-2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。
+2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。台账里 `TST-943/944` 这类合并写法表示多张卡，分配表已展开为独立卡号；逐条都要裁决，不要漏卡。
 3. **逐条裁决**：
    - 确定缺陷 / 答文与代码口径不一致 / 缺实现 / 边界错误 → 修复；
    - 示意简化、严格口径且与答文自洽 → 不改维持（在报告里写清理由）；
@@ -49,7 +49,7 @@
 | g129 | 52 | 38 | 45 | WCN-402, WCN-404, WCN-405, WCN-407, WCN-408, WCN-411, WCN-412, WCN-413, WCN-414, WCN-419, WCN-421, WCN-423, WCN-426, WCN-428, WCN-430, WCN-431, WCN-436, WCN-438, WCN-439, WCN-441, WCN-444, WCN-445, WCN-446, WCN-449, WCN-450, WCN-451, WCN-453, WCN-457, WCN-459, WCN-460, WCN-461, WCN-462, WCN-465, WCN-466, WCN-467, WCN-470, WCN-473, WCN-474 |
 | g134 | 57 | 45 | 45 | WCN-774, WCN-775, WCN-776, WCN-777, WCN-779, WCN-781, WCN-782, WCN-783, WCN-784, WCN-785, WCN-786, WCN-787, WCN-789, WCN-790, WCN-791, WCN-796, WCN-797, WCN-798, WCN-800, WCN-820, WCN-825, WCN-843, WCN-845, WCN-846, WCN-848, WCN-871, WCN-893, WCN-894, WCN-903, WCN-907, WCN-917, WCN-927, WCN-933, WCN-937, WCN-940, WCN-947, WCN-950, WCN-953, WCN-957, WCN-960, WCN-963, WCN-967, WCN-970, WCN-973, WCN-977 |
 | g139 | 62 | 11 | 45 | AGT-1162, AGT-1182, AGT-1183, AGT-1187, AGT-1188, AGT-1190, AGT-1198, AGT-1204, AGT-1208, AGT-1211, AGT-1218 |
-| g144 | 67 | 4 | 45 | AGT-689, AGT-788, AGT-788, AGT-743 |
+| g144 | 67 | 3 | 45 | AGT-689, AGT-788, AGT-743 |
 | g149 | 72 | 9 | 45 | NODE-010（题面，未改）, AIC-706（未改）, AIC-940（题面，未改）, AIC-942（未改）, AIC-974（未改）, NODE-009（未改）, NODE-055（未改）, AIC 系（未改）, 题面（未改） |
 | g154 | 77 | 19 | 45 | NODE-839（未改）, NODE-843（未改）, NODE-844（题面，未改）, NODE-849（题面，未改）, NODE-850（题面，未改）, NODE-853（未改）, NODE-854（未改）, NODE-857（题面，未改）, NODE-858、NODE-874（题面，未改）, NODE-869（题面，未改）, NODE-870（题面，未改）, NODE-875（未改）, NODE-879（题面，未改）, NODE-880（未改）, NODE-882（未改）, NODE-883（未改）, NODE-885、NODE-886（题面，未改）, NODE-889（未改）, 题面（未改） |
 | g159 | 82 | 8 | 45 | JS-023（题面，未改）, JS-040（未改，工具限制）, JS-048（未改，工具限制）, JS-060（未改）, JS-016（未改）, H5-411（未改）, JS-050（未改）, 本组题面（未改） |

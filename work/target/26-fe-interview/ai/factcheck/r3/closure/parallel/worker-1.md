@@ -24,7 +24,7 @@
    - `awk -F'\t' '$2=="gNNN"{print NR": "$3" | "$4}' ai/factcheck/r3/closure/doubts-triage.tsv`
    - `cat ai/factcheck/r3/groups/gNNN.txt`
    - 个别台账行被换行截断，以卡片实读为准；台账提到的卡若不存在，查 `git log --diff-filter=D -- <路径>` 判断是否已删（记为「台账滞后」）。
-2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。
+2. **逐条读卡**：`python3 ai/factcheck/r3/closure/parallel/tools/dump_card.py <卡号...>`；输出 `===== cid NOT FOUND =====` 表示无此卡。台账里 `TST-943/944` 这类合并写法表示多张卡，分配表已展开为独立卡号；逐条都要裁决，不要漏卡。
 3. **逐条裁决**：
    - 确定缺陷 / 答文与代码口径不一致 / 缺实现 / 边界错误 → 修复；
    - 示意简化、严格口径且与答文自洽 → 不改维持（在报告里写清理由）；
@@ -46,7 +46,7 @@
 
 | 组 | 报告编号 | 存疑条数 | 组内卡数 | 存疑卡号 |
 |---|---:|---:|---:|---|
-| g127 | 50 | 21 | 45 | TST-935, TST-940, TST-941, TST-943/944, TST-953, TST-955, TST-957, TST-960, TST-962, TST-964, TST-969, TST-970, TST-978, TST-981, TST-987, TST-990, TST-991, TST-993, TST-999, WCN-006, WCN-017 |
+| g127 | 50 | 22 | 45 | TST-935, TST-940, TST-941, TST-943, TST-944, TST-953, TST-955, TST-957, TST-960, TST-962, TST-964, TST-969, TST-970, TST-978, TST-981, TST-987, TST-990, TST-991, TST-993, TST-999, WCN-006, WCN-017 |
 | g132 | 55 | 45 | 45 | WCN-664, WCN-665, WCN-670, WCN-671, WCN-672, WCN-673, WCN-674, WCN-675, WCN-677, WCN-678, WCN-679, WCN-680, WCN-681, WCN-682, WCN-683, WCN-684, WCN-685, WCN-686, WCN-687, WCN-688, WCN-689, WCN-690, WCN-691, WCN-692, WCN-693, WCN-694, WCN-695, WCN-696, WCN-697, WCN-699, WCN-700, WCN-701, WCN-702, WCN-705, WCN-706, WCN-707, WCN-709, WCN-710, WCN-711, WCN-712, WCN-713, WCN-714, WCN-715, WCN-716, WCN-717 |
 | g137 | 60 | 11 | 45 | AGT-064, AGT-079 / AGT-082, AGT-084, AGT-090, AGT-094, AGT-097, AGT-101, AGT-1020, AGT-1036 / AGT-1046, AGT-1033, AGT-104 |
 | g142 | 65 | 11 | 45 | AGT-454, AGT-445, AGT-450, AGT-462, AGT-472, AGT-478, AGT-491, AGT-486, AGT-488, AGT-487, AGT-492 / 473 / 490 |
