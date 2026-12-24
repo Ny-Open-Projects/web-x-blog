@@ -14,7 +14,7 @@ const stack = [];
 let queue = new Set(), q = false;
 const schedule = e => { queue.add(e); if (!q) { q = true; queueMicrotask(() => {
   const list = [...queue]; queue.clear(); q = false;
-  list.sort((a, b) => a.depth - b.depth);           // 深度优先浅层（简化拓扑）
+  // 简化拓扑：收集顺序执行；computed 变化后再调度其订阅者（跨微任务传播）
   for (const e of list) e.dirty && e.run();
 }); } };
 function signal(v) {
@@ -35,11 +35,12 @@ function computed(fn) {
       // 依赖变化：新依赖重建 + 通知我的订阅者
       this._c = v; this.dirty = false;
     } return this._c; } };
-  node.run = () => { node.get(); };
+  node.run = () => { const old = node._c; node.get();
+    if (old !== node._c) for (const s of node.subs) { s.dirty = true; schedule(s); } };
   return node;
 }
 function effect(fn) {
-  const node = { subs: new Set(), deps: new Set(), dirty: true, depth: 0,
+  const node = { subs: new Set(), deps: new Set(), dirty: true,
     run() { stack.push(this); try { fn(); } finally { stack.pop(); this.dirty = false; } } };
   node.run();
   return () => { node.deps.forEach(d => d.subs.delete(node)); node.deps.clear(); };
@@ -50,5 +51,5 @@ function effect(fn) {
 **评分点**：
 - 双向边：node.subs（订阅我的）与 node.deps（我依赖的）。
 - 传播：写 → 直接 subs 标脏 → 每个 computed 继续向上传播到 effect。
-- 批处理：effect 去重集合，微任务一次执行（按拓扑简化：收集后递归驱动）。
+- 批处理：effect 去重集合，微任务驱动（收集去重；computed 变化后再调度订阅者，跨微任务传播，简化拓扑）。
 - 销毁：effect dispose 断开双向边（防泄漏）。

@@ -11,9 +11,19 @@ type: 笔试题
 
 ```javascript
 const stats = { writes: 0, effectRuns: 0, computedRuns: 0, perNode: new Map() };
-function instrument(node) {
-  const origSet = node.set?.bind(node);
-  if (origSet) node.set = v => { stats.writes++; stats.perNode.set(node.name, (stats.perNode.get(node.name) || 0) + 1); origSet(v); };
+function instrument(node, kind = 'signal') {   // kind: 'signal' | 'computed' | 'effect'
+  if (kind === 'signal' && node.set) {
+    const origSet = node.set.bind(node);
+    node.set = v => { stats.writes++; stats.perNode.set(node.name, (stats.perNode.get(node.name) || 0) + 1); origSet(v); };
+  }
+  if (kind === 'effect' && node.run) {
+    const origRun = node.run.bind(node);
+    node.run = () => { stats.effectRuns++; origRun(); };
+  }
+  if (kind === 'computed' && node.run) {
+    const origRun = node.run.bind(node);
+    node.run = () => { stats.computedRuns++; origRun(); };
+  }
 }
 function report() {
   const amp = stats.writes ? stats.effectRuns / stats.writes : 0;
@@ -27,5 +37,5 @@ function report() {
 **评分点**：
 - 计数器挂节点（dev only）。
 - 写放大 = effectRuns / signalWrites（> 10 异常）。
-- 热点节点排行（重算次数 topN）。
+- 热点节点排行（写次数 topN）。
 - 生产零开销（dev 标记构建剔除）。

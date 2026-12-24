@@ -12,7 +12,7 @@ type: 笔试题
 ```javascript
 const RTL_RULES = [
   { re: /(?:margin|padding)-(left|right):/, fix: m => m.replace(/left/, 'inline-start').replace(/right/, 'inline-end') },
-  { re: /(?:left|right):/, kind: 'position', fix: () => 'inset-inline-start/end' },
+  { re: /(?<![\w-])(?:left|right):/, kind: 'position', fix: () => 'inset-inline-start/end' },
   { re: /translateX\(/, kind: 'warn', fix: () => '检查方向语义（RTL 需镜像）' },
 ];
 function rtlLint(css) {
