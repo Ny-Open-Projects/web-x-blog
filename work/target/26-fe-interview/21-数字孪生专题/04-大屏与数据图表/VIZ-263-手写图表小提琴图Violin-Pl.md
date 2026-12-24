@@ -19,7 +19,8 @@ function violinPlot(groups, { width = 40, samples = 50 } = {}) {
     const n = values.length;
     const mean = values.reduce((s, x) => s + x, 0) / n;
     const std = Math.sqrt(values.reduce((s, x) => s + (x - mean) ** 2, 0) / n);
-    const bandwidth = 1.06 * std * Math.pow(n, -1 / 5);     // Silverman 带宽
+    // Silverman 带宽；数据全同 → std=0，保底避免除零
+    const bandwidth = Math.max(1.06 * std * Math.pow(n, -1 / 5), 1e-6);
     const lo = Math.min(...values) - bandwidth, hi = Math.max(...values) + bandwidth;
     const step = (hi - lo) / samples;
     const curve = [];
@@ -29,9 +30,12 @@ function violinPlot(groups, { width = 40, samples = 50 } = {}) {
         / (n * bandwidth * Math.sqrt(2 * Math.PI));
       curve.push({ x, density });
     }
-    const maxD = Math.max(...curve.map(c => c.density));
-    const path = curve.map(c =>                             // 对称展开
-      `${c.density / maxD * width / 2}`).join(',');
+    const maxD = Math.max(...curve.map(c => c.density)) || 1;
+    const half = curve.map(c => c.density / maxD * width / 2);
+    // 真正的对称轮廓 path：右半上行 + 左半下行闭合
+    const right = curve.map((c, i) => `${c.x},${half[i].toFixed(2)}`);            // 右半：x 递增
+    const left = curve.map((c, i) => `${c.x},${(-half[i]).toFixed(2)}`).reverse(); // 左半：同高取反、x 递减
+    const path = 'M' + right.concat(left).join('L') + 'Z';
     return { group: gi, curve, path };                      // 渲染层映射像素
   });
 }

@@ -16,21 +16,40 @@ type: 笔试题
 function extract(html) {
   if (typeof html !== 'string') return [];
   const out = [];
-  const re = /<([a-z]+)\b([^>]*)>([\s\S]*?)<\/\1>|<([a-z]+)\b([^>]*)\/>/gi;
+  const stack = [];
+  // 逐 token 扫描（标签/文本），嵌套标签各自成节点，文本归给最近的未闭合父节点
+  const re = /<\/?([a-z][\w-]*)\b([^>]*)\/?>|([^<]+)/gi;
   let m;
   while ((m = re.exec(html))) {
-    const tag = (m[1] || m[4]).toLowerCase();
-    const attrs = m[2] || m[5] || '';
-    const text = (m[3] || '').replace(/<[^>]*>/g, '').trim();
-    const rel = {};
-    for (const key of ['role', 'aria-label', 'aria-labelledby', 'alt']) {
-      const r = new RegExp(key + '\\s*=\\s*["']([^"']*)["']', 'i').exec(attrs);
-      if (r) rel[key] = r[1];
+    if (m[3] != null) {                                    // 文本节点
+      const t = m[3].replace(/\s+/g, ' ').trim();
+      const top = stack[stack.length - 1];
+      if (t && top) top.node.text += (top.node.text ? ' ' : '') + t;
+      continue;
     }
-    if (text) rel.text = text;
-    out.push({ tag, rel });
+    const full = m[0];
+    const tag = m[1].toLowerCase();
+    const attrs = m[2] || '';
+    if (full.startsWith('</')) {                          // 闭合标签：弹栈到匹配的开标签
+      for (let i = stack.length - 1; i >= 0; i--)
+        if (stack[i].tag === tag) { stack.length = i; break; }
+      continue;
+    }
+    const rel = {};
+    const attrRe = /([\w:.-]+)\s*=\s*(["'])([^"']*)\2/gi;  // 取全部 role/alt/aria-* 属性
+    let a;
+    while ((a = attrRe.exec(attrs))) {
+      const key = a[1].toLowerCase();
+      if (key === 'role' || key === 'alt' || key.startsWith('aria-')) rel[key] = a[3];
+    }
+    const node = { tag, rel, text: '' };
+    out.push(node);
+    if (!full.endsWith('/>')) stack.push({ tag, node });
   }
-  return out;
+  return out.map(n => {
+    if (n.text) n.rel.text = n.text;
+    return { tag: n.tag, rel: n.rel };
+  });
 }
 function compareA11y(serverHTML, clientHTML) {
   const a = extract(serverHTML), b = extract(clientHTML);
@@ -38,6 +57,7 @@ function compareA11y(serverHTML, clientHTML) {
   if (a.length !== b.length) diffs.push({ label: '节点数量', server: a.length, client: b.length });
   const n = Math.min(a.length, b.length);
   for (let i = 0; i < n; i++) {
+    if (a[i].tag !== b[i].tag) diffs.push({ label: `节点${i}.tag`, server: a[i].tag, client: b[i].tag });   // tag 同属无障碍语义
     const keys = new Set([...Object.keys(a[i].rel), ...Object.keys(b[i].rel)]);
     for (const k of keys) {
       const sv = a[i].rel[k], cv = b[i].rel[k];

@@ -30,12 +30,11 @@ class PointCloudRenderer {
       this.chunks.push({ buf, count: data.length });
     }
   }
-  frame(zoom) {                                             // LOD 切档（防抖 200ms）
-    const target = zoom > 8 ? 0 : zoom > 3 ? 1 : 2;
-    if (target !== this.lod && !this.lodTimer) {
+  frame(distance) {                                         // LOD 按相机距离切档（防抖 200ms）
+    const target = distance > 50 ? 0 : distance > 20 ? 1 : 2;
+    if (target !== this.lod && !this.lodTimer)
       this.lodTimer = setTimeout(() => { this.lod = target; this.lodTimer = null; }, 200);
-      return;                                              // 防抖期不切
-    }
+    // 防抖期沿用当前档继续渲染（不 return，避免画面停帧）
     const step = this.lod === 0 ? 1 : this.lod === 1 ? 4 : 16;   // 抽样步长
     const pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear',
       storeOp: 'store' }] });
@@ -46,7 +45,7 @@ class PointCloudRenderer {
     pass.end();
   }
   pick(x, y) {                                              // ID pass 单像素回读
-    return readIdPixel(this.device, this.idTexture, x, y);   // 复用 VIZ-209
+    return readIdPixel(this.device, this.idTexture, x, y);   // ID pass：离屏把对象 ID 写进颜色附件，再回读这一像素
   }
 }
 ```
