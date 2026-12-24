@@ -32,5 +32,13 @@ async function loadDashboard() {
         : { name: NAMES[i], error: r.reason, retryable: true }),
   };
 }
-const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), ms))]);
+// 命名映射与 zip 的最小实现：加任务时只改这两处，不必碰下标
+const NAMES = ['recommend', 'activity'];                       // 与 allSettled 的入参顺序一一对应
+const zip = (names, values) => Object.fromEntries(names.map((n, i) => [n, values[i]]));
+// 超时包装：任务先完成时清掉定时器，避免定时器泄漏
+const withTimeout = (p, ms) => {
+  let timer;
+  const timeout = new Promise((_, rj) => { timer = setTimeout(() => rj(new Error('timeout')), ms); });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+};
 ```

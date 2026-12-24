@@ -25,12 +25,20 @@ declare module "untyped-lib" {
   export function debounce<T extends (...args: any[]) => void>(fn: T, wait: number): T;
 
   const version: string;
-  export default { request, debounce, version };
+  const untypedLib: {
+    request: typeof request;
+    debounce: typeof debounce;
+    version: string;
+  };
+  export default untypedLib; // 环境声明里 export default 后面只能是标识符，不能写对象字面量
 }
 
 // 全局环境变量声明：types/env.d.ts
 interface ImportMetaEnv {
   readonly VITE_API_URL: string;
+}
+interface ImportMeta {
+  readonly env: ImportMetaEnv; // 补 ImportMeta.env 关联，脱离 vite/client 时 import.meta.env 才有类型
 }
 ```
 

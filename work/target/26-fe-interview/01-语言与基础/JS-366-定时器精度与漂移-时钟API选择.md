@@ -21,9 +21,12 @@ function countdown(endAt, onTick) {
   const tick = () => {
     const left = Math.max(0, endAt - performance.now());
     onTick(Math.ceil(left / 1000));
-    if (left > 0) setTimeout(tick, left % 1000);         // 精确对齐下一个整秒边界（显示变化点），不漂移
+    if (left > 0) setTimeout(tick, (left % 1000) || 1000); // 精确对齐下一个整秒边界；余 0（恰在整秒）时等满 1s，避免 0ms 补 tick 同秒显示两次
   };
   tick();
 }
-const endAt = performance.now() + serverRemaining * 1000;     // 服务端基准换算
+function startCountdown(serverRemaining, onTick) {       // serverRemaining：服务端给的剩余秒数
+  const endAt = performance.now() + serverRemaining * 1000;     // 服务端基准换算
+  countdown(endAt, onTick);
+}
 ```

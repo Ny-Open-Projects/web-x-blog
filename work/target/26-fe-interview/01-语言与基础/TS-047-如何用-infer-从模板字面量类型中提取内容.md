@@ -18,7 +18,7 @@ type: 面试题
 type EventName<T extends string> = T extends `on${infer Rest}` ? Rest : never;
 type A = EventName<"onChange">; // "Change"
 
-// 提取去掉首尾引号的路径片段
+// 按斜杠切分路径为片段联合（只切分，不剥引号）
 type Split<S extends string> = S extends `${infer Head}/${infer Rest}`
   ? Head | Split<Rest>
   : S;
