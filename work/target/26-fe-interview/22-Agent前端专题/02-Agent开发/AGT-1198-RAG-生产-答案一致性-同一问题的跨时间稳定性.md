@@ -21,7 +21,7 @@ async function nightlyStability() {
     const [a1, a2] = [await cachedAnswer(q), await lastWeek(q)];
     const sim = await semanticSim(a1, a2);
     if (sim < 0.9 && !justifiesChange(q)) {
-      alert('answer drift', { q, sim });            // 无正当理由的变化告警
+      driftAlert('answer drift', { q, sim });       // 无正当理由的变化告警（监测 SDK，勿用 alert——与浏览器全局同名会忽略第二参）
     }
   }
 }

@@ -16,16 +16,20 @@ type: 面试题
 
 ```ts
 class TaskBudget {
+  alloc; pool;                                   // TS 类先声明字段，构造器里再赋值
   constructor(total, weights) {                     // 按历史占比分配
     this.alloc = mapValues(weights, w => total * w);
-    this.pool = total;
+    this.pool = 0;                                  // 回流池：只存「提前完成」回流的未用预算
   }
   spend(step, tokens) {
     if (tokens <= this.alloc[step]) { this.alloc[step] -= tokens; return 'ok'; }
-    if (this.pool < tokens) return summarizeAndStop(step);   // 全局收尾
-    this.alloc[step] -= tokens; this.pool -= tokens;
+    const gap = tokens - this.alloc[step];          // 超出本步分配的缺口
+    if (this.pool < gap) return summarizeAndStop(step);   // 全局收尾（池兜不住缺口）
+    this.pool -= gap; this.alloc[step] = 0;         // 缺口从池借，本步剩余清零
     return 'borrowed';                              // 借池内预算
   }
-  release(step, unused) { this.pool += unused; }    // 提前完成回流
+  release(step, unused) {                           // 提前完成回流：本步剩余转入池
+    this.alloc[step] -= unused; this.pool += unused;
+  }
 }
 ```

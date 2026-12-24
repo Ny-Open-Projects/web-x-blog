@@ -20,11 +20,11 @@ async function ablation(evalSet) {
   const base = await runEval(evalSet, frozenConfig());
   const rows = [];
   for (const k of Object.keys(registry)) {
-    off(k); cascadeOff();                          // 依赖联动关闭
+    off(k); const cascaded = cascadeOff();         // 依赖联动关闭（返回被联关的下游）
     const r = await runEval(evalSet, frozenConfig());
     rows.push({ component: k, delta: +(r.acc - base.acc).toFixed(3),
       kind: jointOrIndependent(k) });
-    on(k);
+    on(k); cascaded.forEach(c => on(c));           // 恢复本组件与被联关的下游
   }
   return rows.sort((a, b) => a.delta - b.delta);   // 贡献排序
 }

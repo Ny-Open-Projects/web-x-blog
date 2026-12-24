@@ -8,7 +8,7 @@ type: 笔试题
 
 ## 1211：笔试手写：实现并发乐观更新的 patch 回滚
 
-**答**：实现 PatchList：apply(patch)（记录并返回 applyFn 应用于数据的函数——patch 为 { id, changes } 针对列表按 id 更新）；rollback(patchId) 只撤销指定 patch（从记录移除并重放剩余 patch 到基线）。data 存于闭包，base 由构造传入。要求并发 apply 后单条回滚不污染其他 patch。
+**答**：实现 PatchList：apply(id, patch)（按 id 记录 patch——patch 为 { id, changes }，针对列表按 item.id 更新）；rollback(patchId) 只撤销指定 patch（从记录移除并重放剩余 patch 到基线）。data 存于闭包，base 由构造传入。要求并发 apply 后单条回滚不污染其他 patch。
 
 ```js
 function createPatchList(base) {
