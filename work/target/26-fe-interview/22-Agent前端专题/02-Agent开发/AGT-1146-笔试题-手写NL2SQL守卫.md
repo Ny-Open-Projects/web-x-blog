@@ -14,9 +14,20 @@ type: 笔试题
 function sqlGuard(sql, { tables, forceLimit = 100 } = {}) {
   const s = sql.trim().replace(/;\s*$/, '');
   if (!/^select\s/i.test(s)) return { ok: false, reason: '只读仅允许 SELECT' };
+  if (/;/.test(s)) return { ok: false, reason: '多语句，拒绝' };        // 去掉尾部一个分号后仍有分号 = 多语句/注入
   if (/--|\/\*/.test(s)) return { ok: false, reason: '含注释，拒绝' };
-  // 提取 FROM/JOIN 后的表名
-  const refs = [...s.matchAll(/\b(?:from|join)\s+([`\w.]+)/gi)].map(m => m[1].replace(/`/g, ''));
+  // 提取 FROM/JOIN 后的表名：FROM 子句可含逗号多表（到 WHERE/GROUP/ORDER/HAVING/LIMIT/UNION 或结尾）
+  const refs = [];
+  const addFromList = (clause) => {
+    for (const part of clause.split(',')) {
+      const t = part.trim().split(/\s+/)[0]?.replace(/`/g, '');
+      if (t) refs.push(t);
+    }
+  };
+  for (const m of s.matchAll(/\bfrom\s+(.+?)(?=\b(?:where|group\s+by|order\s+by|having|limit|union)\b|$)/gi)) {
+    addFromList(m[1]);
+  }
+  for (const m of s.matchAll(/\bjoin\s+([`\w.]+)/gi)) refs.push(m[1].replace(/`/g, ''));
   const bad = refs.filter(t => !tables.includes(t));
   if (bad.length) return { ok: false, reason: '表不在白名单: ' + bad.join(',') };
   if (!/\blimit\s+\d+/i.test(s)) return { ok: true, sql: s + ' LIMIT ' + forceLimit };

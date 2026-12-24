@@ -17,10 +17,15 @@ type: 面试题
 // 页面 schema 与渲染器
 import { z } from 'zod';
 
+const MAX_DEPTH = 5;                       // 嵌套深度上限（.max(10) 只限单节点子节点数，不是深度）
+const PropValue = z.union([z.string().max(500), z.number(), z.boolean(), z.array(z.string().max(100)).max(20)]);
 const NodeSchema = z.object({
   type: z.enum(['section', 'heading', 'text', 'button', 'form', 'image']),
-  props: z.record(z.unknown()),
+  props: z.record(PropValue).default({}),
   children: z.array(z.lazy(() => NodeSchema)).max(10).default([]),
+}).superRefine((node, ctx) => {
+  const depth = (n) => 1 + Math.max(0, ...(n.children ?? []).map(depth));
+  if (depth(node) > MAX_DEPTH) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `schema 嵌套超过 ${MAX_DEPTH} 层` });
 });
 const PageSchema = z.object({ page: z.object({ title: z.string(), children: z.array(NodeSchema).max(20) }) });
 
@@ -34,9 +39,9 @@ const RENDERERS = {
 };
 
 function renderNode(node, key = 0) {
-  const R = RENDERERS[node.type];
+  const R = Object.hasOwn(RENDERERS, node.type) ? RENDERERS[node.type] : null; // 只认自有键，防命中原型属性名
   if (!R) return <Placeholder key={key} type={node.type} />;   // 未知类型兜底
-  return <R key={key} {...node.props}>{node.children.map((c, i) => renderNode(c, i))}</R>;
+  return <R key={key} {...node.props}>{(node.children ?? []).map((c, i) => renderNode(c, i))}</R>;
 }
 
 export async function generatePage(prompt) {

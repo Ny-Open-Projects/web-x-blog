@@ -10,7 +10,7 @@ type: 面试题
 **答**：
 - 补全与对话的本质区别是毫秒级体验：上下文 = 光标前缀（最近约 2000 token，优先级最高）+ 少量后缀（FIM 语义）+ 相关文件片段，前缀稳定可命中前缀缓存。
 - 延迟优化组合：小模型 + 短输出（max_tokens 64）+ 300ms 去抖 + 竞态取消（新请求 abort 旧请求）+ 前缀 hash 复用。
-- 交互：灰字 ghost text 渲染，Tab 采纳 / Esc 拒绝 / 光标移动作废（AGT-088）。
+- 交互：灰字 ghost text 渲染，Tab 采纳 / Esc 拒绝 / 光标移动作废。
 - 质量信号：展示数与接受数埋点，接受率（accepted/shown）是北极星指标，用于评测与模型迭代。
 
 ```typescript
@@ -34,7 +34,11 @@ export function createCompletionEngine(editor: EditorLike) {
         messages: [{ role: 'user', content: `<prefix>${prefix}</prefix><suffix>${suffix}</suffix>` }],
         model: 'code-small', max_tokens: 64, temperature: 0.1,
       }),
+    }).catch((err) => {
+      if (err?.name === 'AbortError') return null;  // 被新请求取消：静默结束，不产生未处理 rejection
+      throw err;
     });
+    if (!res) return;
     const { text } = await res.json();
     telemetry('completion_shown', { ms: performance.now() - t0, prefixHash: h }); // 展示埋点（分母）
     editor.showGhost(text);

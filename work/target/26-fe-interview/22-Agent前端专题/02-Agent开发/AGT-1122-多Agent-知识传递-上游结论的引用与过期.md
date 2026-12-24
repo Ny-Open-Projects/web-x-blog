@@ -17,8 +17,10 @@ type: 面试题
 ```ts
 class Conclusions {
   deps = new Map();   // id -> 依赖的结论 id
-  invalidate(id) {    // 级联作废：反向依赖传播
-    for (const [cid, ds] of this.deps) if (ds.has(id)) this.invalidate(cid);
+  invalidate(id, seen = new Set()) {    // 级联作废：反向依赖传播（visited 防依赖成环栈溢出）
+    if (seen.has(id)) return;
+    seen.add(id);
+    for (const [cid, ds] of this.deps) if (ds.has(id)) this.invalidate(cid, seen);
     bus.emit('stale', id);
   }
 }

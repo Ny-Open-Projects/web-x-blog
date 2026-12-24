@@ -12,17 +12,20 @@ type: 笔试题
 
 ```js
 function waterfall(trace) {
+  const spans = trace?.spans ?? [];
+  if (!spans.length) return { rows: [], bottleneck: null };   // 空 trace 防御
   const children = new Map();
-  for (const s of trace.spans) {
+  for (const s of spans) {
     if (s.parent) {
       if (!children.has(s.parent)) children.set(s.parent, []);
       children.get(s.parent).push(s);
     }
   }
-  const rows = trace.spans.map(s => {
-    const subs = children.get(s) || [];
-    // 子 span 区间合并（处理重叠）
-    const iv = subs.map(c => [c.start, c.end]).sort((a, b) => a[0] - b[0]);
+  const rows = spans.map(s => {
+    const subs = children.get(s.name) || [];       // children 按父 span 名建索引（parent 即父 span 名）
+    // 子 span 区间裁剪到父区间后合并（处理重叠；越界子区间不重复扣）
+    const iv = subs.filter(c => c.start < s.end && c.end > s.start)
+      .map(c => [Math.max(c.start, s.start), Math.min(c.end, s.end)]).sort((a, b) => a[0] - b[0]);
     let overlap = 0, cur = null;
     for (const [a, b] of iv) {
       if (!cur) cur = [a, b];
@@ -31,7 +34,7 @@ function waterfall(trace) {
     }
     if (cur) overlap += cur[1] - cur[0];
     const total = s.end - s.start;
-    return { name: s.name, total, self: total - overlap };
+    return { name: s.name, total, self: Math.max(0, total - overlap) };
   });
   const bottleneck = rows.reduce((m, r) => (r.self > m.self ? r : m), rows[0]);
   return { rows, bottleneck: bottleneck.name };
@@ -42,5 +45,5 @@ function waterfall(trace) {
 - self 耗时 = total - 子 span 占用，且子 span 区间需合并（重叠子 span 双扣是经典 bug）
 - 嵌套层级语义：直接子级扣除即可（孙级已含在子级 total 内）
 - 瓶颈按 self 而非 total 排（total 大可能只是等待子级）
-- 能讨论：异步并发的父 span（子 span 并行时 self 应为 total - max(子区间) 而非减和，进阶讨论点）
+- 能讨论：异步并发的父 span——本实现按子区间并集扣减；若想只按最长子 span 估算可改为 total - max(子区间)，两种口径的差异与适用场景作为进阶讨论点
 
