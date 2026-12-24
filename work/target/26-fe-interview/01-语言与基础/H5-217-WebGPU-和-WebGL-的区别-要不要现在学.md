@@ -16,12 +16,14 @@ type: 面试题
 - 学习建议：three.js/WebGPU.js 等库先行，关注 compute shader 与 AI 推理场景
 
 ```javascript
-if (navigator.gpu) {
+async function initWebGPU() {
+  if (!navigator.gpu) return null;                       // 无 WebGPU API → 走 WebGL 降级
   const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return null;                             // 有 API 但拿不到适配器（驱动屏蔽等）→ 同样降级
   const device = await adapter.requestDevice();
   // WebGPU：显式 pipeline + command encoder
   const pipeline = device.createRenderPipeline({ /* 一次性描述全部状态 */ });
-} else {
-  // WebGL 降级
+  return { device, pipeline };
 }
+// 顶层 await 只能在 ES 模块里用，包成 async 函数后由调用方 await initWebGPU() 并判空降级
 ```
