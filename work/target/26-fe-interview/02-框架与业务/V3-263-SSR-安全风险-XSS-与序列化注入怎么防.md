@@ -21,7 +21,9 @@ import DOMPurify from 'isomorphic-dompurify';
 const safe = computed(() => DOMPurify.sanitize(props.userComment, { ALLOWED_TAGS: ['b','i','a','p'] }));
 // ✅ <div v-html="safe">
 // 序列化防注入
-function serialize(data) { return JSON.stringify(data).replace(/[<>&]/g, (c) => ({ '<': '\\u003C', '>': '\\u3E', '&': '\\u26' }[c])); }
+// 转义必须是完整的 4 位十六进制：\\u3E / \\u26 这种残缺转义会让 JSON.parse 直接抛
+// "Bad Unicode escape"，等于把「防注入」变成了「把数据弄坏」
+function serialize(data) { return JSON.stringify(data).replace(/[<>&]/g, (c) => ({ '<': '\\u003C', '>': '\\u003E', '&': '\\u0026' }[c])); }
 // 重定向白名单
 const allowed = ['/products', '/account'];
 const target = getQuery(event).redirect;
