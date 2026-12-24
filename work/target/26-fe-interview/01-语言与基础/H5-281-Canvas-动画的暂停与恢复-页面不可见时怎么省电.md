@@ -28,4 +28,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { running = false; }
   else if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
 });
+// 启动：首帧先把 last 对齐当前时间，再排第一帧（片段只定义循环不会自动开始）
+if (!document.hidden) { last = performance.now(); requestAnimationFrame(frame); }
 ```
