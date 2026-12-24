@@ -31,7 +31,7 @@ function auditAria(html) {
     }
     if (/^img$/i.test(tag) && !/\balt\s*=/.test(attrs))
       violations.push({ role: 'img', missing: ['alt'], tag });
-    if (/^input$/i.test(tag) && !/aria-label\s*=/.test(attrs) && !/\blabel\b/.test(html))
+    if (/^input$/i.test(tag) && !/aria-label\s*=/.test(attrs) && !/<label[\s>]/i.test(html))
       violations.push({ role: 'input', missing: ['label'], tag });
   }
   return { violations, passed: violations.length === 0 };

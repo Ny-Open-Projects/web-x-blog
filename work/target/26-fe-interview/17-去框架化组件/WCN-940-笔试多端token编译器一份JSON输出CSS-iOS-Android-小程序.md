@@ -29,7 +29,7 @@ function compileTokens(tokens, target) {
   switch (target) {
     case 'css':    return ':root{' + entries.map(([k, v]) => `--${k}:${v};`).join('') + '}';
     case 'mini':   return 'page{' + entries.map(([k, v]) => `--${k}:${v};`).join('') + '}';
-    case 'ios':    return entries.map(([k, v]) => `"${k}": "${v}",`).join('\n');
+    case 'ios':    return entries.map(([k, v]) => `"${k}": "${v}"`).join(',\n');
     case 'android':return entries.map(([k, v]) =>
       `    <color name="${k.replace(/\./g, '_')}">${v}</color>`).join('\n');
     default: throw new Error('未知 target: ' + target);

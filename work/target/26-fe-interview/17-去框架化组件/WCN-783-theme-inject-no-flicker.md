@@ -20,11 +20,11 @@ const root = document.documentElement;
 for (const [k, v] of Object.entries(theme)) root.style.setProperty(k, v);
 root.setAttribute('data-brand', 'acme');           // 作用域标记
 // 组件只消费变量，不写死颜色
+const btnSheet = new CSSStyleSheet();              // 模块级一份，全部实例共享
+btnSheet.replaceSync(':host { background: var(--brand, #888); color: #fff }');
 class DsButton extends HTMLElement {
   connectedCallback() {
-    const s = new CSSStyleSheet();
-    s.replaceSync(':host { background: var(--brand, #888); color: #fff }');
-    this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [s];
+    this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [btnSheet];
   }
 }
 console.log('主题先注入，组件后挂载：无闪烁');
