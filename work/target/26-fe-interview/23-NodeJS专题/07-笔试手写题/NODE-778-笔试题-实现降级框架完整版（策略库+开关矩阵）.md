@@ -18,6 +18,7 @@ const strategies = {
   cache: async (key) => ({ data: await staleCache.get(key), ttl: staleTtl(key), source: 'cache' }),
   default: (d) => ({ data: d, source: 'default' }),
   static: (s) => ({ data: s, source: 'static' }),
+  trim: (r) => ({ data: Array.isArray(r?.items) ? r.items.slice(0, r?.limit ?? 3) : r, source: 'trim' }),
 };
 function degradeMiddleware(routes) {
   return async (req, res, next) => {
@@ -38,6 +39,14 @@ function degradeMiddleware(routes) {
 }
 // 降级率看板数据（NODE-690）
 function initDegradeDashboard(telemetry) { telemetry.aggregate('DEGRADED', { by: ['path', 'level'] }); }
+// ② 手动降级生效检查（演练）：切档后真实跑一次中间件，确认 X-Degraded 标记生效
+async function verifyDegrade(level, routes, probeReq) {
+  const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; },
+    json(b) { this.body = b; } };
+  await degradeMiddleware(routes)(probeReq, res, () => { res.body = { degraded: false }; });
+  return { ok: res.headers['X-Degraded']?.startsWith(level + ':') && res.body?.degraded === true,
+    header: res.headers['X-Degraded'] };
+}
 ```
 
 **评分点**:

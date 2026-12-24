@@ -14,12 +14,20 @@ type: 笔试题
 
 **答**：
 ```javascript
+const inflightExports = new Map();                      // ② 短窗口同参数去重
+const EXPORT_DEDUP_TTL = 60_000;
+const EXPORT_RETENTION_S = 7 * 86400;                   // ③ 导出文件保留期（TTL 清理）
 function registerExportRoutes(app, worker) {
   app.post('/export', auth(), quota(), async (req, res) => {
+    const key = JSON.stringify([req.user.id, req.query.type, req.query]);
+    const cached = inflightExports.get(key);
+    if (cached && Date.now() - cached.ts < EXPORT_DEDUP_TTL)
+      return res.json({ taskId: cached.taskId, deduped: true });
     const count = await countRows(req.query, req.user);  // 行数预检
     if (count > 100_000) return res.status(413).json({ code: 'TOO_LARGE' });   // 上限
     const taskId = crypto.randomUUID();
     await queue.add('export', { taskId, type: req.query.type, userId: req.user.id });   // 只传导出类型，不传任何 SQL 片段
+    inflightExports.set(key, { taskId, ts: Date.now() });
     res.json({ taskId });                                // 异步任务
   });
   worker.on('export', async (job) => {
@@ -27,6 +35,7 @@ function registerExportRoutes(app, worker) {
     const rows = await db.query(`SELECT * FROM (${spec.sql}) t WHERE ${rowScope(job.userId)}`);   // 行级权限
     const file = await streamToCsv(rows, { watermark: job.userId });   // 水印
     const url = await oss.signatureUrl(file, { expires: 3600 });   // 签名直链下载（短时效）
+    await oss.setRetention?.(file, EXPORT_RETENTION_S);   // ③ 导出文件保留期清理（存储治理）
     await auditExport(job.userId, job.type, rows.length); // 审计（谁导出了什么）
     await notifyDone(job.userId, { url, taskId: job.taskId });   // 签名直链通知
   });

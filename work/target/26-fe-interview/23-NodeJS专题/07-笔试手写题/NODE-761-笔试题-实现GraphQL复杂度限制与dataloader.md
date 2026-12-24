@@ -27,8 +27,21 @@ function complexityRule({ maxCost = 1000 } = {}) {
   };
 }
 function mountGraphQL(app) {
+  const apq = new Map();                                 // APQ：hash → query（生产只接受已登记持久查询）
+  app.use('/graphql', (req, res, next) => {
+    const ext = req.body?.extensions?.persistedQuery;
+    if (ext?.sha256Hash) {
+      if (apq.has(ext.sha256Hash)) req.body.query = apq.get(ext.sha256Hash);
+      else if (req.body.query) apq.set(ext.sha256Hash, req.body.query);
+      else return res.status(200).json({ errors: [{ message: 'PersistedQueryNotFound' }] });
+    } else if (process.env.NODE_ENV === 'production' && !req.body.query) {
+      return res.status(400).json({ errors: [{ message: 'OnlyPersistedQueriesAllowed' }] });
+    }
+    next();
+  });
   app.use('/graphql', graphqlHTTP({
     schema,
+    introspection: process.env.NODE_ENV !== 'production', // 生产禁用自省（schema 泄露防御）
     context: () => ({ loaders: { user: new DataLoader(batch) } }),   // per-request（NODE-662）
     validationRules: [depthLimit(10), complexityRule()],   // 深度 + 复杂度都作为校验规则（graphql-http 没有 customValidateFn 选项）
     formatError: (e) => new GraphQLError(mask(e.message), { extensions: { code: e.extensions?.code } }),   // 脱敏

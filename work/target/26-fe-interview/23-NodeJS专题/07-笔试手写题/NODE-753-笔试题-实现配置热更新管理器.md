@@ -15,14 +15,22 @@ type: 笔试题
 **答**：
 ```javascript
 class HotConfig {
-  constructor(schema, components) {
+  constructor(schema, components, { instanceId = 'instance-0' } = {}) {
     this.schema = schema; this.components = components; this.current = null;
+    this.instanceId = instanceId;
     this.snapshots = [];                                // 旧值快照栈（回滚通道）
   }
-  onPush(newRaw) {                                     // 配置中心推送
+  onPush(newRaw, { rolloutPct = 100, instanceId = this.instanceId } = {}) {  // 配置中心推送
     const parsed = this.schema.safeParse(newRaw);
     if (!parsed.success) {                             // fail-safe：坏配置保留旧值
       alert({ type: 'BAD_CONFIG', issues: parsed.error });
+      return;
+    }
+    // ④ 灰度生效：按实例稳定分桶，仅 rolloutPct% 的实例应用本次推送
+    const bucket = [...String(instanceId)].reduce((h, c) =>
+      (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 100;
+    if (bucket >= rolloutPct) {
+      audit({ diff: null, rollout: 'skipped', bucket });
       return;
     }
     const old = this.current;

@@ -18,6 +18,8 @@ const stable = (o) => JSON.stringify(Object.keys(o).sort().reduce((a, k) => (a[k
 
 async function audit(entry) {
   const safe = redact(entry);                          // 敏感字段先脱敏再进审计（NODE-698）
+  // 事务级 advisory lock 串行化写入：单行 FOR UPDATE 锁的是上一条，挡不住并发插入导致哈希链分叉
+  await db.query('SELECT pg_advisory_xact_lock(7241)');
   const prev = await db.query('SELECT hash FROM audit ORDER BY id DESC LIMIT 1 FOR UPDATE');
   const prevHash = prev?.hash ?? 'GENESIS';
   const hash = sha256(stable({ ...safe, prev: prevHash }));   // 链式哈希

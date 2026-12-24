@@ -18,11 +18,15 @@ function createAggregator(spec) {
     const results = {};
     const batches = topoBatches(spec);                 // 依赖拓扑分批（BLD-324）
     const abort = new AbortController();
+    // ④ deadline 全局预算：超时即 abort 所有下游，finally 清理定时器
+    const timer = ctx.deadlineMs ? setTimeout(() => abort.abort(new Error('DEADLINE_EXCEEDED')), ctx.deadlineMs) : null;
     const degraded = (ctx.degraded ??= []);            // 降级标记挂在 ctx 上（嵌套聚合共用一份），没带就建
     let hardFail = null;
+    try {
     for (const batch of batches) {
       const settled = await Promise.allSettled(batch.map(async (d) => {
         if (hardFail) throw CANCELLED;                 // must 失败：后续跳过
+        if (abort.signal.aborted) throw abort.signal.reason; // 预算耗尽
         const out = await d.call(ctx, {
           ...depsFrom(results, d.dependsOn ?? []),           // 上游结果注入
           signal: abort.signal });
@@ -40,6 +44,7 @@ function createAggregator(spec) {
     }
     if (hardFail) throw hardFail;
     return { data: results, degraded };                // 降级标记（NODE-690）
+    } finally { if (timer) clearTimeout(timer); }
   };
 }
 // 声明示例
