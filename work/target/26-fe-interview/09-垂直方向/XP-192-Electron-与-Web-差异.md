@@ -23,9 +23,19 @@ class DesktopDataLayer {
     return id;
   }
   async flushSync() {                                              // 同步队列
-    while (this.syncQueue.length && this.isOnline()) {
+    // 注意：失败回队会让队列长度不变，若 while 只看「队列非空」就会无限重试同一实体。
+    // 用「本轮最多尝试的实体数」限制，失败即退出等下一轮。
+    let attempts = 0;
+    const budget = this.syncQueue.length;
+    while (this.syncQueue.length && this.isOnline() && attempts < budget) {
       const entity = this.syncQueue.shift();
-      await serverSync.push(entity).catch(() => this.syncQueue.unshift(entity));   // 失败回队
+      attempts++;
+      try {
+        await serverSync.push(entity);
+      } catch {
+        this.syncQueue.unshift(entity);                            // 失败回队
+        break;                                                     // 本轮停止，避免死循环
+      }
     }
   }
   onConflict(local, remote) { return local.ts > remote.ts ? local : remote; }   // LWW 冲突

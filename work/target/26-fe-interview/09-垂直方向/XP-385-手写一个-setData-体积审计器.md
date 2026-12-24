@@ -16,8 +16,10 @@ type: 笔试题
 ```javascript
 function setDataAudit(calls) {
   const byPage = new Map();
+  let totalSize = 0, validCount = 0;                 // 只统计有效调用
   for (const c of calls) {
     if (c.size <= 0) continue;
+    totalSize += c.size; validCount++;
     const v = byPage.get(c.page) ?? { count: 0, total: 0, max: 0 };
     v.count++; v.total += c.size; v.max = Math.max(v.max, c.size);
     byPage.set(c.page, v);
@@ -26,7 +28,9 @@ function setDataAudit(calls) {
     ({ page, count: v.count, avgKB: +(v.total / v.count / 1024).toFixed(1),
       maxKB: +(v.max / 1024).toFixed(1) }));
   return { totalPages: entries.length,
-    avgKB: +(calls.reduce((s, c) => s + c.size, 0) / (calls.length || 1) / 1024).toFixed(1),
+    // 分母用有效调用数，不能用 calls.length：size<=0 的调用已在上方 continue 跳过，
+    // 计入分母会把平均值稀释
+    avgKB: +(totalSize / (validCount || 1) / 1024).toFixed(1),
     over100: entries.filter(e => e.maxKB > 100).map(e => e.page),
     top: entries.sort((a, b) => b.maxKB - a.maxKB).slice(0, 5) };
 }
