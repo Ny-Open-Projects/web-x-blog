@@ -16,23 +16,58 @@ type: 面试题
 ```typescript
 import fs from 'node:fs';
 
-// 两级切分：先按 markdown 标题分段，超长段落再用滑动窗口 + overlap 兜底
+// 按空行分段落；围栏代码块内部的空行不切
+function splitParagraphs(text: string): string[] {
+  const paras: string[] = [];
+  let cur: string[] = [];
+  let inFence = false;
+  for (const line of text.split('\n')) {
+    if (/^\s*(?:\x60{3}|~~~)/.test(line)) inFence = !inFence;
+    if (!inFence && line.trim() === '') {
+      if (cur.join('\n').trim()) paras.push(cur.join('\n'));   // 空行结算当前段；纯空白的段丢弃
+      cur = [];
+      continue;
+    }
+    cur.push(line);
+  }
+  const rest = cur.join('\n');
+  if (rest.trim()) paras.push(rest);        // 空文档、只有空白行：不出空段落
+  return paras;
+}
+
+// 三级切分：markdown 标题 → 段落（空行）；只有单个段落仍超长才用滑动窗口 + overlap 硬切，
+// 表格和代码块因此不会被拦腰截断
 function chunkDocument(doc: string, maxLen = 500, overlap = 50): string[] {
+  // 步长是 maxLen - overlap，必须为正，否则滑窗循环不前进（死循环）。
+  // overlap 过大时收敛到 maxLen/2，并保证 overlap < maxLen。
+  const safeLen = Math.max(1, maxLen);
+  const safeOverlap = Math.min(Math.max(0, overlap), safeLen - 1);
+  const step = Math.max(1, safeLen - safeOverlap);
   const sections = doc.split(/\n(?=#{1,3}\s)/g); // 按标题切
   const chunks: string[] = [];
 
   for (const section of sections) {
-    if (section.length <= maxLen) {
+    if (section.length <= safeLen) {
       chunks.push(section.trim());
       continue;
     }
-    for (let i = 0; i < section.length; i += maxLen - overlap) {
-      chunks.push(section.slice(i, i + maxLen).trim());
+    for (const para of splitParagraphs(section)) {
+      if (para.length <= safeLen) {
+        chunks.push(para.trim());
+        continue;
+      }
+      for (let i = 0; i < para.length; i += step) {
+        chunks.push(para.slice(i, i + safeLen).trim());
+      }
     }
   }
   return chunks.filter(Boolean);
 }
 
-const chunks = chunkDocument(fs.readFileSync('docs/react.md', 'utf-8'));
-console.log(`共切出 ${chunks.length} 个 chunk`);
+// 用法：在脚本入口调用（别写在模块顶层——import 即读文件）
+export function chunkFile(path: string): string[] {
+  const chunks = chunkDocument(fs.readFileSync(path, 'utf-8'));
+  console.log(`共切出 ${chunks.length} 个 chunk`);
+  return chunks;
+}
 ```

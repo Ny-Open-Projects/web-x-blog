@@ -28,7 +28,10 @@ function render(tpl: string, vars: Record<string, string>) {
 }
 
 export function pickPrompt(name: string, userId: string): PromptVersion {
-  const versions = registry.get(name)!;
+  // 未注册的模板名要显式报错：原来用 registry.get(name)! 拿到 undefined，
+  // 下一行 versions[0] 会抛 TypeError（错误信息与真实原因无关）
+  const versions = registry.get(name);
+  if (!versions?.length) throw new Error(`unknown prompt template: ${name}`);
   const stable = versions[0];          // 对照组
   const candidate = versions.at(-1)!;  // 实验组：最新版本
   // 按 userId 稳定哈希，10% 灰度进实验组
