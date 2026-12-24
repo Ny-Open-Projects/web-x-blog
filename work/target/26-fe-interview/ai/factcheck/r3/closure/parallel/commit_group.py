@@ -42,7 +42,12 @@ def main():
         if not os.path.exists(p):
             print(f'missing touched file: {p}')
             sys.exit(1)
-    expected = sorted({os.path.relpath(p, REPO) for p in touched} | {os.path.relpath(report_path, REPO)})
+    # touched 里若某文件最终内容与 HEAD 相同（空改动/no-op），git add 不会产生暂存条目，需先从期望集合剔除
+    changed = [p for p in touched if subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', p], cwd=REPO).returncode != 0]
+    noop = [p for p in touched if p not in changed]
+    if noop:
+        print('no-op touched skipped:', [os.path.basename(x) for x in noop])
+    expected = sorted({os.path.relpath(p, REPO) for p in changed} | {os.path.relpath(report_path, REPO)})
 
     env = dict(os.environ, NODE_OPTIONS='')
     audit = run(['node', AUDIT], cwd=ROOT, env=env, capture=True)
@@ -57,13 +62,13 @@ def main():
     if staged:
         sys.exit(f'暂存区已有未提交内容，先清理: {staged[:5]}')
 
-    for p in touched + [report_path]:
+    for p in changed + [report_path]:
         run(['git', 'add', '--', p])
     actual = sorted(x for x in run(['git', 'diff', '--cached', '--name-only', '-z'], capture=True).stdout.split('\0') if x)
     if actual != expected:
         sys.exit(f'暂存集合不一致\nactual={actual}\nexpected={expected}')
 
-    msg = f'fix(fe26): r3 P4 存疑逐条裁决并行批 {group}（{title}，{len(touched)} 卡修复+报告{rn}）'
+    msg = f'fix(fe26): r3 P4 存疑逐条裁决并行批 {group}（{title}，{len(changed)} 卡修复+报告{rn}）'
     print(msg)
     run(['git', 'commit', '-m', msg, '--no-verify'])
     run(['git', 'push'], capture=True)
