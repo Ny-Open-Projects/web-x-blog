@@ -39,6 +39,7 @@ Accordion.Item = function Item({ index, header, children }) {
     </div>
   );
 };
+Accordion.Item.displayName = 'Accordion.Item';   // 便于 DevTools 识别（匿名函数挂静态属性后显示为 Unknown）
 
 // 用法：结构完全由调用方编排，状态由 Accordion 统一管理
 // <Accordion>

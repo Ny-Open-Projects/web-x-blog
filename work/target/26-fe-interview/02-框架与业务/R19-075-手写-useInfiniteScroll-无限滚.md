@@ -10,7 +10,7 @@ type: 笔试题
 **答**：
 - 监听一个高度 1px 的哨兵元素，IntersectionObserver 触发即加载下一页，rootMargin 提前 N 像素预加载。
 - 三重守卫：loadingRef 防重入、hasMore 判断停止、observer 在没有更多时自动断开。
-- loadMore 用 ref 持最新引用，observer 只创建一次，不随渲染重建。
+- loadMore 用 ref 持最新引用，避免回调闭包过期；observer 依赖 tryLoad（随 hasMore 变化重建——闭包必须拿到最新 hasMore，且销毁时 disconnect，重建成本可忽略）。
 - 失败处理：不清空已有数据，返回 error 让 UI 提供"点击重试"。
 
 ```jsx
