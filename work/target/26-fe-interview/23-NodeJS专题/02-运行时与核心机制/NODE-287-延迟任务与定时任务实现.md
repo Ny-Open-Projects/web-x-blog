@@ -9,7 +9,7 @@ type: 面试题
 ## NODE-287：延迟任务与定时任务实现？
 **答**：
 - 延迟任务三方案：BullMQ delay（Redis zset 时间轮思想，支持任意延迟）、DB 轮询（status+due_time 扫描，可靠但秒级精度）、时间轮算法（大量高频延迟任务）。
-- 定时任务：node-cron 单机（cluster 下多实例重复触发——加分布式锁或单实例跑）、BullMQ repeatable（jobId 幂等，多实例安全）、外部调度器（K8s CronJob/XXL-Job）。
+- 定时任务：node-cron 单机（cluster 下多实例重复触发——加分布式锁或单实例跑）、BullMQ repeatable（repeat 配置去重不叠加，多实例安全；v5.16 起推荐 Job Scheduler API）、外部调度器（K8s CronJob/XXL-Job）。
 - 可靠性：任务执行幂等 + 错过补偿（重启后补跑漏掉的 tick）。
 - 大规模场景：分层时间轮（月/日/时/分/秒）+ DB 持久化兜底。
 

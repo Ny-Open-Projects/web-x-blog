@@ -14,19 +14,28 @@ type: 面试题
 - 并发消费陷阱：循环体内 await 慢操作会让上游背压（这是特性不是 bug——天然流控）；真正需要并发时把 chunk 推进有界队列。
 
 ```javascript
+import { Readable } from 'node:stream';
+import { createReadStream } from 'node:fs';
 // 基本消费
-try {
-  for await (const chunk of createReadStream(file)) {
-    await process(chunk);          // 慢消费 → 上游自动背压（天然流控）
+async function consumeFile(file) {
+  const source = createReadStream(file);
+  try {
+    for await (const chunk of source) {
+      await process(chunk);          // 慢消费 → 上游自动背压（天然流控）
+    }
+  } finally {
+    source.destroy();                // 显式兜底（异常路径清理）
   }
-} finally {
-  source.destroy();                // 显式兜底（异常路径清理）
 }
 // 并发消费（有界队列 + 流控）
-const queue = new AsyncQueue(4);   // 自建有界队列（NODE-45x 笔试题）
-for await (const chunk of source) {
-  await queue.push(() => process(chunk));   // 队列满时等待 —— 等价于背压
+async function consumeConcurrently(source) {
+  const queue = new AsyncQueue(4);   // 自建有界队列（示意：push 入队即返回，队列满才等待）
+  for await (const chunk of source) {
+    await queue.push(() => process(chunk));   // 队列满时等待 —— 等价于背压
+  }
 }
 // async iterator 生成（Readable.from）
-const words = Readable.from(['a\n', 'b\n']).compose(lineSplitter());   // stream.compose 组合
+function words() {
+  return Readable.from(['a\n', 'b\n']).compose(lineSplitter());   // stream.compose 组合
+}
 ```
