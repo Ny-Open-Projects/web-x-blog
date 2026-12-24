@@ -17,7 +17,9 @@ type: 面试题
 ```javascript
 // 日志模板化 + 频率突增检测
 function templatize(line) {
-  return line.replace(/\d+/g, '<N>').replace(/[0-9a-f]{8,}/gi, '<ID>');
+  // 先抽更长的 hex id（至少含一位 a-f），再抽纯数字；
+  // 反过来先替换 \d+ 会把 hex id 里的数字变成 <N>，第二条规则就几乎失效了
+  return line.replace(/\b(?=[0-9a-f]*[a-f])[0-9a-f]{8,}\b/gi, '<ID>').replace(/\d+/g, '<N>');
 }
 function detectBurst(baseline, current, factor) {
   const out = [];
