@@ -11,7 +11,7 @@ type: 面试题
 - 把某些 state 更新标记为"过渡更新"（低优先级），让输入等高优先级更新可以打断它。
 - 典型场景：搜索框输入实时响应，但根据输入过滤大列表很重，希望列表更新可中断、不卡输入。
 - isPending 表示过渡更新还没渲染完，可以用来展示加载态。
-- startTransition 里必须同步调用 setState，且该 Hook 只能在组件内部使用（模块级用独立的 startTransition 函数）。
+- startTransition 里通常同步调用 setState；React 19 起也支持传入 async 函数（构成 Action，见 R19-001）。该 Hook 只能在组件内部使用（模块级用独立的 startTransition 函数）。
 
 ```jsx
 function SearchBox() {

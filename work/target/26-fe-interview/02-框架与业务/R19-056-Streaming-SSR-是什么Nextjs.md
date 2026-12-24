@@ -33,7 +33,3 @@ export function Dashboard() {
   );
 }
 ```
-
----
-
-## 第九章 React Testing Library 测试（R19-057 ~ R19-060）

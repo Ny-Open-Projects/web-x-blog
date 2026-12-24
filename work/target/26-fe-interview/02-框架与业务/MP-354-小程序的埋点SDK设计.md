@@ -10,10 +10,10 @@ type: 面试题
 
 **答**：
 - SDK 分层：采集（自动 PV/点击/曝光声明式）、缓冲（队列 + onHide/pagehide flush——小程序无 pagehide 用 onHide + wx.onAppHide）、传输（wx.request 批量——sendBeacon 不存在）
-- 自动 PV 的接入：页面工厂（MP-352）里 onShow 记录时间戳 + 路由——「进入/停留/离开」三事件自动采集
-- 曝光声明式：组件 Behavior（MP-307 模式）+ IO observer（createIntersectionObserver）——slot 标记触发
+- 自动 PV 的接入：页面工厂里 onShow 记录时间戳 + 路由——「进入/停留/离开」三事件自动采集
+- 曝光声明式：组件 Behavior 模式+ IO observer（createIntersectionObserver）——slot 标记触发
 - 通道差异：小程序 request 需要域名白名单——埋点域名也要配置；「退出时机丢失」的兜底（onAppHide 强制 flush + storage 落盘恢复）
-- 深水点：多端埋点一致性——同一 schema（FRP-334 协议）双端接入——「事件命名/字段对齐」是双端埋点的核心治理
+- 深水点：多端埋点一致性——同一 schema 协议双端接入——「事件命名/字段对齐」是双端埋点的核心治理
 
 ```javascript
 // SDK 缓冲: 小程序版 flush 时机

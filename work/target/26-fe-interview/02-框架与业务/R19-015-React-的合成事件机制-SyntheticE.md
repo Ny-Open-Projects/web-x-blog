@@ -26,7 +26,3 @@ function EventDemo() {
   return <button onClick={handleClick}>点我</button>;
 }
 ```
-
----
-
-## 第三章 Hooks 全家桶（R19-016 ~ R19-030）
