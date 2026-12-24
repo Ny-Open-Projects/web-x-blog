@@ -26,7 +26,7 @@ async function patrolOnce(now = new Date()) {
       const r = await dualWriteDriftCheck(t, { sampleRate: tableSize(t) > 1e6 ? 0.01 : 1 });   // 深度自适应：大表抽样
       trend.record(t, r.rate);                           // 趋势（NODE-872）：没漂移也记，才看得出趋势
       if (r.drifted) {
-        const causes = classifyDrift(r.samples);         // 归因（NODE-872）
+        const causes = r.causes ?? classifyDrift(r.samples ?? []);   // 归因（NODE-872）：NODE-793 返回已带 causes；兜底输入须为 {oldVal,newVal,oldTs,newTs} 形态
         if (causes.autoFixable) await compensateAuto(r.samples, causes);   // 补偿联动（NODE-868）
         else await alert({ type: 'DRIFT_MANUAL', table: t });
         results.push({ table: t, rate: r.rate, drifted: true, autoFixable: causes.autoFixable });

@@ -29,6 +29,15 @@ async function checkVersionCardinality(limit = 5) {
   if (activeVersions.length > limit) warn(`版本 label 基数 ${activeVersions.length} 超 ${limit}——OPS-256 堆积治理`);
   return activeVersions;
 }
+// 版本残留监控（OPS-301）：非当前版本仍有流量 → 告警
+async function checkVersionResidual(currentVersion) {
+  const stale = (await metrics.labels('version')).filter(v => v !== currentVersion);
+  const residual = [];
+  for (const v of stale)
+    if ((await metrics.slice('http_requests', { version: v })).samples > 0) residual.push(v);
+  if (residual.length) warn(`旧版本残留流量: ${residual.join(',')}`);
+  return residual;
+}
 // 流量占比完整性：各版本占比之和 = 100%
 function checkTrafficSplit(versionPct, { tolerance = 1e-6 } = {}) {
   const total = Object.values(versionPct).reduce((s, x) => s + x, 0);

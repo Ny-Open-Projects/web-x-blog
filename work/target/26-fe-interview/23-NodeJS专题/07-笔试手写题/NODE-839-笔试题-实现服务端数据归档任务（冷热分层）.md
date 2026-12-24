@@ -23,9 +23,9 @@ async function archiveTask(table, { olderThan = 90 } = {}) {
   while (true) {
     const { rows } = await db.query(`SELECT * FROM ${table} WHERE ts < $1 AND id > $2 ORDER BY id LIMIT 1000`, [cutoff, cursor]);   // pg 的 query 回的是 { rows }
     if (!rows.length) break;
-    await archiveDb.insert(table, rows);                 // 写归档库（不可变）
+    const inserted = await archiveDb.insert(table, rows, { onConflict: 'skip' });   // 幂等写（主键冲突跳过）：删热表失败重跑不会在归档库多出重复行
     await db.query(`DELETE FROM ${table} WHERE id = ANY($1)`, [rows.map((r) => r.id)]);   // 删热表：整批的 id 一次删
-    archived += rows.length; cursor = rows.at(-1).id;
+    archived += inserted; cursor = rows.at(-1).id;
     await sleep(100);                                    // 限速（OPS-331）
   }
   const verify = (await archiveDb.count(table)) - before === archived;   // 行数对账（OPS-331）
