@@ -11,12 +11,12 @@ type: 面试题
 **答**：
 - 链路分解：信令建连（ICE 0.5~2s）→ SDP 协商 → 首包到达 → 解码渲染。
 - 优化：预建连（进入房间前 ICE 预热）、relay 直连（跳过 STUN 尝试）、首帧 I 帧立即请求（PLI）。
-- 度量：P75 首帧 < 800ms 为佳；> 2s 说明 ICE 失败走了中继或网络差。
+- 度量：P75 首帧 < 800ms 为佳；> 2s 说明 ICE 失败走了中继或网络差（计时起点要显式声明，模块/严格模式下写隐式全局会抛 ReferenceError）。
 
 ```javascript
 // 首帧优化编排
 async function joinWithFastFirstFrame(roomId, localStream) {
-  t0 = performance.now();
+  const t0 = performance.now();                              // 必须声明：模块/严格模式下隐式全局会抛 ReferenceError
   const pc = await prewarmedPC();                     // 预热连接池
   pc.addTrack(localStream.getTracks()[0], localStream);
   const remoteVideo = attachRemote(roomId);

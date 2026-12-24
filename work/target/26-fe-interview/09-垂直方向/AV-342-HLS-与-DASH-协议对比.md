@@ -14,10 +14,10 @@ type: 面试题
 - 选型：Apple 生态必 HLS；Web 优先 HLS（工具链成熟）或 DASH（需要 SegmentTemplate 低延迟）。
 
 ```javascript
-// HLS 清单解析
+// HLS 清单解析（master 清单的 #EXT-X-STREAM-INF 不在首行，判断要扫全表）
 function parseHLS(text) {
   const lines = text.split('\n');
-  if (lines[0].includes('EXT-X-STREAM-INF')) {        // master
+  if (lines.some(l => l.startsWith('#EXT-X-STREAM-INF'))) {   // master（首行是 #EXTM3U，不能只看 lines[0]）
     return lines.reduce((acc, l, i) => {
       if (l.startsWith('#EXT-X-STREAM-INF')) {
         const bw = +/BANDWIDTH=(\d+)/.exec(l)[1];

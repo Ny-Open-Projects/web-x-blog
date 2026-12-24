@@ -10,7 +10,7 @@ type: 面试题
 
 **答**：
 - 链路：getUserMedia -> WebAudio 处理链（混音/音效/Ducking）-> MediaStreamDestination -> WebRTC 发送。
-- 用途：连麦混音（背景音乐+人声）、礼物音效 ducking（音量闪避）、AI 变声。
+- 用途：连麦混音（背景音乐+人声）、礼物音效 ducking（音量闪避）、AI 变声（ducking 要有人声侧的 GainNode 才压得住，纯直连没法闪避）。
 - 延迟：WebAudio 处理增加 20~40ms——实时场景注意预算。
 
 ```javascript
@@ -19,7 +19,8 @@ async function mixedSend(micStream, musicUrl) {
   const ctx = new AudioContext();
   const dest = ctx.createMediaStreamDestination();
   const mic = ctx.createMediaStreamSource(micStream);
-  mic.connect(dest);
+  const micGain = ctx.createGain();                          // 增益节点：礼物音效 ducking 时压低人声
+  mic.connect(micGain).connect(dest);
   const music = ctx.createBufferSource();
   music.buffer = await fetchDecode(musicUrl, ctx);
   const gain = ctx.createGain(); gain.gain.value = 0.3;
