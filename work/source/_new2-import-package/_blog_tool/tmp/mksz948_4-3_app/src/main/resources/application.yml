@@ -1,9 +1,0 @@
-spring:
-  application:
-    name: spring-ai-mcp-client
-  profiles:
-    active: prod
-
-logging:
-  level:
-    root: info

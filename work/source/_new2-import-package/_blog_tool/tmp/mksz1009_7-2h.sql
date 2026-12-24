@@ -1,8 +1,0 @@
-\set ON_ERROR_STOP on
-\pset pager off
-CREATE INDEX ON c_seq (id);
-CREATE INDEX ON c_rand (id);
-ANALYZE c_seq;
-ANALYZE c_rand;
-EXPLAIN SELECT * FROM c_seq WHERE id BETWEEN 1000 AND 2000;
-EXPLAIN SELECT * FROM c_rand WHERE id BETWEEN 1000 AND 2000;

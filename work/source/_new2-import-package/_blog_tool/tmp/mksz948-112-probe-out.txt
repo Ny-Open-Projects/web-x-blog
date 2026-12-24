@@ -1,2 +1,0 @@
-connect 127.0.0.1:29070 -> OPEN, first bytes: 'SIM-SSH banner: port 2222 open'
-connect 127.0.0.1:29071 -> REFUSED ([WinError 10061] 由于目标计算机积极拒绝，无法连接。)

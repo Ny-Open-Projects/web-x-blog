@@ -1,3 +1,0 @@
- 1362 cjk  2 mermaid  4-2-什么是Embedding：语义空间、向量关系与RAG的相关性判断.md
- 1566 cjk  1 mermaid  4-3-Embedding是怎么炼成的：BERT的双向注意力与两大预训练任务.md
- 1533 cjk  1 mermaid  4-4-主流中文Embedding模型：GTE的度量对比学习与BGE-M3的三多.md
