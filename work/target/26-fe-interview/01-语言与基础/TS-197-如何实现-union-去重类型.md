@@ -32,5 +32,5 @@ type Unique<T extends unknown[], Seen extends unknown[] = []> =
 type DedupUnion<U> = Unique<UnionToTuple<U>>[number];
 
 type D1 = DedupUnion<"a" | "b" | 1>; // "a" | "b" | 1
-type D2 = DedupUnion<boolean | true>; // boolean（true 被判等剔除）
+type D2 = DedupUnion<boolean | true>; // boolean（boolean | true 在类型层面本就归并为 boolean，结果正确，去重逻辑未参与）
 ```
