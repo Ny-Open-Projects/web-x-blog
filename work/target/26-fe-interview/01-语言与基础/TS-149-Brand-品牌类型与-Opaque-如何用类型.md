@@ -23,7 +23,7 @@ declare function loadOrder(id: OrderId): unknown;
 
 const uid = 1 as UserId;   // 受控铸造点：尽量收敛到专门函数如 makeUserId(n)
 const oid = 2 as OrderId;
-loadUser(uid);      // OK
+// loadUser(uid); // OK（loadUser 只是类型示意，没有运行时实现）
 // loadUser(oid);   // 报错：OrderId 不是 UserId
 // loadUser(1);     // 报错：裸 number 无法通过
 
@@ -33,5 +33,3 @@ type Opaque<T, Token> = T & { readonly [opaqueBrand]: Token };
 type Jwt = Opaque<string, "Jwt">;
 declare const makeJwt: (raw: string) => Jwt; // 只能经构造函数产生，杜绝随手 as
 ```
-
-## 第三十二章 高阶体操挑战（TS-150 ~ TS-157）

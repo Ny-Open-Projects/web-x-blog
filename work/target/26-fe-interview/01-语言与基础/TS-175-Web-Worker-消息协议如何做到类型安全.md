@@ -24,7 +24,7 @@ type WorkerResponse =
   | { id: number; type: "error"; message: string };
 
 // worker.ts —— 穷尽处理，漏分支编译报错
-worker.onmessage = (e: MessageEvent<WorkerRequest>) => {
+self.onmessage = (e: MessageEvent<WorkerRequest>) => {   // worker 全局里只有 self，没有 worker
   const req = e.data;
   switch (req.type) {
     case "sum":
@@ -49,5 +49,3 @@ function callWorker(worker: Worker, req: WorkerRequest): Promise<WorkerResponse>
   });
 }
 ```
-
-## 第三十六章 TS 元编程进阶（TS-176 ~ TS-181）

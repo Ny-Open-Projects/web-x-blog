@@ -31,5 +31,5 @@ console.log(props.title, props.count);
 // }
 
 // 坑：interface 里写 class 实例、函数精确签名时，
-// 运行时只能得到 Object/Function 宽类型，精确校验需运行时声明 + PropType（TS-133）
+// 运行时只能得到 Object/Function 宽类型，精确校验需运行时声明 + PropType
 ```

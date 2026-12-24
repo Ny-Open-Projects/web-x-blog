@@ -38,5 +38,3 @@ const row: CsvRow = { "姓名": "张三", "年龄": "18", "邮箱": "a@b.c" };
 const parsed = parseCsvRow(row);
 parsed.name; // string，字段名类型安全
 ```
-
-## 第二十七章 TS 与运行时边界

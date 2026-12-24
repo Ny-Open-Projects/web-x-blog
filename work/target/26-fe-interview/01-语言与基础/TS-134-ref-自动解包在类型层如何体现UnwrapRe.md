@@ -10,7 +10,7 @@ type: 面试题
 **答**：
 - reactive 包裹的对象会"深度解包"内部 ref，类型层对应 `UnwrapRef<T>`：`Ref<number>` 变成 `number`。
 - 坑一：数组/Map/Set 内的 ref 不解包，类型与运行时都仍是 Ref。
-- 坑二：UnwrapRef 递归展开类实例，破坏封装并曾引发循环类型爆栈，Vue 3.5 引入 UnwrapRefSimple（带内部惰性标记）修复。
+- 坑二：UnwrapRef 递归展开类实例，破坏封装并可能引发循环类型爆栈；Vue 3.5 的 reactivity 内部类型改用 UnwrapRefSimple（带内部惰性标记）规避（按 vue 3.5.48 类型现状，版本沿革未逐一核对）。
 - 想原样持有对象（不解包、不深度代理）用 shallowRef。
 
 ```typescript
@@ -31,7 +31,7 @@ const list = reactive([ref(1)]);
 list[0]; // 仍是 Ref<number>，需要 list[0].value
 
 // 坑二：UnwrapRef 对类实例深度递归展开，Vue 3.5 起 reactivity 内部改用
-// UnwrapRefSimple 规避循环引用导致的编辑器卡死/类型爆栈
+// UnwrapRefSimple 规避循环引用导致的编辑器卡死/类型爆栈（按 vue 3.5.48 类型现状）
 
 // 解法：shallowRef 不解包也不深度代理
 const raw = shallowRef(new Counter());

@@ -9,7 +9,7 @@ type: 面试题
 ## TS-103：如何实现"指定深度"的 PartialDeep？
 **答**：
 - 用递减计数器控制深度：`Prev` 元组 `[never, 0, 1, 2, ...]`，当前层 D 通过 `Prev[D]` 得到上一层。
-- D 为 0 时停止递归，剩余层保持原样；为 number 上限时等价于无限递归。
+- D 为 0 时停止递归，剩余层保持原样；传 number（不传具体深度）时 Prev[D] 取到各深度的联合，结果是多种深度 Partial 的联合类型（不是无限递归）。
 - 这是"递归深度参数"的通用模板，DeepReadonly、DeepOmit 都能套用。
 
 ```typescript

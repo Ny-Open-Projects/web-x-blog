@@ -30,5 +30,3 @@ const theme2 = inject(ThemeKey, { color: "light", toggle: () => {} }); // 非 un
 
 // 反例：inject<Theme>("theme") 手写泛型断言，key 改名/类型改动编译器无法追踪
 ```
-
-## 第三十章 React 中的 TS 深入（TS-137 ~ TS-142）

@@ -8,11 +8,15 @@ type: 面试题
 
 ## TS-141：useReducer/useState 什么时候必须显式标注类型？
 **答**：
-- useState：初值无法表达目标类型时必须显式——空数组推断 never[]、需要字面量联合时初值会被放宽成 string/boolean。
+- useState：初值无法表达目标类型时必须显式——空数组会被推断成 never[]、需要字面量联合时初值会被放宽成 string/boolean，都要显式标注（见下例）。
 - useReducer：action 定义为可辨识联合，state/action 类型直接从 reducer 函数签名反推，dispatch 全联动。
 - 收益：漏字段、错误 type、穷尽性检查全部编译期完成。
 
 ```tsx
+import { useReducer, useState } from "react";
+
+interface Item { id: string; name: string }
+
 // useState 显式标注的两个典型时机
 const [items, setItems] = useState<Item[]>([]); // 不标注会推断 never[]
 const [status, setStatus] = useState<"idle" | "loading">("idle"); // 锁定字面量联合

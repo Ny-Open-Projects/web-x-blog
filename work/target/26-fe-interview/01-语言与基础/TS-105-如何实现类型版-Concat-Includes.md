@@ -9,7 +9,7 @@ type: 面试题
 ## TS-105：如何实现类型版 Concat、Includes 与 TupleIndexOf？
 **答**：
 - Concat：可变元组展开 `[...A, ...B]`，泛型约束为 `readonly any[]` 兼容只读元组。
-- Includes：递归逐个元素，用严格 Equal（TS-080 写法二）比较，避免 `[1] extends [number]` 这类宽松匹配误判。
+- Includes：递归逐个元素，用严格 Equal 比较，避免 `[1] extends [number]` 这类宽松匹配误判。
 - TupleIndexOf：递归同时维护计数元组 `Idx extends 1[]`，命中时 `Idx["length"]` 即下标，找不到返回 -1。
 
 ```typescript

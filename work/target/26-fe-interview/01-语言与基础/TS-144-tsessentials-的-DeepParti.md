@@ -8,7 +8,7 @@ type: 面试题
 
 ## TS-144：ts-essentials 的 DeepPartial 严格版比基础版严格在哪？
 **答**：
-- 基础版（TS-059）会把 Function/Date/RegExp 等内置类型也展开成 `{}?`，语义错误。
+- 基础版（TS-059）已对函数短路（函数保持原样），但 Date/RegExp 等内置类型仍会被展开成 `{}?`，语义错误。
 - 严格版引入 Builtin 集合（Primitive | Function | Date | Error | RegExp）短路返回，再处理 Map/Set/Promise 等容器。
 - 数组走"元素递归"而不是对象键展开；AnyFunction 是库里的基础积木。
 

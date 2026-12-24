@@ -35,5 +35,3 @@ t.celsius = 36;              // set: number
 const c: number = t.celsius; // get: number
 // const bad: string = t.celsius; // 报错
 ```
-
-## 第三十七章 严格度与错误治理（TS-182 ~ TS-187）

@@ -10,7 +10,7 @@ type: 面试题
 **答**：
 - 递归两段式：`Path extends \`${infer K}.${infer Rest}\`` 时先取 K 的值再递归 Rest。
 - 终止分支：Path 本身就是键，直接索引访问 `T[Path]`。
-- 路径越界返回 never（或用重载给出友好报错），配合 TS-100 的 Paths 约束可提前报错。
+- 路径越界返回 never（或用重载给出友好报错），配合路径约束类型可提前报错。
 
 ```typescript
 type GetByPath<T, Path extends string> =
@@ -34,5 +34,5 @@ type G4 = GetByPath<Store, "cart.missing">; // never
 
 declare function getValue<T, P extends string>(obj: T, path: P): GetByPath<T, P>;
 const store = { cart: { total: 99 }, user: { name: "a" } };
-getValue(store, "cart.total"); // 推导为 number
+// getValue(store, "cart.total"); // 推导为 number（getValue 只是类型示意，没有运行时实现）
 ```

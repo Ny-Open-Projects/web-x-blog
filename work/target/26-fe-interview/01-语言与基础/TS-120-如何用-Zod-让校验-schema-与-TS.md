@@ -10,7 +10,7 @@ type: 面试题
 **答**：
 - 痛点：手写 interface + 手写校验是双份维护，字段一改两边漂移。
 - 方案：只写一份 Zod schema（运行时校验器），用 `z.infer<typeof Schema>` 反推编译期类型，schema 是唯一事实来源。
-- Zod parse 在运行时校验失败抛错并给出字段级原因，类型层面永远与校验规则一致；valibot/ajv + JSON Schema 同理。
+- Zod parse 在运行时校验失败抛错并给出字段级原因，类型层面永远与校验规则一致；valibot/ajv + JSON Schema 同理（示例为 zod 3 写法，zod 4 起 z.string().email() 已弃用，改用 z.email()）。
 
 ```typescript
 import { z } from "zod";
