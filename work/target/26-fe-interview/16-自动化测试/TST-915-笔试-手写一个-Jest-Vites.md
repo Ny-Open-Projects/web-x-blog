@@ -15,21 +15,20 @@ type: 笔试题
 ```javascript
 function convertSnap(src) {
   if (src.includes('Vitest Snapshot v1')) return src; // 幂等
-  const lines = src.split('\n');
-  const out = lines.map(line => {
+  return src.split('\n').map(line => {
     if (line.startsWith('// Jest Snapshot v1')) return '// Vitest Snapshot v1, https://vitest.dev/';
+    if (line.startsWith('//')) return line; // 非快照注释原位保留，不移动也不重复
     // 统一转义：Jest 用 \" 表示双引号，Vitest 同样支持，保留但去掉多余反斜杠
     return line.replace(/\\{3,}"/g, '\\"');
-  });
-  // 保留非快照注释（以 // 开头且不是 Jest 头）
-  const comments = lines.filter(l => l.startsWith('//') && !l.startsWith('// Jest Snapshot'));
-  return [...out, ...(comments.length ? ['// preserved:', ...comments] : [])].join('\n');
+  }).join('\n');
 }
 const jestSnap = '// Jest Snapshot v1, https://goo.gl/fbAQLP\n\nexports[`sum 1`] = `3`;';
-console.log(convertSnap(jestSnap));
+const converted = convertSnap(jestSnap);
+console.log(converted);
+// 输出：
 // // Vitest Snapshot v1, https://vitest.dev/
-
-exports[`sum 1`] = `3`;
+//
+// exports[`sum 1`] = `3`;
 ```
 **评分点**：
 - 正确替换 Jest 版本头为 Vitest 版本头，且幂等（已转换直接返回）。
