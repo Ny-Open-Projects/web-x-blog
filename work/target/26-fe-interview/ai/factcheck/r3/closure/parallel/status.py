@@ -39,7 +39,7 @@ def main():
     print('----')
     ready = [r[0] for r in rows if r[0] not in committed
              and os.path.exists(f'/tmp/touched_{r[0]}.txt')
-             and os.path.exists(os.path.join(FOCUS, f'REPORT-P4-DOUBTS-{r[2]}.md'))]
+             and os.path.exists(os.path.join(FOCUS, f'REPORT-P4-DOUBTS-{r[3]}.md'))]
     print('commit queue (ascending):', ', '.join(ready) if ready else '(none)')
 
 

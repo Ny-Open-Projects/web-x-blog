@@ -53,13 +53,13 @@ def main():
         sys.exit('全库复扫存在失败，终止提交')
 
     # 确认暂存区当前干净，避免带入无关改动
-    staged = run(['git', 'diff', '--cached', '--name-only'], capture=True).stdout.splitlines()
+    staged = [x for x in run(['git', 'diff', '--cached', '--name-only', '-z'], capture=True).stdout.split('\0') if x]
     if staged:
         sys.exit(f'暂存区已有未提交内容，先清理: {staged[:5]}')
 
     for p in touched + [report_path]:
         run(['git', 'add', '--', p])
-    actual = sorted(run(['git', 'diff', '--cached', '--name-only'], capture=True).stdout.splitlines())
+    actual = sorted(x for x in run(['git', 'diff', '--cached', '--name-only', '-z'], capture=True).stdout.split('\0') if x)
     if actual != expected:
         sys.exit(f'暂存集合不一致\nactual={actual}\nexpected={expected}')
 

@@ -4,7 +4,7 @@ const esbuild = require('/Users/Wang/Code/github/web-x-blog/ai/scripts/fe26tools
 const listPath = process.argv[2];
 if (!listPath) { console.error('usage: node scoped_check.js <touched_file>'); process.exit(2); }
 const files = fs.readFileSync(listPath, 'utf8').split('\n').map(s => s.trim()).filter(Boolean);
-const loaderMap = { js: 'js', javascript: 'js', mjs: 'js', cjs: 'js', jsx: 'jsx', ts: 'ts', tsx: 'tsx' };
+const loaderMap = { js: 'js', javascript: 'js', mjs: 'js', cjs: 'js', jsx: 'jsx', ts: 'ts', typescript: 'ts', tsx: 'tsx' };
 let blocks = 0;
 const fails = [];
 for (const p of files) {
