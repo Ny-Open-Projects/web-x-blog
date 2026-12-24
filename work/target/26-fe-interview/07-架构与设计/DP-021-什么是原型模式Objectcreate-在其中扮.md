@@ -20,7 +20,12 @@ const chartPrototype = {
   colors: ['red', 'blue'],           // 引用属性：浅克隆风险点
   render() { console.log(`渲染 ${this.type}，主题色 ${this.colors[0]}`); },
   clone(overrides) {                 // 原型模式的标准克隆手法
-    return Object.assign(Object.create(Object.getPrototypeOf(this)), this, overrides);
+    // 关键：以「本对象」为原型，而不是它的原型（Object.getPrototypeOf(this)），
+    // 否则 clone 出来的是兄弟对象、render 被拷成自有属性，改原型方法不会同步生效。
+    // 另：colors 是引用属性，需按需深拷贝，否则改一个会影响全部派生对象。
+    return Object.assign(Object.create(this), overrides, {
+      colors: [...this.colors],
+    });
   },
 };
 // 从原型派生两个具体图表
